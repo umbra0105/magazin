@@ -32,6 +32,7 @@ export const PHASE_MODES: Readonly<Record<string, Mode>> = {
   "14c": "B",
   "15": "B",
   "15b": "B",
+  "15c": "B",
   "6": "C",
   "7": "C",
   "18": "C",
