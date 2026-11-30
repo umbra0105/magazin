@@ -96,6 +96,10 @@ export const adminReturnsRo = {
     refundButton: "Rambursează",
     refundHint:
       "Rambursarea trece prin serviciul de rambursări (aceleași permisiuni și aceeași limită pentru Suport). Returul se încheie când rambursarea e confirmată; apoi se emite stornoul parțial.",
+    /** `text` e numărul cu substantivul acordat («30 de puncte»). */
+    pointsBack: (points: number, text: string) =>
+      `${points === 1 ? "Se întoarce" : "Se întorc"} ${text} clientului`,
+    pointsDiscount: (amount: string) => `Reducerea din puncte aferentă: ${amount}`,
     restock: "Repune pe stoc",
     restockHint:
       "Doar liniile marcate «se poate revinde», o singură dată, doar pentru produsele cu stoc gestionat.",

@@ -8,6 +8,7 @@ import {
   inspectReturn,
   markAwaitingShipment,
   markReturnReceived,
+  previewReturnPoints,
   refundReturn,
   rejectReturn,
   restockReturn,
@@ -20,6 +21,7 @@ import { getAudit } from "@/lib/admin-writes";
 import { errorCodeOf } from "@/lib/error-code";
 import { parseMoneyInput } from "@/lib/money-input";
 import { getPaymentConfig } from "@/lib/payments";
+import { returnPointsDto, type ReturnPointsDto } from "@/lib/return-points-text";
 import { getSettings } from "@/lib/services";
 import { withPermission } from "@/lib/session";
 
@@ -297,6 +299,34 @@ export const refundReturnAction = withPermission(
     }
   },
   { action: "return.refund", entity: "return" },
+);
+
+/**
+ * Câte puncte s-ar întoarce cu transportul tastat (doar citire, fără audit). Cere `orders.refund`, ca rambursarea. Numărul vine
+ * din nucleu, din aceeași funcție ca întoarcerea efectivă.
+ */
+export const previewReturnPointsAction = withPermission(
+  "orders.refund",
+  async (
+    raw: unknown,
+    subject,
+  ): Promise<ReturnActionResult<{ preview: ReturnPointsDto | null }>> => {
+    if (!can(subject, "returns.view")) return { ok: false, code: "forbidden" };
+    const parsed = base.extend({ shipping: z.string().max(20) }).safeParse(raw);
+    if (!parsed.success) return { ok: false, code: "invalid" };
+    try {
+      const preview = await previewReturnPoints(
+        getDb(),
+        parsed.data.returnId,
+        parseMoneyInput(parsed.data.shipping) ?? 0,
+      );
+      const regional = await getSettings().getGroup("regional");
+      return { ok: true, preview: returnPointsDto(preview, regional) };
+    } catch (error) {
+      return failure(error);
+    }
+  },
+  { action: "return.points_preview", entity: "return" },
 );
 
 export const restockReturnAction = withPermission(

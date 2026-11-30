@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ReturnError, can, getAdminReturn } from "@ecom/core";
+import { ReturnError, can, getAdminReturn, previewReturnPoints } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { Badge, TBody, THead, Table, Td, Th, Tr } from "@ecom/ui";
 import { ReturnActions } from "@/components/admin/returns/return-actions";
@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { formatDateTime } from "@/lib/format-date";
 import { formatMoney, formatMoneyInput } from "@/lib/money-input";
+import { returnPointsDto } from "@/lib/return-points-text";
 import { getSettings } from "@/lib/services";
 import { getMessages } from "@/messages";
 
@@ -34,6 +35,10 @@ export default async function ReturnDetailPage({ params }: { params: Promise<{ i
   const canManage = can(subject, "returns.manage");
   const refundPending =
     ret.refund !== null && ["requested", "manual_required"].includes(ret.refund.status);
+  const pointsPreview =
+    canManage && can(subject, "orders.refund")
+      ? returnPointsDto(await previewReturnPoints(getDb(), ret.id), regional)
+      : null;
   return (
     <div className="flex max-w-5xl flex-col gap-8" data-admin-return>
       <PageHeader
@@ -228,6 +233,7 @@ export default async function ReturnDetailPage({ params }: { params: Promise<{ i
           adminNote={ret.adminNote ?? ""}
           orderShippingText={formatMoneyInput(ret.order.shippingMinor)}
           refundPending={refundPending}
+          pointsPreview={pointsPreview}
           anyRestockable={ret.items.some((i) => i.resellable === true && !i.restocked && i.managed)}
           items={ret.items.map((i) => ({
             id: i.id,

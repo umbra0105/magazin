@@ -138,12 +138,25 @@ export async function earnDueAt(db: Db, orderId: string): Promise<Date | null> {
   return returnWindowEnd(latest, await readReturnWindowDays(db));
 }
 
-/** Câte dintre punctele folosite trebuie să fie întoarse, după starea de acum a comenzii. */
-async function returnTarget(db: Db, order: LoyaltyOrder): Promise<number> {
+/** O rambursare de retur care încă nu s-a produs: ce ar schimba în starea comenzii. */
+export interface UpcomingReturnRefund {
+  /** Reducerea din puncte a bucăților care se returnează acum. */
+  discountMinor: number;
+  /** Rambursarea ar completa suma plătită, deci plata comenzii ar deveni «rambursată». */
+  completesPayment: boolean;
+}
+
+/** Câte dintre punctele folosite trebuie să fie întoarse, după starea comenzii (și, opțional, după rambursarea care urmează). */
+async function returnTarget(
+  db: Db,
+  order: LoyaltyOrder,
+  upcoming?: UpcomingReturnRefund,
+): Promise<number> {
   const used = order.loyaltyPointsUsed;
   if (used === 0) return 0;
   if (isVoid(order)) return used;
-  if (order.paymentStatus === "refunded" && (await nonReturnRefundedMinor(db, order.id)) > 0) {
+  const fullyRefunded = order.paymentStatus === "refunded" || upcoming?.completesPayment === true;
+  if (fullyRefunded && (await nonReturnRefundedMinor(db, order.id)) > 0) {
     return used;
   }
   const returned = await db.returnItem.aggregate({
@@ -155,7 +168,8 @@ async function returnTarget(db: Db, order: LoyaltyOrder): Promise<number> {
     _sum: { loyaltyDiscountMinor: true },
   });
   return returnedPoints({
-    returnedDiscountMinor: returned._sum.loyaltyDiscountMinor ?? 0,
+    returnedDiscountMinor:
+      (returned._sum.loyaltyDiscountMinor ?? 0) + (upcoming?.discountMinor ?? 0),
     totalDiscountMinor: total._sum.loyaltyDiscountMinor ?? 0,
     pointValueMinor: order.loyaltyPointValueMinor ?? 1,
     pointsUsed: used,
@@ -169,6 +183,31 @@ const ledgerSum = async (db: Db, orderId: string, type: string): Promise<number>
   });
   return Math.abs(sum._sum.points ?? 0);
 };
+
+/**
+ * Punctele de întors ACUM (ținta minus ce s-a întors deja). Aceeași funcție pentru întoarcerea efectivă din registru și pentru
+ * ce vede adminul înainte să ramburseze un retur.
+ */
+async function releaseDue(
+  db: Db,
+  order: LoyaltyOrder,
+  upcoming?: UpcomingReturnRefund,
+): Promise<{ target: number; points: number }> {
+  const target = await returnTarget(db, order, upcoming);
+  const released = await ledgerSum(db, order.id, "release");
+  return { target, points: Math.max(0, target - released) };
+}
+
+/** Câte puncte s-ar întoarce la rambursarea de retur dată; `null` când comanda n-are puncte folosite. Nu scrie nimic. */
+export async function pointsReturnedBy(
+  db: Db,
+  orderId: string,
+  upcoming: UpcomingReturnRefund,
+): Promise<number | null> {
+  const order = await db.order.findUnique({ where: { id: orderId }, select: ORDER_SELECT });
+  if (!order?.loyaltyCustomerId || order.loyaltyPointsUsed === 0) return null;
+  return (await releaseDue(db, order, upcoming)).points;
+}
 
 const pointsText = (count: number): string => pluralRo(count, "punct", "puncte", "de puncte");
 
@@ -196,10 +235,8 @@ export async function syncOrderLoyalty(
   if (!order) return;
   const settings = await readLoyaltySettings(tx);
 
-  const target = await returnTarget(tx, order);
-  const released = await ledgerSum(tx, orderId, "release");
-  if (target > released) {
-    const points = target - released;
+  const { target, points } = await releaseDue(tx, order);
+  if (points > 0) {
     await releasePoints(tx, {
       customerId,
       orderId,
