@@ -181,6 +181,39 @@ export const settingGroups = {
      */
     windowDays: z.number().int().min(1).max(365).default(14),
   },
+  vouchers: {
+    /**
+     * Voucherele cadou (Faza 15c). Funcția e flag-ul `vouchers` (nu există `vouchers.enabled`).
+     * Poarta fiscală: GOL = voucherele nu se pot cumpăra și nu se pot folosi (cere confirmarea contabilului). `single_purpose` =
+     * cupon cu utilizare unică: TVA la vânzare, linie negativă la folosire. Orice altă valoare e respinsă. Niciun seed nu o
+     * scrie (nici rândul implicit).
+     */
+    taxMode: z.enum(["single_purpose"]).nullable().default(null),
+    /** Câte zile e valabil un voucher de la confirmarea plății. */
+    validityDays: z.number().int().min(1).max(3_650).default(365),
+    /** Cu câte zile înainte de expirare pleacă emailul de avertizare. */
+    expiryWarningDays: z.number().int().min(1).max(365).default(30),
+    /** Valorile de vânzare, în bani: 1–12, întregi pozitive, fără dubluri. */
+    denominations: z
+      .array(z.number().int().min(1).max(100_000_000))
+      .min(1)
+      .max(12)
+      .refine((values) => new Set(values).size === values.length, "Valorile nu se repetă")
+      .default([20_000, 50_000, 100_000]),
+    /** Prefixul codurilor (gol = fără). Cel mult 8 litere și cifre. */
+    codePrefix: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9]{0,8}$/, "Cel mult 8 litere și cifre, fără spații")
+      .default(""),
+    /** Textul bifei legale de la cumpărarea unui voucher; gol = textul implicit, provizoriu. */
+    consentText: z.string().trim().max(600).default(""),
+    /** Limita încercărilor de aplicare a unui cod: fereastra, în minute, și numărul pe IP și pe sesiune. */
+    attemptWindowMinutes: z.number().int().min(1).max(1_440).default(15),
+    attemptsPerIp: z.number().int().min(1).max(1_000).default(20),
+    attemptsPerSession: z.number().int().min(1).max(1_000).default(10),
+  },
   loyalty: {
     /**
      * Punctele de loialitate (Faza 15b). Programul merge doar cu flag-ul `loyalty` pornit ȘI cu `enabled`. Transportul plătit
