@@ -366,6 +366,13 @@ function setup(
 
 const variant = (sku: string, price = 19900) => ({ sku, price });
 
+/**
+ * Doar câmpurile jurnalului care ar putea purta valorile cerute. Ora și id-urile rândului conțin cifre întâmplătoare («…:43.500Z»
+ * conține «500»), deci o căutare în tot rândul pica din când în când, fără ca vreo valoare să fi ajuns în jurnal.
+ */
+const auditValues = (rows: readonly AuditRow[]): string =>
+  JSON.stringify(rows.map(({ before, after }) => ({ before, after })));
+
 describe("creare: adresa (slug)", () => {
   it("generează adresa din titlu și o face unică, ținând cont și de produsele ȘTERSE", async () => {
     const { store, service } = setup();
@@ -903,7 +910,26 @@ describe("editare în masă", () => {
     expect(store.bulkCalls).toEqual([]);
     expect(auditRows.every((r) => r.outcome === "denied")).toBe(true);
     expect(JSON.stringify(auditRows)).not.toContain(ids[0]);
-    expect(JSON.stringify(auditRows)).not.toContain("500");
+    for (const requested of ["active", "500", "outofstock", "pallet", "cat-1"]) {
+      expect(auditValues(auditRows), requested).not.toContain(requested);
+    }
+  });
+
+  it("auditul respins se verifică la fel și când ora rândului conține «500» (milisecunde .500)", async () => {
+    // ora e relativă la «acum»; contează doar milisecundele: `…:43.500Z` conține textul prețului cerut
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(Math.floor(Date.now() / 60_000) * 60_000 + 43_500));
+    try {
+      const { store, service, auditRows } = setup();
+      const ids = seedProducts(store, 2).map((i) => i.p.id);
+      await expect(
+        service.bulkUpdate(roleSubject("editor"), confirmed(ids, { priceAdjustBps: 500 })),
+      ).rejects.toBeInstanceOf(ProductFieldsForbiddenError);
+      expect(auditRows[0]?.createdAt.toISOString()).toMatch(/:43\.500Z$/);
+      expect(auditValues(auditRows)).not.toContain("500");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("prețul ±%: rotunjit pe variantă, promoția păstrează proporția, istoricul primește prețul efectiv", async () => {
