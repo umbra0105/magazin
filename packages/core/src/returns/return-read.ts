@@ -62,6 +62,8 @@ export interface CustomerReturnView {
   /** Sumele rambursate (doar după rambursare). */
   refundedProductsMinor: number | null;
   refundedShippingMinor: number | null;
+  /** Faza 15c: cât a revenit pe voucher și cât nu s-a putut restitui; lipsește fără voucher. */
+  voucher?: { returnedMinor: number; forfeitedMinor: number };
   items: ReturnItemView[];
   events: CustomerReturnEvent[];
   canCancel: boolean;
@@ -162,6 +164,8 @@ export async function getCustomerReturn(
       rejectReason: true,
       refundProductsMinor: true,
       refundShippingMinor: true,
+      voucherMinor: true,
+      voucherForfeitedMinor: true,
       order: { select: { id: true, number: true } },
       items: { select: ITEM_SELECT, orderBy: { createdAt: "asc" } },
       events: {
@@ -187,6 +191,9 @@ export async function getCustomerReturn(
     rejectReason: r.rejectReason,
     refundedProductsMinor: status === "refunded" ? r.refundProductsMinor : null,
     refundedShippingMinor: status === "refunded" ? r.refundShippingMinor : null,
+    ...(status === "refunded" && r.voucherMinor > 0
+      ? { voucher: { returnedMinor: r.voucherMinor, forfeitedMinor: r.voucherForfeitedMinor } }
+      : {}),
     items: r.items.map(itemView),
     events: r.events.map((e) => {
       const data = asRecord(e.data);
@@ -320,6 +327,9 @@ export interface AdminReturnDetail {
   refundProductsMinor: number | null;
   refundShippingMinor: number;
   refundShippingReason: string | null;
+  /** Faza 15c: partea returului care revine pe voucher și, din ea, cât nu s-a putut restitui. */
+  voucherMinor: number;
+  voucherForfeitedMinor: number;
   refund: { id: string; status: string; amountMinor: number } | null;
   stornoState: string | null;
   stornoNote: string | null;
@@ -354,6 +364,8 @@ export async function getAdminReturn(
       adminNote: true,
       refundProductsMinor: true,
       refundShippingMinor: true,
+      voucherMinor: true,
+      voucherForfeitedMinor: true,
       refundShippingReason: true,
       stornoState: true,
       stornoNote: true,
@@ -430,6 +442,8 @@ export async function getAdminReturn(
     refundProductsMinor: r.refundProductsMinor,
     refundShippingMinor: r.refundShippingMinor,
     refundShippingReason: r.refundShippingReason,
+    voucherMinor: r.voucherMinor,
+    voucherForfeitedMinor: r.voucherForfeitedMinor,
     refund,
     stornoState: r.stornoState,
     stornoNote: r.stornoNote,

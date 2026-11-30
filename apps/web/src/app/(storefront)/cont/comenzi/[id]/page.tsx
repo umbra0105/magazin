@@ -146,6 +146,11 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ i
                   <dt>{getMessages().storefront.checkout.voucher.payable}</dt>
                   <dd>{format.money(order.voucher.payableMinor)}</dd>
                 </div>
+                {order.voucher.forfeitedMinor ? (
+                  <p className="text-sm" role="note" data-voucher-forfeited>
+                    {m.vouchers.forfeited(format.money(order.voucher.forfeitedMinor))}
+                  </p>
+                ) : null}
               </>
             ) : null}
           </dl>

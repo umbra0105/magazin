@@ -171,7 +171,13 @@ export interface AccountOrderDetail {
   taxMinor: number;
   totalMinor: number;
   /** Voucherul cadou folosit (Faza 15c); lipsește fără voucher. Niciodată codul întreg. */
-  voucher?: { lastFour: string; amountMinor: number; payableMinor: number };
+  voucher?: {
+    lastFour: string;
+    amountMinor: number;
+    payableMinor: number;
+    /** Valoarea care nu s-a putut întoarce pe voucher (expirat sau anulat); lipsește când e 0. */
+    forfeitedMinor?: number;
+  };
   lines: AccountOrderLine[];
   shippingAddress: AccountAddressView | null;
   billingAddress: AccountAddressView | null;
@@ -204,6 +210,18 @@ const asRecord = (value: unknown): Record<string, unknown> =>
     : {};
 const str = (value: unknown, max = 300): string | null =>
   typeof value === "string" && value !== "" ? value.slice(0, max) : null;
+
+/** Cât din voucherul comenzii nu s-a putut restitui, după jurnalul ei. */
+async function voucherForfeitedOf(db: Db, orderId: string): Promise<number> {
+  const events = await db.orderEvent.findMany({
+    where: { orderId, type: "voucher.forfeited" },
+    select: { data: true },
+  });
+  return events.reduce((sum, event) => {
+    const amount = (event.data as { amountMinor?: unknown } | null)?.amountMinor;
+    return sum + (typeof amount === "number" ? amount : 0);
+  }, 0);
+}
 
 export async function getAccountOrder(
   db: Db,
@@ -315,6 +333,7 @@ export async function getAccountOrder(
       : null;
   };
   const loyalty = await orderLoyaltyView(db, order.id, user.id);
+  const forfeitedMinor = order.voucherAmountMinor > 0 ? await voucherForfeitedOf(db, order.id) : 0;
   return {
     loyalty,
     id: order.id,
@@ -336,6 +355,7 @@ export async function getAccountOrder(
             lastFour: voucherLastFour(order.voucher.code),
             amountMinor: order.voucherAmountMinor,
             payableMinor: order.totalMinor - order.voucherAmountMinor,
+            ...(forfeitedMinor > 0 ? { forfeitedMinor } : {}),
           },
         }
       : {}),

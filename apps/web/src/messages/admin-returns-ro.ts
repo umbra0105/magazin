@@ -49,6 +49,10 @@ export const adminReturnsRo = {
     colReason: "Motiv",
     colCondition: "Stare",
     colRefund: "Rambursare",
+    voucherProposal: (amount: string) =>
+      `Din produsele acceptate, ${amount} revin pe voucherul cadou la confirmare, nu în bani; «Rambursare» arată doar banii. Transportul rambursat se împarte în aceeași proporție cu care a fost plătit.`,
+    voucherShare: (amount: string) => `Revenit pe voucherul cadou: ${amount}`,
+    voucherForfeited: (amount: string) => `Nerestituit (voucher expirat sau anulat): ${amount}`,
     colStock: "Stoc",
     adminNote: "Notă internă",
     adminNoteHelp: "Nu e vizibilă clientului și nu apare în emailuri.",

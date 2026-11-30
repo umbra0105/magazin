@@ -305,6 +305,9 @@ export const accountRo = {
     value: (amount: string) => `Valoare ${amount}`,
     expires: (date: string) => `valabil până la ${date}`,
     balance: (amount: string) => `Sold: ${amount}`,
+    returned: (amount: string) => `${amount} au revenit pe voucherul tău cadou.`,
+    forfeited: (amount: string) =>
+      `${amount} plătiți cu voucherul nu s-au mai putut întoarce pe el: voucherul a expirat sau a fost anulat. Valoarea unui voucher nu se restituie în bani.`,
     statuses: {
       active: "Activ",
       used: "Folosit",

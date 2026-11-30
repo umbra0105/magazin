@@ -29,7 +29,9 @@ export default async function AccountReturnPage({ params }: { params: Promise<{ 
   ]);
   if (!ret) notFound();
   // retur închis fără bani (produse plătite integral cu puncte): singurul retur rambursat cu 0 lei
+  // un retur plătit cu voucher se poate închide fără bani: atunci nu e vorba de puncte
   const pointsOnly =
+    ret.voucher === undefined &&
     ret.status === "refunded" &&
     ret.refundedProductsMinor === 0 &&
     (ret.refundedShippingMinor ?? 0) === 0;
@@ -70,7 +72,28 @@ export default async function AccountReturnPage({ params }: { params: Promise<{ 
         </p>
       ) : null}
 
-      {ret.status === "refunded" && ret.refundedProductsMinor !== null ? (
+      {ret.voucher ? (
+        <div
+          role="note"
+          className="flex flex-col gap-1 rounded-card bg-card p-4"
+          data-return-voucher
+        >
+          {ret.voucher.returnedMinor > ret.voucher.forfeitedMinor ? (
+            <p className="font-medium">
+              {m.vouchers.returned(
+                format.money(ret.voucher.returnedMinor - ret.voucher.forfeitedMinor),
+              )}
+            </p>
+          ) : null}
+          {ret.voucher.forfeitedMinor > 0 ? (
+            <p>{m.vouchers.forfeited(format.money(ret.voucher.forfeitedMinor))}</p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {ret.status === "refunded" &&
+      ret.refundedProductsMinor !== null &&
+      !(ret.voucher && ret.refundedProductsMinor + (ret.refundedShippingMinor ?? 0) === 0) ? (
         <div role="note" className="rounded-card bg-tone-success-bg p-4 text-tone-success-fg">
           {pointsOnly ? (
             <p className="font-medium" data-return-points-only>

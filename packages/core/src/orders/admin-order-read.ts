@@ -1,4 +1,5 @@
 import type { Db } from "../db-tx";
+import { voucherLastFour } from "../vouchers/voucher-codes";
 import type { AttentionReason } from "../payments/payment-errors";
 import { pickupAddressTextFromSnapshot } from "../shipping/pickup-address";
 import { readPickupHours } from "../shipping/pickup-hours";
@@ -123,6 +124,8 @@ export interface AdminOrderDetail {
     taxMinor: number;
     totalMinor: number;
   };
+  /** Voucherul cadou folosit (Faza 15c); lipsește fără voucher. Niciodată codul întreg. */
+  voucher?: { lastFour: string; amountMinor: number; payableMinor: number };
   lines: AdminOrderLine[];
   shipping: {
     code: string;
@@ -169,6 +172,8 @@ export async function getAdminOrderDetail(
     where: { id: orderId },
     include: {
       channel: { select: { name: true } },
+      // codul se folosește doar pentru ultimele 4 caractere
+      voucher: { select: { code: true } },
       lines: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
       addresses: true,
       events: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
@@ -219,6 +224,15 @@ export async function getAdminOrderDetail(
       taxMinor: order.taxMinor,
       totalMinor: order.totalMinor,
     },
+    ...(order.voucherAmountMinor > 0 && order.voucher
+      ? {
+          voucher: {
+            lastFour: voucherLastFour(order.voucher.code),
+            amountMinor: order.voucherAmountMinor,
+            payableMinor: order.totalMinor - order.voucherAmountMinor,
+          },
+        }
+      : {}),
     lines: order.lines.map((line) => ({
       id: line.id,
       sku: line.sku,

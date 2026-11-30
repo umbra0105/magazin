@@ -271,7 +271,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         paymentStatus={detail.paymentStatus}
         paymentMethod={detail.paymentMethod}
         fulfillmentStatus={detail.fulfillmentStatus}
-        totalMinor={detail.totals.totalMinor}
+        // «Marchează plătit» cere banii de încasat: totalul fără partea acoperită de voucher
+        totalMinor={detail.voucher?.payableMinor ?? detail.totals.totalMinor}
+        {...(detail.voucher ? { voucher: { only: detail.paymentMethod === "voucher" } } : {})}
         currency={regional.currency}
         locale={regional.locale}
         moneyHeld={moneyHeld}
@@ -386,6 +388,20 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <dd className="text-right font-semibold" data-order-total>
             {money(detail.totals.totalMinor)}
           </dd>
+          {detail.voucher ? (
+            <>
+              <dt className="text-ink-secondary">
+                {t.detail.lines.voucher(detail.voucher.lastFour)}
+              </dt>
+              <dd className="text-right" data-order-voucher>
+                −{money(detail.voucher.amountMinor)}
+              </dd>
+              <dt className="font-semibold">{t.detail.lines.payable}</dt>
+              <dd className="text-right font-semibold" data-order-payable>
+                {money(detail.voucher.payableMinor)}
+              </dd>
+            </>
+          ) : null}
         </dl>
         <p className="text-label text-ink-secondary">{t.detail.lines.editNote}</p>
       </Section>

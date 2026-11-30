@@ -3,7 +3,10 @@ import { afterAll, describe, expect, it } from "vitest";
 import { getDb, type PrismaClient } from "@ecom/db";
 import { DemoInvoiceProvider } from "@ecom/integrations";
 import type { InvoiceRequest } from "@ecom/shared";
+import { getAccountOrder } from "../account/account-orders";
 import type { AccountUser } from "../account/order-ownership";
+import { getAdminOrderDetail, type AdminOrderViewer } from "../orders/admin-order-read";
+import { getAdminReturn } from "../returns/return-read";
 import { listUninvoicedOrders } from "../invoicing/invoice-read";
 import { InvoiceService, type InvoiceProviderSource } from "../invoicing/invoice-service";
 import { pendingPoints, syncOrderLoyalty } from "../loyalty/order-loyalty";
@@ -625,6 +628,45 @@ describe("punctele de loialitate la o comandă cu voucher", () => {
       const [pending] = await pendingPoints(s.h.tx, s.world.userId);
       // 2.000,00 lei plătiți în bani pe 3 bucăți; rămân 2 bucăți → 1.333,34 lei → 13 puncte
       expect(pending?.points).toBe(13);
+    });
+  });
+});
+
+const VIEWER: AdminOrderViewer = { pii: true, payments: true, emails: true };
+
+describe("ce se vede pe ecranele comenzii și ale returului", () => {
+  it("comanda din admin și din cont: plata cu voucherul, suma de plată și valoarea nerestituită", async () => {
+    await scene(async (s) => {
+      const p = await delivered(s, {
+        lines: [
+          [10_000, "1"],
+          [20_000, "1"],
+        ],
+      });
+      const admin = await getAdminOrderDetail(s.h.tx, p.orderId, VIEWER);
+      expect(admin!.voucher).toEqual({
+        lastFour: p.voucher.code.slice(-4),
+        amountMinor: 20_000,
+        payableMinor: 10_000,
+      });
+      expect(JSON.stringify(admin)).not.toContain(p.voucher.code);
+      const id = await inspected(s, p, [[p.lines[0]!, "1"]]);
+      await refundAndConfirm(s.h, id, {}, new Date(NOW.getTime() + 400 * DAY));
+      const row = await returnRow(s.h, id);
+      const mine = await getAccountOrder(s.h.tx, p.user, p.orderId, NOW);
+      expect(mine!.voucher).toMatchObject({
+        amountMinor: 20_000,
+        payableMinor: 10_000,
+        forfeitedMinor: row.voucherForfeitedMinor,
+      });
+      expect(
+        JSON.stringify(mine, (_, v: unknown) => (typeof v === "bigint" ? `${v}` : v)),
+      ).not.toContain(p.voucher.code);
+      const ret = await getAdminReturn(s.h.tx, id, true);
+      expect(ret).toMatchObject({
+        voucherMinor: row.voucherMinor,
+        voucherForfeitedMinor: row.voucherForfeitedMinor,
+      });
     });
   });
 });

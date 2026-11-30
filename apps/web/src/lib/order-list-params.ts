@@ -67,7 +67,7 @@ export const FULFILLMENT_STATUS_VALUES = [
   "returned",
   "cancelled",
 ] as const;
-export const METHOD_VALUES = ["cod", "bank_transfer", "card"] as const;
+export const METHOD_VALUES = ["cod", "bank_transfer", "card", "voucher"] as const;
 export const INSTALLATION_VALUES = [
   "requested",
   "contacted",
