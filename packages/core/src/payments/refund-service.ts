@@ -1,6 +1,7 @@
 import type { Prisma } from "@ecom/db";
 import type { PaymentProvider, RefundOutcome } from "@ecom/shared";
 import { inTx, type Db } from "../db-tx";
+import { returnIdOfRefundKey, voucherPortionKept } from "../vouchers/order-vouchers";
 import { addOrderEvent, lockOrder, transitionOrder } from "../orders/order-service";
 import { notifyAdmins, orderContext } from "../notifications/admin-notifications";
 import { ATTENTION_REASON_LABELS } from "./attention-labels";
@@ -140,11 +141,17 @@ async function applyRefundConfirmed(tx: Db, refund: RefundRow, now: Date): Promi
       })
     : 0;
   const isDuplicate = earlierPaid > 0;
-  const message = full ? "Plata a fost rambursată integral" : "Plata a fost rambursată parțial";
+  // comanda cu voucher din care clientul păstrează ceva nu devine «rambursată integral», chiar dacă s-a golit cardul
+  const orderFull =
+    full &&
+    !(await voucherPortionKept(tx, refund.orderId, returnIdOfRefundKey(refund.idempotencyKey)));
+  const message = orderFull
+    ? "Plata a fost rambursată integral"
+    : "Plata a fost rambursată parțial";
   if (
     states &&
     !isDuplicate &&
-    full &&
+    orderFull &&
     (states.paymentStatus === "paid" || states.paymentStatus === "partially_refunded")
   ) {
     await transitionOrder(
@@ -158,7 +165,7 @@ async function applyRefundConfirmed(tx: Db, refund: RefundRow, now: Date): Promi
       },
       now,
     );
-  } else if (states && !isDuplicate && !full && states.paymentStatus === "paid") {
+  } else if (states && !isDuplicate && !orderFull && states.paymentStatus === "paid") {
     await transitionOrder(
       tx,
       refund.orderId,

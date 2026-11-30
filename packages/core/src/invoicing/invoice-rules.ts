@@ -12,7 +12,8 @@
  * O rambursare PARȚIALĂ de bani nu stornează nimic (documentul la rambursarea parțială = întrebarea #14 din INTREBARI-CONTABIL,
  * 🟡): stornoul parțial se cere explicit, pe produse (retur parțial, Faza 14).
  */
-export type InvoicePaymentMethod = "cod" | "bank_transfer" | "card";
+/** `voucher` (Faza 15c): comanda acoperită integral de un voucher cadou; facturată la plasare, odată cu «plata confirmată». */
+export type InvoicePaymentMethod = "cod" | "bank_transfer" | "card" | "voucher";
 
 export interface InvoiceOrderFacts {
   paymentMethod: InvoicePaymentMethod;

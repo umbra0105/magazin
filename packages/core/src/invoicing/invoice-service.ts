@@ -27,7 +27,8 @@ import {
 } from "./invoice-draft";
 import { enqueueInvoiceAlertEmail } from "./invoice-alert";
 import { queuePartialStorno } from "./partial-storno";
-import { invoicePaymentType } from "./invoice-rules";
+import { invoicePaymentType, type InvoicePaymentMethod } from "./invoice-rules";
+import { voucherLastFour } from "../vouchers/voucher-codes";
 import { readInvoicingSettings, type InvoicingSettings } from "./invoice-settings";
 import {
   loadInvoiceFacts,
@@ -486,7 +487,11 @@ export class InvoiceService {
   ): Promise<{ request: InvoiceRequest; lines: DraftLine[]; useStock: boolean }> {
     const order = await this.db.order.findUnique({
       where: { id: doc.orderId },
-      include: { lines: { orderBy: { createdAt: "asc" } } },
+      include: {
+        lines: { orderBy: { createdAt: "asc" } },
+        // codul se folosește doar pentru ultimele 4 caractere din denumirea rândului de pe factură
+        voucher: { select: { code: true } },
+      },
     });
     if (!order) throw new InvoiceServiceError("INVOICE_NOT_FOUND", "Comanda nu există");
     const existing = await this.db.invoiceLine.findMany({
@@ -521,7 +526,17 @@ export class InvoiceService {
             digital: l.isDigital,
             loyaltyDiscountMinor: l.loyaltyDiscountMinor,
             loyaltyDiscountTaxMinor: l.loyaltyDiscountTaxMinor,
+            voucherShareMinor: l.voucherShareMinor,
           })),
+          ...(order.voucher
+            ? {
+                voucher: {
+                  amountMinor: order.voucherAmountMinor,
+                  shippingMinor: order.voucherShippingMinor,
+                  lastFour: voucherLastFour(order.voucher.code),
+                },
+              }
+            : {}),
           discountMinor: order.discountMinor,
           shippingMinor: order.shippingMinor,
           shippingTaxMinor: order.shippingTaxMinor,
@@ -537,6 +552,7 @@ export class InvoiceService {
             shipping: settings.shippingLabel,
             codFee: settings.codFeeLabel,
             pointsDiscount: settings.pointsDiscountLabel,
+            voucherUse: settings.voucherUseLabel,
             serviceUnit: settings.serviceUnit,
           },
         },
@@ -554,8 +570,10 @@ export class InvoiceService {
         fromProforma = { series: proforma.series, number: proforma.number };
       }
     }
-    const method = order.paymentMethod as "cod" | "bank_transfer" | "card";
+    const method = order.paymentMethod as InvoicePaymentMethod;
     const paymentType = doc.kind === "invoice" ? invoicePaymentType(method) : null;
+    // încasarea de pe factură sunt doar banii: totalul fără partea acoperită de voucher
+    const paidMinor = order.totalMinor - order.voucherAmountMinor;
     const request: InvoiceRequest = {
       orderNumber: order.number,
       client: await this.clientOf(order.id),
@@ -563,7 +581,7 @@ export class InvoiceService {
       currency: order.currency,
       issueDate: this.now(),
       useStock,
-      payment: paymentType ? { type: paymentType, valueMinor: order.totalMinor } : null,
+      payment: paymentType && paidMinor > 0 ? { type: paymentType, valueMinor: paidMinor } : null,
       fromProforma,
       sendEmail: settings.sendEmailByProvider,
     };

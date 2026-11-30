@@ -375,6 +375,8 @@ export const settingGroups = {
       .min(1)
       .max(80)
       .default("Reducere din puncte de loialitate"),
+    /** Denumirea rândului de folosire a unui voucher cadou (Faza 15c); urmează «…XXXX» și numele rândului acoperit. */
+    voucherUseLabel: z.string().trim().min(1).max(80).default("Utilizare voucher cadou"),
     serviceUnit: z.string().trim().min(1).max(40).default("buc"),
     /** Furnizorul trimite factura clientului pe email (SmartBill: cere un server de email configurat în contul lor). */
     sendEmailByProvider: z.boolean().default(false),

@@ -177,7 +177,7 @@ export async function addOrderEvent(
   // documentele fiscale (proformă, factură, storno) se pun în outbox în aceeași tranzacție; le emite workerul (Faza 13)
   await scheduleOrderInvoices(tx, orderId, { id: created.id, type: event.type });
   // rambursarea unui retur, confirmată: returul se încheie și stornoul parțial se pune în coadă (Faza 14)
-  await settleReturnOnRefund(tx, orderId, { type: event.type, data: event.data });
+  await settleReturnOnRefund(tx, orderId, { type: event.type, data: event.data }, now);
   // accesul digital se acordă sau se retrage la evenimentele de plată, livrare, anulare și rambursare (Faza 14b)
   await scheduleDigitalAccess(
     tx,
@@ -188,5 +188,11 @@ export async function addOrderEvent(
   // punctele de loialitate (Faza 15b): întoarcere, revocare și data acordării, după retur și accesul digital de mai sus
   await scheduleOrderLoyalty(tx, orderId, { type: event.type }, LOYALTY_PORTS);
   // voucherul cadou folosit pe comandă (Faza 15c): eliberare sau întoarcere pe voucher, după retur
-  await scheduleOrderVouchers(tx, orderId, { type: event.type }, VOUCHER_ORDER_PORTS, now);
+  await scheduleOrderVouchers(
+    tx,
+    orderId,
+    { type: event.type, data: event.data },
+    VOUCHER_ORDER_PORTS,
+    now,
+  );
 }

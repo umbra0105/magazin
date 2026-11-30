@@ -84,9 +84,18 @@ export async function closeReturnWithoutRefund(
   returnId: string,
   now: Date,
 ): Promise<void> {
+  const { voucherShippingMinor } = await tx.returnRequest.findUniqueOrThrow({
+    where: { id: returnId },
+    select: { voucherShippingMinor: true },
+  });
   await tx.returnRequest.update({
     where: { id: returnId },
-    data: { refundProductsMinor: 0, refundShippingMinor: 0, refundShippingReason: null },
+    data: {
+      refundProductsMinor: 0,
+      refundShippingMinor: 0,
+      // motivul rămâne când s-a restituit transport pe voucher
+      ...(voucherShippingMinor > 0 ? {} : { refundShippingReason: null }),
+    },
   });
   await transitionReturn(
     tx,
@@ -96,7 +105,7 @@ export async function closeReturnWithoutRefund(
     {
       type: "return.refunded",
       message:
-        "Returul a fost închis fără rambursare de bani: produsele fuseseră plătite cu puncte",
+        "Returul a fost închis fără rambursare de bani: produsele fuseseră plătite cu puncte sau cu voucher cadou",
       data: { amountMinor: 0 },
     },
     now,

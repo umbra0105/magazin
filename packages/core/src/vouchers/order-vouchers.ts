@@ -12,6 +12,7 @@ import {
  * Voucherul pe durata vieții comenzii (Faza 15c). Se apelează din `addOrderEvent`, în tranzacția evenimentului:
  *  - comandă NEPLĂTITĂ (plată eșuată sau nepornită, stoc pierdut, anulare): rezervarea de voucher se ELIBEREAZĂ;
  *  - comandă PLĂTITĂ anulată sau colet întors: ce n-a fost încă restituit se întoarce pe ACELAȘI voucher;
+ *  - rambursarea unui retur confirmată: partea de voucher a returului revine pe voucher;
  *  - cardul rambursat INTEGRAL și cu cel puțin o rambursare de sumă liberă: voucherul se întoarce integral (clientul nu
  *    primește niciodată mai mult decât a plătit pe comandă). Rambursările parțiale merg doar pe card. Când cardul e întors
  *    doar prin retururi, voucherul revine proporțional, prin retur.
@@ -143,10 +144,111 @@ async function hasFreeCardRefund(tx: Db, orderId: string): Promise<boolean> {
   return free > 0;
 }
 
+/** Returul din spatele unei rambursări, după cheia ei; `null` pentru o rambursare de sumă liberă sau automată. */
+export function returnIdOfRefundKey(idempotencyKey: string): string | null {
+  if (!idempotencyKey.startsWith(RETURN_REFUND_KEY_PREFIX)) return null;
+  return idempotencyKey.slice(RETURN_REFUND_KEY_PREFIX.length).split(":")[0] || null;
+}
+
+/**
+ * `true` când «cardul rambursat integral» NU înseamnă «comanda rambursată integral»: comanda are voucher, cardul a fost golit
+ * doar prin retururi, iar clientul păstrează produse sau transport (se întâmplă când pe card au rămas câțiva bani). Atunci
+ * comanda rămâne «rambursată parțial»: factura nu se stornează toată, accesul nu se retrage și voucherul revine doar cât
+ * spune returul. `currentReturnId` = returul care se încheie acum (încă neînchis).
+ */
+export async function voucherPortionKept(
+  tx: Db,
+  orderId: string,
+  currentReturnId: string | null,
+): Promise<boolean> {
+  const order = await tx.order.findUniqueOrThrow({
+    where: { id: orderId },
+    select: {
+      voucherAmountMinor: true,
+      shippingMinor: true,
+      lines: { select: { id: true, quantity: true } },
+    },
+  });
+  if (order.voucherAmountMinor === 0) return false;
+  if (await hasFreeCardRefund(tx, orderId)) return false;
+  const returns = await tx.returnRequest.findMany({
+    where: {
+      orderId,
+      OR: [{ status: "refunded" }, ...(currentReturnId ? [{ id: currentReturnId }] : [])],
+    },
+    select: {
+      refundShippingMinor: true,
+      voucherShippingMinor: true,
+      items: { select: { orderLineId: true, acceptedQty: true, refundLineMinor: true } },
+    },
+  });
+  const shipping = returns.reduce(
+    (sum, r) => sum + r.refundShippingMinor + r.voucherShippingMinor,
+    0,
+  );
+  if (shipping < order.shippingMinor) return true;
+  const back = new Map<string, bigint>();
+  for (const item of returns.flatMap((r) => r.items)) {
+    if (item.acceptedQty === null || item.refundLineMinor === null) continue;
+    back.set(item.orderLineId, (back.get(item.orderLineId) ?? 0n) + item.acceptedQty);
+  }
+  return order.lines.some((line) => (back.get(line.id) ?? 0n) < line.quantity);
+}
+
+/**
+ * Restituie pe voucher partea de voucher a unui retur încheiat (o singură dată) și scrie pe retur cât nu s-a putut restitui
+ * (voucher expirat sau anulat).
+ */
+export async function restoreReturnVoucher(
+  tx: Db,
+  orderId: string,
+  returnId: string,
+  ports: VoucherOrderPorts,
+  now: Date,
+): Promise<void> {
+  const ret = await tx.returnRequest.findUnique({
+    where: { id: returnId },
+    select: { orderId: true, status: true, voucherMinor: true },
+  });
+  if (!ret || ret.orderId !== orderId || ret.status !== "refunded" || ret.voucherMinor === 0) {
+    return;
+  }
+  const sourceKey = `return:${returnId}`;
+  const done = await tx.voucherTransaction.findUnique({
+    where: { idempotencyKey: `refund:${sourceKey}` },
+    select: { id: true },
+  });
+  const told = await tx.orderEvent.findFirst({
+    where: { orderId, type: "voucher.forfeited", data: { path: ["returnId"], equals: returnId } },
+    select: { id: true },
+  });
+  if (done || told) return;
+  const result = await restoreToVoucher(tx, {
+    orderId,
+    amountMinor: ret.voucherMinor,
+    sourceKey,
+    now,
+  });
+  if (result.forfeitedMinor > 0) {
+    await tx.returnRequest.update({
+      where: { id: returnId },
+      data: { voucherForfeitedMinor: result.forfeitedMinor },
+    });
+  }
+  for (const [type, message, amountMinor] of [
+    ["voucher.restored", RESTORED_MESSAGE, result.restoredMinor],
+    ["voucher.forfeited", FORFEITED_MESSAGE, result.forfeitedMinor],
+  ] as const) {
+    if (amountMinor > 0) {
+      await ports.emit(tx, orderId, { type, message, data: { amountMinor, returnId } }, now);
+    }
+  }
+}
+
 export async function scheduleOrderVouchers(
   tx: Db,
   orderId: string,
-  event: { type: string },
+  event: { type: string; data?: unknown },
   ports: VoucherOrderPorts,
   now: Date,
 ): Promise<void> {
@@ -167,9 +269,25 @@ export async function scheduleOrderVouchers(
     else await releaseOrderVoucherHold(tx, orderId, ports, now);
   } else if (event.type === "order.returned_to_sender") {
     await remainder("returned");
-  } else if (order.paymentStatus === "refunded" && (await hasFreeCardRefund(tx, orderId))) {
-    await remainder("card-refunded");
+  } else {
+    // rambursare confirmată: întâi partea returului (dacă e a unui retur), apoi, dacă e cazul, tot ce a mai rămas
+    const returnId = await returnOfEvent(tx, event.data);
+    if (returnId) await restoreReturnVoucher(tx, orderId, returnId, ports, now);
+    if (order.paymentStatus === "refunded" && (await hasFreeCardRefund(tx, orderId))) {
+      await remainder("card-refunded");
+    }
   }
+}
+
+async function returnOfEvent(tx: Db, data: unknown): Promise<string | null> {
+  if (typeof data !== "object" || data === null || Array.isArray(data)) return null;
+  const refundId = (data as Record<string, unknown>)["refundId"];
+  if (typeof refundId !== "string") return null;
+  const refund = await tx.refund.findUnique({
+    where: { id: refundId },
+    select: { status: true, idempotencyKey: true },
+  });
+  return refund?.status === "confirmed" ? returnIdOfRefundKey(refund.idempotencyKey) : null;
 }
 
 /**

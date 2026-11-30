@@ -113,6 +113,7 @@ export default async function InvoicingSettingsPage() {
             shippingLabel: invoicing.shippingLabel,
             codFeeLabel: invoicing.codFeeLabel,
             pointsDiscountLabel: invoicing.pointsDiscountLabel,
+            voucherUseLabel: invoicing.voucherUseLabel,
             serviceUnit: invoicing.serviceUnit,
             unitNames: formatUnitNames(invoicing.unitNames),
             sendEmailByProvider: invoicing.sendEmailByProvider,

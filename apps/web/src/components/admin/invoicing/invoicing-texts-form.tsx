@@ -13,6 +13,7 @@ export interface InvoicingTextsValues {
   shippingLabel: string;
   codFeeLabel: string;
   pointsDiscountLabel: string;
+  voucherUseLabel: string;
   serviceUnit: string;
   unitNames: string;
   sendEmailByProvider: boolean;
@@ -47,6 +48,7 @@ export function InvoicingTextsForm({
       "shippingLabel",
       "codFeeLabel",
       "pointsDiscountLabel",
+      "voucherUseLabel",
       "serviceUnit",
     ] as const) {
       const value = form[key].trim();
@@ -81,7 +83,8 @@ export function InvoicingTextsForm({
   };
 
   const field = (
-    key: "shippingLabel" | "codFeeLabel" | "pointsDiscountLabel" | "serviceUnit",
+    key:
+      "shippingLabel" | "codFeeLabel" | "pointsDiscountLabel" | "voucherUseLabel" | "serviceUnit",
     label: string,
     help?: string,
   ) => (
@@ -111,6 +114,7 @@ export function InvoicingTextsForm({
         {field("shippingLabel", m.shippingLabel)}
         {field("codFeeLabel", m.codFeeLabel)}
         {field("pointsDiscountLabel", m.pointsDiscountLabel, m.pointsDiscountHelp)}
+        {field("voucherUseLabel", m.voucherUseLabel, m.voucherUseHelp)}
         {field("serviceUnit", m.serviceUnit, m.serviceUnitHelp)}
       </div>
       <div className="flex flex-col gap-1.5">
