@@ -123,6 +123,8 @@ Toate deciziile proiectului, într-un singur loc. ✅ = decis · 🔴 = blocheaz
 | ✅ | **Retur:** partea de voucher se întoarce pe soldul aceluiași voucher (expirat = nu se restituie), niciodată în bani; împărțire proporțională, exactă la ban. Retragerea în 14 zile a unui voucher neatins se rambursează în bani |
 | ✅ | **Puncte:** nimic pe voucherul cumpărat și pe partea plătită cu voucher; regula «bani ≥ transport» privește doar punctele |
 | ✅ | **Admin:** ajustare doar în minus, anulare cu motiv, «Arată codul» cu permisiune separată, raport de datorie |
+| ✅ | **Răspunsul la 🛑 (textul în `06` Faza 15c, R1–R8):** extinderile de constrângeri aprobate; linia de voucher pe factură se împarte pe fiecare rând acoperit; **la un coș cu voucher aplicat NU se oferă ramburs** (înlocuiește «ramburs cu voucher» din D7); punctele pe banii plătiți efectiv pe produse (voucher împărțit proporțional); rambursarea de sumă liberă din ecranul plăților merge doar pe card; bifă cu text propriu la cumpărarea voucherului; retragerea din comandă mixtă = storno parțial pe voucher; cel mult un voucher din fiecare valoare pe comandă |
+| 🟡 | **R5, un caz de clarificat:** sumele libere care ajung la cardul întreg: voucherul revine integral, sau clientul primește doar suma tastată? |
 | 🟡 | **AMÂNAT: voucherele gratuite** (emitere din admin, generare în masă, campanii, despăgubiri): mini-fază separată, cu răspunsul contabilului |
 | 🟡 | **AMÂNAT: cupon cu utilizări multiple** (TVA la folosire): mini-fază separată, doar dacă o cere contabilul |
 | 🟡 | **SmartBill real:** declararea liniei negative, a facturii cu total 0 și a încasării cu voucher se verifică în sandbox înainte de LIVE |

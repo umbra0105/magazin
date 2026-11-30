@@ -241,4 +241,8 @@ Textul complet, numerotat D1–D22, e în `06` Faza 15c. Ce diferă de §1–§6
 - **Retur și rambursare:** partea plătită cu voucher se întoarce pe soldul aceluiași voucher (dacă n-a expirat), niciodată în bani; împărțirea voucher / bani e proporțională, exactă la ban. Retragerea în 14 zile pentru un voucher cumpărat și neatins se rambursează în bani.
 - **Amânat:** voucherele gratuite — «emitere din admin» și «generare în masă» din §5 NU se construiesc în Faza 15c.
 - **Admin:** ajustarea de sold din §6 e doar în minus; anularea cere motiv; raportul de datorie din registru.
-- **Puncte:** fără puncte pe voucherul cumpărat și pe partea plătită cu voucher.
+- **Puncte:** fără puncte pe voucherul cumpărat și pe partea plătită cu voucher; voucherul se împarte proporțional între produse și transport, iar punctele se calculează pe banii plătiți efectiv pe produse.
+- **Ramburs:** la un coș cu voucher aplicat, rambursul nu se oferă (în Faza 15c).
+- **Factura:** linia negativă de voucher se împarte pe fiecare rând acoperit (produse și transport), fiecare cu TVA din brutul ei; la un singur rând acoperit e o singură linie.
+- **Rambursare de sumă liberă din ecranul plăților:** doar pe card, exact suma tastată; voucherul revine prin retur sau anulare, proporțional, sau integral la rambursarea integrală a cardului (acest ultim caz e de clarificat, vezi `06` Faza 15c, R5).
+- **Retragerea în 14 zile dintr-o comandă mixtă:** storno parțial doar pe voucher și rambursarea prețului lui.

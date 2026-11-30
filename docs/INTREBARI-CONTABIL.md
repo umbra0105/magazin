@@ -218,3 +218,7 @@ Răspuns contabil:
 *Răspuns NEOFICIAL, primit de utilizator la 2026-11-30 de la un asistent AI, NU de la contabil; neverificat; articolele de lege citate nu sunt confirmate; de confirmat în scris:* fără răspuns.
 
 Răspuns contabil:
+
+**26. Diferențe de câțiva bani între TVA colectat la vânzarea voucherului și TVA scăzut la folosirea lui (adăugată la 2026-11-30, Faza 15c).** La folosire, linia negativă «Utilizare voucher cadou» se împarte pe fiecare rând acoperit de pe factură (produse și transport), iar TVA-ul se extrage din brutul fiecărei linii, ca la orice rând de factură. Din cauza rotunjirii pe rânduri (și a folosirii aceluiași voucher în mai multe comenzi), suma TVA-ului scăzut la folosiri poate diferi cu câțiva bani de TVA-ul colectat la vânzarea voucherului. Exemplu: un voucher de 300,00 lei are la vânzare TVA 52,07 lei; folosit pe două produse de 150,00 lei, scade 26,03 + 26,03 = 52,06 lei, deci rămâne 1 ban. Este acceptabilă diferența, reglată manual în contabilitate ca la stornouri (#16)?
+
+Răspuns contabil:
