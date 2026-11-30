@@ -200,6 +200,8 @@ O intrare e o linie care începe cu căsuța de stare, apoi severitatea ca prim 
 - [ ] S3 | TVA la voucher, diferențe de câțiva bani (Faza 15c, R3) | TVA scăzut la folosire se extrage din fiecare linie negativă; scenariu: voucher 300,00 (TVA 52,07 la vânzare) folosit pe 2 × 150,00 (26,03 + 26,03 = 52,06 la folosire). Întrebarea #26 din INTREBARI-CONTABIL | -
 - [ ] S3 | Declararea voucherului în SmartBill real (Faza 15c) | de verificat în sandbox-ul SmartBill, înainte de LIVE: linia negativă de voucher (cantitate negativă sau linie de discount), factura cu total 0,00 și dacă acceptă o încasare cu voucher; verificat doar pe răspunsuri simulate | -
 - [ ] S3 | Răspunsul contabilului la întrebările de vouchere (Faza 15c) | #9 și #18–#26 nu au răspuns în scris; tratamentul implementat vine dintr-un răspuns NEOFICIAL; `vouchers.taxMode` rămâne gol până la confirmare | -
+- [ ] S3 | Transportul rambursat prin mai multe retururi, la comenzi FĂRĂ voucher (comportament vechi, observat în Faza 15c, neschimbat) | limita «cel mult transportul comenzii» e pe fiecare retur, nu pe total; scenariu: transport 25,00, două retururi parțiale, adminul trece 25,00 la fiecare → se pot rambursa 50,00 (limitat doar de suma de pe card). Suma o tastează adminul, cu motiv; la comenzile cu voucher limita e pe total | -
+- [ ] S3 | Card golit doar prin retururi, cu produse păstrate (Faza 15c, caz de margine) | apare doar când pe card au mai rămas câțiva bani; scenariu: voucher 200,00, produse 100,00 + 100,01, ridicare → pe card 0,01; returul produsului cu 0,01 golește cardul, dar comanda rămâne «rambursată parțial», factura nu se stornează toată și voucherul primește doar partea returului. Plata de pe card apare «rambursată» | -
 
 ## Rezolvate
 
