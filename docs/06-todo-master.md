@@ -470,7 +470,7 @@ Vezi `14-loializare-si-vouchere.md`, Partea A. **Se face după ce comenzile, pl�
 - [x] _(`verify:full` pe `3dc6900`: 4943 unitare, 2750 integrare pe `ecom_test` + 2750 pe baza doar migrată, 655 E2E, fără picate; 22 de mutanți uciși; PR #33, CI 16/16; aprobarea utilizatorului prin PR #34; îmbinată PRIN POARTĂ la `7e242fe`, 2026-11-26, etichetele `pre-faza-15b` și `faza-15b-completa`)_ Încheierea fazei; migrația `20261126100000_loyalty` aplicată pe `ecom`
 
 ## FAZA 15c — Vouchere cadou (mod B, ramura `faza-15c`, după 15b; decizia utilizatorului, 2026-11-25)
-Vezi `14-loializare-si-vouchere.md`, Partea B. Faza 15c se înregistrează (`PHASE_MODES`, `test/autonom/phases.test.ts`, linia utilizatorului din `docs/AUTONOM-APROBARI.md`) la pregătirea ei, nu în Faza 15b.
+Vezi `14-loializare-si-vouchere.md`, Partea B. Înregistrată: `PHASE_MODES` (B), `test/autonom/phases.test.ts` și linia din `docs/AUTONOM-APROBARI.md` (PR-ul utilizatorului), 2026-11-30.
 **Răspunsul utilizatorului, 2026-11-25:** «Voucherele cadou au termen de valabilitate 365 de zile. Voucherele expirate își pierd valoarea.»
 - [ ] Schema: Voucher, VoucherTransaction, **cu sold rămas** (nu cod cu o singură utilizare)
 - [ ] ⚠️ Voucherul intră la **PLATĂ**, nu în lanțul de reduceri. Nu reduce baza de TVA

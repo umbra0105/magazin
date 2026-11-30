@@ -28,7 +28,7 @@ const MODE_A = [
   "prisma-join-tema",
   "ridicare-incasare",
 ];
-const MODE_B = ["8", "9", "10", "13", "14b", "14c", "15", "15b"];
+const MODE_B = ["8", "9", "10", "13", "14b", "14c", "15", "15b", "15c"];
 const MODE_C = ["6", "7", "18", "22"];
 
 describe("modurile fazelor (docs/20 §3)", () => {
@@ -204,6 +204,26 @@ describe("faza 14c (checkout pentru produse digitale, modul B)", () => {
     expect(isPhaseBranch(branchOf("14c"))).toBe(true);
     const problems = approvalsGuardProblems({
       branch: branchOf("14c"),
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["def5678"],
+    });
+    expect(problems).toHaveLength(1);
+  });
+});
+
+describe("faza 15c (vouchere cadou, modul B)", () => {
+  it("modul B (aprobarea utilizatorului); ramura faza-15c, etichetele pre-faza-15c și faza-15c-completa", () => {
+    expect(modeOf("15c")).toBe("B");
+    expect(branchOf("15c")).toBe("faza-15c");
+    expect(tagsOf("15c")).toEqual({ pre: "pre-faza-15c", done: "faza-15c-completa" });
+    expect(isValidPhaseId("15c")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    expect(isPhaseBranch(branchOf("15c"))).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch: branchOf("15c"),
       baseAvailable: true,
       ci: false,
       touchingCommits: ["def5678"],
