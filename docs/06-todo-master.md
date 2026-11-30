@@ -710,6 +710,17 @@ Motiv: (A) Faza 15 a descoperit prin E2E că `Prisma.join` din `packages/core` n
 - [x] Nimic nou în afara scopului: orice altă descoperire e o linie S3 în `docs/FINISAJE.md`; nicio migrare, nimic aplicat pe `ecom`
 - [x] `verify:full` o singură dată pe codul final, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» _(dovedit: `verify:full` pe `ffbb9fd`: unitare 4847, integrare 2358 + 2358, E2E 645, 0 picate; PR #32 îmbinat prin poartă la `acf6ac7` pe 2026-11-25; etichetele `pre-faza-prisma-join-tema` și `faza-prisma-join-tema-completa`)_
 
+### Mini-fază `ridicare-incasare` (modul A, ramura `faza-ridicare-incasare`; cerută de utilizator, 2026-11-26, înainte de Faza 15c)
+Motiv (verificarea utilizatorului la Faza 15b): comanda cu ramburs și ridicare personală nu poate fi marcată încasată din admin (lista «Rambursuri» arată doar comenzile cu AWB), deci nu primește puncte și plata nu se închide. Se adaugă patru retușuri de puncte și de interfață. **Nu se schimbă** reguli de plată, rambursare, stornare sau facturare, constrângeri din bază sau fișierele de CI; fără dependențe noi. Butoanele «Adaugă în coș» de pe carduri și voucherele NU fac parte.
+- [x] `ridicare-incasare` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [ ] Testul de paritate pe fluxurile existente, înghețat pe codul identic cu `main`, înaintea oricărei modificări
+- [ ] «Marchează ridicată și încasată» doar la ramburs cu ridicare personală: o singură acțiune, atomică, idempotentă, cu `orders.mark_paid`, fără factură nouă și fără storno
+- [ ] Butonul de ridicare mutat din secțiunea «Retururi» în «Expediere»
+- [ ] Checkout: «Vei primi X puncte» / «Creează cont și primești X puncte» sub totalul de plată, calculat de nucleu
+- [ ] «Descarcă datele» include punctele de loialitate (identic cu azi fără puncte); întrebarea nouă pentru avocat
+- [ ] Admin, rambursarea unui retur: «Se întorc N puncte clientului», calculat de funcția rambursării efective
+- [ ] E2E, mutanți, `verify:full` o singură dată pe codul final, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă»
+
 ## Documentație: puncte de reconciliat între `18` / `19` și documentele existente (2026-11-13)
 Verificare făcută la intrarea documentelor 18 și 19: fără credențiale sau date personale în ele, iar linkurile dintre ele sunt corecte. **Regula: documentul existent câștigă până decide utilizatorul.** Fiecare punct se reia la începutul fazei care folosește regula, iar 18 și 19 se ajustează atunci (nu înainte).
 - [ ] 1. **Loialitate** (`18` §2.3 vs `14`): rata implicită 2% (în 14: 1 punct la 100 de lei, adică 1%, la fel și în README); puncte acordate la COMPLETED (în 14: automat la expirarea ferestrei de retur, 14 zile de la livrare, cu puncte «în așteptare»); răscumpărare limitată la min(cerute, sold, sumă răscumpărabilă) (în 14: regula dură, suma în bani ≥ max(transport, `minCashAmount`)); puncte returnate la anulare într-un lot nou cu expirare nouă (14 nu o spune). Rămân compatibile: 1 punct = 1 leu, expirare 12 luni, baza fără transport, registru de tranzacții. Câștigă 14 (Faza 15b)
