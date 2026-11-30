@@ -13,6 +13,7 @@ import {
   readE2eUserId,
   removeE2eCarts,
   removeE2eOrders,
+  removeE2ePaymentNotifications,
   removeE2eProducts,
   removeE2eTaggedAccounts,
   seedE2eCartProduct,
@@ -86,6 +87,8 @@ test.beforeAll(async ({ request, baseURL }) => {
 });
 
 test.afterAll(async () => {
+  // suma diferită din al patrulea test lasă o notificare de plată: se șterge cât plățile comenzilor mai există
+  await removeE2ePaymentNotifications({ tag });
   await removeE2eOrders({ tag });
   await removeE2eCarts();
   // contul clientului are emailul pe etichetă, nu `@example.test`: îl șterge specul, cu punctele lui

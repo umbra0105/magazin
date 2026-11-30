@@ -470,11 +470,15 @@ describe("jobul de acordare rulat de două ori deodată", () => {
   });
 });
 
+/** Comenzile testelor «ridicată și încasată», pentru curățarea notificărilor lor. */
+const codPickupOrderIds: string[] = [];
+
 /** O comandă cu ramburs și ridicare personală, comisă (verificările amânate la COMMIT rulează cu adevărat). */
 async function codPickupOrder() {
   const { id, owner } = await buyer(0);
   const input = await inputFor(owner, 0, { method: "cod" });
   const { orderId } = await checkoutService().place(owner, input);
+  codPickupOrderIds.push(orderId);
   const order = await db.order.findUniqueOrThrow({ where: { id: orderId } });
   return { customerId: id, orderId, totalMinor: order.totalMinor };
 }
@@ -493,6 +497,21 @@ const eventsOf = (orderId: string, type: string) =>
   db.orderEvent.count({ where: { orderId, type } });
 
 describe("«ridicată și încasată» cerută de mai multe ori deodată", () => {
+  // o sumă diferită pune plata în «necesită atenție», cu o notificare comisă care nu cade odată cu comanda: se șterge aici,
+  // pe plățile comenzilor acestor teste (rulează înaintea curățării fișierului, cât plățile mai există)
+  afterAll(async () => {
+    const payments = await db.payment.findMany({
+      where: { orderId: { in: codPickupOrderIds } },
+      select: { id: true },
+    });
+    if (payments.length === 0) return;
+    await db.adminNotification.deleteMany({
+      where: {
+        OR: payments.map(({ id }) => ({ dedupKey: { startsWith: `payment-attention:${id}:` } })),
+      },
+    });
+  });
+
   it("trei cereri simultane, cu sume diferite: O SINGURĂ plată, cu suma celei care a câștigat", async () => {
     for (let round = 0; round < 6; round += 1) {
       const { orderId, totalMinor } = await codPickupOrder();
