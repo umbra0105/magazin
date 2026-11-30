@@ -515,8 +515,8 @@ Vezi `14-loializare-si-vouchere.md`, Partea B. Înregistrată: `PHASE_MODES` (B)
 - [x] _(`84196be`: 48 de coșuri × 7 tipuri de cumpărător și 24 de fluxuri; 651 de teste verzi pe `ecom_test` și pe o bază doar migrată)_ Testul de paritate cu `main` (fără vouchere), înghețat pe codul neschimbat, înaintea oricărei modificări în checkout
 - [x] _(în `AUTONOM-LOG`; un singur 🛑, la care utilizatorul a răspuns la 2026-11-30: R1–R8 de mai sus)_ Scanarea constrângerilor și triggerelor (D22)
 - [x] _(`1ba943a`: migrarea `20261130200000_vouchers`, neaplicată pe `ecom`; 107 teste de schemă, 96 roșii fără constrângeri; verzi pe `ecom_test` și pe o bază doar migrată)_ Schema și migrarea aditivă: `Voucher`, `VoucherTransaction` (registru imuabil, **cu sold rămas**), instantaneul pe comandă
-- [~] Serviciul `packages/core/src/vouchers`: coduri, consum condiționat, eliberare, restituire pe sold, expirare, anulare, ajustare, raport
-- [ ] ⚠️ Voucherul intră la **PLATĂ**, nu în lanțul de reduceri: checkout, plăți, retururi, rambursări, factura cu linie negativă (D2, D7, D8, D12)
+- [x] _(`44b9284`: coduri, setări (`taxMode` doar gol sau `single_purpose`, niciun rând din seed), registru cu consum condiționat, eliberare, restituire, expirare, anulare, ajustare în minus; concurență pe date comise, 12 runde pe scenariu; 136 de teste pe ambele baze. Raportul vine cu ecranele)_ Serviciul `packages/core/src/vouchers`: coduri, consum condiționat, eliberare, restituire pe sold, expirare, anulare, ajustare, raport
+- [~] ⚠️ Voucherul intră la **PLATĂ**, nu în lanțul de reduceri: checkout, plăți, retururi, rambursări, factura cu linie negativă (D2, D7, D8, D12)
 - [ ] Vânzare ca produs pe site, cu mesaj personalizat pe email, job de creare, retragere în 14 zile, emailuri, avertizare și expirare (D4, D11, D13)
 - [ ] Admin: listă, anulare, ajustare în minus cu audit, «Arată codul», setări, **raport de datorie în vouchere**; vitrină și cont (D15–D20)
 - [ ] Date personale, `db:seed:store`, `dev:voucher` (D17, §4)
