@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { CartError, type CartMutation, type CartView } from "@ecom/core";
+import { CartError, VoucherError, type CartMutation, type CartView } from "@ecom/core";
 import { getLogger, quantityFromTicks, type Quantity } from "@ecom/shared";
 import {
   allowCartMutation,
@@ -69,6 +69,10 @@ async function mutate(
     if (error instanceof CartError) {
       return failure(error.rejection.reason, await getCartService().view(owner));
     }
+    // datele destinatarului unui voucher cadou: eroarea are doar codul ei, nu ce a scris clientul
+    if (error instanceof VoucherError) {
+      return failure(error.code, await getCartService().view(owner));
+    }
     getLogger().error({ err: error }, "operația pe coș a eșuat");
     return failure("failed");
   }
@@ -76,13 +80,26 @@ async function mutate(
 
 /** Adaugă o variantă în coș; fără `quantityTicks` se adaugă cantitatea minimă comandabilă (adăugare directă, ex. piese de schimb). */
 export async function addToCartAction(input: unknown): Promise<CartActionResult> {
-  const parsed = z.object({ variantId, quantityTicks: ticks.optional() }).safeParse(input);
+  const parsed = z
+    .object({
+      variantId,
+      quantityTicks: ticks.optional(),
+      /** Doar la un voucher cadou; serverul le validează din nou. */
+      gift: z
+        .object({ recipientEmail: z.string().max(254), message: z.string().max(600) })
+        .optional(),
+    })
+    .safeParse(input);
   if (!parsed.success) return failure("invalid_input");
   const quantity =
     parsed.data.quantityTicks === undefined ? "minimum" : quantityOf(parsed.data.quantityTicks);
   if (!quantity) return failure("invalid_input");
   return mutate((owner) =>
-    getCartService().add(owner, { variantId: parsed.data.variantId, quantity }),
+    getCartService().add(owner, {
+      variantId: parsed.data.variantId,
+      quantity,
+      ...(parsed.data.gift ? { gift: parsed.data.gift } : {}),
+    }),
   );
 }
 

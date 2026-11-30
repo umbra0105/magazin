@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { loadEnv } from "@ecom/config";
-import { getStorefrontDigital, type PageSaleInfo } from "@ecom/core";
+import { VOUCHER_MESSAGE_MAX, getStorefrontDigital, type PageSaleInfo } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { QUANTITY_FACTOR, formatQuantity, quantityFromTicks } from "@ecom/shared/quantity";
 import { Container, EnergyLabel, SectionHeading } from "@ecom/ui";
@@ -233,7 +233,10 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             <PurchasePanel
               productTitle={product.title}
               wishlist={chrome.slots.wishlist === "active"}
-              loyalty={loyaltyOn}
+              loyalty={loyaltyOn && !product.isGiftVoucher}
+              {...(product.isGiftVoucher
+                ? { giftVoucher: { messageMax: VOUCHER_MESSAGE_MAX } }
+                : {})}
               options={product.options}
               defaultVariantId={defaultVariant.id}
               contact={{

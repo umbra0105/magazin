@@ -40,6 +40,8 @@ export interface CartIssueDto {
 }
 
 export interface CartLineDto {
+  /** Faza 15c: cui merge voucherul cadou de pe linie. */
+  giftText?: string;
   variantId: string;
   href: string;
   title: string;
@@ -177,6 +179,7 @@ function lineDto(line: CartLineView, format: CartFormat): CartLineDto {
     variantId: line.variantId,
     href: productHref(line.productSlug),
     title: line.productTitle,
+    ...(line.gift?.recipientEmail ? { giftText: text.giftFor(line.gift.recipientEmail) } : {}),
     variantLabel: line.variantLabel,
     sku: line.sku,
     image: line.image,

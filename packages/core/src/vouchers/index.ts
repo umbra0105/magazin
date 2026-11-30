@@ -5,6 +5,8 @@ export * from "./voucher-admin-service";
 export * from "./voucher-attempts";
 export * from "./voucher-codes";
 export * from "./voucher-errors";
+export * from "./voucher-gift";
+export * from "./voucher-product";
 export * from "./voucher-ledger";
 export * from "./voucher-purchase";
 export * from "./voucher-purchase-guards";

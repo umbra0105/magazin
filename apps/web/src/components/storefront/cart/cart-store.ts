@@ -133,9 +133,15 @@ export function addToCart(
   variantId: string,
   quantityTicks: string | undefined,
   title: string,
+  gift?: { recipientEmail: string; message: string },
 ): Promise<CartActionResult> {
   return runCartAction(
-    () => addToCartAction({ variantId, ...(quantityTicks !== undefined && { quantityTicks }) }),
+    () =>
+      addToCartAction({
+        variantId,
+        ...(quantityTicks !== undefined && { quantityTicks }),
+        ...(gift ? { gift } : {}),
+      }),
     m().added(title),
   );
 }

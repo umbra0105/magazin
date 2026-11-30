@@ -3974,6 +3974,7 @@ export const ro = {
         "Un produs digital se cumpără o singură dată. Păstrează o singură bucată.",
       issueDigitalKeepOne: "Păstrează 1 bucată",
       digitalOnce: "Produs digital: se cumpără o singură dată.",
+      giftFor: (email: string) => `Voucher pentru ${email}`,
       issuePriceChanged: (from: string, to: string) =>
         `Prețul s-a schimbat: de la ${from} la ${to}.`,
       issueAcknowledge: "Am înțeles",
@@ -3994,6 +3995,9 @@ export const ro = {
         exceeds_limit: "Cantitatea cerută depășește limita pe linie.",
         digital_single:
           "Un produs digital se cumpără o singură dată: cantitatea poate fi cel mult 1.",
+        VOUCHER_RECIPIENT_REQUIRED:
+          "Scrie un email valid al destinatarului; mesajul are cel mult 500 de caractere, fără semnele «<» și «>».",
+        VOUCHER_UNAVAILABLE: "Voucherele cadou nu pot fi cumpărate acum.",
         too_many_lines: "Coșul a atins numărul maxim de produse.",
         line_too_expensive: "Valoarea liniei depășește maximul permis.",
         not_in_cart: "Produsul nu mai este în coș.",
@@ -4766,6 +4770,20 @@ export const ro = {
         quantityTotal: (total: string, unit: string) => `În total: ${total} ${unit}`,
         /** Produs digital (Faza 14c, decizia 1): fără selector de cantitate. */
         digitalOnce: "Produs digital: se cumpără o singură dată (o bucată).",
+        /** Voucherul cadou (Faza 15c): destinatarul și mesajul. */
+        gift: {
+          title: "Cui îi trimiți voucherul",
+          recipient: "Emailul destinatarului",
+          recipientHelp:
+            "Voucherul ajunge pe această adresă după confirmarea plății. Poate fi și adresa ta.",
+          message: "Mesaj (opțional)",
+          messageHelp: (max: number) =>
+            `Apare în emailul destinatarului. Cel mult ${max} de caractere.`,
+          recipientInvalid: "Scrie un email valid al destinatarului.",
+          messageInvalid: (max: number) =>
+            `Mesajul are cel mult ${max} de caractere, fără semnele «<» și «>».`,
+          note: "Un voucher din fiecare valoare pe comandă. Se cumpără cu cont și nu se transformă în bani.",
+        },
         perUnit: (unit: string) => `/ ${unit}`,
         perStep: (label: string | null, step: string, unit: string) =>
           label ? `/ ${label} de ${step} ${unit}` : `/ ${step} ${unit}`,
