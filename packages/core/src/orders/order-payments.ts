@@ -18,7 +18,7 @@ export async function confirmBankTransferPaymentInTx(
   if (!states) throw new OrderError("ORDER_NOT_FOUND", "Comanda nu există", { orderId });
   const order = await tx.order.findUniqueOrThrow({
     where: { id: orderId },
-    select: { paymentMethod: true, totalMinor: true },
+    select: { paymentMethod: true, totalMinor: true, voucherAmountMinor: true },
   });
   if (order.paymentMethod !== "bank_transfer") {
     throw new OrderError(
@@ -47,7 +47,8 @@ export async function confirmBankTransferPaymentInTx(
     {
       type: "payment.confirmed",
       message: "Plata prin transfer bancar a fost confirmată; stocul a fost angajat",
-      data: { amountMinor: order.totalMinor },
+      // banii de încasat: totalul fără partea plătită cu voucher (Faza 15c)
+      data: { amountMinor: order.totalMinor - order.voucherAmountMinor },
       ...(options.actorLabel ? { actorLabel: options.actorLabel } : {}),
     },
     options.now,

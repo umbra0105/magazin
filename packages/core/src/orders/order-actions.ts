@@ -72,6 +72,11 @@ export async function cancelOrder(
         { paymentStatus: states.paymentStatus },
       );
     }
+    // la o comandă plătită integral cu voucher nu există bani de rambursat: valoarea se întoarce pe voucher
+    const { paymentMethod } = await tx.order.findUniqueOrThrow({
+      where: { id: orderId },
+      select: { paymentMethod: true },
+    });
     const change: {
       status: "cancelled";
       fulfillmentStatus: "cancelled";
@@ -84,9 +89,11 @@ export async function cancelOrder(
       change,
       {
         type: "order.cancelled",
-        message: held
-          ? "Comandă anulată de admin; plata rămâne încasată, de rambursat"
-          : "Comandă anulată de admin",
+        message: !held
+          ? "Comandă anulată de admin"
+          : paymentMethod === "voucher"
+            ? "Comandă anulată de admin; valoarea plătită cu voucher se întoarce pe voucher"
+            : "Comandă anulată de admin; plata rămâne încasată, de rambursat",
         data: { reason, paid: held },
         actorLabel: input.actorLabel,
       },

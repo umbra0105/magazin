@@ -41,13 +41,13 @@ export function OrderSummaryView({
       : order.fulfillmentStatus === "delivered");
   return (
     <div className="flex flex-col gap-8" data-order-summary-view>
-      {order.paymentNotice === "stock_lost" ? (
+      {order.paymentNotice ? (
         <p
           role="note"
           className="rounded-card bg-tone-warning-bg p-4 text-tone-warning-fg"
           data-payment-notice
         >
-          {m.stockLostNotice}
+          {order.paymentNotice === "voucher_lost" ? m.voucherLostNotice : m.stockLostNotice}
         </p>
       ) : null}
       <dl className="grid gap-4 sm:grid-cols-3">

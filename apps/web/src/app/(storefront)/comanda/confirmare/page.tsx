@@ -89,7 +89,13 @@ export default async function OrderConfirmationPage() {
                 : m.nextCod}
           </p>
         ) : summary.paymentMethod === "card" ? (
-          <p>{summary.paymentNotice === "stock_lost" ? m.stockLostNotice : m.nextCardPaid}</p>
+          <p>
+            {summary.paymentNotice === "stock_lost"
+              ? m.stockLostNotice
+              : summary.paymentNotice === "voucher_lost"
+                ? m.voucherLostNotice
+                : m.nextCardPaid}
+          </p>
         ) : (
           <>
             <p>

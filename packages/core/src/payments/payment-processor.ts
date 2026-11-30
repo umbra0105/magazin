@@ -15,6 +15,7 @@ import { StockError } from "../inventory/stock-errors";
 import { StockService } from "../inventory/stock-service";
 import { notifyAdmins, orderContext } from "../notifications/admin-notifications";
 import { addOrderEvent, lockOrder, transitionOrder } from "../orders/order-service";
+import { retakeVoucherHold } from "../vouchers/order-vouchers";
 import { flagAttention, lockPayment } from "./payment-db";
 import type { AttentionReason } from "./payment-errors";
 import {
@@ -364,6 +365,46 @@ async function handlePaid(
       );
       return;
     }
+    // voucherul comenzii (Faza 15c), eliberat între timp, se ia din nou; stocul e deja blocat, ca la plasare. Dacă soldul
+    // nu mai ajunge, comanda se anulează, iar suma de pe card se rambursează automat, prin același mecanism
+    if (!(await retakeVoucherHold(tx, orderId, now))) {
+      await markPaid(tx, payment, event, now);
+      await transitionOrder(
+        tx,
+        orderId,
+        { status: "cancelled", paymentStatus: "paid", fulfillmentStatus: "cancelled" },
+        {
+          type: "payment.voucher_lost",
+          message:
+            "Plata cu cardul a fost primită, dar voucherul folosit nu mai are soldul necesar. Comanda a fost anulată, iar suma plătită cu cardul va fi returnată.",
+          data: { amountMinor: payment.amountMinor },
+        },
+        now,
+      );
+      const released = await stock.release({ refType: ORDER_REF_TYPE, refId: orderId });
+      const committed = await stock.releaseCommitment({ refType: ORDER_REF_TYPE, refId: orderId });
+      await addOrderEvent(tx, orderId, {
+        type: "stock.released",
+        message: "Stocul comenzii anulate a fost eliberat",
+        data: { released, committedReleased: committed.released },
+      });
+      await tx.payment.updateMany({
+        where: { orderId, status: "pending", NOT: { id: payment.id } },
+        data: { status: "cancelled" },
+      });
+      await tx.paymentRetryToken.updateMany({
+        where: { orderId, usedAt: null },
+        data: { usedAt: now },
+      });
+      await attentionRefund(
+        "voucher_balance_lost",
+        "auto_late_payment",
+        `auto:voucher_lost:${payment.id}`,
+        "Rambursare automată: plată primită când voucherul folosit nu mai avea soldul necesar",
+        "refund.auto_requested",
+      );
+      return;
+    }
     await markPaid(tx, payment, event, now);
     // celelalte tentative rămase în așteptare nu mai au rost; jetoanele de reîncercare se invalidează
     await tx.payment.updateMany({
@@ -457,11 +498,16 @@ async function handleFailed(
       refType: ORDER_REF_TYPE,
       refId: payment.orderId,
     });
-    await addOrderEvent(tx, payment.orderId, {
-      type: "payment.failed",
-      message: "Plata cu cardul a eșuat sau a fost anulată; comanda așteaptă o nouă încercare",
-      data: { provider: payment.provider, status: event.rawStatus },
-    });
+    await addOrderEvent(
+      tx,
+      payment.orderId,
+      {
+        type: "payment.failed",
+        message: "Plata cu cardul a eșuat sau a fost anulată; comanda așteaptă o nouă încercare",
+        data: { provider: payment.provider, status: event.rawStatus },
+      },
+      now,
+    );
   }
 }
 

@@ -171,11 +171,16 @@ async function applyRefundConfirmed(tx: Db, refund: RefundRow, now: Date): Promi
       now,
     );
   } else {
-    await addOrderEvent(tx, refund.orderId, {
-      type: "payment.refunded",
-      message,
-      data: { refundId: refund.id, amountMinor: refund.amountMinor },
-    });
+    await addOrderEvent(
+      tx,
+      refund.orderId,
+      {
+        type: "payment.refunded",
+        message,
+        data: { refundId: refund.id, amountMinor: refund.amountMinor },
+      },
+      now,
+    );
   }
   // nicio altă rambursare în așteptare sau eșuată: se închide și alerta plății
   const open = await tx.refund.count({

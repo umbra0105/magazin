@@ -8,7 +8,7 @@ import { addOrderEvent, lockOrder } from "./order-service";
  * «Marchează plătit» pentru transferul bancar (Faza 11): adminul a văzut banii în extrasul de cont. Peste `confirmBankTransferPayment`
  * (rezervarea devine angajare, plata încasată, comanda «confirmed», `OrderEvent` `payment.confirmed` → emailul «Plată primită»):
  *  - cere SUMA primită și REFERINȚA din extras;
- *  - o sumă diferită de totalul comenzii se REFUZĂ fără decizie explicită (`acceptDifference`); cu decizie, plata se înregistrează
+ *  - o sumă diferită de cea de plată (totalul comenzii minus voucherul) se REFUZĂ fără decizie explicită (`acceptDifference`); cu decizie, plata se înregistrează
  *    cu suma primită (`capturedAmountMinor`) și intră în «necesită atenție» (`amount_mismatch`), ca diferența să nu se piardă;
  *  - e idempotentă: o comandă deja plătită nu se modifică și nu scrie alt eveniment;
  *  - permisiunea (`orders.mark_paid`) și auditul sunt ale acțiunii din admin.
@@ -52,7 +52,7 @@ export async function markBankTransferPaid(
     if (!states) throw new OrderError("ORDER_NOT_FOUND", "Comanda nu există", { orderId });
     const order = await tx.order.findUniqueOrThrow({
       where: { id: orderId },
-      select: { totalMinor: true, paymentMethod: true },
+      select: { totalMinor: true, voucherAmountMinor: true, paymentMethod: true },
     });
     if (order.paymentMethod !== "bank_transfer") {
       throw new OrderError(
@@ -61,13 +61,14 @@ export async function markBankTransferPaid(
       );
     }
     if (states.paymentStatus === "paid") return { alreadyPaid: true, differenceMinor: 0 };
-    const difference = input.amountMinor - order.totalMinor;
+    const payableMinor = order.totalMinor - order.voucherAmountMinor;
+    const difference = input.amountMinor - payableMinor;
     if (difference !== 0 && input.acceptDifference !== true) {
       throw new OrderError(
         "ORDER_PAYMENT_AMOUNT_MISMATCH",
         "Suma primită diferă de totalul comenzii: confirmă decizia explicit",
         {
-          expectedMinor: order.totalMinor,
+          expectedMinor: payableMinor,
           receivedMinor: input.amountMinor,
           differenceMinor: difference,
         },

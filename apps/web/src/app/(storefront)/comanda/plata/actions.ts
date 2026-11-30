@@ -46,12 +46,20 @@ export type RetryResult =
   | { ok: true; redirect: string }
   | {
       ok: false;
-      code: "forbidden" | "rate_limited" | "no_stock" | "expired" | "unavailable" | "failed";
+      code:
+        | "forbidden"
+        | "rate_limited"
+        | "no_stock"
+        | "voucher"
+        | "expired"
+        | "unavailable"
+        | "failed";
     };
 
 function describe(error: unknown): RetryResult {
   const code = errorCodeOf(error, ["PAYMENT_"]);
   if (code === "PAYMENT_RETRY_NO_STOCK") return { ok: false, code: "no_stock" };
+  if (code === "PAYMENT_RETRY_VOUCHER") return { ok: false, code: "voucher" };
   if (code === "PAYMENT_RETRY_EXPIRED") return { ok: false, code: "expired" };
   if (code === "PAYMENT_CARD_UNAVAILABLE") return { ok: false, code: "unavailable" };
   if (code === "PAYMENT_RETRY_UNAVAILABLE") return { ok: false, code: "expired" };

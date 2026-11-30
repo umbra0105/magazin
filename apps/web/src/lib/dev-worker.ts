@@ -53,6 +53,7 @@ export function startDevEmailWorker(): void {
           "payment-events-sweep",
           "payment-refunds-sweep",
           "order-expire-card",
+          "voucher-card-holds",
           "order-email-sweep",
           "offer-expire",
           "payment-reconcile",

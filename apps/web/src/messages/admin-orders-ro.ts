@@ -296,6 +296,7 @@ export const adminOrdersRo = {
         amount_mismatch: "Suma diferă de total",
         currency_mismatch: "Monedă diferită",
         stock_reservation_lost: "Plată după expirarea rezervării",
+        voucher_balance_lost: "Plată fără soldul de voucher necesar",
         late_payment_cancelled_order: "Plată pe comandă anulată",
         duplicate_payment: "Plată dublă",
         refund_manual_required: "Rambursare manuală necesară",

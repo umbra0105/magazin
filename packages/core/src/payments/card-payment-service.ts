@@ -18,6 +18,7 @@ import {
   setReservationExpiry,
   transitionOrder,
 } from "../orders/order-service";
+import { retakeVoucherHold } from "../vouchers/order-vouchers";
 import { lockPayment } from "./payment-db";
 import { PaymentError } from "./payment-errors";
 
@@ -164,12 +165,17 @@ export class CardPaymentService {
           refType: ORDER_REF_TYPE,
           refId: orderId,
         });
-        await addOrderEvent(tx, orderId, {
-          type: "payment.initiation_failed",
-          message:
-            "Plata cu cardul nu a putut fi pornită; comanda rămâne în așteptare și plata se poate reîncerca",
-          data: { code },
-        });
+        await addOrderEvent(
+          tx,
+          orderId,
+          {
+            type: "payment.initiation_failed",
+            message:
+              "Plata cu cardul nu a putut fi pornită; comanda rămâne în așteptare și plata se poate reîncerca",
+            data: { code },
+          },
+          now,
+        );
       }
     });
   }
@@ -268,6 +274,13 @@ export class CardPaymentService {
         }
         throw error;
       }
+      // voucherul comenzii (Faza 15c), eliberat odată cu rezervarea, se ia din nou; stocul se blochează înaintea lui
+      if (!(await retakeVoucherHold(tx, order.id, at))) {
+        throw new PaymentError(
+          "PAYMENT_RETRY_VOUCHER",
+          "Voucherul folosit la această comandă nu mai are soldul necesar, deci plata nu poate fi reluată. Poți plasa o comandă nouă.",
+        );
+      }
       // tentativele rămase în așteptare nu mai sunt valabile
       await tx.payment.updateMany({
         where: { orderId: order.id, status: "pending" },
@@ -284,7 +297,8 @@ export class CardPaymentService {
           orderId: order.id,
           provider: provider.code,
           method: "card",
-          amountMinor: order.totalMinor,
+          // cardul plătește totalul fără partea acoperită de voucher
+          amountMinor: order.totalMinor - order.voucherAmountMinor,
           attemptNo,
           mode: provider.mode,
           idempotencyKey: `card:${order.id}:${attemptNo}`,
@@ -317,6 +331,7 @@ export type CardPaymentState =
   | "failed" // refuzată sau anulată de client: se poate reîncerca
   | "cancelled" // comandă anulată (expirată sau de admin)
   | "stock_lost" // plată primită, dar produsele nu mai sunt în stoc: anulată, suma se returnează
+  | "voucher_lost" // plată primită, dar voucherul nu mai are soldul necesar: anulată, suma de pe card se returnează
   | "attention"; // suma/moneda nu corespund: o verificăm noi
 
 export interface CardPaymentView {
@@ -344,7 +359,11 @@ export async function readCardPaymentView(
       paymentStatus: true,
       paymentMethod: true,
       paymentRetryDeadlineAt: true,
-      events: { where: { type: "payment.stock_lost" }, select: { id: true }, take: 1 },
+      events: {
+        where: { type: { in: ["payment.stock_lost", "payment.voucher_lost"] } },
+        select: { type: true },
+        take: 1,
+      },
       payments: { orderBy: { attemptNo: "desc" }, take: 1 },
     },
   });
@@ -356,7 +375,8 @@ export async function readCardPaymentView(
     order.paymentRetryDeadlineAt !== null &&
     order.paymentRetryDeadlineAt > now;
   let state: CardPaymentState;
-  if (order.events.length > 0) state = "stock_lost";
+  const lost = order.events[0]?.type;
+  if (lost) state = lost === "payment.voucher_lost" ? "voucher_lost" : "stock_lost";
   else if (order.status === "cancelled") state = "cancelled";
   else if (order.paymentStatus === "paid" || order.paymentStatus === "partially_refunded")
     state = "paid";

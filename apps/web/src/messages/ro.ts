@@ -611,6 +611,10 @@ export const ro = {
           label: "Fără stoc după plată",
           help: "Plata a ajuns după expirarea rezervării, iar produsele nu mai erau în stoc. Comanda a fost anulată și s-a cerut rambursarea automată. Urmărește starea rambursării mai jos.",
         },
+        voucher_balance_lost: {
+          label: "Fără sold pe voucher după plată",
+          help: "Plata cu cardul a ajuns când voucherul folosit nu mai avea soldul necesar. Comanda a fost anulată și s-a cerut rambursarea automată a sumei de pe card. Urmărește starea rambursării mai jos.",
+        },
         late_payment_cancelled_order: {
           label: "Plată pe comandă anulată",
           help: "Plata a ajuns după anularea comenzii. S-a cerut rambursarea automată; urmărește starea ei mai jos.",
@@ -4289,6 +4293,10 @@ export const ro = {
           title: "Comanda a fost anulată",
           body: "Plata a ajuns după expirarea rezervării, iar produsele nu mai sunt în stoc. Comanda a fost anulată, iar suma plătită va fi returnată.",
         },
+        voucherLost: {
+          title: "Comanda a fost anulată",
+          body: "Plata cu cardul a ajuns după ce voucherul folosit nu mai avea soldul necesar. Comanda a fost anulată, iar suma plătită cu cardul va fi returnată.",
+        },
         attention: {
           title: "Verificăm plata",
           body: "Suma sau moneda raportată de procesator nu corespunde comenzii. O verificăm noi și te contactăm; nu ai nimic de făcut acum.",
@@ -4303,6 +4311,8 @@ export const ro = {
         noStock:
           "Produsele din comandă nu mai sunt în stoc în cantitatea comandată, deci plata nu poate fi reluată. Nu s-a încasat nimic.",
         expired: "Termenul de reîncercare a expirat.",
+        voucher:
+          "Voucherul folosit la această comandă nu mai are soldul necesar, deci plata nu poate fi reluată. Nu s-a încasat nimic. Poți plasa o comandă nouă.",
       },
       link: {
         title: "Plătește comanda",
@@ -4346,6 +4356,8 @@ export const ro = {
       nextCardPaid: "Plata cu cardul a fost confirmată, iar comanda este confirmată.",
       stockLostNotice:
         "Plata a ajuns după expirarea rezervării, iar produsele nu mai sunt în stoc. Comanda a fost anulată, iar suma plătită va fi returnată.",
+      voucherLostNotice:
+        "Plata cu cardul a ajuns după ce voucherul folosit nu mai avea soldul necesar. Comanda a fost anulată, iar suma plătită cu cardul va fi returnată.",
       nextTransfer: (deadline: string) =>
         `Plătește prin transfer bancar până la ${deadline}. Rezervăm produsele până atunci; după termen comanda se anulează automat.`,
       // comandă 100% digitală cu transfer bancar (Faza 14c): nu există stoc rezervat, accesul vine după confirmarea plății

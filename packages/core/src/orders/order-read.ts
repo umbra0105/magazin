@@ -72,10 +72,13 @@ export interface OrderSummary {
   installationRequested: boolean;
   /**
    * Mesaje pentru client legate de plată: `stock_lost` = plata a ajuns după expirarea rezervării, produsele nu mai erau în stoc,
-   * comanda a fost anulată și suma plătită va fi returnată (fără să spunem «rambursat» până nu e confirmat; textul îl dă interfața).
+   * comanda a fost anulată și suma plătită va fi returnată (fără să spunem «rambursat» până nu e confirmat; textul îl dă interfața);
+   * `voucher_lost` (Faza 15c) = la fel, dar voucherul folosit nu mai avea soldul necesar.
    */
-  paymentNotice: "stock_lost" | null;
+  paymentNotice: "stock_lost" | "voucher_lost" | null;
 }
+
+const PAYMENT_NOTICE_EVENTS: string[] = ["payment.stock_lost", "payment.voucher_lost"];
 
 const SELECT = {
   number: true,
@@ -96,7 +99,11 @@ const SELECT = {
   totalMinor: true,
   installationRequested: true,
   digitalConsentText: true,
-  events: { where: { type: "payment.stock_lost" }, select: { id: true }, take: 1 },
+  events: {
+    where: { type: { in: PAYMENT_NOTICE_EVENTS } },
+    select: { type: true },
+    take: 1,
+  },
   lines: {
     orderBy: { createdAt: "asc" },
     select: {
@@ -189,7 +196,11 @@ function toSummary(row: Row): OrderSummary {
         }
       : {}),
     installationRequested: row.installationRequested,
-    paymentNotice: row.events.length > 0 ? "stock_lost" : null,
+    paymentNotice: !row.events[0]
+      ? null
+      : row.events[0].type === "payment.voucher_lost"
+        ? "voucher_lost"
+        : "stock_lost",
   };
 }
 

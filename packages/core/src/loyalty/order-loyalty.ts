@@ -45,6 +45,7 @@ export const LOYALTY_EVENT_TYPES: readonly string[] = [
   "order.delivered",
   "order.picked_up",
   "payment.stock_lost",
+  "payment.voucher_lost",
   "payment.refunded",
   "digital.fulfilled",
   "digital.granted",

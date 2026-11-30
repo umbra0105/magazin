@@ -2,7 +2,7 @@ import type { CardPaymentView } from "@ecom/core";
 import { formatDateTime } from "./format-date";
 
 export interface PaymentStateDto {
-  state: "checking" | "paid" | "failed" | "cancelled" | "stock_lost" | "attention";
+  state: "checking" | "paid" | "failed" | "cancelled" | "stock_lost" | "voucher_lost" | "attention";
   canRetry: boolean;
   orderNumber: string;
   /** Până când se poate reîncerca (text în ora magazinului), sau `null`. */
