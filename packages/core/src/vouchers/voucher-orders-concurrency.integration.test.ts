@@ -19,7 +19,11 @@ import {
   purgeStockLeftovers,
   type StockContext,
 } from "../test-utils/stock-fixtures";
+import { confirmBankTransferPayment } from "../orders/order-payments";
 import { releaseExpiredCardVoucherHolds } from "./voucher-card-holds";
+import { activateVoucherProduct, findVoucherProduct } from "./voucher-product";
+import { createDueVouchers, warnExpiringVouchers } from "./voucher-purchase";
+import { VOUCHER_CONSENT_DEFAULT_VERSION } from "./voucher-settings";
 import { issueVoucher, heldForOrder, verifyVoucherBalances } from "./voucher-ledger";
 import { inTx } from "../db-tx";
 
@@ -46,6 +50,7 @@ let localityCode = 0;
 const sirutaCodes: number[] = [];
 const users: string[] = [];
 const vouchers: string[] = [];
+let createdVoucherProductId: string | null = null;
 
 const storage = new LocalStorageDriver({
   rootDir: "unused-in-test",
@@ -171,7 +176,15 @@ afterAll(async () => {
   await db.refund.deleteMany({ where: { orderId: { in: orders } } });
   await purgeStockContext(db, ctx);
   await db.order.deleteMany({ where: { id: { in: orders } } });
-  await db.voucher.deleteMany({ where: { id: { in: vouchers } } });
+  await db.voucher.deleteMany({
+    where: { OR: [{ id: { in: vouchers } }, { purchasedOrderId: { in: orders } }] },
+  });
+  await db.emailDispatch.deleteMany({
+    where: { OR: vouchers.map((id) => ({ eventKey: `voucher-warning:${id}` })) },
+  });
+  if (createdVoucherProductId) {
+    await db.product.deleteMany({ where: { id: createdVoucherProductId } });
+  }
   await db.user.deleteMany({ where: { id: { in: users } } });
   await db.sirutaUnit.deleteMany({ where: { code: { in: sirutaCodes } } });
   if (!channelExisted) await db.salesChannel.deleteMany({ where: { code: "web" } });
@@ -415,6 +428,94 @@ describe("cereri simultane pe comenzi cu voucher", () => {
       }
       expect(await balanceOf(voucher.id)).toBe(0);
       await consistent(voucher.id);
+    }
+  });
+});
+
+describe("joburile voucherelor rulate simultan", () => {
+  it("trei joburi de creare deodată pe aceeași comandă plătită: un singur voucher și un singur rând de email per destinatar", async () => {
+    const existed = (await findVoucherProduct(db)) !== null;
+    const { productId } = await activateVoucherProduct(db, {
+      title: "Voucher cadou",
+      optionName: "Valoare",
+      valueLabel: (price) => `${price / 100} lei`,
+    });
+    if (!existed) createdVoucherProductId = productId;
+    const gift = await db.productVariant.findFirstOrThrow({
+      where: { productId, price: 20_000 },
+    });
+    for (let round = 0; round < ROUNDS; round += 1) {
+      const id = `vco_${tag}_${randomUUID().slice(0, 12)}`;
+      await db.user.create({
+        data: { id, name: "Cumpărător", email: `${id}@exemplu.test`, emailVerified: true },
+      });
+      users.push(id);
+      const owner: CartOwner = { kind: "user", userId: id };
+      await createCart(db).add(owner, {
+        variantId: gift.id,
+        quantity: "minimum",
+        gift: { recipientEmail: `dest-${id}@exemplu.test`, message: "" },
+      });
+      const checkout = checkoutService();
+      const preview = await checkout.preview({
+        owner,
+        destination: null,
+        paymentMethod: "bank_transfer",
+      });
+      const placed = await checkout.place(owner, {
+        idempotencyKey: randomUUID(),
+        expectedTotalMinor: preview.totals!.totalMinor,
+        contact: { email: `${id}@exemplu.test`, phone: "0722123456" },
+        billing: {
+          sameAsShipping: false,
+          address: {
+            fullName: "Ion Popescu",
+            phone: "0722123456",
+            countyCode: COUNTY,
+            localityCode,
+            street: "Str. Exemplu 1",
+            postalCode: "123456",
+          },
+        },
+        company: null,
+        paymentMethod: "bank_transfer",
+        consent: { accepted: true, version: CHECKOUT_TERMS_CONSENT.version },
+        voucherConsent: { accepted: true, version: VOUCHER_CONSENT_DEFAULT_VERSION },
+      });
+      await confirmBankTransferPayment(db, placed.orderId, { now: new Date() });
+      const now = new Date();
+      await Promise.all([1, 2, 3].map(() => createDueVouchers(db, { now })));
+      const made = await db.voucher.findMany({ where: { purchasedOrderId: placed.orderId } });
+      expect(made).toHaveLength(1);
+      vouchers.push(made[0]!.id);
+      await consistent(made[0]!.id);
+      const mails = await db.emailDispatch.findMany({
+        where: { orderId: placed.orderId, template: { startsWith: "voucher." } },
+      });
+      expect(mails.map((m) => m.template).sort()).toEqual([
+        "voucher.purchased",
+        "voucher.received",
+      ]);
+    }
+  });
+
+  it("trei joburi de avertizare deodată: un singur email pe voucher", async () => {
+    for (let round = 0; round < ROUNDS; round += 1) {
+      const made = await inTx(db, (tx) =>
+        issueVoucher(tx, {
+          valueMinor: 20_000,
+          expiresAt: new Date(Date.now() + 5 * 86_400_000),
+          prefix: "",
+          now: new Date(),
+          email: `warn-${tag}-${round}@exemplu.test`,
+        }),
+      );
+      vouchers.push(made.voucherId);
+      const now = new Date();
+      await Promise.all([1, 2, 3].map(() => warnExpiringVouchers(db, { now })));
+      expect(
+        await db.emailDispatch.count({ where: { eventKey: `voucher-warning:${made.voucherId}` } }),
+      ).toBe(1);
     }
   });
 });
