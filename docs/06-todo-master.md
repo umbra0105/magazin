@@ -719,7 +719,7 @@ Motiv (verificarea utilizatorului la Faza 15b): comanda cu ramburs și ridicare 
 - [x] Checkout: «Vei primi X puncte» / «Creează cont și primești X puncte» sub totalul de plată, calculat de nucleu _(`6a59a3f`: paritate pe 26 de coșuri)_
 - [x] «Descarcă datele» include punctele de loialitate (identic cu azi fără puncte); întrebarea nouă pentru avocat _(`348ded9`; `INTREBARI-AVOCAT` 13.1 și 13.2)_
 - [x] Admin, rambursarea unui retur: «Se întorc N puncte clientului», calculat de funcția rambursării efective _(`43df9bd`)_
-- [ ] E2E, mutanți, `verify:full` o singură dată pe codul final, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă»
+- [~] E2E, mutanți, `verify:full` o singură dată pe codul final, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» _(🛑 rezolvat 2026-11-30, varianta A: a treia `verify:full` autorizată după două picări cu cauze diferite; vezi PROGRESS, «Deviație de proces consemnată»)_
 
 ## Documentație: puncte de reconciliat între `18` / `19` și documentele existente (2026-11-13)
 Verificare făcută la intrarea documentelor 18 și 19: fără credențiale sau date personale în ele, iar linkurile dintre ele sunt corecte. **Regula: documentul existent câștigă până decide utilizatorul.** Fiecare punct se reia la începutul fazei care folosește regula, iar 18 și 19 se ajustează atunci (nu înainte).
