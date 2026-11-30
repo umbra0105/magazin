@@ -4141,9 +4141,34 @@ export const ro = {
       placeOrder: "Plasează comanda",
       placing: "Se plasează comanda…",
       draftNotice: "Textele juridice sunt în curs de redactare.",
+      /** Voucherul cadou (Faza 15c). */
+      voucher: {
+        title: "Ai un voucher cadou?",
+        help: "Voucherul e o plată, nu o reducere: se scade din suma de plătit. Nu se transformă în bani și nu se folosește împreună cu punctele.",
+        codeLabel: "Codul voucherului",
+        apply: "Aplică voucherul",
+        applying: "Se verifică…",
+        remove: "Renunță la voucher",
+        empty: "Scrie codul voucherului.",
+        applied: (balance: string, remaining: string) =>
+          `Voucher aplicat. Sold: ${balance}; după comandă rămân ${remaining}.`,
+        line: (lastFour: string) => `Voucher …${lastFour}`,
+        payable: "De plătit",
+        blockedByPoints:
+          "Pe aceeași comandă folosești fie puncte, fie voucher: renunță la puncte ca să folosești un voucher.",
+        dropPoints: "Renunță la puncte și folosește un voucher",
+        dropVoucher: "Renunță la voucher și folosește punctele",
+        paymentLabel: "Voucher cadou",
+        paymentHelp: "Voucherul acoperă toată comanda: nu mai ai nimic de plătit.",
+        consentTitle: "Cumpărarea unui voucher cadou",
+        consentRequired: "Bifează acordul pentru voucher ca să poți plasa comanda.",
+        accessNote: "Voucherul cadou se trimite pe email destinatarului, după confirmarea plății.",
+      },
       /** Punctele de loialitate (Faza 15b). */
       loyalty: {
         title: "Puncte de loialitate",
+        blockedByVoucher:
+          "Pe aceeași comandă folosești fie puncte, fie voucher: renunță la voucher ca să folosești punctele.",
         balance: (points: string, value: string) => `Ai ${points} (${value}). Folosește-le?`,
         max: (points: string, value: string) =>
           `La comanda aceasta poți folosi cel mult ${points} (${value}). Transportul se plătește mereu în bani.`,
@@ -4178,6 +4203,17 @@ export const ro = {
           "Totalul comenzii s-a schimbat față de cel afișat. L-am actualizat; verifică-l și plasează din nou.",
         ORDER_CART_CHANGED:
           "Coșul s-a schimbat în timp ce plasai comanda. Verifică-l și încearcă din nou.",
+        VOUCHER_INVALID: "Cod invalid sau expirat",
+        VOUCHER_BALANCE_CHANGED:
+          "Soldul voucherului s-a schimbat între timp. Am actualizat suma; verifică-o și plasează din nou.",
+        VOUCHER_WITH_POINTS:
+          "Pe aceeași comandă folosești fie puncte, fie voucher: renunță la una dintre variante ca să o folosești pe cealaltă.",
+        VOUCHER_NOT_APPLICABLE:
+          "Un voucher cadou nu poate plăti alt voucher cadou: adaugă și alte produse ca să îl folosești.",
+        VOUCHER_UNAVAILABLE: "Voucherele cadou nu pot fi folosite acum.",
+        VOUCHER_RECIPIENT_REQUIRED: "Scrie emailul destinatarului voucherului.",
+        VOUCHER_RATE_LIMITED: "Prea multe coduri greșite. Încearcă din nou mai târziu.",
+        ORDER_VOUCHER_CONSENT_REQUIRED: "Bifează acordul pentru voucher ca să poți plasa comanda.",
         ORDER_CART_NOT_READY: "Coșul are produse care cer o decizie. Revino în coș și verifică-le.",
         ORDER_OFFER_UNAVAILABLE: "Metoda de livrare aleasă nu mai este disponibilă. Alege alta.",
         ORDER_PAYMENT_METHOD_UNAVAILABLE:

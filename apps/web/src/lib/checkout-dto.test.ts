@@ -248,3 +248,94 @@ describe("punctele de loialitate în previzualizare (Faza 15b)", () => {
     expect(dto({ ...member, earnEstimate: 0 }).loyalty?.note).toBeNull();
   });
 });
+
+describe("voucherul cadou în previzualizare (Faza 15c)", () => {
+  const spaces = (text: string | null | undefined) => (text ?? "").replace(/\s/g, " ");
+  const totals = {
+    subtotalMinor: 30_000,
+    shippingMinor: 0,
+    codFeeMinor: 0,
+    shippingTaxMinor: 0,
+    codFeeTaxMinor: 0,
+    taxMinor: 5_207,
+    totalMinor: 30_000,
+  };
+  const withVoucher = (extra: Record<string, unknown>) =>
+    ({ ...preview([PICKUP], PICKUP), totals, ...extra }) as unknown as CheckoutPreview;
+  const dto = (extra: Record<string, unknown>) =>
+    toCheckoutPreviewDto(withVoucher(extra), FORMAT, LIMITS, { isCompany: false });
+
+  it("fără voucher, datele nu au niciun câmp în plus", () => {
+    const result = dto({});
+    expect(result).not.toHaveProperty("voucher");
+    expect(result).not.toHaveProperty("voucherConsent");
+    expect(result.totals).not.toHaveProperty("voucher");
+  });
+
+  it("aplicat: linia «Voucher …XXXX» cu minus, apoi «de plătit» și soldul de după", () => {
+    const result = dto({
+      voucher: {
+        offered: true,
+        error: null,
+        applied: {
+          lastFour: "AB2C",
+          balanceMinor: 50_000,
+          amountMinor: 20_000,
+          remainingMinor: 30_000,
+          payableMinor: 10_000,
+        },
+      },
+    });
+    expect(result.totals?.voucher).toMatchObject({ label: "Voucher …AB2C" });
+    expect(spaces(result.totals?.voucher?.amountText)).toBe("−200,00 RON");
+    expect(spaces(result.totals?.voucher?.payableText)).toBe("100,00 RON");
+    expect(spaces(result.voucher?.appliedText)).toContain("Sold: 500,00 RON");
+    expect(spaces(result.voucher?.appliedText)).toContain("rămân 300,00 RON");
+    // totalul comenzii rămâne cel dinaintea voucherului, el se trimite la plasare
+    expect(result.totals?.totalMinor).toBe(30_000);
+    expect(result.voucher).toMatchObject({ amountMinor: 20_000, errorText: null });
+  });
+
+  it("cod greșit: doar mesajul general, fără nicio linie de voucher în totaluri", () => {
+    const result = dto({
+      voucher: {
+        offered: true,
+        applied: null,
+        error: { code: "VOUCHER_INVALID", message: "Cod invalid sau expirat" },
+      },
+    });
+    expect(result.voucher).toMatchObject({
+      appliedText: null,
+      amountMinor: null,
+      errorText: "Cod invalid sau expirat",
+    });
+    expect(result.totals).not.toHaveProperty("voucher");
+  });
+
+  it("metoda «voucher» are numele și explicația ei", () => {
+    const result = dto({ methods: [{ method: "voucher", available: true }] });
+    expect(result.methods).toMatchObject([
+      { method: "voucher", label: "Voucher cadou", available: true },
+    ]);
+  });
+
+  it("bifa de la cumpărarea unui voucher vine cu textul și versiunea ei", () => {
+    const result = dto({ giftVoucher: { consent: { text: "Text", version: "v1" } } });
+    expect(result.voucherConsent).toEqual({ text: "Text", version: "v1" });
+  });
+
+  it("cu voucher aplicat, punctele spun de ce nu se pot folosi", () => {
+    const result = dto({
+      loyalty: {
+        signedIn: true,
+        earns: true,
+        balance: 100,
+        redeem: null,
+        appliedPoints: 0,
+        earnEstimate: 0,
+        blockedByVoucher: true,
+      },
+    });
+    expect(result.loyalty?.blockedText).toContain("fie puncte, fie voucher");
+  });
+});

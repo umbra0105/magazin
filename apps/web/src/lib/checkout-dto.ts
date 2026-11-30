@@ -36,7 +36,7 @@ export interface CheckoutOfferDto {
 }
 
 export interface CheckoutMethodDto {
-  method: "cod" | "bank_transfer" | "card";
+  method: "cod" | "bank_transfer" | "card" | "voucher";
   available: boolean;
   label: string;
   helpText: string;
@@ -51,10 +51,26 @@ export interface CheckoutLoyaltyDto {
   appliedText: string | null;
   /** «Primești X puncte…» sau, la oaspete, «Creează cont și primești X puncte…». */
   note: string | null;
+  /** Faza 15c: de ce punctele nu se pot folosi acum (e aplicat un voucher). */
+  blockedText?: string;
+}
+
+/** Voucherul cadou la finalizarea comenzii (Faza 15c). Codul întreg nu se întoarce niciodată în browser. */
+export interface CheckoutVoucherDto {
+  /** Câmpul de cod se oferă (coșul are și altceva decât vouchere). */
+  offered: boolean;
+  appliedText: string | null;
+  /** Suma reținută afișată, trimisă înapoi la plasare; `null` fără voucher aplicat. */
+  amountMinor: number | null;
+  errorText: string | null;
 }
 
 export interface CheckoutPreviewDto {
   loyalty: CheckoutLoyaltyDto | null;
+  /** Doar cu voucherele pornite; lipsește altfel. */
+  voucher?: CheckoutVoucherDto;
+  /** Bifa de la cumpărarea unui voucher cadou, când coșul are unul. */
+  voucherConsent?: { text: string; version: string };
   blocked: { code: string; message: string } | null;
   /** Faza 14c: coșul are produse digitale / doar produse digitale (fără pas de livrare, fără ramburs). */
   digital: { present: boolean; only: boolean };
@@ -75,6 +91,8 @@ export interface CheckoutPreviewDto {
     vatText: string;
     totalText: string;
     totalMinor: number;
+    /** Faza 15c: voucherul e o plată, deci apare SUB total, urmat de «De plătit». */
+    voucher?: { label: string; amountText: string; payableText: string };
   } | null;
 }
 
@@ -130,6 +148,15 @@ function methodDto(
 ): CheckoutMethodDto {
   const text = m();
   const money = (minor: number) => formatMoney(minor, format.currency, format.locale);
+  if (entry.method === "voucher") {
+    return {
+      method: "voucher",
+      available: true,
+      label: text.voucher.paymentLabel,
+      helpText: text.voucher.paymentHelp,
+      reasonText: null,
+    };
+  }
   if (entry.method === "card") {
     return {
       method: "card",
@@ -215,6 +242,23 @@ function loyaltyDto(
         ? text.applied(pointsText(loyalty.appliedPoints), value(loyalty.appliedPoints))
         : null,
     note: pointsNote(loyalty),
+    ...(loyalty.blockedByVoucher ? { blockedText: text.blockedByVoucher } : {}),
+  };
+}
+
+function voucherDto(
+  voucher: NonNullable<CheckoutPreview["voucher"]>,
+  money: (minor: number) => string,
+): CheckoutVoucherDto {
+  const text = m().voucher;
+  const applied = voucher.applied;
+  return {
+    offered: voucher.offered,
+    appliedText: applied
+      ? text.applied(money(applied.balanceMinor), money(applied.remainingMinor))
+      : null,
+    amountMinor: applied?.amountMinor ?? null,
+    errorText: voucher.error?.message ?? null,
   };
 }
 
@@ -228,8 +272,11 @@ export function toCheckoutPreviewDto(
   const money = (minor: number) => formatMoney(minor, format.currency, format.locale);
   const offers = preview.shipping?.offers.map((offer) => offerDto(offer, format)) ?? [];
   const reference = preview.selectedOffer ?? preview.shipping?.offers[0] ?? null;
+  const applied = preview.voucher?.applied ?? null;
   return {
     loyalty: loyaltyDto(preview, money),
+    ...(preview.voucher ? { voucher: voucherDto(preview.voucher, money) } : {}),
+    ...(preview.giftVoucher ? { voucherConsent: preview.giftVoucher.consent } : {}),
     blocked: preview.blocked,
     digital: preview.digital ?? { present: false, only: false },
     destination: preview.destination,
@@ -256,6 +303,15 @@ export function toCheckoutPreviewDto(
           vatText: money(preview.totals.taxMinor),
           totalText: money(preview.totals.totalMinor),
           totalMinor: preview.totals.totalMinor,
+          ...(applied
+            ? {
+                voucher: {
+                  label: text.voucher.line(applied.lastFour),
+                  amountText: `−${money(applied.amountMinor)}`,
+                  payableText: money(preview.totals.totalMinor - applied.amountMinor),
+                },
+              }
+            : {}),
         }
       : null,
   };

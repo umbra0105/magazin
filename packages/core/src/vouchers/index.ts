@@ -2,6 +2,7 @@ export * from "./order-vouchers";
 export * from "./voucher-card-holds";
 export * from "./voucher-admin";
 export * from "./voucher-admin-service";
+export * from "./voucher-attempts";
 export * from "./voucher-codes";
 export * from "./voucher-errors";
 export * from "./voucher-ledger";
