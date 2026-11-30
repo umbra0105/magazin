@@ -3,7 +3,9 @@ import { getDb } from "@ecom/db";
 import { LocalStorageDriver, deriveSigningKey } from "@ecom/integrations";
 import { CatalogReader, type CatalogSettings } from "../storefront/catalog-reader";
 import { harness, type Harness } from "../test-utils/checkout-fixtures";
-import { VOUCHER_TEXTS, enableVouchers } from "../test-utils/voucher-fixtures";
+import { VOUCHER_TEXTS, enableVouchers, makeVoucher } from "../test-utils/voucher-fixtures";
+import { createUser } from "../test-utils/digital-fixtures";
+import { listCustomerVouchers } from "./voucher-account";
 import { activateVoucherProduct } from "./voucher-product";
 
 /**
@@ -80,6 +82,31 @@ describe("produsul «Voucher cadou» în vitrină", () => {
       const page = await reader.getProduct(product.product.slug, SETTINGS);
       expect(page).not.toBeNull();
       expect(page).not.toHaveProperty("isGiftVoucher");
+    });
+  });
+});
+
+describe("«Voucherele mele»", () => {
+  it("doar voucherele trimise pe emailul VERIFICAT al contului, fără codul întreg", async () => {
+    await harness(async (h) => {
+      await enableVouchers(h.tx);
+      const owner = await createUser(h.tx, true);
+      const other = await createUser(h.tx, true);
+      const mine = await makeVoucher(h.tx, 30_000, { email: owner.email.toUpperCase() });
+      await makeVoucher(h.tx, 40_000, { email: other.email });
+      await makeVoucher(h.tx, 50_000);
+      const account = { id: owner.id, email: owner.email, emailVerified: true };
+      const rows = await listCustomerVouchers(h.tx, account);
+      expect(rows).toMatchObject([
+        {
+          lastFour: mine.code.slice(-4),
+          balanceMinor: 30_000,
+          valueMinor: 30_000,
+          status: "active",
+        },
+      ]);
+      expect(JSON.stringify(rows)).not.toContain(mine.code);
+      expect(await listCustomerVouchers(h.tx, { ...account, emailVerified: false })).toEqual([]);
     });
   });
 });

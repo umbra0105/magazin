@@ -20,6 +20,8 @@ export interface OrderSummaryLine {
   lineTotalMinor: number;
   stockState: string;
   leadTimeDays: number | null;
+  /** Linia unui voucher cadou cumpărat (Faza 15c). */
+  isGiftVoucher?: boolean;
 }
 
 export interface OrderSummary {
@@ -196,6 +198,7 @@ function toSummary(row: Row): OrderSummary {
       lineTotalMinor: line.lineTotalMinor,
       stockState: line.stockState,
       leadTimeDays: line.leadTimeDays,
+      ...(line.isGiftVoucher ? { isGiftVoucher: true } : {}),
     })),
     totals: {
       subtotalMinor: row.subtotalMinor,

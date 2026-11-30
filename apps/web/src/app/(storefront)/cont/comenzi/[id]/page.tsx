@@ -136,6 +136,18 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ i
               <dt>{m.detail.total}</dt>
               <dd>{format.money(order.totalMinor)}</dd>
             </div>
+            {order.voucher ? (
+              <>
+                <div className="flex justify-between" data-order-voucher>
+                  <dt>{m.vouchers.name(order.voucher.lastFour)}</dt>
+                  <dd>−{format.money(order.voucher.amountMinor)}</dd>
+                </div>
+                <div className="flex justify-between text-base font-semibold">
+                  <dt>{getMessages().storefront.checkout.voucher.payable}</dt>
+                  <dd>{format.money(order.voucher.payableMinor)}</dd>
+                </div>
+              </>
+            ) : null}
           </dl>
         </StoreCard>
         {loyalty ? (

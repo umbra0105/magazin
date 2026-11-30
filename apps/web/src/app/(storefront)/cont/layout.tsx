@@ -24,10 +24,11 @@ export const dynamic = "force-dynamic";
  */
 export default async function AccountLayout({ children }: { children: ReactNode }) {
   const { user } = await requireCustomer("/cont");
-  const [wishlist, digital, loyalty] = await Promise.all([
+  const [wishlist, digital, loyalty, vouchers] = await Promise.all([
     isFlagOn("wishlist"),
     hasDigitalProducts(getDb(), user.id),
     isFlagOn("loyalty"),
+    isFlagOn("vouchers"),
   ]);
   const items: AccountNavItem[] = [
     { href: "/cont", label: m.nav.dashboard },
@@ -39,6 +40,7 @@ export default async function AccountLayout({ children }: { children: ReactNode 
     { href: "/cont/adrese", label: m.nav.addresses },
     ...(wishlist ? [{ href: "/cont/favorite", label: m.nav.favorites }] : []),
     ...(loyalty ? [{ href: "/cont/puncte", label: m.nav.points }] : []),
+    ...(vouchers ? [{ href: "/cont/vouchere", label: m.nav.vouchers }] : []),
     { href: "/cont/date-personale", label: m.nav.profile },
   ];
   return (

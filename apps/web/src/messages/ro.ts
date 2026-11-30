@@ -4398,6 +4398,11 @@ export const ro = {
       nextCardPaid: "Plata cu cardul a fost confirmată, iar comanda este confirmată.",
       stockLostNotice:
         "Plata a ajuns după expirarea rezervării, iar produsele nu mai sunt în stoc. Comanda a fost anulată, iar suma plătită va fi returnată.",
+      /** Voucherul cadou pe pagina comenzii (Faza 15c). */
+      voucherRemaining: "Sold rămas pe voucher după această comandă",
+      nextVoucherPaid:
+        "Comanda e plătită integral cu voucherul și confirmată: nu mai ai nimic de plătit.",
+      transferAmount: "Suma de plătit prin transfer",
       voucherLostNotice:
         "Plata cu cardul a ajuns după ce voucherul folosit nu mai avea soldul necesar. Comanda a fost anulată, iar suma plătită cu cardul va fi returnată.",
       nextTransfer: (deadline: string) =>
@@ -4433,6 +4438,7 @@ export const ro = {
         cod: "Ramburs (la livrare)",
         bank_transfer: "Transfer bancar",
         card: "Card online",
+        voucher: "Voucher cadou",
       } as Record<string, string>,
       // ridicare personală: același ramburs, plătit în magazin
       paymentMethodsPickup: {

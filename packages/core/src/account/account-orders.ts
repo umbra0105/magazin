@@ -1,4 +1,5 @@
 import { compareQuantity, quantityFromTicks } from "@ecom/shared";
+import { voucherLastFour } from "../vouchers/voucher-codes";
 import type { Db } from "../db-tx";
 import { orderLoyaltyView, type OrderLoyaltyView } from "../loyalty/loyalty-read";
 import { loadReturnableLines, type ReturnableLine } from "../returns/return-lines";
@@ -169,6 +170,8 @@ export interface AccountOrderDetail {
   loyalty: OrderLoyaltyView | null;
   taxMinor: number;
   totalMinor: number;
+  /** Voucherul cadou folosit (Faza 15c); lipsește fără voucher. Niciodată codul întreg. */
+  voucher?: { lastFour: string; amountMinor: number; payableMinor: number };
   lines: AccountOrderLine[];
   shippingAddress: AccountAddressView | null;
   billingAddress: AccountAddressView | null;
@@ -217,6 +220,9 @@ export async function getAccountOrder(
       status: true,
       paymentStatus: true,
       fulfillmentStatus: true,
+      voucherAmountMinor: true,
+      // codul se folosește doar pentru ultimele 4 caractere
+      voucher: { select: { code: true } },
       paymentMethod: true,
       subtotalMinor: true,
       shippingMinor: true,
@@ -324,6 +330,15 @@ export async function getAccountOrder(
     discountMinor: order.discountMinor,
     taxMinor: order.taxMinor,
     totalMinor: order.totalMinor,
+    ...(order.voucherAmountMinor > 0 && order.voucher
+      ? {
+          voucher: {
+            lastFour: voucherLastFour(order.voucher.code),
+            amountMinor: order.voucherAmountMinor,
+            payableMinor: order.totalMinor - order.voucherAmountMinor,
+          },
+        }
+      : {}),
     lines: order.lines,
     shippingAddress: view("shipping"),
     billingAddress: view("billing"),

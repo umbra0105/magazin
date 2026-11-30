@@ -1,5 +1,6 @@
 export * from "./order-vouchers";
 export * from "./voucher-card-holds";
+export * from "./voucher-account";
 export * from "./voucher-admin";
 export * from "./voucher-admin-service";
 export * from "./voucher-attempts";
