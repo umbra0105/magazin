@@ -170,15 +170,12 @@ export const adminReturnsRo = {
     title: "Retururi",
     none: "Comanda nu are retururi.",
     open: "Deschide",
-    markPickedUp: "Marchează ridicată",
-    markPickedUpHint:
-      "Pornește fereastra de retur a clientului. Doar pentru comenzile cu ridicare personală.",
-    pickedUpDone: "Comanda a fost marcată ca ridicată.",
-    pickupErrors: {
-      ORDER_PICKUP_INVALID:
-        "Comanda nu poate fi marcată ca ridicată (nu e cu ridicare personală sau nu e confirmată).",
-      failed: "Nu s-a putut marca comanda ca ridicată.",
-    } as Record<string, string>,
+    windowNotStarted:
+      "Comanda nu e încă ridicată: fereastra de retur a clientului pornește la ridicare.",
+    windowOpen: (pickedUp: string, until: string) =>
+      `Ridicată pe ${pickedUp}. Clientul poate cere retur până pe ${until}.`,
+    windowClosed: (pickedUp: string, until: string) =>
+      `Ridicată pe ${pickedUp}. Fereastra de retur s-a încheiat pe ${until}.`,
   },
 };
 

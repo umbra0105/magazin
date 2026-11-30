@@ -453,6 +453,49 @@ export const adminOrdersRo = {
     failed: "Nu am putut trimite rambursarea. Verifică datele și încearcă din nou.",
     nothing: "Nu există nimic de rambursat pe această comandă.",
   },
+  /** Ridicarea personală, în secțiunea «Expediere» a comenzii. */
+  pickup: {
+    markPickedUp: "Marchează ridicată",
+    markPickedUpHint:
+      "Pornește fereastra de retur a clientului. Doar pentru comenzile cu ridicare personală.",
+    pickedUpDone: "Comanda a fost marcată ca ridicată.",
+    collect: "Marchează ridicată și încasată",
+    collectHint:
+      "Ramburs cu ridicare: consemnează într-o singură acțiune ridicarea și plata în magazin și pornește fereastra de retur a clientului.",
+    collectNeedsRight:
+      "La ramburs cu ridicare, «Marchează ridicată și încasată» o poate face cine are dreptul de a înregistra plăți.",
+    dialogTitle: (number: string) => `Marchează ridicată și încasată: ${number}`,
+    dialogHelp:
+      "Introdu suma încasată de la client și data încasării. Factura, emisă la plasarea comenzii, nu se schimbă.",
+    amount: "Suma încasată (lei)",
+    date: "Data încasării",
+    dateHelp: "AAAA-LL-ZZ",
+    acceptDifference: "Suma diferă de total: înregistrează totuși suma primită",
+    differenceHelp:
+      "Cu această decizie, plata se înregistrează cu suma primită și intră în «Necesită atenție» până se lămurește diferența.",
+    submit: "Marchează ridicată și încasată",
+    submitting: "Se salvează…",
+    cancel: "Renunță",
+    collected: "Comanda a fost marcată ca ridicată și încasată.",
+    already: "Plata era deja înregistrată; nu s-a schimbat nimic.",
+    errors: {
+      invalid: "Datele introduse nu sunt valide.",
+      failed: "Acțiunea nu a reușit. Încearcă din nou.",
+      ORDER_PAYMENT_AMOUNT_INVALID: "Introdu o sumă în lei, mai mare ca zero.",
+      ORDER_PAYMENT_DATE_INVALID: "Data nu poate fi în viitor sau înaintea plasării comenzii.",
+      ORDER_PAYMENT_AMOUNT_MISMATCH:
+        "Suma diferă de totalul comenzii. Bifează decizia de a o înregistra totuși, dacă e corectă.",
+      ORDER_PAYMENT_NOT_PENDING: "Comanda nu mai așteaptă încasarea la ridicare.",
+      ORDER_PICKUP_INVALID:
+        "Comanda nu poate fi marcată ca ridicată (nu e cu ridicare personală sau nu e confirmată).",
+      ORDER_NOT_FOUND: "Comanda nu există.",
+    } as Record<string, string>,
+    pickupErrors: {
+      ORDER_PICKUP_INVALID:
+        "Comanda nu poate fi marcată ca ridicată (nu e cu ridicare personală sau nu e confirmată).",
+      failed: "Nu s-a putut marca comanda ca ridicată.",
+    } as Record<string, string>,
+  },
   markPaid: {
     title: "Marchează plătit (transfer bancar)",
     help: "Folosește suma și referința din extrasul de cont. Comanda trece în «Confirmată», stocul se angajează, iar clientul primește emailul «Plată primită».",
