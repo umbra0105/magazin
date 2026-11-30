@@ -27,11 +27,13 @@ export const globalStateSpecPattern = new RegExp(
  * Tot aici `loyalty.spec.ts` (Faza 15b): pornește flag-ul `loyalty` și setările programului, comune întregii aplicații (elemente
  * noi în meniul de admin, pe pagina produsului și în checkout), deci nu poate sta în proiectul principal (de exemplu `admin.spec.ts`
  * afirmă că meniul nu are punctele cu flag-ul oprit). Își șterge și el doar comenzile lui, pe tag. Cele două fișiere scriu și
- * șterg aceleași setări de checkout, de aceea proiectul are `workers: 1`: rulează pe rând.
+ * șterg aceleași setări de checkout, de aceea proiectul are `workers: 1`: rulează pe rând. La fel `pickup-collect.spec.ts`
+ * (mini-faza `ridicare-incasare`): pornește aceleași puncte și aceleași setări de checkout.
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "orders-offers.spec.ts",
   "loyalty.spec.ts",
+  "pickup-collect.spec.ts",
 ];
 
 export const orderFlowSpecPattern = new RegExp(
