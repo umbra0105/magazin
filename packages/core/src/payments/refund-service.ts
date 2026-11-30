@@ -2,6 +2,7 @@ import type { Prisma } from "@ecom/db";
 import type { PaymentProvider, RefundOutcome } from "@ecom/shared";
 import { inTx, type Db } from "../db-tx";
 import { returnIdOfRefundKey, voucherPortionKept } from "../vouchers/order-vouchers";
+import { liveGiftValueMinor } from "../vouchers/voucher-purchase-guards";
 import { addOrderEvent, lockOrder, transitionOrder } from "../orders/order-service";
 import { notifyAdmins, orderContext } from "../notifications/admin-notifications";
 import { ATTENTION_REASON_LABELS } from "./attention-labels";
@@ -68,6 +69,8 @@ export async function createRefundInTx(
       { remainingMinor: remaining },
     );
   }
+  // banii unui voucher cadou cumpărat și încă valabil nu se rambursează liber: clientul ar avea și banii, și voucherul
+  if (input.kind === "admin") await assertGiftValueKept(tx, payment, input.amountMinor, remaining);
   const refund = await tx.refund.create({
     data: {
       paymentId: payment.id,
@@ -92,6 +95,28 @@ export async function createRefundInTx(
   });
   void now;
   return { refund, created: true };
+}
+
+/** Doar plata care a confirmat comanda ține banii voucherelor cumpărate (o plată dublă se rambursează întreagă). */
+async function assertGiftValueKept(
+  tx: Db,
+  payment: { id: string; orderId: string },
+  amountMinor: number,
+  remainingMinor: number,
+): Promise<void> {
+  const liveMinor = await liveGiftValueMinor(tx, payment.orderId);
+  if (liveMinor === 0 || amountMinor <= remainingMinor - liveMinor) return;
+  const primary = await tx.payment.findFirst({
+    where: { orderId: payment.orderId, status: { in: ["paid", "refunded"] } },
+    orderBy: [{ capturedAt: "asc" }, { attemptNo: "asc" }],
+    select: { id: true },
+  });
+  if (primary?.id !== payment.id) return;
+  throw new PaymentError(
+    "REFUND_VOUCHER_LIVE",
+    "Suma atinge banii unui voucher cadou încă valabil: se întorc doar prin «Retragere voucher», care îl anulează",
+    { maxMinor: Math.max(0, remainingMinor - liveMinor) },
+  );
 }
 
 /** Cererea de rambursare a adminului: blochează, verifică plafonul, creează cererea, apoi o trimite procesatorului. */

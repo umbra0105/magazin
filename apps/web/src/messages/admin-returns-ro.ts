@@ -150,6 +150,8 @@ export const adminReturnsRo = {
     REFUND_OVER_LIMIT: "Suma depășește limita de rambursare a rolului tău.",
     REFUND_LIMIT_UNAVAILABLE: "Limita de rambursare nu se poate citi: rambursarea e refuzată.",
     REFUND_EXCEEDS_PAID: "Suma depășește ce a rămas de rambursat din plată.",
+    REFUND_VOUCHER_LIVE:
+      "Suma atinge banii unui voucher cadou cumpărat și încă valabil. Aceștia se întorc doar prin «Retragere voucher», care îl anulează.",
     PAYMENT_NOT_REFUNDABLE: "Comanda nu are o plată încasată de rambursat.",
     forbidden: "Nu ai permisiunea pentru această acțiune.",
     failed: "Acțiunea nu s-a putut face. Încearcă din nou.",

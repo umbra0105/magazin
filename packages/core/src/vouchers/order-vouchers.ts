@@ -7,6 +7,7 @@ import {
   releaseVoucherHold,
   restoreToVoucher,
 } from "./voucher-ledger";
+import { VOUCHER_WITHDRAWAL_KEY_PREFIX } from "./voucher-purchase-guards";
 
 /**
  * Voucherul pe durata vieții comenzii (Faza 15c). Se apelează din `addOrderEvent`, în tranzacția evenimentului:
@@ -126,7 +127,10 @@ async function restoreRemainder(
   }
 }
 
-/** `true` când plata care a confirmat comanda are cel puțin o rambursare confirmată în AFARA retururilor. */
+/**
+ * `true` când plata care a confirmat comanda are cel puțin o rambursare de sumă liberă confirmată: în afara retururilor și a
+ * retragerii unui voucher cumpărat.
+ */
 async function hasFreeCardRefund(tx: Db, orderId: string): Promise<boolean> {
   const primary = await tx.payment.findFirst({
     where: { orderId, status: { in: ["paid", "refunded"] } },
@@ -138,7 +142,10 @@ async function hasFreeCardRefund(tx: Db, orderId: string): Promise<boolean> {
     where: {
       paymentId: primary.id,
       status: "confirmed",
-      NOT: { idempotencyKey: { startsWith: RETURN_REFUND_KEY_PREFIX } },
+      NOT: [
+        { idempotencyKey: { startsWith: RETURN_REFUND_KEY_PREFIX } },
+        { idempotencyKey: { startsWith: VOUCHER_WITHDRAWAL_KEY_PREFIX } },
+      ],
     },
   });
   return free > 0;

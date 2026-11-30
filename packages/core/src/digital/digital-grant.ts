@@ -65,7 +65,7 @@ const asRecord = (value: unknown): Record<string, unknown> =>
     : {};
 
 interface DigitalOrderFacts {
-  paymentMethod: "cod" | "bank_transfer" | "card";
+  paymentMethod: "cod" | "bank_transfer" | "card" | "voucher";
   paymentStatus: string;
   status: string;
   fulfillmentStatus: string;
@@ -87,6 +87,7 @@ async function loadFacts(tx: Db, orderId: string): Promise<DigitalOrderFacts | n
         select: {
           id: true,
           isDigital: true,
+          isGiftVoucher: true,
           productSnapshot: true,
           variant: { select: { productId: true } },
         },
@@ -95,8 +96,10 @@ async function loadFacts(tx: Db, orderId: string): Promise<DigitalOrderFacts | n
   });
   if (!order) return null;
   const method = order.paymentMethod;
-  if (method !== "cod" && method !== "bank_transfer" && method !== "card") return null;
-  const digital = order.lines.filter((line) => line.isDigital);
+  if (method !== "cod" && method !== "bank_transfer" && method !== "card" && method !== "voucher")
+    return null;
+  // linia unui voucher cadou e digitală, dar nu dă acces la nimic: voucherul îl creează jobul lui
+  const digital = order.lines.filter((line) => line.isDigital && !line.isGiftVoucher);
   return {
     paymentMethod: method,
     paymentStatus: order.paymentStatus,
@@ -110,7 +113,7 @@ async function loadFacts(tx: Db, orderId: string): Promise<DigitalOrderFacts | n
         productId: line.variant?.productId ?? (typeof snapshotId === "string" ? snapshotId : null),
       };
     }),
-    physicalLineCount: order.lines.length - digital.length,
+    physicalLineCount: order.lines.filter((line) => !line.isDigital).length,
   };
 }
 

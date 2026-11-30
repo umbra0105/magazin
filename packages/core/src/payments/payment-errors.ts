@@ -5,6 +5,8 @@ export const PAYMENT_ERROR_CODES = [
   "PAYMENT_NOT_FOUND",
   "PAYMENT_NOT_REFUNDABLE",
   "REFUND_EXCEEDS_PAID",
+  /** Faza 15c: suma ar atinge banii unui voucher cadou cumpărat și încă valabil (se întorc doar prin retragere). */
+  "REFUND_VOUCHER_LIVE",
   "REFUND_NOT_FOUND",
   "REFUND_NOT_MANUAL",
   "REFUND_INVALID",

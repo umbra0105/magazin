@@ -320,7 +320,9 @@ function CancelDialog({
             ? t.cancel.acknowledgeRequired
             : result.code === "cannotCancel"
               ? t.cancel.invalid
-              : t.actions.failed,
+              : result.code === "voucherUsed"
+                ? t.cancel.voucherUsed
+                : t.actions.failed,
       );
     });
   };
@@ -454,13 +456,15 @@ function RefundDialog({
             ? t.refund.limitUnavailable
             : result.code === "tooHigh"
               ? t.refund.amountTooHigh
-              : result.code === "notRefundable"
-                ? t.refund.notRefundable
-                : result.code === "amount"
-                  ? t.refund.amountInvalid
-                  : result.code === "reason"
-                    ? t.refund.reasonRequired
-                    : t.refund.failed,
+              : result.code === "voucherLive"
+                ? t.refund.voucherLive
+                : result.code === "notRefundable"
+                  ? t.refund.notRefundable
+                  : result.code === "amount"
+                    ? t.refund.amountInvalid
+                    : result.code === "reason"
+                      ? t.refund.reasonRequired
+                      : t.refund.failed,
       );
     });
   };

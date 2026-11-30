@@ -82,7 +82,8 @@ export const processOrder = withPermission(
 // --- anulare ----------------------------------------------------------------------------------------------------------
 
 export type CancelResult =
-  { ok: true; needsRefund: boolean } | Fail<"reason" | "paidDecision" | "cannotCancel">;
+  | { ok: true; needsRefund: boolean }
+  | Fail<"reason" | "paidDecision" | "cannotCancel" | "voucherUsed">;
 
 export const cancelOrderAction = withPermission(
   "orders.cancel",
@@ -108,6 +109,7 @@ export const cancelOrderAction = withPermission(
     } catch (error) {
       return failure(error, {
         ORDER_CANCEL_PAID_NEEDS_DECISION: "paidDecision",
+        VOUCHER_PURCHASE_USED: "voucherUsed",
         ORDER_CANCEL_INVALID: parsed.data.reason.trim().length < 3 ? "reason" : "cannotCancel",
       });
     }
@@ -124,6 +126,7 @@ export type OrderRefundResult =
       code:
         | "amount"
         | "tooHigh"
+        | "voucherLive"
         | "reason"
         | "notRefundable"
         | "overLimit"
@@ -190,6 +193,7 @@ export const refundOrderAction = withPermission(
       }
       if (code === "REFUND_LIMIT_UNAVAILABLE") return { ok: false, code: "limitUnavailable" };
       if (code === "REFUND_EXCEEDS_PAID") return { ok: false, code: "tooHigh" };
+      if (code === "REFUND_VOUCHER_LIVE") return { ok: false, code: "voucherLive" };
       if (code === "PAYMENT_NOT_REFUNDABLE" || code === "PAYMENT_NOT_FOUND") {
         return { ok: false, code: "notRefundable" };
       }

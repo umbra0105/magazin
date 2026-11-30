@@ -17,6 +17,8 @@ export const VOUCHER_ERROR_CODES = [
   "VOUCHER_INCREASE_REFUSED",
   "VOUCHER_REASON_REQUIRED",
   "VOUCHER_WITHDRAW_REFUSED",
+  /** Anularea comenzii de cumpărare e blocată: voucherul cumpărat a fost deja folosit. */
+  "VOUCHER_PURCHASE_USED",
   "VOUCHER_CODE_COLLISION",
   "VOUCHER_PRODUCT_INVALID",
   "VOUCHER_RECIPIENT_REQUIRED",

@@ -685,6 +685,8 @@ export const ro = {
         done: "Rambursarea a fost trimisă. Starea ei apare mai jos.",
         amountInvalid: "Introdu o sumă în lei, cu cel mult două zecimale, mai mare ca zero.",
         amountTooHigh: "Suma depășește ce a rămas de rambursat.",
+        voucherLive:
+          "Suma atinge banii unui voucher cadou cumpărat și încă valabil. Aceștia se întorc doar prin «Retragere voucher», care îl anulează.",
         reasonRequired: "Scrie motivul rambursării.",
         notRefundable: "Această plată nu poate fi rambursată (nu e încasată).",
         failed: "Nu am putut trimite rambursarea. Verifică datele și încearcă din nou.",

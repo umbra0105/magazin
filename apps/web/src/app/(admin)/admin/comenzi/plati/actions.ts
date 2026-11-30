@@ -23,7 +23,11 @@ const refundForm = z.strictObject({
 });
 
 export type RefundActionResult =
-  { ok: true } | { ok: false; code: "amount" | "tooHigh" | "reason" | "notRefundable" | "failed" };
+  | { ok: true }
+  | {
+      ok: false;
+      code: "amount" | "tooHigh" | "voucherLive" | "reason" | "notRefundable" | "failed";
+    };
 
 const providerAccess = () => ({
   db: getDb(),
@@ -62,6 +66,7 @@ export const refundPayment = withPermission(
     } catch (error) {
       const code = errorCodeOf(error, ["REFUND_", "PAYMENT_"]);
       if (code === "REFUND_EXCEEDS_PAID") return { ok: false, code: "tooHigh" };
+      if (code === "REFUND_VOUCHER_LIVE") return { ok: false, code: "voucherLive" };
       if (code === "PAYMENT_NOT_REFUNDABLE") return { ok: false, code: "notRefundable" };
       if (code === "REFUND_INVALID") return { ok: false, code: "amount" };
       return { ok: false, code: "failed" };

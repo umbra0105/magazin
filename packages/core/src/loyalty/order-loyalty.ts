@@ -3,6 +3,7 @@ import { pluralRo } from "@ecom/shared";
 import { inTx, type Db } from "../db-tx";
 import { earnedPoints, returnedPoints } from "../pricing/points";
 import { OPEN_RETURN_STATUSES, RETURN_REFUND_KEY_PREFIX } from "../returns/return-constants";
+import { VOUCHER_WITHDRAWAL_KEY_PREFIX } from "../vouchers/voucher-purchase-guards";
 import { readReturnWindowDays, resolveDeliveredAt } from "../returns/return-delivery";
 import { returnWindowEnd } from "../returns/return-eligibility";
 import { earnPoints, releasePoints, revokePoints } from "./ledger";
@@ -83,7 +84,11 @@ async function nonReturnRefundedMinor(db: Db, orderId: string): Promise<number> 
     where: {
       paymentId: primary.id,
       status: "confirmed",
-      NOT: { idempotencyKey: { startsWith: RETURN_REFUND_KEY_PREFIX } },
+      // retragerea unui voucher cumpărat întoarce banii unei linii care nu aduce puncte, deci nu scade baza (Faza 15c)
+      NOT: [
+        { idempotencyKey: { startsWith: RETURN_REFUND_KEY_PREFIX } },
+        { idempotencyKey: { startsWith: VOUCHER_WITHDRAWAL_KEY_PREFIX } },
+      ],
     },
     _sum: { amountMinor: true },
   });

@@ -156,6 +156,7 @@ export async function listLibrary(db: Db, userId: string): Promise<LibraryDto> {
   const waiting = await db.orderLine.findMany({
     where: {
       isDigital: true,
+      isGiftVoucher: false,
       digitalEntitlement: { is: null },
       order: {
         customerId: userId,
@@ -514,6 +515,7 @@ export async function hasDigitalProducts(db: Db, userId: string): Promise<boolea
     db.orderLine.count({
       where: {
         isDigital: true,
+        isGiftVoucher: false,
         digitalEntitlement: { is: null },
         order: {
           customerId: userId,
