@@ -142,6 +142,8 @@ Voucher           code, initialValue, balance, status, issuedTo, message,
                   purchasedOrderId, expiresAt, isTransferable
 VoucherTransaction voucherId, orderId, amount, balanceAfter
                   → detalii în 14-loializare-si-vouchere.md
+                  ← **Implementat în Faza 15c** (vouchere cadou ca metodă de plată cu sold; modelul
+                    real: 14 PARTEA B §8; admin sub «Clienți» și «Setări»; permisiuni `vouchers.*`)
 
 ProductDocument   productId, type(energy_label|product_sheet|manual|ce_declaration|
                   datasheet|warranty|other), title, storageKey, originalName, mime(pdf|png|jpeg|webp),
