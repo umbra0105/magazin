@@ -164,7 +164,7 @@ Dacă adminul setează un plafon procentual, se aplică și acela (cel mai restr
 # PARTEA B — Vouchere cadou
 
 ## 1. Ce ai stabilit
-Voucher sub formă de **cod de reducere**.
+~~Voucher sub formă de **cod de reducere**.~~ **DEPĂȘIT (2026-11-30):** voucherul e **metodă de plată cu sold**, nu cod de reducere (vezi §7).
 
 ## 2. ⚠️ O întrebare importantă
 
@@ -230,3 +230,15 @@ Listă cu status, sold, valoare inițială, cine l-a folosit și când. Anulare 
 ---
 
 Ambele se fac într-o fază proprie, **după ce comenzile și plățile funcționează complet** (adică după Faza 13). Nu le construi mai devreme — depind de fluxul de comandă, retur și rambursare.
+
+## 7. Deciziile din 2026-11-30 (Faza 15c; au prioritate față de textul de mai sus unde diferă)
+
+Textul complet, numerotat D1–D22, e în `06` Faza 15c. Ce diferă de §1–§6:
+
+- **Voucherul e metodă de plată cu sold**, nu cod de reducere (rândul din §1 e depășit); sold rămas pe același cod (varianta B din §2). Nu intră în motorul de prețuri; se aplică după reduceri și puncte, acoperă produsele și transportul, cel mult tot totalul. Un voucher nu plătește alt voucher.
+- **TVA:** `vouchers.taxMode` acceptă doar gol sau `single_purpose`. Implementat: voucher cumpărat = cupon cu utilizare unică, TVA la vânzare, linie negativă la folosire; activ doar după setarea `taxMode`; **de confirmat în scris de contabil**. Rândul «TVA: nu reduce baza de TVA — e o metodă de plată» din §4 și mențiunea «pe factură apare ca metodă de plată, nu ca discount» sunt depășite de această regulă pentru factură. Cu `taxMode` gol, voucherul nu se vinde și nu se folosește.
+- **Valori de vânzare fixe** 200 / 500 / 1.000 lei (editabile din admin), nu «la alegere»; valabilitate 365 de zile; voucherul expirat își pierde valoarea.
+- **Retur și rambursare:** partea plătită cu voucher se întoarce pe soldul aceluiași voucher (dacă n-a expirat), niciodată în bani; împărțirea voucher / bani e proporțională, exactă la ban. Retragerea în 14 zile pentru un voucher cumpărat și neatins se rambursează în bani.
+- **Amânat:** voucherele gratuite — «emitere din admin» și «generare în masă» din §5 NU se construiesc în Faza 15c.
+- **Admin:** ajustarea de sold din §6 e doar în minus; anularea cere motiv; raportul de datorie din registru.
+- **Puncte:** fără puncte pe voucherul cumpărat și pe partea plătită cu voucher.
