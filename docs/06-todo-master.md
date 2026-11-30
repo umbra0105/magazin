@@ -498,8 +498,8 @@ Vezi `14-loializare-si-vouchere.md`, Partea B. Înregistrată: `PHASE_MODES` (B)
 - **D21. Întrebările pentru contabil** (#18–#25 în `INTREBARI-CONTABIL`), cu răspunsul NEOFICIAL separat; rubrica contabilului rămâne goală.
 - **D22. Constrângeri și triggere:** nicio autorizare de a schimba ceva existent; o singură scanare completă înainte de migrare (în `AUTONOM-LOG`) și un singur 🛑 cu toate cazurile. Migrările noi (tabele, coloane, CHECK-uri pe tabele noi) sunt libere.
 
-- [~] Testul de paritate cu `main` (fără vouchere), înghețat pe codul neschimbat, înaintea oricărei modificări în checkout
-- [ ] Scanarea constrângerilor și triggerelor (D22)
+- [x] _(`84196be`: 48 de coșuri × 7 tipuri de cumpărător și 24 de fluxuri; 651 de teste verzi pe `ecom_test` și pe o bază doar migrată)_ Testul de paritate cu `main` (fără vouchere), înghețat pe codul neschimbat, înaintea oricărei modificări în checkout
+- [!] Scanarea constrângerilor și triggerelor (D22) _(făcută 2026-11-30, în `AUTONOM-LOG`; 🛑 în așteptarea răspunsului utilizatorului, vezi `PROGRESS`)_
 - [ ] Schema și migrarea aditivă: `Voucher`, `VoucherTransaction` (registru imuabil, **cu sold rămas**), instantaneul pe comandă
 - [ ] Serviciul `packages/core/src/vouchers`: coduri, consum condiționat, eliberare, restituire pe sold, expirare, anulare, ajustare, raport
 - [ ] ⚠️ Voucherul intră la **PLATĂ**, nu în lanțul de reduceri: checkout, plăți, retururi, rambursări, factura cu linie negativă (D2, D7, D8, D12)
