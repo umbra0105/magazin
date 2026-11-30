@@ -96,6 +96,7 @@ export async function earnBaseMinor(db: Db, orderId: string): Promise<number> {
     select: {
       lineTotalMinor: true,
       loyaltyDiscountMinor: true,
+      voucherShareMinor: true,
       loyaltyEarnEligible: true,
       returnItems: {
         where: { return: { status: "refunded" } },
@@ -106,7 +107,10 @@ export async function earnBaseMinor(db: Db, orderId: string): Promise<number> {
   const kept = lines.reduce((sum, line) => {
     if (!line.loyaltyEarnEligible) return sum;
     const refunded = line.returnItems.reduce((acc, item) => acc + (item.refundLineMinor ?? 0), 0);
-    return sum + line.lineTotalMinor - line.loyaltyDiscountMinor - refunded;
+    // partea plătită cu voucher nu aduce puncte (Faza 15c); `refundLineMinor` sunt doar banii întorși
+    return (
+      sum + line.lineTotalMinor - line.loyaltyDiscountMinor - line.voucherShareMinor - refunded
+    );
   }, 0);
   return Math.max(0, kept - (await nonReturnRefundedMinor(db, orderId)));
 }

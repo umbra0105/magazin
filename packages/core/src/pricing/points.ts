@@ -68,15 +68,21 @@ export function maxRedeemablePoints(input: {
 /**
  * Ultimul pas al lanțului de prețuri: pune reducerea din puncte pe liniile deja calculate. Cu 0 întoarce rezultatul neschimbat.
  */
-export function applyPointsDiscount(result: PricingResult, discountMinor: number): PricingResult {
+export function applyPointsDiscount(
+  result: PricingResult,
+  discountMinor: number,
+  /** Liniile care nu pot fi plătite cu puncte (Faza 15c: voucherele cadou); fără ele, repartizarea e cea dintotdeauna. */
+  excluded: ReadonlySet<string> = new Set(),
+): PricingResult {
   assertAmount(discountMinor, "Reducerea din puncte");
   if (discountMinor === 0) return result;
-  if (discountMinor > result.totals.totalMinor) {
+  const weights = result.lines.map((line) => (excluded.has(line.key) ? 0 : line.totalMinor));
+  if (discountMinor > weights.reduce((sum, weight) => sum + weight, 0)) {
     throw new ValidationError("Reducerea din puncte depășește valoarea produselor.");
   }
   const parts = allocateMinor(
     BigInt(discountMinor),
-    result.lines.map((line) => BigInt(line.totalMinor)),
+    weights.map((weight) => BigInt(weight)),
   );
   const lines: PricedLine[] = result.lines.map((line, index) => {
     const share = Number(parts[index] as bigint);

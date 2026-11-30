@@ -14,6 +14,7 @@ export const ORDER_ERROR_CODES = [
   "ORDER_EMAIL_NOT_VERIFIED",
   /** Faza 14c: bifa de renunțare la dreptul de retragere lipsește sau are o versiune veche a textului. */
   "ORDER_DIGITAL_CONSENT_REQUIRED",
+  "ORDER_VOUCHER_CONSENT_REQUIRED",
   /** Faza 14c: o linie digitală cu cantitate peste 1 (un produs digital se cumpără o singură dată). */
   "ORDER_DIGITAL_QUANTITY",
   "ORDER_COUNTRY_NOT_ALLOWED",

@@ -9,7 +9,8 @@ import { DomainError } from "@ecom/shared";
  * nu depinde de nicio setare. Limitele de ramburs (setări `payment.cod.*`) se aplică restului comenzilor.
  */
 
-export const PAYMENT_METHODS = ["cod", "bank_transfer", "card"] as const;
+/** `voucher` (Faza 15c) există DOAR când un voucher cadou acoperă tot totalul: fără procesator, plătită la plasare. */
+export const PAYMENT_METHODS = ["cod", "bank_transfer", "card", "voucher"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 /** Valorile implicite ale limitelor, în bani: 10.000 lei persoane fizice, 5.000 lei persoane juridice (editabile din admin). */
@@ -40,6 +41,14 @@ export interface PaymentRuleInput {
    * plasare. Lipsa indicatorului (sau `false`) înseamnă comportamentul de până acum.
    */
   digitalOnly?: boolean;
+  /**
+   * Faza 15c: coșul are un voucher cadou de cumpărat (`giftVoucher`) sau un voucher aplicat (`voucherApplied`): rambursul NU
+   * se oferă. Când voucherul aplicat acoperă tot (`coveredByVoucher`), singura «metodă» e `voucher`. Fără acești indicatori,
+   * comportamentul e cel de până acum.
+   */
+  giftVoucher?: boolean;
+  voucherApplied?: boolean;
+  coveredByVoucher?: boolean;
 }
 
 export type PaymentMethodAvailability =
@@ -72,9 +81,12 @@ function codAvailability(input: PaymentRuleInput): PaymentMethodAvailability {
 
 /** Toate metodele, în ordinea afișării, cu starea fiecăreia (cele indisponibile poartă motivul, pentru explicația din interfață). */
 export function availablePaymentMethods(input: PaymentRuleInput): PaymentMethodAvailability[] {
+  if (input.coveredByVoucher === true) return [{ method: "voucher", available: true }];
+  const noCod =
+    input.digitalOnly === true || input.giftVoucher === true || input.voucherApplied === true;
   return [
     ...(input.cardAvailable ? [{ method: "card" as const, available: true as const }] : []),
-    ...(input.digitalOnly === true ? [] : [codAvailability(input)]),
+    ...(noCod ? [] : [codAvailability(input)]),
     { method: "bank_transfer", available: true },
   ];
 }
