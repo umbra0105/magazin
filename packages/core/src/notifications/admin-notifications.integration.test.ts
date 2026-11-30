@@ -57,6 +57,9 @@ describe("notificările", () => {
 
   it("se văd doar cu permisiunea notificării; citit/necitit e per utilizator", async () => {
     await harness(async (h) => {
+      // pornește de la zero notificări în tranzacția testului, care se anulează (nimic nu se șterge definitiv): în baza comună de
+      // test se adună notificări comise de alte teste, iar «marchează tot ca citit» ia cel mult 500 pe apel
+      await h.tx.adminNotification.deleteMany({});
       const a = await user(h, "a");
       const b = await user(h, "b");
       await notifyAdmins(

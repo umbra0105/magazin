@@ -23,6 +23,7 @@ export const PHASE_MODES: Readonly<Record<string, Mode>> = {
   "e2e-curatare-comenzi": "A",
   "storno-total": "A",
   "prisma-join-tema": "A",
+  "ridicare-incasare": "A",
   "8": "B",
   "9": "B",
   "10": "B",

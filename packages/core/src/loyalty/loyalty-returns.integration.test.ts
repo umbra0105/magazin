@@ -15,7 +15,7 @@ import {
   setReturnAwb,
 } from "../returns/return-admin";
 import { initiateReturn } from "../returns/return-customer";
-import { buildRefundProposal, refundReturn } from "../returns/return-refund";
+import { buildRefundProposal, previewReturnPoints, refundReturn } from "../returns/return-refund";
 import { NOW, codeOf, harness, orderOf, type Harness } from "../test-utils/checkout-fixtures";
 import { addTo, destination, type World } from "../test-utils/digital-checkout";
 import { loyaltyWorld, setSetting } from "../test-utils/loyalty-fixtures";
@@ -519,6 +519,131 @@ describe("punctele acordate și retururile", () => {
       },
       { invoicing: false },
     );
+  });
+
+  /** Punctele întoarse efectiv pe comandă, din registru. */
+  const releasedOf = async (h: Harness, orderId: string) =>
+    (
+      await h.tx.loyaltyTransaction.aggregate({
+        where: { orderId, type: "release" },
+        _sum: { points: true },
+      })
+    )._sum.points ?? 0;
+
+  /** Rambursează returul și întoarce ce arăta ecranul ÎNAINTE și câte puncte s-au întors de fapt. */
+  async function shownAndReleased(
+    h: Harness,
+    orderId: string,
+    returnId: string,
+    shippingMinor = 0,
+  ) {
+    const shown = await previewReturnPoints(h.tx, returnId, shippingMinor);
+    const before = await releasedOf(h, orderId);
+    await refundAndConfirm(
+      h,
+      returnId,
+      shippingMinor > 0 ? { shippingMinor, shippingReason: "transport" } : {},
+    );
+    return { shown, released: (await releasedOf(h, orderId)) - before };
+  }
+
+  describe("înainte de rambursare, adminul vede câte puncte se întorc (aceeași regulă ca la rambursare)", () => {
+    it("retur parțial, apoi restul: valoarea afișată = punctele întoarse efectiv, de fiecare dată", async () => {
+      await scene(
+        async (s) => {
+          const { h } = s;
+          const p = await delivered(s, { unit: 3_333, points: 49 });
+          const shown: number[] = [];
+          for (const items of [[[p.a, "1"]], [[p.a, "1"]], [[p.b, "1"]]] as Array<
+            Array<[string, string]>
+          >) {
+            const returnId = await inspected(s, p, items);
+            const proposal = await buildRefundProposal(h.tx, returnId);
+            const step = await shownAndReleased(h, p.orderId, returnId);
+            expect(step.shown).toEqual({
+              points: step.released,
+              discountMinor: proposal.loyaltyDiscountMinor,
+            });
+            shown.push(step.released);
+          }
+          // la retur integral se întorc toate punctele folosite
+          expect(shown.reduce((sum, n) => sum + n, 0)).toBe(49);
+        },
+        { invoicing: false },
+      );
+    });
+
+    it("retur cu 0 lei de rambursat: aceeași valoare ca punctele întoarse", async () => {
+      await scene(async (s) => {
+        const { h } = s;
+        // 2 × 50,00 + 50,00 lei cu 150 de puncte: linia B e plătită integral cu puncte
+        const p = await delivered(s, { points: 150, pickup: false });
+        const returnId = await inspected(s, p, [[p.b, "1"]]);
+        const step = await shownAndReleased(h, p.orderId, returnId);
+        expect(step.released).toBeGreaterThan(0);
+        expect(step.shown?.points).toBe(step.released);
+      });
+    });
+
+    it("după o rambursare liberă, transportul care completează suma plătită întoarce TOATE punctele, și ecranul o spune", async () => {
+      await scene(
+        async (s) => {
+          const { h } = s;
+          const p = await delivered(s, { points: 90 });
+          const returnId = await inspected(s, p, [[p.a, "1"]]);
+          const products = (await buildRefundProposal(h.tx, returnId)).productsMinor;
+          // rămân de rambursat exact produsele returnate plus transportul
+          await freeRefund(h, p.orderId, p.totalMinor - products - p.shippingMinor);
+          expect((await previewReturnPoints(h.tx, returnId, 0))?.points).toBe(30);
+          expect((await previewReturnPoints(h.tx, returnId, p.shippingMinor - 1))?.points).toBe(30);
+          const step = await shownAndReleased(h, p.orderId, returnId, p.shippingMinor);
+          expect(step.shown?.points).toBe(90);
+          expect(step.released).toBe(90);
+        },
+        { invoicing: false },
+      );
+    });
+
+    it("cu rambursarea cerută, dar neconfirmată, ecranul arată aceeași valoare, cu transportul deja stabilit", async () => {
+      await scene(
+        async (s) => {
+          const { h } = s;
+          const p = await delivered(s, { points: 90 });
+          const returnId = await inspected(s, p, [[p.a, "1"]]);
+          const products = (await buildRefundProposal(h.tx, returnId)).productsMinor;
+          await freeRefund(h, p.orderId, p.totalMinor - products - p.shippingMinor);
+          const requested = await refund(h, returnId, {
+            shippingMinor: p.shippingMinor,
+            shippingReason: "transport",
+          });
+          // transportul tastat acum nu mai contează: rambursarea cerută îl are pe al ei
+          expect((await previewReturnPoints(h.tx, returnId, 0))?.points).toBe(90);
+          await confirmManualRefund(refundDeps(h), {
+            refundId: requested.refundId as string,
+            reference: "ext-1",
+            actorLabel: ADMIN.label,
+          });
+          await force(h);
+          expect(await releasedOf(h, p.orderId)).toBe(90);
+          // după încheiere nu mai e nimic «de întors»
+          expect(await previewReturnPoints(h.tx, returnId, 0)).toBeNull();
+        },
+        { invoicing: false },
+      );
+    });
+
+    it("comandă fără puncte folosite sau retur neinspectat: nimic de afișat", async () => {
+      await scene(
+        async (s) => {
+          const { h } = s;
+          const plain = await delivered(s);
+          const returnId = await inspected(s, plain, [[plain.a, "1"]]);
+          expect(await previewReturnPoints(h.tx, returnId, 0)).toBeNull();
+          expect(await previewReturnPoints(h.tx, "nu-exista", 0)).toBeNull();
+        },
+        { invoicing: false },
+      );
+    });
   });
 
   it("mai multe bucăți fracționare ale aceleiași linii: banii adunați = banii liniei, punctele = cele folosite", async () => {

@@ -10,10 +10,12 @@ import {
   listOrderInvoices,
   listOrderReturns,
   listOrderShipments,
+  pickupActionFor,
+  resolveReturnWindow,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { templateDefinition } from "@ecom/jobs";
-import { formatQuantityWithUnit, quantityFromTicks } from "@ecom/shared";
+import { formatQuantityWithUnit, localDateTime, quantityFromTicks } from "@ecom/shared";
 import { Badge, RowHeader, Section, TBody, THead, Table, Td, Th, Tr } from "@ecom/ui";
 import {
   InstallationStatusForm,
@@ -23,7 +25,7 @@ import {
 import { CrumbLabel } from "@/components/admin/crumb-labels";
 import { InvoicePanel } from "@/components/admin/invoicing/invoice-panel";
 import { DigitalPanel, type DigitalPanelItem } from "@/components/admin/orders/digital-panel";
-import { PickupButton } from "@/components/admin/returns/pickup-button";
+import { PickupPanel } from "@/components/admin/orders/pickup-panel";
 import { ShipmentPanel, type ShipmentDto } from "@/components/admin/shipping/shipment-panel";
 import { OrderActions } from "@/components/admin/orders/order-actions";
 import { requireAdmin } from "@/lib/admin-page";
@@ -151,6 +153,37 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const billingAddress = detail.addresses?.find((a) => a.kind === "billing") ?? null;
   const pickup = detail.shipping.kind === "pickup";
   const orderReturns = can(subject, "returns.view") ? await listOrderReturns(db, detail.id) : [];
+
+  // ridicarea personală: butonul e hotărât în nucleu; aici se aplică doar permisiunea (serverul o reverifică la apăsare)
+  const pickupAction = pickupActionFor({
+    shippingKind: detail.shipping.kind,
+    paymentMethod: detail.paymentMethod,
+    status: detail.status,
+    paymentStatus: detail.paymentStatus,
+    fulfillmentStatus: detail.fulfillmentStatus,
+  });
+  const pickupAllowed =
+    pickupAction === "pickup"
+      ? can(subject, "orders.fulfill")
+      : pickupAction === "pickup_and_collect" && can(subject, "orders.mark_paid");
+  const localNow = localDateTime(new Date(), regional.timezone);
+  const today = `${localNow.year}-${String(localNow.month).padStart(2, "0")}-${String(localNow.day).padStart(2, "0")}`;
+  const returnWindow =
+    pickup && can(subject, "returns.view")
+      ? await resolveReturnWindow(db, detail.id, new Date())
+      : null;
+  const returnWindowText = !returnWindow
+    ? null
+    : returnWindow.deliveredAt && returnWindow.endsAt
+      ? (returnWindow.open
+          ? getMessages().admin.returns.orderSection.windowOpen
+          : getMessages().admin.returns.orderSection.windowClosed)(
+          when(returnWindow.deliveredAt),
+          when(returnWindow.endsAt),
+        )
+      : ["confirmed", "processing", "pending"].includes(detail.status)
+        ? getMessages().admin.returns.orderSection.windowNotStarted
+        : null;
   const refundedTotal = (detail.payments ?? []).reduce((sum, p) => sum + p.refundCommittedMinor, 0);
   const owed = detail.refundable?.remainingMinor ?? 0;
   const attention = (detail.payments ?? []).find((p) => p.attentionReason)?.attentionReason ?? null;
@@ -473,6 +506,21 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           }
           manualCarriers={manualCarriers}
         />
+        {pickup ? (
+          <PickupPanel
+            orderId={detail.id}
+            number={detail.number}
+            action={pickupAllowed ? pickupAction : null}
+            needsRight={
+              pickupAction === "pickup_and_collect" &&
+              !pickupAllowed &&
+              can(subject, "orders.fulfill")
+            }
+            totalMinor={detail.totals.totalMinor}
+            totalText={money(detail.totals.totalMinor)}
+            today={today}
+          />
+        ) : null}
       </Section>
 
       {can(subject, "invoices.read") ? (
@@ -511,6 +559,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
       {can(subject, "returns.view") ? (
         <Section id="returns" title={getMessages().admin.returns.orderSection.title}>
+          {returnWindowText ? (
+            <p className="max-w-prose text-body text-ink-secondary" data-order-return-window>
+              {returnWindowText}
+            </p>
+          ) : null}
           {orderReturns.length === 0 ? (
             <p className="text-body text-ink-secondary" data-order-returns-empty>
               {getMessages().admin.returns.orderSection.none}
@@ -529,9 +582,6 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               ))}
             </ul>
           )}
-          {pickup && can(subject, "orders.fulfill") && detail.fulfillmentStatus !== "delivered" ? (
-            <PickupButton orderId={detail.id} />
-          ) : null}
         </Section>
       ) : null}
 

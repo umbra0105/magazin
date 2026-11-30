@@ -26,6 +26,7 @@ const MODE_A = [
   "e2e-curatare-comenzi",
   "storno-total",
   "prisma-join-tema",
+  "ridicare-incasare",
 ];
 const MODE_B = ["8", "9", "10", "13", "14b", "14c", "15", "15b"];
 const MODE_C = ["6", "7", "18", "22"];
@@ -224,6 +225,31 @@ describe("faza storno-total (mini-fază, modul A)", () => {
 
   it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
     const branch = branchOf("storno-total");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("faza ridicare-incasare (mini-fază, modul A)", () => {
+  it("modul A; ramura faza-ridicare-incasare, etichetele pre-faza-ridicare-incasare și faza-ridicare-incasare-completa", () => {
+    expect(modeOf("ridicare-incasare")).toBe("A");
+    expect(branchOf("ridicare-incasare")).toBe("faza-ridicare-incasare");
+    expect(tagsOf("ridicare-incasare")).toEqual({
+      pre: "pre-faza-ridicare-incasare",
+      done: "faza-ridicare-incasare-completa",
+    });
+    expect(isValidPhaseId("ridicare-incasare")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("ridicare-incasare");
     expect(isPhaseBranch(branch)).toBe(true);
     const problems = approvalsGuardProblems({
       branch,

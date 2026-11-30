@@ -1,19 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Button, Dialog, Input, Label, Select, Textarea } from "@ecom/ui";
 import {
   approveReturnAction,
   awaitShipmentAction,
   inspectReturnAction,
   noteReturnAction,
+  previewReturnPointsAction,
   receiveReturnAction,
   refundReturnAction,
   rejectReturnAction,
   restockReturnAction,
   setReturnAwbAction,
 } from "@/app/(admin)/admin/comenzi/retururi/actions";
+import type { ReturnPointsDto } from "@/lib/return-points-text";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.returns;
@@ -44,6 +46,8 @@ export interface ReturnActionsProps {
   orderShippingText: string;
   refundPending: boolean;
   anyRestockable: boolean;
+  /** Punctele care se întorc la rambursare, calculate pe server fără transport; `null` = comanda n-are puncte folosite. */
+  pointsPreview: ReturnPointsDto | null;
 }
 
 type Pending =
@@ -74,6 +78,34 @@ export function ReturnActions(props: ReturnActionsProps) {
   const [trackingUrl, setTrackingUrl] = useState(props.awbUrl);
   const [shipping, setShipping] = useState("");
   const [shippingReason, setShippingReason] = useState("");
+  // cu transport tastat, punctele se recer de la server (transportul poate completa suma plătită)
+  const [withShipping, setWithShipping] = useState<{
+    shipping: string;
+    preview: ReturnPointsDto | null;
+  } | null>(null);
+  const typedShipping = shipping.trim();
+  const points =
+    typedShipping && withShipping?.shipping === typedShipping
+      ? withShipping.preview
+      : props.pointsPreview;
+  const hasPoints = props.pointsPreview !== null;
+  useEffect(() => {
+    if (!hasPoints || !typedShipping) return;
+    let stale = false;
+    const timer = setTimeout(() => {
+      void previewReturnPointsAction({ returnId: props.returnId, shipping: typedShipping }).then(
+        (result) => {
+          if (!stale && result.ok) {
+            setWithShipping({ shipping: typedShipping, preview: result.preview });
+          }
+        },
+      );
+    }, 300);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [typedShipping, hasPoints, props.returnId]);
   const [lines, setLines] = useState(() =>
     props.items.map((i) => ({
       returnItemId: i.id,
@@ -378,6 +410,14 @@ export function ReturnActions(props: ReturnActionsProps) {
               </div>
             ) : null}
           </div>
+          {points ? (
+            <div className="flex flex-col gap-1" aria-live="polite" data-return-points>
+              <p className="text-body font-medium">{points.pointsLine}</p>
+              {points.discountLine ? (
+                <p className="text-body text-ink-secondary">{points.discountLine}</p>
+              ) : null}
+            </div>
+          ) : null}
           <div>
             <Button
               type="button"

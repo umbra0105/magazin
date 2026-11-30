@@ -96,6 +96,10 @@ export const adminReturnsRo = {
     refundButton: "Rambursează",
     refundHint:
       "Rambursarea trece prin serviciul de rambursări (aceleași permisiuni și aceeași limită pentru Suport). Returul se încheie când rambursarea e confirmată; apoi se emite stornoul parțial.",
+    /** `text` e numărul cu substantivul acordat («30 de puncte»). */
+    pointsBack: (points: number, text: string) =>
+      `${points === 1 ? "Se întoarce" : "Se întorc"} ${text} clientului`,
+    pointsDiscount: (amount: string) => `Reducerea din puncte aferentă: ${amount}`,
     restock: "Repune pe stoc",
     restockHint:
       "Doar liniile marcate «se poate revinde», o singură dată, doar pentru produsele cu stoc gestionat.",
@@ -170,15 +174,12 @@ export const adminReturnsRo = {
     title: "Retururi",
     none: "Comanda nu are retururi.",
     open: "Deschide",
-    markPickedUp: "Marchează ridicată",
-    markPickedUpHint:
-      "Pornește fereastra de retur a clientului. Doar pentru comenzile cu ridicare personală.",
-    pickedUpDone: "Comanda a fost marcată ca ridicată.",
-    pickupErrors: {
-      ORDER_PICKUP_INVALID:
-        "Comanda nu poate fi marcată ca ridicată (nu e cu ridicare personală sau nu e confirmată).",
-      failed: "Nu s-a putut marca comanda ca ridicată.",
-    } as Record<string, string>,
+    windowNotStarted:
+      "Comanda nu e încă ridicată: fereastra de retur a clientului pornește la ridicare.",
+    windowOpen: (pickedUp: string, until: string) =>
+      `Ridicată pe ${pickedUp}. Clientul poate cere retur până pe ${until}.`,
+    windowClosed: (pickedUp: string, until: string) =>
+      `Ridicată pe ${pickedUp}. Fereastra de retur s-a încheiat pe ${until}.`,
   },
 };
 

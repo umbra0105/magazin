@@ -14,6 +14,7 @@ import {
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getAudit } from "@/lib/admin-writes";
+import { collectedAtFromDay } from "@/lib/collected-at";
 import { errorCodeOf } from "@/lib/error-code";
 import { parseMoneyInput } from "@/lib/money-input";
 import { getCarrierRuntime } from "@/lib/shipping";
@@ -285,16 +286,14 @@ export const markCodCollectedAction = withPermission(
     if (amountMinor === null || amountMinor < 1) {
       return { ok: false, code: "ORDER_PAYMENT_AMOUNT_INVALID" };
     }
-    const collectedAt = new Date(`${parsed.data.date}T23:59:59.000Z`);
-    if (Number.isNaN(collectedAt.getTime()))
-      return { ok: false, code: "ORDER_PAYMENT_DATE_INVALID" };
     const now = new Date();
+    const collectedAt = collectedAtFromDay(parsed.data.date, now);
+    if (!collectedAt) return { ok: false, code: "ORDER_PAYMENT_DATE_INVALID" };
     try {
       const result = await markCodCollected(getDb(), parsed.data.orderId, {
         amountMinor,
         reference: parsed.data.reference,
-        // sfârșitul zilei alese, dar niciodată în viitor
-        collectedAt: collectedAt.getTime() > now.getTime() ? now : collectedAt,
+        collectedAt,
         acceptDifference: parsed.data.acceptDifference,
         actorLabel: subject.email,
         now,

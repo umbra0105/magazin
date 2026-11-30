@@ -2714,6 +2714,41 @@ function orderEmailLike(tag: string): string {
 }
 
 /**
+ * Notificările «O plată necesită atenție» ale plăților din comenzile unui spec (o sumă încasată diferită de total). Nu cad odată
+ * cu comanda, deci altfel se adună în baza de test. Se apelează ÎNAINTE de `removeE2eOrders({ tag })`, cât plățile mai există.
+ */
+export async function removeE2ePaymentNotifications(options: { tag: string }): Promise<number> {
+  const pattern = orderEmailLike(options?.tag);
+  return withClient(async (db) => {
+    const removed = await db.query(
+      `delete from admin_notification n where exists (
+         select 1 from payment p join customer_order o on o.id = p."orderId"
+          where o.email like $1 and n."dedupKey" like concat('payment-attention:', p.id, ':%'))`,
+      [pattern],
+    );
+    return removed.rowCount ?? 0;
+  });
+}
+
+/**
+ * Conturile de client pe care un spec le creează cu emailul pe eticheta lui (`…-<tag>@e2e-comanda.invalid`), ca o comandă cu acel
+ * contact să fie a contului ȘI să intre în curățarea pe tag. Curățarea generală de conturi șterge doar `@example.test`, deci
+ * specul le șterge el, DUPĂ `removeE2eOrders({ tag })`; altfel punctele lor rămân în baza de test și strică testele de integrare
+ * ale rulării următoare. Contul de puncte ia în cascadă registrul și loturile (rândurile registrului nu se șterg direct).
+ */
+export async function removeE2eTaggedAccounts(options: { tag: string }): Promise<number> {
+  const pattern = orderEmailLike(options?.tag);
+  return withClient(async (db) => {
+    await db.query(
+      `delete from loyalty_account where "customerId" in (select id from "user" where email like $1)`,
+      [pattern],
+    );
+    const removed = await db.query(`delete from "user" where email like $1`, [pattern]);
+    return removed.rowCount ?? 0;
+  });
+}
+
+/**
  * Comenzile create de un fișier de teste E2E (emailul se termină cu `-<tag>@e2e-comanda.invalid`) și tot ce atârnă de ele (linii,
  * adrese, plăți, rezervări, oferte). Fișierele rulează în paralel: un fișier șterge DOAR ce e al lui, nu comanda în lucru a altuia.
  * Rambursările și evenimentele plăților lor se șterg înainte, cu `removeE2eDemoPayments({ tag })`.

@@ -17,6 +17,7 @@ import { initiateReturn } from "../returns/return-customer";
 import { refundReturn } from "../returns/return-refund";
 import { CheckoutService } from "../orders/checkout-service";
 import { CHECKOUT_TERMS_CONSENT } from "../orders/consent";
+import { markPickedUpAndCollected } from "../shipping/cod-reconciliation";
 import { DemoShippingRateProvider } from "../shipping/demo-rates";
 import { DEFAULT_PALLET_SETTINGS } from "../shipping/pallet";
 import { ShippingService, createPrismaShippingStore } from "../shipping/shipping-service";
@@ -232,15 +233,16 @@ async function buyer(points: number) {
   return { id, owner };
 }
 
-/** Intrarea de plasare cu transfer bancar (implicit ridicare personală), cu `points` puncte folosite. */
+/** Intrarea de plasare (implicit transfer bancar și ridicare personală), cu `points` puncte folosite. */
 async function inputFor(
   owner: CartOwner,
   points: number,
-  options: { kind?: "pickup" | "courier"; email?: string } = {},
+  options: { kind?: "pickup" | "courier"; email?: string; method?: "bank_transfer" | "cod" } = {},
 ) {
   const checkout = checkoutService();
+  const method = options.method ?? "bank_transfer";
   const destination = { countyCode: COUNTY, localityCode, postalCode: "123456" };
-  const first = await checkout.preview({ owner, destination, paymentMethod: "bank_transfer" });
+  const first = await checkout.preview({ owner, destination, paymentMethod: method });
   const offer = first.shipping!.offers.find((o) =>
     options.kind === "courier" ? o.kind !== "pickup" : o.kind === "pickup",
   )!;
@@ -248,7 +250,7 @@ async function inputFor(
     owner,
     destination,
     offerCode: offer.code,
-    paymentMethod: "bank_transfer",
+    paymentMethod: method,
     ...(points > 0 ? { loyaltyPoints: points } : {}),
   });
   return {
@@ -266,7 +268,7 @@ async function inputFor(
     billing: { sameAsShipping: true },
     company: null,
     shippingOfferCode: offer.code,
-    paymentMethod: "bank_transfer",
+    paymentMethod: method,
     consent: { accepted: true, version: CHECKOUT_TERMS_CONSENT.version },
     ...(points > 0 ? { loyaltyPoints: points } : {}),
   };
@@ -464,6 +466,88 @@ describe("jobul de acordare rulat de două ori deodată", () => {
       expect(await rowsOf(order.orderId, "earn")).toBe(1);
       // 1.000,00 lei plătiți în bani → 10 puncte
       expect(await invariant(order.customerId)).toBe(10);
+    }
+  });
+});
+
+/** Comenzile testelor «ridicată și încasată», pentru curățarea notificărilor lor. */
+const codPickupOrderIds: string[] = [];
+
+/** O comandă cu ramburs și ridicare personală, comisă (verificările amânate la COMMIT rulează cu adevărat). */
+async function codPickupOrder() {
+  const { id, owner } = await buyer(0);
+  const input = await inputFor(owner, 0, { method: "cod" });
+  const { orderId } = await checkoutService().place(owner, input);
+  codPickupOrderIds.push(orderId);
+  const order = await db.order.findUniqueOrThrow({ where: { id: orderId } });
+  return { customerId: id, orderId, totalMinor: order.totalMinor };
+}
+
+const collectAtPickup = (orderId: string, amountMinor: number) =>
+  markPickedUpAndCollected(db, orderId, {
+    amountMinor,
+    collectedAt: new Date(),
+    acceptDifference: true,
+    actorLabel: "admin",
+    now: new Date(),
+  });
+
+const paymentsOf = (orderId: string) => db.payment.findMany({ where: { orderId } });
+const eventsOf = (orderId: string, type: string) =>
+  db.orderEvent.count({ where: { orderId, type } });
+
+describe("«ridicată și încasată» cerută de mai multe ori deodată", () => {
+  // o sumă diferită pune plata în «necesită atenție», cu o notificare comisă care nu cade odată cu comanda: se șterge aici,
+  // pe plățile comenzilor acestor teste (rulează înaintea curățării fișierului, cât plățile mai există)
+  afterAll(async () => {
+    const payments = await db.payment.findMany({
+      where: { orderId: { in: codPickupOrderIds } },
+      select: { id: true },
+    });
+    if (payments.length === 0) return;
+    await db.adminNotification.deleteMany({
+      where: {
+        OR: payments.map(({ id }) => ({ dedupKey: { startsWith: `payment-attention:${id}:` } })),
+      },
+    });
+  });
+
+  it("trei cereri simultane, cu sume diferite: O SINGURĂ plată, cu suma celei care a câștigat", async () => {
+    for (let round = 0; round < 6; round += 1) {
+      const { orderId, totalMinor } = await codPickupOrder();
+      const amounts = [totalMinor, totalMinor + 100, totalMinor + 200];
+      const results = await Promise.all(amounts.map((amount) => collectAtPickup(orderId, amount)));
+      const winners = results.flatMap((r, i) => (r.alreadyPaid ? [] : [i]));
+      expect(winners).toHaveLength(1);
+      const payments = await paymentsOf(orderId);
+      expect(payments).toHaveLength(1);
+      expect(payments[0]).toMatchObject({
+        status: "paid",
+        capturedAmountMinor: amounts[winners[0] as number],
+      });
+      expect(await eventsOf(orderId, "payment.cod_collected")).toBe(1);
+      expect(await eventsOf(orderId, "order.picked_up")).toBe(1);
+      const order = await db.order.findUniqueOrThrow({ where: { id: orderId } });
+      expect([order.paymentStatus, order.fulfillmentStatus]).toEqual(["paid", "delivered"]);
+    }
+  });
+
+  it("simultan cu anularea: ori încasată și livrată, ori anulată fără bani; niciodată amestecate", async () => {
+    for (let round = 0; round < 6; round += 1) {
+      const { orderId, totalMinor } = await codPickupOrder();
+      await Promise.allSettled([
+        collectAtPickup(orderId, totalMinor),
+        cancelOrder(db, orderId, {
+          reason: "anulare de test",
+          actorLabel: "admin",
+          now: new Date(),
+        }),
+      ]);
+      const order = await db.order.findUniqueOrThrow({ where: { id: orderId } });
+      const states = [order.status, order.paymentStatus, order.fulfillmentStatus].join("/");
+      expect(["confirmed/paid/delivered", "cancelled/cancelled/cancelled"]).toContain(states);
+      const paid = (await paymentsOf(orderId)).filter((p) => p.status === "paid");
+      expect(paid).toHaveLength(order.paymentStatus === "paid" ? 1 : 0);
     }
   });
 });

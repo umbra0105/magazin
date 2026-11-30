@@ -467,6 +467,7 @@ Vezi `14-loializare-si-vouchere.md`, Partea A. **Se face după ce comenzile, pl�
 - [x] _(`a3bf310`, `2fd123e`: anulare, retur parțial, sold negativ, rambursare, oaspete; factura și stornoul `base_reduced` în `013e150`)_ **Toate cazurile din `14` §5**: anulare, retur parțial, sold negativ, rambursare, guest
 - [x] _(`cb53d9d`; `e2e/loyalty.spec.ts`, 10 teste verzi)_ Afișare: sold în cont, „primești X puncte” pe PDP, utilizare în checkout
 - [x] _(`167a5e8`; E2E: ajustare, permisiuni, CSV, flag oprit)_ Admin: sold per client, ajustare cu motiv obligatoriu, raport de datorie în puncte
+- [x] _(`verify:full` pe `3dc6900`: 4943 unitare, 2750 integrare pe `ecom_test` + 2750 pe baza doar migrată, 655 E2E, fără picate; 22 de mutanți uciși; PR #33, CI 16/16; aprobarea utilizatorului prin PR #34; îmbinată PRIN POARTĂ la `7e242fe`, 2026-11-26, etichetele `pre-faza-15b` și `faza-15b-completa`)_ Încheierea fazei; migrația `20261126100000_loyalty` aplicată pe `ecom`
 
 ## FAZA 15c — Vouchere cadou (mod B, ramura `faza-15c`, după 15b; decizia utilizatorului, 2026-11-25)
 Vezi `14-loializare-si-vouchere.md`, Partea B. Faza 15c se înregistrează (`PHASE_MODES`, `test/autonom/phases.test.ts`, linia utilizatorului din `docs/AUTONOM-APROBARI.md`) la pregătirea ei, nu în Faza 15b.
@@ -708,6 +709,17 @@ Motiv: (A) Faza 15 a descoperit prin E2E că `Prisma.join` din `packages/core` n
 - [x] (B) Reproducere în Playwright (sistemul în mod întunecat, `localStorage` cu «light» și gol, fără reîncărcare după autentificare); reparația doar pentru ce se dovedește: ce e evidențiat în meniu = ce se vede; teste unitare pentru `theme-choice.ts` (inclusiv stocare indisponibilă), cel puțin 3 mutanți _(cauza: scriptul inline nu rulează la navigarea pe client după autentificare; `ThemeSync` în layout; E2E `admin-theme.spec.ts`; 3 mutanți uciși)_
 - [x] Nimic nou în afara scopului: orice altă descoperire e o linie S3 în `docs/FINISAJE.md`; nicio migrare, nimic aplicat pe `ecom`
 - [x] `verify:full` o singură dată pe codul final, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» _(dovedit: `verify:full` pe `ffbb9fd`: unitare 4847, integrare 2358 + 2358, E2E 645, 0 picate; PR #32 îmbinat prin poartă la `acf6ac7` pe 2026-11-25; etichetele `pre-faza-prisma-join-tema` și `faza-prisma-join-tema-completa`)_
+
+### Mini-fază `ridicare-incasare` (modul A, ramura `faza-ridicare-incasare`; cerută de utilizator, 2026-11-26, înainte de Faza 15c)
+Motiv (verificarea utilizatorului la Faza 15b): comanda cu ramburs și ridicare personală nu poate fi marcată încasată din admin (lista «Rambursuri» arată doar comenzile cu AWB), deci nu primește puncte și plata nu se închide. Se adaugă patru retușuri de puncte și de interfață. **Nu se schimbă** reguli de plată, rambursare, stornare sau facturare, constrângeri din bază sau fișierele de CI; fără dependențe noi. Butoanele «Adaugă în coș» de pe carduri și voucherele NU fac parte.
+- [x] `ridicare-incasare` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Testul de paritate pe fluxurile existente, înghețat pe codul identic cu `main`, înaintea oricărei modificări _(`a2bd460`: 13 scenarii pas cu pas, identice după implementare)_
+- [x] «Marchează ridicată și încasată» doar la ramburs cu ridicare personală: o singură acțiune, atomică, idempotentă, cu `orders.mark_paid`, fără factură nouă și fără storno _(`0f4e00b`; integrare, concurență pe date comise, mutanți)_
+- [x] Butonul de ridicare mutat din secțiunea «Retururi» în «Expediere» _(`0f4e00b`, E2E `e0521ab`)_
+- [x] Checkout: «Vei primi X puncte» / «Creează cont și primești X puncte» sub totalul de plată, calculat de nucleu _(`6a59a3f`: paritate pe 26 de coșuri)_
+- [x] «Descarcă datele» include punctele de loialitate (identic cu azi fără puncte); întrebarea nouă pentru avocat _(`348ded9`; `INTREBARI-AVOCAT` 13.1 și 13.2)_
+- [x] Admin, rambursarea unui retur: «Se întorc N puncte clientului», calculat de funcția rambursării efective _(`43df9bd`)_
+- [~] E2E, mutanți, `verify:full` o singură dată pe codul final, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» _(🛑 rezolvat 2026-11-30, varianta A: a treia `verify:full` autorizată după două picări cu cauze diferite; vezi PROGRESS, «Deviație de proces consemnată»)_
 
 ## Documentație: puncte de reconciliat între `18` / `19` și documentele existente (2026-11-13)
 Verificare făcută la intrarea documentelor 18 și 19: fără credențiale sau date personale în ele, iar linkurile dintre ele sunt corecte. **Regula: documentul existent câștigă până decide utilizatorul.** Fiecare punct se reia la începutul fazei care folosește regula, iar 18 și 19 se ajustează atunci (nu înainte).

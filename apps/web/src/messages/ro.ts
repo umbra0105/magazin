@@ -4152,9 +4152,8 @@ export const ro = {
         pdpGuest: (points: string) => `Creează cont și primești ${points} la această achiziție.`,
         cartHint: (points: string, value: string) =>
           `Ai ${points} (${value}). Le poți folosi la finalizarea comenzii.`,
-        earnMember: (points: string) => `Primești ${points} la această comandă.`,
-        earnGuest: (points: string) =>
-          `Creează cont și primești ${points} la o comandă ca aceasta.`,
+        earnMember: (points: string) => `Vei primi ${points}`,
+        earnGuest: (points: string) => `Creează cont și primești ${points}`,
       },
       errors: {
         invalid: "Verifică câmpurile marcate.",

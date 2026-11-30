@@ -9,7 +9,13 @@ import { VerifyEmailNotice } from "@/components/storefront/checkout/verify-email
 import { getCustomer } from "@/lib/account";
 import { getCartService, resolveCartOwner } from "@/lib/cart";
 import { toCartDto } from "@/lib/cart-dto";
-import { getGeoService, readBankDetails, transferDeadlineText } from "@/lib/checkout";
+import {
+  getCheckoutService,
+  getGeoService,
+  readBankDetails,
+  transferDeadlineText,
+} from "@/lib/checkout";
+import { pointsNote } from "@/lib/checkout-dto";
 import { getSettings } from "@/lib/services";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { getMessages } from "@/messages";
@@ -72,11 +78,13 @@ export default async function CheckoutPage() {
     ? consentSnapshot((await readDigitalSettings(getDb())).consentText)
     : null;
 
-  const [counties, bank, transferDeadline, shipping] = await Promise.all([
+  const [counties, bank, transferDeadline, shipping, initial] = await Promise.all([
     getGeoService().counties(),
     readBankDetails(),
     transferDeadlineText(),
     getSettings().getGroup("shipping"),
+    // punctele de primit apar din prima clipă în sumar; le calculează nucleul, la fiecare cerere (pagina nu se pune în cache)
+    getCheckoutService().preview({ owner, destination: null }),
   ]);
 
   return (
@@ -92,6 +100,7 @@ export default async function CheckoutPage() {
         digital={{ present: hasDigital, only: digitalOnly }}
         digitalConsent={digitalConsent}
         accountEmail={hasDigital && customer ? customer.user.email : null}
+        initialPointsNote={pointsNote(initial.loyalty)}
       />
     </Container>
   );

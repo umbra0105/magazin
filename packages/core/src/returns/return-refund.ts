@@ -8,7 +8,7 @@ import {
   type StornoSourceLine,
 } from "../invoicing/invoice-draft";
 import { selectedInvoiceProvider } from "../invoicing/invoice-schedule";
-import { syncOrderLoyalty } from "../loyalty/order-loyalty";
+import { pointsReturnedBy, syncOrderLoyalty } from "../loyalty/order-loyalty";
 import { LOYALTY_PORTS, lockOrder } from "../orders/order-service";
 import { requestOrderRefund, type OrderRefundDeps } from "../payments/order-refund";
 import {
@@ -206,6 +206,66 @@ async function currentRefundKey(
   if (!last) return { key: base, existing: false };
   if (last.status === "failed") return { key: `${base}:${prior.length + 1}`, existing: false };
   return { key: last.idempotencyKey, existing: true };
+}
+
+export interface ReturnPointsPreview {
+  /** Punctele care se întorc clientului la această rambursare. */
+  points: number;
+  /** Reducerea din puncte aferentă bucăților returnate, în bani. */
+  discountMinor: number;
+}
+
+/**
+ * Ce vede adminul ÎNAINTE de rambursarea unui retur inspectat: câte puncte se întorc. Nu scrie nimic și nu recalculează separat:
+ * numărul vine din aceeași funcție ca întoarcerea efectivă (`pointsReturnedBy`), cu aceeași propunere de rambursare.
+ * `shippingMinor` e transportul pe care adminul vrea să-l adauge; el contează doar dacă rambursarea ar completa suma plătită.
+ * Cu o rambursare deja cerută, contează transportul ei. `null` = nimic de afișat.
+ */
+export async function previewReturnPoints(
+  db: Db,
+  returnId: string,
+  shippingMinor = 0,
+): Promise<ReturnPointsPreview | null> {
+  const ret = await db.returnRequest.findUnique({
+    where: { id: returnId },
+    select: {
+      status: true,
+      orderId: true,
+      refundShippingMinor: true,
+      order: { select: { shippingMinor: true, loyaltyPointsUsed: true } },
+    },
+  });
+  if (!ret || ret.status !== "inspected" || ret.order.loyaltyPointsUsed === 0) return null;
+  let proposal: RefundProposal;
+  try {
+    proposal = await buildRefundProposal(db, returnId);
+  } catch (error) {
+    if (error instanceof ReturnError) return null;
+    throw error;
+  }
+  const typed = Number.isSafeInteger(shippingMinor) && shippingMinor > 0 ? shippingMinor : 0;
+  const { existing } = await currentRefundKey(db, returnId);
+  const shipping = existing ? ret.refundShippingMinor : Math.min(typed, ret.order.shippingMinor);
+  const amountMinor = proposal.productsMinor + shipping;
+  // aceeași regulă ca la confirmare: plata devine «rambursată» când rambursările CONFIRMATE acoperă suma încasată
+  const payment = await db.payment.findFirst({
+    where: { orderId: ret.orderId, status: { in: ["paid", "refunded"] } },
+    orderBy: [{ capturedAt: "asc" }, { attemptNo: "asc" }],
+    select: { id: true, amountMinor: true },
+  });
+  let completesPayment = false;
+  if (payment && amountMinor > 0) {
+    const confirmed = await db.refund.aggregate({
+      where: { paymentId: payment.id, status: "confirmed" },
+      _sum: { amountMinor: true },
+    });
+    completesPayment = (confirmed._sum.amountMinor ?? 0) + amountMinor >= payment.amountMinor;
+  }
+  const points = await pointsReturnedBy(db, ret.orderId, {
+    discountMinor: proposal.loyaltyDiscountMinor,
+    completesPayment,
+  });
+  return points === null ? null : { points, discountMinor: proposal.loyaltyDiscountMinor };
 }
 
 export async function refundReturn(
