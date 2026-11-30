@@ -25,6 +25,9 @@ const CUSTOMER_RULES: Readonly<Record<string, readonly Rule[]>> = {
   "payment.confirmed": [{ template: "order.payment_received" }],
   "payment.failed": [{ template: "order.payment_failed" }],
   "payment.stock_lost": [{ template: "order.stock_lost" }],
+  "payment.voucher_lost": [{ template: "order.voucher_lost" }],
+  // partea plătită cu voucher care nu se mai poate întoarce pe el (Faza 15c)
+  "voucher.forfeited": [{ template: "voucher.forfeited" }],
   "payment.refunded": [{ template: "order.refunded" }],
   "order.processing": [{ template: "order.processing" }],
   "order.shipped": [{ template: "order.shipped" }],

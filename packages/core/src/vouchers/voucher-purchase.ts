@@ -105,9 +105,15 @@ async function issueForOrder(tx: Db, orderId: string, now: Date): Promise<number
     };
     await enqueueDispatches(tx, [
       ...(line.giftRecipientEmail
-        ? [{ ...dispatch, template: "voucher.received", recipient: line.giftRecipientEmail }]
+        ? [
+            {
+              ...dispatch,
+              template: "voucher.received",
+              recipient: line.giftRecipientEmail.trim().toLowerCase(),
+            },
+          ]
         : []),
-      { ...dispatch, template: "voucher.purchased", recipient: order.email },
+      { ...dispatch, template: "voucher.purchased", recipient: order.email.trim().toLowerCase() },
     ]);
     await addOrderEvent(
       tx,
@@ -194,7 +200,7 @@ export async function warnExpiringVouchers(
         {
           template: "voucher.expiring",
           eventKey: `voucher-warning:${voucher.id}`,
-          recipient: voucher.issuedToEmail,
+          recipient: voucher.issuedToEmail.trim().toLowerCase(),
           audience: "customer",
           data: { voucherId: voucher.id },
         },

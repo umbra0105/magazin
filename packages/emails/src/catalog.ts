@@ -56,7 +56,14 @@ function linesBlock(order: OrderEmailModel): EmailBlock {
       { label: "Livrare", value: order.totals.shipping },
       ...(order.totals.codFee ? [{ label: "Taxă de ramburs", value: order.totals.codFee }] : []),
       { label: "din care TVA", value: order.totals.vat },
-      { label: "Total de plată (TVA inclus)", value: order.totals.total, strong: true },
+      ...(order.totals.voucher
+        ? [
+            { label: "Total comandă (TVA inclus)", value: order.totals.total },
+            { label: order.totals.voucher.label, value: order.totals.voucher.amount },
+            { label: "De plătit", value: order.totals.voucher.payable, strong: true },
+            { label: "Sold rămas pe voucher", value: order.totals.voucher.remaining },
+          ]
+        : [{ label: "Total de plată (TVA inclus)", value: order.totals.total, strong: true }]),
     ],
   };
 }
@@ -462,6 +469,161 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Comanda {{numar}} a fost anulată; suma plătită va fi returnată.",
     defaultIntro:
       "Plata a ajuns după expirarea rezervării, iar produsele nu mai sunt în stoc. Comanda {{numar}} a fost anulată, iar suma plătită va fi returnată.",
+    build: (context) => [
+      para(
+        "Te anunțăm printr-un email separat când rambursarea este confirmată. În unele cazuri rambursarea cere o acțiune manuală din partea noastră; nu trebuie să faci nimic.",
+        "muted",
+      ),
+      ...orderBody(context),
+    ],
+  },
+  {
+    key: "voucher.received",
+    label: "Voucher cadou: către destinatar",
+    description:
+      "Trimis o singură dată, destinatarului, după confirmarea plății. Codul stă doar în corpul fix al emailului: nu poate fi pus în subiect sau în textul rescris din admin.",
+    audience: "customer",
+    wired: true,
+    phaseNote: null,
+    variables: [
+      COMMON.magazin,
+      v("valoare", "Valoarea voucherului", "200,00 RON"),
+      v("dataExpirare", "Până când se poate folosi", "24 noiembrie 2027"),
+    ],
+    defaultSubject: "Ai primit un voucher cadou de {{valoare}} – {{magazin}}",
+    heading: "Ai primit un voucher cadou",
+    preview: "Un voucher cadou de {{valoare}} la {{magazin}}.",
+    defaultIntro:
+      "Ai primit un voucher cadou de {{valoare}} la {{magazin}}. Îl poți folosi până la {{dataExpirare}}, la una sau mai multe comenzi, până se termină soldul.",
+    build: (context) => [
+      {
+        type: "keyvalue",
+        title: "Voucherul tău",
+        rows: [
+          { label: "Cod", value: context.vars["cod"] || "XXXX-XXXX-XXXX-XXXX" },
+          { label: "Valoare", value: context.vars["valoare"] ?? "" },
+          { label: "Valabil până la", value: context.vars["dataExpirare"] ?? "" },
+        ],
+      },
+      ...(context.vars["mesaj"]
+        ? [
+            {
+              type: "section",
+              title: "Mesajul care îl însoțește",
+              paragraphs: [context.vars["mesaj"]],
+            } as EmailBlock,
+          ]
+        : []),
+      para(
+        "Scrie codul la finalizarea comenzii, la «Ai un voucher cadou?». Voucherul nu se schimbă în bani. Păstrează acest email și nu da codul mai departe decât cui vrei să îl folosească.",
+        "muted",
+      ),
+      ...trackButton(context, "Mergi la magazin"),
+    ],
+  },
+  {
+    key: "voucher.purchased",
+    label: "Voucher cadou: confirmare către cumpărător",
+    description:
+      "Trimis o singură dată cumpărătorului, când voucherul cumpărat a fost creat și trimis destinatarului. Nu conține codul.",
+    audience: "customer",
+    wired: true,
+    phaseNote: null,
+    variables: [
+      COMMON.magazin,
+      COMMON.numar,
+      v("valoare", "Valoarea voucherului", "200,00 RON"),
+      v("dataExpirare", "Până când se poate folosi", "24 noiembrie 2027"),
+      v("destinatar", "Adresa destinatarului", "prieten@exemplu.invalid"),
+    ],
+    defaultSubject: "Voucherul cadou din comanda {{numar}} a fost trimis – {{magazin}}",
+    heading: "Voucherul cadou a fost trimis",
+    preview: "Voucherul de {{valoare}} pleacă spre {{destinatar}}.",
+    defaultIntro:
+      "Am creat voucherul cadou de {{valoare}} din comanda {{numar}} și îl trimitem la {{destinatar}}. Se poate folosi până la {{dataExpirare}}.",
+    build: (context) => [
+      ...(context.vars["codMascat"]
+        ? [
+            {
+              type: "keyvalue",
+              rows: [{ label: "Voucher", value: context.vars["codMascat"] }],
+            } as EmailBlock,
+          ]
+        : []),
+      para(
+        "Codul întreg ajunge doar la destinatar. Poți cere rambursarea în 14 zile de la plată, doar cât voucherul nu a fost folosit deloc.",
+        "muted",
+      ),
+      ...trackButton(context, "Vezi comanda"),
+    ],
+  },
+  {
+    key: "voucher.expiring",
+    label: "Voucher cadou care expiră",
+    description:
+      "Trimis o singură dată destinatarului, cu atâtea zile înainte de expirare câte spune setarea voucherelor, doar dacă mai are sold.",
+    audience: "customer",
+    wired: true,
+    phaseNote: null,
+    variables: [
+      COMMON.magazin,
+      v("sold", "Soldul rămas", "75,00 RON"),
+      v("dataExpirare", "Data expirării", "24 noiembrie 2027"),
+    ],
+    defaultSubject: "Voucherul tău cadou expiră pe {{dataExpirare}} – {{magazin}}",
+    heading: "Voucherul tău cadou expiră curând",
+    preview: "Mai ai {{sold}} pe voucher, până la {{dataExpirare}}.",
+    defaultIntro:
+      "Pe voucherul tău cadou de la {{magazin}} mai sunt {{sold}}. Îi poți folosi până la {{dataExpirare}}.",
+    build: (context) => [
+      ...(context.vars["codMascat"]
+        ? [
+            {
+              type: "keyvalue",
+              rows: [{ label: "Voucher", value: context.vars["codMascat"] }],
+            } as EmailBlock,
+          ]
+        : []),
+      para("Codul întreg e în emailul cu care ai primit voucherul.", "muted"),
+      ...trackButton(context, "Mergi la magazin"),
+    ],
+  },
+  {
+    key: "voucher.forfeited",
+    label: "Valoare de voucher nerestituită",
+    description:
+      "Trimis cumpărătorului comenzii când partea plătită cu voucher nu se poate întoarce pe voucher, fiindcă acesta a expirat sau a fost anulat.",
+    audience: "customer",
+    wired: true,
+    phaseNote: null,
+    variables: customerVars(v("suma", "Valoarea nerestituită", "75,00 RON")),
+    defaultSubject: "Despre voucherul folosit la comanda {{numar}} – {{magazin}}",
+    heading: "O parte din voucher nu se mai poate restitui",
+    preview: "{{suma}} din voucher nu se mai pot restitui.",
+    defaultIntro:
+      "La comanda {{numar}}, {{suma}} fuseseră plătiți cu un voucher cadou. Voucherul a expirat sau a fost anulat, așa că această valoare nu se poate întoarce pe el.",
+    build: (context) => [
+      para(
+        "Valoarea plătită cu un voucher cadou nu se restituie în bani și nu se transformă în alt voucher. Dacă ai întrebări, scrie-ne.",
+        "muted",
+      ),
+      ...trackButton(context, "Vezi comanda"),
+    ],
+  },
+  {
+    key: "order.voucher_lost",
+    label: "Plată primită fără soldul de voucher necesar",
+    description:
+      "Trimis când plata cu cardul ajunge după ce soldul voucherului folosit nu mai ajunge: comanda e anulată, iar suma de pe card va fi returnată.",
+    audience: "customer",
+    wired: true,
+    phaseNote: null,
+    variables: customerVars(),
+    defaultSubject: "Comanda {{numar}} a fost anulată, iar suma va fi returnată – {{magazin}}",
+    heading: "Comanda a fost anulată",
+    preview: "Comanda {{numar}} a fost anulată; suma de pe card va fi returnată.",
+    defaultIntro:
+      "Plata cu cardul a ajuns după ce voucherul folosit la comanda {{numar}} nu mai avea soldul necesar. Comanda a fost anulată, iar suma plătită cu cardul va fi returnată.",
     build: (context) => [
       para(
         "Te anunțăm printr-un email separat când rambursarea este confirmată. În unele cazuri rambursarea cere o acțiune manuală din partea noastră; nu trebuie să faci nimic.",

@@ -1,6 +1,7 @@
 import type { Db } from "../db-tx";
 import { pickupAddressTextFromSnapshot } from "../shipping/pickup-address";
 import { readPickupHours } from "../shipping/pickup-hours";
+import { voucherLastFour } from "../vouchers/voucher-codes";
 
 /**
  * Citirea unei comenzi pentru client: pagina de confirmare și urmărirea (`/comanda/urmarire`). Conține doar ce are voie să vadă
@@ -76,6 +77,18 @@ export interface OrderSummary {
    * `voucher_lost` (Faza 15c) = la fel, dar voucherul folosit nu mai avea soldul necesar.
    */
   paymentNotice: "stock_lost" | "voucher_lost" | null;
+  /** Voucherul cadou folosit (Faza 15c); lipsește fără voucher. Niciodată codul întreg. */
+  voucher?: {
+    lastFour: string;
+    /** Cât s-a plătit cu el. */
+    amountMinor: number;
+    /** Ce rămâne de plată în bani. */
+    payableMinor: number;
+    /** Soldul rămas pe voucher imediat după această comandă. */
+    remainingMinor: number;
+  };
+  /** Comanda cumpără doar vouchere cadou (Faza 15c): nu are livrare și nu dă produse în cont. */
+  giftVoucherOnly?: boolean;
 }
 
 const PAYMENT_NOTICE_EVENTS: string[] = ["payment.stock_lost", "payment.voucher_lost"];
@@ -99,6 +112,9 @@ const SELECT = {
   totalMinor: true,
   installationRequested: true,
   digitalConsentText: true,
+  id: true,
+  voucherAmountMinor: true,
+  voucher: { select: { code: true } },
   events: {
     where: { type: { in: PAYMENT_NOTICE_EVENTS } },
     select: { type: true },
@@ -117,6 +133,7 @@ const SELECT = {
       stockState: true,
       leadTimeDays: true,
       isDigital: true,
+      isGiftVoucher: true,
     },
   },
   addresses: { where: { kind: "shipping" }, select: { countyName: true, localityName: true } },
@@ -161,9 +178,10 @@ function toSummary(row: Row): OrderSummary {
         : null,
     reservationExpiresAt: row.reservationExpiresAt,
     longestLeadTimeDays: lead.length > 0 ? Math.max(...lead) : null,
-    digital: row.lines.some((line) => line.isDigital)
+    // linia unui voucher cadou nu dă produse în cont
+    digital: row.lines.some((line) => line.isDigital && !line.isGiftVoucher)
       ? {
-          lineCount: row.lines.filter((line) => line.isDigital).length,
+          lineCount: row.lines.filter((line) => line.isDigital && !line.isGiftVoucher).length,
           consentText: row.digitalConsentText,
           accessRule: row.paymentMethod === "cod" ? "after_delivery" : "after_payment",
         }
@@ -196,6 +214,9 @@ function toSummary(row: Row): OrderSummary {
         }
       : {}),
     installationRequested: row.installationRequested,
+    ...(row.lines.length > 0 && row.lines.every((line) => line.isGiftVoucher)
+      ? { giftVoucherOnly: true }
+      : {}),
     paymentNotice: !row.events[0]
       ? null
       : row.events[0].type === "payment.voucher_lost"
@@ -205,6 +226,25 @@ function toSummary(row: Row): OrderSummary {
 }
 
 /** Rezumatul unei comenzi după id (pagina de confirmare: accesul e verificat de apelant, prin cookie semnat). */
+/** Partea plătită cu voucher și soldul rămas după comandă (din registru, deci neschimbat de comenzile următoare). */
+async function withVoucher(db: Db, row: Row, summary: OrderSummary): Promise<OrderSummary> {
+  if (row.voucherAmountMinor === 0 || !row.voucher) return summary;
+  const redeem = await db.voucherTransaction.findFirst({
+    where: { orderId: row.id, type: "redeem" },
+    orderBy: { seq: "desc" },
+    select: { balanceAfterMinor: true },
+  });
+  return {
+    ...summary,
+    voucher: {
+      lastFour: voucherLastFour(row.voucher.code),
+      amountMinor: row.voucherAmountMinor,
+      payableMinor: row.totalMinor - row.voucherAmountMinor,
+      remainingMinor: redeem?.balanceAfterMinor ?? 0,
+    },
+  };
+}
+
 /** La ridicare personală, completează programul de ridicare din setări (citit la afișare, nu din snapshot). */
 async function withPickupHours(db: Db, summary: OrderSummary): Promise<OrderSummary> {
   if (summary.shipping.kind !== "pickup") return summary;
@@ -216,7 +256,7 @@ async function withPickupHours(db: Db, summary: OrderSummary): Promise<OrderSumm
 
 export async function getOrderSummary(db: Db, orderId: string): Promise<OrderSummary | null> {
   const row = await load(db, { id: orderId });
-  return row ? withPickupHours(db, toSummary(row)) : null;
+  return row ? withPickupHours(db, await withVoucher(db, row, toSummary(row))) : null;
 }
 
 /** Numărul se scrie cu majuscule și fără spații; emailul cu litere mici (cum se salvează la plasare). */
@@ -238,5 +278,5 @@ export async function trackOrder(
   const key = normalizeTrackingKey(input.number, input.email);
   if (key.number === "" || key.email === "") return null;
   const row = await load(db, key);
-  return row ? withPickupHours(db, toSummary(row)) : null;
+  return row ? withPickupHours(db, await withVoucher(db, row, toSummary(row))) : null;
 }
