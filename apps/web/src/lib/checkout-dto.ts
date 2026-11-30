@@ -181,6 +181,16 @@ function methodDto(
 export const pointsText = (points: number): string =>
   pluralRo(points, "punct", "puncte", "de puncte");
 
+/**
+ * Rândul de sub totalul de plată: «Vei primi X puncte» sau, la oaspete, «Creează cont și primești X puncte». Numărul vine din
+ * nucleu (aceeași regulă ca la acordare). `null` = nimic de afișat: program oprit, grup care nu acumulează sau zero puncte.
+ */
+export function pointsNote(loyalty: CheckoutPreview["loyalty"]): string | null {
+  if (!loyalty?.earns || loyalty.earnEstimate <= 0) return null;
+  const text = m().loyalty;
+  return (loyalty.signedIn ? text.earnMember : text.earnGuest)(pointsText(loyalty.earnEstimate));
+}
+
 function loyaltyDto(
   preview: CheckoutPreview,
   money: (minor: number) => string,
@@ -204,10 +214,7 @@ function loyaltyDto(
       redeem && loyalty.appliedPoints > 0
         ? text.applied(pointsText(loyalty.appliedPoints), value(loyalty.appliedPoints))
         : null,
-    note:
-      loyalty.earns && loyalty.earnEstimate > 0
-        ? (loyalty.signedIn ? text.earnMember : text.earnGuest)(pointsText(loyalty.earnEstimate))
-        : null,
+    note: pointsNote(loyalty),
   };
 }
 

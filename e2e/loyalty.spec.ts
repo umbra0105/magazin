@@ -285,9 +285,7 @@ test("comanda livrată (ridicată) apare în cont cu punctele în așteptare și
   await step(page, "shipping").locator('[data-offer="pickup"] input').check();
   await page.locator('[data-continue="shipping"]').click();
   await page.locator('[data-continue="billing"]').click();
-  await expect(page.locator("[data-summary-points-note]")).toHaveText(
-    "Primești 3 puncte la această comandă.",
-  );
+  await expect(page.locator("[data-summary-points-note]")).toHaveText("Vei primi 3 puncte");
   const number = await payAndPlace(page, "bank_transfer");
   await expect(page.locator("[data-order-points]")).toContainText(
     "Primești 3 puncte după livrare, când se încheie termenul de retur.",

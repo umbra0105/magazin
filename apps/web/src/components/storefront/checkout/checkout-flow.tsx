@@ -114,6 +114,8 @@ export interface CheckoutFlowProps {
   digitalConsent: { text: string; version: string } | null;
   /** Emailul contului autentificat (cumpărător cu produse digitale), pentru completarea contactului. */
   accountEmail: string | null;
+  /** Punctele de primit pentru coșul de la deschiderea paginii, până la prima previzualizare cerută din formular. */
+  initialPointsNote: string | null;
 }
 
 type CuiState =
@@ -716,6 +718,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
   );
 
   const totals = preview?.totals ?? null;
+  const pointsNote = preview ? (preview.loyalty?.note ?? null) : props.initialPointsNote;
   const method = preview?.methods?.find((x) => x.method === values.paymentMethod) ?? null;
 
   return (
@@ -1344,17 +1347,17 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
               {totals ? totals.totalText : props.cart.totals?.totalText}
             </dd>
           </div>
+          {pointsNote ? (
+            <div className="text-right text-ink-secondary" data-summary-points-note>
+              {pointsNote}
+            </div>
+          ) : null}
           {totals ? (
             <div className="text-right text-ink-secondary tabular-nums">
               {m.vatIncluded(totals.vatText)}
             </div>
           ) : null}
         </dl>
-        {preview?.loyalty?.note ? (
-          <p className="text-sm text-ink-secondary" data-summary-points-note>
-            {preview.loyalty.note}
-          </p>
-        ) : null}
         {pickupFrom ? (
           <p className="text-sm" data-summary-pickup>
             {pickupFrom}

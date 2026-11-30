@@ -225,7 +225,7 @@ describe("punctele de loialitate în previzualizare (Faza 15b)", () => {
     expect(spaces(result.totals?.discountText)).toBe("−50,00 RON");
     expect(spaces(result.totals?.productsText)).toBe("200,00 RON");
     expect(result.totals?.totalMinor).toBe(17_500);
-    expect(result.loyalty?.note).toBe("Primești 1 punct la această comandă.");
+    expect(result.loyalty?.note).toBe("Vei primi 1 punct");
   });
 
   it("oaspetele vede «Creează cont și primești X puncte», fără slider", () => {
@@ -238,7 +238,7 @@ describe("punctele de loialitate în previzualizare (Faza 15b)", () => {
       earnEstimate: 2,
     });
     expect(result.loyalty).toMatchObject({ redeem: null, appliedText: null });
-    expect(result.loyalty?.note).toBe("Creează cont și primești 2 puncte la o comandă ca aceasta.");
+    expect(result.loyalty?.note).toBe("Creează cont și primești 2 puncte");
   });
 
   it("Partenerul nu vede nimic despre acumulare; sub un punct nu se promite nimic", () => {
