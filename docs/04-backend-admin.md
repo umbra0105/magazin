@@ -667,6 +667,12 @@ Generată din `packages/core/src/rbac/catalog.ts`; un test pică dacă tabelul d
 | `loyalty.view` — Vede punctele de loialitate ale clienților și raportul «datorie în puncte» | ✓ | ✓ | ✓ |  | ✓ |  | ✓ |
 | `loyalty.adjust` — Ajustează manual punctele unui client (cu motiv obligatoriu) | ✓ | ✓ | ✓ |  |  |  |  |
 | `loyalty.configure` — Modifică setările programului «Puncte de loialitate» (doar Owner și Admin) | ✓ | ✓ |  |  |  |  |  |
+| `vouchers.view` — Vede voucherele cadou și raportul «datorie în vouchere» | ✓ | ✓ | ✓ |  | ✓ |  | ✓ |
+| `vouchers.adjust` — Scade soldul unui voucher cadou (cu motiv obligatoriu) | ✓ | ✓ | ✓ |  |  |  |  |
+| `vouchers.cancel` — Anulează un voucher cadou (cu motiv); retragerea în 14 zile cere și payments.refund | ✓ | ✓ | ✓ |  |  |  |  |
+| `vouchers.reveal_code` — Vede codul întreg al unui voucher cadou (scris în audit); doar Owner și Admin | ✓ | ✓ |  |  |  |  |  |
+| `vouchers.report.export` — Descarcă raportul «datorie în vouchere» | ✓ | ✓ | ✓ |  |  |  | ✓ |
+| `vouchers.configure` — Modifică setările voucherelor cadou și activează vânzarea lor (doar Owner și Admin) | ✓ | ✓ |  |  |  |  |  |
 | `content.read` — Vede conținutul (CMS, blog, SEO) | ✓ | ✓ |  | ✓ |  |  |  |
 | `content.write` — Editează conținutul (CMS, blog, SEO) | ✓ | ✓ |  | ✓ |  |  |  |
 | `media.read` — Vede biblioteca media și poate alege fișiere în formulare | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |

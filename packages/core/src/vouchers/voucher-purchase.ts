@@ -212,6 +212,25 @@ export async function warnExpiringVouchers(
   return { warned };
 }
 
+/** `true` cât comanda de cumpărare e în cele 14 zile de la confirmarea plății (până la sfârșitul ultimei zile). */
+export async function isWithinWithdrawalWindow(
+  db: Db,
+  orderId: string,
+  now: Date,
+): Promise<boolean> {
+  const order = await db.order.findUnique({
+    where: { id: orderId },
+    select: { confirmedAt: true, placedAt: true },
+  });
+  if (!order) return false;
+  const deadline = endOfLocalDayAfter(
+    order.confirmedAt ?? order.placedAt,
+    VOUCHER_WITHDRAWAL_DAYS,
+    await readTimeZone(db),
+  );
+  return now <= deadline;
+}
+
 const refused = (message: string): VoucherError =>
   new VoucherError("VOUCHER_WITHDRAW_REFUSED", message);
 
@@ -284,17 +303,10 @@ export async function withdrawVoucher(
     if (!PAID_STATES.includes(states.paymentStatus) || DEAD_STATUSES.includes(states.status)) {
       throw refused("Comanda de cumpărare nu are o plată de rambursat");
     }
-    const order = await tx.order.findUniqueOrThrow({
-      where: { id: orderId },
-      select: { confirmedAt: true, placedAt: true, _count: { select: { lines: true } } },
-    });
-    const deadline = endOfLocalDayAfter(
-      order.confirmedAt ?? order.placedAt,
-      VOUCHER_WITHDRAWAL_DAYS,
-      await readTimeZone(tx),
-    );
-    if (now > deadline) throw refused("Au trecut cele 14 zile în care voucherul se poate returna");
-    const mixed = order._count.lines > 1;
+    if (!(await isWithinWithdrawalWindow(tx, orderId, now))) {
+      throw refused("Au trecut cele 14 zile în care voucherul se poate returna");
+    }
+    const mixed = (await tx.orderLine.count({ where: { orderId } })) > 1;
     const invoicing = (await selectedInvoiceProvider(tx)) !== null;
     if (mixed && invoicing) {
       const invoice = await tx.invoice.findUnique({
