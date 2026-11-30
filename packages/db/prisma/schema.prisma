@@ -392,6 +392,8 @@ model Product {
   taxClass                 TaxClass?                 @relation(fields: [taxClassId], references: [id], onDelete: Restrict)
   /// "standard" | "oversized" | "pallet" (CHECK în migrație). Regulile pe clase vin la Faza 12.
   shippingClass            String                    @default("standard")
+  /// Faza 15c: produsul de sistem «Voucher cadou» (digital, o variantă pe valoare); creat de admin, nu din seed.
+  isGiftVoucher            Boolean                   @default(false)
   requiresInstallation     Boolean                   @default(false)
   /// Clasa energetică afișată înaintea finalizării comenzii: A+++ … G (CHECK în migrație)
   energyClass              String?
@@ -1311,6 +1313,9 @@ model CartItem {
   /// Zecimi de miime de unitate; > 0 și cel mult MAX_QUANTITY (CHECK în migrație)
   quantity            BigInt
   ackedUnitPriceMinor Int?
+  /// Faza 15c: doar pe linia unui voucher cadou: destinatarul și mesajul scrise înainte de adăugarea în coș.
+  giftRecipientEmail  String?
+  giftMessage         String?
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
 
@@ -1414,6 +1419,17 @@ model Order {
   /// De când pot fi acordate punctele (sfârșitul ferestrei de retur); gol cât timp comanda nu e livrată.
   loyaltyEarnDueAt       DateTime?
   loyaltyGrantedAt       DateTime?
+  /// Faza 15c: instantaneul voucherului folosit la plasare (CHECK și trigger de imuabilitate în migrare). `totalMinor` rămâne
+  /// totalul dinaintea voucherului; de plată în bani = `totalMinor − voucherAmountMinor`. `voucherShippingMinor` = partea care
+  /// acoperă transportul; restul e pe linii (`order_line.voucherShareMinor`).
+  voucherId              String?
+  voucher                Voucher?             @relation(fields: [voucherId], references: [id], onDelete: Restrict)
+  voucherAmountMinor     Int                  @default(0)
+  voucherShippingMinor   Int                  @default(0)
+  /// Bifa legală separată de la cumpărarea unui voucher: momentul, textul exact și versiunea (toate trei sau niciuna).
+  voucherConsentAt       DateTime?
+  voucherConsentText     String?
+  voucherConsentVersion  String?
   /// Metoda de livrare aleasă: cod (courier | pickup | …) și snapshot-ul ofertei (curier, serviciu, preț, zile, sursa).
   shippingMethodCode     String
   shippingSnapshot       Json
@@ -1472,6 +1488,7 @@ model Order {
   digitalConsentText     String?
   digitalConsentVersion  String?
 
+  @@index([voucherId])
   @@index([status, paymentStatus])
   @@index([email])
   @@index([reservationExpiresAt])
@@ -1487,42 +1504,48 @@ model Order {
 /// O linie de comandă: snapshot imuabil (preț, TVA, cantitate). `productSnapshot` NU conține `costPrice`. `lineTotalMinor` e suma
 /// rotunjită O SINGURĂ DATĂ pe linie; `netMinor + taxMinor = lineTotalMinor` (CHECK).
 model OrderLine {
-  id                 String              @id @default(cuid())
-  orderId            String
-  order              Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  variantId          String?
-  variant            ProductVariant?     @relation(fields: [variantId], references: [id], onDelete: SetNull)
-  sku                String
-  title              String
-  variantTitle       String?
-  imageUrl           String?
+  id                      String              @id @default(cuid())
+  orderId                 String
+  order                   Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId               String?
+  variant                 ProductVariant?     @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  sku                     String
+  title                   String
+  variantTitle            String?
+  imageUrl                String?
   /// Zecimi de miime de unitate (`Quantity`), > 0.
-  quantity           BigInt
-  unitSymbol         String
-  unitDecimals       Int
-  unitPriceMinor     Int
-  discountMinor      Int                 @default(0)
-  lineTotalMinor     Int
-  netMinor           Int
-  taxMinor           Int
-  taxRateBps         Int
+  quantity                BigInt
+  unitSymbol              String
+  unitDecimals            Int
+  unitPriceMinor          Int
+  discountMinor           Int                 @default(0)
+  lineTotalMinor          Int
+  netMinor                Int
+  taxMinor                Int
+  taxRateBps              Int
   /// Starea de stoc la plasare: in_stock | limited | on_order (D6) și termenul, în zile, la «La comandă».
-  stockState         String
-  leadTimeDays       Int?
+  stockState              String
+  leadTimeDays            Int?
   /// Clasa de transport la plasare (standard | oversized | pallet), pentru reguli (easybox) și transport.
-  shippingClass      String
-  productSnapshot    Json
+  shippingClass           String
+  productSnapshot         Json
   /// Faza 14b: linia e un produs digital (fără transport, fără stoc, fără retur din cont); scris la plasare, imuabil în practică.
-  isDigital          Boolean             @default(false)
+  isDigital               Boolean             @default(false)
   /// Faza 15b: partea de reducere din puncte a liniei, în bani; `lineTotalMinor` rămâne valoarea dinaintea punctelor.
-  loyaltyDiscountMinor Int                 @default(0)
+  loyaltyDiscountMinor    Int                 @default(0)
   /// TVA-ul reducerii de mai sus, extras din brutul ei (decizia 2026-11-26); comanda are TVA = TVA linii − acestea + transport.
-  loyaltyDiscountTaxMinor Int              @default(0)
+  loyaltyDiscountTaxMinor Int                 @default(0)
   /// Linia contează la acumularea de puncte (la plasare: produsele la promoție pot fi excluse din setări).
-  loyaltyEarnEligible  Boolean             @default(true)
-  createdAt          DateTime            @default(now())
-  returnItems        ReturnItem[]
-  digitalEntitlement DigitalEntitlement?
+  loyaltyEarnEligible     Boolean             @default(true)
+  /// Faza 15c: linia e un voucher cadou cumpărat (produs digital); destinatarul și mesajul se pot doar anonimiza (null).
+  isGiftVoucher           Boolean             @default(false)
+  giftRecipientEmail      String?
+  giftMessage             String?
+  /// Faza 15c: partea de voucher (plată anticipată) care acoperă linia, în bani; `lineTotalMinor` rămâne neschimbat.
+  voucherShareMinor       Int                 @default(0)
+  createdAt               DateTime            @default(now())
+  returnItems             ReturnItem[]
+  digitalEntitlement      DigitalEntitlement?
 
   @@unique([orderId, variantId])
   @@index([variantId])
@@ -2165,45 +2188,50 @@ model CustomerPreference {
 /// 2026-11-22); transportul îl poate adăuga adminul manual, cu motiv. Rambursarea efectivă o face serviciul din Faza 10 (`refundId`).
 /// `adminNote` e INTERN și nu ajunge niciodată la client.
 model ReturnRequest {
-  id                   String        @id @default(cuid())
-  number               Int           @unique @default(autoincrement())
-  orderId              String
-  order                Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  userId               String
-  user                 User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  id                    String        @id @default(cuid())
+  number                Int           @unique @default(autoincrement())
+  orderId               String
+  order                 Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  userId                String
+  user                  User          @relation(fields: [userId], references: [id], onDelete: Restrict)
   /// Cheia de idempotență a inițierii (dublu-click): aceeași cheie întoarce același retur.
-  clientKey            String
-  status               String        @default("requested")
+  clientKey             String
+  status                String        @default("requested")
   /// Motivul general, opțional, scris de client.
-  customerNote         String?
+  customerNote          String?
   /// courier | drop_off: cum trimite clientul coletul.
-  sendMode             String        @default("courier")
-  returnCarrier        String?
-  returnAwb            String?
-  returnTrackingUrl    String?
-  returnAwbAt          DateTime?
+  sendMode              String        @default("courier")
+  returnCarrier         String?
+  returnAwb             String?
+  returnTrackingUrl     String?
+  returnAwbAt           DateTime?
   /// Motivul respingerii, VIZIBIL clientului; nota internă nu.
-  rejectReason         String?
-  adminNote            String?
-  refundId             String?
-  refund               Refund?       @relation(fields: [refundId], references: [id], onDelete: Restrict)
-  refundProductsMinor  Int?
-  refundShippingMinor  Int           @default(0)
-  refundShippingReason String?
+  rejectReason          String?
+  adminNote             String?
+  refundId              String?
+  refund                Refund?       @relation(fields: [refundId], references: [id], onDelete: Restrict)
+  refundProductsMinor   Int?
+  refundShippingMinor   Int           @default(0)
+  refundShippingReason  String?
+  /// Faza 15c: partea de voucher a returului (produse și transport), din care `voucherShippingMinor` pe transport și
+  /// `voucherForfeitedMinor` nerestituită (voucher expirat sau anulat). Banii rămân în coloanele de mai sus.
+  voucherMinor          Int           @default(0)
+  voucherShippingMinor  Int           @default(0)
+  voucherForfeitedMinor Int           @default(0)
   /// null | queued | covered_by_total | not_needed | failed: soarta stornoului parțial emis la rambursare.
-  stornoState          String?
-  stornoNote           String?
-  requestedAt          DateTime      @default(now())
-  approvedAt           DateTime?
-  receivedAt           DateTime?
-  inspectedAt          DateTime?
-  refundedAt           DateTime?
-  rejectedAt           DateTime?
-  cancelledAt          DateTime?
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
-  items                ReturnItem[]
-  events               ReturnEvent[]
+  stornoState           String?
+  stornoNote            String?
+  requestedAt           DateTime      @default(now())
+  approvedAt            DateTime?
+  receivedAt            DateTime?
+  inspectedAt           DateTime?
+  refundedAt            DateTime?
+  rejectedAt            DateTime?
+  cancelledAt           DateTime?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  items                 ReturnItem[]
+  events                ReturnEvent[]
 
   @@unique([userId, clientKey])
   @@index([orderId])
@@ -2215,26 +2243,28 @@ model ReturnRequest {
 /// O linie dintr-un retur. Cantitățile sunt `BIGINT` cu 4 zecimale (`Quantity`), multiplu exact al pasului de vânzare. Suma cantităților
 /// active ale unei linii de comandă nu depășește cantitatea comandată (trigger cu blocarea liniei, testat cu cereri simultane).
 model ReturnItem {
-  id              String        @id @default(cuid())
-  returnId        String
-  return          ReturnRequest @relation(fields: [returnId], references: [id], onDelete: Cascade)
-  orderLineId     String
-  orderLine       OrderLine     @relation(fields: [orderLineId], references: [id], onDelete: Restrict)
-  requestedQty    BigInt
+  id                   String        @id @default(cuid())
+  returnId             String
+  return               ReturnRequest @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  orderLineId          String
+  orderLine            OrderLine     @relation(fields: [orderLineId], references: [id], onDelete: Restrict)
+  requestedQty         BigInt
   /// Stabilite la inspecție, toate trei odată: cantitatea acceptată, starea constatată și dacă produsul se poate revinde.
-  acceptedQty     BigInt?
+  acceptedQty          BigInt?
   /// as_new | opened | damaged | defective | wrong_item
-  condition       String?
-  resellable      Boolean?
+  condition            String?
+  resellable           Boolean?
   /// Suma rambursată pentru linie (bani, cu TVA), calculată o singură dată la propunerea rambursării.
-  refundLineMinor Int?
+  refundLineMinor      Int?
   /// Faza 15b: partea de reducere din puncte a bucăților returnate, în bani (`refundLineMinor` = banii).
-  loyaltyDiscountMinor Int          @default(0)
-  reasonCode      String
-  reasonText      String?
+  loyaltyDiscountMinor Int           @default(0)
+  /// Faza 15c: partea de voucher a bucăților returnate (`refundLineMinor` = banii).
+  voucherShareMinor    Int           @default(0)
+  reasonCode           String
+  reasonText           String?
   /// Repunerea pe stoc: o singură dată (`restockedAt` + cheia mișcării de stoc).
-  restockedAt     DateTime?
-  createdAt       DateTime      @default(now())
+  restockedAt          DateTime?
+  createdAt            DateTime      @default(now())
 
   @@unique([returnId, orderLineId])
   @@index([orderLineId])
@@ -2448,4 +2478,66 @@ model LoyaltyLotEntry {
   @@unique([transactionId, lotId])
   @@index([lotId])
   @@map("loyalty_lot_entry")
+}
+
+// ---------------------------------------------------------------------------
+// Faza 15c: vouchere cadou. Registrul (`voucher_transaction`) e IMUABIL (triggere în migrare); soldul voucherului îl ține
+// triggerul registrului și nu se scrie niciodată direct.
+// ---------------------------------------------------------------------------
+
+model Voucher {
+  id                   String               @id @default(cuid())
+  /// Codul NORMALIZAT (majuscule și cifre, fără separatoare). Nu ajunge în loguri, audit, adrese sau mesaje de eroare.
+  code                 String               @unique
+  initialValueMinor    Int
+  /// Ținut la zi de trigger din registru; nu se scrie direct.
+  balanceMinor         Int                  @default(0)
+  currency             String               @default("RON")
+  /// active | used | expired | cancelled (ținut de triggerul registrului)
+  status               String               @default("active")
+  /// Date ale unui terț (destinatarul): anonimizate la ștergerea contului; niciodată în audit sau loguri.
+  issuedToEmail        String?
+  message              String?
+  /// Contul care l-a emis din admin; gol la voucherele cumpărate (emiterea din admin e amânată).
+  issuedBy             String?
+  /// Comanda și linia cu care a fost cumpărat (un singur voucher pe linie). Fără cheie externă, ca registrul de puncte.
+  purchasedOrderId     String?
+  purchasedOrderLineId String?              @unique
+  expiresAt            DateTime
+  warnedAt             DateTime?
+  isTransferable       Boolean              @default(true)
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @default(now()) @updatedAt
+  transactions         VoucherTransaction[]
+  orders               Order[]
+
+  @@index([status, expiresAt])
+  @@index([issuedToEmail])
+  @@index([purchasedOrderId])
+  @@map("voucher")
+}
+
+model VoucherTransaction {
+  id                String   @id @default(cuid())
+  seq               BigInt   @unique @default(autoincrement())
+  voucherId         String
+  voucher           Voucher  @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+  /// issue | redeem | release | refund | adjust | expire | cancel
+  type              String
+  /// Cu semn: pozitiv adaugă la sold, negativ scade.
+  amountMinor       Int
+  /// Calculat de trigger la inserare.
+  balanceAfterMinor Int      @default(0)
+  /// Fără cheie externă: registrul nu depinde de ștergerea datelor de probă.
+  orderId           String?
+  reason            String?
+  /// Contul din admin care a ajustat sau a anulat (fără email sau nume).
+  actorId           String?
+  idempotencyKey    String   @unique
+  createdAt         DateTime @default(now())
+
+  @@index([voucherId, seq])
+  @@index([orderId])
+  @@index([type, createdAt])
+  @@map("voucher_transaction")
 }
