@@ -1,7 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { getDb } from "@ecom/db";
-import { NOW, codeOf, harness, q, type Harness } from "../test-utils/checkout-fixtures";
+import { adjustPoints } from "../loyalty/ledger";
+import { grantOrderPoints } from "../loyalty/order-loyalty";
+import { markOrderPickedUp } from "../orders/order-pickup";
+import { LOYALTY_PORTS } from "../orders/order-service";
+import { markPickedUpAndCollected } from "../shipping/cod-reconciliation";
+import { NOW, codeOf, harness, orderOf, q, type Harness } from "../test-utils/checkout-fixtures";
+import { destination } from "../test-utils/digital-checkout";
+import { enableLoyalty, givePoints } from "../test-utils/loyalty-fixtures";
 import { buildAccountExport } from "./account-export";
 import { accountDeleteBlockers, anonymizeAccount, anonymizedEmail } from "./account-delete";
 import { getAccountOrder, listAccountOrders } from "./account-orders";
@@ -234,6 +241,175 @@ describe("exportul GDPR", () => {
       );
       expect((dump["orders"] as unknown[]).length).toBe(1);
       expect(dump["version"]).toBe(1);
+    });
+  });
+});
+
+/** O comandă de 300,00 lei cu ramburs și ridicare a clientului cu cont (acumulează 3 puncte). */
+async function pointsOrder(h: Harness, user: AccountUser) {
+  const product = await h.product({ price: 30_000 });
+  const owner = { kind: "user" as const, userId: user.id };
+  await h.cart.add(owner, { variantId: product.variantId, quantity: "minimum" });
+  const first = await h.checkout.preview({
+    owner,
+    destination: destination(h),
+    paymentMethod: "cod",
+  });
+  const offer = first.shipping!.offers.find((o) => o.kind === "pickup")!;
+  const { orderId } = await h.checkout.place(
+    owner,
+    await h.input(owner, { shippingOfferCode: offer.code }),
+  );
+  const order = await orderOf(h.tx, orderId);
+  return { orderId, number: order.number, totalMinor: order.totalMinor };
+}
+
+/** Cheile exportului de dinainte de puncte: un client fără puncte primește exact atât. */
+const KEYS_WITHOUT_POINTS = [
+  "version",
+  "generatedAt",
+  "account",
+  "preferences",
+  "addresses",
+  "wishlist",
+  "orders",
+  "returns",
+  "digitalPurchases",
+];
+
+describe("exportul GDPR și punctele de loialitate", () => {
+  it("sold, în așteptare cu data, istoric, loturi; fără motivul ajustării și fără datele altui client", async () => {
+    await harness(async (h) => {
+      await enableLoyalty(h.tx);
+      const a = await client(h, "a@exemplu.ro");
+      const b = await client(h, "b@exemplu.ro");
+      const adjust = (userId: string, points: number, key: string) =>
+        adjustPoints(h.tx, {
+          customerId: userId,
+          points,
+          reason: SECRET_NOTE,
+          actorId: "u_admin_secret",
+          expiresAt: new Date(NOW.getTime() + 100 * DAY),
+          now: NOW,
+          key,
+        });
+      await adjust(a.id, 120, "ajustare-a");
+      await adjust(b.id, 777, "ajustare-b");
+
+      // o comandă acordată și una încă în așteptare, la A; o comandă la B
+      const granted = await pointsOrder(h, a);
+      await markPickedUpAndCollected(h.tx, granted.orderId, {
+        amountMinor: granted.totalMinor,
+        collectedAt: NOW,
+        actorLabel: "admin@test.ro",
+        now: NOW,
+      });
+      const due = (await orderOf(h.tx, granted.orderId)).loyaltyEarnDueAt as Date;
+      expect(await grantOrderPoints(h.tx, granted.orderId, due, LOYALTY_PORTS)).toBe(3);
+      const waiting = await pointsOrder(h, a);
+      await markOrderPickedUp(h.tx, waiting.orderId, "admin@test.ro", NOW);
+      const foreign = await pointsOrder(h, b);
+      await markOrderPickedUp(h.tx, foreign.orderId, "admin@test.ro", NOW);
+
+      const dump = await buildAccountExport(h.tx, a, NOW);
+      const loyalty = dump["loyalty"] as {
+        balance: number;
+        pending: Array<Record<string, unknown>>;
+        history: Array<Record<string, unknown>>;
+        lots: Array<Record<string, unknown>>;
+      };
+      expect(Object.keys(dump)).toEqual([...KEYS_WITHOUT_POINTS, "loyalty"]);
+      expect(Object.keys(loyalty)).toEqual(["balance", "pending", "history", "lots"]);
+      expect(loyalty.balance).toBe(123);
+      const waitingDue = (await orderOf(h.tx, waiting.orderId)).loyaltyEarnDueAt as Date;
+      expect(loyalty.pending).toEqual([
+        { order: waiting.number, points: 3, availableAt: waitingDue.toISOString() },
+      ]);
+      expect(loyalty.history).toEqual([
+        { type: "adjust", points: 120, date: NOW.toISOString(), order: null, balanceAfter: 120 },
+        {
+          type: "earn",
+          points: 3,
+          date: due.toISOString(),
+          order: granted.number,
+          balanceAfter: 123,
+        },
+      ]);
+      expect(loyalty.lots).toHaveLength(2);
+      const adjusted = loyalty.lots.find((lot) => lot["points"] === 120);
+      expect(adjusted).toEqual({
+        points: 120,
+        remaining: 120,
+        createdAt: NOW.toISOString(),
+        expiresAt: new Date(NOW.getTime() + 100 * DAY).toISOString(),
+      });
+      const earnedLot = loyalty.lots.find((lot) => lot["points"] === 3)!;
+      expect(earnedLot).toMatchObject({ remaining: 3, createdAt: due.toISOString() });
+      expect(Object.keys(earnedLot)).toEqual(["points", "remaining", "createdAt", "expiresAt"]);
+
+      // motivul ajustării e notă internă (ca în pagina din cont); nici cine a făcut-o, nici cheile interne
+      const text = JSON.stringify(dump);
+      expect(text).not.toContain(SECRET_NOTE);
+      expect(text).not.toMatch(/u_admin_secret|ajustare-a|ajustare-b|idempotencyKey|actorId/);
+      // nimic al clientului B
+      expect(JSON.stringify(loyalty)).not.toContain(foreign.number);
+      expect(loyalty.history.map((row) => row["points"])).not.toContain(777);
+      expect(loyalty.lots.map((lot) => lot["points"])).not.toContain(777);
+    });
+  });
+
+  it("istoricul e complet, nu doar ultimele rânduri din pagina de cont", async () => {
+    await harness(async (h) => {
+      await enableLoyalty(h.tx);
+      const a = await client(h, "a@exemplu.ro");
+      for (let i = 0; i < 205; i += 1) await givePoints(h.tx, a.id, 1);
+      const dump = await buildAccountExport(h.tx, a, NOW);
+      const loyalty = dump["loyalty"] as { history: unknown[]; lots: unknown[]; balance: number };
+      expect(loyalty.history).toHaveLength(205);
+      expect(loyalty.lots).toHaveLength(205);
+      expect(loyalty.balance).toBe(205);
+    });
+  }, 60_000);
+
+  it("doar puncte în așteptare (încă nimic acordat): apar în export", async () => {
+    await harness(async (h) => {
+      await enableLoyalty(h.tx);
+      const a = await client(h, "a@exemplu.ro");
+      const order = await pointsOrder(h, a);
+      await markOrderPickedUp(h.tx, order.orderId, "admin", NOW);
+      const dump = await buildAccountExport(h.tx, a, NOW);
+      expect(dump["loyalty"]).toMatchObject({
+        balance: 0,
+        pending: [{ order: order.number, points: 3 }],
+        history: [],
+        lots: [],
+      });
+    });
+  });
+
+  it("client fără istoric de puncte: exportul e identic cu cel de dinainte", async () => {
+    await harness(async (h) => {
+      await enableLoyalty(h.tx);
+      const a = await client(h, "a@exemplu.ro");
+      const other = await client(h, "b@exemplu.ro");
+      await givePoints(h.tx, other.id, 50);
+      await guestOrder(h, "a@exemplu.ro");
+      const on = await buildAccountExport(h.tx, a, NOW);
+      expect(Object.keys(on)).toEqual(KEYS_WITHOUT_POINTS);
+      await h.tx.featureFlag.update({ where: { key: "loyalty" }, data: { enabled: false } });
+      expect(JSON.stringify(await buildAccountExport(h.tx, a, NOW))).toBe(JSON.stringify(on));
+    });
+  });
+
+  it("programul oprit (flag sau setare): nimic despre puncte, chiar cu istoric", async () => {
+    await harness(async (h) => {
+      await enableLoyalty(h.tx);
+      const a = await client(h, "a@exemplu.ro");
+      await givePoints(h.tx, a.id, 50);
+      await h.tx.featureFlag.update({ where: { key: "loyalty" }, data: { enabled: false } });
+      expect(Object.keys(await buildAccountExport(h.tx, a, NOW))).toEqual(KEYS_WITHOUT_POINTS);
+      await enableLoyalty(h.tx, { enabled: false });
+      expect(Object.keys(await buildAccountExport(h.tx, a, NOW))).toEqual(KEYS_WITHOUT_POINTS);
     });
   });
 });

@@ -1,6 +1,7 @@
 import { formatQuantity, quantityFromTicks } from "@ecom/shared";
 import type { Db } from "../db-tx";
 import { buildDigitalExport } from "../digital/digital-privacy";
+import { buildLoyaltyExport } from "../loyalty/loyalty-export";
 import { ownedOrdersWhere, type AccountUser } from "./order-ownership";
 
 /**
@@ -143,6 +144,7 @@ export async function buildAccountExport(
     },
   });
   const digital = await buildDigitalExport(db, user.id);
+  const loyalty = await buildLoyaltyExport(db, user.id);
   const qty = (ticks: bigint | null): string | null =>
     ticks === null ? null : formatQuantity(quantityFromTicks(ticks));
   return {
@@ -233,5 +235,7 @@ export async function buildAccountExport(
     })),
     // achizițiile digitale și accesările proprii (Faza 14b): fără cheie de stocare, jeton, IP sau user-agent
     digitalPurchases: digital.purchases,
+    // punctele de loialitate: doar cu programul pornit și cu istoric sau puncte în așteptare
+    ...(loyalty ? { loyalty } : {}),
   };
 }

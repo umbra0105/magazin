@@ -307,3 +307,13 @@ Răspuns:
 **12.1. Textul bifei de renunțare la dreptul de retragere pentru comenzi mixte cu plata la livrare.** La comenzile cu produse fizice și digitale plătite la livrare, accesul digital se activează abia după livrarea confirmată a coletului (nu la plasare și nu la plata către curier). Bifa separată («Solicit livrarea imediată a conținutului digital și confirm că îmi pierd dreptul de retragere de 14 zile după începerea livrării.») rămâne corectă când livrarea conținutului începe mai târziu, la livrarea coletului? Ce text recomandați pentru acest caz, și cum explicăm clientului, înainte de comandă, momentul începerii livrării? Produsele fizice din aceeași comandă își păstrează returul de 14 zile.
 
 Răspuns:
+
+## 13. Punctele de loialitate în exportul datelor contului (adăugată în mini-faza `ridicare-incasare`)
+
+**13.1. Dreptul de acces și motivul ajustărilor manuale.** Din cont, clientul își descarcă datele («Descarcă datele»). Exportul cuprinde acum punctele de loialitate: soldul, punctele în așteptare cu data, istoricul de mișcări (tip, puncte, data, numărul comenzii, soldul după) și loturile cu data de expirare. Când magazinul ajustează manual soldul, adminul scrie un motiv, tratat ca notă internă: nu apare în pagina din cont și nu intră în export. Dreptul de acces cuprinde și motivul ajustărilor manuale? Dacă da, trebuie arătat integral sau într-o formă reformulată pentru client?
+
+Răspuns:
+
+**13.2. Programul de puncte oprit.** Dacă magazinul oprește programul de puncte, exportul nu mai conține secțiunea de puncte, deși istoricul rămâne păstrat în baza de date. Dreptul de acces cere ca istoricul păstrat să fie inclus și în acest caz?
+
+Răspuns:
