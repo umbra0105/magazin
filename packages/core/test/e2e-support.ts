@@ -2714,6 +2714,24 @@ function orderEmailLike(tag: string): string {
 }
 
 /**
+ * Conturile de client pe care un spec le creează cu emailul pe eticheta lui (`…-<tag>@e2e-comanda.invalid`), ca o comandă cu acel
+ * contact să fie a contului ȘI să intre în curățarea pe tag. Curățarea generală de conturi șterge doar `@example.test`, deci
+ * specul le șterge el, DUPĂ `removeE2eOrders({ tag })`; altfel punctele lor rămân în baza de test și strică testele de integrare
+ * ale rulării următoare. Contul de puncte ia în cascadă registrul și loturile (rândurile registrului nu se șterg direct).
+ */
+export async function removeE2eTaggedAccounts(options: { tag: string }): Promise<number> {
+  const pattern = orderEmailLike(options?.tag);
+  return withClient(async (db) => {
+    await db.query(
+      `delete from loyalty_account where "customerId" in (select id from "user" where email like $1)`,
+      [pattern],
+    );
+    const removed = await db.query(`delete from "user" where email like $1`, [pattern]);
+    return removed.rowCount ?? 0;
+  });
+}
+
+/**
  * Comenzile create de un fișier de teste E2E (emailul se termină cu `-<tag>@e2e-comanda.invalid`) și tot ce atârnă de ele (linii,
  * adrese, plăți, rezervări, oferte). Fișierele rulează în paralel: un fișier șterge DOAR ce e al lui, nu comanda în lucru a altuia.
  * Rambursările și evenimentele plăților lor se șterg înainte, cu `removeE2eDemoPayments({ tag })`.

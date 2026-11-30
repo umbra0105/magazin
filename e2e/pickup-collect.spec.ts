@@ -14,6 +14,7 @@ import {
   removeE2eCarts,
   removeE2eOrders,
   removeE2eProducts,
+  removeE2eTaggedAccounts,
   seedE2eCartProduct,
   seedE2eCheckoutSettings,
   setE2eSettings,
@@ -87,6 +88,8 @@ test.beforeAll(async ({ request, baseURL }) => {
 test.afterAll(async () => {
   await removeE2eOrders({ tag });
   await removeE2eCarts();
+  // contul clientului are emailul pe etichetă, nu `@example.test`: îl șterge specul, cu punctele lui
+  await removeE2eTaggedAccounts({ tag });
   await removeE2eProducts();
   await disableE2eLoyalty();
   await clearE2eSettings(SETTING_KEYS);
