@@ -513,7 +513,7 @@ Vezi `14-loializare-si-vouchere.md`, Partea B. Înregistrată: `PHASE_MODES` (B)
 
 - [x] _(`84196be`: 48 de coșuri × 7 tipuri de cumpărător și 24 de fluxuri; 651 de teste verzi pe `ecom_test` și pe o bază doar migrată)_ Testul de paritate cu `main` (fără vouchere), înghețat pe codul neschimbat, înaintea oricărei modificări în checkout
 - [x] _(în `AUTONOM-LOG`; un singur 🛑, la care utilizatorul a răspuns la 2026-11-30: R1–R8 de mai sus)_ Scanarea constrângerilor și triggerelor (D22)
-- [~] Schema și migrarea aditivă: `Voucher`, `VoucherTransaction` (registru imuabil, **cu sold rămas**), instantaneul pe comandă
+- [!] _(🛑 al doilea, 2026-11-30: TVA cu puncte și voucher pe același rând; cazul R5. Migrarea nu e scrisă. Vezi `PROGRESS`)_ Schema și migrarea aditivă: `Voucher`, `VoucherTransaction` (registru imuabil, **cu sold rămas**), instantaneul pe comandă
 - [ ] Serviciul `packages/core/src/vouchers`: coduri, consum condiționat, eliberare, restituire pe sold, expirare, anulare, ajustare, raport
 - [ ] ⚠️ Voucherul intră la **PLATĂ**, nu în lanțul de reduceri: checkout, plăți, retururi, rambursări, factura cu linie negativă (D2, D7, D8, D12)
 - [ ] Vânzare ca produs pe site, cu mesaj personalizat pe email, job de creare, retragere în 14 zile, emailuri, avertizare și expirare (D4, D11, D13)
