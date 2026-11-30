@@ -64,6 +64,8 @@ describe("lista și fișa voucherelor", () => {
       const ids = async (query: object) =>
         (await listAdminVouchers(h.tx, { page: 1, pageSize: 20, ...query })).rows.map((r) => r.id);
       expect(await ids({ status: "used" })).toEqual([b.id]);
+      expect(await ids({ from: new Date(NOW.getTime() + 60_000) })).toEqual([]);
+      expect(await ids({ to: new Date(NOW.getTime() - 60_000) })).toEqual([]);
       expect(await ids({ search: "ANA@" })).toEqual([a.id]);
       expect(await ids({ search: b.code.slice(-4).toLowerCase() })).toContain(b.id);
     });

@@ -20,6 +20,9 @@ export interface AdminVoucherQuery {
   status?: VoucherStatus;
   /** Email (sau o parte din el) ori ultimele 4 caractere ale codului. */
   search?: string;
+  /** Creat în perioadă. */
+  from?: Date;
+  to?: Date;
   page: number;
   pageSize: number;
 }
@@ -90,6 +93,14 @@ export async function listAdminVouchers(
 ): Promise<{ rows: AdminVoucherRow[]; total: number }> {
   const where: Prisma.VoucherWhereInput = {
     ...(query.status ? { status: query.status } : {}),
+    ...(query.from || query.to
+      ? {
+          createdAt: {
+            ...(query.from ? { gte: query.from } : {}),
+            ...(query.to ? { lte: query.to } : {}),
+          },
+        }
+      : {}),
     ...searchWhere(query.search ?? ""),
   };
   const [records, total] = await Promise.all([

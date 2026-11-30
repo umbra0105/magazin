@@ -12,6 +12,7 @@ import { adminInvoicingRo } from "./admin-invoicing-ro";
 import { adminReturnsRo } from "./admin-returns-ro";
 import { adminLoyaltyRo } from "./admin-loyalty-ro";
 import { adminShippingRo } from "./admin-shipping-ro";
+import { adminVouchersRo } from "./admin-vouchers-ro";
 
 /** Acord cu numărul în română (1 = singular, 0 și 2–19 = plural, 20+ cu «de»); funcția comună și testată din `@ecom/shared`. */
 const countOf = pluralRo;
@@ -159,6 +160,8 @@ export const ro = {
     returns: adminReturnsRo,
     /** Punctele de loialitate (Faza 15b): textele stau în `admin-loyalty-ro.ts`. */
     loyalty: adminLoyaltyRo,
+    /** Voucherele cadou (Faza 15c): textele stau în `admin-vouchers-ro.ts`. */
+    vouchers: adminVouchersRo,
     email: adminEmailRo,
     notifications: {
       title: "Notificări",
@@ -227,7 +230,9 @@ export const ro = {
       loyaltyPoints: "Puncte",
       loyaltyDebt: "Datorie în puncte",
       loyaltySettings: "Puncte de loialitate",
-      vouchers: "Vouchere",
+      voucherList: "Vouchere cadou",
+      voucherDebt: "Datorie în vouchere",
+      voucherSettings: "Vouchere cadou",
       content: "Conținut",
       reports: "Rapoarte",
       settings: "Setări",

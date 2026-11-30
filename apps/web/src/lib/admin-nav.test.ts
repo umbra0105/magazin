@@ -604,3 +604,30 @@ describe("punctele de loialitate în meniu (Faza 15b)", () => {
     expect(activeItemId("/admin/clienti/puncte/datorie", items)).toBe("loyaltyDebt");
   });
 });
+
+describe("voucherele cadou în meniu (Faza 15c)", () => {
+  const items = (roleKey: string, enabled: FeatureKey[], group: "customers" | "settings") =>
+    visibleNav(ADMIN_NAV, visibilityFor(roleKey, enabled))
+      .find((entry) => entry.id === group)
+      ?.children?.map((item) => item.id) ?? [];
+
+  it("cu funcția oprită nu apare nimic, nici la Owner", () => {
+    expect(items("owner", [], "customers")).not.toContain("voucherList");
+    expect(items("owner", [], "customers")).not.toContain("voucherDebt");
+    expect(items("owner", [], "settings")).not.toContain("voucherSettings");
+  });
+
+  it("sub «Clienți» și «Setări», după permisiuni: suportul vede lista, nu și setările", () => {
+    expect(items("owner", ["vouchers"], "customers")).toEqual(
+      expect.arrayContaining(["voucherList", "voucherDebt"]),
+    );
+    expect(items("owner", ["vouchers"], "settings")).toContain("voucherSettings");
+    expect(items("support", ["vouchers"], "customers")).toContain("voucherList");
+    expect(items("support", ["vouchers"], "settings")).not.toContain("voucherSettings");
+    expect(items("warehouse", ["vouchers"], "customers")).not.toContain("voucherList");
+  });
+
+  it("nu mai există intrare separată de primul nivel", () => {
+    expect(ADMIN_NAV.map((entry) => entry.id as string)).not.toContain("vouchers");
+  });
+});
