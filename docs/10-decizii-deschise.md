@@ -124,7 +124,9 @@ Toate deciziile proiectului, într-un singur loc. ✅ = decis · 🔴 = blocheaz
 | ✅ | **Puncte:** nimic pe voucherul cumpărat și pe partea plătită cu voucher; regula «bani ≥ transport» privește doar punctele |
 | ✅ | **Admin:** ajustare doar în minus, anulare cu motiv, «Arată codul» cu permisiune separată, raport de datorie |
 | ✅ | **Răspunsul la 🛑 (textul în `06` Faza 15c, R1–R8):** extinderile de constrângeri aprobate; linia de voucher pe factură se împarte pe fiecare rând acoperit; **la un coș cu voucher aplicat NU se oferă ramburs** (înlocuiește «ramburs cu voucher» din D7); punctele pe banii plătiți efectiv pe produse (voucher împărțit proporțional); rambursarea de sumă liberă din ecranul plăților merge doar pe card; bifă cu text propriu la cumpărarea voucherului; retragerea din comandă mixtă = storno parțial pe voucher; cel mult un voucher din fiecare valoare pe comandă |
-| 🟡 | **R5, un caz de clarificat:** sumele libere care ajung la cardul întreg: voucherul revine integral, sau clientul primește doar suma tastată? |
+| ✅ | **Rambursarea și voucherul (2026-11-30):** clientul nu primește niciodată înapoi mai mult decât a plătit pe comandă; rambursarea parțială din ecranul plăților merge doar pe card; când ajunge la tot cardul, factura se stornează integral și voucherul revine integral, o singură dată (expirat = nu se restituie) |
+| ✅ | **Puncte și voucher (2026-11-30):** cu puncte folosite, în bani rămâne cel puțin `max(transport, minCashAmount)`, iar voucherul nu poate acoperi acea sumă; `invoice_amounts_check` neschimbată |
+| 🟡 | **TVA cu puncte și voucher:** regula de mai sus nu elimină toate cazurile (factură cu multe linii; storno de retur pe o linie cu rest foarte mic): decizie în așteptare |
 | 🟡 | **AMÂNAT: voucherele gratuite** (emitere din admin, generare în masă, campanii, despăgubiri): mini-fază separată, cu răspunsul contabilului |
 | 🟡 | **AMÂNAT: cupon cu utilizări multiple** (TVA la folosire): mini-fază separată, doar dacă o cere contabilul |
 | 🟡 | **SmartBill real:** declararea liniei negative, a facturii cu total 0 și a încasării cu voucher se verifică în sandbox înainte de LIVE |

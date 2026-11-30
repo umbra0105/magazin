@@ -244,5 +244,6 @@ Textul complet, numerotat D1–D22, e în `06` Faza 15c. Ce diferă de §1–§6
 - **Puncte:** fără puncte pe voucherul cumpărat și pe partea plătită cu voucher; voucherul se împarte proporțional între produse și transport, iar punctele se calculează pe banii plătiți efectiv pe produse.
 - **Ramburs:** la un coș cu voucher aplicat, rambursul nu se oferă (în Faza 15c).
 - **Factura:** linia negativă de voucher se împarte pe fiecare rând acoperit (produse și transport), fiecare cu TVA din brutul ei; la un singur rând acoperit e o singură linie.
-- **Rambursare de sumă liberă din ecranul plăților:** doar pe card, exact suma tastată; voucherul revine prin retur sau anulare, proporțional, sau integral la rambursarea integrală a cardului (acest ultim caz e de clarificat, vezi `06` Faza 15c, R5).
+- **Rambursarea din ecranul plăților:** clientul nu primește niciodată înapoi mai mult decât a plătit pe comandă. O rambursare parțială merge doar pe card, exact suma tastată; voucherul nu se atinge. Când sumele libere (sau un retur după ele) ajung la tot cardul, se stornează toată factura, iar voucherul revine integral, o singură dată, cu data lui de expirare; dacă a expirat, valoarea nu se restituie, iar clientul și adminul văd cazul.
+- **Puncte și voucher pe aceeași comandă:** când se folosesc puncte, în bani (nu voucher) rămâne cel puțin `max(cost transport, minCashAmount)`; fără puncte, voucherul poate acoperi tot.
 - **Retragerea în 14 zile dintr-o comandă mixtă:** storno parțial doar pe voucher și rambursarea prețului lui.
