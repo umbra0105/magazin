@@ -3991,6 +3991,15 @@ export async function removeE2eVoucherProduct(): Promise<void> {
   });
 }
 
+/** Golește coșul unui cont de test (linia cu voucherul cadou nu e printre variantele urmărite de `removeE2eCarts`). */
+export async function removeE2eUserCart(email: string): Promise<void> {
+  await withClient(async (db) => {
+    await db.query(`delete from cart where "userId" in (select id from "user" where email = $1)`, [
+      email,
+    ]);
+  });
+}
+
 /** Curățarea globală (doar `global-setup` și `global-teardown`): resturile unei rulări întrerupte. */
 export async function removeAllE2eVouchers(): Promise<void> {
   await withClient(async (db) => {

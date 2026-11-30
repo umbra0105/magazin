@@ -15,6 +15,7 @@ import {
   removeE2eDemoProvider,
   removeE2eOrders,
   removeE2eProducts,
+  removeE2eUserCart,
   removeE2eVoucherProduct,
   removeE2eVouchers,
   seedE2eCartProduct,
@@ -93,6 +94,8 @@ test.afterAll(async () => {
   await removeE2eDemoPayments({ tag });
   await removeE2eOrders({ tag });
   await removeE2eCarts();
+  await removeE2eUserCart(buyer.email);
+  await removeE2eUserCart(friend.email);
   await removeE2eVouchers(vouchers);
   await removeE2eVoucherProduct();
   await removeE2eProducts();
@@ -225,7 +228,7 @@ test("cumpărarea unui voucher de 200 lei cu cardul DEMO: email cu codul la dest
 
 test("cod greșit: același mesaj general, fără alt detaliu", async ({ page }) => {
   await login(page, friend, "/cont");
-  await removeE2eCarts();
+  await removeE2eUserCart(friend.email);
   await addToCart(page, mare);
   await toPayment(page, emailOf("gresit"));
   await applyCode(page, "ABCD-EFGH-JKLM-NPQR");
@@ -239,7 +242,7 @@ test("destinatarul îl folosește parțial: cardul plătește totalul minus vouc
   page,
 }) => {
   await login(page, friend, "/cont");
-  await removeE2eCarts();
+  await removeE2eUserCart(friend.email);
   // produs de 150,00 plus un voucher nou de 200,00: voucherul primit acoperă doar produsul, cardul plătește voucherul nou
   await addToCart(page, mic);
   await page.goto(`/produs/${giftSlug}`);
@@ -273,7 +276,7 @@ test("destinatarul îl folosește parțial: cardul plătește totalul minus vouc
     balanceMinor: left,
   });
 
-  await removeE2eCarts();
+  await removeE2eUserCart(friend.email);
   await addToCart(page, mare);
   await toPayment(page, emailOf("rest"));
   await applyCode(page, code);
@@ -327,7 +330,7 @@ test("adminul vede codul mascat, îl dezvăluie și anulează voucherul; apoi co
 
   const shopper = await (await browser.newContext()).newPage();
   await login(shopper, friend, "/cont");
-  await removeE2eCarts();
+  await removeE2eUserCart(friend.email);
   await addToCart(shopper, mare);
   await toPayment(shopper, emailOf("anulat"));
   await applyCode(shopper, otherCode);
@@ -371,12 +374,13 @@ test("raportul de datorie se descarcă pentru Excel; funcția oprită ascunde ec
     expect((await page.goto("/admin/clienti/vouchere"))?.status()).toBe(404);
     expect((await page.goto("/admin/setari/vouchere"))?.status()).toBe(404);
     expect((await page.request.get("/api/admin/vouchers/debt")).status()).toBe(404);
-    expect((await page.goto(`/produs/${giftSlug}`))?.status()).toBe(404);
+    // Pagina produsului NU se verifică aici: e în cache (ISR, 60 s), iar testul scrie flag-ul direct în bază, fără invalidarea
+    // pe care o face adminul. Că produsul dispare cu funcția oprită verifică `voucher-storefront.integration`.
 
     const shopper = await (await browser.newContext()).newPage();
     await login(shopper, friend, "/cont");
     expect((await shopper.goto("/cont/vouchere"))?.status()).toBe(404);
-    await removeE2eCarts();
+    await removeE2eUserCart(friend.email);
     await addToCart(shopper, mare);
     await toPayment(shopper, emailOf("oprit"));
     await expect(step(shopper, "payment").locator('[data-method="card"]')).toBeVisible();
