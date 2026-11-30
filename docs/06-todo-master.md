@@ -467,6 +467,7 @@ Vezi `14-loializare-si-vouchere.md`, Partea A. **Se face după ce comenzile, pl�
 - [x] _(`a3bf310`, `2fd123e`: anulare, retur parțial, sold negativ, rambursare, oaspete; factura și stornoul `base_reduced` în `013e150`)_ **Toate cazurile din `14` §5**: anulare, retur parțial, sold negativ, rambursare, guest
 - [x] _(`cb53d9d`; `e2e/loyalty.spec.ts`, 10 teste verzi)_ Afișare: sold în cont, „primești X puncte” pe PDP, utilizare în checkout
 - [x] _(`167a5e8`; E2E: ajustare, permisiuni, CSV, flag oprit)_ Admin: sold per client, ajustare cu motiv obligatoriu, raport de datorie în puncte
+- [x] _(`verify:full` pe `3dc6900`: 4943 unitare, 2750 integrare pe `ecom_test` + 2750 pe baza doar migrată, 655 E2E, fără picate; 22 de mutanți uciși; PR #33, CI 16/16; aprobarea utilizatorului prin PR #34; îmbinată PRIN POARTĂ la `7e242fe`, 2026-11-26, etichetele `pre-faza-15b` și `faza-15b-completa`)_ Încheierea fazei; migrația `20261126100000_loyalty` aplicată pe `ecom`
 
 ## FAZA 15c — Vouchere cadou (mod B, ramura `faza-15c`, după 15b; decizia utilizatorului, 2026-11-25)
 Vezi `14-loializare-si-vouchere.md`, Partea B. Faza 15c se înregistrează (`PHASE_MODES`, `test/autonom/phases.test.ts`, linia utilizatorului din `docs/AUTONOM-APROBARI.md`) la pregătirea ei, nu în Faza 15b.
