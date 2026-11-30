@@ -31,6 +31,7 @@
     "db:seed:store": "node --import tsx packages/core/scripts/seed-store.ts",
     "dev:digital-demo": "node --import tsx packages/core/scripts/dev-digital-demo.ts",
     "dev:loyalty": "node --import tsx packages/core/scripts/dev-loyalty.ts",
+    "dev:voucher": "node --import tsx packages/core/scripts/dev-voucher.ts",
     "dev:seed-products": "node --import tsx packages/core/scripts/dev-seed-products.ts",
     "dev:availability": "node --import tsx packages/core/scripts/dev-availability.ts",
     "dev:stock-race": "node --import tsx packages/core/scripts/dev-stock-race.ts",

@@ -213,6 +213,8 @@ export const settingGroups = {
     attemptWindowMinutes: z.number().int().min(1).max(1_440).default(15),
     attemptsPerIp: z.number().int().min(1).max(1_000).default(20),
     attemptsPerSession: z.number().int().min(1).max(1_000).default(10),
+    /** Marcaj intern: `db:seed:store` a pornit deja funcția acestei instalări. Nu apare în admin. */
+    storeSeeded: z.boolean().default(false),
   },
   loyalty: {
     /**
