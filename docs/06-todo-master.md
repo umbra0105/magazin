@@ -713,12 +713,12 @@ Motiv: (A) Faza 15 a descoperit prin E2E că `Prisma.join` din `packages/core` n
 ### Mini-fază `ridicare-incasare` (modul A, ramura `faza-ridicare-incasare`; cerută de utilizator, 2026-11-26, înainte de Faza 15c)
 Motiv (verificarea utilizatorului la Faza 15b): comanda cu ramburs și ridicare personală nu poate fi marcată încasată din admin (lista «Rambursuri» arată doar comenzile cu AWB), deci nu primește puncte și plata nu se închide. Se adaugă patru retușuri de puncte și de interfață. **Nu se schimbă** reguli de plată, rambursare, stornare sau facturare, constrângeri din bază sau fișierele de CI; fără dependențe noi. Butoanele «Adaugă în coș» de pe carduri și voucherele NU fac parte.
 - [x] `ridicare-incasare` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [ ] Testul de paritate pe fluxurile existente, înghețat pe codul identic cu `main`, înaintea oricărei modificări
-- [ ] «Marchează ridicată și încasată» doar la ramburs cu ridicare personală: o singură acțiune, atomică, idempotentă, cu `orders.mark_paid`, fără factură nouă și fără storno
-- [ ] Butonul de ridicare mutat din secțiunea «Retururi» în «Expediere»
-- [ ] Checkout: «Vei primi X puncte» / «Creează cont și primești X puncte» sub totalul de plată, calculat de nucleu
-- [ ] «Descarcă datele» include punctele de loialitate (identic cu azi fără puncte); întrebarea nouă pentru avocat
-- [ ] Admin, rambursarea unui retur: «Se întorc N puncte clientului», calculat de funcția rambursării efective
+- [x] Testul de paritate pe fluxurile existente, înghețat pe codul identic cu `main`, înaintea oricărei modificări _(`a2bd460`: 13 scenarii pas cu pas, identice după implementare)_
+- [x] «Marchează ridicată și încasată» doar la ramburs cu ridicare personală: o singură acțiune, atomică, idempotentă, cu `orders.mark_paid`, fără factură nouă și fără storno _(`0f4e00b`; integrare, concurență pe date comise, mutanți)_
+- [x] Butonul de ridicare mutat din secțiunea «Retururi» în «Expediere» _(`0f4e00b`, E2E `e0521ab`)_
+- [x] Checkout: «Vei primi X puncte» / «Creează cont și primești X puncte» sub totalul de plată, calculat de nucleu _(`6a59a3f`: paritate pe 26 de coșuri)_
+- [x] «Descarcă datele» include punctele de loialitate (identic cu azi fără puncte); întrebarea nouă pentru avocat _(`348ded9`; `INTREBARI-AVOCAT` 13.1 și 13.2)_
+- [x] Admin, rambursarea unui retur: «Se întorc N puncte clientului», calculat de funcția rambursării efective _(`43df9bd`)_
 - [ ] E2E, mutanți, `verify:full` o singură dată pe codul final, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă»
 
 ## Documentație: puncte de reconciliat între `18` / `19` și documentele existente (2026-11-13)
