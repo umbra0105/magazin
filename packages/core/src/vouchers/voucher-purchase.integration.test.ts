@@ -326,6 +326,73 @@ describe("banii unui voucher activ nu pot ieși de două ori", () => {
   });
 });
 
+/** Facturarea SIMULATĂ pornită; întoarce funcția care golește coada, cu ceasul injectat. */
+async function invoicing(h: Harness): Promise<() => Promise<void>> {
+  await setSetting(h.tx, "invoicing.provider", "demo");
+  const demo = new DemoInvoiceProvider({ env, now: () => NOW });
+  const source: InvoiceProviderSource = { active: async () => "demo", provider: async () => demo };
+  let clock = NOW.getTime() + 60_000;
+  const service = new InvoiceService({
+    db: h.tx as unknown as PrismaClient,
+    source,
+    now: () => new Date(clock),
+  });
+  return async () => {
+    for (let round = 0; round < 3; round++) {
+      await service.processDue();
+      clock += 2 * 60_000;
+    }
+  };
+}
+
+const documents = (h: Harness, orderId: string) =>
+  h.tx.invoice.findMany({
+    where: { orderId, kind: { in: ["invoice", "storno"] } },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { kind: true, status: true, totalMinor: true, taxMinor: true },
+  });
+
+describe("factura de vânzare a voucherului", () => {
+  it("la confirmarea plății, o singură dată: «Voucher cadou 200 lei» cu TVA 34,71, fără puncte", async () => {
+    await scene(async (h, world) => {
+      const issueDue = await invoicing(h);
+      const made = await buy(h, world);
+      await issueDue();
+      // la transfer bancar, înainte de plată există doar proforma
+      expect(await documents(h, made.orderId)).toEqual([]);
+      await pay(h, made.orderId);
+      await pay(h, made.orderId);
+      await run(h);
+      await issueDue();
+      await run(h);
+      await issueDue();
+      expect(await documents(h, made.orderId)).toEqual([
+        { kind: "invoice", status: "issued", totalMinor: 20_000, taxMinor: 3_471 },
+      ]);
+      const order = await orderOf(h.tx, made.orderId);
+      expect(order).toMatchObject({ loyaltyPointsUsed: 0, voucherAmountMinor: 0 });
+      expect(order.loyaltyPointsToEarn ?? 0).toBe(0);
+    });
+  });
+
+  it("retragerea unui voucher cumpărat singur: stornoul întregii facturi, la ban", async () => {
+    await scene(async (h, world) => {
+      const issueDue = await invoicing(h);
+      const made = await paidAndIssued(h, world);
+      await issueDue();
+      const result = await withdraw(h, made.voucher.id);
+      await confirm(h, result.refundId);
+      await issueDue();
+      expect(
+        (await documents(h, made.orderId)).map((d) => [d.kind, d.status, d.totalMinor]),
+      ).toEqual([
+        ["invoice", "issued", 20_000],
+        ["storno", "issued", 20_000],
+      ]);
+    });
+  });
+});
+
 describe("retragerea în 14 zile", () => {
   it("comandă doar cu voucher: voucherul se anulează, banii întregi se întorc pe aceeași cale, o singură dată", async () => {
     await scene(async (h, world) => {
@@ -391,24 +458,7 @@ describe("retragerea în 14 zile", () => {
 
   it("comandă mixtă facturată: storno doar pe linia voucherului și rambursarea prețului lui", async () => {
     await scene(async (h, world) => {
-      await setSetting(h.tx, "invoicing.provider", "demo");
-      const demo = new DemoInvoiceProvider({ env, now: () => NOW });
-      const source: InvoiceProviderSource = {
-        active: async () => "demo",
-        provider: async () => demo,
-      };
-      let clock = NOW.getTime() + 60_000;
-      const service = new InvoiceService({
-        db: h.tx as unknown as PrismaClient,
-        source,
-        now: () => new Date(clock),
-      });
-      const issueDue = async () => {
-        for (let round = 0; round < 3; round++) {
-          await service.processDue();
-          clock += 2 * 60_000;
-        }
-      };
+      const issueDue = await invoicing(h);
       const { variantId } = await digitalProduct(h, 15_000);
       const made = await paidAndIssued(h, world, { also: [variantId] });
       await issueDue();

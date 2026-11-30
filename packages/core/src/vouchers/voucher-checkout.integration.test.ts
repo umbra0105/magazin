@@ -661,3 +661,63 @@ describe("cumpărarea unui voucher", () => {
     });
   });
 });
+
+describe("codul voucherului nu iese din checkout", () => {
+  /** Orice formă a codului: întreg, grupat sau o bucată mare din el. */
+  const shapes = (code: string) => [code, code.replace(/(.{4})(?=.)/g, "$1-"), code.slice(0, 12)];
+  const textOf = (value: unknown) =>
+    JSON.stringify(value, (_key, v: unknown) => (typeof v === "bigint" ? `${v}` : v)) ?? "";
+
+  it("nici în previzualizare, rezultat, comandă, evenimente, emailuri sau audit", async () => {
+    await scene(async (h, world) => {
+      await addTo(world, [{ variantId: (await product(h)).variantId }]);
+      const voucher = await makeVoucher(h.tx, 20_000);
+      const { preview, result, order } = await placeAs(h, world, { code: voucher.code });
+      const stored = [
+        preview,
+        result,
+        order,
+        await h.tx.orderEvent.findMany({ where: { orderId: result.orderId } }),
+        await h.tx.emailDispatch.findMany({ where: { orderId: result.orderId } }),
+        await h.tx.voucherTransaction.findMany({ where: { voucherId: voucher.id } }),
+        await h.tx.auditLog.findMany({ where: { entityId: result.orderId } }),
+      ];
+      const text = textOf(stored);
+      for (const shape of shapes(voucher.code)) expect(text).not.toContain(shape);
+    });
+  });
+
+  it("nici în erorile checkout-ului: cod necunoscut, sold schimbat, voucher cu puncte", async () => {
+    await scene(async (h, world) => {
+      await addTo(world, [{ variantId: (await product(h)).variantId }]);
+      const voucher = await makeVoucher(h.tx, 20_000);
+      const unknown = "ABCDEFGHJKLMNPQR";
+      const { offer, preview } = await previewOf(h, world, { code: voucher.code });
+      const base = {
+        paymentMethod: "card",
+        shippingOfferCode: offer!.code,
+        expectedTotalMinor: preview.totals!.totalMinor,
+      };
+      const failures: Array<[string, Record<string, unknown>]> = [
+        [unknown, { voucher: { code: unknown, expectedAmountMinor: 1 } }],
+        [voucher.code, { voucher: { code: voucher.code, expectedAmountMinor: 1 } }],
+        [
+          voucher.code,
+          { voucher: { code: voucher.code, expectedAmountMinor: 20_000 }, loyaltyPoints: 5 },
+        ],
+      ];
+      for (const [code, extra] of failures) {
+        const input = await h.input(world.owner, { ...base, ...extra });
+        const error = await h.checkout.place(world.owner, input).then(
+          () => null,
+          (thrown: Error & { details?: unknown }) => thrown,
+        );
+        expect(error).not.toBeNull();
+        const text = textOf([error!.message, error!.stack, error!.details, { ...error }]);
+        for (const shape of shapes(code)) expect(text).not.toContain(shape);
+      }
+      const refused = await previewOf(h, world, { code: unknown });
+      for (const shape of shapes(unknown)) expect(textOf(refused.preview)).not.toContain(shape);
+    });
+  });
+});

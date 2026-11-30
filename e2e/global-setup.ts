@@ -4,6 +4,7 @@ import {
   clearE2eRateLimits,
   removeAllE2eDemoPayments,
   removeAllE2eOrders,
+  removeAllE2eVouchers,
   removeE2eDemoCarrier,
   removeE2eDemoInvoicing,
 } from "../packages/core/test/e2e-support";
@@ -34,6 +35,8 @@ export default async function globalSetup(): Promise<void> {
   await removeE2eDemoCarrier();
   await removeE2eDemoInvoicing();
   const orders = await removeAllE2eOrders();
+  // voucherele rămase fără comandă și produsul «Voucher cadou» (după comenzi, care le referă)
+  await removeAllE2eVouchers();
   if (orders > 0) console.log(`[e2e] șterse ${orders} comenzi E2E rămase din rulări anterioare`);
 
   // Un proxy de încredere: Next adaugă singur `X-Forwarded-For` (IP-ul socketului) când lipsește, iar

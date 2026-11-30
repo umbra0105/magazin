@@ -469,6 +469,7 @@ describe("specurile E2E reale", () => {
         "e2e/pickup-collect.spec.ts",
         "e2e/ridicare-capturi.spec.ts",
         "e2e/shipping.spec.ts",
+        "e2e/vouchers.spec.ts",
       ].sort(),
     );
     const withPayments = files.filter((entry) =>
@@ -499,6 +500,7 @@ describe("specurile E2E reale", () => {
     "loyalty.spec.ts",
     "orders-offers.spec.ts",
     "payments-admin.spec.ts",
+    "vouchers.spec.ts",
   ];
 
   it("exact specurile cunoscute seedează DEMO, iar fiecare apelează removeE2eDemoProvider() în afterAll (garda nu trece pe gol)", () => {

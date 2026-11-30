@@ -24,6 +24,7 @@ import { toCheckoutPreviewDto, type CheckoutPreviewDto } from "@/lib/checkout-dt
 import { getCardPayments } from "@/lib/payments";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { voucherAttempts } from "@/lib/voucher-attempts";
+import { loggableCheckoutError } from "@/lib/voucher-loggable";
 import { getMessages } from "@/messages";
 
 /**
@@ -63,18 +64,6 @@ const previewInput = z.object({
   /** Codul de voucher (Faza 15c): vine doar în corpul cererii și nu se loghează. */
   voucherCode: z.string().trim().min(1).max(100).optional(),
 });
-
-/**
- * Ce se poate loga dintr-o eroare când cererea poartă un cod de voucher: doar numele și codul ei. Mesajul unei erori
- * neașteptate (de exemplu a bazei) poate repeta argumentele cererii.
- */
-const loggable = (error: unknown, hasVoucher: boolean): unknown =>
-  hasVoucher
-    ? {
-        name: error instanceof Error ? error.name : "Error",
-        code: (error as { code?: unknown } | null)?.code ?? null,
-      }
-    : error;
 
 export async function previewCheckoutAction(input: unknown): Promise<PreviewActionResult> {
   const parsed = previewInput.safeParse(input);
@@ -118,7 +107,7 @@ export async function previewCheckoutAction(input: unknown): Promise<PreviewActi
   } catch (error) {
     if (error instanceof DomainError) return { ok: false, code: "invalid_input" };
     getLogger().error(
-      { err: loggable(error, parsed.data.voucherCode !== undefined) },
+      { err: loggableCheckoutError(error, parsed.data.voucherCode !== undefined) },
       "previzualizarea checkout-ului a eșuat",
     );
     return { ok: false, code: "failed" };
@@ -232,7 +221,10 @@ export async function placeOrderAction(input: unknown): Promise<PlaceActionResul
           ].includes(error.code));
       return fail(error.code, { fields: issues?.map((issue) => issue.path) ?? [], refresh });
     }
-    getLogger().error({ err: loggable(error, hasVoucher) }, "plasarea comenzii a eșuat");
+    getLogger().error(
+      { err: loggableCheckoutError(error, hasVoucher) },
+      "plasarea comenzii a eșuat",
+    );
     return fail("failed");
   }
 }
