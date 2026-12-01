@@ -773,7 +773,7 @@ Motiv (raportat de utilizator cu captură a listei): din cardurile de produs nu 
 - [x] _(`6eff2f2`: 20 de teste unitare și 16 de integrare, văzute roșii înainte)_ Funcția de decizie din `packages/core`, cu tabelul de cazuri, teste scrise întâi
 - [x] _(`2cae739`: teste de randare 12 din 17 roșii înainte; unitare 5057 verzi)_ Slotul nou pe `ProductCard`, butoanele în liste, excepția «Favorite», cu teste de randare și de accesibilitate
 - [ ] Teste: paritatea cantității și a prețului cu pagina produsului, cache și confidențialitate, testele de paritate din 15, 15b și 15c neschimbate
-- [!] _(🛑 2026-12-01: inima «Favorite» de pe carduri nu se poate apăsa, defect vechi; vezi `PROGRESS.md`)_ E2E nou, cel puțin 6 mutanți manuali, capturi pe telefon și desktop
+- [~] E2E nou, cel puțin 6 mutanți manuali, capturi pe telefon și desktop
 - [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
 
 ## Documentație: puncte de reconciliat între `18` / `19` și documentele existente (2026-11-13)
