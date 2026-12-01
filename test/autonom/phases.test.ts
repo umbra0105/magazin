@@ -27,6 +27,7 @@ const MODE_A = [
   "storno-total",
   "prisma-join-tema",
   "ridicare-incasare",
+  "card-adauga-in-cos",
 ];
 const MODE_B = ["8", "9", "10", "13", "14b", "14c", "15", "15b", "15c"];
 const MODE_C = ["6", "7", "18", "22"];
@@ -295,6 +296,31 @@ describe("faza poarta-draft (mini-fază, modul A)", () => {
 
   it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
     const branch = branchOf("poarta-draft");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("faza card-adauga-in-cos (mini-fază, modul A)", () => {
+  it("modul A; ramura faza-card-adauga-in-cos, etichetele pre-faza-card-adauga-in-cos și faza-card-adauga-in-cos-completa", () => {
+    expect(modeOf("card-adauga-in-cos")).toBe("A");
+    expect(branchOf("card-adauga-in-cos")).toBe("faza-card-adauga-in-cos");
+    expect(tagsOf("card-adauga-in-cos")).toEqual({
+      pre: "pre-faza-card-adauga-in-cos",
+      done: "faza-card-adauga-in-cos-completa",
+    });
+    expect(isValidPhaseId("card-adauga-in-cos")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("card-adauga-in-cos");
     expect(isPhaseBranch(branch)).toBe(true);
     const problems = approvalsGuardProblems({
       branch,
