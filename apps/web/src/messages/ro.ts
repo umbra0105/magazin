@@ -4693,7 +4693,15 @@ export const ro = {
         description: "Încearcă o altă categorie sau vezi toate produsele.",
         action: "Vezi toate produsele",
       },
-      card: { from: (price: string) => `de la ${price}`, noPrice: "Fără preț" },
+      card: {
+        from: (price: string) => `de la ${price}`,
+        noPrice: "Fără preț",
+        /** Butonul de sub preț (`cardPurchaseAction`); numele accesibil începe cu textul vizibil și poartă numele produsului. */
+        add: "Adaugă în coș",
+        addLabel: (title: string) => `Adaugă în coș: ${title}`,
+        choose: "Alege opțiunile",
+        chooseLabel: (title: string) => `Alege opțiunile: ${title}`,
+      },
       /** Prețul de grup (Faza 15): «Preț standard» tăiat și eticheta grupului, identic pe card și pe pagina produsului. */
       groupPrice: {
         standard: (price: string) => `Preț standard ${price}`,

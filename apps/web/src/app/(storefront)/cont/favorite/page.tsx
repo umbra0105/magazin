@@ -53,6 +53,7 @@ export default async function FavoritesPage() {
                   layout={chrome.cardLayout}
                   headingLevel={2}
                   wishlist
+                  purchaseButton={false}
                 />
               ) : (
                 <div className="flex items-center justify-between gap-3 rounded-card bg-card p-4">
