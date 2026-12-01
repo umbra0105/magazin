@@ -221,8 +221,12 @@ jobs:
           docker logs minio
           exit 1
 
+      # Se reîncearcă DOAR instalarea (apt descarcă fonturi de la serverul Ubuntu, care uneori expiră). Cel mai rău timp: 3 × 150 s +
+      # pauze 15 s și 30 s = 495 s (~8 min), față de limita de 25 de minute a jobului. Testele NU se reîncearcă niciodată.
       - name: Instalează browserul Playwright
-        run: pnpm exec playwright install --with-deps chromium
+        run: >-
+          node scripts/ci/retry-command.mjs --attempts 3 --delay-seconds 15 --attempt-timeout-seconds 150
+          -- pnpm exec playwright install --with-deps chromium
 
       - name: Teste E2E (proiectul principal, shard)
         run: pnpm test:e2e --project=chromium --shard=${{ matrix.shard }}/3
@@ -320,8 +324,12 @@ jobs:
           docker logs minio
           exit 1
 
+      # Se reîncearcă DOAR instalarea (apt descarcă fonturi de la serverul Ubuntu, care uneori expiră). Cel mai rău timp: 3 × 150 s +
+      # pauze 15 s și 30 s = 495 s (~8 min), față de limita de 25 de minute a jobului. Testele NU se reîncearcă niciodată.
       - name: Instalează browserul Playwright
-        run: pnpm exec playwright install --with-deps chromium
+        run: >-
+          node scripts/ci/retry-command.mjs --attempts 3 --delay-seconds 15 --attempt-timeout-seconds 150
+          -- pnpm exec playwright install --with-deps chromium
 
       - name: Teste E2E (proiecte izolate, stare globală și comenzi)
         run: pnpm test:e2e --project=chromium-global-state --project=chromium-orders --no-deps
@@ -421,8 +429,12 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # Se reîncearcă DOAR instalarea (apt descarcă fonturi de la serverul Ubuntu, care uneori expiră). Cel mai rău timp: 3 × 150 s +
+      # pauze 15 s și 30 s = 495 s (~8 min), față de limita de 25 de minute a jobului. Testele NU se reîncearcă niciodată.
       - name: Instalează browserul Playwright
-        run: pnpm exec playwright install --with-deps chromium
+        run: >-
+          node scripts/ci/retry-command.mjs --attempts 3 --delay-seconds 15 --attempt-timeout-seconds 150
+          -- pnpm exec playwright install --with-deps chromium
 
       # Upload pe driverul S3 (MinIO de mai sus): server E2E cu STORAGE_DRIVER=s3, bucketul de test
       # (TEST_S3_BUCKET, cu "test" în nume) creat de `storage:init`.

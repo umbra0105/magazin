@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -20,6 +20,8 @@ import { describe, expect, it } from "vitest";
  *    e permisă DOAR în `e2e-chromium`, cu `fail-fast: false`;
  *  - ACOPERIREA E2E: shard-urile + proiectele izolate + S3 dau exact aceleași teste ca rularea locală (`playwright test --list`),
  *    fără test pierdut sau dublat;
+ *  - INSTALAREA BROWSERULUI (mini-faza `ci-instalare-browser`): cei trei pași «Instalează browserul Playwright» trec prin scriptul de
+ *    reîncercare, cu încercări limitate și buget de timp mărginit; NICIUN alt pas (în special niciun test) nu trece prin el;
  *  - triggerele, concurența, versiunile fixate și valorile de mediu «doar CI» sunt neschimbate.
  */
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -553,6 +555,131 @@ describe("acoperirea E2E: nimic pierdut, nimic dublat față de rularea locală 
       expect(everything.some((line) => line.startsWith("[chromium-s3]"))).toBe(false);
     },
   );
+});
+
+/**
+ * Instalarea browserului Playwright (`apt` descarcă fonturi de la serverul Ubuntu, care uneori expiră) se reîncearcă automat, prin
+ * `scripts/ci/retry-command.mjs` (mini-faza `ci-instalare-browser`). Regula de aur: se reîncearcă DOAR instalarea. Reîncercarea
+ * testelor ar ascunde teste intermitente.
+ */
+const RETRY_SCRIPT = "scripts/ci/retry-command.mjs";
+const INSTALL_COMMAND = "pnpm exec playwright install --with-deps chromium";
+/** Cel mai rău timp al instalării (încercări × timp limită + pauzele crescătoare) nu trece de 10 minute (ținta: ~8; limita jobului: 25). */
+const MAX_INSTALL_BUDGET_SECONDS = 600;
+
+/** Comanda unui pas ca un singur șir: `run: …` pe un rând sau bloc pliat (`>-`), cu rândurile unite prin spațiu. */
+function commandOf(step: Step): string {
+  const stepLines = step.body.split("\n");
+  const start = stepLines.findIndex((line) => /^\s*(?:- )?run:/.test(line));
+  if (start < 0) return "";
+  const first = (stepLines[start] ?? "").replace(/^\s*(?:- )?run:\s*/, "").trim();
+  const rest: string[] = [];
+  for (const line of stepLines.slice(start + 1)) {
+    if (line.trim() !== "" && indentOf(line) <= 8) break;
+    rest.push(line.trim());
+  }
+  return [/^[>|][-+]?$/.test(first) ? "" : first, ...rest].filter((part) => part !== "").join(" ");
+}
+
+/** Opțiunile scriptului de reîncercare dintr-o comandă de forma din CI (toate trei date explicit), sau `null`. */
+function retryOptions(
+  command: string,
+): { attempts: number; delay: number; timeout: number } | null {
+  const match =
+    /^node scripts\/ci\/retry-command\.mjs --attempts (\d+) --delay-seconds (\d+) --attempt-timeout-seconds (\d+) -- (.+)$/.exec(
+      command,
+    );
+  if (!match) return null;
+  return { attempts: Number(match[1]), delay: Number(match[2]), timeout: Number(match[3]) };
+}
+
+describe("instalarea browserului Playwright: reîncercare automată, doar a ei", () => {
+  const installSteps = E2E_JOBS.map((id) => ({
+    id,
+    step: job(id).steps.find((candidate) => candidate.name === PLAYWRIGHT_INSTALL[0]),
+  }));
+
+  it("scriptul de reîncercare există", () => {
+    expect(existsSync(join(root, RETRY_SCRIPT))).toBe(true);
+  });
+
+  it("fiecare «playwright install» din ci.yml trece prin scriptul de reîncercare (exact în cele trei joburi E2E)", () => {
+    const installs = jobs.flatMap((candidate) =>
+      candidate.steps
+        .filter((step) => /playwright install/.test(commandOf(step)))
+        .map((step) => ({ job: candidate.id, command: commandOf(step) })),
+    );
+    expect(installs.map((entry) => entry.job).sort()).toEqual([...E2E_JOBS].sort());
+    for (const entry of installs) {
+      expect(entry.command, entry.job).toMatch(/^node scripts\/ci\/retry-command\.mjs .* -- /);
+    }
+  });
+
+  it("comanda reîncercată e exact instalarea de înainte, cu toate cele trei opțiuni date explicit", () => {
+    for (const { id, step } of installSteps) {
+      expect(step, id).toBeDefined();
+      const command = commandOf(step as Step);
+      expect(retryOptions(command), `${id}: ${command}`).not.toBeNull();
+      expect(command.endsWith(` -- ${INSTALL_COMMAND}`), `${id}: ${command}`).toBe(true);
+    }
+  });
+
+  it("cei trei pași sunt identici (aceleași valori peste tot)", () => {
+    const commands = installSteps.map(({ step }) => commandOf(step as Step));
+    expect(new Set(commands).size).toBe(1);
+  });
+
+  it("2–5 încercări, cu timp limită pe încercare; cel mai rău timp (încercări × timp + pauzele) ≤ 10 minute", () => {
+    for (const { id, step } of installSteps) {
+      const options = retryOptions(commandOf(step as Step));
+      expect(options, id).not.toBeNull();
+      const { attempts, delay, timeout } = options as {
+        attempts: number;
+        delay: number;
+        timeout: number;
+      };
+      expect(attempts, id).toBeGreaterThanOrEqual(2);
+      expect(attempts, id).toBeLessThanOrEqual(5);
+      expect(delay, id).toBeGreaterThan(0);
+      expect(timeout, id).toBeGreaterThan(0);
+      // după încercarea n se așteaptă delay × n: pauzele însumează delay × (1 + 2 + … + (N − 1))
+      const worst = attempts * timeout + delay * ((attempts * (attempts - 1)) / 2);
+      expect(worst, id).toBeLessThanOrEqual(MAX_INSTALL_BUDGET_SECONDS);
+    }
+  });
+
+  it("DOAR instalarea trece prin script: niciun test și niciun alt pas, nicăieri în fișier", () => {
+    const viaScript = jobs.flatMap((candidate) =>
+      candidate.steps
+        .filter((step) => step.body.includes("retry-command"))
+        .map((step) => ({ job: candidate.id, name: step.name })),
+    );
+    expect(viaScript).toEqual(E2E_JOBS.map((id) => ({ job: id, name: PLAYWRIGHT_INSTALL[0] })));
+    expect(count(text, "retry-command")).toBe(E2E_JOBS.length);
+    // nicio comandă de test nu e împachetată în script
+    const testPattern = /test:e2e|vitest|playwright test|pnpm test\b|test:integration/;
+    for (const candidate of jobs) {
+      for (const step of candidate.steps) {
+        if (!step.body.includes("retry-command")) continue;
+        expect(commandOf(step), `${candidate.id}: ${step.id}`).not.toMatch(testPattern);
+      }
+    }
+  });
+
+  it("pașii care rulează testele rămân cu comenzile lor întregi (fără script, fără `||` sau `;` care să le ascundă eșecul)", () => {
+    const testSteps: ReadonlyArray<readonly [string, string, string]> = [
+      ["e2e-chromium", CHROMIUM_RUN, CHROMIUM_CMD],
+      ["e2e-isolated", ISOLATED_RUN, ISOLATED_CMD],
+      ["e2e-s3", S3_RUN, "pnpm test:e2e:s3"],
+      ["lint-unit", "Teste unitare", "pnpm test"],
+      ["integration", "Teste de integrare (Postgres + Redis + MinIO)", "pnpm test:integration"],
+    ];
+    for (const [id, name, command] of testSteps) {
+      const step = job(id).steps.find((candidate) => candidate.name === name);
+      expect(step, `${id}: ${name}`).toBeDefined();
+      expect(commandOf(step as Step), `${id}: ${name}`).toBe(command);
+    }
+  });
 });
 
 describe("neschimbat: triggere, concurență, mediu «doar CI»", () => {
