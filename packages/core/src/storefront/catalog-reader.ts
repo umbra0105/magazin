@@ -15,6 +15,7 @@ import {
   type DisplayedPrice,
   type ListingPrice,
 } from "./listing-price";
+import { productPurchaseInput, type PurchaseInput } from "./card-purchase";
 import type { ListingSort } from "./listing-query";
 import {
   joinAnd,
@@ -65,6 +66,8 @@ export interface ListedProduct {
   energyClass: string | null;
   /** Varianta unică a produsului (adăugare directă în coș, ex. piesele de schimb); `null` când produsul are mai multe variante. */
   variantId: string | null;
+  /** Ce cere pagina produsului în afară de variantă și cantitate; butonul cardului îl citește prin `cardPurchaseAction`. */
+  purchaseInput: PurchaseInput;
 }
 
 export type { ListingScope } from "./listing-sql";
@@ -262,6 +265,7 @@ const productListSelect = {
   slug: true,
   title: true,
   energyClass: true,
+  isGiftVoucher: true,
   brand: { select: { name: true } },
   variants: {
     orderBy: [{ position: "asc" }, { id: "asc" }],
@@ -462,6 +466,9 @@ export class CatalogReader {
       const row = byId.get(id);
       return row ? [row] : [];
     });
+    const vouchers = ordered.some((row) => row.isGiftVoucher)
+      ? await readVoucherSettings(this.db)
+      : null;
     return Promise.all(
       ordered.map(async (row) => ({
         id: row.id,
@@ -478,6 +485,11 @@ export class CatalogReader {
         ),
         energyClass: row.energyClass,
         variantId: row.variants.length === 1 ? (row.variants[0]?.id ?? null) : null,
+        purchaseInput: productPurchaseInput({
+          isGiftVoucher: row.isGiftVoucher,
+          prices: row.variants.map((v) => v.price),
+          vouchers,
+        }),
       })),
     );
   }
