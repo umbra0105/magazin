@@ -117,7 +117,7 @@ describe.each(LAYOUTS)("ProductCardView, așezarea %s: cele trei situații", (la
     for (const token of ["min-h-12", "focus-visible:ring-2", "focus-visible:ring-brand"]) {
       expect(button, token).toContain(token);
     }
-    // cât e dezactivat (adăugare în curs), clicul rămâne pe buton, nu trece la legătura cardului
+    // a doua barieră, pe lângă stratul acțiunii: cât e dezactivat (adăugare în curs), clicul rămâne pe buton
     const classes = (/class="([^"]*)"/.exec(button)?.[1] ?? "").split(/\s+/);
     expect(classes).toContain("disabled:pointer-events-auto");
     expect(classes).not.toContain("disabled:pointer-events-none");

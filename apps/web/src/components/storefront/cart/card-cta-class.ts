@@ -3,7 +3,8 @@ import { cn, storeButtonVariants } from "@ecom/ui";
 /**
  * Stilul acțiunii de pe cardul de produs, peste butoanele vitrinei (forma din preset, culorile din tokeni): pe toată lățimea
  * zonei, cel puțin 48 px, cu textul pe două rânduri pe cardurile înguste. Cât butonul e dezactivat (adăugare în curs), clicul
- * rămâne pe el: altfel ar trece la legătura care acoperă cardul și ar deschide pagina produsului.
+ * nu trebuie să ajungă la legătura care acoperă cardul. Îl oprește stratul acțiunii din `ProductCard` (`z-20`);
+ * `disabled:pointer-events-auto` e a doua barieră, peste `pointer-events: none` pus de butoanele vitrinei pe cele dezactivate.
  */
 export function cardCtaClass(variant: "primary" | "secondary"): string {
   return cn(
