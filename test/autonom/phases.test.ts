@@ -28,6 +28,7 @@ const MODE_A = [
   "prisma-join-tema",
   "ridicare-incasare",
   "card-adauga-in-cos",
+  "ci-instalare-browser",
 ];
 const MODE_B = ["8", "9", "10", "13", "14b", "14c", "15", "15b", "15c"];
 const MODE_C = ["6", "7", "18", "22"];
@@ -321,6 +322,31 @@ describe("faza card-adauga-in-cos (mini-fază, modul A)", () => {
 
   it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
     const branch = branchOf("card-adauga-in-cos");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("faza ci-instalare-browser (mini-fază, modul A)", () => {
+  it("modul A; ramura faza-ci-instalare-browser, etichetele pre-faza-ci-instalare-browser și faza-ci-instalare-browser-completa", () => {
+    expect(modeOf("ci-instalare-browser")).toBe("A");
+    expect(branchOf("ci-instalare-browser")).toBe("faza-ci-instalare-browser");
+    expect(tagsOf("ci-instalare-browser")).toEqual({
+      pre: "pre-faza-ci-instalare-browser",
+      done: "faza-ci-instalare-browser-completa",
+    });
+    expect(isValidPhaseId("ci-instalare-browser")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("ci-instalare-browser");
     expect(isPhaseBranch(branch)).toBe(true);
     const problems = approvalsGuardProblems({
       branch,

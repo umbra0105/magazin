@@ -25,6 +25,7 @@ export const PHASE_MODES: Readonly<Record<string, Mode>> = {
   "prisma-join-tema": "A",
   "ridicare-incasare": "A",
   "card-adauga-in-cos": "A",
+  "ci-instalare-browser": "A",
   "8": "B",
   "9": "B",
   "10": "B",
