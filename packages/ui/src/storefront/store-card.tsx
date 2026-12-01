@@ -89,12 +89,17 @@ export function ProductCard({
           // masa foto (`--sf-media-surface`): aceeași suprafață, același raport și aceeași umplutură la toate cardurile;
           // fotografia se vede întreagă (object-contain), nu tăiată
           // `multiply`: albul fotografiei devine culoarea mesei foto, deci fundalul alb al fotografiei nu se mai vede ca un dreptunghi
-          "relative isolate aspect-square overflow-hidden bg-media p-2 [&_img]:size-full [&_img]:object-contain [&_img]:mix-blend-multiply",
+          // ⚠️ FĂRĂ `isolate`: închidea acțiunea (inima) într-un strat de sub legătura care acoperă cardul, deci nu se putea apăsa.
+          // Fără el, fotografia diferă doar prin antialiasare la margini (limita acceptată: sub 0,1% din pixeli, sub 25 din 255).
+          "relative aspect-square overflow-hidden bg-media p-2 [&_img]:size-full [&_img]:object-contain [&_img]:mix-blend-multiply",
           horizontal && "w-2/5 shrink-0 sm:w-1/3",
         )}
       >
         {media}
-        {badge ? <span className="absolute left-3 top-3 z-10">{badge}</span> : null}
+        {badge ? (
+          // eticheta stă acum deasupra legăturii cardului: nu primește clicuri, ca apăsarea pe ea să deschidă produsul
+          <span className="pointer-events-none absolute left-3 top-3 z-10">{badge}</span>
+        ) : null}
         {action ? <span className="absolute right-2 top-2 z-20">{action}</span> : null}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-4 sm:p-5">

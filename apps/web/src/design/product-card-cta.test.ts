@@ -151,6 +151,36 @@ describe.each(LAYOUTS)("ProductCardView, așezarea %s: cele trei situații", (la
   });
 });
 
+describe.each(LAYOUTS)(
+  "zona de imagine, așezarea %s: inima se apasă, eticheta energetică nu",
+  (layout) => {
+    const labelled = listed({ energyClass: "A" });
+
+    /** Clasele zonei de imagine (primul `div` din card) și ale învelișurilor de poziționare ale etichetei și ale acțiunii. */
+    const parts = (html: string) => ({
+      zone: /<article[^>]*><div class="([^"]*)"/.exec(html)?.[1]?.split(/\s+/) ?? [],
+      badge: /<span class="([^"]*)"><span[^>]*data-energy="A"/.exec(html)?.[1]?.split(/\s+/) ?? [],
+      heart:
+        /<span class="([^"]*)"><button[^>]*data-wishlist-button/.exec(html)?.[1]?.split(/\s+/) ??
+        [],
+    });
+
+    it.each([
+      ["în liste", true],
+      ["în «Favorite»", false],
+    ])("%s", (_where, purchaseButton) => {
+      const found = parts(card(labelled, layout, purchaseButton, true));
+      expect(found.zone).toContain("bg-media");
+      // `isolate` închidea inima într-un strat de sub legătura care acoperă cardul, deci nu se putea apăsa
+      expect(found.zone).not.toContain("isolate");
+      // eticheta nu primește clicuri: clicul pe ea ajunge la legătura cardului și deschide produsul, ca până acum
+      expect(found.badge).toContain("pointer-events-none");
+      expect(found.heart).toContain("z-20");
+      expect(found.heart).not.toContain("pointer-events-none");
+    });
+  },
+);
+
 describe("excepția «Favorite»", () => {
   it.each(Object.entries(SITUATIONS))(
     "cu `purchaseButton={false}` (%s): nici buton de coș, nici «Alege opțiunile», nici zonă rezervată; inima rămâne",
