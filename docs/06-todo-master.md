@@ -772,9 +772,9 @@ Motiv (raportat de utilizator cu captură a listei): din cardurile de produs nu 
 - [x] `card-adauga-in-cos` → «A» în `PHASE_MODES` (ramura `faza-card-adauga-in-cos`, etichetele `pre-faza-card-adauga-in-cos` și `faza-card-adauga-in-cos-completa`, garda de aprobări), cu teste scrise întâi; această secțiune; lista modului A din `docs/20` §3
 - [x] _(`6eff2f2`: 20 de teste unitare și 16 de integrare, văzute roșii înainte)_ Funcția de decizie din `packages/core`, cu tabelul de cazuri, teste scrise întâi
 - [x] _(`2cae739`: teste de randare 12 din 17 roșii înainte; unitare 5057 verzi)_ Slotul nou pe `ProductCard`, butoanele în liste, excepția «Favorite», cu teste de randare și de accesibilitate
-- [ ] Teste: paritatea cantității și a prețului cu pagina produsului, cache și confidențialitate, testele de paritate din 15, 15b și 15c neschimbate
-- [~] E2E nou, cel puțin 6 mutanți manuali, capturi pe telefon și desktop
-- [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
+- [x] _(`6eff2f2`: paritate card și pagină pe 8 cazuri de coș real; `2cae739`: HTML-ul de pe server și regulile de cache; E2E: HTML cerut cu sesiunea Partenerului și antetele ISR; paritatea din 15, 15b, 15c și a coșului: 799 verzi, niciun test al lor modificat)_ Teste: paritatea cantității și a prețului cu pagina produsului, cache și confidențialitate, testele de paritate din 15, 15b și 15c neschimbate
+- [x] _(`14544a5`: `card-add-to-cart.spec.ts`, 12 din 12 pe build de producție; 19 mutanți rulați, 18 uciși, unul redundant dovedit; 22 de capturi în `local-data/capturi-card-adauga-in-cos/`)_ E2E nou, cel puțin 6 mutanți manuali, capturi pe telefon și desktop
+- [~] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
 
 ## Documentație: puncte de reconciliat între `18` / `19` și documentele existente (2026-11-13)
 Verificare făcută la intrarea documentelor 18 și 19: fără credențiale sau date personale în ele, iar linkurile dintre ele sunt corecte. **Regula: documentul existent câștigă până decide utilizatorul.** Fiecare punct se reia la începutul fazei care folosește regula, iar 18 și 19 se ajustează atunci (nu înainte).
