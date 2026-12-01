@@ -1,14 +1,10 @@
 import { execFile } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULTS,
   EXIT_INVALID_ARGUMENTS,
-  EXIT_TIMEOUT,
   delayBeforeNextAttempt,
   parseArguments,
   retryCommand,
@@ -18,43 +14,46 @@ import {
 /**
  * `scripts/ci/retry-command.mjs` (mini-faza `ci-instalare-browser`): reîncearcă O COMANDĂ (în CI, DOAR instalarea browserului
  * Playwright). Logica stă în funcții exportate, cu «pornirea unui proces» și «somnul» injectate: testele de decizie nu așteaptă
- * nimic și nu pornesc niciun proces. Câteva teste pornesc procese `node` reale (cod de ieșire, timp limită, procese-copil, linia
- * de comandă), fiecare de cel mult câteva secunde.
+ * nimic și nu pornesc niciun proces. Câteva teste pornesc procese `node` reale (cod de ieșire, argumente, linia de comandă).
+ *
+ * NU există timp limită pe încercare și scriptul nu oprește niciodată procesul comenzii: la primul CI real, un proces oprit de
+ * script a lăsat în urmă `apt-get` (pornit ca root, prin sudo, deci neatins de un semnal trimis de utilizatorul `runner`),
+ * care ținea lockul `dpkg`, iar încercările 2 și 3 au picat pe lock în câteva secunde. O încercare nouă începe deci DOAR după ce
+ * cea veche s-a încheiat singură (testul «încercările nu se suprapun»).
  */
 
-type RunResult = {
-  code: number | null;
-  timedOut: boolean;
-  spawnError?: string;
-  interruptedBy?: string;
-};
+type RunResult = { code: number | null; spawnError?: string };
 
 const COMMAND = ["pnpm", "exec", "playwright", "install", "--with-deps", "chromium"];
 
-/** Un «proces» fals: întoarce pe rând rezultatele date și își notează apelurile. */
+/** Un «proces» fals: întoarce pe rând rezultatele date și își notează apelurile și ordinea evenimentelor. */
 function harness(results: RunResult[]) {
-  const runs: Array<{ command: readonly string[]; timeoutSeconds: number | null }> = [];
+  const runs: Array<{ command: readonly string[] }> = [];
   const sleeps: number[] = [];
   const logs: string[] = [];
   const warnings: string[] = [];
+  const events: string[] = [];
   let next = 0;
   return {
     runs,
     sleeps,
     logs,
     warnings,
+    events,
     deps: {
-      run: async (
-        command: readonly string[],
-        timeoutSeconds: number | null,
-      ): Promise<RunResult> => {
-        runs.push({ command, timeoutSeconds });
+      run: async (command: readonly string[]): Promise<RunResult> => {
+        runs.push({ command });
+        events.push(`start ${runs.length}`);
         const result = results[next++];
         if (!result) throw new Error("mai multe încercări decât rezultatele pregătite");
+        // procesul «durează»: cedează de câteva ori ciclul de evenimente înainte să se încheie
+        for (let i = 0; i < 5; i++) await Promise.resolve();
+        events.push(`end ${runs.length}`);
         return result;
       },
       sleep: async (seconds: number) => {
         sleeps.push(seconds);
+        events.push(`sleep ${seconds}`);
       },
       log: (line: string) => {
         logs.push(line);
@@ -67,51 +66,42 @@ function harness(results: RunResult[]) {
 }
 
 const options = (overrides: Record<string, unknown> = {}) => ({
-  attempts: 3,
-  delaySeconds: 15,
-  attemptTimeoutSeconds: 150,
+  attempts: 2,
+  delaySeconds: 30,
   command: COMMAND,
   ...overrides,
 });
 
 describe("retryCommand: decizia de reîncercare (fără procese reale, fără așteptare)", () => {
   it("succes din prima încercare: o singură rulare, fără pauză, cod 0", async () => {
-    const h = harness([{ code: 0, timedOut: false }]);
+    const h = harness([{ code: 0 }]);
     const exit = await retryCommand(options(), h.deps);
     expect(exit).toBe(0);
     expect(h.runs).toHaveLength(1);
     expect(h.runs[0]?.command).toEqual(COMMAND);
-    expect(h.runs[0]?.timeoutSeconds).toBe(150);
     expect(h.sleeps).toEqual([]);
     expect(h.warnings).toEqual([]);
-    expect(h.logs.join("\n")).toContain("Încercarea 1 din 3");
-    expect(h.logs.join("\n")).toContain("Reușit la încercarea 1 din 3");
+    expect(h.logs.join("\n")).toContain("Încercarea 1 din 2");
+    expect(h.logs.join("\n")).toContain("Reușit la încercarea 1 din 2");
   });
 
   it("eșec apoi succes: două rulări, o pauză (delay × 1), cod 0, un avertisment cu motivul", async () => {
-    const h = harness([
-      { code: 100, timedOut: false },
-      { code: 0, timedOut: false },
-    ]);
+    const h = harness([{ code: 100 }, { code: 0 }]);
     const exit = await retryCommand(options(), h.deps);
     expect(exit).toBe(0);
     expect(h.runs).toHaveLength(2);
-    expect(h.sleeps).toEqual([15]);
+    expect(h.sleeps).toEqual([30]);
     expect(h.warnings).toHaveLength(1);
-    expect(h.warnings[0]).toContain("Încercarea 1 din 3");
+    expect(h.warnings[0]).toContain("Încercarea 1 din 2");
     expect(h.warnings[0]).toContain("100");
     const logs = h.logs.join("\n");
-    expect(logs).toContain("Încercarea 2 din 3");
-    expect(logs).toContain("Reușit la încercarea 2 din 3");
+    expect(logs).toContain("Încercarea 2 din 2");
+    expect(logs).toContain("Reușit la încercarea 2 din 2, după 1 eșec");
   });
 
   it("eșec la toate încercările: ultimul cod, pauze crescătoare exact cele calculate, fără pauză după ultima", async () => {
-    const h = harness([
-      { code: 100, timedOut: false },
-      { code: 101, timedOut: false },
-      { code: 102, timedOut: false },
-    ]);
-    const exit = await retryCommand(options({ delaySeconds: 10 }), h.deps);
+    const h = harness([{ code: 100 }, { code: 101 }, { code: 102 }]);
+    const exit = await retryCommand(options({ attempts: 3, delaySeconds: 10 }), h.deps);
     expect(exit).toBe(102);
     expect(h.runs).toHaveLength(3);
     expect(h.sleeps).toEqual([10, 20]);
@@ -120,11 +110,8 @@ describe("retryCommand: decizia de reîncercare (fără procese reale, fără a�
   });
 
   it("numărul de încercări e respectat (nici una în plus, nici una în minus)", async () => {
-    for (const attempts of [1, 2, 4, 5]) {
-      const failures: RunResult[] = Array.from({ length: attempts }, () => ({
-        code: 7,
-        timedOut: false,
-      }));
+    for (const attempts of [1, 2, 3, 4, 5]) {
+      const failures: RunResult[] = Array.from({ length: attempts }, () => ({ code: 7 }));
       const h = harness(failures);
       const exit = await retryCommand(options({ attempts }), h.deps);
       expect(exit, `attempts=${attempts}`).toBe(7);
@@ -134,56 +121,31 @@ describe("retryCommand: decizia de reîncercare (fără procese reale, fără a�
   });
 
   it("o singură încercare: fără reîncercare și fără pauză", async () => {
-    const h = harness([{ code: 3, timedOut: false }]);
+    const h = harness([{ code: 3 }]);
     const exit = await retryCommand(options({ attempts: 1 }), h.deps);
     expect(exit).toBe(3);
     expect(h.runs).toHaveLength(1);
     expect(h.sleeps).toEqual([]);
   });
 
-  it("depășirea timpului e tratată ca eșec: se reîncearcă, iar mesajul spune timpul limită", async () => {
-    const h = harness([
-      { code: null, timedOut: true },
-      { code: 0, timedOut: false },
-    ]);
+  it("încercările nu se suprapun: o încercare nouă începe abia după ce cea veche s-a încheiat și după pauză", async () => {
+    const h = harness([{ code: 100 }, { code: 0 }]);
+    await retryCommand(options(), h.deps);
+    expect(h.events).toEqual(["start 1", "end 1", "sleep 30", "start 2", "end 2"]);
+  });
+
+  it("un cod de ieșire lipsă (proces încheiat de un semnal) e eșec, nu succes", async () => {
+    const h = harness([{ code: null }, { code: 0 }]);
     const exit = await retryCommand(options(), h.deps);
     expect(exit).toBe(0);
     expect(h.runs).toHaveLength(2);
-    expect(h.sleeps).toEqual([15]);
-    expect(h.warnings[0]).toContain("150");
-    expect(h.warnings[0]).toMatch(/timp/i);
-  });
-
-  it("depășire de timp la toate încercările: cod distinct (124), pauzele calculate", async () => {
-    const h = harness([
-      { code: null, timedOut: true },
-      { code: null, timedOut: true },
-      { code: null, timedOut: true },
-    ]);
-    const exit = await retryCommand(options(), h.deps);
-    expect(exit).toBe(EXIT_TIMEOUT);
-    expect(EXIT_TIMEOUT).toBe(124);
-    expect(h.sleeps).toEqual([15, 30]);
-  });
-
-  it("un proces oprit la timp, chiar dacă a apucat să iasă cu 0, NU e succes", async () => {
-    const h = harness([
-      { code: 0, timedOut: true },
-      { code: 0, timedOut: false },
-    ]);
-    const exit = await retryCommand(options(), h.deps);
-    expect(exit).toBe(0);
-    expect(h.runs).toHaveLength(2);
-  });
-
-  it("fără timp limită pe încercare (null) se trimite null mai departe", async () => {
-    const h = harness([{ code: 0, timedOut: false }]);
-    await retryCommand(options({ attemptTimeoutSeconds: null }), h.deps);
-    expect(h.runs[0]?.timeoutSeconds).toBeNull();
+    expect(h.warnings[0]).toMatch(/Încercarea 1 din 2/);
+    const failing = harness([{ code: null }, { code: null }]);
+    expect(await retryCommand(options(), failing.deps)).toBe(1);
   });
 
   it("comanda care nu poate porni (ex. fișier inexistent) nu se reîncearcă: cod 127 din prima", async () => {
-    const h = harness([{ code: 127, timedOut: false, spawnError: "spawn nope ENOENT" }]);
+    const h = harness([{ code: 127, spawnError: "spawn nope ENOENT" }]);
     const exit = await retryCommand(options(), h.deps);
     expect(exit).toBe(127);
     expect(h.runs).toHaveLength(1);
@@ -191,17 +153,9 @@ describe("retryCommand: decizia de reîncercare (fără procese reale, fără a�
     expect(h.logs.join("\n")).toContain("ENOENT");
   });
 
-  it("o oprire din afară (SIGTERM la job anulat) încheie imediat, fără reîncercare", async () => {
-    const h = harness([{ code: 143, timedOut: false, interruptedBy: "SIGTERM" }]);
-    const exit = await retryCommand(options(), h.deps);
-    expect(exit).toBe(143);
-    expect(h.runs).toHaveLength(1);
-    expect(h.sleeps).toEqual([]);
-  });
-
   it("comanda se trece NESCHIMBATĂ, cu argumentele cu spații intacte", async () => {
     const command = ["node", "-e", "console.log('a  b')", "două cuvinte", "--attempts", "9"];
-    const h = harness([{ code: 0, timedOut: false }]);
+    const h = harness([{ code: 0 }]);
     await retryCommand(options({ command }), h.deps);
     expect(h.runs[0]?.command).toEqual(command);
   });
@@ -227,22 +181,15 @@ describe("parseArguments: validare strictă", () => {
   };
 
   it("forma folosită în CI", () => {
-    expect(
-      ok([
-        "--attempts",
-        "3",
-        "--delay-seconds",
-        "15",
-        "--attempt-timeout-seconds",
-        "150",
-        "--",
-        ...COMMAND,
-      ]),
-    ).toEqual({ attempts: 3, delaySeconds: 15, attemptTimeoutSeconds: 150, command: COMMAND });
+    expect(ok(["--attempts", "2", "--delay-seconds", "30", "--", ...COMMAND])).toEqual({
+      attempts: 2,
+      delaySeconds: 30,
+      command: COMMAND,
+    });
   });
 
-  it("valori implicite: 3 încercări, 15 s, fără timp limită", () => {
-    expect(DEFAULTS).toEqual({ attempts: 3, delaySeconds: 15, attemptTimeoutSeconds: null });
+  it("valori implicite: 3 încercări, 15 s", () => {
+    expect(DEFAULTS).toEqual({ attempts: 3, delaySeconds: 15 });
     expect(ok(["--", "node", "-v"])).toEqual({ ...DEFAULTS, command: ["node", "-v"] });
   });
 
@@ -251,6 +198,12 @@ describe("parseArguments: validare strictă", () => {
       attempts: 2,
       delaySeconds: 1,
     });
+  });
+
+  it("NU există timp limită pe încercare: opțiunea veche e respinsă, în ambele forme", () => {
+    expect(bad(["--attempt-timeout-seconds", "150", "--", "node"])).toMatch(/necunoscut/i);
+    expect(bad(["--attempt-timeout-seconds=150", "--", "node"])).toMatch(/necunoscut/i);
+    expect(bad(["--timeout", "150", "--", "node"])).toMatch(/necunoscut/i);
   });
 
   it("argumentele comenzii se păstrează întocmai, inclusiv cele care arată a opțiuni sau au spații", () => {
@@ -275,17 +228,11 @@ describe("parseArguments: validare strictă", () => {
     }
   });
 
-  it("pauza și timpul limită: întregi pozitive, cu plafon", () => {
+  it("pauza: întreg pozitiv, cu plafon de 600 s", () => {
     for (const value of ["0", "-5", "1.5", "x", "", "601"]) {
       bad(["--delay-seconds", value, "--", "node"]);
     }
-    for (const value of ["0", "-5", "1.5", "x", "", "3601"]) {
-      bad(["--attempt-timeout-seconds", value, "--", "node"]);
-    }
     expect(ok(["--delay-seconds", "600", "--", "node"]).delaySeconds).toBe(600);
-    expect(ok(["--attempt-timeout-seconds", "3600", "--", "node"]).attemptTimeoutSeconds).toBe(
-      3600,
-    );
   });
 
   it("opțiune necunoscută, fără valoare sau dublată: eroare", () => {
@@ -305,74 +252,28 @@ describe("runCommand: procese reale", () => {
   const node = process.execPath;
 
   it("întoarce codul de ieșire al procesului", async () => {
-    expect(await runCommand([node, "-e", "process.exit(3)"], null)).toMatchObject({
-      code: 3,
-      timedOut: false,
-    });
-    expect(await runCommand([node, "-e", "process.exit(0)"], null)).toMatchObject({
-      code: 0,
-      timedOut: false,
-    });
+    expect(await runCommand([node, "-e", "process.exit(3)"])).toMatchObject({ code: 3 });
+    expect(await runCommand([node, "-e", "process.exit(0)"])).toMatchObject({ code: 0 });
+  });
+
+  it("așteaptă ca procesul să se încheie SINGUR, oricât ar dura (nu îl oprește)", async () => {
+    const started = Date.now();
+    const result = await runCommand([node, "-e", "setTimeout(() => process.exit(5), 1500)"]);
+    expect(result.code).toBe(5);
+    expect(Date.now() - started).toBeGreaterThanOrEqual(1400);
   });
 
   it("argumentele ajung neschimbate, fără shell: un argument cu spații și caractere de shell rămâne unul singur", async () => {
     const script = "process.exit(process.argv[1] === 'a b; echo $HOME `x` \"q\"' ? 0 : 9)";
-    const result = await runCommand([node, "-e", script, 'a b; echo $HOME `x` "q"'], null);
+    const result = await runCommand([node, "-e", script, 'a b; echo $HOME `x` "q"']);
     expect(result.code).toBe(0);
   });
 
   it("comanda inexistentă: cod 127 și motivul, fără excepție", async () => {
-    const result = await runCommand(["comanda-care-nu-exista-xyz-123"], null);
+    const result = await runCommand(["comanda-care-nu-exista-xyz-123"]);
     expect(result.code).toBe(127);
     expect(result.spawnError).toBeTruthy();
-    expect(result.timedOut).toBe(false);
   });
-
-  it(
-    "depășirea timpului oprește procesul și îl marchează timedOut",
-    { timeout: 20_000 },
-    async () => {
-      const started = Date.now();
-      const result = await runCommand([node, "-e", "setInterval(() => {}, 1000)"], 1);
-      expect(result.timedOut).toBe(true);
-      expect(Date.now() - started).toBeLessThan(4500);
-    },
-  );
-
-  it(
-    "depășirea timpului oprește și procesele-copil ale comenzii (nu rămâne nimic care ține blocate resursele)",
-    { timeout: 30_000 },
-    async () => {
-      const dir = mkdtempSync(join(tmpdir(), "retry-command-"));
-      const pidFile = join(dir, "child.pid");
-      const parent = [
-        "const { spawn } = require('node:child_process');",
-        "const { writeFileSync } = require('node:fs');",
-        "const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });",
-        `writeFileSync(${JSON.stringify(pidFile)}, String(child.pid));`,
-        "setInterval(() => {}, 1000);",
-      ].join("\n");
-      try {
-        const result = await runCommand([node, "-e", parent], 3);
-        expect(result.timedOut).toBe(true);
-        expect(existsSync(pidFile), "procesul-părinte n-a apucat să pornească copilul").toBe(true);
-        const childPid = Number(readFileSync(pidFile, "utf8"));
-        expect(childPid).toBeGreaterThan(0);
-        let alive = true;
-        for (let i = 0; i < 40 && alive; i++) {
-          try {
-            process.kill(childPid, 0);
-            await new Promise((resolve) => setTimeout(resolve, 100));
-          } catch {
-            alive = false;
-          }
-        }
-        expect(alive, "procesul-copil era încă pornit după oprire").toBe(false);
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
-    },
-  );
 });
 
 describe("linia de comandă (proces real, pauze de o secundă)", () => {
@@ -461,5 +362,39 @@ describe("linia de comandă (proces real, pauze de o secundă)", () => {
     const tooMany = await cli(["--attempts", "9", "--", process.execPath, "-v"]);
     expect(tooMany.code).toBe(2);
     expect(tooMany.stdout).not.toContain("Încercarea");
+    const oldOption = await cli(["--attempt-timeout-seconds", "150", "--", process.execPath, "-v"]);
+    expect(oldOption.code).toBe(2);
+    expect(oldOption.stdout).not.toContain("Încercarea");
   });
+
+  it(
+    "o comandă care ține o resursă (lock) și pică singură: încercarea 2 începe după eliberare și reușește",
+    { timeout: 30_000 },
+    async () => {
+      // simulează lockul dpkg: prima încercare ia lockul, durează, pică singură și îl eliberează; a doua îl găsește liber
+      const probe = [
+        "const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');",
+        "const lock = path.join(os.tmpdir(), 'retry-lock-' + process.argv[1]);",
+        "const state = lock + '.state';",
+        "if (fs.existsSync(lock)) { console.error('lock ocupat'); process.exit(1); }",
+        "fs.mkdirSync(lock);",
+        "const first = !fs.existsSync(state); fs.writeFileSync(state, '1');",
+        "setTimeout(() => { fs.rmdirSync(lock); if (first) process.exit(100); fs.rmSync(state); process.exit(0); }, first ? 1500 : 10);",
+      ].join("\n");
+      const token = `${process.pid}-${Date.now()}`;
+      const result = await cli([
+        "--attempts",
+        "2",
+        "--delay-seconds",
+        "1",
+        "--",
+        process.execPath,
+        "-e",
+        probe,
+        token,
+      ]);
+      expect(result.code).toBe(0);
+      expect(result.stdout).toContain("Reușit la încercarea 2 din 2");
+    },
+  );
 });

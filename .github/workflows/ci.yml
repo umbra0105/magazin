@@ -221,11 +221,12 @@ jobs:
           docker logs minio
           exit 1
 
-      # Se reîncearcă DOAR instalarea (apt descarcă fonturi de la serverul Ubuntu, care uneori expiră). Cel mai rău timp: 3 × 150 s +
-      # pauze 15 s și 30 s = 495 s (~8 min), față de limita de 25 de minute a jobului. Testele NU se reîncearcă niciodată.
+      # Se reîncearcă DOAR instalarea (apt descarcă fonturi de la serverul Ubuntu, care uneori expiră), de cel mult 2 ori, după ce apt a
+      # ieșit SINGUR cu eroare: scriptul nu oprește nimic (apt-get rulează ca root; un apt-get rămas în urmă ține lockul dpkg).
+      # Cazul realist: o picare de ~5,7 min + pauza de 30 s + o instalare reușită, în limita de 25 de minute a jobului. Testele NU se reîncearcă.
       - name: Instalează browserul Playwright
         run: >-
-          node scripts/ci/retry-command.mjs --attempts 3 --delay-seconds 15 --attempt-timeout-seconds 150
+          node scripts/ci/retry-command.mjs --attempts 2 --delay-seconds 30
           -- pnpm exec playwright install --with-deps chromium
 
       - name: Teste E2E (proiectul principal, shard)
@@ -324,11 +325,12 @@ jobs:
           docker logs minio
           exit 1
 
-      # Se reîncearcă DOAR instalarea (apt descarcă fonturi de la serverul Ubuntu, care uneori expiră). Cel mai rău timp: 3 × 150 s +
-      # pauze 15 s și 30 s = 495 s (~8 min), față de limita de 25 de minute a jobului. Testele NU se reîncearcă niciodată.
+      # Se reîncearcă DOAR instalarea (apt descarcă fonturi de la serverul Ubuntu, care uneori expiră), de cel mult 2 ori, după ce apt a
+      # ieșit SINGUR cu eroare: scriptul nu oprește nimic (apt-get rulează ca root; un apt-get rămas în urmă ține lockul dpkg).
+      # Cazul realist: o picare de ~5,7 min + pauza de 30 s + o instalare reușită, în limita de 25 de minute a jobului. Testele NU se reîncearcă.
       - name: Instalează browserul Playwright
         run: >-
-          node scripts/ci/retry-command.mjs --attempts 3 --delay-seconds 15 --attempt-timeout-seconds 150
+          node scripts/ci/retry-command.mjs --attempts 2 --delay-seconds 30
           -- pnpm exec playwright install --with-deps chromium
 
       - name: Teste E2E (proiecte izolate, stare globală și comenzi)
@@ -429,11 +431,12 @@ jobs:
       - name: Build
         run: pnpm build
 
-      # Se reîncearcă DOAR instalarea (apt descarcă fonturi de la serverul Ubuntu, care uneori expiră). Cel mai rău timp: 3 × 150 s +
-      # pauze 15 s și 30 s = 495 s (~8 min), față de limita de 25 de minute a jobului. Testele NU se reîncearcă niciodată.
+      # Se reîncearcă DOAR instalarea (apt descarcă fonturi de la serverul Ubuntu, care uneori expiră), de cel mult 2 ori, după ce apt a
+      # ieșit SINGUR cu eroare: scriptul nu oprește nimic (apt-get rulează ca root; un apt-get rămas în urmă ține lockul dpkg).
+      # Cazul realist: o picare de ~5,7 min + pauza de 30 s + o instalare reușită, în limita de 25 de minute a jobului. Testele NU se reîncearcă.
       - name: Instalează browserul Playwright
         run: >-
-          node scripts/ci/retry-command.mjs --attempts 3 --delay-seconds 15 --attempt-timeout-seconds 150
+          node scripts/ci/retry-command.mjs --attempts 2 --delay-seconds 30
           -- pnpm exec playwright install --with-deps chromium
 
       # Upload pe driverul S3 (MinIO de mai sus): server E2E cu STORAGE_DRIVER=s3, bucketul de test

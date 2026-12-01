@@ -564,8 +564,19 @@ describe("acoperirea E2E: nimic pierdut, nimic dublat față de rularea locală 
  */
 const RETRY_SCRIPT = "scripts/ci/retry-command.mjs";
 const INSTALL_COMMAND = "pnpm exec playwright install --with-deps chromium";
-/** Cel mai rău timp al instalării (încercări × timp limită + pauzele crescătoare) nu trece de 10 minute (ținta: ~8; limita jobului: 25). */
-const MAX_INSTALL_BUDGET_SECONDS = 600;
+/**
+ * NU există timp limită pe încercare și scriptul nu oprește niciodată `apt-get` (pornit ca root, prin sudo, deci neatins de un
+ * semnal al utilizatorului `runner`: oprit de script, rămânea orfan și ținea lockul `dpkg`, iar încercările următoare picau pe lock).
+ * Reîncercarea are loc deci doar după ce `apt` iese SINGUR cu eroare. Bugetul se judecă pe CAZUL REALIST, cu cifre MĂSURATE
+ * (docs/PROGRESS.md, sesiunea 45): încercările 1…N−1 pică, fiecare după cât durează o picare a lui `apt` (cele trei din 2026-12-01:
+ * 260–341 s), apoi încercarea N reușește (cea mai lungă instalare reușită din 120 măsurate: 115 s), apoi jobul își face restul
+ * (cel mai lung job măsurat: 760 s, instalarea inclusă). Totalul trebuie să încapă în `timeout-minutes` al jobului, NESCHIMBAT.
+ */
+const FAILED_INSTALL_SECONDS = 360;
+const SUCCESSFUL_INSTALL_SECONDS = 120;
+const LONGEST_JOB_SECONDS = 760;
+/** Limitele de timp ale joburilor E2E, neschimbate de mini-faza `ci-instalare-browser` (decizia utilizatorului, 2026-12-01). */
+const E2E_JOB_TIMEOUT_MINUTES = 25;
 
 /** Comanda unui pas ca un singur șir: `run: …` pe un rând sau bloc pliat (`>-`), cu rândurile unite prin spațiu. */
 function commandOf(step: Step): string {
@@ -581,16 +592,14 @@ function commandOf(step: Step): string {
   return [/^[>|][-+]?$/.test(first) ? "" : first, ...rest].filter((part) => part !== "").join(" ");
 }
 
-/** Opțiunile scriptului de reîncercare dintr-o comandă de forma din CI (toate trei date explicit), sau `null`. */
-function retryOptions(
-  command: string,
-): { attempts: number; delay: number; timeout: number } | null {
+/** Opțiunile scriptului de reîncercare dintr-o comandă de forma din CI (ambele date explicit, fără alte opțiuni), sau `null`. */
+function retryOptions(command: string): { attempts: number; delay: number } | null {
   const match =
-    /^node scripts\/ci\/retry-command\.mjs --attempts (\d+) --delay-seconds (\d+) --attempt-timeout-seconds (\d+) -- (.+)$/.exec(
+    /^node scripts\/ci\/retry-command\.mjs --attempts (\d+) --delay-seconds (\d+) -- (.+)$/.exec(
       command,
     );
   if (!match) return null;
-  return { attempts: Number(match[1]), delay: Number(match[2]), timeout: Number(match[3]) };
+  return { attempts: Number(match[1]), delay: Number(match[2]) };
 }
 
 describe("instalarea browserului Playwright: reîncercare automată, doar a ei", () => {
@@ -615,7 +624,8 @@ describe("instalarea browserului Playwright: reîncercare automată, doar a ei",
     }
   });
 
-  it("comanda reîncercată e exact instalarea de înainte, cu toate cele trei opțiuni date explicit", () => {
+  it("comanda reîncercată e exact instalarea de înainte, cu cele două opțiuni date explicit și fără timp limită pe încercare", () => {
+    expect(text).not.toMatch(/attempt-timeout|--timeout/);
     for (const { id, step } of installSteps) {
       expect(step, id).toBeDefined();
       const command = commandOf(step as Step);
@@ -629,22 +639,30 @@ describe("instalarea browserului Playwright: reîncercare automată, doar a ei",
     expect(new Set(commands).size).toBe(1);
   });
 
-  it("2–5 încercări, cu timp limită pe încercare; cel mai rău timp (încercări × timp + pauzele) ≤ 10 minute", () => {
+  it("cel puțin 2 încercări; cazul realist (N−1 picări ale lui apt + pauzele + o instalare reușită + restul jobului) încape în `timeout-minutes` al jobului", () => {
     for (const { id, step } of installSteps) {
       const options = retryOptions(commandOf(step as Step));
       expect(options, id).not.toBeNull();
-      const { attempts, delay, timeout } = options as {
-        attempts: number;
-        delay: number;
-        timeout: number;
-      };
+      const { attempts, delay } = options as { attempts: number; delay: number };
       expect(attempts, id).toBeGreaterThanOrEqual(2);
       expect(attempts, id).toBeLessThanOrEqual(5);
       expect(delay, id).toBeGreaterThan(0);
-      expect(timeout, id).toBeGreaterThan(0);
       // după încercarea n se așteaptă delay × n: pauzele însumează delay × (1 + 2 + … + (N − 1))
-      const worst = attempts * timeout + delay * ((attempts * (attempts - 1)) / 2);
-      expect(worst, id).toBeLessThanOrEqual(MAX_INSTALL_BUDGET_SECONDS);
+      const realistic =
+        (attempts - 1) * FAILED_INSTALL_SECONDS +
+        delay * ((attempts * (attempts - 1)) / 2) +
+        SUCCESSFUL_INSTALL_SECONDS +
+        LONGEST_JOB_SECONDS;
+      const limit = Number(jobField(job(id), "timeout-minutes")) * 60;
+      expect(realistic, `${id}: ${realistic} s față de limita de ${limit} s`).toBeLessThanOrEqual(
+        limit,
+      );
+    }
+  });
+
+  it("limitele de timp ale joburilor E2E rămân cele de dinainte (25 de minute): nu se mărește timpul ca să încapă reîncercarea", () => {
+    for (const id of E2E_JOBS) {
+      expect(jobField(job(id), "timeout-minutes"), id).toBe(String(E2E_JOB_TIMEOUT_MINUTES));
     }
   });
 

@@ -6,48 +6,42 @@
  * (garda din test/architecture/ci-workflow.architecture.test.ts o interzice).
  *
  * Folosire:
- *   node scripts/ci/retry-command.mjs --attempts 3 --delay-seconds 15 --attempt-timeout-seconds 150 -- <comandă și argumente>
+ *   node scripts/ci/retry-command.mjs --attempts 2 --delay-seconds 30 -- <comandă și argumente>
  *
- *   --attempts                 număr întreg 1–5 (implicit 3)
- *   --delay-seconds            pauza de bază, întreg 1–600 (implicit 15); după încercarea n se așteaptă `delay × n` secunde
- *   --attempt-timeout-seconds  timpul limită al unei încercări, întreg 1–3600 (implicit: fără limită); la depășire, procesul și
- *                              copiii lui se opresc, iar încercarea se socotește eșuată
- *   --                         tot ce urmează e comanda, trecută NESCHIMBATĂ (fără shell intermediar, fără `eval`)
+ *   --attempts       număr întreg 1–5 (implicit 3)
+ *   --delay-seconds  pauza de bază, întreg 1–600 (implicit 15); după încercarea n se așteaptă `delay × n` secunde
+ *   --               tot ce urmează e comanda, trecută NESCHIMBATĂ (fără shell intermediar, fără `eval`)
  *
- * Ieșire: 0 la succes; după ultima încercare, codul ultimei comenzi (124 dacă ultima s-a oprit din cauza timpului limită);
- * 2 la argumente invalide; 127 dacă comanda nu poate porni (nu se reîncearcă); 128 + semnalul dacă job-ul e oprit din afară.
- * Fără dependențe: doar module Node. Pe Windows nu pornește fișiere `.cmd` (fără shell); comanda se dă ca executabil.
+ * NU există timp limită pe încercare și scriptul NU oprește niciodată procesul comenzii: o încercare nouă începe abia după ce
+ * cea veche s-a încheiat SINGURĂ. Motivul (dovedit la primul CI real): `playwright install --with-deps` pornește `apt-get` ca
+ * root, prin sudo; un semnal trimis de utilizatorul `runner` nu-l atinge, iar un `apt-get` rămas în urmă ține lockul `dpkg`,
+ * deci încercările următoare picau pe lock în câteva secunde.
+ *
+ * Ieșire: 0 la succes; după ultima încercare, codul ultimei comenzi; 2 la argumente invalide; 127 dacă comanda nu poate porni
+ * (nu se reîncearcă). Fără dependențe: doar module Node. Pe Windows nu pornește fișiere `.cmd` (fără shell); comanda se dă ca
+ * executabil.
  */
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { resolve } from "node:path";
-import { clearTimeout, setTimeout } from "node:timers";
+import { setTimeout } from "node:timers";
 import { fileURLToPath } from "node:url";
 
 export const EXIT_INVALID_ARGUMENTS = 2;
-/** Același cod ca `timeout` din GNU coreutils. */
-export const EXIT_TIMEOUT = 124;
 const EXIT_NOT_STARTED = 127;
 
-export const DEFAULTS = Object.freeze({
-  attempts: 3,
-  delaySeconds: 15,
-  attemptTimeoutSeconds: null,
-});
+export const DEFAULTS = Object.freeze({ attempts: 3, delaySeconds: 15 });
 
 const LIMITS = {
   attempts: { min: 1, max: 5, label: "--attempts" },
   delaySeconds: { min: 1, max: 600, label: "--delay-seconds" },
-  attemptTimeoutSeconds: { min: 1, max: 3600, label: "--attempt-timeout-seconds" },
 };
 const OPTION_KEYS = {
   "--attempts": "attempts",
   "--delay-seconds": "delaySeconds",
-  "--attempt-timeout-seconds": "attemptTimeoutSeconds",
 };
 
 export const USAGE =
-  "Folosire: node scripts/ci/retry-command.mjs [--attempts 1-5] [--delay-seconds 1-600] " +
-  "[--attempt-timeout-seconds 1-3600] -- <comandă și argumente>";
+  "Folosire: node scripts/ci/retry-command.mjs [--attempts 1-5] [--delay-seconds 1-600] -- <comandă și argumente>";
 
 /** Pauza de după încercarea `attemptNumber` (numărată de la 1): crește cu numărul încercării. */
 export function delayBeforeNextAttempt(attemptNumber, delaySeconds) {
@@ -55,9 +49,9 @@ export function delayBeforeNextAttempt(attemptNumber, delaySeconds) {
 }
 
 /**
- * Validează argumentele (fără valori implicite ascunse și fără rotunjiri: doar întregi, în limite).
+ * Validează argumentele (fără rotunjiri: doar întregi, în limite).
  * @param {readonly string[]} argv argumentele de după numele scriptului
- * @returns {{ ok: true, options: { attempts: number, delaySeconds: number, attemptTimeoutSeconds: number | null, command: string[] } } | { ok: false, error: string }}
+ * @returns {{ ok: true, options: { attempts: number, delaySeconds: number, command: string[] } } | { ok: false, error: string }}
  */
 export function parseArguments(argv) {
   const separator = argv.indexOf("--");
@@ -100,34 +94,15 @@ export function parseArguments(argv) {
 
   return {
     ok: true,
-    options: {
-      attempts: values.attempts,
-      delaySeconds: values.delaySeconds,
-      attemptTimeoutSeconds: values.attemptTimeoutSeconds,
-      command,
-    },
+    options: { attempts: values.attempts, delaySeconds: values.delaySeconds, command },
   };
-}
-
-/** Motivul eșecului unei încercări, în cuvinte, pentru jurnal. */
-function describeFailure(result, attemptTimeoutSeconds) {
-  if (result.timedOut) {
-    return `a depășit timpul limită de ${attemptTimeoutSeconds} s și a fost oprită`;
-  }
-  return `a ieșit cu codul ${result.code ?? "necunoscut"}`;
-}
-
-/** Codul de ieșire al unei încercări eșuate. */
-function failureCode(result) {
-  if (result.timedOut) return EXIT_TIMEOUT;
-  return result.code === null || result.code === undefined || result.code === 0 ? 1 : result.code;
 }
 
 /**
  * Rulează comanda cu reîncercări. Procesul și somnul sunt injectate, ca decizia să se poată testa fără să aștepte nimic.
- * @param {{ attempts: number, delaySeconds: number, attemptTimeoutSeconds: number | null, command: readonly string[] }} options
+ * @param {{ attempts: number, delaySeconds: number, command: readonly string[] }} options
  * @param {{
- *   run: (command: readonly string[], timeoutSeconds: number | null) => Promise<{ code: number | null, timedOut: boolean, spawnError?: string, interruptedBy?: string }>,
+ *   run: (command: readonly string[]) => Promise<{ code: number | null, spawnError?: string }>,
  *   sleep: (seconds: number) => Promise<void>,
  *   log: (line: string) => void,
  *   warn: (message: string) => void,
@@ -135,27 +110,22 @@ function failureCode(result) {
  * @returns {Promise<number>} codul de ieșire al procesului
  */
 export async function retryCommand(options, deps) {
-  const { attempts, delaySeconds, attemptTimeoutSeconds, command } = options;
+  const { attempts, delaySeconds, command } = options;
   const shown = command
     .map((part) => (/^[\w@%+=:,./-]+$/.test(part) ? part : JSON.stringify(part)))
     .join(" ");
-  const limit =
-    attemptTimeoutSeconds === null ? "fără timp limită" : `timp limită ${attemptTimeoutSeconds} s`;
 
   let lastExit = 1;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
-    deps.log(`[retry] Încercarea ${attempt} din ${attempts} (${limit}): ${shown}`);
-    const result = await deps.run(command, attemptTimeoutSeconds);
+    deps.log(`[retry] Încercarea ${attempt} din ${attempts}: ${shown}`);
+    // `run` se întoarce abia când procesul s-a încheiat: nicio încercare nu începe cât cea veche mai rulează
+    const result = await deps.run(command);
 
-    if (result.interruptedBy) {
-      deps.log(`[retry] Oprit din afară (${result.interruptedBy}); nu mai reîncerc.`);
-      return result.code ?? 1;
-    }
     if (result.spawnError) {
       deps.log(`[retry] Comanda nu a putut porni (${result.spawnError}); nu o reîncerc.`);
       return result.code ?? EXIT_NOT_STARTED;
     }
-    if (!result.timedOut && result.code === 0) {
+    if (result.code === 0) {
       deps.log(
         attempt === 1
           ? `[retry] Reușit la încercarea ${attempt} din ${attempts}.`
@@ -164,8 +134,8 @@ export async function retryCommand(options, deps) {
       return 0;
     }
 
-    lastExit = failureCode(result);
-    const reason = describeFailure(result, attemptTimeoutSeconds);
+    lastExit = result.code === null || result.code === undefined ? 1 : result.code;
+    const reason = `a ieșit cu codul ${result.code ?? "necunoscut"}`;
     if (attempt < attempts) {
       const pause = delayBeforeNextAttempt(attempt, delaySeconds);
       deps.warn(`Încercarea ${attempt} din ${attempts} ${reason}. Reîncerc peste ${pause} s.`);
@@ -179,108 +149,34 @@ export async function retryCommand(options, deps) {
   return lastExit;
 }
 
-/** Oprește procesul și toți descendenții lui (grupul de procese pe POSIX, `taskkill /T` pe Windows). */
-function killProcessTree(child, signal) {
-  if (child.pid === undefined) return;
-  if (process.platform === "win32") {
-    spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], {
-      windowsHide: true,
-      stdio: "ignore",
-    });
-    return;
-  }
-  try {
-    process.kill(-child.pid, signal);
-  } catch {
-    try {
-      child.kill(signal);
-    } catch {
-      // procesul a ieșit între timp
-    }
-  }
-}
-
 const SIGNAL_NUMBERS = { SIGINT: 2, SIGTERM: 15 };
 
 /**
- * Pornește comanda fără shell, cu ieșirea afișată în direct. La depășirea timpului oprește procesul și copiii lui.
+ * Pornește comanda fără shell, cu ieșirea afișată în direct, și așteaptă să se încheie singură. Nu o oprește niciodată.
  * @param {readonly string[]} command
- * @param {number | null} timeoutSeconds
- * @returns {Promise<{ code: number | null, timedOut: boolean, spawnError?: string, interruptedBy?: string }>}
+ * @returns {Promise<{ code: number | null, spawnError?: string }>}
  */
-export function runCommand(command, timeoutSeconds) {
+export function runCommand(command) {
   return new Promise((resolvePromise) => {
     const [file, ...args] = command;
     let child;
     try {
-      child = spawn(file ?? "", args, {
-        stdio: "inherit",
-        shell: false,
-        windowsHide: true,
-        // propriul grup de procese pe POSIX, ca la timp limită să putem opri și copiii (apt-get pornit de Playwright)
-        detached: process.platform !== "win32",
-      });
+      child = spawn(file ?? "", args, { stdio: "inherit", shell: false, windowsHide: true });
     } catch (error) {
-      resolvePromise({
-        code: EXIT_NOT_STARTED,
-        timedOut: false,
-        spawnError: String(error?.message ?? error),
-      });
+      resolvePromise({ code: EXIT_NOT_STARTED, spawnError: String(error?.message ?? error) });
       return;
     }
-
-    let timedOut = false;
-    let interruptedBy;
     let settled = false;
-    let timer = null;
-    let killTimer = null;
-    const forward = (signal) => () => {
-      interruptedBy = signal;
-      killProcessTree(child, "SIGTERM");
-    };
-    const onInt = forward("SIGINT");
-    const onTerm = forward("SIGTERM");
-
     const finish = (result) => {
       if (settled) return;
       settled = true;
-      if (timer) clearTimeout(timer);
-      if (killTimer) clearTimeout(killTimer);
-      process.off("SIGINT", onInt);
-      process.off("SIGTERM", onTerm);
       resolvePromise(result);
     };
-
-    process.on("SIGINT", onInt);
-    process.on("SIGTERM", onTerm);
-
-    if (timeoutSeconds !== null) {
-      timer = setTimeout(() => {
-        timedOut = true;
-        killProcessTree(child, "SIGTERM");
-        // dacă nu se oprește frumos în 5 secunde, se oprește cu forța
-        killTimer = setTimeout(() => killProcessTree(child, "SIGKILL"), 5000);
-      }, timeoutSeconds * 1000);
-    }
-
     child.on("error", (error) => {
-      finish({
-        code: EXIT_NOT_STARTED,
-        timedOut: false,
-        spawnError: String(error?.message ?? error),
-      });
+      finish({ code: EXIT_NOT_STARTED, spawnError: String(error?.message ?? error) });
     });
     child.on("close", (code, signal) => {
-      const signalCode = signal ? 128 + (SIGNAL_NUMBERS[signal] ?? 9) : null;
-      if (interruptedBy) {
-        finish({
-          code: signalCode ?? code ?? 128 + (SIGNAL_NUMBERS[interruptedBy] ?? 15),
-          timedOut,
-          interruptedBy,
-        });
-      } else {
-        finish({ code: code ?? signalCode, timedOut });
-      }
+      finish({ code: code ?? (signal ? 128 + (SIGNAL_NUMBERS[signal] ?? 9) : null) });
     });
   });
 }
