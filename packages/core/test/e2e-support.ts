@@ -2532,11 +2532,43 @@ export async function changeE2eCartProduct(
   });
 }
 
+/**
+ * Așază un produs de probă în catalogul vitrinei: ordinea recomandată (`sortOrder` negativ = primul pe pagina de start și în
+ * magazin), categoria și marca de probă (create înainte, cu `seedE2eCatalogRefs(tag)`).
+ */
+export async function placeE2eProductInCatalog(
+  productId: string,
+  place: { sortOrder: number; tag: string },
+): Promise<void> {
+  assertE2eTag(place.tag);
+  await withClient(async (db) => {
+    await db.query(
+      `update product set "sortOrder" = $2, "brandId" = (select id from brand where slug = $3) where id = $1`,
+      [productId, place.sortOrder, `e2e-brand-${place.tag}`],
+    );
+    await db.query(
+      `insert into product_category ("productId", "categoryId", "isPrimary")
+       select $1, id, true from category where slug = $2`,
+      [productId, `e2e-cat-${place.tag}`],
+    );
+  });
+}
+
+/** Dă unui produs de probă o clasă energetică (cardul și pagina arată eticheta). */
+export async function setE2eEnergyClass(productId: string, energyClass: string): Promise<void> {
+  await withClient(async (db) => {
+    await db.query(`update product set "energyClass" = $2, "updatedAt" = now() where id = $1`, [
+      productId,
+      energyClass,
+    ]);
+  });
+}
+
 /** Leagă două produse de probă printr-o relație (de exemplu `crosssell` sau `spare_part`). */
 export async function linkE2eProducts(
   mainProductId: string,
   relatedProductId: string,
-  type: "crosssell" | "spare_part",
+  type: "crosssell" | "spare_part" | "accessory",
 ): Promise<void> {
   await withClient(async (db) => {
     await db.query(
