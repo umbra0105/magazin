@@ -32,7 +32,7 @@ Modul B:
 - Faza 14c: aprobat, 2026-11-24, checkout digital verificat
 - Faza 15: aprobat
 - Faza 15b: aprobat
-- Faza 15c: în așteptare
+- Faza 15c: aprobat, 2026-12-01, vouchere verificate
 
 Modul C:
 
