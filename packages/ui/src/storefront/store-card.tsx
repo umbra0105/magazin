@@ -38,6 +38,12 @@ export interface ProductCardProps {
   badge?: ReactNode;
   /** Acțiune în colțul din dreapta sus al imaginii (de exemplu «Favorite»): deasupra legăturii care acoperă cardul, deci se poate apăsa separat. */
   action?: ReactNode;
+  /**
+   * Zona de sub preț și stare, pentru acțiunea de cumpărare (buton sau legătură, desenate de apelant; ținta tactilă ține de ele).
+   * Stă deasupra legăturii care acoperă cardul, deci se apasă separat, iar la tabulare vine după titlu. `undefined` = cardul nu
+   * are zona (ca înainte); `null` = zona e goală, dar își păstrează înălțimea, ca prețurile dintr-un rând să rămână aliniate.
+   */
+  footer?: ReactNode;
   /** Nivelul titlului în pagină (h2 sub un h1 de listă, h3 sub un h2 de secțiune). */
   headingLevel?: 2 | 3;
   /** `vertical`: imaginea sus (grilă); `horizontal`: imaginea în stânga, textul în dreapta (listă). Vine din setarea de aspect. */
@@ -61,6 +67,7 @@ export function ProductCard({
   status,
   badge,
   action,
+  footer,
   headingLevel = 3,
   layout = "vertical",
   className,
@@ -82,12 +89,17 @@ export function ProductCard({
           // masa foto (`--sf-media-surface`): aceeași suprafață, același raport și aceeași umplutură la toate cardurile;
           // fotografia se vede întreagă (object-contain), nu tăiată
           // `multiply`: albul fotografiei devine culoarea mesei foto, deci fundalul alb al fotografiei nu se mai vede ca un dreptunghi
-          "relative isolate aspect-square overflow-hidden bg-media p-2 [&_img]:size-full [&_img]:object-contain [&_img]:mix-blend-multiply",
+          // ⚠️ FĂRĂ `isolate`: închidea acțiunea (inima) într-un strat de sub legătura care acoperă cardul, deci nu se putea apăsa.
+          // Fără el, fotografia diferă doar prin antialiasare la margini (limita acceptată: sub 0,1% din pixeli, sub 25 din 255).
+          "relative aspect-square overflow-hidden bg-media p-2 [&_img]:size-full [&_img]:object-contain [&_img]:mix-blend-multiply",
           horizontal && "w-2/5 shrink-0 sm:w-1/3",
         )}
       >
         {media}
-        {badge ? <span className="absolute left-3 top-3 z-10">{badge}</span> : null}
+        {badge ? (
+          // eticheta stă acum deasupra legăturii cardului: nu primește clicuri, ca apăsarea pe ea să deschidă produsul
+          <span className="pointer-events-none absolute left-3 top-3 z-10">{badge}</span>
+        ) : null}
         {action ? <span className="absolute right-2 top-2 z-20">{action}</span> : null}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-4 sm:p-5">
@@ -123,6 +135,14 @@ export function ProductCard({
               {status.detail ? <span> {status.detail}</span> : null}
             </span>
           </p>
+        ) : null}
+        {footer !== undefined ? (
+          <div
+            data-card-footer=""
+            className={cn("mt-3 flex min-h-12", horizontal && "sm:max-w-64")}
+          >
+            {footer ? <span className="relative z-20 flex w-full">{footer}</span> : null}
+          </div>
         ) : null}
       </div>
     </article>

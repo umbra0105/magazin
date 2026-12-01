@@ -1,16 +1,50 @@
 import { EnergyLabel, ProductCard, StoreImage } from "@ecom/ui";
-import type { CardLayout, ListedProduct } from "@ecom/core";
+import { cardPurchaseAction, type CardLayout, type ListedProduct } from "@ecom/core";
 import { formatPrice, type StorefrontFormat } from "@/lib/storefront-catalog";
 import { productHref } from "@/lib/storefront-urls";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
 import { getMessages } from "@/messages";
 import { WishlistButton } from "../account/wishlist-button";
+import { cardCtaClass } from "../cart/card-cta-class";
+import { QuickAddButton } from "../cart/quick-add-button";
 import { availabilityText } from "./availability";
 import { CardPrice, CardPriceExtra } from "./group-price";
 
 const m = getMessages().storefront.catalog;
 
 type Format = Pick<StorefrontFormat, "currency" | "locale">;
+
+/**
+ * Acțiunea de sub preț. Ce primește produsul hotărăște nucleul (`cardPurchaseAction`); aici doar se desenează. Butonul primește
+ * doar varianta și texte, niciodată prețuri: lista vine din cache, iar prețul de grup rămâne în componentele lui dinamice.
+ */
+function purchaseControl(product: ListedProduct) {
+  const action = cardPurchaseAction(product);
+  if (action.kind === "add") {
+    return (
+      <QuickAddButton
+        variantId={action.variantId}
+        title={product.title}
+        label={m.card.add}
+        ariaLabel={m.card.addLabel(product.title)}
+        presentation="card"
+      />
+    );
+  }
+  if (action.kind === "choose") {
+    return (
+      <a
+        href={productHref(product.slug)}
+        aria-label={m.card.chooseLabel(product.title)}
+        data-card-choose
+        className={cardCtaClass("secondary")}
+      >
+        {m.card.choose}
+      </a>
+    );
+  }
+  return null;
+}
 
 /**
  * Cardul de produs din liste: leagă datele publice ale produsului de componenta din `@ecom/ui`. Prețul vine gata calculat din
@@ -23,6 +57,7 @@ export function ProductCardView({
   headingLevel = 3,
   priority = false,
   wishlist = false,
+  purchaseButton,
 }: {
   product: ListedProduct;
   format: Format;
@@ -31,6 +66,8 @@ export function ProductCardView({
   priority?: boolean;
   /** Arată butonul «Favorite» (flag-ul `wishlist` pornit), pentru produsele cu o singură variantă. */
   wishlist?: boolean;
+  /** Acțiunea de cumpărare de sub preț. Obligatoriu: fiecare loc hotărăște explicit («Favorite» din cont: `false`). */
+  purchaseButton: boolean;
 }) {
   const price = product.price;
   const amount = price ? formatPrice(price.amount, format) : m.card.noPrice;
@@ -82,6 +119,7 @@ export function ProductCardView({
           <WishlistButton variantId={product.variantId} name={product.title} />
         ) : undefined
       }
+      footer={purchaseButton ? purchaseControl(product) : undefined}
       headingLevel={headingLevel}
       layout={layout}
     />
@@ -126,6 +164,7 @@ export async function ProductGrid({
             headingLevel={headingLevel}
             priority={index < 2}
             wishlist={wishlist}
+            purchaseButton
           />
         </li>
       ))}

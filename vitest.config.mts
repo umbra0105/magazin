@@ -19,6 +19,8 @@ if (testEnv.REDIS_URL) process.env["TEST_REDIS_URL"] = testEnv.REDIS_URL;
 export default defineConfig({
   // Aliasul `@/` din apps/web (tsconfig paths), ca testele să poată importa rutele aplicației.
   resolve: { alias: { "@": fileURLToPath(new URL("./apps/web/src", import.meta.url)) } },
+  // `apps/web` are `jsx: preserve` (compilează Next); testele de randare au nevoie ca Vite să transforme singur JSX-ul.
+  oxc: { jsx: { runtime: "automatic" } },
   test: {
     projects: [
       {
