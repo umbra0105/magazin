@@ -2,6 +2,7 @@ import { formatQuantity, quantityFromTicks } from "@ecom/shared";
 import type { Db } from "../db-tx";
 import { buildDigitalExport } from "../digital/digital-privacy";
 import { buildLoyaltyExport } from "../loyalty/loyalty-export";
+import { buildVoucherExport } from "../vouchers/voucher-privacy";
 import { ownedOrdersWhere, type AccountUser } from "./order-ownership";
 
 /**
@@ -78,6 +79,7 @@ export async function buildAccountExport(
       codFeeMinor: true,
       taxMinor: true,
       totalMinor: true,
+      voucherAmountMinor: true,
       customerNote: true,
       lines: {
         orderBy: { createdAt: "asc" },
@@ -130,6 +132,8 @@ export async function buildAccountExport(
       returnAwb: true,
       refundProductsMinor: true,
       refundShippingMinor: true,
+      voucherMinor: true,
+      voucherForfeitedMinor: true,
       order: { select: { number: true } },
       items: {
         select: {
@@ -145,6 +149,7 @@ export async function buildAccountExport(
   });
   const digital = await buildDigitalExport(db, user.id);
   const loyalty = await buildLoyaltyExport(db, user.id);
+  const vouchers = await buildVoucherExport(db, user);
   const qty = (ticks: bigint | null): string | null =>
     ticks === null ? null : formatQuantity(quantityFromTicks(ticks));
   return {
@@ -184,6 +189,8 @@ export async function buildAccountExport(
         codFeeMinor: o.codFeeMinor,
         taxMinor: o.taxMinor,
         totalMinor: o.totalMinor,
+        // partea plătită cu voucher cadou (Faza 15c), doar când există
+        ...(o.voucherAmountMinor > 0 ? { voucherMinor: o.voucherAmountMinor } : {}),
       },
       customerNote: o.customerNote,
       lines: o.lines.map((l) => ({
@@ -223,6 +230,9 @@ export async function buildAccountExport(
       returnAwb: r.returnAwb,
       refundProductsMinor: r.refundProductsMinor,
       refundShippingMinor: r.refundShippingMinor,
+      ...(r.voucherMinor > 0
+        ? { voucherMinor: r.voucherMinor, voucherForfeitedMinor: r.voucherForfeitedMinor }
+        : {}),
       items: r.items.map((i) => ({
         sku: i.orderLine.sku,
         title: i.orderLine.title,
@@ -237,5 +247,7 @@ export async function buildAccountExport(
     digitalPurchases: digital.purchases,
     // punctele de loialitate: doar cu programul pornit și cu istoric sau puncte în așteptare
     ...(loyalty ? { loyalty } : {}),
+    // voucherele cadou cumpărate și primite (Faza 15c): fără cod întreg; doar dacă există
+    ...(vouchers ? { vouchers } : {}),
   };
 }

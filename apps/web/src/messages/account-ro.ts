@@ -13,6 +13,7 @@ export const accountRo = {
     returns: "Retururi",
     favorites: "Favorite",
     points: "Puncte",
+    vouchers: "Voucherele mele",
     profile: "Date personale",
     signOut: "Deconectare",
   },
@@ -294,6 +295,26 @@ export const accountRo = {
     wrong_item: "Alt produs",
   } as Record<string, string>,
   /** Punctele de loialitate (Faza 15b): pagina din cont și mențiunile de pe comandă. */
+  /** «Voucherele mele» (Faza 15c). */
+  vouchers: {
+    title: "Voucherele mele",
+    lede: "Voucherele cadou trimise pe adresa de email a contului tău. Codul întreg e în emailul cu care ai primit fiecare voucher.",
+    empty: "Nu ai niciun voucher pe această adresă de email.",
+    verifyFirst: "Confirmă adresa de email a contului ca să vezi voucherele trimise pe ea.",
+    name: (lastFour: string) => `Voucher …${lastFour}`,
+    value: (amount: string) => `Valoare ${amount}`,
+    expires: (date: string) => `valabil până la ${date}`,
+    balance: (amount: string) => `Sold: ${amount}`,
+    returned: (amount: string) => `${amount} au revenit pe voucherul tău cadou.`,
+    forfeited: (amount: string) =>
+      `${amount} plătiți cu voucherul nu s-au mai putut întoarce pe el: voucherul a expirat sau a fost anulat. Valoarea unui voucher nu se restituie în bani.`,
+    statuses: {
+      active: "Activ",
+      used: "Folosit",
+      expired: "Expirat",
+      cancelled: "Anulat",
+    } as Record<string, string>,
+  },
   points: {
     title: "Puncte de loialitate",
     lede: "Primești puncte pentru banii plătiți pe produse. Le poți folosi la finalizarea unei comenzi, doar pentru produse; transportul se plătește mereu în bani.",

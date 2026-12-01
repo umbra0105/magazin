@@ -130,6 +130,9 @@ export const adminInvoicingRo = {
       codFeeLabel: "Denumirea taxei de ramburs",
       pointsDiscountLabel: "Denumirea reducerii din puncte",
       pointsDiscountHelp: "Urmează numele produsului pe rândul de reducere de pe factură.",
+      voucherUseLabel: "Denumirea rândului de voucher cadou",
+      voucherUseHelp:
+        "Pe rândul negativ de pe factură urmează ultimele 4 caractere ale codului și ce acoperă (produsul sau transportul).",
       serviceUnit: "Unitatea pentru transport și taxă",
       serviceUnitHelp:
         "Numele unității din contul SmartBill (de exemplu «buc»), exact cu litere mici și mari.",

@@ -87,5 +87,16 @@ export const placeOrderInputSchema = z.object({
   digitalConsent: z
     .object({ accepted: z.boolean(), version: z.string().min(1).max(50) })
     .optional(),
+  /** Bifa de la cumpărarea unui voucher cadou (Faza 15c): separată, cu text propriu; cerută doar când coșul are un voucher. */
+  voucherConsent: z
+    .object({ accepted: z.boolean(), version: z.string().min(1).max(50) })
+    .optional(),
+  /**
+   * Voucherul cu care se plătește (Faza 15c): codul vine DOAR în corpul cererii, iar suma e cea afișată clientului; dacă
+   * serverul calculează alta (soldul s-a schimbat), comanda nu se plasează.
+   */
+  voucher: z
+    .object({ code: z.string().min(1).max(100), expectedAmountMinor: z.number().int().min(1) })
+    .optional(),
 });
 export type PlaceOrderInput = z.infer<typeof placeOrderInputSchema>;

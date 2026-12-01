@@ -6,6 +6,7 @@ import {
   buildRemainderStorno,
   type StornoEarlierLine,
   type StornoParentLine,
+  voucherTaxMinor,
 } from "./invoice-draft";
 import {
   INVOICE_TRIGGER_EVENT_TYPES,
@@ -56,19 +57,24 @@ export async function loadInvoiceFacts(tx: Db, orderId: string): Promise<OrderIn
       externalId: true,
       totalMinor: true,
       taxMinor: true,
-      lines: { select: { stockState: true } },
+      taxRateBps: true,
+      voucherAmountMinor: true,
+      voucherShippingMinor: true,
+      lines: { select: { stockState: true, voucherShareMinor: true, taxRateBps: true } },
     },
   });
   if (!order) return null;
   const method = order.paymentMethod;
-  if (method !== "cod" && method !== "bank_transfer" && method !== "card") return null;
+  if (method !== "cod" && method !== "bank_transfer" && method !== "card" && method !== "voucher")
+    return null;
   return {
     paymentMethod: method as InvoicePaymentMethod,
     paymentStatus: order.paymentStatus,
     external: order.externalId !== null,
     hasOnOrderLine: order.lines.some((l) => l.stockState === "on_order"),
-    totalMinor: order.totalMinor,
-    taxMinor: order.taxMinor,
+    // documentul iese pe suma de plătit: fără partea acoperită de voucher și fără TVA-ul ei
+    totalMinor: order.totalMinor - order.voucherAmountMinor,
+    taxMinor: order.taxMinor - voucherTaxMinor(order),
   };
 }
 

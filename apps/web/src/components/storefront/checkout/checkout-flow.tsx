@@ -21,6 +21,7 @@ import {
 import { getMessages } from "@/messages";
 import { FIELD, Field, TEXTAREA } from "./fields";
 import { PointsChoice } from "./points-choice";
+import { VoucherChoice } from "./voucher-choice";
 
 const m = getMessages().storefront.checkout;
 const md = getMessages().digital.checkout;
@@ -51,7 +52,7 @@ interface Values {
   street: string;
   postalCode: string;
   offerCode: string;
-  paymentMethod: "" | "cod" | "bank_transfer" | "card";
+  paymentMethod: "" | "cod" | "bank_transfer" | "card" | "voucher";
   billingSame: boolean;
   billing: {
     fullName: string;
@@ -72,6 +73,10 @@ interface Values {
   digitalConsent: boolean;
   /** Punctele de loialitate alese; nu se păstrează în ciornă (se aleg la fiecare finalizare). */
   loyaltyPoints: number;
+  /** Codul voucherului APLICAT (Faza 15c). ⚠️ Nu se păstrează în ciornă și nu ajunge în nicio adresă. */
+  voucherCode: string;
+  /** Bifa de la cumpărarea unui voucher cadou: separată de Termeni, nepre-bifată. */
+  voucherConsent: boolean;
 }
 
 const EMPTY: Values = {
@@ -96,6 +101,8 @@ const EMPTY: Values = {
   consent: false,
   digitalConsent: false,
   loyaltyPoints: 0,
+  voucherCode: "",
+  voucherConsent: false,
 };
 
 const DRAFT_KEY = "ecom.checkout.v1";
@@ -116,6 +123,8 @@ export interface CheckoutFlowProps {
   accountEmail: string | null;
   /** Punctele de primit pentru coșul de la deschiderea paginii, până la prima previzualizare cerută din formular. */
   initialPointsNote: string | null;
+  /** Faza 15c: coșul cumpără un voucher cadou (are bifa lui); `only` = doar vouchere cadou. */
+  giftVoucher: { consent: { text: string; version: string }; only: boolean } | null;
 }
 
 type CuiState =
@@ -140,6 +149,8 @@ function readDraft(): Values | null {
       paymentMethod: "",
       offerCode: "",
       loyaltyPoints: 0,
+      voucherCode: "",
+      voucherConsent: false,
     };
   } catch {
     return null;
@@ -187,6 +198,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
   const [cui, setCui] = useState<CuiState>({ kind: "idle" });
   const [placing, setPlacing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [voucherProblem, setVoucherProblem] = useState<string | null>(null);
   const localities = useLocalities();
   const keyRef = useRef<string>("");
   const valuesRef = useRef(values);
@@ -215,7 +227,9 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(values));
+      // codul voucherului și bifele de voucher nu rămân în browser
+      const draft: Values = { ...values, voucherCode: "", voucherConsent: false };
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
     } catch {
       // fără stocare locală: formularul merge oricum
     }
@@ -248,6 +262,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
             paymentMethod: current.paymentMethod || null,
             vatId: current.isCompany ? current.vatId.trim() || null : null,
             ...(current.loyaltyPoints > 0 ? { loyaltyPoints: current.loyaltyPoints } : {}),
+            ...(current.voucherCode ? { voucherCode: current.voucherCode } : {}),
           });
           if (sequence !== previewSeq.current) return null;
           if (!result.ok) {
@@ -266,6 +281,11 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
           // serverul taie punctele la ce se poate folosi acum (transport, sold, tratament)
           const points = data.loyalty?.appliedPoints ?? 0;
           if (current.loyaltyPoints !== points) patch.loyaltyPoints = points;
+          // un cod refuzat nu se păstrează (altfel s-ar reverifica la fiecare pas); mesajul rămâne la câmp
+          if (current.voucherCode && data.voucher && data.voucher.amountMinor === null) {
+            setVoucherProblem(data.voucher.errorText);
+            patch.voucherCode = "";
+          }
           const chosen = data.methods?.find((method) => method.method === current.paymentMethod);
           if ((!chosen || !chosen.available) && data.methods) {
             const first = data.methods.find((method) => method.available);
@@ -300,6 +320,18 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
   };
   const pointsPending = values.loyaltyPoints !== (preview?.loyalty?.appliedPoints ?? 0);
 
+  const applyVoucher = (voucherCode: string) => {
+    setVoucherProblem(null);
+    set({ voucherCode });
+    void refresh({ voucherCode });
+  };
+  const removeVoucher = () => {
+    setVoucherProblem(null);
+    set({ voucherCode: "" });
+    void refresh({ voucherCode: "" });
+  };
+  const giftConsent = preview?.voucherConsent ?? props.giftVoucher?.consent ?? null;
+
   const stepIndex = (id: StepId) => STEPS.indexOf(id);
   const errorsFor = (id: StepId): FieldErrors => {
     if (id === "contact") return contactErrors(values);
@@ -317,8 +349,11 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
     if (id === "payment") return values.paymentMethod ? {} : { paymentMethod: m.errors.method };
     return {
       ...(values.consent ? {} : { consent: m.consentRequired }),
-      ...(props.digital.present && !values.digitalConsent
+      ...(props.digitalConsent && !values.digitalConsent
         ? { digitalConsent: md.consentRequired }
+        : {}),
+      ...(giftConsent && !values.voucherConsent
+        ? { voucherConsent: m.voucher.consentRequired }
         : {}),
     };
   };
@@ -438,6 +473,13 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
           : null,
         paymentMethod: values.paymentMethod,
         ...(values.loyaltyPoints > 0 ? { loyaltyPoints: values.loyaltyPoints } : {}),
+        // suma trimisă e cea afișată: dacă serverul calculează alta, comanda nu se plasează
+        ...(values.voucherCode && data.voucher?.amountMinor
+          ? { voucher: { code: values.voucherCode, expectedAmountMinor: data.voucher.amountMinor } }
+          : {}),
+        ...(giftConsent && values.voucherConsent
+          ? { voucherConsent: { accepted: true, version: giftConsent.version } }
+          : {}),
         ...(values.note.trim() ? { customerNote: values.note.trim() } : {}),
         installation: {
           requested: values.installRequested,
@@ -1040,6 +1082,14 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
           "payment",
           <>
             <p className="text-ink-secondary">{m.paymentLede}</p>
+            {preview?.loyalty?.blockedText ? (
+              <div className="flex flex-col items-start gap-2" data-points-blocked>
+                <p className="text-sm">{preview.loyalty.blockedText}</p>
+                <StoreButton type="button" variant="secondary" onClick={removeVoucher}>
+                  {m.voucher.dropVoucher}
+                </StoreButton>
+              </div>
+            ) : null}
             {preview?.loyalty?.redeem ? (
               <PointsChoice
                 id={`${base}-loyaltyPoints`}
@@ -1048,6 +1098,18 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                 appliedText={preview.loyalty.appliedText}
                 pending={pointsPending}
                 onChange={choosePoints}
+              />
+            ) : null}
+            {preview?.voucher?.offered ? (
+              <VoucherChoice
+                id={`${base}-voucherCode`}
+                appliedText={preview.voucher.appliedText}
+                errorText={voucherProblem ?? preview.voucher.errorText}
+                pointsChosen={values.loyaltyPoints > 0}
+                pending={previewing}
+                onApply={applyVoucher}
+                onRemove={removeVoucher}
+                onDropPoints={() => choosePoints(0)}
               />
             ) : null}
             <fieldset className="flex min-w-0 flex-col gap-3">
@@ -1097,7 +1159,12 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                 {errors["paymentMethod"]}
               </p>
             ) : null}
-            {props.digital.present && values.paymentMethod ? (
+            {props.giftVoucher ? (
+              <p className="text-sm text-ink-secondary" data-gift-voucher-note>
+                {m.voucher.accessNote}
+              </p>
+            ) : null}
+            {props.digital.present && !props.giftVoucher?.only && values.paymentMethod ? (
               <p
                 className="text-sm text-ink-secondary"
                 data-digital-access-note={values.paymentMethod}
@@ -1141,6 +1208,12 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
           "review",
           <>
             <p className="text-ink-secondary">{m.reviewLede}</p>
+            {totals?.voucher ? (
+              <p className="font-medium" data-review-voucher>
+                {totals.voucher.label}: {totals.voucher.amountText}. {m.voucher.payable}:{" "}
+                {totals.voucher.payableText}
+              </p>
+            ) : null}
             {preview?.loyalty?.appliedText ? (
               <p className="font-medium" data-review-points>
                 {preview.loyalty.appliedText}
@@ -1219,6 +1292,35 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                     className="text-sm text-tone-problem-fg"
                   >
                     {errors["digitalConsent"]}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+            {giftConsent ? (
+              <div className="flex flex-col gap-2" data-voucher-consent>
+                <p className="font-medium">{m.voucher.consentTitle}</p>
+                <label className="flex min-h-11 items-start gap-3">
+                  <input
+                    id={`${base}-voucherConsent`}
+                    type="checkbox"
+                    name="voucherConsent"
+                    checked={values.voucherConsent}
+                    aria-invalid={errors["voucherConsent"] ? true : undefined}
+                    aria-describedby={
+                      errors["voucherConsent"] ? `${base}-voucherConsent-error` : undefined
+                    }
+                    onChange={(e) => set({ voucherConsent: e.target.checked })}
+                    className="mt-1 size-5 shrink-0 accent-brand"
+                  />
+                  <span data-voucher-consent-text>{giftConsent.text}</span>
+                </label>
+                {errors["voucherConsent"] ? (
+                  <p
+                    id={`${base}-voucherConsent-error`}
+                    role="alert"
+                    className="text-sm text-tone-problem-fg"
+                  >
+                    {errors["voucherConsent"]}
                   </p>
                 ) : null}
               </div>
@@ -1347,6 +1449,20 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
               {totals ? totals.totalText : props.cart.totals?.totalText}
             </dd>
           </div>
+          {totals?.voucher ? (
+            <>
+              <div className="flex justify-between gap-4" data-summary-voucher>
+                <dt className="text-ink-secondary">{totals.voucher.label}</dt>
+                <dd className="tabular-nums">{totals.voucher.amountText}</dd>
+              </div>
+              <div className="flex justify-between gap-4 text-base font-semibold">
+                <dt>{m.voucher.payable}</dt>
+                <dd className="tabular-nums" data-summary-payable>
+                  {totals.voucher.payableText}
+                </dd>
+              </div>
+            </>
+          ) : null}
           {pointsNote ? (
             <div className="text-right text-ink-secondary" data-summary-points-note>
               {pointsNote}

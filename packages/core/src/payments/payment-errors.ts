@@ -5,6 +5,8 @@ export const PAYMENT_ERROR_CODES = [
   "PAYMENT_NOT_FOUND",
   "PAYMENT_NOT_REFUNDABLE",
   "REFUND_EXCEEDS_PAID",
+  /** Faza 15c: suma ar atinge banii unui voucher cadou cumpărat și încă valabil (se întorc doar prin retragere). */
+  "REFUND_VOUCHER_LIVE",
   "REFUND_NOT_FOUND",
   "REFUND_NOT_MANUAL",
   "REFUND_INVALID",
@@ -15,6 +17,7 @@ export const PAYMENT_ERROR_CODES = [
   "PAYMENT_RETRY_UNAVAILABLE",
   "PAYMENT_RETRY_EXPIRED",
   "PAYMENT_RETRY_NO_STOCK",
+  "PAYMENT_RETRY_VOUCHER",
   "PAYMENT_CARD_UNAVAILABLE",
   "PAYMENT_INITIATION_FAILED",
 ] as const;
@@ -34,6 +37,8 @@ export const ATTENTION_REASONS = [
   "currency_mismatch",
   /** Plată confirmată după ce rezervarea a expirat și stocul s-a luat: rambursare automată + comanda anulată. */
   "stock_reservation_lost",
+  /** Plată confirmată după ce voucherul folosit nu mai are soldul necesar: rambursare automată + comanda anulată. */
+  "voucher_balance_lost",
   /** Plată confirmată pe o comandă deja anulată: rambursare automată. */
   "late_payment_cancelled_order",
   /** A doua plată confirmată pentru aceeași comandă: rambursare automată. */

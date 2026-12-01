@@ -3936,3 +3936,76 @@ export async function readE2eUserId(email: string): Promise<string> {
     return result.rows[0]?.id as string;
   });
 }
+
+// ------------------------------------------------------------------------------------------- vouchere cadou (Faza 15c)
+
+export interface E2eVoucherRow {
+  id: string;
+  status: string;
+  balanceMinor: number;
+}
+
+/** Ultimul voucher trimis pe adresa dată (fără cod), sau `null` cât jobul nu l-a creat. */
+export async function readE2eVoucherByRecipient(email: string): Promise<E2eVoucherRow | null> {
+  return withClient(async (db) => {
+    const found = await db.query(
+      `select id, status, "balanceMinor" from voucher where lower("issuedToEmail") = lower($1)
+       order by "createdAt" desc, id limit 1`,
+      [email],
+    );
+    return (found.rows[0] as E2eVoucherRow | undefined) ?? null;
+  });
+}
+
+/**
+ * Voucherele unui spec: cele trimise pe adresele lui, cumpărate sau folosite de comenzile lui. Se citesc ÎNAINTE de
+ * `removeE2eOrders({ tag })` (legătura cu comenzile dispare odată cu ele) și se șterg după (comanda le referă cu RESTRICT).
+ */
+export async function collectE2eVoucherIds(options: { tag: string }): Promise<string[]> {
+  const pattern = orderEmailLike(options.tag);
+  return withClient(async (db) => {
+    const found = await db.query(
+      `select v.id from voucher v
+       where v."issuedToEmail" like $1
+          or v."purchasedOrderId" in (select id from customer_order where email like $1)
+          or v.id in (select "voucherId" from customer_order where email like $1 and "voucherId" is not null)`,
+      [pattern],
+    );
+    return found.rows.map((row) => (row as { id: string }).id);
+  });
+}
+
+/** Voucherele date (registrul pleacă în cascadă), cu emailurile lor din coadă. */
+export async function removeE2eVouchers(ids: readonly string[]): Promise<void> {
+  if (ids.length === 0) return;
+  await withClient(async (db) => {
+    await db.query(`delete from email_dispatch where data->>'voucherId' = any($1::text[])`, [ids]);
+    await db.query(`delete from voucher where id = any($1::text[])`, [ids]);
+  });
+}
+
+/** Produsul de sistem «Voucher cadou» creat din admin de test (comenzile și coșurile care îl folosesc se șterg înainte). */
+export async function removeE2eVoucherProduct(): Promise<void> {
+  await withClient(async (db) => {
+    await db.query(`delete from product where "isGiftVoucher" = true`);
+  });
+}
+
+/** Golește coșul unui cont de test (linia cu voucherul cadou nu e printre variantele urmărite de `removeE2eCarts`). */
+export async function removeE2eUserCart(email: string): Promise<void> {
+  await withClient(async (db) => {
+    await db.query(`delete from cart where "userId" in (select id from "user" where email = $1)`, [
+      email,
+    ]);
+  });
+}
+
+/** Curățarea globală (doar `global-setup` și `global-teardown`): resturile unei rulări întrerupte. */
+export async function removeAllE2eVouchers(): Promise<void> {
+  await withClient(async (db) => {
+    await db.query(
+      `delete from voucher v where not exists (select 1 from customer_order o where o."voucherId" = v.id)`,
+    );
+  });
+  await removeE2eVoucherProduct();
+}

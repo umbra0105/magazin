@@ -74,7 +74,13 @@ export default async function CheckoutPage() {
       </Container>
     );
   }
-  const digitalConsent = hasDigital
+  // voucherele cadou au bifa lor; cea a conținutului digital se cere doar pentru celelalte produse digitale
+  const hasGift = view.lines.some((line) => line.isGiftVoucher === true);
+  const giftOnly = hasGift && view.lines.every((line) => line.isGiftVoucher === true);
+  const hasOtherDigital = view.lines.some(
+    (line) => line.isDigital === true && line.isGiftVoucher !== true,
+  );
+  const digitalConsent = hasOtherDigital
     ? consentSnapshot((await readDigitalSettings(getDb())).consentText)
     : null;
 
@@ -101,6 +107,9 @@ export default async function CheckoutPage() {
         digitalConsent={digitalConsent}
         accountEmail={hasDigital && customer ? customer.user.email : null}
         initialPointsNote={pointsNote(initial.loyalty)}
+        giftVoucher={
+          initial.giftVoucher ? { consent: initial.giftVoucher.consent, only: giftOnly } : null
+        }
       />
     </Container>
   );

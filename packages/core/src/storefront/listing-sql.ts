@@ -100,7 +100,14 @@ export function filterConditions(
 }
 
 export function scopeConditions(scope: ListingScope, exclude: FilterExclusion = {}): Prisma.Sql[] {
-  const parts: Prisma.Sql[] = [Prisma.sql`p.status = 'active'`, Prisma.sql`p."deletedAt" IS NULL`];
+  const parts: Prisma.Sql[] = [
+    Prisma.sql`p.status = 'active'`,
+    Prisma.sql`p."deletedAt" IS NULL`,
+    // produsul «Voucher cadou» apare doar cât voucherele se pot vinde: funcția pornită și tratamentul TVA setat (Faza 15c)
+    Prisma.sql`(p."isGiftVoucher" = false OR (
+      EXISTS (SELECT 1 FROM feature_flag ff WHERE ff.key = 'vouchers' AND ff.enabled)
+      AND EXISTS (SELECT 1 FROM setting st WHERE st.key = 'vouchers.taxMode' AND st.value = '"single_purpose"'::jsonb)))`,
+  ];
   if (scope.categoryPath !== undefined) {
     const path = normalizeKey(scope.categoryPath);
     parts.push(Prisma.sql`EXISTS (

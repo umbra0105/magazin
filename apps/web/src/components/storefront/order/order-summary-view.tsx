@@ -41,13 +41,13 @@ export function OrderSummaryView({
       : order.fulfillmentStatus === "delivered");
   return (
     <div className="flex flex-col gap-8" data-order-summary-view>
-      {order.paymentNotice === "stock_lost" ? (
+      {order.paymentNotice ? (
         <p
           role="note"
           className="rounded-card bg-tone-warning-bg p-4 text-tone-warning-fg"
           data-payment-notice
         >
-          {m.stockLostNotice}
+          {order.paymentNotice === "voucher_lost" ? m.voucherLostNotice : m.stockLostNotice}
         </p>
       ) : null}
       <dl className="grid gap-4 sm:grid-cols-3">
@@ -149,6 +149,12 @@ export function OrderSummaryView({
         </section>
       ) : null}
 
+      {order.giftVoucherOnly || order.lines.some((line) => line.isGiftVoucher) ? (
+        <p className="text-sm" data-gift-voucher-note>
+          {getMessages().storefront.checkout.voucher.accessNote}
+        </p>
+      ) : null}
+
       {order.longestLeadTimeDays !== null ? (
         <p className="text-sm font-medium">{m.leadTime(order.longestLeadTimeDays)}</p>
       ) : null}
@@ -213,6 +219,28 @@ export function OrderSummaryView({
           <div className="text-right text-ink-secondary tabular-nums">
             {getMessages().storefront.checkout.vatIncluded(money(order.totals.taxMinor))}
           </div>
+          {order.voucher ? (
+            <div className="flex flex-col gap-1.5" data-order-voucher>
+              <div className="flex justify-between gap-4">
+                <dt className="text-ink-secondary">
+                  {getMessages().storefront.checkout.voucher.line(order.voucher.lastFour)}
+                </dt>
+                <dd className="tabular-nums">−{money(order.voucher.amountMinor)}</dd>
+              </div>
+              <div className="flex justify-between gap-4 text-base font-semibold">
+                <dt>{getMessages().storefront.checkout.voucher.payable}</dt>
+                <dd className="tabular-nums" data-order-payable>
+                  {money(order.voucher.payableMinor)}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-ink-secondary">{m.voucherRemaining}</dt>
+                <dd className="tabular-nums" data-order-voucher-remaining>
+                  {money(order.voucher.remainingMinor)}
+                </dd>
+              </div>
+            </div>
+          ) : null}
         </dl>
       </section>
       {order.loyalty ? (

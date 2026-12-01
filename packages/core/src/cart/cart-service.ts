@@ -11,6 +11,8 @@ import {
 } from "@ecom/shared";
 import { MAX_MONEY } from "../catalog/product-schemas";
 import { isSellable } from "../catalog/product-lifecycle-rules";
+import { giftVoucherSellable, parseVoucherGift, type VoucherGift } from "../vouchers/voucher-gift";
+import { readVoucherSettings, type VoucherSettings } from "../vouchers/voucher-settings";
 import { availabilityOfSource } from "../inventory/stock-overview";
 import {
   createPrismaStockOverviewStore,
@@ -133,6 +135,10 @@ export interface CartLineView {
   energyClass: string | null;
   /** Produs digital (Faza 14c): fără stoc și transport, maxim o bucată, eticheta de disponibilitate «Disponibil». */
   isDigital?: boolean;
+  /** Voucher cadou cumpărat (Faza 15c): preț = valoarea nominală, fără reducere de grup, promoție sau puncte. */
+  isGiftVoucher?: boolean;
+  /** Destinatarul și mesajul voucherului, scrise de proprietarul coșului (doar pe liniile de voucher). */
+  gift?: { recipientEmail: string | null; message: string | null };
   /** Cantitatea în zecimi de miime, ca șir (bigint nu trece prin JSON). */
   quantityTicks: string;
   stepTicks: string;
@@ -232,6 +238,7 @@ const LINE_SELECT = {
       saleStepLabel: true,
       energyClass: true,
       excludeFromGroupDiscount: true,
+      isGiftVoucher: true,
       categories: {
         select: { categoryId: true, category: { select: { excludeFromGroupDiscount: true } } },
       },
@@ -292,7 +299,13 @@ export class CartService {
     const items = await this.db.cartItem.findMany({
       where: { cartId: cart.id },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { variantId: true, quantity: true, ackedUnitPriceMinor: true },
+      select: {
+        variantId: true,
+        quantity: true,
+        ackedUnitPriceMinor: true,
+        giftRecipientEmail: true,
+        giftMessage: true,
+      },
     });
     return this.buildView(items, settings, pricing, options.pointsDiscountMinor ?? 0);
   }
@@ -348,7 +361,8 @@ export class CartService {
   /** Adaugă o variantă; `"minimum"` = cantitatea minimă comandabilă (minimul în pași × pasul), pentru adăugarea directă. */
   async add(
     owner: CartOwner,
-    input: { variantId: string; quantity: Quantity | "minimum" },
+    /** `gift` (emailul destinatarului și mesajul) e obligatoriu la un voucher cadou; altfel se ignoră. */
+    input: { variantId: string; quantity: Quantity | "minimum"; gift?: unknown },
   ): Promise<CartMutation> {
     return this.write(owner, input, "add");
   }
@@ -476,7 +490,7 @@ export class CartService {
 
   private async write(
     owner: CartOwner,
-    rawInput: { variantId: string; quantity: Quantity | "minimum" },
+    rawInput: { variantId: string; quantity: Quantity | "minimum"; gift?: unknown },
     mode: "add" | "set",
   ): Promise<CartMutation> {
     const settings = await this.readSettings();
@@ -486,6 +500,11 @@ export class CartService {
       await this.pricingOf(owner),
     );
     if (!variant?.sellable) throw new CartError({ reason: "not_sellable" });
+    const gift: VoucherGift | null =
+      mode === "add" && variant.row.product.isGiftVoucher ? parseVoucherGift(rawInput.gift) : null;
+    const giftData = gift
+      ? { giftRecipientEmail: gift.recipientEmail, giftMessage: gift.message }
+      : {};
     const input = {
       variantId: rawInput.variantId,
       quantity:
@@ -563,6 +582,7 @@ export class CartService {
           variantId: input.variantId,
           quantity: input.quantity,
           ackedUnitPriceMinor: variant.unitPriceMinor,
+          ...giftData,
         },
         update: { quantity: combined, ackedUnitPriceMinor: variant.unitPriceMinor },
       });
@@ -713,14 +733,17 @@ export class CartService {
         categoryIds: product.categories.map((entry) => entry.categoryId),
         basis: (row.priceBasis ?? product.priceBasis) as PriceBasis,
         priceMinor: row.price,
-        salePriceMinor: activeSalePrice(row, this.now()),
+        // un voucher cadou se vinde la valoarea nominală: fără promoție și fără preț de grup
+        salePriceMinor: product.isGiftVoucher ? null : activeSalePrice(row, this.now()),
         quantity,
         step,
         taxRateBps: percentToBasisPoints(settings.taxStandardRate),
-        excludeFromGroupDiscount: excludedFromGroupPricing(
-          product.excludeFromGroupDiscount,
-          product.categories.map((entry) => entry.category.excludeFromGroupDiscount),
-        ),
+        excludeFromGroupDiscount:
+          product.isGiftVoucher ||
+          excludedFromGroupPricing(
+            product.excludeFromGroupDiscount,
+            product.categories.map((entry) => entry.category.excludeFromGroupDiscount),
+          ),
       },
       partner,
     );
@@ -753,7 +776,10 @@ export class CartService {
       step,
       minSteps: source.minSteps,
       availability,
-      sellable: isSellable(product),
+      sellable:
+        isSellable(product) &&
+        (!product.isGiftVoucher ||
+          giftVoucherSellable(await readVoucherSettings(this.db), row.price)),
       digital: product.type === "digital",
       lineInput,
       unitPriceMinor,
@@ -775,7 +801,13 @@ export class CartService {
   }
 
   private async buildView(
-    items: readonly { variantId: string; quantity: bigint; ackedUnitPriceMinor: number | null }[],
+    items: readonly {
+      variantId: string;
+      quantity: bigint;
+      ackedUnitPriceMinor: number | null;
+      giftRecipientEmail?: string | null;
+      giftMessage?: string | null;
+    }[],
     settings: CartRuntimeSettings,
     pricing: CustomerPricing,
     pointsDiscountMinor = 0,
@@ -794,6 +826,11 @@ export class CartService {
       input: PricingLineInput | null;
     }
     const drafts: Draft[] = [];
+    // poarta de vânzare a voucherelor (flag și `taxMode`) se citește doar când coșul are unul
+    let voucherSettings: VoucherSettings | null = null;
+    if ([...rows.values()].some((row) => orNull(row.product)?.isGiftVoucher === true)) {
+      voucherSettings = await readVoucherSettings(this.db);
+    }
 
     for (const item of items) {
       const row = rows.get(item.variantId);
@@ -813,7 +850,10 @@ export class CartService {
         quantity,
         step,
         minSteps: source.minSteps,
-        sellable: isSellable(product),
+        sellable:
+          isSellable(product) &&
+          (!product.isGiftVoucher ||
+            (voucherSettings !== null && giftVoucherSellable(voucherSettings, row.price))),
         availability,
         digital: product.type === "digital",
         ackedUnitPriceMinor: item.ackedUnitPriceMinor,
@@ -834,6 +874,15 @@ export class CartService {
           image: this.imageOf(row),
           energyClass: product.energyClass,
           isDigital: product.type === "digital",
+          ...(product.isGiftVoucher
+            ? {
+                isGiftVoucher: true,
+                gift: {
+                  recipientEmail: item.giftRecipientEmail ?? null,
+                  message: item.giftMessage ?? null,
+                },
+              }
+            : {}),
           quantityTicks: quantity.toString(),
           stepTicks: step.toString(),
           minSteps: source.minSteps,
@@ -853,6 +902,8 @@ export class CartService {
       drafts.flatMap((draft) => (draft.input ? [draft.input] : [])),
       options,
       pointsDiscountMinor,
+      // punctele nu plătesc un voucher cadou
+      new Set(drafts.flatMap((draft) => (draft.view.isGiftVoucher ? [draft.view.variantId] : []))),
     );
     const lines: CartLineView[] = drafts.map((draft) => {
       const pricing = priced.lines.get(draft.view.variantId) ?? null;
@@ -897,10 +948,15 @@ export class CartService {
     inputs: readonly PricingLineInput[],
     options: PricingOptions,
     pointsDiscountMinor: number,
+    pointsExcluded: ReadonlySet<string>,
   ): { lines: Map<string, PricedLine>; totals: PricingTotals } {
     if (inputs.length === 0) return { lines: new Map(), totals: ZERO_TOTALS };
     const attempt = (list: readonly PricingLineInput[]) => {
-      const result = applyPointsDiscount(priceLines(list, options), pointsDiscountMinor);
+      const result = applyPointsDiscount(
+        priceLines(list, options),
+        pointsDiscountMinor,
+        pointsExcluded,
+      );
       return {
         lines: new Map(result.lines.map((line) => [line.key, line])),
         totals: result.totals,

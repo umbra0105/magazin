@@ -12,6 +12,7 @@ import { adminInvoicingRo } from "./admin-invoicing-ro";
 import { adminReturnsRo } from "./admin-returns-ro";
 import { adminLoyaltyRo } from "./admin-loyalty-ro";
 import { adminShippingRo } from "./admin-shipping-ro";
+import { adminVouchersRo } from "./admin-vouchers-ro";
 
 /** Acord cu numărul în română (1 = singular, 0 și 2–19 = plural, 20+ cu «de»); funcția comună și testată din `@ecom/shared`. */
 const countOf = pluralRo;
@@ -159,6 +160,8 @@ export const ro = {
     returns: adminReturnsRo,
     /** Punctele de loialitate (Faza 15b): textele stau în `admin-loyalty-ro.ts`. */
     loyalty: adminLoyaltyRo,
+    /** Voucherele cadou (Faza 15c): textele stau în `admin-vouchers-ro.ts`. */
+    vouchers: adminVouchersRo,
     email: adminEmailRo,
     notifications: {
       title: "Notificări",
@@ -227,7 +230,9 @@ export const ro = {
       loyaltyPoints: "Puncte",
       loyaltyDebt: "Datorie în puncte",
       loyaltySettings: "Puncte de loialitate",
-      vouchers: "Vouchere",
+      voucherList: "Vouchere cadou",
+      voucherDebt: "Datorie în vouchere",
+      voucherSettings: "Vouchere cadou",
       content: "Conținut",
       reports: "Rapoarte",
       settings: "Setări",
@@ -611,6 +616,10 @@ export const ro = {
           label: "Fără stoc după plată",
           help: "Plata a ajuns după expirarea rezervării, iar produsele nu mai erau în stoc. Comanda a fost anulată și s-a cerut rambursarea automată. Urmărește starea rambursării mai jos.",
         },
+        voucher_balance_lost: {
+          label: "Fără sold pe voucher după plată",
+          help: "Plata cu cardul a ajuns când voucherul folosit nu mai avea soldul necesar. Comanda a fost anulată și s-a cerut rambursarea automată a sumei de pe card. Urmărește starea rambursării mai jos.",
+        },
         late_payment_cancelled_order: {
           label: "Plată pe comandă anulată",
           help: "Plata a ajuns după anularea comenzii. S-a cerut rambursarea automată; urmărește starea ei mai jos.",
@@ -681,6 +690,8 @@ export const ro = {
         done: "Rambursarea a fost trimisă. Starea ei apare mai jos.",
         amountInvalid: "Introdu o sumă în lei, cu cel mult două zecimale, mai mare ca zero.",
         amountTooHigh: "Suma depășește ce a rămas de rambursat.",
+        voucherLive:
+          "Suma atinge banii unui voucher cadou cumpărat și încă valabil. Aceștia se întorc doar prin «Retragere voucher», care îl anulează.",
         reasonRequired: "Scrie motivul rambursării.",
         notRefundable: "Această plată nu poate fi rambursată (nu e încasată).",
         failed: "Nu am putut trimite rambursarea. Verifică datele și încearcă din nou.",
@@ -3968,6 +3979,7 @@ export const ro = {
         "Un produs digital se cumpără o singură dată. Păstrează o singură bucată.",
       issueDigitalKeepOne: "Păstrează 1 bucată",
       digitalOnce: "Produs digital: se cumpără o singură dată.",
+      giftFor: (email: string) => `Voucher pentru ${email}`,
       issuePriceChanged: (from: string, to: string) =>
         `Prețul s-a schimbat: de la ${from} la ${to}.`,
       issueAcknowledge: "Am înțeles",
@@ -3988,6 +4000,9 @@ export const ro = {
         exceeds_limit: "Cantitatea cerută depășește limita pe linie.",
         digital_single:
           "Un produs digital se cumpără o singură dată: cantitatea poate fi cel mult 1.",
+        VOUCHER_RECIPIENT_REQUIRED:
+          "Scrie un email valid al destinatarului; mesajul are cel mult 500 de caractere, fără semnele «<» și «>».",
+        VOUCHER_UNAVAILABLE: "Voucherele cadou nu pot fi cumpărate acum.",
         too_many_lines: "Coșul a atins numărul maxim de produse.",
         line_too_expensive: "Valoarea liniei depășește maximul permis.",
         not_in_cart: "Produsul nu mai este în coș.",
@@ -4135,9 +4150,34 @@ export const ro = {
       placeOrder: "Plasează comanda",
       placing: "Se plasează comanda…",
       draftNotice: "Textele juridice sunt în curs de redactare.",
+      /** Voucherul cadou (Faza 15c). */
+      voucher: {
+        title: "Ai un voucher cadou?",
+        help: "Voucherul e o plată, nu o reducere: se scade din suma de plătit. Nu se transformă în bani și nu se folosește împreună cu punctele.",
+        codeLabel: "Codul voucherului",
+        apply: "Aplică voucherul",
+        applying: "Se verifică…",
+        remove: "Renunță la voucher",
+        empty: "Scrie codul voucherului.",
+        applied: (balance: string, remaining: string) =>
+          `Voucher aplicat. Sold: ${balance}; după comandă rămân ${remaining}.`,
+        line: (lastFour: string) => `Voucher …${lastFour}`,
+        payable: "De plătit",
+        blockedByPoints:
+          "Pe aceeași comandă folosești fie puncte, fie voucher: renunță la puncte ca să folosești un voucher.",
+        dropPoints: "Renunță la puncte și folosește un voucher",
+        dropVoucher: "Renunță la voucher și folosește punctele",
+        paymentLabel: "Voucher cadou",
+        paymentHelp: "Voucherul acoperă toată comanda: nu mai ai nimic de plătit.",
+        consentTitle: "Cumpărarea unui voucher cadou",
+        consentRequired: "Bifează acordul pentru voucher ca să poți plasa comanda.",
+        accessNote: "Voucherul cadou se trimite pe email destinatarului, după confirmarea plății.",
+      },
       /** Punctele de loialitate (Faza 15b). */
       loyalty: {
         title: "Puncte de loialitate",
+        blockedByVoucher:
+          "Pe aceeași comandă folosești fie puncte, fie voucher: renunță la voucher ca să folosești punctele.",
         balance: (points: string, value: string) => `Ai ${points} (${value}). Folosește-le?`,
         max: (points: string, value: string) =>
           `La comanda aceasta poți folosi cel mult ${points} (${value}). Transportul se plătește mereu în bani.`,
@@ -4172,6 +4212,17 @@ export const ro = {
           "Totalul comenzii s-a schimbat față de cel afișat. L-am actualizat; verifică-l și plasează din nou.",
         ORDER_CART_CHANGED:
           "Coșul s-a schimbat în timp ce plasai comanda. Verifică-l și încearcă din nou.",
+        VOUCHER_INVALID: "Cod invalid sau expirat",
+        VOUCHER_BALANCE_CHANGED:
+          "Soldul voucherului s-a schimbat între timp. Am actualizat suma; verifică-o și plasează din nou.",
+        VOUCHER_WITH_POINTS:
+          "Pe aceeași comandă folosești fie puncte, fie voucher: renunță la una dintre variante ca să o folosești pe cealaltă.",
+        VOUCHER_NOT_APPLICABLE:
+          "Un voucher cadou nu poate plăti alt voucher cadou: adaugă și alte produse ca să îl folosești.",
+        VOUCHER_UNAVAILABLE: "Voucherele cadou nu pot fi folosite acum.",
+        VOUCHER_RECIPIENT_REQUIRED: "Scrie emailul destinatarului voucherului.",
+        VOUCHER_RATE_LIMITED: "Prea multe coduri greșite. Încearcă din nou mai târziu.",
+        ORDER_VOUCHER_CONSENT_REQUIRED: "Bifează acordul pentru voucher ca să poți plasa comanda.",
         ORDER_CART_NOT_READY: "Coșul are produse care cer o decizie. Revino în coș și verifică-le.",
         ORDER_OFFER_UNAVAILABLE: "Metoda de livrare aleasă nu mai este disponibilă. Alege alta.",
         ORDER_PAYMENT_METHOD_UNAVAILABLE:
@@ -4289,6 +4340,10 @@ export const ro = {
           title: "Comanda a fost anulată",
           body: "Plata a ajuns după expirarea rezervării, iar produsele nu mai sunt în stoc. Comanda a fost anulată, iar suma plătită va fi returnată.",
         },
+        voucherLost: {
+          title: "Comanda a fost anulată",
+          body: "Plata cu cardul a ajuns după ce voucherul folosit nu mai avea soldul necesar. Comanda a fost anulată, iar suma plătită cu cardul va fi returnată.",
+        },
         attention: {
           title: "Verificăm plata",
           body: "Suma sau moneda raportată de procesator nu corespunde comenzii. O verificăm noi și te contactăm; nu ai nimic de făcut acum.",
@@ -4303,6 +4358,8 @@ export const ro = {
         noStock:
           "Produsele din comandă nu mai sunt în stoc în cantitatea comandată, deci plata nu poate fi reluată. Nu s-a încasat nimic.",
         expired: "Termenul de reîncercare a expirat.",
+        voucher:
+          "Voucherul folosit la această comandă nu mai are soldul necesar, deci plata nu poate fi reluată. Nu s-a încasat nimic. Poți plasa o comandă nouă.",
       },
       link: {
         title: "Plătește comanda",
@@ -4346,6 +4403,13 @@ export const ro = {
       nextCardPaid: "Plata cu cardul a fost confirmată, iar comanda este confirmată.",
       stockLostNotice:
         "Plata a ajuns după expirarea rezervării, iar produsele nu mai sunt în stoc. Comanda a fost anulată, iar suma plătită va fi returnată.",
+      /** Voucherul cadou pe pagina comenzii (Faza 15c). */
+      voucherRemaining: "Sold rămas pe voucher după această comandă",
+      nextVoucherPaid:
+        "Comanda e plătită integral cu voucherul și confirmată: nu mai ai nimic de plătit.",
+      transferAmount: "Suma de plătit prin transfer",
+      voucherLostNotice:
+        "Plata cu cardul a ajuns după ce voucherul folosit nu mai avea soldul necesar. Comanda a fost anulată, iar suma plătită cu cardul va fi returnată.",
       nextTransfer: (deadline: string) =>
         `Plătește prin transfer bancar până la ${deadline}. Rezervăm produsele până atunci; după termen comanda se anulează automat.`,
       // comandă 100% digitală cu transfer bancar (Faza 14c): nu există stoc rezervat, accesul vine după confirmarea plății
@@ -4379,6 +4443,7 @@ export const ro = {
         cod: "Ramburs (la livrare)",
         bank_transfer: "Transfer bancar",
         card: "Card online",
+        voucher: "Voucher cadou",
       } as Record<string, string>,
       // ridicare personală: același ramburs, plătit în magazin
       paymentMethodsPickup: {
@@ -4716,6 +4781,20 @@ export const ro = {
         quantityTotal: (total: string, unit: string) => `În total: ${total} ${unit}`,
         /** Produs digital (Faza 14c, decizia 1): fără selector de cantitate. */
         digitalOnce: "Produs digital: se cumpără o singură dată (o bucată).",
+        /** Voucherul cadou (Faza 15c): destinatarul și mesajul. */
+        gift: {
+          title: "Cui îi trimiți voucherul",
+          recipient: "Emailul destinatarului",
+          recipientHelp:
+            "Voucherul ajunge pe această adresă după confirmarea plății. Poate fi și adresa ta.",
+          message: "Mesaj (opțional)",
+          messageHelp: (max: number) =>
+            `Apare în emailul destinatarului. Cel mult ${max} de caractere.`,
+          recipientInvalid: "Scrie un email valid al destinatarului.",
+          messageInvalid: (max: number) =>
+            `Mesajul are cel mult ${max} de caractere, fără semnele «<» și «>».`,
+          note: "Un voucher din fiecare valoare pe comandă. Se cumpără cu cont și nu se transformă în bani.",
+        },
         perUnit: (unit: string) => `/ ${unit}`,
         perStep: (label: string | null, step: string, unit: string) =>
           label ? `/ ${label} de ${step} ${unit}` : `/ ${step} ${unit}`,

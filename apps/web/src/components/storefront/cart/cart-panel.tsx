@@ -109,6 +109,11 @@ function CartLine({ line, busy }: { line: CartLineDto; busy: boolean }) {
           {line.variantLabel ? (
             <p className="text-sm text-ink-secondary">{line.variantLabel}</p>
           ) : null}
+          {line.giftText ? (
+            <p className="break-words text-sm text-ink-secondary" data-line-gift>
+              {line.giftText}
+            </p>
+          ) : null}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <StorePill tone={line.stateTone}>{line.stateLabel}</StorePill>
             {line.stateDetail ? (

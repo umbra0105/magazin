@@ -6,7 +6,8 @@ import { createHash, randomBytes } from "node:crypto";
  * hotărăște accesul stă aici, ca să se poată testa exhaustiv și ca nicio altă cale să nu-l hotărască altfel.
  */
 
-export type DigitalPaymentMethod = "cod" | "bank_transfer" | "card";
+/** `voucher` (Faza 15c): comandă plătită integral cu voucher cadou; se tratează ca orice plată confirmată. */
+export type DigitalPaymentMethod = "cod" | "bank_transfer" | "card" | "voucher";
 
 export interface GrantFacts {
   paymentMethod: DigitalPaymentMethod;

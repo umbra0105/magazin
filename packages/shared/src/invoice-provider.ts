@@ -45,8 +45,10 @@ export interface InvoiceClient {
 /**
  * `discount` = rândul de reducere din puncte de loialitate (Faza 15b): spre furnizor pleacă cu cantitate și sume NEGATIVE
  * (preț unitar pozitiv), legat de linia de produs; la storno semnul se întoarce.
+ * `voucher` = folosirea unui voucher cadou (Faza 15c): tot negativ spre furnizor, câte un rând pentru fiecare rând acoperit
+ * (produs sau transport), cu TVA-ul extras din suma lui.
  */
-export type InvoiceLineKind = "product" | "shipping" | "cod_fee" | "discount";
+export type InvoiceLineKind = "product" | "shipping" | "cod_fee" | "discount" | "voucher";
 
 export interface InvoiceDocLine {
   kind: InvoiceLineKind;

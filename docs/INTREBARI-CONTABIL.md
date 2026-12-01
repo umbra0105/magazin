@@ -164,3 +164,61 @@ Răspuns (2026-11-23, contabil): acceptat. Diferența de 1 ban de TVA pe linie s
 **17. TVA pe reducerea din puncte de loialitate, pe rând de factură (adăugată în Faza 15b).** Factura unui produs plătit parțial cu puncte are două rânduri: produsul la prețul întreg și reducerea, cu minus. TVA-ul se extrage din brutul fiecărui rând, ca la orice rând de factură și ca la storno. Exemplu: produs 100,00 lei (TVA 17,36 lei), reducere 33,33 lei (TVA 5,78 lei) → TVA pe factură **11,58 lei**, cu 66,67 lei de plată. Calculat direct pe 66,67 lei, TVA-ul ar fi 11,57 lei. Este acceptabilă varianta pe rânduri (11,58 lei)?
 
 Răspuns:
+
+---
+
+## Vouchere cadou (adăugate la 2026-11-30, Faza 15c)
+
+Sub fiecare întrebare e trecut un răspuns **NEOFICIAL**, separat. Rubrica «Răspuns contabil:» rămâne goală până răspunde contabilul în scris.
+
+**18. Voucherul cadou pe care îl vindem (200/500/1.000 lei, valabil 365 de zile, folosibil la orice produs din magazin, vândut într-un magazin cu o singură cotă de TVA de 21%): TVA se datorează la vânzarea voucherului (cupon cu utilizare unică) sau la folosirea lui (cupon cu utilizări multiple)? Ce document se emite la vânzare (factură, chitanță, nimic)?**
+
+*Răspuns NEOFICIAL, primit de utilizator la 2026-11-30 de la un asistent AI, NU de la contabil; neverificat; articolele de lege citate nu sunt confirmate; de confirmat în scris:* cupon cu utilizare unică, TVA 21% la vânzare, factură cu denumirea «Voucher cadou X lei».
+
+Răspuns contabil:
+
+**19. La folosirea voucherului, factura pentru produse se emite pe valoarea întreagă, cu o linie negativă de utilizare a voucherului, sau cu voucherul ca mod de încasare? Cum evităm dubla taxare dacă TVA s-a plătit deja la vânzare?**
+
+*Răspuns NEOFICIAL, primit de utilizator la 2026-11-30 de la un asistent AI, NU de la contabil; neverificat; articolele de lege citate nu sunt confirmate; de confirmat în scris:* factura de produse la valoare întreagă plus linie negativă «Utilizare voucher cadou», cu TVA 21%; există și o variantă contabilă cu voucherul doar ca mod de încasare, pe care contabilul ar trebui să o aleagă sau s-o respingă.
+
+Răspuns contabil:
+
+**20. O comandă acoperită integral de voucher (fără bani, fără procesator de plăți) se facturează normal, cu total 0? Cum se înregistrează încasarea?**
+
+*Răspuns NEOFICIAL, primit de utilizator la 2026-11-30 de la un asistent AI, NU de la contabil; neverificat; articolele de lege citate nu sunt confirmate; de confirmat în scris:* se facturează normal, total 0, fără încasare.
+
+Răspuns contabil:
+
+**21. Un voucher expirat cu sold: valoarea neutilizată devine venit? Când și cu ce TVA? Există un termen legal minim de valabilitate? Putem prevedea pierderea valorii la expirare?**
+
+*Răspuns NEOFICIAL, primit de utilizator la 2026-11-30 de la un asistent AI, NU de la contabil; neverificat; articolele de lege citate nu sunt confirmate; de confirmat în scris:* venit la expirare (cont 7588), fără ajustarea TVA colectat; nu există termen legal minim; clauza de pierdere a valorii e validă dacă e comunicată clar înainte de achiziție.
+
+Răspuns contabil:
+
+**22. La retur, valoarea plătită cu voucher se întoarce pe soldul aceluiași voucher (nu în bani): e acceptabil contabil și legal? Dacă un client își exercită dreptul de retragere pentru un voucher cumpărat și nefolosit, îl rambursăm în bani?**
+
+*Răspuns NEOFICIAL, primit de utilizator la 2026-11-30 de la un asistent AI, NU de la contabil; neverificat; articolele de lege citate nu sunt confirmate; de confirmat în scris:* retur pe soldul voucherului acceptabil (aceleași modalități de plată ca la tranzacția inițială); retragere în 14 zile pentru voucher cumpărat și nefolosit: rambursare integrală în bani plus factură de stornare; voucher folosit parțial: nu.
+
+Răspuns contabil:
+
+**23. Vouchere oferite gratuit de magazin (campanii) față de cele cumpărate: ce tratament contabil au și cum se arată în raportul de datorie?**
+
+*Răspuns NEOFICIAL, primit de utilizator la 2026-11-30 de la un asistent AI, NU de la contabil; neverificat; articolele de lege citate nu sunt confirmate; de confirmat în scris:* voucherul gratuit e reducere comercială care scade baza de TVA, fără impact contabil la expirare.
+
+Răspuns contabil:
+
+**24. Folosirea unui voucher în aceeași comandă cu puncte de loialitate și cupon: ordinea aplicată (reduceri, puncte, apoi voucher) ridică vreo problemă de TVA?**
+
+*Răspuns NEOFICIAL, primit de utilizator la 2026-11-30 de la un asistent AI, NU de la contabil; neverificat; articolele de lege citate nu sunt confirmate; de confirmat în scris:* ordinea reduceri → puncte → voucher e corectă.
+
+Răspuns contabil:
+
+**25. Cota de TVA poate să se schimbe: ce se întâmplă cu un voucher vândut la o cotă și folosit după o schimbare de cotă?**
+
+*Răspuns NEOFICIAL, primit de utilizator la 2026-11-30 de la un asistent AI, NU de la contabil; neverificat; articolele de lege citate nu sunt confirmate; de confirmat în scris:* fără răspuns.
+
+Răspuns contabil:
+
+**26. Diferențe de câțiva bani între TVA colectat la vânzarea voucherului și TVA scăzut la folosirea lui (adăugată la 2026-11-30, Faza 15c).** La folosire, linia negativă «Utilizare voucher cadou» se împarte pe fiecare rând acoperit de pe factură (produse și transport), iar TVA-ul se extrage din brutul fiecărei linii, ca la orice rând de factură. Din cauza rotunjirii pe rânduri (și a folosirii aceluiași voucher în mai multe comenzi), suma TVA-ului scăzut la folosiri poate diferi cu câțiva bani de TVA-ul colectat la vânzarea voucherului. Exemplu: un voucher de 300,00 lei are la vânzare TVA 52,07 lei; folosit pe două produse de 150,00 lei, scade 26,03 + 26,03 = 52,06 lei, deci rămâne 1 ban. Este acceptabilă diferența, reglată manual în contabilitate ca la stornouri (#16)?
+
+Răspuns contabil:

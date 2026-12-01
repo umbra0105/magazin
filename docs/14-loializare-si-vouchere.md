@@ -164,7 +164,7 @@ Dacă adminul setează un plafon procentual, se aplică și acela (cel mai restr
 # PARTEA B — Vouchere cadou
 
 ## 1. Ce ai stabilit
-Voucher sub formă de **cod de reducere**.
+~~Voucher sub formă de **cod de reducere**.~~ **DEPĂȘIT (2026-11-30):** voucherul e **metodă de plată cu sold**, nu cod de reducere (vezi §7).
 
 ## 2. ⚠️ O întrebare importantă
 
@@ -230,3 +230,34 @@ Listă cu status, sold, valoare inițială, cine l-a folosit și când. Anulare 
 ---
 
 Ambele se fac într-o fază proprie, **după ce comenzile și plățile funcționează complet** (adică după Faza 13). Nu le construi mai devreme — depind de fluxul de comandă, retur și rambursare.
+
+## 7. Deciziile din 2026-11-30 (Faza 15c; au prioritate față de textul de mai sus unde diferă)
+
+Textul complet, numerotat D1–D22, e în `06` Faza 15c. Ce diferă de §1–§6:
+
+- **Voucherul e metodă de plată cu sold**, nu cod de reducere (rândul din §1 e depășit); sold rămas pe același cod (varianta B din §2). Nu intră în motorul de prețuri; se aplică după reduceri și puncte, acoperă produsele și transportul, cel mult tot totalul. Un voucher nu plătește alt voucher.
+- **TVA:** `vouchers.taxMode` acceptă doar gol sau `single_purpose`. Implementat: voucher cumpărat = cupon cu utilizare unică, TVA la vânzare, linie negativă la folosire; activ doar după setarea `taxMode`; **de confirmat în scris de contabil**. Rândul «TVA: nu reduce baza de TVA — e o metodă de plată» din §4 și mențiunea «pe factură apare ca metodă de plată, nu ca discount» sunt depășite de această regulă pentru factură. Cu `taxMode` gol, voucherul nu se vinde și nu se folosește.
+- **Valori de vânzare fixe** 200 / 500 / 1.000 lei (editabile din admin), nu «la alegere»; valabilitate 365 de zile; voucherul expirat își pierde valoarea.
+- **Retur și rambursare:** partea plătită cu voucher se întoarce pe soldul aceluiași voucher (dacă n-a expirat), niciodată în bani; împărțirea voucher / bani e proporțională, exactă la ban. Retragerea în 14 zile pentru un voucher cumpărat și neatins se rambursează în bani.
+- **Amânat:** voucherele gratuite — «emitere din admin» și «generare în masă» din §5 NU se construiesc în Faza 15c.
+- **Admin:** ajustarea de sold din §6 e doar în minus; anularea cere motiv; raportul de datorie din registru.
+- **Puncte:** fără puncte pe voucherul cumpărat și pe partea plătită cu voucher; la o comandă cu voucher, voucherul se împarte proporțional între produse și transport, iar punctele de primit se calculează pe banii plătiți efectiv pe produse.
+- **Ramburs:** la un coș cu voucher aplicat, rambursul nu se oferă (în Faza 15c).
+- **Factura:** linia negativă de voucher se împarte pe fiecare rând acoperit (produse și transport), fiecare cu TVA din brutul ei; la un singur rând acoperit e o singură linie.
+- **Rambursarea din ecranul plăților:** clientul nu primește niciodată înapoi mai mult decât a plătit pe comandă. O rambursare parțială merge doar pe card, exact suma tastată; voucherul nu se atinge. Când sumele libere (sau un retur după ele) ajung la tot cardul, se stornează toată factura, iar voucherul revine integral, o singură dată, cu data lui de expirare; dacă a expirat, valoarea nu se restituie, iar clientul și adminul văd cazul.
+- **Puncte sau voucher (2026-11-30):** pe aceeași comandă se folosesc fie puncte, fie voucher, niciodată amândouă (verificat pe server, cu mesaj în română; în interfață cealaltă variantă e dezactivată cu explicație). Combinația e amânată într-o mini-fază, după testele din sandbox-ul SmartBill.
+- **Retragerea în 14 zile dintr-o comandă mixtă:** storno parțial doar pe voucher și rambursarea prețului lui.
+
+## 8. Implementare (Faza 15c)
+
+- **Unde stau regulile:** `packages/core/src/vouchers`. Registrul (`voucher-ledger.ts`) e singurul cod care creează vouchere și scrie mișcări; soldul și starea le ține triggerul bazei, care refuză un sold negativ, o folosire pe un voucher inactiv sau expirat și orice mișcare pe unul anulat. Împărțirea pe linii și transport: `voucher-split.ts`. Legătura cu comenzile (eliberare, reluare, restituire): `order-vouchers.ts`, apelat din `addOrderEvent`.
+- **Reprezentarea pe comandă:** totalul și TVA-ul comenzii rămân cele dinaintea voucherului; `order.voucherAmountMinor` (din care `voucherShippingMinor` pe transport) și `order_line.voucherShareMinor` spun ce a acoperit. Suma de plată în bani = total − voucher. O comandă acoperită integral are metoda `voucher` și niciun rând de plată.
+- **Rezervarea urmează rezervarea cardului:** soldul se reține în tranzacția de plasare (UPDATE condiționat); se eliberează la plată eșuată sau nepornită, la expirarea rezervării (jobul `voucher-card-holds`) și la anulare; se ia din nou la reîncercare sau la o plată sosită târziu. Dacă atunci soldul nu mai ajunge, comanda se anulează, iar cardul se rambursează automat prin mecanismul existent.
+- **Factura:** rând de tip `voucher`, negativ spre furnizor, pe fiecare rând acoperit, cu TVA extras din suma lui; documentul iese pe suma de plată (poate fi 0,00). Stornourile parțiale și cel pe rest tratează rândurile de voucher ca pe cele de reducere (după valoare).
+- **Retur:** banii = brutul bucăților returnate − partea lor de voucher, cu regula cumulativă (ultima bucată ia restul); transportul rambursat se împarte în aceeași proporție în care a fost plătit. Partea de voucher revine pe sold doar la confirmarea rambursării (sau imediat, când nu există bani de întors).
+- **Comandă «rambursată parțial»:** dacă retururile golesc cardul, dar clientul păstrează produse sau transport plătite cu voucherul (posibil doar când pe card au fost câțiva bani), comanda nu devine «rambursată integral»: factura nu se stornează toată, accesul digital rămâne și voucherul primește doar partea returului.
+- **Voucherul cumpărat:** produs digital de sistem «Voucher cadou», creat de admin («Activează vânzarea de vouchere»); câte un voucher pe linie, creat de jobul `voucher-issue` după confirmarea plății, cu termen la sfârșitul zilei locale. Cât e valabil, banii lui nu se pot rambursa liber (se întorc doar prin retragerea în 14 zile, care îl anulează), iar anularea comenzii de cumpărare îl anulează doar dacă e neatins.
+- **Codul:** 16 caractere aleatorii din 32 de simboluri (plus prefix opțional); apare doar în emailul destinatarului și la «Arată codul» (permisiune proprie, audit fără cod). Nu intră în loguri, audit, adrese, coada de emailuri sau ciorna din browser. Încercările de coduri greșite sunt limitate pe IP și pe sesiune.
+- **Puncte sau voucher:** pe aceeași comandă una singură; punctele de primit se calculează pe banii plătiți pentru produse. Combinația e amânată.
+- **Cu funcția oprită sau `taxMode` gol** voucherele nu se pot cumpăra și nu se pot folosi; crearea celor deja plătite, expirarea, eliberările și restituirile merg în continuare.
+- **De confirmat înainte de LIVE:** tratamentul fiscal (în scris, de contabil), formatul rândului negativ și al facturii cu total 0,00 în SmartBill real (probate doar pe răspunsuri simulate) și textul bifei de la cumpărare (avocat).

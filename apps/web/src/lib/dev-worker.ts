@@ -4,6 +4,7 @@ import {
   startImportWorkerFromEnv,
   startInvoiceJobsFromEnv,
   startLoyaltyJobsFromEnv,
+  startVoucherJobsFromEnv,
   startMediaWorkerFromEnv,
   startNirImportWorkerFromEnv,
   startCartJobsFromEnv,
@@ -39,6 +40,7 @@ export function startDevEmailWorker(): void {
     startOfferJobsFromEnv();
     startInvoiceJobsFromEnv();
     startLoyaltyJobsFromEnv();
+    startVoucherJobsFromEnv();
     getLogger().info(
       {
         queues: ["emails", "media", "product-import", "nir-import", "product-import-images"],
@@ -53,6 +55,7 @@ export function startDevEmailWorker(): void {
           "payment-events-sweep",
           "payment-refunds-sweep",
           "order-expire-card",
+          "voucher-card-holds",
           "order-email-sweep",
           "offer-expire",
           "payment-reconcile",
@@ -62,6 +65,9 @@ export function startDevEmailWorker(): void {
           "loyalty-grant",
           "loyalty-expire",
           "loyalty-expiry-warning",
+          "voucher-issue",
+          "voucher-expire",
+          "voucher-expiry-warning",
         ],
       },
       "workeri porniți în procesul de dezvoltare",

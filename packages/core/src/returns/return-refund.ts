@@ -1,4 +1,6 @@
 import { addQuantity, quantityFromTicks, vatFromGross } from "@ecom/shared";
+import { discountShareForReturn } from "../pricing/points";
+import { restoreReturnVoucher, voucherPortionKept } from "../vouchers/order-vouchers";
 import { inTx, type Db } from "../db-tx";
 import {
   buildPartialStorno,
@@ -9,7 +11,7 @@ import {
 } from "../invoicing/invoice-draft";
 import { selectedInvoiceProvider } from "../invoicing/invoice-schedule";
 import { pointsReturnedBy, syncOrderLoyalty } from "../loyalty/order-loyalty";
-import { LOYALTY_PORTS, lockOrder } from "../orders/order-service";
+import { LOYALTY_PORTS, VOUCHER_ORDER_PORTS, lockOrder } from "../orders/order-service";
 import { requestOrderRefund, type OrderRefundDeps } from "../payments/order-refund";
 import {
   RETURN_SHIPPING_REASON_MAX,
@@ -28,6 +30,10 @@ import { lockReturn } from "./return-transition";
  * Returul NU are logică proprie de bani: rambursarea efectivă trece prin `requestOrderRefund` (serviciul din Faza 10: aceleași
  * permisiuni, aceeași limită pentru rolul Suport, aceeași idempotență, aceeași trimitere către procesator). Returul devine
  * «rambursat» abia când rambursarea e CONFIRMATĂ (`settleReturnOnRefund`, apelat din `addOrderEvent`).
+ *
+ * Voucher cadou (Faza 15c): banii sunt brutul minus partea de voucher a bucăților returnate (și, la transport, minus partea
+ * lui de voucher), cu aceeași regulă cumulativă ca la puncte (ultima bucată ia restul, la ban). Partea de voucher revine pe
+ * același voucher la confirmare, niciodată în bani.
  */
 
 export interface RefundLineProposal {
@@ -40,6 +46,8 @@ export interface RefundLineProposal {
   refundLineMinor: number;
   /** Partea de reducere din puncte a bucăților returnate (se întoarce ca puncte); 0 fără puncte. */
   loyaltyDiscountMinor: number;
+  /** Partea bucăților returnate plătită cu voucher (revine pe voucher); 0 fără voucher. */
+  voucherShareMinor: number;
 }
 
 export interface RefundProposal {
@@ -48,6 +56,8 @@ export interface RefundProposal {
   productsMinor: number;
   /** Reducerea din puncte a bucăților returnate. */
   loyaltyDiscountMinor: number;
+  /** Partea de voucher a bucăților returnate. */
+  voucherMinor: number;
   /** Cererea de storno corespunzătoare (aceleași linii). */
   stornoRequest: StornoRequestLine[];
 }
@@ -85,6 +95,7 @@ export async function buildRefundProposal(tx: Db, returnId: string): Promise<Ref
       taxMinor: true,
       taxRateBps: true,
       loyaltyDiscountMinor: true,
+      voucherShareMinor: true,
     },
   });
   const source: StornoSourceLine[] = orderLines.map((l) => ({
@@ -98,6 +109,7 @@ export async function buildRefundProposal(tx: Db, returnId: string): Promise<Ref
     taxMinor: l.taxMinor,
     taxRateBps: l.taxRateBps,
     ...(l.loyaltyDiscountMinor > 0 ? { discountMinor: l.loyaltyDiscountMinor } : {}),
+    ...(l.voucherShareMinor > 0 ? { voucherMinor: l.voucherShareMinor } : {}),
   }));
   // ce s-a rambursat deja din aceleași linii, prin ALTE retururi încheiate ale comenzii
   const earlier = await tx.returnItem.findMany({
@@ -111,6 +123,7 @@ export async function buildRefundProposal(tx: Db, returnId: string): Promise<Ref
       acceptedQty: true,
       refundLineMinor: true,
       loyaltyDiscountMinor: true,
+      voucherShareMinor: true,
     },
   });
   const returned = new Map<string, StornoReturned>();
@@ -122,15 +135,15 @@ export async function buildRefundProposal(tx: Db, returnId: string): Promise<Ref
       lineTotalMinor: 0,
       taxMinor: 0,
     };
+    // brutul deja returnat = banii rambursați + partea întoarsă ca puncte + partea întoarsă pe voucher
+    const gross = e.refundLineMinor + e.loyaltyDiscountMinor + e.voucherShareMinor;
     returned.set(e.orderLineId, {
       quantityTicks: addQuantity(
         quantityFromTicks(prev.quantityTicks),
         quantityFromTicks(e.acceptedQty),
       ),
-      // brutul deja returnat = banii rambursați + partea întoarsă ca puncte
-      lineTotalMinor: prev.lineTotalMinor + e.refundLineMinor + e.loyaltyDiscountMinor,
-      taxMinor:
-        prev.taxMinor + vatFromGross(e.refundLineMinor + e.loyaltyDiscountMinor, line.taxRateBps),
+      lineTotalMinor: prev.lineTotalMinor + gross,
+      taxMinor: prev.taxMinor + vatFromGross(gross, line.taxRateBps),
     });
   }
   const stornoRequest: StornoRequestLine[] = ret.items.map((i) => ({
@@ -151,23 +164,27 @@ export async function buildRefundProposal(tx: Db, returnId: string): Promise<Ref
       (l) => l.kind === "product" && l.orderLineId === item.orderLineId,
     );
     if (!doc) throw new ReturnError("RETURN_REFUND_INVALID", "Linia nu apare în propunere");
-    const discount =
-      storno.lines.find((l) => l.kind === "discount" && l.orderLineId === item.orderLineId)
+    const deductionOf = (kind: string) =>
+      storno.lines.find((l) => l.kind === kind && l.orderLineId === item.orderLineId)
         ?.lineTotalMinor ?? 0;
+    const discount = deductionOf("discount");
+    const voucher = deductionOf("voucher");
     return {
       returnItemId: item.id,
       orderLineId: item.orderLineId,
       sku: doc.sku ?? "",
       title: doc.title,
       acceptedTicks: item.acceptedQty ?? 0n,
-      refundLineMinor: doc.lineTotalMinor - discount,
+      refundLineMinor: doc.lineTotalMinor - discount - voucher,
       loyaltyDiscountMinor: discount,
+      voucherShareMinor: voucher,
     };
   });
   return {
     lines,
     productsMinor: storno.totalMinor,
     loyaltyDiscountMinor: lines.reduce((sum, l) => sum + l.loyaltyDiscountMinor, 0),
+    voucherMinor: lines.reduce((sum, l) => sum + l.voucherShareMinor, 0),
     stornoRequest,
   };
 }
@@ -268,6 +285,36 @@ export async function previewReturnPoints(
   return points === null ? null : { points, discountMinor: proposal.loyaltyDiscountMinor };
 }
 
+/**
+ * Partea de voucher a transportului rambursat într-un retur: proporțional cu ce s-a rambursat în total din transport, ultima
+ * parte ia restul. La o comandă cu voucher, transportul rambursat prin toate retururile nu poate depăși transportul comenzii.
+ */
+async function voucherShippingOfReturn(
+  tx: Db,
+  orderId: string,
+  order: { shippingMinor: number; voucherAmountMinor: number; voucherShippingMinor: number },
+  shippingMinor: number,
+): Promise<number> {
+  if (order.voucherAmountMinor === 0 || shippingMinor === 0) return 0;
+  const earlier = await tx.returnRequest.aggregate({
+    where: { orderId, status: "refunded" },
+    _sum: { refundShippingMinor: true, voucherShippingMinor: true },
+  });
+  const before = (earlier._sum.refundShippingMinor ?? 0) + (earlier._sum.voucherShippingMinor ?? 0);
+  if (before + shippingMinor > order.shippingMinor) {
+    throw new ReturnError(
+      "RETURN_REFUND_INVALID",
+      "Transportul rambursat în total nu poate depăși transportul comenzii",
+    );
+  }
+  return discountShareForReturn({
+    lineDiscountMinor: order.voucherShippingMinor,
+    lineGrossMinor: order.shippingMinor,
+    grossBeforeMinor: before,
+    grossNowMinor: shippingMinor,
+  });
+}
+
 export async function refundReturn(
   deps: OrderRefundDeps,
   input: RefundReturnInput,
@@ -346,7 +393,7 @@ export async function refundReturn(
     const proposal = await buildRefundProposal(tx, input.returnId);
     const order = await tx.order.findUniqueOrThrow({
       where: { id: head.orderId },
-      select: { shippingMinor: true },
+      select: { shippingMinor: true, voucherAmountMinor: true, voucherShippingMinor: true },
     });
     if (shippingMinor > order.shippingMinor) {
       throw new ReturnError(
@@ -354,10 +401,20 @@ export async function refundReturn(
         "Transportul rambursat nu poate depăși transportul plătit la comandă",
       );
     }
-    const amountMinor = proposal.productsMinor + shippingMinor;
-    // 0 lei de rambursat se acceptă DOAR când bucățile au fost plătite integral cu puncte (decizia 2026-11-26)
-    const pointsOnly = amountMinor === 0 && proposal.loyaltyDiscountMinor > 0;
-    if (!Number.isSafeInteger(amountMinor) || (amountMinor <= 0 && !pointsOnly)) {
+    // transportul introdus de admin e brut: partea plătită cu voucher revine pe voucher, restul în bani
+    const voucherShippingMinor = await voucherShippingOfReturn(
+      tx,
+      head.orderId,
+      order,
+      shippingMinor,
+    );
+    const cashShippingMinor = shippingMinor - voucherShippingMinor;
+    const voucherMinor = proposal.voucherMinor + voucherShippingMinor;
+    const amountMinor = proposal.productsMinor + cashShippingMinor;
+    // 0 lei de rambursat se acceptă DOAR când bucățile au fost plătite integral cu puncte (decizia 2026-11-26) sau cu
+    // voucher cadou (Faza 15c)
+    const noCash = amountMinor === 0 && (proposal.loyaltyDiscountMinor > 0 || voucherMinor > 0);
+    if (!Number.isSafeInteger(amountMinor) || (amountMinor <= 0 && !noCash)) {
       throw new ReturnError("RETURN_REFUND_INVALID", "Suma de rambursat trebuie să fie pozitivă");
     }
     // facturare activă: stornoul se poate emite doar peste o factură emisă (altfel nu există linii de verificat la ban)
@@ -373,16 +430,39 @@ export async function refundReturn(
           "Factura comenzii nu e emisă: emite-o înainte de rambursare",
         );
       }
-      // rambursarea care ar completa suma plătită ar declanșa un storno TOTAL (Faza 13) peste stornourile parțiale deja emise
+    }
+    for (const line of proposal.lines) {
+      await tx.returnItem.update({
+        where: { id: line.returnItemId },
+        data: {
+          refundLineMinor: line.refundLineMinor,
+          loyaltyDiscountMinor: line.loyaltyDiscountMinor,
+          voucherShareMinor: line.voucherShareMinor,
+        },
+      });
+    }
+    await tx.returnRequest.update({
+      where: { id: input.returnId },
+      data: {
+        refundProductsMinor: proposal.productsMinor,
+        refundShippingMinor: cashShippingMinor,
+        refundShippingReason: shippingMinor > 0 ? shippingReason : null,
+        voucherMinor,
+        voucherShippingMinor,
+      },
+    });
+    if (provider && !noCash) {
+      // rambursarea care ar completa suma plătită ar declanșa un storno TOTAL (Faza 13) peste stornourile parțiale deja emise;
+      // la o comandă cu voucher din care clientul păstrează ceva, comanda nu devine rambursată integral, deci nu e cazul
       const payment = await tx.payment.findFirst({
         where: { orderId: head.orderId, status: { in: ["paid", "refunded"] } },
         orderBy: [{ capturedAt: "asc" }, { attemptNo: "asc" }],
         select: { amountMinor: true, refundCommittedMinor: true },
       });
       if (
-        !pointsOnly &&
         payment &&
-        payment.refundCommittedMinor + amountMinor >= payment.amountMinor
+        payment.refundCommittedMinor + amountMinor >= payment.amountMinor &&
+        !(await voucherPortionKept(tx, head.orderId, input.returnId))
       ) {
         const partials = await tx.invoice.count({
           where: {
@@ -400,31 +480,20 @@ export async function refundReturn(
         }
       }
     }
-    for (const line of proposal.lines) {
-      await tx.returnItem.update({
-        where: { id: line.returnItemId },
-        data: {
-          refundLineMinor: line.refundLineMinor,
-          loyaltyDiscountMinor: line.loyaltyDiscountMinor,
-        },
-      });
-    }
-    await tx.returnRequest.update({
-      where: { id: input.returnId },
-      data: {
-        refundProductsMinor: proposal.productsMinor,
-        refundShippingMinor: shippingMinor,
-        refundShippingReason: shippingMinor > 0 ? shippingReason : null,
-      },
-    });
-    if (pointsOnly) {
+    if (noCash) {
       const now = deps.now();
       await closeReturnWithoutRefund(tx, head.orderId, input.returnId, now);
+      await restoreReturnVoucher(tx, head.orderId, input.returnId, VOUCHER_ORDER_PORTS, now);
       // punctele liniilor returnate se întorc, iar cele acordate peste banii rămași se revocă (fără eveniment de plată)
       await syncOrderLoyalty(tx, head.orderId, now, LOYALTY_PORTS);
       return null;
     }
-    return { key, amountMinor, productsMinor: proposal.productsMinor, shippingMinor };
+    return {
+      key,
+      amountMinor,
+      productsMinor: proposal.productsMinor,
+      shippingMinor: cashShippingMinor,
+    };
   });
   if (prepared === null) {
     return {

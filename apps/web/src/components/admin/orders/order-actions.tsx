@@ -29,6 +29,8 @@ export interface OrderActionsProps {
   locale: string;
   /** Banii sunt încasați (plătită, parțial rambursată sau autorizată): anularea cere decizie explicită. */
   moneyHeld: boolean;
+  /** Faza 15c: comanda a folosit un voucher cadou. */
+  voucher?: { only: boolean };
   caps: {
     process: boolean;
     cancel: boolean;
@@ -186,6 +188,7 @@ export function OrderActions(props: OrderActionsProps) {
         <CancelDialog
           orderId={props.orderId}
           moneyHeld={props.moneyHeld}
+          voucher={props.voucher ?? null}
           onClose={() => setOpen(null)}
           onDone={done}
         />
@@ -285,11 +288,14 @@ const focus = (id: string) => document.getElementById(id)?.focus();
 function CancelDialog({
   orderId,
   moneyHeld,
+  voucher,
   onClose,
   onDone,
 }: {
   orderId: string;
   moneyHeld: boolean;
+  /** Faza 15c: comanda a folosit un voucher; `only` = a fost plătită integral cu el. */
+  voucher: { only: boolean } | null;
   onClose: () => void;
   onDone: (text: string) => void;
 }) {
@@ -320,7 +326,9 @@ function CancelDialog({
             ? t.cancel.acknowledgeRequired
             : result.code === "cannotCancel"
               ? t.cancel.invalid
-              : t.actions.failed,
+              : result.code === "voucherUsed"
+                ? t.cancel.voucherUsed
+                : t.actions.failed,
       );
     });
   };
@@ -340,7 +348,8 @@ function CancelDialog({
             role="note"
             className="rounded-lg bg-tone-warning-bg p-3 text-body text-tone-warning-fg"
           >
-            {t.cancel.paidWarning}
+            {voucher?.only ? t.cancel.voucherOnlyWarning : t.cancel.paidWarning}
+            {voucher && !voucher.only ? ` ${t.cancel.voucherNote}` : ""}
           </p>
         )}
         <div className="flex flex-col gap-1.5">
@@ -454,13 +463,15 @@ function RefundDialog({
             ? t.refund.limitUnavailable
             : result.code === "tooHigh"
               ? t.refund.amountTooHigh
-              : result.code === "notRefundable"
-                ? t.refund.notRefundable
-                : result.code === "amount"
-                  ? t.refund.amountInvalid
-                  : result.code === "reason"
-                    ? t.refund.reasonRequired
-                    : t.refund.failed,
+              : result.code === "voucherLive"
+                ? t.refund.voucherLive
+                : result.code === "notRefundable"
+                  ? t.refund.notRefundable
+                  : result.code === "amount"
+                    ? t.refund.amountInvalid
+                    : result.code === "reason"
+                      ? t.refund.reasonRequired
+                      : t.refund.failed,
       );
     });
   };

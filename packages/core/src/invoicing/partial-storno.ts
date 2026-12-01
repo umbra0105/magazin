@@ -73,9 +73,10 @@ export async function queuePartialStorno(
     const source: StornoSourceLine[] = parent.lines
       .filter((l) => l.kind === "product" && l.orderLineId !== null)
       .map((l) => {
-        const discount = parent.lines.find(
-          (d) => d.kind === "discount" && d.orderLineId === l.orderLineId,
-        );
+        const deductionOf = (kind: string) =>
+          parent.lines.find((d) => d.kind === kind && d.orderLineId === l.orderLineId);
+        const discount = deductionOf("discount");
+        const voucher = deductionOf("voucher");
         return {
           orderLineId: l.orderLineId as string,
           sku: l.sku as string,
@@ -91,6 +92,13 @@ export async function queuePartialStorno(
                 discountMinor: discount.lineTotalMinor,
                 discountTitle: discount.title,
                 discountUnitName: discount.unitName,
+              }
+            : {}),
+          ...(voucher
+            ? {
+                voucherMinor: voucher.lineTotalMinor,
+                voucherTitle: voucher.title,
+                voucherUnitName: voucher.unitName,
               }
             : {}),
         };

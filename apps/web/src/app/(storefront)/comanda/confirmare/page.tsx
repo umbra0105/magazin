@@ -9,6 +9,7 @@ import { readBankDetails, readOrderAccess } from "@/lib/checkout";
 import { getCardPayments } from "@/lib/payments";
 import { formatDateTime } from "@/lib/format-date";
 import { getSettings } from "@/lib/services";
+import { formatMoney } from "@/lib/money-input";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { getMessages } from "@/messages";
 
@@ -80,7 +81,9 @@ export default async function OrderConfirmationPage() {
         <h2 id="next-title" className="text-lg font-semibold">
           {m.whatNext}
         </h2>
-        {summary.paymentMethod === "cod" ? (
+        {summary.paymentMethod === "voucher" ? (
+          <p data-next-voucher>{m.nextVoucherPaid}</p>
+        ) : summary.paymentMethod === "cod" ? (
           <p>
             {summary.shipping.kind === "pickup"
               ? m.nextCodPickup
@@ -89,7 +92,13 @@ export default async function OrderConfirmationPage() {
                 : m.nextCod}
           </p>
         ) : summary.paymentMethod === "card" ? (
-          <p>{summary.paymentNotice === "stock_lost" ? m.stockLostNotice : m.nextCardPaid}</p>
+          <p>
+            {summary.paymentNotice === "stock_lost"
+              ? m.stockLostNotice
+              : summary.paymentNotice === "voucher_lost"
+                ? m.voucherLostNotice
+                : m.nextCardPaid}
+          </p>
         ) : (
           <>
             <p>
@@ -99,6 +108,12 @@ export default async function OrderConfirmationPage() {
                   : m.nextTransfer(deadline)
                 : null}
             </p>
+            {summary.voucher ? (
+              <p className="font-semibold" data-transfer-amount>
+                {m.transferAmount}:{" "}
+                {formatMoney(summary.voucher.payableMinor, format.currency, format.locale)}
+              </p>
+            ) : null}
             {bank ? (
               <dl className="grid gap-1 text-sm" data-bank-details>
                 <div className="flex gap-2">

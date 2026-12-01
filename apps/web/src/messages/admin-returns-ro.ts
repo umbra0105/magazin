@@ -49,6 +49,10 @@ export const adminReturnsRo = {
     colReason: "Motiv",
     colCondition: "Stare",
     colRefund: "Rambursare",
+    voucherProposal: (amount: string) =>
+      `Din produsele acceptate, ${amount} revin pe voucherul cadou la confirmare, nu în bani; «Rambursare» arată doar banii. Transportul rambursat se împarte în aceeași proporție cu care a fost plătit.`,
+    voucherShare: (amount: string) => `Revenit pe voucherul cadou: ${amount}`,
+    voucherForfeited: (amount: string) => `Nerestituit (voucher expirat sau anulat): ${amount}`,
     colStock: "Stoc",
     adminNote: "Notă internă",
     adminNoteHelp: "Nu e vizibilă clientului și nu apare în emailuri.",
@@ -150,6 +154,8 @@ export const adminReturnsRo = {
     REFUND_OVER_LIMIT: "Suma depășește limita de rambursare a rolului tău.",
     REFUND_LIMIT_UNAVAILABLE: "Limita de rambursare nu se poate citi: rambursarea e refuzată.",
     REFUND_EXCEEDS_PAID: "Suma depășește ce a rămas de rambursat din plată.",
+    REFUND_VOUCHER_LIVE:
+      "Suma atinge banii unui voucher cadou cumpărat și încă valabil. Aceștia se întorc doar prin «Retragere voucher», care îl anulează.",
     PAYMENT_NOT_REFUNDABLE: "Comanda nu are o plată încasată de rambursat.",
     forbidden: "Nu ai permisiunea pentru această acțiune.",
     failed: "Acțiunea nu s-a putut face. Încearcă din nou.",

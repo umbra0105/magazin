@@ -7,6 +7,7 @@ import { QUANTITY_FACTOR, formatQuantity, quantityFromTicks } from "@ecom/shared
 import { addToCart, openDrawer, useCartState } from "@/components/storefront/cart/cart-store";
 import { QuantityStepper } from "@/components/storefront/cart/steps-stepper";
 import { getMessages } from "@/messages";
+import { GiftFields, giftProblems, type GiftDraft, type GiftProblem } from "./gift-fields";
 import { GroupBadge, useVariantGroupPrice } from "./group-price";
 import { PurchasePointsNote } from "./purchase-points";
 
@@ -66,8 +67,11 @@ export function PurchasePanel({
   productTitle,
   wishlist = false,
   loyalty = false,
+  giftVoucher,
 }: {
   productTitle: string;
+  /** Faza 15c: produsul e voucherul cadou; adăugarea cere destinatarul (și, opțional, un mesaj). */
+  giftVoucher?: { messageMax: number };
   /** Programul de puncte e pornit din flag: se cere și se arată «Primești X puncte». */
   loyalty?: boolean;
   /** Arată butonul «Favorite» (flag-ul `wishlist` pornit). */
@@ -82,6 +86,9 @@ export function PurchasePanel({
   const selected = variants.find((v) => v.id === variantId) ?? initial;
   const [steps, setSteps] = useState(initial?.minSteps ?? 1);
   const { busy } = useCartState();
+  const giftId = useId();
+  const [gift, setGift] = useState<GiftDraft>({ recipientEmail: "", message: "" });
+  const [giftErrors, setGiftErrors] = useState<GiftProblem>({});
   // prețul clientului cu grup (Faza 15), cerut după încărcare; fără grup, prețul public de pe server rămâne neschimbat
   const groupPrice = useVariantGroupPrice(selected?.id ?? "");
   const emailId = useId();
@@ -104,7 +111,21 @@ export function PurchasePanel({
   const oneUnit = BigInt(stepQuantity) === QUANTITY_FACTOR;
   const totalTicks = BigInt(selected.stepTicks) * BigInt(steps);
   const add = async () => {
-    const result = await addToCart(selected.id, totalTicks.toString(), productTitle);
+    if (giftVoucher) {
+      const found = giftProblems(gift, giftVoucher.messageMax);
+      setGiftErrors(found);
+      const first = Object.keys(found)[0];
+      if (first) {
+        document.getElementById(`${giftId}-${first}`)?.focus();
+        return;
+      }
+    }
+    const result = await addToCart(
+      selected.id,
+      totalTicks.toString(),
+      productTitle,
+      giftVoucher ? gift : undefined,
+    );
     if (result.ok) openDrawer();
   };
 
@@ -236,7 +257,21 @@ export function PurchasePanel({
 
       {selected.purchasable ? (
         <div className="flex flex-col gap-4" data-add-to-cart>
-          {selected.digital ? (
+          {giftVoucher ? (
+            <>
+              <GiftFields
+                id={giftId}
+                value={gift}
+                problems={giftErrors}
+                messageMax={giftVoucher.messageMax}
+                onChange={(next) => {
+                  setGiftErrors({});
+                  setGift(next);
+                }}
+              />
+              <p className="text-sm text-ink-secondary">{m.gift.note}</p>
+            </>
+          ) : selected.digital ? (
             <p className="text-sm text-ink-secondary" data-digital-once>
               {m.digitalOnce}
             </p>

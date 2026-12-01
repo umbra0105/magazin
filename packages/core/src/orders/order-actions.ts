@@ -3,6 +3,7 @@ import { ORDER_REF_TYPE } from "../inventory/constants";
 import { StockService } from "../inventory/stock-service";
 import { flagAttention } from "../payments/payment-db";
 import { OrderError } from "./order-errors";
+import { cancelPurchasedVouchers } from "../vouchers/voucher-purchase-guards";
 import { addOrderEvent, lockOrder, transitionOrder } from "./order-service";
 
 /**
@@ -72,6 +73,13 @@ export async function cancelOrder(
         { paymentStatus: states.paymentStatus },
       );
     }
+    // voucherele cadou cumpărate prin comandă se anulează odată cu ea; unul deja folosit blochează anularea
+    await cancelPurchasedVouchers(tx, orderId, input.now);
+    // la o comandă plătită integral cu voucher nu există bani de rambursat: valoarea se întoarce pe voucher
+    const { paymentMethod } = await tx.order.findUniqueOrThrow({
+      where: { id: orderId },
+      select: { paymentMethod: true },
+    });
     const change: {
       status: "cancelled";
       fulfillmentStatus: "cancelled";
@@ -84,9 +92,11 @@ export async function cancelOrder(
       change,
       {
         type: "order.cancelled",
-        message: held
-          ? "Comandă anulată de admin; plata rămâne încasată, de rambursat"
-          : "Comandă anulată de admin",
+        message: !held
+          ? "Comandă anulată de admin"
+          : paymentMethod === "voucher"
+            ? "Comandă anulată de admin; valoarea plătită cu voucher se întoarce pe voucher"
+            : "Comandă anulată de admin; plata rămâne încasată, de rambursat",
         data: { reason, paid: held },
         actorLabel: input.actorLabel,
       },

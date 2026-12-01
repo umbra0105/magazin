@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ReturnError, can, getAdminReturn, previewReturnPoints } from "@ecom/core";
+import {
+  ReturnError,
+  buildRefundProposal,
+  can,
+  getAdminReturn,
+  previewReturnPoints,
+} from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { Badge, TBody, THead, Table, Td, Th, Tr } from "@ecom/ui";
 import { ReturnActions } from "@/components/admin/returns/return-actions";
@@ -35,6 +41,17 @@ export default async function ReturnDetailPage({ params }: { params: Promise<{ i
   const canManage = can(subject, "returns.manage");
   const refundPending =
     ret.refund !== null && ["requested", "manual_required"].includes(ret.refund.status);
+  // partea din produsele acceptate care va reveni pe voucher la confirmarea rambursării (Faza 15c)
+  const voucherPreviewMinor =
+    ret.status === "inspected"
+      ? await buildRefundProposal(getDb(), ret.id).then(
+          (proposal) => proposal.voucherMinor,
+          (error: unknown) => {
+            if (error instanceof ReturnError) return 0;
+            throw error;
+          },
+        )
+      : 0;
   const pointsPreview =
     canManage && can(subject, "orders.refund")
       ? returnPointsDto(await previewReturnPoints(getDb(), ret.id), regional)
@@ -219,6 +236,25 @@ export default async function ReturnDetailPage({ params }: { params: Promise<{ i
           </TBody>
         </Table>
       </section>
+
+      {voucherPreviewMinor > 0 ? (
+        <p
+          className="rounded-lg bg-tone-info-bg p-3 text-body text-tone-info-fg"
+          data-return-voucher
+        >
+          {m.detail.voucherProposal(money(voucherPreviewMinor))}
+        </p>
+      ) : null}
+      {ret.status === "refunded" && ret.voucherMinor > 0 ? (
+        <div className="flex flex-col gap-1 text-body" data-return-voucher>
+          <p>{m.detail.voucherShare(money(ret.voucherMinor - ret.voucherForfeitedMinor))}</p>
+          {ret.voucherForfeitedMinor > 0 ? (
+            <p className="text-tone-warning-fg">
+              {m.detail.voucherForfeited(money(ret.voucherForfeitedMinor))}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       {canManage ? (
         <ReturnActions

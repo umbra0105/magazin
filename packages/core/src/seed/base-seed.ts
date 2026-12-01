@@ -12,6 +12,9 @@ import {
 import { getSettingSchema, listSettingKeys } from "../settings/registry";
 import { SYSTEM_GROUP_NAME, SYSTEM_GROUP_SLUG } from "../customers/constants";
 
+/** Setări care nu primesc niciun rând din niciun seed (Faza 15c: poarta fiscală a voucherelor). */
+const NEVER_SEEDED: ReadonlySet<string> = new Set(["vouchers.taxMode"]);
+
 /** Delegatul de DB al seed-ului: un PrismaClient sau clientul unei tranzacții. */
 export type SeedDb = Omit<
   PrismaClient,
@@ -75,12 +78,15 @@ export async function runBaseSeed(db: SeedDb): Promise<BaseSeedResult> {
   });
 
   const settings = await db.setting.createMany({
-    data: listSettingKeys().map(({ key, group }) => ({
-      key,
-      group,
-      // `parse(undefined)` aplică valoarea implicită neutră din registru.
-      value: getSettingSchema(key)?.parse(undefined) as Prisma.InputJsonValue,
-    })),
+    // poarta fiscală a voucherelor nu primește niciun rând din seed: o pune doar utilizatorul, din admin
+    data: listSettingKeys()
+      .filter(({ key }) => !NEVER_SEEDED.has(key))
+      .map(({ key, group }) => ({
+        key,
+        group,
+        // `parse(undefined)` aplică valoarea implicită neutră din registru.
+        value: getSettingSchema(key)?.parse(undefined) as Prisma.InputJsonValue,
+      })),
     skipDuplicates: true,
   });
 

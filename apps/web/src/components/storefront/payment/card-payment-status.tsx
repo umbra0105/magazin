@@ -65,11 +65,13 @@ export function CardPaymentStatus({
       setProblem(
         result.code === "no_stock"
           ? m.retry.noStock
-          : result.code === "expired"
-            ? m.retry.expired
-            : result.code === "unavailable"
-              ? m.retry.unavailable
-              : m.retry.failed,
+          : result.code === "voucher"
+            ? m.retry.voucher
+            : result.code === "expired"
+              ? m.retry.expired
+              : result.code === "unavailable"
+                ? m.retry.unavailable
+                : m.retry.failed,
       );
     });
   };
@@ -83,9 +85,11 @@ export function CardPaymentStatus({
           ? m.states.cancelled
           : view.state === "stock_lost"
             ? m.states.stockLost
-            : view.state === "attention"
-              ? m.states.attention
-              : m.states.checking;
+            : view.state === "voucher_lost"
+              ? m.states.voucherLost
+              : view.state === "attention"
+                ? m.states.attention
+                : m.states.checking;
   const slow = view.state === "checking" && (view.pendingSeconds ?? 0) >= 120;
 
   return (

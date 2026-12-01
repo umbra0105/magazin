@@ -58,6 +58,8 @@ export interface DraftOrderLine {
   /** Partea de reducere din puncte a liniei și TVA-ul ei (Faza 15b); lipsesc sau 0 fără puncte. */
   loyaltyDiscountMinor?: number;
   loyaltyDiscountTaxMinor?: number;
+  /** Partea din linie plătită cu voucher cadou (Faza 15c); lipsește sau 0 fără voucher. */
+  voucherShareMinor?: number;
 }
 
 export interface DraftOrder {
@@ -70,10 +72,30 @@ export interface DraftOrder {
   taxMinor: number;
   totalMinor: number;
   taxRateBps: number;
+  /**
+   * Voucherul folosit pe comandă (Faza 15c). Totalul și TVA-ul comenzii rămân cele dinaintea voucherului; factura iese pe
+   * suma de plătit. Se dau doar ultimele 4 caractere ale codului.
+   */
+  voucher?: { amountMinor: number; shippingMinor: number; lastFour: string };
 }
 
-/** `discount`: sume POZITIVE aici și în `invoice_line`; în totaluri se SCAD (semnul îl dă tipul). */
-export type DraftLineKind = "product" | "shipping" | "cod_fee" | "discount";
+/** `discount` și `voucher`: sume POZITIVE aici și în `invoice_line`; în totaluri se SCAD (semnul îl dă tipul). */
+export type DraftLineKind = "product" | "shipping" | "cod_fee" | "discount" | "voucher";
+
+/** Rândurile care se scad din total. Se stornează după VALOARE, nu după cantitate. */
+const isDeduction = (kind: string): boolean => kind === "discount" || kind === "voucher";
+
+/** TVA-ul conținut în partea plătită cu voucher: extras din fiecare sumă, pe rândul ei. */
+export function voucherTaxMinor(order: {
+  lines: ReadonlyArray<{ voucherShareMinor?: number; taxRateBps: number }>;
+  voucherShippingMinor: number;
+  taxRateBps: number;
+}): number {
+  return order.lines.reduce(
+    (acc, l) => acc + (l.voucherShareMinor ? vatFromGross(l.voucherShareMinor, l.taxRateBps) : 0),
+    order.voucherShippingMinor > 0 ? vatFromGross(order.voucherShippingMinor, order.taxRateBps) : 0,
+  );
+}
 
 export interface DraftLine {
   kind: DraftLineKind;
@@ -97,6 +119,8 @@ export interface DraftLabels {
   serviceUnit: string;
   /** Denumirea rândului de reducere din puncte (se completează cu numele produsului). */
   pointsDiscount?: string;
+  /** Denumirea rândului de folosire a unui voucher cadou (urmează «…XXXX» și rândul acoperit). */
+  voucherUse?: string;
 }
 
 export interface BuildDraftOptions {
@@ -120,15 +144,17 @@ const ONE_UNIT_TICKS = QUANTITY_FACTOR;
 const sum = (values: readonly number[]): number => values.reduce((acc, v) => acc + v, 0);
 
 /** Contribuția unei linii la total și la TVA: rândurile de reducere se scad. */
-const signOf = (line: { kind: string }): 1 | -1 => (line.kind === "discount" ? -1 : 1);
+const signOf = (line: { kind: string }): 1 | -1 => (isDeduction(line.kind) ? -1 : 1);
 const signedTotal = (lines: ReadonlyArray<{ kind: string; lineTotalMinor: number }>): number =>
   sum(lines.map((l) => signOf(l) * l.lineTotalMinor));
 const signedTax = (lines: ReadonlyArray<{ kind: string; taxMinor: number }>): number =>
   sum(lines.map((l) => signOf(l) * l.taxMinor));
 
-/** Rândul de reducere din puncte al unei linii de produs: o bucată de serviciu, cu valoarea reducerii și TVA-ul ei. */
-function discountLine(input: {
-  orderLineId: string;
+/** Un rând care se scade (reducere din puncte sau voucher): o bucată de serviciu, cu valoarea lui și TVA-ul ei. */
+function deductionLine(input: {
+  kind: "discount" | "voucher";
+  /** `null` doar la voucherul care acoperă transportul. */
+  orderLineId: string | null;
   title: string;
   unitName: string;
   amountMinor: number;
@@ -136,7 +162,7 @@ function discountLine(input: {
   taxRateBps: number;
 }): DraftLine {
   return {
-    kind: "discount",
+    kind: input.kind,
     orderLineId: input.orderLineId,
     sku: null,
     title: input.title,
@@ -199,6 +225,31 @@ export function buildInvoiceDraft(order: DraftOrder, options: BuildDraftOptions)
       "Comanda are o reducere la nivel de comandă, pe care factura nu o poate reprezenta încă",
     );
   }
+  const voucher = order.voucher;
+  const covered =
+    sum(order.lines.map((l) => l.voucherShareMinor ?? 0)) + (voucher?.shippingMinor ?? 0);
+  if (covered !== (voucher?.amountMinor ?? 0)) {
+    throw new InvoiceDraftError(
+      "INVOICE_TOTAL_MISMATCH",
+      "Părțile de voucher de pe linii și transport nu dau suma plătită cu voucher",
+      { covered, voucherMinor: voucher?.amountMinor ?? 0 },
+    );
+  }
+  const voucherRow = (
+    orderLineId: string | null,
+    name: string,
+    amountMinor: number,
+    taxRateBps: number,
+  ): DraftLine =>
+    deductionLine({
+      kind: "voucher",
+      orderLineId,
+      title: `${options.labels.voucherUse ?? "Voucher"} …${voucher?.lastFour ?? ""}: ${name}`,
+      unitName: options.labels.serviceUnit,
+      amountMinor,
+      taxMinor: vatFromGross(amountMinor, taxRateBps),
+      taxRateBps,
+    });
   const lines: DraftLine[] = [];
   const collapsed: number[] = [];
   for (const line of order.lines) {
@@ -249,7 +300,8 @@ export function buildInvoiceDraft(order: DraftOrder, options: BuildDraftOptions)
     if (line.loyaltyDiscountMinor) {
       const name = line.variantTitle ? `${line.title} (${line.variantTitle})` : line.title;
       lines.push(
-        discountLine({
+        deductionLine({
+          kind: "discount",
           orderLineId: line.id,
           title: `${options.labels.pointsDiscount ?? "Reducere"}: ${name}`,
           unitName: options.labels.serviceUnit,
@@ -258,6 +310,10 @@ export function buildInvoiceDraft(order: DraftOrder, options: BuildDraftOptions)
           taxRateBps: line.taxRateBps,
         }),
       );
+    }
+    if (line.voucherShareMinor) {
+      const name = line.variantTitle ? `${line.title} (${line.variantTitle})` : line.title;
+      lines.push(voucherRow(line.id, name, line.voucherShareMinor, line.taxRateBps));
     }
   }
   if (order.shippingMinor > 0) {
@@ -271,6 +327,9 @@ export function buildInvoiceDraft(order: DraftOrder, options: BuildDraftOptions)
         order.taxRateBps,
       ),
     );
+  }
+  if (voucher && voucher.shippingMinor > 0) {
+    lines.push(voucherRow(null, options.labels.shipping, voucher.shippingMinor, order.taxRateBps));
   }
   if (order.codFeeMinor > 0) {
     lines.push(
@@ -287,14 +346,18 @@ export function buildInvoiceDraft(order: DraftOrder, options: BuildDraftOptions)
 
   const totalMinor = signedTotal(lines);
   const taxMinor = signedTax(lines);
-  if (totalMinor !== order.totalMinor || taxMinor !== order.taxMinor) {
+  // verificarea pe comandă: fără rândurile de voucher, factura trebuie să dea EXACT totalul și TVA-ul comenzii
+  const beforeVoucher = lines.filter((l) => l.kind !== "voucher");
+  const linesTotal = signedTotal(beforeVoucher);
+  const linesTax = signedTax(beforeVoucher);
+  if (linesTotal !== order.totalMinor || linesTax !== order.taxMinor) {
     throw new InvoiceDraftError(
       "INVOICE_TOTAL_MISMATCH",
-      `Liniile facturii (total ${totalMinor}, TVA ${taxMinor}) nu coincid cu comanda (total ${order.totalMinor}, TVA ${order.taxMinor})`,
+      `Liniile facturii (total ${linesTotal}, TVA ${linesTax}) nu coincid cu comanda (total ${order.totalMinor}, TVA ${order.taxMinor})`,
       {
-        linesTotal: totalMinor,
+        linesTotal,
         orderTotal: order.totalMinor,
-        linesTax: taxMinor,
+        linesTax,
         orderTax: order.taxMinor,
       },
     );
@@ -333,6 +396,10 @@ export interface StornoSourceLine {
   /** Denumirea rândului de reducere, ca pe factură. */
   discountTitle?: string;
   discountUnitName?: string;
+  /** Valoarea rândului de voucher al liniei pe factură (Faza 15c). */
+  voucherMinor?: number;
+  voucherTitle?: string;
+  voucherUnitName?: string;
 }
 
 /** Ce s-a stornat deja din linia originală (suma documentelor storno emise sau în coadă). */
@@ -420,20 +487,36 @@ export function buildPartialStorno(
       taxRateBps: original.taxRateBps,
       dischargeStock: false,
     });
-    if (original.discountMinor) {
-      // partea de reducere a bucăților stornate: aceeași regulă ca la rambursare (cumulat, ultima bucată ia restul)
+    const deductions = [
+      {
+        kind: "discount" as const,
+        amount: original.discountMinor,
+        title: original.discountTitle,
+        unitName: original.discountUnitName,
+      },
+      {
+        kind: "voucher" as const,
+        amount: original.voucherMinor,
+        title: original.voucherTitle,
+        unitName: original.voucherUnitName,
+      },
+    ];
+    for (const deduction of deductions) {
+      if (!deduction.amount) continue;
+      // partea bucăților stornate: aceeași regulă ca la rambursare (cumulat, ultima bucată ia restul)
       const share = discountShareForReturn({
-        lineDiscountMinor: original.discountMinor,
+        lineDiscountMinor: deduction.amount,
         lineGrossMinor: original.lineTotalMinor,
         grossBeforeMinor: done.lineTotalMinor,
         grossNowMinor: total,
       });
       if (share > 0) {
         lines.push(
-          discountLine({
+          deductionLine({
+            kind: deduction.kind,
             orderLineId: original.orderLineId,
-            title: original.discountTitle ?? original.title,
-            unitName: original.discountUnitName ?? original.unitName,
+            title: deduction.title ?? original.title,
+            unitName: deduction.unitName ?? original.unitName,
             amountMinor: share,
             taxMinor: vatFromGross(share, original.taxRateBps),
             taxRateBps: original.taxRateBps,
@@ -490,9 +573,10 @@ export function buildRemainderStorno(
   parent: readonly StornoParentLine[],
   earlier: readonly StornoEarlierLine[],
 ): PartialStorno {
-  // rândul de reducere are aceeași linie de comandă ca produsul: cheia îi ține separați
+  // rândurile de reducere și de voucher au aceeași linie de comandă ca produsul: cheia îi ține separați (voucherul de pe
+  // transport nu are linie de comandă, deci are și el cheia lui)
   const keyOf = (l: { kind: string; orderLineId: string | null }): string =>
-    l.kind === "discount" ? `discount:${l.orderLineId}` : (l.orderLineId ?? `kind:${l.kind}`);
+    isDeduction(l.kind) ? `${l.kind}:${l.orderLineId}` : (l.orderLineId ?? `kind:${l.kind}`);
   const done = new Map<string, { quantityTicks: bigint; lineTotalMinor: number }>();
   for (const e of earlier) {
     const prev = done.get(keyOf(e)) ?? { quantityTicks: 0n, lineTotalMinor: 0 };
@@ -514,13 +598,13 @@ export function buildRemainderStorno(
   for (const p of parent) {
     const d = done.get(keyOf(p)) ?? { quantityTicks: 0n, lineTotalMinor: 0 };
     const remainingTotal = p.lineTotalMinor - d.lineTotalMinor;
-    // rândul de reducere se stornează după VALOARE (fiecare storno are câte «o bucată» din el): rămâne o bucată cât e valoare
-    const remainingQty =
-      p.kind === "discount"
-        ? remainingTotal > 0
-          ? p.quantityTicks
-          : 0n
-        : p.quantityTicks - d.quantityTicks;
+    // rândurile care se scad se stornează după VALOARE (fiecare storno are câte «o bucată» din ele): rămâne o bucată cât e
+    // valoare
+    const remainingQty = isDeduction(p.kind)
+      ? remainingTotal > 0
+        ? p.quantityTicks
+        : 0n
+      : p.quantityTicks - d.quantityTicks;
     if (remainingQty < 0n || remainingTotal < 0) {
       throw new InvoiceDraftError(
         "INVOICE_STORNO_EXCEEDS_TOTAL",
@@ -547,7 +631,7 @@ export function buildRemainderStorno(
       title: p.title,
       unitName: p.unitName,
       quantityTicks: remainingQty,
-      unitPriceMinor: p.kind === "discount" ? remainingTotal : p.unitPriceMinor,
+      unitPriceMinor: isDeduction(p.kind) ? remainingTotal : p.unitPriceMinor,
       lineTotalMinor: remainingTotal,
       netMinor: untouched ? p.netMinor : remainingTotal - tax,
       taxMinor: tax,

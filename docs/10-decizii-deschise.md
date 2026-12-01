@@ -114,10 +114,27 @@ Toate deciziile proiectului, într-un singur loc. ✅ = decis · 🔴 = blocheaz
 | 🟡 | **TVA pe reducerea din puncte, pe rând de factură** (aplicat: TVA produs − TVA reducere). **De confirmat cu contabilul pe exemplul:** produs 100,00 lei, reducere 33,33 lei → TVA 17,36 − 5,78 = **11,58 lei** (calculat direct pe cei 66,67 lei rămași ar fi 11,57 lei). Confirmarea se cere contabilului, nu se caută în SmartBill real. Întrebarea #17 din `INTREBARI-CONTABIL` |
 | ✅ | **Vouchere (Faza 15c):** «Voucherele cadou au termen de valabilitate 365 de zile. Voucherele expirate își pierd valoarea.» (răspunsul utilizatorului) |
 
+## Vouchere: decizii din 2026-11-30
+| | Decizie (textul complet D1–D22 în `06` Faza 15c) |
+|---|---|
+| ✅ | **Valori de vânzare fixe** 200 / 500 / 1.000 lei (`vouchers.denominations`, editabilă); sold rămas pe același cod; valabilitate 365 de zile, cel expirat își pierde valoarea |
+| ✅ | **Voucherul e metodă de plată** (nu intră în motorul de prețuri), aplicat după reduceri și puncte; acoperă produse și transport; un voucher nu plătește alt voucher; acoperire integrală = metoda `voucher`, comandă plătită la plasare |
+| ✅ | **Poarta `vouchers.taxMode`:** doar gol sau `single_purpose`; gol = voucherul nu se vinde și nu se folosește; setarea o pune utilizatorul, niciun seed |
+| ✅ | **Retur:** partea de voucher se întoarce pe soldul aceluiași voucher (expirat = nu se restituie), niciodată în bani; împărțire proporțională, exactă la ban. Retragerea în 14 zile a unui voucher neatins se rambursează în bani |
+| ✅ | **Puncte:** nimic pe voucherul cumpărat și pe partea plătită cu voucher; regula «bani ≥ transport» privește doar punctele |
+| ✅ | **Admin:** ajustare doar în minus, anulare cu motiv, «Arată codul» cu permisiune separată, raport de datorie |
+| ✅ | **Răspunsul la 🛑 (textul în `06` Faza 15c, R1–R8):** extinderile de constrângeri aprobate; linia de voucher pe factură se împarte pe fiecare rând acoperit; **la un coș cu voucher aplicat NU se oferă ramburs** (înlocuiește «ramburs cu voucher» din D7); punctele pe banii plătiți efectiv pe produse (voucher împărțit proporțional); rambursarea de sumă liberă din ecranul plăților merge doar pe card; bifă cu text propriu la cumpărarea voucherului; retragerea din comandă mixtă = storno parțial pe voucher; cel mult un voucher din fiecare valoare pe comandă |
+| ✅ | **Rambursarea și voucherul (2026-11-30):** clientul nu primește niciodată înapoi mai mult decât a plătit pe comandă; rambursarea parțială din ecranul plăților merge doar pe card; când ajunge la tot cardul, factura se stornează integral și voucherul revine integral, o singură dată (expirat = nu se restituie) |
+| ✅ | **Puncte SAU voucher (2026-11-30):** niciodată amândouă pe aceeași comandă; punctele singure și voucherul singur rămân cum sunt |
+| 🟡 | **AMÂNAT: puncte + voucher pe aceeași comandă:** mini-fază, după testele din sandbox-ul SmartBill |
+| 🟡 | **AMÂNAT: voucherele gratuite** (emitere din admin, generare în masă, campanii, despăgubiri): mini-fază separată, cu răspunsul contabilului |
+| 🟡 | **AMÂNAT: cupon cu utilizări multiple** (TVA la folosire): mini-fază separată, doar dacă o cere contabilul |
+| 🟡 | **SmartBill real:** declararea liniei negative, a facturii cu total 0 și a încasării cu voucher se verifică în sandbox înainte de LIVE |
+
 ## 🟡 Deschise (nedecise)
 | | Subiect | Situația | De decis până la |
 |---|---|---|---|
-| 🟡 | **Voucher cadou: metodă de plată sau reducere?** | Contabilul a spus „reducere din comandă”, dar proiectul îl tratează ca **metodă de plată** (nu reduce baza de TVA). Rămâne metodă de plată până lămurește contabilul diferența dintre **voucher cumpărat** (plată anticipată) și **cod de reducere gratuit**. *Consecință colaterală:* un voucher poate acoperi integral o comandă (regula „în bani ≥ transport” privește punctele, nu voucherele); de stabilit cum se tratează plata fără gateway | Faza 15c |
+| 🟡 | **Voucher cadou: metodă de plată sau reducere?** | Contabilul a spus „reducere din comandă”. Proiectul construiește **voucherul cumpărat ca cupon cu utilizare unică (TVA la vânzare)**, pe baza răspunsului **NEOFICIAL** din decizia 2026-11-30 (asistent AI, nu contabilul; articolele de lege citate nu sunt confirmate): **de confirmat în scris de contabil** (`INTREBARI-CONTABIL` #9 și #18–#25). Activ doar după setarea `vouchers.taxMode`. Voucherele gratuite sunt amânate | Înainte de a seta `taxMode` în producție |
 | 🟡 | **Termenul legal minim de valabilitate al voucherelor** | **Răspunsul utilizatorului, 2026-11-25:** «Voucherele cadou au termen de valabilitate 365 de zile. Voucherele expirate își pierd valoarea.» Termenul LEGAL minim: contabilul se interesează | Faza 15c |
 | 🟡 | **Puncte de loialitate: TVA pe 100 sau pe 90?** | **Răspuns primit de la utilizator, 2026-11-25 (după ce a întrebat contabilul): «Punctele reprezintă o reducere de preț».** În Faza 15b se construiește doar `base_reduced` (decizia 2026-11-26; `base_full` e amânat); setarea `loyalty.vatMode` e implicit goală (gol = fără răscumpărare); seed-ul magazinului folosește `base_reduced` după răspunsul utilizatorului. **De confirmat de utilizator cu contabilul, în scris, că «reducere de preț» înseamnă TVA calculat pe suma după reducere** | Înainte de lansare |
 | 🟡 | **Storage-ul de producție** | Codul vorbește S3 generic (`STORAGE_DRIVER`, `S3_*` din `.env`); furnizorul se schimbă fără modificări de cod. Candidați: Cloudflare R2, alt S3 gestionat, MinIO self-hosted. *Mutat din Faza 3 (decizie utilizator, 2026-10-12): nu blochează implementarea media* | Faza 18 |

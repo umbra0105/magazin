@@ -20,7 +20,6 @@ export type AdminNavSectionId =
   | "discounts"
   | "reviews"
   | "blog"
-  | "vouchers"
   | "content"
   | "media"
   | "reports"
@@ -65,7 +64,10 @@ export type AdminNavItemId =
   | "nirImport"
   | "customerList"
   | "customerGroups"
-  | "customerSales";
+  | "customerSales"
+  | "voucherList"
+  | "voucherDebt"
+  | "voucherSettings";
 
 /** Orice id cu etichetă în `admin.nav.<id>`. */
 export type AdminNavIcon = AdminNavSectionId | AdminNavItemId;
@@ -176,6 +178,19 @@ export const CUSTOMERS_ITEMS: readonly AdminNavItem[] = [
     permission: "loyalty.view",
     feature: "loyalty",
   },
+  // voucherele cadou (Faza 15c), doar cu flag-ul `vouchers`: lista (fișa, ajustarea, anularea) și raportul de datorie
+  {
+    id: "voucherList",
+    href: "/admin/clienti/vouchere",
+    permission: "vouchers.view",
+    feature: "vouchers",
+  },
+  {
+    id: "voucherDebt",
+    href: "/admin/clienti/vouchere/datorie",
+    permission: "vouchers.view",
+    feature: "vouchers",
+  },
 ];
 
 /** Destinația unui element, cu parametrii păstrați din ecranul curent (vezi `keepParams`). */
@@ -208,6 +223,13 @@ export const SETTINGS_ITEMS: readonly AdminNavItem[] = [
     permission: "loyalty.configure",
     feature: "loyalty",
   },
+  // voucherele cadou (Faza 15c): setările și activarea vânzării, doar cu `vouchers.configure`
+  {
+    id: "voucherSettings",
+    href: "/admin/setari/vouchere",
+    permission: "vouchers.configure",
+    feature: "vouchers",
+  },
   { id: "shippingZones", href: "/admin/setari/livrare", permission: "settings.read" },
   { id: "palletSettings", href: "/admin/setari/paleti", permission: "settings.read" },
   // cheile curierilor (criptate): doar cu `integrations.write` (Owner), ca la plăți
@@ -230,7 +252,6 @@ export const ADMIN_NAV: readonly AdminNavEntry[] = [
   { id: "discounts", href: "/admin/reduceri", permission: "discounts.read" },
   { id: "reviews", href: "/admin/recenzii", permission: "content.read", feature: "reviews" },
   { id: "blog", href: "/admin/blog", permission: "content.read", feature: "blog" },
-  { id: "vouchers", href: "/admin/vouchere", permission: "discounts.read", feature: "vouchers" },
   { id: "content", href: "/admin/continut", permission: "content.read" },
   { id: "media", href: "/admin/media", permission: "media.read" },
   { id: "reports", href: "/admin/rapoarte", permission: "reports.read" },

@@ -26,6 +26,15 @@ import { lockAccount, readBalance, redeemPoints, spendableBalance } from "../loy
 import { readLoyaltySettings, type LoyaltySettings } from "../loyalty/loyalty-settings";
 import { earnedPoints, maxRedeemablePoints } from "../pricing/points";
 import { buildParcel } from "../shipping/parcels";
+import { VOUCHER_INVALID_MESSAGE, VoucherError, invalidVoucher } from "../vouchers/voucher-errors";
+import { redeemVoucher } from "../vouchers/voucher-ledger";
+import { findUsableVoucher, type UsableVoucher } from "../vouchers/voucher-lookup";
+import {
+  readVoucherSettings,
+  voucherConsentSnapshot,
+  type VoucherSettings,
+} from "../vouchers/voucher-settings";
+import { splitVoucher, type VoucherSplit } from "../vouchers/voucher-split";
 import type { ShippingQuote, ShippingService } from "../shipping/shipping-service";
 import type { Parcel, RateOffer, ShippingClass } from "../shipping/types";
 import { CHECKOUT_TERMS_CONSENT } from "./consent";
@@ -102,7 +111,36 @@ export interface CheckoutPreviewInput {
   vatId?: string | null;
   /** Punctele pe care clientul vrea să le folosească; se taie la maximul permis. */
   loyaltyPoints?: number;
+  /** Codul de voucher scris de client (Faza 15c). ⚠️ Vine doar din corpul unei cereri; nu se loghează. */
+  voucherCode?: string | null;
 }
+
+/** Voucherul în previzualizare (Faza 15c); prezent doar când voucherele se pot folosi (flag și `taxMode`). */
+export interface CheckoutVoucherPreview {
+  /** Câmpul de cod se oferă: coșul are cel puțin un produs care nu e voucher. */
+  offered: boolean;
+  applied: {
+    lastFour: string;
+    /** Soldul de acum. */
+    balanceMinor: number;
+    /** Cât se folosește la comanda de față. */
+    amountMinor: number;
+    /** Soldul rămas după comandă. */
+    remainingMinor: number;
+    /** Ce rămâne de plată în bani (fără taxa de ramburs, care nu există cu voucher). */
+    payableMinor: number;
+  } | null;
+  error: {
+    code: "VOUCHER_INVALID" | "VOUCHER_WITH_POINTS" | "VOUCHER_NOT_APPLICABLE";
+    message: string;
+  } | null;
+}
+
+export const VOUCHER_WITH_POINTS_MESSAGE =
+  "Pe aceeași comandă folosești fie puncte, fie voucher: renunță la una dintre variante ca să o folosești pe cealaltă.";
+const VOUCHER_NOT_APPLICABLE_MESSAGE =
+  "Un voucher cadou nu poate plăti alt voucher cadou: adaugă și alte produse ca să îl folosești.";
+const VOUCHER_UNAVAILABLE_MESSAGE = "Voucherele cadou nu pot fi folosite acum.";
 
 /** Ce arată checkout-ul despre puncte (Faza 15b); prezent doar cu programul de loialitate activ. */
 export interface CheckoutLoyaltyPreview {
@@ -115,6 +153,8 @@ export interface CheckoutLoyaltyPreview {
   appliedPoints: number;
   /** Punctele pe care le-ar aduce comanda, cu punctele folosite scăzute (la oaspete: ce ar primi cu un cont). */
   earnEstimate: number;
+  /** Faza 15c: un voucher e aplicat, deci punctele nu se pot folosi la această comandă (fie puncte, fie voucher). */
+  blockedByVoucher?: boolean;
 }
 
 export interface CheckoutPreview {
@@ -134,6 +174,10 @@ export interface CheckoutPreview {
   digital?: { present: boolean; only: boolean };
   /** Punctele de loialitate (Faza 15b); lipsește cât timp programul e oprit. */
   loyalty?: CheckoutLoyaltyPreview;
+  /** Voucherul (Faza 15c); lipsește cât timp voucherele nu se pot folosi. */
+  voucher?: CheckoutVoucherPreview;
+  /** Coșul cumpără un voucher cadou: textul bifei lui, separată de celelalte. */
+  giftVoucher?: { consent: { text: string; version: string } };
 }
 
 export interface PlaceOrderResult {
@@ -238,6 +282,12 @@ interface Context {
   loyalty: LoyaltySettings;
   /** Soldul și punctele care se pot cheltui acum (0 la oaspete sau cu programul oprit). */
   points: { balance: number; spendable: number };
+  /** Voucherele (Faza 15c): poarta fiscală și textul bifei. */
+  voucherSettings: VoucherSettings;
+  /** Coșul cumpără cel puțin un voucher cadou. */
+  hasGiftVoucher: boolean;
+  /** Există produse digitale care NU sunt vouchere (pentru bifa conținutului digital). */
+  hasDigitalContent: boolean;
 }
 
 /** Fără transport și fără taxă de ramburs: valorile coșului 100% digital (nu există ofertă de curier). */
@@ -315,6 +365,11 @@ export class CheckoutService {
     return {
       loyalty,
       points,
+      voucherSettings: await readVoucherSettings(this.deps.db),
+      hasGiftVoucher: view.lines.some((line) => line.isGiftVoucher === true),
+      hasDigitalContent: view.lines.some(
+        (line) => sources.get(line.variantId)?.isDigital === true && line.isGiftVoucher !== true,
+      ),
       settings,
       view,
       sources,
@@ -362,6 +417,12 @@ export class CheckoutService {
           };
         }
       }
+    }
+    if (ctx.view.lines.some((line) => line.isGiftVoucher && !line.gift?.recipientEmail)) {
+      return {
+        code: "ORDER_CART_NOT_READY",
+        message: "Un voucher cadou din coș nu are destinatar: scoate-l și adaugă-l din nou.",
+      };
     }
     if (!ctx.view.canCheckout) {
       return {
@@ -434,7 +495,11 @@ export class CheckoutService {
   private redeemLimit(ctx: Context, owner: CartOwner, shippingMinor: number): number {
     if (!ctx.loyalty.redeemAvailable || owner.kind !== "user") return 0;
     return maxRedeemablePoints({
-      productsMinor: ctx.view.totals.totalMinor,
+      // punctele nu plătesc un voucher cadou
+      productsMinor: ctx.view.lines.reduce(
+        (sum, line) => sum - (line.isGiftVoucher ? (line.pricing?.totalMinor ?? 0) : 0),
+        ctx.view.totals.totalMinor,
+      ),
       shippingMinor,
       balancePoints: ctx.points.spendable,
       rules: {
@@ -454,21 +519,86 @@ export class CheckoutService {
       .view(owner, { pointsDiscountMinor: points * ctx.loyalty.pointValue });
   }
 
-  /** Linia contează la acumulare: produsele la promoție pot fi excluse din setări. */
+  /** Linia contează la acumulare: voucherele cadou nu aduc puncte, iar produsele la promoție pot fi excluse din setări. */
   private earnEligible(ctx: Context, line: CartLineView): boolean {
+    if (line.isGiftVoucher) return false;
     return ctx.loyalty.earnOnDiscountedItems || line.pricing?.onSale !== true;
   }
 
-  /** Punctele aduse de banii plătiți pe liniile care contează, fără transport și fără partea plătită cu puncte. */
-  private earnOf(ctx: Context, view: CartView): number {
+  /**
+   * Punctele aduse de banii plătiți pe liniile care contează: fără transport, fără partea plătită cu puncte și fără partea
+   * plătită cu voucher (`voucherShares`, pe variantă).
+   */
+  private earnOf(
+    ctx: Context,
+    view: CartView,
+    voucherShares: ReadonlyMap<string, number> = new Map(),
+  ): number {
     const cash = view.lines.reduce(
       (sum, line) =>
         line.pricing && this.earnEligible(ctx, line)
-          ? sum + line.pricing.totalMinor - (line.pricing.pointsDiscountMinor ?? 0)
+          ? sum +
+            line.pricing.totalMinor -
+            (line.pricing.pointsDiscountMinor ?? 0) -
+            (voucherShares.get(line.variantId) ?? 0)
           : sum,
       0,
     );
     return earnedPoints(cash, ctx.loyalty.earnRate);
+  }
+
+  // ----------------------------------------------------------------------------------------------------------- voucher
+
+  /** Cum se împarte soldul unui voucher pe liniile coșului și pe transport (plată anticipată, nu reducere). */
+  private splitFor(
+    view: CartView,
+    voucher: UsableVoucher,
+    shippingMinor: number,
+  ): VoucherSplit & { byVariant: Map<string, number> } {
+    const split = splitVoucher({
+      balanceMinor: voucher.balanceMinor,
+      lines: view.lines.map((line) => ({
+        totalMinor: line.pricing?.totalMinor ?? 0,
+        isGiftVoucher: line.isGiftVoucher === true,
+      })),
+      shippingMinor,
+    });
+    return {
+      ...split,
+      byVariant: new Map(
+        view.lines.map((line, index) => [line.variantId, split.lineShares[index] ?? 0]),
+      ),
+    };
+  }
+
+  /** Ce vede clientul despre codul scris; `split` e prezent doar când voucherul se aplică. */
+  private async voucherPreview(
+    ctx: Context,
+    input: CheckoutPreviewInput,
+    shippingMinor: number,
+    appliedPoints: number,
+  ): Promise<{
+    preview: Omit<CheckoutVoucherPreview, "applied"> & { applied: null };
+    use: { voucher: UsableVoucher; split: ReturnType<CheckoutService["splitFor"]> } | null;
+  }> {
+    const offered = ctx.view.lines.some((line) => !line.isGiftVoucher);
+    const failed = (
+      code: NonNullable<CheckoutVoucherPreview["error"]>["code"],
+      message: string,
+    ) => ({
+      preview: { offered, applied: null, error: { code, message } },
+      use: null,
+    });
+    const code = input.voucherCode?.trim() ?? "";
+    if (code === "") return { preview: { offered, applied: null, error: null }, use: null };
+    if (!offered) return failed("VOUCHER_NOT_APPLICABLE", VOUCHER_NOT_APPLICABLE_MESSAGE);
+    if (appliedPoints > 0) return failed("VOUCHER_WITH_POINTS", VOUCHER_WITH_POINTS_MESSAGE);
+    const voucher = await findUsableVoucher(this.deps.db, code, this.now());
+    if (!voucher) return failed("VOUCHER_INVALID", VOUCHER_INVALID_MESSAGE);
+    return {
+      preview: { offered, applied: null, error: null },
+      use: { voucher, split: this.splitFor(ctx.view, voucher, shippingMinor) },
+    };
   }
 
   private loyaltyPreview(
@@ -477,6 +607,8 @@ export class CheckoutService {
     view: CartView,
     maxPoints: number,
     appliedPoints: number,
+    /** Părțile voucherului aplicat (pe variantă); prezente = punctele nu se pot folosi acum. */
+    voucherShares?: ReadonlyMap<string, number>,
   ): { loyalty?: CheckoutLoyaltyPreview } {
     if (!ctx.loyalty.active) return {};
     const earns = ctx.pricing.record?.earnsLoyaltyPoints ?? true;
@@ -485,8 +617,9 @@ export class CheckoutService {
         signedIn: owner.kind === "user",
         earns,
         balance: ctx.points.balance,
+        ...(voucherShares ? { blockedByVoucher: true } : {}),
         redeem:
-          maxPoints > 0
+          maxPoints > 0 && !voucherShares
             ? {
                 maxPoints,
                 minPoints: ctx.loyalty.minRedeemPoints,
@@ -494,7 +627,7 @@ export class CheckoutService {
               }
             : null,
         appliedPoints,
-        earnEstimate: earns ? this.earnOf(ctx, view) : 0,
+        earnEstimate: earns ? this.earnOf(ctx, view, voucherShares) : 0,
       },
     };
   }
@@ -511,6 +644,7 @@ export class CheckoutService {
     offer: { priceMinor: number; codFeeMinor: number },
     isCompany: boolean,
     pointsDiscountMinor = 0,
+    voucherMinor = 0,
   ): PaymentMethodAvailability[] {
     // limita de ramburs se compară cu ce încasează curierul: DUPĂ reducerea din puncte (decizia 2026-11-25)
     const payable =
@@ -523,8 +657,39 @@ export class CheckoutService {
       codMaxCompanyMinor: ctx.settings.codMaxCompanyMinor,
       cardAvailable: ctx.settings.cardProvider !== null,
       ...(ctx.digitalOnly ? { digitalOnly: true } : {}),
+      ...this.voucherRules(ctx, voucherMinor, ctx.view.totals.totalMinor + offer.priceMinor),
     });
     return methods;
+  }
+
+  /** Regulile de plată ale voucherelor; fără voucher în coș și fără voucher aplicat nu adaugă nimic. */
+  private voucherRules(ctx: Context, voucherMinor: number, orderTotalMinor: number) {
+    return {
+      ...(ctx.hasGiftVoucher ? { giftVoucher: true } : {}),
+      ...(voucherMinor > 0 ? { voucherApplied: true } : {}),
+      ...(voucherMinor > 0 && voucherMinor >= orderTotalMinor ? { coveredByVoucher: true } : {}),
+    };
+  }
+
+  /** Partea din previzualizare care ține de voucher, după ce se știe ce coș, transport și puncte sunt. */
+  private voucherBlock(
+    resolved: Awaited<ReturnType<CheckoutService["voucherPreview"]>>,
+    orderTotalMinor: number,
+  ): { voucher: CheckoutVoucherPreview } {
+    const { use, preview } = resolved;
+    if (!use || use.split.amountMinor === 0) return { voucher: preview };
+    return {
+      voucher: {
+        ...preview,
+        applied: {
+          lastFour: use.voucher.lastFour,
+          balanceMinor: use.voucher.balanceMinor,
+          amountMinor: use.split.amountMinor,
+          remainingMinor: use.voucher.balanceMinor - use.split.amountMinor,
+          payableMinor: orderTotalMinor - use.split.amountMinor,
+        },
+      },
+    };
   }
 
   // ------------------------------------------------------------------------------------------------------- previzualizare
@@ -542,6 +707,18 @@ export class CheckoutService {
       totals: null,
       taxRateBps: ctx.taxRateBps,
       digital: { present: ctx.hasDigital, only: ctx.digitalOnly },
+      ...(ctx.hasGiftVoucher
+        ? { giftVoucher: { consent: voucherConsentSnapshot(ctx.voucherSettings.consentText) } }
+        : {}),
+      ...(ctx.voucherSettings.redeemable
+        ? {
+            voucher: {
+              offered: ctx.view.lines.some((line) => !line.isGiftVoucher),
+              applied: null,
+              error: null,
+            },
+          }
+        : {}),
       ...this.loyaltyPreview(ctx, input.owner, ctx.view, 0, 0),
     } satisfies CheckoutPreview;
     if (blocked) return empty;
@@ -555,14 +732,27 @@ export class CheckoutService {
       const maxPoints = this.redeemLimit(ctx, input.owner, NO_SHIPPING.priceMinor);
       const applied = this.clampPoints(ctx, input.loyaltyPoints, maxPoints);
       const priced = await this.withPoints(ctx, this.deps.db, input.owner, applied);
+      const voucher = ctx.voucherSettings.redeemable
+        ? await this.voucherPreview(ctx, input, NO_SHIPPING.priceMinor, applied)
+        : null;
+      const voucherMinor = voucher?.use?.split.amountMinor ?? 0;
       return {
         ...empty,
-        ...this.loyaltyPreview(ctx, input.owner, priced, maxPoints, applied),
+        ...this.loyaltyPreview(
+          ctx,
+          input.owner,
+          priced,
+          maxPoints,
+          applied,
+          voucherMinor > 0 ? voucher?.use?.split.byVariant : undefined,
+        ),
+        ...(voucher ? this.voucherBlock(voucher, ctx.view.totals.totalMinor) : {}),
         methods: this.methodsFor(
           ctx,
           NO_SHIPPING,
           isCompany,
           priced.totals.pointsDiscountMinor ?? 0,
+          voucherMinor,
         ),
         totals: input.paymentMethod
           ? computeOrderTotals({
@@ -599,8 +789,18 @@ export class CheckoutService {
     const maxPoints = reference ? this.redeemLimit(ctx, input.owner, reference.priceMinor) : 0;
     const applied = this.clampPoints(ctx, input.loyaltyPoints, maxPoints);
     const priced = await this.withPoints(ctx, this.deps.db, input.owner, applied);
+    const voucher = ctx.voucherSettings.redeemable
+      ? await this.voucherPreview(ctx, input, reference?.priceMinor ?? 0, applied)
+      : null;
+    const voucherMinor = reference ? (voucher?.use?.split.amountMinor ?? 0) : 0;
     const methods = reference
-      ? this.methodsFor(ctx, reference, isCompany, priced.totals.pointsDiscountMinor ?? 0)
+      ? this.methodsFor(
+          ctx,
+          reference,
+          isCompany,
+          priced.totals.pointsDiscountMinor ?? 0,
+          voucherMinor,
+        )
       : null;
     const totals =
       selected && input.paymentMethod
@@ -614,7 +814,17 @@ export class CheckoutService {
         : null;
     return {
       ...empty,
-      ...this.loyaltyPreview(ctx, input.owner, priced, maxPoints, applied),
+      ...this.loyaltyPreview(
+        ctx,
+        input.owner,
+        priced,
+        maxPoints,
+        applied,
+        voucherMinor > 0 ? voucher?.use?.split.byVariant : undefined,
+      ),
+      ...(voucher
+        ? this.voucherBlock(voucher, ctx.view.totals.totalMinor + (reference?.priceMinor ?? 0))
+        : {}),
       destination: { countyName: destination.county.name, localityName: destination.locality.name },
       shipping,
       selectedOffer: selected,
@@ -693,8 +903,25 @@ export class CheckoutService {
     const { settings } = ctx;
 
     // bifa legală (Faza 14c): separată de Termeni, obligatorie pe server când coșul are linii digitale; textul vine de pe server
+    // bifa voucherului cadou (Faza 15c): separată, cu textul ei; obligatorie când coșul cumpără un voucher
+    let voucherConsent: { text: string; version: string } | null = null;
+    if (ctx.hasGiftVoucher) {
+      const snapshot = voucherConsentSnapshot(ctx.voucherSettings.consentText);
+      if (
+        input.voucherConsent?.accepted !== true ||
+        input.voucherConsent.version !== snapshot.version
+      ) {
+        throw new OrderError(
+          "ORDER_VOUCHER_CONSENT_REQUIRED",
+          "Bifează solicitarea de trimitere a voucherului cadou ca să poți comanda.",
+          { field: "voucherConsent" },
+        );
+      }
+      voucherConsent = snapshot;
+    }
+
     let digitalConsent: ReturnType<typeof consentSnapshot> | null = null;
-    if (ctx.hasDigital) {
+    if (ctx.hasDigitalContent) {
       const snapshot = consentSnapshot((await readDigitalSettings(this.deps.db)).consentText);
       if (
         input.digitalConsent?.accepted !== true ||
@@ -824,6 +1051,15 @@ export class CheckoutService {
 
     // punctele: cerute de client, verificate AICI (nu se taie în tăcere), cu transportul ofertei alese
     const loyaltyPoints = input.loyaltyPoints ?? 0;
+    // pe aceeași comandă fie puncte, fie voucher (verificat pe server, în ambele sensuri; baza o impune și ea)
+    if (input.voucher) {
+      if (!ctx.voucherSettings.redeemable) {
+        throw new VoucherError("VOUCHER_UNAVAILABLE", VOUCHER_UNAVAILABLE_MESSAGE);
+      }
+      if (loyaltyPoints > 0) {
+        throw new VoucherError("VOUCHER_WITH_POINTS", VOUCHER_WITH_POINTS_MESSAGE);
+      }
+    }
     if (loyaltyPoints > 0) {
       if (!ctx.loyalty.redeemAvailable || owner.kind !== "user") {
         throw new OrderError(
@@ -844,6 +1080,26 @@ export class CheckoutService {
     const priced = await this.withPoints(ctx, this.deps.db, owner, loyaltyPoints);
     const pointsDiscountMinor = priced.totals.pointsDiscountMinor ?? 0;
 
+    // voucherul: se verifică AICI; suma trebuie să fie exact cea afișată (nu se folosește «cât mai e»)
+    let voucherUse: { voucherId: string; split: ReturnType<CheckoutService["splitFor"]> } | null =
+      null;
+    if (input.voucher) {
+      if (ctx.view.lines.every((line) => line.isGiftVoucher)) {
+        throw new VoucherError("VOUCHER_NOT_APPLICABLE", VOUCHER_NOT_APPLICABLE_MESSAGE);
+      }
+      const found = await findUsableVoucher(this.deps.db, input.voucher.code, now);
+      if (!found) throw invalidVoucher();
+      const split = this.splitFor(ctx.view, found, charged.priceMinor);
+      if (split.amountMinor !== input.voucher.expectedAmountMinor) {
+        throw new VoucherError(
+          "VOUCHER_BALANCE_CHANGED",
+          "Soldul voucherului s-a schimbat între timp: reia finalizarea comenzii",
+        );
+      }
+      voucherUse = { voucherId: found.id, split };
+    }
+    const voucherMinor = voucherUse?.split.amountMinor ?? 0;
+
     const isCompany = isCompanyBuyer({
       vatId: company?.vatId ?? null,
       groupPricingType: ctx.pricing.record?.pricingType ?? "none",
@@ -861,6 +1117,7 @@ export class CheckoutService {
         codMaxCompanyMinor: settings.codMaxCompanyMinor,
         cardAvailable: settings.cardProvider !== null,
         ...(ctx.digitalOnly ? { digitalOnly: true } : {}),
+        ...this.voucherRules(ctx, voucherMinor, ctx.view.totals.totalMinor + charged.priceMinor),
       },
       input.paymentMethod,
     );
@@ -896,6 +1153,8 @@ export class CheckoutService {
       billingNames,
       billingAddress,
       digitalConsent,
+      voucherConsent,
+      voucherUse,
       signature: viewSignature(ctx.view),
     };
   }
@@ -966,6 +1225,10 @@ export class CheckoutService {
 
       const isTransfer = input.paymentMethod === "bank_transfer";
       const isCard = input.paymentMethod === "card";
+      const { voucherUse } = prepared;
+      const voucherMinor = voucherUse?.split.amountMinor ?? 0;
+      const voucherShares = voucherUse?.split.byVariant ?? new Map<string, number>();
+      const paidByVoucher = input.paymentMethod === "voucher";
       const cardProvider = settings.cardProvider;
       if (isCard && !cardProvider) {
         throw new OrderError("ORDER_CARD_UNAVAILABLE", "Plata cu cardul nu este disponibilă");
@@ -1005,7 +1268,7 @@ export class CheckoutService {
               ...(earns
                 ? {
                     loyaltyEarnRateMinor: ctx.loyalty.earnRate,
-                    loyaltyPointsToEarn: this.earnOf(ctx, priced),
+                    loyaltyPointsToEarn: this.earnOf(ctx, priced, voucherShares),
                   }
                 : {}),
             }
@@ -1058,12 +1321,27 @@ export class CheckoutService {
             : DIGITAL_SHIPPING_SNAPSHOT,
           paymentMethod: input.paymentMethod,
           // comanda cu produse digitale e legată de contul cumpărătorului și poartă bifa legală (text, versiune, moment): ca DATE
+          ...(ctx.hasDigital && ctx.account ? { customerId: ctx.account.userId } : {}),
           ...(ctx.hasDigital && ctx.account && prepared.digitalConsent
             ? {
-                customerId: ctx.account.userId,
                 digitalConsentAt: now,
                 digitalConsentText: prepared.digitalConsent.text,
                 digitalConsentVersion: prepared.digitalConsent.version,
+              }
+            : {}),
+          ...(prepared.voucherConsent
+            ? {
+                voucherConsentAt: now,
+                voucherConsentText: prepared.voucherConsent.text,
+                voucherConsentVersion: prepared.voucherConsent.version,
+              }
+            : {}),
+          // instantaneul voucherului: plată anticipată; totalul comenzii rămâne cel dinaintea lui
+          ...(voucherUse
+            ? {
+                voucherId: voucherUse.voucherId,
+                voucherAmountMinor: voucherMinor,
+                voucherShippingMinor: voucherUse.split.shippingShare,
               }
             : {}),
           ...(input.customerNote ? { customerNote: input.customerNote } : {}),
@@ -1151,6 +1429,14 @@ export class CheckoutService {
             loyaltyDiscountMinor: pricedLines.get(line.variantId)?.pointsDiscountMinor ?? 0,
             loyaltyDiscountTaxMinor: pricedLines.get(line.variantId)?.pointsDiscountVatMinor ?? 0,
             loyaltyEarnEligible: this.earnEligible(ctx, line),
+            voucherShareMinor: voucherShares.get(line.variantId) ?? 0,
+            ...(line.isGiftVoucher
+              ? {
+                  isGiftVoucher: true,
+                  giftRecipientEmail: line.gift?.recipientEmail ?? null,
+                  giftMessage: line.gift?.message ?? null,
+                }
+              : {}),
             stockState: state,
             leadTimeDays: state === "on_order" ? (line.leadTimeDays ?? 0) : null,
             shippingClass: source.shippingClass,
@@ -1201,22 +1487,35 @@ export class CheckoutService {
         });
       }
 
-      const payment = await tx.payment.create({
-        select: { id: true },
-        data: {
+      // voucherul se reține în ACEEAȘI tranzacție cu stocul, cu un UPDATE condiționat; sold schimbat = nicio comandă
+      if (voucherUse) {
+        await redeemVoucher(tx, {
+          voucherId: voucherUse.voucherId,
           orderId: order.id,
-          provider: isCard && cardProvider ? cardProvider.code : input.paymentMethod,
-          method: input.paymentMethod,
-          amountMinor: totals.totalMinor,
-          ...(isCard && cardProvider
-            ? {
-                attemptNo: 1,
-                mode: cardProvider.mode,
-                idempotencyKey: `card:${order.id}:1`,
-              }
-            : {}),
-        },
-      });
+          amountMinor: voucherMinor,
+          now,
+        });
+      }
+
+      // comanda acoperită integral de voucher nu are rând de plată (nu trece prin niciun procesator)
+      const payment = paidByVoucher
+        ? null
+        : await tx.payment.create({
+            select: { id: true },
+            data: {
+              orderId: order.id,
+              provider: isCard && cardProvider ? cardProvider.code : input.paymentMethod,
+              method: input.paymentMethod,
+              amountMinor: totals.totalMinor - voucherMinor,
+              ...(isCard && cardProvider
+                ? {
+                    attemptNo: 1,
+                    mode: cardProvider.mode,
+                    idempotencyKey: `card:${order.id}:1`,
+                  }
+                : {}),
+            },
+          });
       await addOrderEvent(tx, order.id, {
         type: "order.placed",
         message: "Comanda a fost plasată",
@@ -1226,7 +1525,27 @@ export class CheckoutService {
           totalMinor: totals.totalMinor,
         },
       });
-      if (input.paymentMethod === "cod") {
+      if (voucherUse) {
+        await addOrderEvent(tx, order.id, {
+          type: "voucher.redeemed",
+          message: "Un voucher cadou plătește o parte din comandă",
+          data: { amountMinor: voucherMinor },
+        });
+      }
+      if (paidByVoucher) {
+        // ca la «Marchează plătit»: confirmarea se face în aceeași tranzacție, apoi comanda urmează calea comenzilor plătite
+        await transitionOrder(
+          tx,
+          order.id,
+          { status: "confirmed", paymentStatus: "paid" },
+          {
+            type: "payment.confirmed",
+            message: "Comanda e plătită integral cu voucherul; stocul a fost angajat",
+            data: { amountMinor: voucherMinor },
+          },
+          now,
+        );
+      } else if (input.paymentMethod === "cod") {
         await transitionOrder(
           tx,
           order.id,
@@ -1248,7 +1567,12 @@ export class CheckoutService {
       }
 
       await cart.clearAfterOrder(owner);
-      return { orderId: order.id, number, replayed: false, paymentId: isCard ? payment.id : null };
+      return {
+        orderId: order.id,
+        number,
+        replayed: false,
+        paymentId: isCard ? (payment?.id ?? null) : null,
+      };
     });
   }
 }

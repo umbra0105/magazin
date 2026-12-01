@@ -161,6 +161,8 @@ describe("grupul «Clienți» din meniu (Faza 15, același model ca «Catalog»)
       customerSales: "reports.read",
       loyaltyPoints: "loyalty.view",
       loyaltyDebt: "loyalty.view",
+      voucherList: "vouchers.view",
+      voucherDebt: "vouchers.view",
     });
   });
 });

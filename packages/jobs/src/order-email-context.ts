@@ -6,7 +6,9 @@ import {
   isStockAlertRecipient,
   INVOICE_ALERT_TEMPLATE,
   LOYALTY_WARNING_TEMPLATE,
+  formatVoucherCode,
   readLoyaltySettings,
+  voucherLastFour,
   issueRetryTokenFor,
   type DispatchRow,
   type Db,
@@ -73,6 +75,7 @@ const METHOD_LABELS: Record<string, string> = {
   cod: "Ramburs",
   bank_transfer: "Transfer bancar",
   card: "Card online",
+  voucher: "Voucher cadou",
 };
 
 export function formatMoney(minor: number, currency: string, locale: string): string {
@@ -116,8 +119,10 @@ function orderModelOf(summary: OrderSummary, store: StoreEmailSettings): OrderEm
   // transport paletizat (decizia 2026-11-22): rambursul rămâne, dar transportatorul nu acceptă numerar
   const pallet = summary.shipping.kind === "pallet";
   const method = (
-    ["cod", "bank_transfer", "card"].includes(summary.paymentMethod) ? summary.paymentMethod : "cod"
-  ) as "cod" | "bank_transfer" | "card";
+    ["cod", "bank_transfer", "card", "voucher"].includes(summary.paymentMethod)
+      ? summary.paymentMethod
+      : "cod"
+  ) as "cod" | "bank_transfer" | "card" | "voucher";
   const hasOnOrder = summary.lines.some((line) => line.stockState === "on_order");
   // comandă doar cu produse digitale: fără livrare și fără adresă de livrare (Faza 14b)
   const digitalOnly = summary.shipping.kind === "digital";
@@ -154,6 +159,16 @@ function orderModelOf(summary: OrderSummary, store: StoreEmailSettings): OrderEm
         : {}),
       vat: money(summary.totals.taxMinor),
       total: money(summary.totals.totalMinor),
+      ...(summary.voucher
+        ? {
+            voucher: {
+              label: `Voucher cadou …${summary.voucher.lastFour}`,
+              amount: money(-summary.voucher.amountMinor),
+              payable: money(summary.voucher.payableMinor),
+              remaining: money(summary.voucher.remainingMinor),
+            },
+          }
+        : {}),
     },
     payment: {
       method,
@@ -174,7 +189,9 @@ function orderModelOf(summary: OrderSummary, store: StoreEmailSettings): OrderEm
       ? {
           kind: "digital",
           heading: "Livrare",
-          text: "Produsele digitale se primesc în contul tău, fără transport",
+          text: summary.giftVoucherOnly
+            ? "Voucherul cadou se trimite pe email destinatarului, după confirmarea plății, fără transport"
+            : "Produsele digitale se primesc în contul tău, fără transport",
           termText: null,
         }
       : pickup
@@ -212,6 +229,95 @@ const REASON_AUTO: Record<string, string> = {
   card: "Fereastra de plată cu cardul a expirat",
   cod: "Comanda nu a mai putut fi onorată",
 };
+
+/** Șabloanele în care `{{total}}` înseamnă banii de plătit sau plătiți. */
+const MONEY_TEMPLATES: ReadonlySet<string> = new Set([
+  "order.proforma",
+  "order.payment_received",
+  "order.payment_failed",
+]);
+
+/** Contextul emailurilor de voucher: voucherul și destinatarul se REVERIFICĂ la trimitere. */
+async function voucherEmailContext(
+  env: OrderEmailContextEnv,
+  dispatch: DispatchRow,
+  definition: TemplateDefinition,
+): Promise<OrderEmailContextResult> {
+  const store = env.store;
+  const data = asRecord(dispatch.data);
+  const voucherId = typeof data["voucherId"] === "string" ? data["voucherId"] : "";
+  const voucher = voucherId
+    ? await env.db.voucher.findUnique({
+        where: { id: voucherId },
+        select: {
+          code: true,
+          status: true,
+          initialValueMinor: true,
+          balanceMinor: true,
+          expiresAt: true,
+          issuedToEmail: true,
+          message: true,
+          purchasedOrderId: true,
+        },
+      })
+    : null;
+  if (!voucher) return { kind: "skip", reason: "voucherul nu mai există" };
+  if (voucher.status === "cancelled") return { kind: "skip", reason: "voucherul a fost anulat" };
+  const recipient = dispatch.recipient.trim().toLowerCase();
+  const order = dispatch.orderId
+    ? await env.db.order.findUnique({
+        where: { id: dispatch.orderId },
+        select: { number: true, email: true },
+      })
+    : null;
+  const holder = voucher.issuedToEmail?.trim().toLowerCase() ?? null;
+  if (dispatch.template === "voucher.purchased") {
+    if (!order || order.email.trim().toLowerCase() !== recipient) {
+      return { kind: "skip", reason: "destinatarul nu mai e cumpărătorul comenzii" };
+    }
+  } else if (holder !== recipient) {
+    return { kind: "skip", reason: "destinatarul nu mai e cel al voucherului" };
+  }
+  if (
+    dispatch.template === "voucher.expiring" &&
+    (voucher.status !== "active" ||
+      voucher.balanceMinor <= 0 ||
+      voucher.expiresAt.getTime() <= env.now().getTime())
+  ) {
+    return { kind: "skip", reason: "voucherul nu mai are sold de expirat" };
+  }
+  const money = (minor: number) => formatMoney(minor, store.currency, store.locale);
+  const base = origin(env.appUrl);
+  const vars: Record<string, string> = {
+    magazin: store.storeName,
+    valoare: money(voucher.initialValueMinor),
+    sold: money(voucher.balanceMinor),
+    dataExpirare: new Intl.DateTimeFormat(store.locale, {
+      dateStyle: "long",
+      timeZone: store.timeZone,
+    }).format(voucher.expiresAt),
+    link: `${base}/`,
+  };
+  if (dispatch.template === "voucher.received") {
+    // codul întreg doar către destinatar; trimiterea îl scoate și din orice eroare păstrată
+    vars["cod"] = formatVoucherCode(voucher.code);
+    vars["codFaraSeparatori"] = voucher.code;
+    vars["mesaj"] = voucher.message ?? "";
+  } else {
+    vars["codMascat"] = `…${voucherLastFour(voucher.code)}`;
+  }
+  if (dispatch.template === "voucher.purchased") {
+    vars["numar"] = order?.number ?? "";
+    vars["destinatar"] = voucher.issuedToEmail ?? "";
+    vars["link"] = `${base}/comanda/urmarire`;
+  }
+  return {
+    kind: "ready",
+    definition,
+    to: dispatch.recipient,
+    context: { vars, merchant: merchantOf(store), legal: store.legal, order: null },
+  };
+}
 
 export async function buildOrderEmailContext(
   env: OrderEmailContextEnv,
@@ -271,6 +377,15 @@ export async function buildOrderEmailContext(
         order: null,
       },
     };
+  }
+
+  // voucherele cadou (Faza 15c): codul se citește din voucher abia acum; datele din coadă au doar id-ul lui
+  if (
+    dispatch.template === "voucher.received" ||
+    dispatch.template === "voucher.purchased" ||
+    dispatch.template === "voucher.expiring"
+  ) {
+    return voucherEmailContext(env, dispatch, definition);
   }
 
   // --- notificări interne fără comandă (nu se citește nicio comandă) ---
@@ -339,7 +454,12 @@ export async function buildOrderEmailContext(
     magazin: store.storeName,
     client,
     numar: summary.number,
-    total: money(summary.totals.totalMinor),
+    // unde emailul cere sau confirmă bani, suma e cea de plată (totalul fără voucher)
+    total: money(
+      MONEY_TEMPLATES.has(dispatch.template)
+        ? (summary.voucher?.payableMinor ?? summary.totals.totalMinor)
+        : summary.totals.totalMinor,
+    ),
     link: `${base}/comanda/urmarire`,
     metodaPlata: METHOD_LABELS[summary.paymentMethod] ?? summary.paymentMethod,
     linkAdmin: `${base}/admin/comenzi/${order.id}`,
@@ -347,6 +467,15 @@ export async function buildOrderEmailContext(
   };
 
   switch (dispatch.template) {
+    case "order.payment_received":
+      // o comandă acoperită integral de voucher nu are bani de confirmat
+      if (summary.paymentMethod === "voucher") {
+        return { kind: "skip", reason: "comanda a fost plătită integral cu voucher" };
+      }
+      break;
+    case "voucher.forfeited":
+      vars["suma"] = typeof data["amountMinor"] === "number" ? money(data["amountMinor"]) : "";
+      break;
     case "digital.ready": {
       // doar numele produselor (niciodată jetoane sau chei); linkul duce în cont, nu la conținut
       const granted = await env.db.digitalEntitlement.findMany({

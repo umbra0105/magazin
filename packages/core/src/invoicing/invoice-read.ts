@@ -209,7 +209,7 @@ export async function listUninvoicedOrders(
     o."externalId" IS NULL
     AND o.status NOT IN ('cancelled', 'draft', 'returned')
     AND (
-      (o."paymentMethod" IN ('card', 'bank_transfer') AND o."paymentStatus" = 'paid')
+      (o."paymentMethod" IN ('card', 'bank_transfer', 'voucher') AND o."paymentStatus" = 'paid')
       OR (o."paymentMethod" = 'cod' AND (
         NOT EXISTS (SELECT 1 FROM order_line l WHERE l."orderId" = o.id AND l."stockState" = 'on_order')
         OR o."fulfillmentStatus" IN ('in_transit', 'delivered')

@@ -42,6 +42,15 @@ export const PERMISSIONS = {
   "loyalty.view": "Vede punctele de loialitate ale clienților și raportul «datorie în puncte»",
   "loyalty.adjust": "Ajustează manual punctele unui client (cu motiv obligatoriu)",
   "loyalty.configure": "Modifică setările programului «Puncte de loialitate» (doar Owner și Admin)",
+  "vouchers.view": "Vede voucherele cadou și raportul «datorie în vouchere»",
+  "vouchers.adjust": "Scade soldul unui voucher cadou (cu motiv obligatoriu)",
+  "vouchers.cancel":
+    "Anulează un voucher cadou (cu motiv); retragerea în 14 zile cere și payments.refund",
+  "vouchers.reveal_code":
+    "Vede codul întreg al unui voucher cadou (scris în audit); doar Owner și Admin",
+  "vouchers.report.export": "Descarcă raportul «datorie în vouchere»",
+  "vouchers.configure":
+    "Modifică setările voucherelor cadou și activează vânzarea lor (doar Owner și Admin)",
   "content.read": "Vede conținutul (CMS, blog, SEO)",
   "content.write": "Editează conținutul (CMS, blog, SEO)",
   "media.read": "Vede biblioteca media și poate alege fișiere în formulare",
@@ -149,6 +158,10 @@ export const DEFAULT_ROLES: readonly RoleDefinition[] = [
       "discounts.write",
       "loyalty.view",
       "loyalty.adjust",
+      "vouchers.view",
+      "vouchers.adjust",
+      "vouchers.cancel",
+      "vouchers.report.export",
       "reports.read",
     ],
   },
@@ -183,6 +196,7 @@ export const DEFAULT_ROLES: readonly RoleDefinition[] = [
       "customers.read",
       "customers.read_pii",
       "loyalty.view",
+      "vouchers.view",
     ],
   },
   {
@@ -211,6 +225,8 @@ export const DEFAULT_ROLES: readonly RoleDefinition[] = [
       "orders.read",
       "payments.read",
       "loyalty.view",
+      "vouchers.view",
+      "vouchers.report.export",
       "products.cost.view",
     ],
   },

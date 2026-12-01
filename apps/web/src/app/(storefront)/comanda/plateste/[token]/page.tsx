@@ -45,7 +45,12 @@ export default async function PayByLinkPage({ params }: { params: Promise<{ toke
       <p className="max-w-prose text-lg">
         {m.link.body(
           order.number,
-          formatMoney(order.totals.totalMinor, format.currency, format.locale),
+          // suma de plătit în bani: totalul fără partea acoperită de voucher
+          formatMoney(
+            order.voucher?.payableMinor ?? order.totals.totalMinor,
+            format.currency,
+            format.locale,
+          ),
         )}
       </p>
       <PayByLinkButton token={token} />

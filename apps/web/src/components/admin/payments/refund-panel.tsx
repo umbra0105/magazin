@@ -79,13 +79,15 @@ export function RefundForm({
       setProblem(
         result.code === "tooHigh"
           ? m.refund.amountTooHigh
-          : result.code === "notRefundable"
-            ? m.refund.notRefundable
-            : result.code === "amount"
-              ? m.refund.amountInvalid
-              : result.code === "reason"
-                ? m.refund.reasonRequired
-                : m.refund.failed,
+          : result.code === "voucherLive"
+            ? m.refund.voucherLive
+            : result.code === "notRefundable"
+              ? m.refund.notRefundable
+              : result.code === "amount"
+                ? m.refund.amountInvalid
+                : result.code === "reason"
+                  ? m.refund.reasonRequired
+                  : m.refund.failed,
       );
     });
   };

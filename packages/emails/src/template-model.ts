@@ -49,9 +49,20 @@ export interface OrderEmailModel {
     /** TVA-ul inclus în total (informativ). */
     vat: string;
     total: string;
+    /** Voucherul cadou folosit (Faza 15c): e o PLATĂ, deci apare sub total. Lipsește fără voucher. */
+    voucher?: {
+      /** «Voucher cadou …XXXX»: niciodată codul întreg. */
+      label: string;
+      /** Cât s-a plătit cu el, cu minus. */
+      amount: string;
+      /** Ce rămâne de plată în bani. */
+      payable: string;
+      /** Soldul rămas pe voucher după această comandă. */
+      remaining: string;
+    };
   };
   payment: {
-    method: "cod" | "bank_transfer" | "card";
+    method: "cod" | "bank_transfer" | "card" | "voucher";
     methodLabel: string;
     /** Explicația metodei («Plătești în magazin la ridicare»), dacă există. */
     note: string | null;
@@ -124,6 +135,11 @@ export const TEMPLATE_KEYS = [
   "return.cancelled",
   "return.refunded_points",
   "loyalty.expiry_warning",
+  "voucher.received",
+  "voucher.purchased",
+  "voucher.expiring",
+  "voucher.forfeited",
+  "order.voucher_lost",
   "account.welcome",
   "marketing.abandoned_cart_1",
   "marketing.abandoned_cart_2",

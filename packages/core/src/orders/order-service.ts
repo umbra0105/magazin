@@ -5,6 +5,7 @@ import { scheduleOrderEmails } from "../email/order-email-triggers";
 import { scheduleOrderInvoices } from "../invoicing/invoice-schedule";
 import { settleReturnOnRefund } from "../returns/return-settle";
 import { scheduleOrderLoyalty, type LoyaltyPorts } from "../loyalty/order-loyalty";
+import { scheduleOrderVouchers, type VoucherOrderPorts } from "../vouchers/order-vouchers";
 import { OrderError } from "./order-errors";
 import {
   assertTransition,
@@ -71,7 +72,7 @@ export async function transitionOrder(
   if (change.paymentStatus !== undefined) data.paymentStatus = change.paymentStatus;
   if (change.fulfillmentStatus !== undefined) data.fulfillmentStatus = change.fulfillmentStatus;
   await tx.order.update({ where: { id: orderId }, data });
-  await addOrderEvent(tx, orderId, event);
+  await addOrderEvent(tx, orderId, event, now);
   return {
     status: change.status ?? current.status,
     paymentStatus: change.paymentStatus ?? current.paymentStatus,
@@ -148,11 +149,19 @@ export const LOYALTY_PORTS: LoyaltyPorts = {
   },
 };
 
-/** Adaugă o intrare în jurnalul comenzii (timeline); intrările nu se modifică și nu se șterg. */
+export const VOUCHER_ORDER_PORTS: VoucherOrderPorts = {
+  emit: (tx, orderId, event, now) => addOrderEvent(tx, orderId, event, now),
+};
+
+/**
+ * Adaugă o intrare în jurnalul comenzii (timeline); intrările nu se modifică și nu se șterg. `now` e ceasul apelantului,
+ * folosit de legătura cu voucherul (termenul de expirare); lipsă = ora curentă.
+ */
 export async function addOrderEvent(
   tx: Db,
   orderId: string,
   event: OrderEventInput,
+  now: Date = new Date(),
 ): Promise<void> {
   const created = await tx.orderEvent.create({
     data: {
@@ -168,7 +177,7 @@ export async function addOrderEvent(
   // documentele fiscale (proformă, factură, storno) se pun în outbox în aceeași tranzacție; le emite workerul (Faza 13)
   await scheduleOrderInvoices(tx, orderId, { id: created.id, type: event.type });
   // rambursarea unui retur, confirmată: returul se încheie și stornoul parțial se pune în coadă (Faza 14)
-  await settleReturnOnRefund(tx, orderId, { type: event.type, data: event.data });
+  await settleReturnOnRefund(tx, orderId, { type: event.type, data: event.data }, now);
   // accesul digital se acordă sau se retrage la evenimentele de plată, livrare, anulare și rambursare (Faza 14b)
   await scheduleDigitalAccess(
     tx,
@@ -178,4 +187,12 @@ export async function addOrderEvent(
   );
   // punctele de loialitate (Faza 15b): întoarcere, revocare și data acordării, după retur și accesul digital de mai sus
   await scheduleOrderLoyalty(tx, orderId, { type: event.type }, LOYALTY_PORTS);
+  // voucherul cadou folosit pe comandă (Faza 15c): eliberare sau întoarcere pe voucher, după retur
+  await scheduleOrderVouchers(
+    tx,
+    orderId,
+    { type: event.type, data: event.data },
+    VOUCHER_ORDER_PORTS,
+    now,
+  );
 }

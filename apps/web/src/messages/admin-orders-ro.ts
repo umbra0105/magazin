@@ -116,6 +116,7 @@ export const adminOrdersRo = {
   methods: {
     cod: "Ramburs",
     bank_transfer: "Transfer bancar",
+    voucher: "Voucher cadou",
     card: "Card online",
   } as Record<string, string>,
   /** Transport paletizat: același ramburs, doar cu cardul la livrare (transportatorul nu acceptă numerar). */
@@ -257,6 +258,8 @@ export const adminOrdersRo = {
       codFee: "Taxă de ramburs",
       tax: "din care TVA",
       grandTotal: "Total (TVA inclus)",
+      voucher: (lastFour: string) => `Voucher cadou …${lastFour}`,
+      payable: "De plătit în bani",
       editNote:
         "Liniile, prețurile și sumele unei comenzi plasate nu se modifică (afectează banii, stocul și factura). Pentru o comandă nouă, folosește «Duplică».",
     },
@@ -275,6 +278,7 @@ export const adminOrdersRo = {
         euplatesc: "EuPlătesc",
         demo: "DEMO",
         bank_transfer: "Transfer bancar",
+        voucher: "Voucher cadou",
         cod: "Ramburs",
       } as Record<string, string>,
       paymentStatus: {
@@ -296,6 +300,7 @@ export const adminOrdersRo = {
         amount_mismatch: "Suma diferă de total",
         currency_mismatch: "Monedă diferită",
         stock_reservation_lost: "Plată după expirarea rezervării",
+        voucher_balance_lost: "Plată fără soldul de voucher necesar",
         late_payment_cancelled_order: "Plată pe comandă anulată",
         duplicate_payment: "Plată dublă",
         refund_manual_required: "Rambursare manuală necesară",
@@ -423,6 +428,12 @@ export const adminOrdersRo = {
     done: "Comanda a fost anulată.",
     donePaid: "Comanda a fost anulată; plata rămâne încasată, de rambursat.",
     invalid: "Comanda nu mai poate fi anulată (e încheiată sau expediată).",
+    voucherOnlyWarning:
+      "Comanda e plătită integral cu voucher cadou: la anulare, valoarea se întoarce automat pe voucher (dacă nu e expirat sau anulat). Nu există bani de rambursat.",
+    voucherNote:
+      "Partea plătită cu voucher se întoarce automat pe voucher (dacă nu e expirat sau anulat).",
+    voucherUsed:
+      "Comanda a cumpărat un voucher cadou care a fost deja folosit: nu se mai poate anula.",
   },
   refund: {
     title: "Rambursează",
@@ -444,6 +455,8 @@ export const adminOrdersRo = {
     done: "Rambursarea a fost trimisă. Starea ei apare în secțiunea Plată.",
     amountInvalid: "Introdu o sumă în lei, cu cel mult două zecimale, mai mare ca zero.",
     amountTooHigh: "Suma depășește ce a rămas de rambursat.",
+    voucherLive:
+      "Suma atinge banii unui voucher cadou cumpărat și încă valabil. Aceștia se întorc doar prin «Retragere voucher», care îl anulează.",
     overLimit: (remaining: string) =>
       `Suma depășește limita rolului tău (mai poți rambursa ${remaining}). Peste limită rambursează doar un Manager, un Admin sau Owner.`,
     limitUnavailable:

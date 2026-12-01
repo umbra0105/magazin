@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from "@ecom/db";
+import { readVoucherSettings } from "../vouchers/voucher-settings";
 import type { StorageDriver } from "@ecom/integrations";
 import { findRedirectTarget, type RedirectKind } from "../catalog/slug-redirect";
 import { buildStockOverviewRow } from "../inventory/stock-overview";
@@ -209,6 +210,8 @@ export interface ProductPageData {
   seoTitle: string | null;
   seoDescription: string | null;
   isDigital: boolean;
+  /** Produsul «Voucher cadou» (Faza 15c): pagina cere destinatarul și mesajul. */
+  isGiftVoucher?: boolean;
   shippingClass: string;
   energyClass: string | null;
   eprelUrl: string | null;
@@ -699,9 +702,11 @@ export class CatalogReader {
     categories: { path: string; updatedAt: Date }[];
     brands: { slug: string; updatedAt: Date }[];
   }> {
+    // produsul «Voucher cadou» intră în harta sitului doar cât se poate vinde
+    const gifts = (await readVoucherSettings(this.db)).sellable;
     const [products, categories, brands] = await Promise.all([
       this.db.product.findMany({
-        where: { status: "active", deletedAt: null },
+        where: { status: "active", deletedAt: null, ...(gifts ? {} : { isGiftVoucher: false }) },
         orderBy: { id: "asc" },
         take: 50_000,
         select: {
@@ -900,6 +905,7 @@ export class CatalogReader {
         subtitle: true,
         description: true,
         type: true,
+        isGiftVoucher: true,
         shippingClass: true,
         energyClass: true,
         eprelUrl: true,
@@ -977,6 +983,8 @@ export class CatalogReader {
       },
     });
     if (!row) return null;
+    // cât voucherele nu se pot vinde, produsul lor nu are pagină
+    if (row.isGiftVoucher && !(await readVoucherSettings(this.db)).sellable) return null;
 
     const at = this.now();
     const valueText = new Map(
@@ -1118,6 +1126,7 @@ export class CatalogReader {
       seoTitle: row.seoTitle,
       seoDescription: row.seoDescription,
       isDigital: row.type === "digital",
+      ...(row.isGiftVoucher ? { isGiftVoucher: true } : {}),
       shippingClass: row.shippingClass,
       energyClass: row.energyClass,
       eprelUrl: row.eprelUrl,

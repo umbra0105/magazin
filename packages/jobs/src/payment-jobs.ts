@@ -9,6 +9,7 @@ import {
   processPaymentEvent,
   readDemoGuardEnv,
   reconcilePayments,
+  releaseExpiredCardVoucherHolds,
   sweepPaymentEvents,
   sweepRefunds,
   type PaymentProcessorDeps,
@@ -28,12 +29,15 @@ import { startPeriodicJob, type PeriodicJobHandle, type PeriodicJobLogger } from
  *  - `payment-refunds-sweep` (60 s): trimite cererile de rambursare rămase netrimise și trece în «manuală» pe cele trimise și
  *    neconfirmate (fără retrimitere);
  *  - `order-expire-card` (60 s): anulează comenzile cu card după fereastra de reîncercare;
+ *  - `voucher-card-holds` (60 s): eliberează banii din voucher ai comenzilor cu card a căror rezervare a expirat (Faza 15c);
+ *    rulează și cu voucherele oprite, fiindcă ce e deja reținut trebuie să se întoarcă;
  *  - `payment-reconcile` (zilnic, 03:30 ora magazinului): compară plățile în așteptare cu procesatorul.
  */
 export const PAYMENT_JOB_SCHEDULES = {
   eventsSweep: { everyMs: 60_000 },
   refundsSweep: { everyMs: 60_000 },
   expireCard: { everyMs: 60_000 },
+  voucherHolds: { everyMs: 60_000 },
   reconcileDailyAt: "03:30",
 } as const;
 
@@ -114,6 +118,14 @@ export function startPaymentJobsFromEnv(): PaymentJobsHandle {
       initialDelayMs: 40_000,
     }),
     startPeriodicJob({
+      name: "voucher-card-holds",
+      schedule: PAYMENT_JOB_SCHEDULES.voucherHolds,
+      run: () => releaseExpiredCardVoucherHolds(db, { now: new Date() }),
+      summarize: (r) => (r.released === 0 && r.failed === 0 && !r.more ? null : r),
+      logger,
+      initialDelayMs: 55_000,
+    }),
+    startPeriodicJob({
       name: "payment-reconcile",
       schedule: async () => ({
         dailyAt: PAYMENT_JOB_SCHEDULES.reconcileDailyAt,
@@ -129,7 +141,7 @@ export function startPaymentJobsFromEnv(): PaymentJobsHandle {
   ];
   logger.info(
     { jobs: jobs.map((j) => j.name) },
-    "joburile plăților programate (coada payment-events + 4 joburi periodice)",
+    "joburile plăților programate (coada payment-events + 5 joburi periodice)",
   );
   return {
     worker,

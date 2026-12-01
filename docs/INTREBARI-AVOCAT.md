@@ -317,3 +317,9 @@ Răspuns:
 **13.2. Programul de puncte oprit.** Dacă magazinul oprește programul de puncte, exportul nu mai conține secțiunea de puncte, deși istoricul rămâne păstrat în baza de date. Dreptul de acces cere ca istoricul păstrat să fie inclus și în acest caz?
 
 Răspuns:
+
+## 14. Voucherul cadou cumpărat pe site (adăugată în Faza 15c)
+
+**14.1. Bifa legală la cumpărarea unui voucher cadou.** Magazinul vinde vouchere cadou (200 / 500 / 1.000 lei, valabile 365 de zile), trimise imediat pe email destinatarului. Un voucher cumpărat și nefolosit deloc se poate rambursa integral în 14 zile; unul folosit, chiar parțial, nu se mai rambursează. La cumpărare apare o bifă separată de Termeni, nepre-bifată, obligatorie, salvată pe comandă. Textul pentru conținut digital («…îmi pierd dreptul de retragere de 14 zile după începerea livrării») ar contrazice rambursarea voucherului nefolosit, așa că voucherul are text propriu, PROVIZORIU și editabil: «Solicit trimiterea imediată a voucherului cadou și am luat la cunoștință că pot cere rambursarea în 14 zile doar cât timp voucherul nu a fost folosit deloc.» Este corect? Ce formulare recomandați, și ce informații precontractuale trebuie arătate înainte de cumpărare (valabilitatea de 365 de zile, pierderea valorii la expirare, cine poate folosi codul)?
+
+Răspuns:

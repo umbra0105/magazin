@@ -23,6 +23,8 @@ import {
 import { toCheckoutPreviewDto, type CheckoutPreviewDto } from "@/lib/checkout-dto";
 import { getCardPayments } from "@/lib/payments";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
+import { voucherAttempts } from "@/lib/voucher-attempts";
+import { loggableCheckoutError } from "@/lib/voucher-loggable";
 import { getMessages } from "@/messages";
 
 /**
@@ -59,6 +61,8 @@ const previewInput = z.object({
   paymentMethod: z.enum(PAYMENT_METHODS).nullable().optional(),
   vatId: z.string().trim().max(20).nullable().optional(),
   loyaltyPoints: z.number().int().min(0).max(1_000_000_000).optional(),
+  /** Codul de voucher (Faza 15c): vine doar în corpul cererii și nu se loghează. */
+  voucherCode: z.string().trim().min(1).max(100).optional(),
 });
 
 export async function previewCheckoutAction(input: unknown): Promise<PreviewActionResult> {
@@ -68,6 +72,11 @@ export async function previewCheckoutAction(input: unknown): Promise<PreviewActi
   try {
     const { owner } = await resolveCartOwner();
     const vatId = parsed.data.vatId && validateCui(parsed.data.vatId).ok ? parsed.data.vatId : null;
+    // limita de încercări: peste ea codul nu se mai verifică deloc; se numără doar codurile greșite
+    let voucherCode = parsed.data.voucherCode ?? null;
+    const attempts = voucherCode ? await voucherAttempts(owner) : null;
+    const limited = attempts !== null && !(await attempts.allowed());
+    if (limited) voucherCode = null;
     const preview = await getCheckoutService().preview({
       owner,
       destination: parsed.data.destination,
@@ -75,21 +84,32 @@ export async function previewCheckoutAction(input: unknown): Promise<PreviewActi
       paymentMethod: parsed.data.paymentMethod ?? null,
       vatId,
       ...(parsed.data.loyaltyPoints ? { loyaltyPoints: parsed.data.loyaltyPoints } : {}),
+      ...(voucherCode ? { voucherCode } : {}),
     });
+    if (attempts && preview.voucher?.error?.code === "VOUCHER_INVALID") {
+      await attempts.recordFailure();
+    }
     const [format, settings, pickupHours] = await Promise.all([
       getStorefrontFormat(),
       readCheckoutSettings(),
       readPickupHours(getDb()),
     ]);
+    const dto = toCheckoutPreviewDto(preview, { ...format, pickupHours }, settings, {
+      isCompany: vatId !== null,
+    });
     return {
       ok: true,
-      preview: toCheckoutPreviewDto(preview, { ...format, pickupHours }, settings, {
-        isCompany: vatId !== null,
-      }),
+      preview:
+        limited && dto.voucher
+          ? { ...dto, voucher: { ...dto.voucher, errorText: m().errors.VOUCHER_RATE_LIMITED } }
+          : dto,
     };
   } catch (error) {
     if (error instanceof DomainError) return { ok: false, code: "invalid_input" };
-    getLogger().error({ err: error }, "previzualizarea checkout-ului a eșuat");
+    getLogger().error(
+      { err: loggableCheckoutError(error, parsed.data.voucherCode !== undefined) },
+      "previzualizarea checkout-ului a eșuat",
+    );
     return { ok: false, code: "failed" };
   }
 }
@@ -156,8 +176,18 @@ function fail(
 /** Plasează comanda. Totalul, livrarea, metoda de plată și textul acordului se verifică din nou pe server. */
 export async function placeOrderAction(input: unknown): Promise<PlaceActionResult> {
   if (!(await allowCheckoutRequest("place"))) return fail("rateLimited");
+  const hasVoucher =
+    typeof input === "object" &&
+    input !== null &&
+    "voucher" in input &&
+    input.voucher !== undefined;
+  let attempts: Awaited<ReturnType<typeof voucherAttempts>> | null = null;
   try {
     const { owner } = await resolveOwnerForWrite();
+    if (hasVoucher) {
+      attempts = await voucherAttempts(owner);
+      if (!(await attempts.allowed())) return fail("VOUCHER_RATE_LIMITED", { refresh: true });
+    }
     const result = await getCheckoutService().place(owner, input);
     await setOrderAccessCookie(result.orderId);
     if (result.paymentId) {
@@ -175,21 +205,26 @@ export async function placeOrderAction(input: unknown): Promise<PlaceActionResul
     return { ok: true, number: result.number };
   } catch (error) {
     if (error instanceof DomainError) {
+      if (error.code === "VOUCHER_INVALID") await attempts?.recordFailure();
       const issues = (error.details as { issues?: Array<{ path: string }> } | undefined)?.issues;
       const refresh =
-        (error instanceof OrderError || error.code === "LOYALTY_INSUFFICIENT_POINTS") &&
-        [
-          "ORDER_TOTAL_CHANGED",
-          "ORDER_CART_CHANGED",
-          "ORDER_OFFER_UNAVAILABLE",
-          "ORDER_PAYMENT_METHOD_UNAVAILABLE",
-          "ORDER_POINTS_UNAVAILABLE",
-          "ORDER_POINTS_INVALID",
-          "LOYALTY_INSUFFICIENT_POINTS",
-        ].includes(error.code);
+        error.code.startsWith("VOUCHER_") ||
+        ((error instanceof OrderError || error.code === "LOYALTY_INSUFFICIENT_POINTS") &&
+          [
+            "ORDER_TOTAL_CHANGED",
+            "ORDER_CART_CHANGED",
+            "ORDER_OFFER_UNAVAILABLE",
+            "ORDER_PAYMENT_METHOD_UNAVAILABLE",
+            "ORDER_POINTS_UNAVAILABLE",
+            "ORDER_POINTS_INVALID",
+            "LOYALTY_INSUFFICIENT_POINTS",
+          ].includes(error.code));
       return fail(error.code, { fields: issues?.map((issue) => issue.path) ?? [], refresh });
     }
-    getLogger().error({ err: error }, "plasarea comenzii a eșuat");
+    getLogger().error(
+      { err: loggableCheckoutError(error, hasVoucher) },
+      "plasarea comenzii a eșuat",
+    );
     return fail("failed");
   }
 }

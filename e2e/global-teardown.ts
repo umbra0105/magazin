@@ -2,6 +2,7 @@ import { rm } from "node:fs/promises";
 import {
   removeAllE2eDemoPayments,
   removeAllE2eOrders,
+  removeAllE2eVouchers,
   removeE2eDemoCarrier,
   removeE2eDemoInvoicing,
   removeE2eStock,
@@ -24,6 +25,8 @@ export default async function globalTeardown(): Promise<void> {
   await removeE2eDemoCarrier();
   await removeE2eDemoInvoicing();
   const orders = await removeAllE2eOrders();
+  // voucherele rămase fără comandă și produsul «Voucher cadou» (după comenzi, care le referă)
+  await removeAllE2eVouchers();
   if (orders > 0) console.log(`[e2e] șterse ${orders} comenzi E2E rămase`);
   const storage = process.env["E2E_STORAGE_DIR"];
   if (storage && /ecom-e2e-storage$/.test(storage)) {
