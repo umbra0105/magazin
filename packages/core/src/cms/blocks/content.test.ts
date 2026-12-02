@@ -53,8 +53,10 @@ describe("registrul de blocuri", () => {
       const definition = BLOCK_DEFINITIONS[type];
       const defaults = definition.defaults() as Record<string, unknown>;
       expect(definition.schema.safeParse(defaults).success).toBe(true);
+      // opționale în schemă și absente din valorile de pornire, ca blocurile deja salvate să rămână neschimbate
+      const optional = type === "products" ? ["productIds"] : [];
       expect(definition.fields.map((field) => field.name).sort()).toEqual(
-        Object.keys(defaults).sort(),
+        [...Object.keys(defaults), ...optional].sort(),
       );
       for (const field of definition.fields as readonly FieldSpec[]) {
         if (field.kind !== "items") continue;

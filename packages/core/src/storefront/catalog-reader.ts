@@ -453,6 +453,23 @@ export class CatalogReader {
     }
   }
 
+  /**
+   * Produsele alese manual într-un bloc de conținut, în ordinea `ids`: doar cele din listele publice (active, nesterse,
+   * «Voucher cadou» doar cât se vinde) și care se pot comanda. Restul lipsesc, fără eroare.
+   */
+  async listChosen(ids: readonly string[], settings: CatalogSettings): Promise<ListedProduct[]> {
+    if (ids.length === 0) return [];
+    const rows = await this.db.$queryRaw<{ id: string }[]>(
+      Prisma.sql`SELECT p.id FROM product p WHERE ${this.scopeSql({})} AND p.id IN (${Prisma.join([...ids])})`,
+    );
+    const visible = new Set(rows.map((row) => row.id));
+    const listed = await this.listedByIds(
+      ids.filter((id) => visible.has(id)),
+      settings,
+    );
+    return listed.filter((product) => product.availability.purchasable);
+  }
+
   /** Produsele cerute, în ordinea `ids`; cele care nu sunt (sau nu mai sunt) active lipsesc. */
   async listedByIds(ids: readonly string[], settings: CatalogSettings): Promise<ListedProduct[]> {
     if (ids.length === 0) return [];

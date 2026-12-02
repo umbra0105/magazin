@@ -42,6 +42,7 @@ export {
   BLOCK_PRESET_MEDIA_USAGE_PROVIDER,
 } from "./media-usage";
 export type { PageEditorOptions } from "./editor-options";
+export type { ContentProductOption } from "./content-products";
 export { MenuService } from "./menu-service";
 export {
   defaultItems,

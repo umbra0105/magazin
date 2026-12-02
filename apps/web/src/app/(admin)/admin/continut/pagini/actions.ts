@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { getPageService } from "@/lib/cms-admin";
+import { withVisibility } from "@/lib/cms-products";
 import { productFailure as failure } from "@/lib/product-action-support";
 import { withPermission } from "@/lib/session";
 
@@ -110,4 +111,33 @@ export const deleteContentPage = withPermission(
     }
   },
   { action: "cms.page.delete", ...META },
+);
+
+/** Căutarea produselor de pus într-un bloc «Produse»: doar titlu, SKU și dacă se văd azi în magazin. */
+export const searchChosenProducts = withPermission(
+  "content.write",
+  async (input: unknown, subject) => {
+    try {
+      const { q } = z.object({ q: z.string().max(80) }).parse(input);
+      const found = await getPageService().searchProducts(subject, q);
+      return { ok: true as const, products: await withVisibility(found) };
+    } catch (error) {
+      return failure(error);
+    }
+  },
+  { action: "cms.products.search", entity: "product" },
+);
+
+export const describeChosenProducts = withPermission(
+  "content.read",
+  async (input: unknown, subject) => {
+    try {
+      const { ids } = z.object({ ids: z.array(id).max(12) }).parse(input);
+      const found = await getPageService().chosenProducts(subject, ids);
+      return { ok: true as const, products: await withVisibility(found) };
+    } catch (error) {
+      return failure(error);
+    }
+  },
+  { action: "cms.products.read", entity: "product" },
 );

@@ -18,6 +18,7 @@ export type FieldSpec = { readonly name: string; readonly when?: FieldCondition 
   | { readonly kind: "categories"; readonly max: number }
   | { readonly kind: "brands"; readonly max: number }
   | { readonly kind: "collection" }
+  | { readonly kind: "products"; readonly max: number }
   | { readonly kind: "richText" }
   | {
       readonly kind: "items";
@@ -27,11 +28,11 @@ export type FieldSpec = { readonly name: string; readonly when?: FieldCondition 
     }
 );
 
-/** Câmpul se arată (și contează) doar când alt câmp al aceluiași bloc are valoarea dată. */
-export interface FieldCondition {
-  readonly field: string;
-  readonly equals: string;
-}
+/** Câmpul se arată (și contează) doar când alt câmp al aceluiași bloc are (`equals`) sau nu are (`not`) o valoare. */
+export type FieldCondition = { readonly field: string } & (
+  | { readonly equals: string; readonly not?: never }
+  | { readonly not: string; readonly equals?: never }
+);
 
 export interface MediaFieldValue {
   mediaId: string;

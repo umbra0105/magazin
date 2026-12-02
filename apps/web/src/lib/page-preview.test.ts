@@ -1,7 +1,7 @@
 import { defaultHomeBlocks, type Block } from "@ecom/core";
 import { createElement, type ReactNode } from "react";
 import { prerender } from "react-dom/static.edge";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   PARITY_BRANDS,
   PARITY_CHROME,
@@ -121,6 +121,11 @@ async function expectParity(publicHtml: string) {
   expect(insideShell(withoutPreloads(preview))).toBe(withoutPreloads(publicHtml));
   expect(preloads(preview)).toEqual(preloads(publicHtml));
 }
+
+// prima încărcare a paginii transformă tot arborele de componente: sub încărcarea suitei întregi depășește 5 secunde
+beforeAll(async () => {
+  await previewModule();
+}, 60_000);
 
 beforeEach(() => {
   state.requireAdmin.mockReset().mockResolvedValue(SUBJECT);

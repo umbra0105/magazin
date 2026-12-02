@@ -12,6 +12,11 @@ import {
 } from "./blocks/content";
 import type { Block } from "./blocks/definitions";
 import { CMS_TAG, HOME_PAGE_KEY, type PageStatus } from "./constants";
+import {
+  readContentProducts,
+  searchContentProducts,
+  type ContentProductOption,
+} from "./content-products";
 import { defaultHomeBlocks } from "./defaults";
 import { CmsError, cmsValidationError } from "./errors";
 import { assertPageSlug } from "./page-slug";
@@ -142,6 +147,24 @@ export class PageService {
   async editorOptions(subject: PermissionSubject | null): Promise<PageEditorOptions> {
     assertCan(subject, "content.read");
     return readEditorOptions(this.deps.db);
+  }
+
+  /** Căutarea produselor de pus într-un bloc: unealtă de editare, deci cere `content.write`. */
+  async searchProducts(
+    subject: PermissionSubject | null,
+    query: string,
+  ): Promise<ContentProductOption[]> {
+    assertCan(subject, "content.write");
+    return searchContentProducts(this.deps.db, query);
+  }
+
+  /** Numele și SKU-ul produselor deja alese într-un bloc. */
+  async chosenProducts(
+    subject: PermissionSubject | null,
+    ids: readonly string[],
+  ): Promise<ContentProductOption[]> {
+    assertCan(subject, "content.read");
+    return readContentProducts(this.deps.db, ids);
   }
 
   async create(subject: PermissionSubject | null, input: unknown): Promise<{ id: string }> {
