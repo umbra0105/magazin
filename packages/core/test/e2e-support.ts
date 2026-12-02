@@ -683,6 +683,7 @@ export async function readE2eConformity(productSlug: string): Promise<{
 
 /** Rândul media încărcat sub un nume dat (cel mai recent): mărimea originalului curățat și dimensiunile. */
 export async function readE2eMediaByName(originalName: string): Promise<{
+  id: string;
   status: string;
   sizeBytes: number;
   width: number | null;
@@ -691,12 +692,13 @@ export async function readE2eMediaByName(originalName: string): Promise<{
 } | null> {
   return withClient(async (db) => {
     const result = await db.query(
-      `select status, "sizeBytes", width, height, "storageKey" from media
+      `select id, status, "sizeBytes", width, height, "storageKey" from media
        where "originalName" = $1 order by "createdAt" desc limit 1`,
       [originalName],
     );
     return (
       (result.rows[0] as {
+        id: string;
         status: string;
         sizeBytes: number;
         width: number | null;
