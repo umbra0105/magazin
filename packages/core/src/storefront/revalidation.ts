@@ -12,7 +12,7 @@ export const REVALIDATE_PATH = "/api/internal/revalidate";
 export const REVALIDATE_MAX_SKEW_SECONDS = 300;
 const KEY_LABEL = "storefront-revalidate-v1";
 const TAG =
-  /^(catalog|storefront-chrome|(product|product-slug|category|brand):[A-Za-z0-9._/-]{1,100})$/;
+  /^(catalog|storefront-chrome|cms|(product|product-slug|category|brand):[A-Za-z0-9._/-]{1,100})$/;
 
 /** Eticheta cadrului vitrinei (header, footer, meniu, setări de aspect, steaguri). */
 export const STOREFRONT_CHROME_TAG = "storefront-chrome";

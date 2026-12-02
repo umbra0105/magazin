@@ -11,6 +11,7 @@ import {
 } from "../inventory/constants";
 import { getSettingSchema, listSettingKeys } from "../settings/registry";
 import { SYSTEM_GROUP_NAME, SYSTEM_GROUP_SLUG } from "../customers/constants";
+import { seedCmsDefaults } from "../cms/seed";
 
 /** Setări care nu primesc niciun rând din niciun seed (Faza 15c: poarta fiscală a voucherelor). */
 const NEVER_SEEDED: ReadonlySet<string> = new Set(["vouchers.taxMode"]);
@@ -164,6 +165,9 @@ export async function runBaseSeed(db: SeedDb): Promise<BaseSeedResult> {
     });
     brandingCreated = true;
   }
+
+  // Conținutul de pornire (Faza 16a): pagina de start și meniurile; creează doar ce lipsește.
+  await seedCmsDefaults(db);
 
   return {
     permissions: permissions.count,

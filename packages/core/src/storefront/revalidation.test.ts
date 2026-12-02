@@ -72,6 +72,12 @@ describe("etichete permise", () => {
     }
     expect(isRevalidatableTag("settings")).toBe(false);
   });
+
+  it("eticheta conținutului (pagini și meniuri, Faza 16a) e permisă, fără variante", () => {
+    expect(isRevalidatableTag("cms")).toBe(true);
+    expect(isRevalidatableTag("cms:x")).toBe(false);
+    expect(isRevalidatableTag("cmsx")).toBe(false);
+  });
 });
 
 describe("createRemoteRevalidator (din worker)", () => {
