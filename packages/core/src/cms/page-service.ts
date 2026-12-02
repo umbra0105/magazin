@@ -23,6 +23,7 @@ import {
   parseInput,
   syncPageMedia,
 } from "./page-support";
+import { readEditorOptions, type PageEditorOptions } from "./editor-options";
 
 /**
  * Paginile de conținut (Faza 16a). Citirea cere `content.read`, orice scriere cere `content.write`, verificate AICI. Ciorna
@@ -128,6 +129,12 @@ export class PageService {
       skipped,
       publishedAt: row.publishedAt,
     };
+  }
+
+  /** Listele din care se aleg categoriile, mărcile și colecțiile blocurilor (doar nume și adrese). */
+  async editorOptions(subject: PermissionSubject | null): Promise<PageEditorOptions> {
+    assertCan(subject, "content.read");
+    return readEditorOptions(this.deps.db);
   }
 
   async create(subject: PermissionSubject | null, input: unknown): Promise<{ id: string }> {

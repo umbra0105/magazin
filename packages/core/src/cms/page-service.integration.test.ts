@@ -75,6 +75,10 @@ describe("permisiuni (matricea rolurilor)", () => {
       for (const [name, action] of writes(world, viewer, id)) {
         expect(await codeOf(action()), name).toBe("AUTH_FORBIDDEN");
       }
+      expect(await codeOf(world.pages.editorOptions(viewer))).toBe("ok");
+      expect(await codeOf(world.pages.editorOptions(roleSubject("support")))).toBe(
+        "AUTH_FORBIDDEN",
+      );
       expect(await codeOf(world.pages.list(null))).toBe("AUTH_UNAUTHENTICATED");
       for (const [name, action] of writes(world, null, id)) {
         expect(await codeOf(action()), name).toBe("AUTH_UNAUTHENTICATED");

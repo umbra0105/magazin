@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   ADMIN_NAV,
   CATALOG_ITEMS,
+  CONTENT_ITEMS,
   CUSTOMERS_ITEMS,
   ORDERS_ITEMS,
   SETTINGS_ITEMS,
@@ -109,6 +110,7 @@ describe("grupul «Catalog» din meniu", () => {
       "orders",
       "catalog",
       "customers",
+      "content",
       "settings",
     ]);
     const hrefs = ADMIN_NAV.map((e) => e.href);
@@ -164,6 +166,31 @@ describe("grupul «Clienți» din meniu (Faza 15, același model ca «Catalog»)
       voucherList: "vouchers.view",
       voucherDebt: "vouchers.view",
     });
+  });
+});
+
+describe("grupul «Conținut» din meniu (Faza 16a, același model ca «Catalog»)", () => {
+  const group = ADMIN_NAV.find((entry) => entry.id === "content");
+  const pages = adminPages();
+
+  it("are «Pagini» și «Meniuri», cu pagini care există, sub adresa grupului; adresa grupului duce la o pagină", () => {
+    expect(CONTENT_ITEMS.map((item) => [item.id, item.href, item.permission])).toEqual([
+      ["contentPages", "/admin/continut/pagini", "content.read"],
+      ["contentMenus", "/admin/continut/meniuri", "content.read"],
+    ]);
+    const urls = new Set(pages.map((p) => p.url));
+    expect(urls.has(group?.href ?? "/nu-exista")).toBe(true);
+    for (const item of CONTENT_ITEMS) expect(urls.has(item.href), item.href).toBe(true);
+  });
+
+  it("editorul unei pagini și pagina nouă țin evidențiat «Pagini»", () => {
+    expect(activeItemId("/admin/continut/pagini/x", CONTENT_ITEMS)).toBe("contentPages");
+    expect(activeItemId("/admin/continut/pagini/nou", CONTENT_ITEMS)).toBe("contentPages");
+    expect(activeItemId("/admin/continut/meniuri", CONTENT_ITEMS)).toBe("contentMenus");
+  });
+
+  it("blogul rămâne intrare separată până în 16c", () => {
+    expect(ADMIN_NAV.map((entry) => entry.id)).toContain("blog");
   });
 });
 

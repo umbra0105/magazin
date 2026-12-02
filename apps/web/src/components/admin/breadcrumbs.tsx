@@ -25,6 +25,11 @@ export function Breadcrumbs() {
       if (detail !== null) return detail;
       // /admin/produse/stoc/<id variantă>: eticheta «Istoric», nu id-ul tehnic (secțiunea e id-ul elementului din grup)
       if (section === "inventory") return m.inventory.history.breadcrumb;
+      // /admin/continut/pagini/<id>: titlul paginii (înregistrat de editor), nu id-ul tehnic
+      if (section === "contentPages") {
+        if (previous !== null) return null;
+        return raw === "nou" ? m.content.crumbs.newPage : (labels[href] ?? m.content.crumbs.page);
+      }
       if (section !== "allProducts") return null;
       // /admin/produse/import/istoric și /admin/produse/import/istoric/<id>
       if (raw === "istoric" && previous === "import") return m.productImport.history.title;

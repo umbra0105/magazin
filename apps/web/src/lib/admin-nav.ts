@@ -67,7 +67,9 @@ export type AdminNavItemId =
   | "customerSales"
   | "voucherList"
   | "voucherDebt"
-  | "voucherSettings";
+  | "voucherSettings"
+  | "contentPages"
+  | "contentMenus";
 
 /** Orice id cu etichetă în `admin.nav.<id>`. */
 export type AdminNavIcon = AdminNavSectionId | AdminNavItemId;
@@ -244,6 +246,15 @@ export const SETTINGS_ITEMS: readonly AdminNavItem[] = [
   { id: "emailSettings", href: "/admin/setari/email", permission: "email.configure" },
 ];
 
+/**
+ * Ecranele grupului «Conținut» (Faza 16a): paginile din blocuri și meniurile vitrinei. Se văd cu `content.read`; orice
+ * scriere cere `content.write`, verificat pe server. Blogul trece aici în Faza 16c.
+ */
+export const CONTENT_ITEMS: readonly AdminNavItem[] = [
+  { id: "contentPages", href: "/admin/continut/pagini", permission: "content.read" },
+  { id: "contentMenus", href: "/admin/continut/meniuri", permission: "content.read" },
+];
+
 export const ADMIN_NAV: readonly AdminNavEntry[] = [
   { id: "dashboard", href: "/admin" },
   { id: "orders", href: "/admin/comenzi", children: ORDERS_ITEMS },
@@ -252,7 +263,7 @@ export const ADMIN_NAV: readonly AdminNavEntry[] = [
   { id: "discounts", href: "/admin/reduceri", permission: "discounts.read" },
   { id: "reviews", href: "/admin/recenzii", permission: "content.read", feature: "reviews" },
   { id: "blog", href: "/admin/blog", permission: "content.read", feature: "blog" },
-  { id: "content", href: "/admin/continut", permission: "content.read" },
+  { id: "content", href: "/admin/continut", children: CONTENT_ITEMS },
   { id: "media", href: "/admin/media", permission: "media.read" },
   { id: "reports", href: "/admin/rapoarte", permission: "reports.read" },
   { id: "settings", href: "/admin/setari", children: SETTINGS_ITEMS },

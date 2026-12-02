@@ -1,0 +1,506 @@
+"use client";
+
+import { ArrowDown, ArrowUp, ExternalLink, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useRef, useState, useTransition, type FormEvent } from "react";
+import type { BlockType, FieldSpec, PageEditorOptions } from "@ecom/core";
+import { Button, Input, Label, Section, Select, Textarea, buttonVariants } from "@ecom/ui";
+import {
+  deleteContentPage,
+  publishContentPage,
+  saveContentDraft,
+  unpublishContentPage,
+} from "@/app/(admin)/admin/continut/pagini/actions";
+import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import type { ProductActionFailure } from "@/lib/product-action-support";
+import { getMessages } from "@/messages";
+import { BlockFields } from "./block-fields";
+import { ConfirmDialog } from "./confirm-dialog";
+import { FieldError, errorProps, focusFirstError, type FieldErrors } from "./field-error";
+import type { FieldEnvironment } from "./field-types";
+import { PageStatus } from "./page-status";
+
+const m = getMessages().admin.content;
+const e = m.editor;
+
+export interface EditorBlock {
+  id: string;
+  type: BlockType;
+  data: Record<string, unknown>;
+}
+
+export interface BlockDefinitionView {
+  type: BlockType;
+  fields: readonly FieldSpec[];
+  defaults: Record<string, unknown>;
+}
+
+export interface EditorPage {
+  id: string;
+  isHome: boolean;
+  title: string;
+  slug: string;
+  seoTitle: string;
+  seoDescription: string;
+  noindex: boolean;
+  status: "draft" | "published";
+  hasUnpublishedChanges: boolean;
+  /** Adresa publică a variantei publicate; `null` cât pagina nu e publicată. */
+  publishedPath: string | null;
+  blocks: EditorBlock[];
+  skippedCount: number;
+}
+
+export interface PageEditorProps {
+  page: EditorPage;
+  definitions: readonly BlockDefinitionView[];
+  options: PageEditorOptions;
+  thumbs: Readonly<Record<string, string>>;
+  canWrite: boolean;
+  canPickMedia: boolean;
+}
+
+type Draft = Pick<
+  EditorPage,
+  "title" | "slug" | "seoTitle" | "seoDescription" | "noindex" | "blocks"
+>;
+
+const newBlockId = (): string =>
+  `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+
+export function PageEditor(props: PageEditorProps) {
+  return (
+    <UnsavedChangesProvider message={e.leaveWarning}>
+      <Editor {...props} />
+    </UnsavedChangesProvider>
+  );
+}
+
+function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: PageEditorProps) {
+  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+  const initial: Draft = {
+    title: page.title,
+    slug: page.slug,
+    seoTitle: page.seoTitle,
+    seoDescription: page.seoDescription,
+    noindex: page.noindex,
+    blocks: page.blocks,
+  };
+  const [draft, setDraft] = useState<Draft>(initial);
+  const [saved, setSaved] = useState(() => JSON.stringify(initial));
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [problem, setProblem] = useState<string | null>(null);
+  const [status, setStatus] = useState("");
+  const [addType, setAddType] = useState<BlockType>(definitions[0]?.type ?? "richText");
+  const [removing, setRemoving] = useState<number | null>(null);
+  const [confirm, setConfirm] = useState<"unpublish" | "delete" | null>(null);
+  const [newThumbs, setNewThumbs] = useState<Record<string, string>>({});
+  const [pending, startTransition] = useTransition();
+  const dirty = useMemo(() => JSON.stringify(draft) !== saved, [draft, saved]);
+  useDirtyFlag("page", dirty);
+
+  const byType = new Map(definitions.map((definition) => [definition.type, definition]));
+  const nameOf = (type: BlockType) => m.blocks[type].name;
+  const env: FieldEnvironment = {
+    options,
+    thumbs: { ...thumbs, ...newThumbs },
+    setThumb: (mediaId, url) => setNewThumbs((current) => ({ ...current, [mediaId]: url })),
+    canPickMedia,
+  };
+
+  const patch = (change: Partial<Draft>) => {
+    setStatus("");
+    setDraft((current) => ({ ...current, ...change }));
+  };
+  const setBlock = (index: number, data: Record<string, unknown>) => {
+    setStatus("");
+    setDraft((current) => ({
+      ...current,
+      blocks: current.blocks.map((block, i) => (i === index ? { ...block, data } : block)),
+    }));
+  };
+
+  const move = (index: number, delta: number) => {
+    const blocks = [...draft.blocks];
+    const [block] = blocks.splice(index, 1);
+    if (!block) return;
+    blocks.splice(index + delta, 0, block);
+    setErrors({});
+    patch({ blocks });
+    setStatus(e.live.moved(nameOf(block.type), index + delta + 1));
+  };
+
+  const add = () => {
+    const definition = byType.get(addType);
+    if (!definition) return;
+    patch({
+      blocks: [
+        ...draft.blocks,
+        { id: newBlockId(), type: addType, data: structuredClone(definition.defaults) },
+      ],
+    });
+    setStatus(e.live.added(nameOf(addType)));
+  };
+
+  const remove = (index: number) => {
+    const block = draft.blocks[index];
+    setRemoving(null);
+    if (!block) return;
+    setErrors({});
+    patch({ blocks: draft.blocks.filter((_, i) => i !== index) });
+    setStatus(e.live.removed(nameOf(block.type)));
+  };
+
+  const fail = (result: ProductActionFailure) => {
+    const fields: Record<string, string> = result.fields
+      ? { ...result.fields }
+      : result.code.startsWith("CMS_SLUG")
+        ? { slug: result.message ?? "" }
+        : {};
+    setErrors(fields);
+    setProblem(
+      Object.keys(fields).length > 0 ? e.errors.fix : (result.message ?? e.errors.generic),
+    );
+    focusFirstError(formRef.current);
+  };
+
+  /** Salvează sau publică ce e pe ecran; la reușită, starea de pe server se reîncarcă. */
+  const submit = (action: typeof saveContentDraft, done: string) => {
+    const sent = draft;
+    setProblem(null);
+    setStatus("");
+    startTransition(async () => {
+      try {
+        const result = await action({ id: page.id, ...sent });
+        if (!result.ok) return fail(result);
+        setErrors({});
+        setSaved(JSON.stringify(sent));
+        setStatus(done);
+        router.refresh();
+      } catch {
+        setProblem(e.errors.generic);
+      }
+    });
+  };
+
+  const onSave = (event: FormEvent) => {
+    event.preventDefault();
+    if (canWrite) submit(saveContentDraft, e.live.saved);
+  };
+
+  const runConfirmed = () => {
+    const kind = confirm;
+    setConfirm(null);
+    startTransition(async () => {
+      try {
+        if (kind === "delete") {
+          const result = await deleteContentPage({ id: page.id });
+          if (!result.ok) return fail(result);
+          setSaved(JSON.stringify(draft));
+          router.push("/admin/continut/pagini");
+          return;
+        }
+        const result = await unpublishContentPage({ id: page.id });
+        if (!result.ok) return fail(result);
+        setStatus(e.live.unpublished);
+        router.refresh();
+      } catch {
+        setProblem(e.errors.generic);
+      }
+    });
+  };
+
+  const heading = page.isHome ? e.homeTitle : page.title;
+  return (
+    <div className="flex max-w-4xl flex-col gap-6">
+      <header className="flex flex-col gap-3">
+        <Link
+          href="/admin/continut/pagini"
+          className="w-fit rounded-sm text-body text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        >
+          {e.back}
+        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-title">{heading}</h1>
+            <PageStatus status={page.status} unpublished={false} />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {page.publishedPath ? (
+              <a
+                href={page.publishedPath}
+                target="_blank"
+                rel="noopener"
+                className={buttonVariants({ variant: "outline" })}
+              >
+                {e.viewPublished}
+                <ExternalLink aria-hidden="true" className="size-4" />
+              </a>
+            ) : null}
+            {canWrite && !page.isHome && page.status === "published" ? (
+              <Button variant="outline" disabled={pending} onClick={() => setConfirm("unpublish")}>
+                {e.unpublish}
+              </Button>
+            ) : null}
+            {canWrite && !page.isHome ? (
+              <Button variant="destructive" disabled={pending} onClick={() => setConfirm("delete")}>
+                {e.delete}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+        {page.hasUnpublishedChanges ? (
+          <p
+            data-unpublished-changes
+            className="rounded-lg bg-tone-warning-bg p-3 text-body text-tone-warning-fg"
+          >
+            {e.unpublishedChanges}
+          </p>
+        ) : null}
+        {!canWrite ? (
+          <p role="note" className="rounded-lg bg-surface-subtle p-3 text-body">
+            {m.pages.readOnly}
+          </p>
+        ) : null}
+        {page.skippedCount > 0 ? (
+          <p
+            role="alert"
+            className="rounded-lg bg-tone-warning-bg p-3 text-body text-tone-warning-fg"
+          >
+            {e.skipped(page.skippedCount)}
+          </p>
+        ) : null}
+      </header>
+
+      <form ref={formRef} onSubmit={onSave} noValidate className="flex flex-col gap-6">
+        <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
+          <Section id="page-settings" title={e.settings}>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="page-title">{e.name}</Label>
+              <Input
+                id="page-title"
+                value={draft.title}
+                maxLength={200}
+                onChange={(event) => patch({ title: event.target.value })}
+                {...errorProps(errors, "title")}
+              />
+              <FieldError errors={errors} path="title" />
+            </div>
+            {page.isHome ? (
+              <p className="text-body text-ink-secondary">{e.homeAddress}</p>
+            ) : (
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="page-slug">{e.slug}</Label>
+                <Input
+                  id="page-slug"
+                  value={draft.slug}
+                  maxLength={80}
+                  onChange={(event) => patch({ slug: event.target.value })}
+                  {...errorProps(errors, "slug", "page-slug-help")}
+                />
+                <p id="page-slug-help" className="text-label text-ink-secondary">
+                  {e.slugHelp}
+                </p>
+                <FieldError errors={errors} path="slug" />
+              </div>
+            )}
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="page-seo-title">{e.seoTitle}</Label>
+              <Input
+                id="page-seo-title"
+                value={draft.seoTitle}
+                maxLength={200}
+                onChange={(event) => patch({ seoTitle: event.target.value })}
+                {...errorProps(errors, "seoTitle", "page-seo-title-help")}
+              />
+              <p id="page-seo-title-help" className="text-label text-ink-secondary">
+                {e.seoTitleHelp}
+              </p>
+              <FieldError errors={errors} path="seoTitle" />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="page-seo-description">{e.seoDescription}</Label>
+              <Textarea
+                id="page-seo-description"
+                rows={2}
+                value={draft.seoDescription}
+                maxLength={500}
+                onChange={(event) => patch({ seoDescription: event.target.value })}
+                {...errorProps(errors, "seoDescription")}
+              />
+              <FieldError errors={errors} path="seoDescription" />
+            </div>
+            <label className="flex min-h-(--control-h) items-center gap-2 text-body">
+              <input
+                type="checkbox"
+                className="size-4 accent-brand"
+                checked={draft.noindex}
+                onChange={(event) => patch({ noindex: event.target.checked })}
+              />
+              {e.noindex}
+            </label>
+          </Section>
+
+          <Section id="page-blocks" title={e.blocks}>
+            <FieldError errors={errors} path="blocks" />
+            {draft.blocks.length === 0 ? (
+              <p className="text-body text-ink-secondary">{e.noBlocks}</p>
+            ) : null}
+            <ol className="flex flex-col gap-4">
+              {draft.blocks.map((block, index) => {
+                const definition = byType.get(block.type);
+                if (!definition) return null;
+                const name = nameOf(block.type);
+                return (
+                  <li
+                    key={block.id}
+                    data-block={block.type}
+                    className="flex flex-col gap-4 rounded-lg border border-line-subtle p-3 sm:p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-col">
+                        <h3 className="text-section">{e.blockTitle(index + 1, name)}</h3>
+                        <p className="text-label text-ink-secondary">
+                          {m.blocks[block.type].description}
+                        </p>
+                      </div>
+                      {canWrite ? (
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            aria-label={e.moveUp(`${index + 1}. ${name}`)}
+                            disabled={index === 0}
+                            onClick={() => move(index, -1)}
+                          >
+                            <ArrowUp aria-hidden="true" className="size-4" />
+                            {e.moveUpShort}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            aria-label={e.moveDown(`${index + 1}. ${name}`)}
+                            disabled={index === draft.blocks.length - 1}
+                            onClick={() => move(index, 1)}
+                          >
+                            <ArrowDown aria-hidden="true" className="size-4" />
+                            {e.moveDownShort}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={e.remove(`${index + 1}. ${name}`)}
+                            title={e.removeConfirm}
+                            onClick={() => setRemoving(index)}
+                          >
+                            <Trash2 aria-hidden="true" className="size-4" />
+                          </Button>
+                        </div>
+                      ) : null}
+                    </div>
+                    <FieldError errors={errors} path={`blocks.${index}.id`} />
+                    <BlockFields
+                      fields={definition.fields}
+                      data={block.data}
+                      onChange={(data) => setBlock(index, data)}
+                      texts={m.blocks[block.type]}
+                      path={`blocks.${index}.data`}
+                      idBase={`block-${block.id}`}
+                      errors={errors}
+                      env={env}
+                    />
+                  </li>
+                );
+              })}
+            </ol>
+            {canWrite ? (
+              <div className="flex flex-wrap items-end gap-2">
+                <div className="flex min-w-56 flex-col gap-1">
+                  <Label htmlFor="add-block-type">{e.addType}</Label>
+                  <Select
+                    id="add-block-type"
+                    value={addType}
+                    onChange={(event) => setAddType(event.target.value as BlockType)}
+                  >
+                    {definitions.map((definition) => (
+                      <option key={definition.type} value={definition.type}>
+                        {nameOf(definition.type)}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                <Button type="button" variant="outline" onClick={add}>
+                  {e.add}
+                </Button>
+              </div>
+            ) : null}
+          </Section>
+        </fieldset>
+
+        <div
+          data-save-bar
+          className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-2 border-t border-line-control bg-surface-page px-1 py-3"
+        >
+          {problem ? (
+            <p
+              role="alert"
+              data-problem
+              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+            >
+              {problem}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-3">
+            {canWrite ? (
+              <>
+                {/* primul buton de trimitere al formularului: un Enter într-un câmp salvează ciorna, nu publică */}
+                <Button type="submit" variant="outline" disabled={pending}>
+                  {e.saveDraft}
+                </Button>
+                <Button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => submit(publishContentPage, e.live.published)}
+                >
+                  {e.publish}
+                </Button>
+              </>
+            ) : null}
+            {dirty && !pending ? (
+              <span data-unsaved-mark className="text-body text-ink-secondary">
+                {e.unsaved}
+              </span>
+            ) : null}
+            <p role="status" aria-live="polite" className="text-body text-ink-secondary">
+              {pending ? e.saving : status}
+            </p>
+          </div>
+        </div>
+      </form>
+
+      <ConfirmDialog
+        open={removing !== null}
+        title={e.removeTitle}
+        text={e.removeText}
+        confirmLabel={e.removeConfirm}
+        cancelLabel={e.cancel}
+        closeLabel={e.close}
+        onClose={() => setRemoving(null)}
+        onConfirm={() => remove(removing ?? -1)}
+      />
+      <ConfirmDialog
+        open={confirm !== null}
+        title={confirm === "delete" ? e.deleteTitle : e.unpublishTitle}
+        text={confirm === "delete" ? e.deleteText : e.unpublishText}
+        confirmLabel={confirm === "delete" ? e.delete : e.unpublish}
+        cancelLabel={e.cancel}
+        closeLabel={e.close}
+        onClose={() => setConfirm(null)}
+        onConfirm={runConfirmed}
+      />
+    </div>
+  );
+}
