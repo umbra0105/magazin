@@ -190,6 +190,7 @@ test.describe("vederea «Stoc mic» în pagina Stoc", () => {
     expect(items).toEqual([
       "Produse",
       "Categorii",
+      "Colecții", // Faza 16c
       "Branduri",
       "Atribute",
       "Unități de măsură",
