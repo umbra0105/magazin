@@ -4041,3 +4041,50 @@ export async function removeAllE2eVouchers(): Promise<void> {
   });
   await removeE2eVoucherProduct();
 }
+
+/** Tabelele conținutului (Faza 16a), în ordinea în care se inserează (părinții întâi). */
+const CMS_TABLES = ["page", "page_media", "menu", "menu_item"] as const;
+export type E2eCmsSnapshot = Record<(typeof CMS_TABLES)[number], string>;
+
+async function deleteCms(db: { query: (sql: string) => Promise<unknown> }): Promise<void> {
+  for (const table of [...CMS_TABLES].reverse()) await db.query(`delete from ${table}`);
+}
+
+/** Starea conținutului (pagini, imaginile lor, meniuri), ca un fișier care o modifică s-o poată readuce exact. */
+export async function snapshotE2eCms(): Promise<E2eCmsSnapshot> {
+  return withClient(async (db) => {
+    const snapshot = {} as E2eCmsSnapshot;
+    for (const table of CMS_TABLES) {
+      const result = await db.query(
+        `select coalesce(jsonb_agg(to_jsonb(t)), '[]'::jsonb)::text as rows from ${table} t`,
+      );
+      snapshot[table] = result.rows[0]?.rows as string;
+    }
+    return snapshot;
+  });
+}
+
+/** Readuce conținutul la starea salvată (într-o tranzacție); cine îl cheamă invalidează apoi cache-ul serverului. */
+export async function restoreE2eCms(snapshot: E2eCmsSnapshot): Promise<void> {
+  await withClient(async (db) => {
+    await db.query("BEGIN");
+    try {
+      await deleteCms(db);
+      for (const table of CMS_TABLES) {
+        await db.query(
+          `insert into ${table} select * from jsonb_populate_recordset(null::${table}, $1::jsonb)`,
+          [snapshot[table]],
+        );
+      }
+      await db.query("COMMIT");
+    } catch (error) {
+      await db.query("ROLLBACK");
+      throw error;
+    }
+  });
+}
+
+/** Curățarea globală (doar `global-setup`, înaintea seed-ului): fiecare rulare pornește de la conținutul pus de seed. */
+export async function removeAllE2eCms(): Promise<void> {
+  await withClient((db) => deleteCms(db));
+}

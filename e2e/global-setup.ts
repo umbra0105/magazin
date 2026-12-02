@@ -2,6 +2,7 @@ import { execSync } from "node:child_process";
 import { resolve } from "node:path";
 import {
   clearE2eRateLimits,
+  removeAllE2eCms,
   removeAllE2eDemoPayments,
   removeAllE2eOrders,
   removeAllE2eVouchers,
@@ -38,6 +39,9 @@ export default async function globalSetup(): Promise<void> {
   // voucherele rămase fără comandă și produsul «Voucher cadou» (după comenzi, care le referă)
   await removeAllE2eVouchers();
   if (orders > 0) console.log(`[e2e] șterse ${orders} comenzi E2E rămase din rulări anterioare`);
+
+  // Pagini și meniuri rămase dintr-o rulare întreruptă: seed-ul de mai jos le pune la loc pe cele implicite.
+  await removeAllE2eCms();
 
   // Un proxy de încredere: Next adaugă singur `X-Forwarded-For` (IP-ul socketului) când lipsește, iar
   // testele trimit propriul antet ca să aibă IP-uri distincte (limitele pe IP nu se amestecă).
