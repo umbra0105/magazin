@@ -303,3 +303,5 @@ La final de pas: verificarea completă, citită integral (`npm.cmd run verify:fu
 - 2026-12-02 · 16a · vitrina: blocuri, homepage din blocuri cu rezervă, `[slug]`, meniuri, sitemap, cache; paritate cu `main` octet cu octet | 28f5316 | unitare 5157, lint, typecheck, prettier verzi; E2E vitrină pe build de producție 51/51 | S3: 1
 - 2026-12-02 · 16a · admin: grupul «Conținut», pagini, editor de blocuri, meniuri (teste de navigare scrise întâi, 3 roșii) | 6122d53 | unitare 5178, integrare CMS 62/62, lint, typecheck, prettier verzi; fără E2E de admin încă | S3: 1
 - 2026-12-02 · 16a · 🛑 editorul «Text liber»: editorul produselor are butonul de imagine fix; variante A (editor minimal, recomandată) și B (paragrafe simple) | - | - | -
+- 2026-12-02 · 16a · 🛑 rezolvat: utilizatorul a aprobat varianta A (editor minimal pentru «Text liber») și abaterile raportate | - | - | -
+- 2026-12-02 · 16a · «Text liber»: legături doar https:// sau interne, refuzate pe server (16 teste roșii înainte); editorul minimal cu dialog propriu | 7509e7c, 2713f50 | unitare 5197, integrare CMS 63/63, lint, typecheck, prettier verzi | S3: 1
