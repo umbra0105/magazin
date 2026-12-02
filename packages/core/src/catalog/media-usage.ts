@@ -1,10 +1,21 @@
 import type { PrismaClient } from "@ecom/db";
-import { createPageMediaUsageProvider, PAGE_MEDIA_USAGE_PROVIDER } from "../cms/media-usage";
+import {
+  BLOCK_PRESET_MEDIA_USAGE_PROVIDER,
+  createBlockPresetMediaUsageProvider,
+  createPageMediaUsageProvider,
+  PAGE_MEDIA_USAGE_PROVIDER,
+} from "../cms/media-usage";
 import { MediaUsageRegistry, type MediaUsage, type MediaUsageProvider } from "../media/usage";
 
 type Db = Pick<
   PrismaClient,
-  "productMedia" | "productDescriptionMedia" | "partsDiagram" | "category" | "brand" | "pageMedia"
+  | "productMedia"
+  | "productDescriptionMedia"
+  | "partsDiagram"
+  | "category"
+  | "brand"
+  | "pageMedia"
+  | "blockPresetMedia"
 >;
 
 export const PRODUCT_MEDIA_USAGE_PROVIDER = "product-media";
@@ -187,6 +198,7 @@ export const MEDIA_REFERENCING_MODELS: Readonly<Record<string, string>> = {
   Category: CATEGORY_MEDIA_USAGE_PROVIDER,
   Brand: BRAND_MEDIA_USAGE_PROVIDER,
   PageMedia: PAGE_MEDIA_USAGE_PROVIDER,
+  BlockPresetMedia: BLOCK_PRESET_MEDIA_USAGE_PROVIDER,
 };
 
 /**
@@ -201,5 +213,6 @@ export function createMediaUsageRegistry(db: Db): MediaUsageRegistry {
   registry.register(createCategoryMediaUsageProvider(db));
   registry.register(createBrandMediaUsageProvider(db));
   registry.register(createPageMediaUsageProvider(db));
+  registry.register(createBlockPresetMediaUsageProvider(db));
   return registry;
 }

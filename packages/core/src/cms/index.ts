@@ -1,5 +1,5 @@
 export * from "./constants";
-export { CmsError, cmsIssuesOf, type CmsErrorCode, type CmsIssue } from "./errors";
+export { CMS_ERROR_CODES, CmsError, cmsIssuesOf, type CmsErrorCode, type CmsIssue } from "./errors";
 export {
   assertPageSlug,
   isPageSlugShape,
@@ -28,8 +28,21 @@ export {
   type SkippedBlock,
 } from "./blocks/content";
 export { defaultHomeBlocks, DEFAULT_MENU_ITEMS } from "./defaults";
-export { PageService, type CmsDeps, type PageEditorData, type PageListItem } from "./page-service";
+export {
+  PageService,
+  type CmsDeps,
+  type PageDeps,
+  type PageEditorData,
+  type PageListItem,
+} from "./page-service";
+export { PAGE_TEMPLATES, type PageTemplate, type StoreIdentity } from "./templates/registry";
+export { PresetService, type PresetListItem } from "./preset-service";
+export {
+  createBlockPresetMediaUsageProvider,
+  BLOCK_PRESET_MEDIA_USAGE_PROVIDER,
+} from "./media-usage";
 export type { PageEditorOptions } from "./editor-options";
+export type { ContentProductOption } from "./content-products";
 export { MenuService } from "./menu-service";
 export {
   defaultItems,

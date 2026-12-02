@@ -1,7 +1,8 @@
 import { revalidateTag } from "next/cache";
-import { MenuService, PageService } from "@ecom/core";
+import { MenuService, PageService, PresetService } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getAudit } from "./admin-writes";
+import { getSettings } from "./services";
 
 /**
  * Serviciile de conținut din admin: audit și invalidarea cache-ului vitrinei (`revalidateTag`). Permisiunile se verifică
@@ -15,5 +16,13 @@ const deps = () => ({
   },
 });
 
-export const getPageService = (): PageService => new PageService(deps());
+export const getPageService = (): PageService =>
+  new PageService({
+    ...deps(),
+    identity: async () => {
+      const general = await getSettings().getGroup("general");
+      return { storeName: general.storeName, tagline: general.storeTagline };
+    },
+  });
 export const getMenuService = (): MenuService => new MenuService(deps());
+export const getPresetService = (): PresetService => new PresetService(deps());

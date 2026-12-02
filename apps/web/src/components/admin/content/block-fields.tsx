@@ -17,6 +17,7 @@ import {
 import { FieldError, type FieldErrors } from "./field-error";
 import type { FieldControlProps, FieldEnvironment } from "./field-types";
 import { MediaField } from "./media-field";
+import { ProductsField } from "./products-field";
 import { RichTextField } from "./rich-text-field";
 
 const m = getMessages().admin.content;
@@ -147,9 +148,17 @@ export const FIELD_CONTROLS: Readonly<
   categories: RecordListField,
   brands: RecordListField,
   collection: CollectionField,
+  products: ProductsField,
   richText: RichTextField,
   items: ItemsField,
 };
+
+/** Condiția din registru: câmpul se arată doar când alt câmp are (sau nu are) o valoare. */
+export function isFieldShown(field: FieldSpec, data: Data): boolean {
+  const when = field.when;
+  if (!when) return true;
+  return when.not === undefined ? data[when.field] === when.equals : data[when.field] !== when.not;
+}
 
 /** Câmpurile unui bloc (sau ale unui element din listă), în ordinea din registru. */
 export function BlockFields({
@@ -166,7 +175,7 @@ export function BlockFields({
   return (
     <div className="flex flex-col gap-4">
       {fields
-        .filter((field) => !field.when || data[field.when.field] === field.when.equals)
+        .filter((field) => isFieldShown(field, data))
         .map((field) => {
           const key = `${labelPrefix}${field.name}`;
           const Control = FIELD_CONTROLS[field.kind];

@@ -20,6 +20,7 @@ import {
   type CmsWorld,
 } from "../test-utils/cms-fixtures";
 import { inRolledBackTransaction } from "../test-utils/rollback";
+import { PresetService } from "./preset-service";
 
 /**
  * Un fișier folosit într-o pagină (ciornă SAU varianta publicată) nu se poate șterge din bibliotecă; se verifică prin
@@ -45,6 +46,7 @@ afterAll(async () => {
 
 type Context = CmsWorld & {
   library: MediaLibraryService;
+  presets: PresetService;
   usage: MediaUsageRegistry;
   remove: (mediaId: string) => Promise<readonly { label: string; href?: string }[] | "deleted">;
 };
@@ -66,6 +68,7 @@ async function run<T>(fn: (context: Context) => Promise<T>): Promise<T> {
       ...world,
       library,
       usage,
+      presets: new PresetService({ db: tx, audit: new AuditService(world.audit) }),
       remove: async (mediaId) => {
         try {
           await library.delete(owner, mediaId);
@@ -78,6 +81,39 @@ async function run<T>(fn: (context: Context) => Promise<T>): Promise<T> {
     });
   });
 }
+
+describe("providerul de utilizare media al blocurilor salvate", () => {
+  it("un fișier dintr-un bloc salvat nu se poate șterge; refuzul numește toate locurile; fără ele, se șterge", async () => {
+    await run(async (c) => {
+      const media = await cmsMedia(c.tx);
+      const { id: presetId } = await c.presets.create(c.editor, {
+        name: "Banner de vară",
+        block: heroBlock(media.id),
+      });
+      expect(await c.remove(media.id)).toEqual([
+        {
+          kind: "block_preset",
+          label: "Bloc salvat: Banner de vară",
+          href: "/admin/continut/blocuri",
+        },
+      ]);
+      const copy = await c.presets.instantiate(c.editor, presetId);
+      const { id } = await makePage(c, { title: "Despre", blocks: [copy] });
+      expect(await c.remove(media.id)).toMatchObject([
+        { label: "Pagină: Despre" },
+        { label: "Bloc salvat: Banner de vară" },
+      ]);
+      await c.pages.delete(c.editor, id);
+      expect(await c.remove(media.id)).toHaveLength(1);
+      await c.presets.delete(c.editor, presetId);
+      expect(await c.remove(media.id)).toBe("deleted");
+    });
+  });
+
+  it("providerul e în registrul real al nucleului", () => {
+    expect(createMediaUsageRegistry(db).names).toContain("block-preset-media");
+  });
+});
 
 describe("providerul de utilizare media al paginilor", () => {
   it("un fișier din ciornă (nepublicat) nu se poate șterge; refuzul numește pagina și duce la editarea ei", async () => {

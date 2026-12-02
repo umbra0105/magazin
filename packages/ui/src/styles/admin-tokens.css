@@ -18,6 +18,18 @@ html:has([data-surface="admin"]) {
   color-scheme: light dark;
 }
 
+/*
+ * Banda previzualizării ciornei stă deasupra VITRINEI: ia tema sistemului doar pentru ea, fără să schimbe
+ * `color-scheme` al paginii de dedesubt.
+ */
+html:has([data-preview-banner]) {
+  color-scheme: normal;
+}
+
+[data-preview-banner] {
+  color-scheme: light dark;
+}
+
 [data-surface="admin"] {
   /* ── Suprafețe ── */
   --surface-page: light-dark(#ffffff, #121315);

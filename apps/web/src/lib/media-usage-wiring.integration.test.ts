@@ -15,6 +15,10 @@ describe("aplicația: registrul de utilizare media", () => {
     expect(getMediaUsageRegistry().names).toContain("page-media");
   });
 
+  it("conține providerul blocurilor salvate (Faza 16b)", () => {
+    expect(getMediaUsageRegistry().names).toContain("block-preset-media");
+  });
+
   it("e același obiect la fiecare apel (un singur registru per proces)", () => {
     expect(getMediaUsageRegistry()).toBe(getMediaUsageRegistry());
   });

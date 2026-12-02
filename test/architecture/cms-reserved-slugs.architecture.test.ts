@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_MENU_ITEMS, defaultHomeBlocks } from "../../packages/core/src/cms/defaults";
 import { isPageSlugShape, RESERVED_PAGE_SLUGS } from "../../packages/core/src/cms/page-slug";
 import { legacyAdminRedirects } from "../../apps/web/src/lib/admin-redirects";
+import { adminPrivateHeaders } from "../../apps/web/src/lib/admin-headers";
 
 /**
  * Paginile de conținut răspund la «/<slug>» (ruta dinamică de nivel superior). Rutele din cod au prioritate, deci o pagină
@@ -92,6 +93,7 @@ describe("adresele rezervate ale paginilor (sursa reală)", () => {
     const sources = [
       ...[...config.matchAll(/source:\s*"(\/[^"]*)"/g)].map((m) => m[1] as string),
       ...legacyAdminRedirects().map((redirect) => redirect.source),
+      ...adminPrivateHeaders().map((rule) => rule.source),
     ];
     expect(sources.length).toBeGreaterThan(3);
     const prefixes = [...new Set(sources.map((source) => source.split("/")[1] ?? ""))];

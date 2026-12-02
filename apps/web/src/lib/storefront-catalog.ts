@@ -70,6 +70,13 @@ export const listProductsCached = unstable_cache(
   CACHE,
 );
 
+/** Produsele alese manual într-un bloc de conținut, în ordinea aleasă; cele care nu se mai văd lipsesc. */
+export const listChosenProductsCached = unstable_cache(
+  (ids: readonly string[], format: StorefrontFormat) => getCatalogReader().listChosen(ids, format),
+  ["catalog-chosen"],
+  CACHE,
+);
+
 export const getFacetsCached = unstable_cache(
   (scope: ListingScope) => getCatalogReader().getFacets(scope),
   ["catalog-facets"],

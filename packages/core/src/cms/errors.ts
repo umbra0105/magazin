@@ -1,14 +1,20 @@
 import { DomainError, ValidationError } from "@ecom/shared";
 
-export type CmsErrorCode =
-  | "CMS_PAGE_NOT_FOUND"
-  | "CMS_SLUG_INVALID"
-  | "CMS_SLUG_RESERVED"
-  | "CMS_SLUG_TAKEN"
-  | "CMS_HOME_PROTECTED"
-  | "CMS_MENU_UNKNOWN"
-  | "CMS_MENU_TOO_DEEP"
-  | "CMS_MENU_TARGET_MISSING";
+/** Lista la rulare: testul acțiunilor din admin verifică fiecare cod. */
+export const CMS_ERROR_CODES = [
+  "CMS_PAGE_NOT_FOUND",
+  "CMS_SLUG_INVALID",
+  "CMS_SLUG_RESERVED",
+  "CMS_SLUG_TAKEN",
+  "CMS_HOME_PROTECTED",
+  "CMS_PRESET_NOT_FOUND",
+  "CMS_PRESET_NAME_TAKEN",
+  "CMS_PRESET_INVALID",
+  "CMS_MENU_UNKNOWN",
+  "CMS_MENU_TOO_DEEP",
+  "CMS_MENU_TARGET_MISSING",
+] as const;
+export type CmsErrorCode = (typeof CMS_ERROR_CODES)[number];
 
 export class CmsError extends DomainError {
   declare readonly code: CmsErrorCode;

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { adminPrivateHeaders } from "./src/lib/admin-headers";
 import { legacyAdminRedirects } from "./src/lib/admin-redirects";
 import { pageExtensionsFor } from "./src/lib/page-extensions";
 
@@ -39,17 +40,10 @@ const nextConfig: NextConfig = {
   async redirects() {
     return legacyAdminRedirects();
   },
-  // Zona de admin: niciodată în cache partajat sau de browser și niciodată indexată.
+  // Zona de admin: niciodată în cache partajat sau de browser și niciodată indexată (`/admin`, `/admin/:path*`,
+  // `/api/admin/:path*`; lista în `src/lib/admin-headers.ts`).
   async headers() {
-    const privateNoIndex = [
-      { key: "Cache-Control", value: "no-store, max-age=0" },
-      { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
-    ];
-    return [
-      { source: "/admin", headers: privateNoIndex },
-      { source: "/admin/:path*", headers: privateNoIndex },
-      { source: "/api/admin/:path*", headers: privateNoIndex },
-    ];
+    return adminPrivateHeaders();
   },
   experimental: {
     // Cu middleware, Next păstrează în memorie corpul cererii și îl TRUNCHIAZĂ la limită în tăcere, ÎNAINTE de orice

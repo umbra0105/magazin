@@ -102,6 +102,50 @@ describe("cleanupE2eUsers", () => {
     expect(media.rowCount).toBe(0);
   });
 
+  it("șterge blocurile salvate de test și pe cele care folosesc fișiere ale conturilor de test", async () => {
+    const userId = `u-${suffix}-b2`;
+    await insertUser(userId, `e2e-bloc-${suffix}@example.test`);
+    const mediaId = `mb-${suffix}`;
+    await client.query(
+      `insert into media (id, status, mime, "sizeBytes", width, height, checksum, "originalName",
+         "storageKey", variants, alt, tags, "uploadedById", "createdAt", "updatedAt")
+       values ($1, 'ready', 'image/png', 100, 10, 10, $2, 'x.png', $3, '[]'::jsonb, '', '{}', $4, now(), now())`,
+      [mediaId, "d".repeat(64), `public/media/${mediaId}/original.png`, userId],
+    );
+    // unul cu nume de test, altul cu nume oarecare, dar care folosește fișierul contului de test; al treilea rămâne
+    const presets = [
+      [`bp-${suffix}-a`, `e2e-proba-${suffix}`],
+      [`bp-${suffix}-b`, `proba-${suffix}`],
+      [`bp-${suffix}-c`, `pastrat-${suffix}`],
+    ];
+    for (const [id, name] of presets) {
+      await client.query(
+        `insert into block_preset (id, name, type, data, "updatedAt")
+         values ($1, $2, 'richText', '{"html":""}'::jsonb, now())`,
+        [id, name],
+      );
+    }
+    await client.query(`insert into block_preset_media ("presetId", "mediaId") values ($1, $2)`, [
+      presets[1]?.[0],
+      mediaId,
+    ]);
+
+    try {
+      await cleanupE2eUsers(url);
+
+      const left = await client.query(`select id from block_preset where id = any($1::text[])`, [
+        presets.map(([id]) => id),
+      ]);
+      expect(left.rows.map((r: { id: string }) => r.id)).toEqual([presets[2]?.[0]]);
+      const media = await client.query(`select 1 from media where id = $1`, [mediaId]);
+      expect(media.rowCount).toBe(0);
+    } finally {
+      await client.query(`delete from block_preset where id = any($1::text[])`, [
+        presets.map(([id]) => id),
+      ]);
+    }
+  });
+
   it("refuză o bază fără „test” în nume", async () => {
     await expect(cleanupE2eUsers("postgres://u:p@localhost:5432/ecom")).rejects.toThrow();
   });

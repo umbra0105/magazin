@@ -34,7 +34,9 @@ export const BENEFIT_ICONS = [
 ] as const;
 export type BenefitIcon = (typeof BENEFIT_ICONS)[number];
 
-export const PRODUCT_SOURCES = ["recommended", "new", "collection"] as const;
+export const PRODUCT_SOURCES = ["recommended", "new", "collection", "manual"] as const;
+
+const MAX_CHOSEN_PRODUCTS = 12;
 export type ProductSource = (typeof PRODUCT_SOURCES)[number];
 
 const SELECTION_MODES = ["auto", "manual"] as const;
@@ -83,12 +85,19 @@ const products = z
     count: intBetween(4, 12),
     linkLabel: optionalText(60),
     linkHref: linkValue,
+    // lipsește din blocurile de dinainte de sursa «manual»: nu primește valoare implicită, ca ele să rămână neschimbate
+    productIds: recordIds(MAX_CHOSEN_PRODUCTS).optional(),
   })
   .superRefine(pairedLink("linkLabel", "linkHref"))
   .superRefine((value, context) => {
     if (value.source === "collection" && value.collectionId === null) {
       context.addIssue({ code: "custom", path: ["collectionId"], message: "Alege colecția." });
     }
+    const chosen = value.productIds ?? [];
+    const problem = (message: string) =>
+      context.addIssue({ code: "custom", path: ["productIds"], message });
+    if (value.source === "manual" && chosen.length === 0) problem("Alege cel puțin un produs.");
+    if (new Set(chosen).size !== chosen.length) problem("Un produs e ales de două ori.");
   });
 
 const benefit = z.strictObject({
@@ -206,7 +215,13 @@ export const BLOCK_DEFINITIONS = {
       text("text", 200),
       { name: "source", kind: "choice", options: PRODUCT_SOURCES },
       { name: "collectionId", kind: "collection", when: { field: "source", equals: "collection" } },
-      { name: "count", kind: "integer", min: 4, max: 12 },
+      {
+        name: "productIds",
+        kind: "products",
+        max: MAX_CHOSEN_PRODUCTS,
+        when: { field: "source", equals: "manual" },
+      },
+      { name: "count", kind: "integer", min: 4, max: 12, when: { field: "source", not: "manual" } },
       ...button("linkLabel", "linkHref"),
     ] satisfies FieldSpec[],
     defaults: (): z.input<typeof products> => ({

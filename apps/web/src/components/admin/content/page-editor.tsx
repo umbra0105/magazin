@@ -1,25 +1,32 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ExternalLink, Trash2 } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useTransition, type FormEvent } from "react";
-import type { BlockType, FieldSpec, PageEditorOptions } from "@ecom/core";
+import type { Block, BlockType, FieldSpec, PageEditorOptions } from "@ecom/core";
 import { Button, Input, Label, Section, Select, Textarea, buttonVariants } from "@ecom/ui";
 import {
+  applyContentTemplate,
   deleteContentPage,
   publishContentPage,
   saveContentDraft,
   unpublishContentPage,
 } from "@/app/(admin)/admin/continut/pagini/actions";
+import { saveBlockPreset } from "@/app/(admin)/admin/continut/blocuri/actions";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
 import type { ProductActionFailure } from "@/lib/product-action-support";
+import type { TemplateView } from "@/lib/cms-templates";
 import { getMessages } from "@/messages";
+import { ApplyTemplateDialog } from "./apply-template-dialog";
+import { BlockCard } from "./block-card";
 import { BlockFields } from "./block-fields";
 import { ConfirmDialog } from "./confirm-dialog";
 import { FieldError, errorProps, focusFirstError, type FieldErrors } from "./field-error";
 import type { FieldEnvironment } from "./field-types";
+import { InsertPresetDialog } from "./insert-preset-dialog";
 import { PageStatus } from "./page-status";
+import { PresetNameDialog } from "./preset-name-dialog";
 
 const m = getMessages().admin.content;
 const e = m.editor;
@@ -57,6 +64,7 @@ export interface PageEditorProps {
   definitions: readonly BlockDefinitionView[];
   options: PageEditorOptions;
   thumbs: Readonly<Record<string, string>>;
+  templates: readonly TemplateView[];
   canWrite: boolean;
   canPickMedia: boolean;
 }
@@ -77,7 +85,8 @@ export function PageEditor(props: PageEditorProps) {
   );
 }
 
-function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: PageEditorProps) {
+function Editor(props: PageEditorProps) {
+  const { page, definitions, options, thumbs, templates, canWrite, canPickMedia } = props;
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const initial: Draft = {
@@ -96,6 +105,10 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
   const [addType, setAddType] = useState<BlockType>(definitions[0]?.type ?? "richText");
   const [removing, setRemoving] = useState<number | null>(null);
   const [confirm, setConfirm] = useState<"unpublish" | "delete" | null>(null);
+  const [choosingTemplate, setChoosingTemplate] = useState(false);
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
+  const [savingBlock, setSavingBlock] = useState<EditorBlock | null>(null);
+  const [inserting, setInserting] = useState(false);
   const [newThumbs, setNewThumbs] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
   const dirty = useMemo(() => JSON.stringify(draft) !== saved, [draft, saved]);
@@ -145,6 +158,32 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
     setStatus(e.live.added(nameOf(addType)));
   };
 
+  const toggle = (id: string) =>
+    setCollapsed((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
+  /** O copie în aceeași pagină, cu identificator nou, imediat după original. */
+  const duplicate = (index: number) => {
+    const block = draft.blocks[index];
+    if (!block) return;
+    const blocks = [...draft.blocks];
+    blocks.splice(index + 1, 0, { ...structuredClone(block), id: newBlockId() });
+    setErrors({});
+    patch({ blocks });
+    setStatus(e.live.duplicated(nameOf(block.type), index + 2));
+  };
+
+  /** Copia unui bloc salvat, primită de la server, la sfârșitul paginii. */
+  const insert = (name: string, block: Block, blockThumbs: Record<string, string>) => {
+    setInserting(false);
+    setNewThumbs((current) => ({ ...current, ...blockThumbs }));
+    patch({ blocks: [...draft.blocks, block as unknown as EditorBlock] });
+    setStatus(m.presets.live.inserted(name));
+  };
+
   const remove = (index: number) => {
     const block = draft.blocks[index];
     setRemoving(null);
@@ -161,6 +200,13 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
         ? { slug: result.message ?? "" }
         : {};
     setErrors(fields);
+    // un card restrâns cu o eroare se extinde singur, ca focusul să ajungă la câmp
+    const broken = new Set(
+      Object.keys(fields).map(
+        (path) => draft.blocks[Number(/^blocks\.(\d+)\./.exec(path)?.[1])]?.id,
+      ),
+    );
+    setCollapsed((current) => new Set([...current].filter((id) => !broken.has(id))));
     setProblem(
       Object.keys(fields).length > 0 ? e.errors.fix : (result.message ?? e.errors.generic),
     );
@@ -179,6 +225,27 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
         setErrors({});
         setSaved(JSON.stringify(sent));
         setStatus(done);
+        router.refresh();
+      } catch {
+        setProblem(e.errors.generic);
+      }
+    });
+  };
+
+  /** Șablonul se aplică pe server peste ciorna salvată; pe ecran se schimbă doar blocurile. */
+  const applyTemplate = (template: TemplateView) => {
+    setChoosingTemplate(false);
+    setProblem(null);
+    setStatus("");
+    startTransition(async () => {
+      try {
+        const result = await applyContentTemplate({ id: page.id, templateId: template.id });
+        if (!result.ok) return fail(result);
+        const blocks = result.blocks as unknown as EditorBlock[];
+        setErrors({});
+        setDraft((current) => ({ ...current, blocks }));
+        setSaved((current) => JSON.stringify({ ...(JSON.parse(current) as Draft), blocks }));
+        setStatus(e.live.templateApplied(template.name));
         router.refresh();
       } catch {
         setProblem(e.errors.generic);
@@ -346,7 +413,30 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
             </label>
           </Section>
 
-          <Section id="page-blocks" title={e.blocks}>
+          <Section
+            id="page-blocks"
+            title={e.blocks}
+            action={
+              canWrite ? (
+                <div className="flex flex-col items-start gap-1 sm:items-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={dirty || pending}
+                    aria-describedby={dirty ? "apply-template-hint" : undefined}
+                    onClick={() => setChoosingTemplate(true)}
+                  >
+                    {m.templates.apply}
+                  </Button>
+                  {dirty ? (
+                    <p id="apply-template-hint" className="text-label text-ink-secondary">
+                      {m.templates.saveFirst}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null
+            }
+          >
             <FieldError errors={errors} path="blocks" />
             {draft.blocks.length === 0 ? (
               <p className="text-body text-ink-secondary">{e.noBlocks}</p>
@@ -355,55 +445,22 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
               {draft.blocks.map((block, index) => {
                 const definition = byType.get(block.type);
                 if (!definition) return null;
-                const name = nameOf(block.type);
                 return (
-                  <li
+                  <BlockCard
                     key={block.id}
-                    data-block={block.type}
-                    className="flex flex-col gap-4 rounded-lg border border-line-subtle p-3 sm:p-4"
+                    id={block.id}
+                    type={block.type}
+                    data={block.data}
+                    index={index}
+                    total={draft.blocks.length}
+                    expanded={!collapsed.has(block.id)}
+                    canWrite={canWrite}
+                    onToggle={() => toggle(block.id)}
+                    onMove={(delta) => move(index, delta)}
+                    onDuplicate={() => duplicate(index)}
+                    onSavePreset={() => setSavingBlock(block)}
+                    onRemove={() => setRemoving(index)}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-col">
-                        <h3 className="text-section">{e.blockTitle(index + 1, name)}</h3>
-                        <p className="text-label text-ink-secondary">
-                          {m.blocks[block.type].description}
-                        </p>
-                      </div>
-                      {canWrite ? (
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            aria-label={e.moveUp(`${index + 1}. ${name}`)}
-                            disabled={index === 0}
-                            onClick={() => move(index, -1)}
-                          >
-                            <ArrowUp aria-hidden="true" className="size-4" />
-                            {e.moveUpShort}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            aria-label={e.moveDown(`${index + 1}. ${name}`)}
-                            disabled={index === draft.blocks.length - 1}
-                            onClick={() => move(index, 1)}
-                          >
-                            <ArrowDown aria-hidden="true" className="size-4" />
-                            {e.moveDownShort}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            aria-label={e.remove(`${index + 1}. ${name}`)}
-                            title={e.removeConfirm}
-                            onClick={() => setRemoving(index)}
-                          >
-                            <Trash2 aria-hidden="true" className="size-4" />
-                          </Button>
-                        </div>
-                      ) : null}
-                    </div>
                     <FieldError errors={errors} path={`blocks.${index}.id`} />
                     <BlockFields
                       fields={definition.fields}
@@ -415,7 +472,7 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
                       errors={errors}
                       env={env}
                     />
-                  </li>
+                  </BlockCard>
                 );
               })}
             </ol>
@@ -437,6 +494,9 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
                 </div>
                 <Button type="button" variant="outline" onClick={add}>
                   {e.add}
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setInserting(true)}>
+                  {m.presets.insert.title}
                 </Button>
               </div>
             ) : null}
@@ -472,6 +532,32 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
                 </Button>
               </>
             ) : null}
+            {dirty || pending ? (
+              <Button
+                type="button"
+                variant="ghost"
+                disabled
+                aria-describedby={dirty && !pending ? "preview-hint" : undefined}
+              >
+                {m.preview.open}
+                <ExternalLink aria-hidden="true" className="size-4" />
+              </Button>
+            ) : (
+              <a
+                href={`/admin/previzualizare/pagini/${page.id}`}
+                target="_blank"
+                rel="noopener"
+                className={buttonVariants({ variant: "ghost" })}
+              >
+                {m.preview.open}
+                <ExternalLink aria-hidden="true" className="size-4" />
+              </a>
+            )}
+            {dirty && !pending ? (
+              <span id="preview-hint" data-preview-hint className="text-body text-ink-secondary">
+                {m.preview.saveFirst}
+              </span>
+            ) : null}
             {dirty && !pending ? (
               <span data-unsaved-mark className="text-body text-ink-secondary">
                 {e.unsaved}
@@ -484,6 +570,32 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
         </div>
       </form>
 
+      {savingBlock ? (
+        <PresetNameDialog
+          title={m.presets.save.title}
+          note={m.presets.save.note}
+          confirmLabel={m.presets.save.confirm}
+          onSubmit={(name) =>
+            saveBlockPreset({ name, block: { type: savingBlock.type, data: savingBlock.data } })
+          }
+          onDone={(name) => {
+            setSavingBlock(null);
+            setStatus(m.presets.live.saved(name));
+          }}
+          onClose={() => setSavingBlock(null)}
+        />
+      ) : null}
+      {inserting ? (
+        <InsertPresetDialog onInsert={insert} onClose={() => setInserting(false)} />
+      ) : null}
+      {choosingTemplate ? (
+        <ApplyTemplateDialog
+          templates={templates}
+          blockCount={draft.blocks.length + page.skippedCount}
+          onClose={() => setChoosingTemplate(false)}
+          onConfirm={applyTemplate}
+        />
+      ) : null}
       <ConfirmDialog
         open={removing !== null}
         title={e.removeTitle}

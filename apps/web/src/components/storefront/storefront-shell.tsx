@@ -19,6 +19,7 @@ export function StorefrontShell({
   children,
   minimal = false,
   backToCart = true,
+  consent = true,
 }: {
   chrome: StorefrontChrome;
   year: number;
@@ -27,6 +28,8 @@ export function StorefrontShell({
   minimal?: boolean;
   /** Doar cu `minimal`: legătura «Înapoi la coș» (pagina ofertei o scoate: clientul nu are coș). */
   backToCart?: boolean;
+  /** `false` în previzualizarea ciornei: bannerul de cookie-uri (și ce încarcă el) nu se pune. */
+  consent?: boolean;
 }) {
   return (
     <div
@@ -83,7 +86,7 @@ export function StorefrontShell({
           variant={chrome.footerVariant}
         />
       )}
-      <ConsentBanner />
+      {consent ? <ConsentBanner /> : null}
     </div>
   );
 }

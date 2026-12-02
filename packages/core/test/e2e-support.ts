@@ -4090,3 +4090,75 @@ export async function restoreE2eCms(snapshot: E2eCmsSnapshot): Promise<void> {
 export async function removeAllE2eCms(): Promise<void> {
   await withClient((db) => deleteCms(db));
 }
+
+/**
+ * Produse active, negestionate și în stoc (slug `e2e-ales-<tag>-N`, SKU `E2E-ALES-<TAG>-N`), pentru blocul «Produse» cu
+ * produse alese manual. Se șterg cu `removeE2eProducts`. Întoarce adresele și titlurile, în ordinea creării.
+ */
+export async function seedE2eChosenProducts(
+  tag: string,
+  count: number,
+): Promise<{ slug: string; title: string }[]> {
+  const products: { slug: string; title: string }[] = [];
+  await withClient(async (db) => {
+    for (let n = 1; n <= count; n++) {
+      const slug = `e2e-ales-${tag}-${n}`;
+      const title = `Ales ${tag} număr ${n}`;
+      trackedProducts.add(slug);
+      products.push({ slug, title });
+      const product = await db.query(
+        `insert into product (id, slug, title, status, "manageStock", "stockStatus", "publishedAt", "updatedAt")
+         values (gen_random_uuid()::text, $1, $2, 'active', false, 'instock', now(), now()) returning id`,
+        [slug, title],
+      );
+      await db.query(
+        `insert into product_variant (id, "productId", sku, price, "costPrice", "costPriceDate", "isDefault", "updatedAt")
+         values (gen_random_uuid()::text, $1, $2, 12345, $3, now(), true, now())`,
+        [product.rows[0]?.id as string, `E2E-ALES-${tag}-${n}`.toUpperCase(), E2E_COST_SENTINEL],
+      );
+    }
+  });
+  return products;
+}
+
+/** Starea unui produs de probă, scrisă direct în bază; cine o cheamă invalidează apoi cache-ul catalogului. */
+export async function setE2eProductStatus(slug: string, status: "draft" | "active"): Promise<void> {
+  await withClient(async (db) => {
+    await db.query(`update product set status = $2, "updatedAt" = now() where slug = $1`, [
+      slug,
+      status,
+    ]);
+  });
+}
+
+/** Blocurile salvate ale unui fișier de teste (nume care conțin eticheta lui). */
+export async function removeE2eBlockPresets(tag: string): Promise<void> {
+  await withClient(async (db) => {
+    await db.query(
+      `delete from block_preset where name like 'e2e-%' and position($1 in name) > 0`,
+      [tag],
+    );
+  });
+}
+
+/** Un bloc salvat scris direct în baza de TEST (capturile fazei), cu legăturile lui media. */
+export async function insertE2eBlockPreset(
+  name: string,
+  type: string,
+  data: unknown,
+  mediaIds: readonly string[] = [],
+): Promise<void> {
+  await withClient(async (db) => {
+    const row = await db.query(
+      `insert into block_preset (id, name, type, data, "updatedAt")
+       values (gen_random_uuid()::text, $1, $2, $3::jsonb, now()) returning id`,
+      [name, type, JSON.stringify(data)],
+    );
+    for (const mediaId of mediaIds) {
+      await db.query(`insert into block_preset_media ("presetId", "mediaId") values ($1, $2)`, [
+        row.rows[0]?.id as string,
+        mediaId,
+      ]);
+    }
+  });
+}
