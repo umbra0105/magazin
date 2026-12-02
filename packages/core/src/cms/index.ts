@@ -1,5 +1,5 @@
 export * from "./constants";
-export { CmsError, cmsIssuesOf, type CmsErrorCode, type CmsIssue } from "./errors";
+export { CMS_ERROR_CODES, CmsError, cmsIssuesOf, type CmsErrorCode, type CmsIssue } from "./errors";
 export {
   assertPageSlug,
   isPageSlugShape,
