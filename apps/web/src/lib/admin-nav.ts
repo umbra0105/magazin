@@ -72,7 +72,8 @@ export type AdminNavItemId =
   | "contentMenus"
   | "contentBlocks"
   | "contentBanners"
-  | "contentBlog";
+  | "contentBlog"
+  | "contentFaq";
 
 /** Orice id cu etichetă în `admin.nav.<id>`. */
 export type AdminNavIcon = AdminNavSectionId | AdminNavItemId;
@@ -251,8 +252,9 @@ export const SETTINGS_ITEMS: readonly AdminNavItem[] = [
 ];
 
 /**
- * Ecranele grupului «Conținut»: paginile din blocuri, meniurile, bannerele și blogul. Se văd cu `content.read`; orice
- * scriere cere `content.write`, verificat pe server. «Blog» apare doar cu flag-ul `blog`.
+ * Ecranele grupului «Conținut»: paginile din blocuri, meniurile, bannerele, blogul și întrebările frecvente. Se văd cu
+ * `content.read`; orice scriere cere `content.write`, verificat pe server. «Blog» și «Întrebări frecvente» apar doar cu
+ * flag-ul lor.
  */
 export const CONTENT_ITEMS: readonly AdminNavItem[] = [
   { id: "contentPages", href: "/admin/continut/pagini", permission: "content.read" },
@@ -260,6 +262,12 @@ export const CONTENT_ITEMS: readonly AdminNavItem[] = [
   { id: "contentBlocks", href: "/admin/continut/blocuri", permission: "content.read" },
   { id: "contentBanners", href: "/admin/continut/bannere", permission: "content.read" },
   { id: "contentBlog", href: "/admin/continut/blog", permission: "content.read", feature: "blog" },
+  {
+    id: "contentFaq",
+    href: "/admin/continut/intrebari-frecvente",
+    permission: "content.read",
+    feature: "faq",
+  },
 ];
 
 export const ADMIN_NAV: readonly AdminNavEntry[] = [

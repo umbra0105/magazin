@@ -19,6 +19,8 @@ export const CMS_ERROR_CODES = [
   "CMS_BLOG_ALREADY_PUBLISHED",
   "CMS_BLOG_CATEGORY_NOT_FOUND",
   "CMS_BLOG_CATEGORY_IN_USE",
+  "CMS_FAQ_NOT_FOUND",
+  "CMS_FAQ_CATEGORY_NOT_FOUND",
 ] as const;
 export type CmsErrorCode = (typeof CMS_ERROR_CODES)[number];
 

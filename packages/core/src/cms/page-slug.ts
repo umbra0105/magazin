@@ -9,7 +9,7 @@ import { CmsError } from "./errors";
  * `cms-reserved-slugs` citește dosarele de rute și pică dacă o rută nouă de nivel superior lipsește de aici.
  *
  * Adresele de conținut planificate în `docs/03` §1, care nu sunt rute în cod (`contact`, `despre-noi`, `livrare-si-plata`,
- * `intrebari-frecvente`, `garantii`, `politica-cookie-uri`, `politica-de-retur`, `gdpr`, `anpc`), rămân LIBERE: sunt pagini.
+ * `garantii`, `politica-cookie-uri`, `politica-de-retur`, `gdpr`, `anpc`), rămân LIBERE: sunt pagini.
  * `termeni-si-conditii` și `politica-de-confidentialitate` sunt rute statice provizorii (înlocuite în 16d), deci rezervate.
  */
 export const RESERVED_PAGE_SLUGS: ReadonlySet<string> = new Set([
@@ -45,8 +45,10 @@ export const RESERVED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   "galerie-vitrina",
   "media",
   "storage",
-  // planificate (`docs/03` §1): blog, fluxuri, pagini de stare
+  // blogul și întrebările frecvente (Faza 16c)
   "blog",
+  "intrebari-frecvente",
+  // planificate (`docs/03` §1): fluxuri, pagini de stare
   "feed",
   "404",
   "500",

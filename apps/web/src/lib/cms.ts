@@ -97,10 +97,12 @@ export const defaultMenus = (): StorefrontMenus => ({
   "header-extra": publicItems(defaultItems("header-extra")),
 });
 
-// `blog` e în cheie: la schimbarea flag-ului se citesc alte intrări, deci legăturile spre blog apar și dispar imediat
+// flag-urile `blog` și `faq` sunt în cheie: la schimbarea lor se citesc alte intrări, deci legăturile spre ele apar și
+// dispar imediat
 const readMenusCached = unstable_cache(
-  (blog: boolean) => {
+  (blog: boolean, faq: boolean) => {
     void blog;
+    void faq;
     return reader().getMenus();
   },
   ["cms-menus"],
@@ -110,7 +112,8 @@ const readMenusCached = unstable_cache(
 /** Meniurile vitrinei; dacă nu se pot citi, legăturile implicite (doar spre pagini care există). */
 export async function getStorefrontMenus(): Promise<StorefrontMenus> {
   try {
-    return await readMenusCached(await getFeatureFlags().isEnabled("blog"));
+    const flags = getFeatureFlags();
+    return await readMenusCached(await flags.isEnabled("blog"), await flags.isEnabled("faq"));
   } catch (error) {
     getLogger().warn(
       { err: error },

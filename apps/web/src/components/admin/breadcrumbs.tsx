@@ -37,6 +37,11 @@ export function Breadcrumbs() {
         if (raw === "categorii") return m.blog.categoriesTitle;
         return labels[href] ?? m.blog.crumb;
       }
+      // /admin/continut/intrebari-frecvente/{nou,<id>}
+      if (section === "contentFaq") {
+        if (previous !== null) return null;
+        return raw === "nou" ? m.faq.editor.createTitle : (labels[href] ?? m.faq.crumb);
+      }
       // /admin/continut/bannere/<id>: numele bannerului
       if (section === "contentBanners") {
         if (previous !== null) return null;

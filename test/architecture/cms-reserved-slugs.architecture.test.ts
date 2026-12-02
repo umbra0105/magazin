@@ -21,7 +21,6 @@ const FREE_FOR_PAGES = [
   "contact",
   "despre-noi",
   "livrare-si-plata",
-  "intrebari-frecvente",
   "garantii",
   "politica-cookie-uri",
   "politica-de-retur",

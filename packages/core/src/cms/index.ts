@@ -97,6 +97,9 @@ export {
   BLOG_SEO_TITLE_MAX,
   BLOG_TITLE_MAX,
 } from "./constants";
+export { readPublicFaq, type PublicFaqGroup } from "./faq-public";
+export { FaqService, type FaqEditorData, type FaqOverview, type FaqStatus } from "./faq-service";
+export { FAQ_CATEGORY_NAME_MAX, FAQ_QUESTION_MAX } from "./constants";
 export type { PageEditorOptions } from "./editor-options";
 export type { ContentProductOption } from "./content-products";
 export { MenuService } from "./menu-service";

@@ -16,6 +16,7 @@ import { adminShippingRo } from "./admin-shipping-ro";
 import { adminVouchersRo } from "./admin-vouchers-ro";
 import { adminBannersRo } from "./admin-banners-ro";
 import { adminBlogRo } from "./admin-blog-ro";
+import { adminFaqRo } from "./admin-faq-ro";
 import { adminCollectionsRo } from "./admin-collections-ro";
 import { adminContentRo } from "./admin-content-ro";
 
@@ -159,6 +160,7 @@ export const ro = {
     collections: adminCollectionsRo,
     banners: adminBannersRo,
     blog: adminBlogRo,
+    faq: adminFaqRo,
     /** Comenzile și emailurile lor (Faza 11): textele stau în `admin-orders-ro.ts`. */
     orders: adminOrdersRo,
     /** Livrare și AWB (Faza 12): textele stau în `admin-shipping-ro.ts`. */
@@ -248,6 +250,7 @@ export const ro = {
       contentBlocks: "Blocuri salvate",
       contentBanners: "Bannere",
       contentBlog: "Blog",
+      contentFaq: "Întrebări frecvente",
       reports: "Rapoarte",
       settings: "Setări",
       users: "Utilizatori și roluri",
@@ -3941,6 +3944,13 @@ export const ro = {
     announcementLabel: "Anunț",
     /** Butonul unui banner de campanie cu legătură. */
     bannerAction: "Vezi oferta",
+    faq: {
+      title: "Întrebări frecvente",
+      description: (storeName: string) =>
+        `Răspunsuri la întrebările frecvente despre ${storeName}.`,
+      other: "Alte întrebări",
+      empty: "Încă nu sunt întrebări.",
+    },
     blog: {
       title: "Blog",
       description: (storeName: string) => `Articole de la ${storeName}.`,

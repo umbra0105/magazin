@@ -59,6 +59,19 @@ export function articleLd(input: {
   };
 }
 
+/** `FAQPage` doar din întrebările afișate (cele publicate); răspunsul e HTML-ul curățat din pagină. */
+export function faqLd(items: readonly { question: string; answerHtml: string }[]): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answerHtml },
+    })),
+  };
+}
+
 export function breadcrumbList(base: string, items: { name: string; href: string }[]): JsonLd {
   return {
     "@context": "https://schema.org",

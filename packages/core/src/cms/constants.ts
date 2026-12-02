@@ -51,6 +51,8 @@ export const BLOG_COVER_ALT_MAX = 160;
 export const BLOG_SEO_TITLE_MAX = 200;
 export const BLOG_SEO_DESCRIPTION_MAX = 500;
 export const BLOG_CATEGORY_NAME_MAX = 80;
+export const FAQ_QUESTION_MAX = 300;
+export const FAQ_CATEGORY_NAME_MAX = 80;
 
 /** Eticheta de cache a conținutului public (pagini, pagina de start, meniuri). */
 export const CMS_TAG = "cms";

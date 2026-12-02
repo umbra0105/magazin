@@ -2783,3 +2783,33 @@ model BlogPostMedia {
   @@index([mediaId])
   @@map("blog_post_media")
 }
+
+/// Categoriile întrebărilor frecvente (Faza 16c, flag `faq`)
+model FaqCategory {
+  id        String   @id @default(cuid())
+  name      String
+  sortOrder Int      @default(0)
+  questions Faq[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("faq_category")
+}
+
+/// O întrebare frecventă. `answer` e HTML sanitizat, fără imagini, scris doar prin serviciu.
+model Faq {
+  id         String       @id @default(cuid())
+  categoryId String?
+  category   FaqCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  question   String
+  answer     String
+  position   Int          @default(0)
+  /// "draft" | "published" (CHECK în migrație)
+  status     String       @default("draft")
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([categoryId, position])
+  @@index([status])
+  @@map("faq")
+}

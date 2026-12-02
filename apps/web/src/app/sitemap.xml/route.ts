@@ -1,12 +1,14 @@
 import { loadEnv } from "@ecom/config";
-import { CmsPublicReader } from "@ecom/core";
+import { CmsPublicReader, isReservedPageSlug } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getLogger } from "@ecom/shared";
 import { blogSitemap } from "@/lib/blog";
+import { faqInSitemap } from "@/lib/faq";
 import { getCatalogReader } from "@/lib/storefront-catalog";
 import { renderSitemap, type SitemapEntry } from "@/lib/seo-files";
 import {
   BLOG_PATH,
+  FAQ_PATH,
   SHOP_PATH,
   blogCategoryHref,
   blogPostHref,
@@ -20,7 +22,9 @@ export const dynamic = "force-dynamic";
 /** Paginile de conținut publicate și indexabile; dacă nu se pot citi, harta sitului rămâne cu catalogul. */
 async function contentPages() {
   try {
-    return await new CmsPublicReader(getDb()).listSitemapPages();
+    const pages = await new CmsPublicReader(getDb()).listSitemapPages();
+    // o adresă devenită rută a aplicației (de exemplu «blog») nu mai e a paginii
+    return pages.filter((page) => !isReservedPageSlug(page.slug));
   } catch (error) {
     getLogger().warn({ err: error }, "nu pot citi paginile de conținut pentru sitemap");
     return [];
@@ -30,15 +34,17 @@ async function contentPages() {
 /** Sitemap-ul catalogului din date reale: adresa canonică a fiecărui produs, categorie și marcă, cu `lastmod` și imaginea principală. */
 export async function GET(): Promise<Response> {
   const base = loadEnv().APP_URL.replace(/\/+$/, "");
-  const [source, pages, blog] = await Promise.all([
+  const [source, pages, blog, faq] = await Promise.all([
     getCatalogReader().listSitemapSource(),
     contentPages(),
     blogSitemap(),
+    faqInSitemap(),
   ]);
   const entries: SitemapEntry[] = [
     { loc: `${base}/` },
     { loc: `${base}${SHOP_PATH}` },
     ...pages.map((p) => ({ loc: `${base}/${p.slug}`, lastmod: p.publishedAt })),
+    ...(faq ? [{ loc: `${base}${FAQ_PATH}` }] : []),
     // doar cu flag-ul `blog` pornit; doar articolele vizibile acum
     ...(blog
       ? [
