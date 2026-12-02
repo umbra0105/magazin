@@ -30,6 +30,11 @@ export function Breadcrumbs() {
         if (previous !== null) return null;
         return raw === "nou" ? m.content.crumbs.newPage : (labels[href] ?? m.content.crumbs.page);
       }
+      // /admin/continut/bannere/<id>: numele bannerului
+      if (section === "contentBanners") {
+        if (previous !== null) return null;
+        return raw === "nou" ? m.banners.form.createTitle : (labels[href] ?? m.banners.crumb);
+      }
       // /admin/produse/colectii/<id>: numele colecției (înregistrat de pagină)
       if (section === "collections") {
         if (previous !== null) return null;
