@@ -419,7 +419,7 @@ Moderare (aprobă/respinge/editează) · răspuns public · marcaj „achiziție
 - Meniuri (header, footer, mobil) cu editor de arbore
 - Blog: articole, categorii, autori, programare
 - FAQ
-- Bannere și pop-up-uri cu programare și targetare
+- Bannere și pop-up-uri cu programare și targetare _(Faza 16c: anunț și banner de campanie, programabile, în «Conținut» → «Bannere», cu `content.read` / `content.write`; locuri: bara de anunț, deasupra paginii de start, deasupra listei din categorii; un singur banner pe loc: prioritate, apoi startul cel mai recent; datele se scriu în ora magazinului (`regional.timezone`); un anunț programat activ trece peste cel din Setări → Aspect. Pop-up-urile rămân în Faza 17)_
 - Bibliotecă media cu foldere, căutare, optimizare automată
 - Pagini legale cu versiuni (important juridic: să știi ce versiune a acceptat clientul)
 
