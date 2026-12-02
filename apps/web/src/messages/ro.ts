@@ -15,6 +15,7 @@ import { adminLoyaltyRo } from "./admin-loyalty-ro";
 import { adminShippingRo } from "./admin-shipping-ro";
 import { adminVouchersRo } from "./admin-vouchers-ro";
 import { adminBannersRo } from "./admin-banners-ro";
+import { adminBlogRo } from "./admin-blog-ro";
 import { adminCollectionsRo } from "./admin-collections-ro";
 import { adminContentRo } from "./admin-content-ro";
 
@@ -157,6 +158,7 @@ export const ro = {
     content: adminContentRo,
     collections: adminCollectionsRo,
     banners: adminBannersRo,
+    blog: adminBlogRo,
     /** Comenzile și emailurile lor (Faza 11): textele stau în `admin-orders-ro.ts`. */
     orders: adminOrdersRo,
     /** Livrare și AWB (Faza 12): textele stau în `admin-shipping-ro.ts`. */
@@ -234,7 +236,6 @@ export const ro = {
       customerSales: "Vânzări per grup",
       discounts: "Reduceri",
       reviews: "Recenzii",
-      blog: "Blog",
       loyaltyPoints: "Puncte",
       loyaltyDebt: "Datorie în puncte",
       loyaltySettings: "Puncte de loialitate",
@@ -246,6 +247,7 @@ export const ro = {
       contentMenus: "Meniuri",
       contentBlocks: "Blocuri salvate",
       contentBanners: "Bannere",
+      contentBlog: "Blog",
       reports: "Rapoarte",
       settings: "Setări",
       users: "Utilizatori și roluri",

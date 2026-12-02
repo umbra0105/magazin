@@ -436,7 +436,7 @@ export class BlogService {
         select: { id: true },
       }),
     );
-    await this.record(subject, "cms.blog.category.create", "blog_category", row.id, {});
+    await this.record(subject, "cms.blog.categories.create", "blog_category", row.id, {});
     await this.refresh();
     return row;
   }
@@ -463,7 +463,7 @@ export class BlogService {
       }),
     );
     if (!changed) return;
-    await this.record(subject, "cms.blog.category.update", "blog_category", id, {
+    await this.record(subject, "cms.blog.categories.update", "blog_category", id, {
       after: { changed },
     });
     await this.refresh();
@@ -495,7 +495,7 @@ export class BlogService {
       return to;
     });
     if (position === null) return;
-    await this.record(subject, "cms.blog.category.move", "blog_category", id, {
+    await this.record(subject, "cms.blog.categories.move", "blog_category", id, {
       after: { position },
     });
     await this.refresh();
@@ -512,7 +512,7 @@ export class BlogService {
       if (row._count.posts > 0) throw inUse(row.name, row._count.posts);
       await tx.blogCategory.delete({ where: { id } });
     });
-    await this.record(subject, "cms.blog.category.delete", "blog_category", id, {});
+    await this.record(subject, "cms.blog.categories.delete", "blog_category", id, {});
     await this.refresh();
   }
 

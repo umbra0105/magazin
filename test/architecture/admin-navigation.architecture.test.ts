@@ -179,7 +179,9 @@ describe("grupul «Conținut» din meniu (Faza 16a, același model ca «Catalog�
       ["contentMenus", "/admin/continut/meniuri", "content.read"],
       ["contentBlocks", "/admin/continut/blocuri", "content.read"],
       ["contentBanners", "/admin/continut/bannere", "content.read"],
+      ["contentBlog", "/admin/continut/blog", "content.read"],
     ]);
+    expect(CONTENT_ITEMS.find((item) => item.id === "contentBlog")?.feature).toBe("blog");
     const urls = new Set(pages.map((p) => p.url));
     expect(urls.has(group?.href ?? "/nu-exista")).toBe(true);
     for (const item of CONTENT_ITEMS) expect(urls.has(item.href), item.href).toBe(true);
@@ -193,8 +195,10 @@ describe("grupul «Conținut» din meniu (Faza 16a, același model ca «Catalog�
     expect(activeItemId("/admin/continut/bannere/nou", CONTENT_ITEMS)).toBe("contentBanners");
   });
 
-  it("blogul rămâne intrare separată până în 16c", () => {
-    expect(ADMIN_NAV.map((entry) => entry.id)).toContain("blog");
+  it("blogul e element al grupului, nu intrare separată; ecranele lui țin evidențiat «Blog»", () => {
+    expect(ADMIN_NAV.map((entry) => entry.id as string)).not.toContain("blog");
+    expect(activeItemId("/admin/continut/blog/categorii", CONTENT_ITEMS)).toBe("contentBlog");
+    expect(activeItemId("/admin/continut/blog/x", CONTENT_ITEMS)).toBe("contentBlog");
   });
 });
 

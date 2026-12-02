@@ -19,7 +19,6 @@ export type AdminNavSectionId =
   | "customers"
   | "discounts"
   | "reviews"
-  | "blog"
   | "content"
   | "media"
   | "reports"
@@ -72,7 +71,8 @@ export type AdminNavItemId =
   | "contentPages"
   | "contentMenus"
   | "contentBlocks"
-  | "contentBanners";
+  | "contentBanners"
+  | "contentBlog";
 
 /** Orice id cu etichetă în `admin.nav.<id>`. */
 export type AdminNavIcon = AdminNavSectionId | AdminNavItemId;
@@ -251,14 +251,15 @@ export const SETTINGS_ITEMS: readonly AdminNavItem[] = [
 ];
 
 /**
- * Ecranele grupului «Conținut» (Faza 16a): paginile din blocuri și meniurile vitrinei. Se văd cu `content.read`; orice
- * scriere cere `content.write`, verificat pe server. Blogul trece aici în Faza 16c.
+ * Ecranele grupului «Conținut»: paginile din blocuri, meniurile, bannerele și blogul. Se văd cu `content.read`; orice
+ * scriere cere `content.write`, verificat pe server. «Blog» apare doar cu flag-ul `blog`.
  */
 export const CONTENT_ITEMS: readonly AdminNavItem[] = [
   { id: "contentPages", href: "/admin/continut/pagini", permission: "content.read" },
   { id: "contentMenus", href: "/admin/continut/meniuri", permission: "content.read" },
   { id: "contentBlocks", href: "/admin/continut/blocuri", permission: "content.read" },
   { id: "contentBanners", href: "/admin/continut/bannere", permission: "content.read" },
+  { id: "contentBlog", href: "/admin/continut/blog", permission: "content.read", feature: "blog" },
 ];
 
 export const ADMIN_NAV: readonly AdminNavEntry[] = [
@@ -268,7 +269,6 @@ export const ADMIN_NAV: readonly AdminNavEntry[] = [
   { id: "customers", href: "/admin/clienti", children: CUSTOMERS_ITEMS },
   { id: "discounts", href: "/admin/reduceri", permission: "discounts.read" },
   { id: "reviews", href: "/admin/recenzii", permission: "content.read", feature: "reviews" },
-  { id: "blog", href: "/admin/blog", permission: "content.read", feature: "blog" },
   { id: "content", href: "/admin/continut", children: CONTENT_ITEMS },
   { id: "media", href: "/admin/media", permission: "media.read" },
   { id: "reports", href: "/admin/rapoarte", permission: "reports.read" },

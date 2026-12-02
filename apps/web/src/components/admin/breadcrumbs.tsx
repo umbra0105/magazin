@@ -30,6 +30,13 @@ export function Breadcrumbs() {
         if (previous !== null) return null;
         return raw === "nou" ? m.content.crumbs.newPage : (labels[href] ?? m.content.crumbs.page);
       }
+      // /admin/continut/blog/{nou,categorii,<id>}
+      if (section === "contentBlog") {
+        if (previous !== null) return null;
+        if (raw === "nou") return m.blog.create.title;
+        if (raw === "categorii") return m.blog.categoriesTitle;
+        return labels[href] ?? m.blog.crumb;
+      }
       // /admin/continut/bannere/<id>: numele bannerului
       if (section === "contentBanners") {
         if (previous !== null) return null;

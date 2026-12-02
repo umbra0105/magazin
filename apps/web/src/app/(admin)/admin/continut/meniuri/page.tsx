@@ -4,6 +4,7 @@ import { MenusEditor } from "@/components/admin/content/menu-editor";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { getMenuService } from "@/lib/cms-admin";
+import { getFeatureFlags } from "@/lib/services";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.content.menus;
@@ -23,7 +24,11 @@ export default async function ContentMenusPage() {
         description={m.description}
         notes={canWrite ? [] : [m.readOnly]}
       />
-      <MenusEditor menus={menus} canWrite={canWrite} />
+      <MenusEditor
+        menus={menus}
+        canWrite={canWrite}
+        blog={await getFeatureFlags().isEnabled("blog")}
+      />
     </div>
   );
 }

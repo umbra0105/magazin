@@ -76,15 +76,19 @@ test.describe("zona de admin", () => {
     await login(page, owner);
     try {
       await setE2eFeatureFlag("blog", true);
-      await page.reload();
-      await expect(sidebar(page).getByRole("link", { name: "Blog" })).toBeVisible();
-      await page.goto("/admin/blog");
-      await expect(page.getByRole("heading", { level: 1, name: "Blog" })).toBeVisible();
+      // «Blog» e un element al grupului «Conținut» (Faza 16c); grupul se deschide singur pe paginile lui
+      await page.goto("/admin/continut/blog");
+      await expect(page.getByRole("heading", { level: 1, name: /^Blog/ })).toBeVisible();
+      await expect(sidebar(page).getByRole("link", { name: "Blog", exact: true })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
 
       await setE2eFeatureFlag("blog", false);
-      await page.goto("/admin");
-      await expect(sidebar(page).getByRole("link", { name: "Blog" })).toHaveCount(0);
-      const response = await page.goto("/admin/blog");
+      await page.goto("/admin/continut/pagini");
+      await expect(sidebar(page).getByRole("link", { name: "Pagini", exact: true })).toBeVisible();
+      await expect(sidebar(page).getByRole("link", { name: "Blog", exact: true })).toHaveCount(0);
+      const response = await page.goto("/admin/continut/blog");
       expect(response?.status()).toBe(404);
     } finally {
       await setE2eFeatureFlag("blog", false);

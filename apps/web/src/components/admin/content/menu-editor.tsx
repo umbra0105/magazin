@@ -2,7 +2,15 @@
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, useTransition, type FormEvent } from "react";
+import {
+  useContext,
+  createContext,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import type { MenuItemView, MenuKey, MenuLinkType } from "@ecom/core";
 import { Badge, Button, Input, Label, Section, Select } from "@ecom/ui";
 import { saveContentMenus } from "@/app/(admin)/admin/continut/meniuri/actions";
@@ -73,13 +81,27 @@ const emptyItem = (): Item => ({
   children: [],
 });
 
-export function MenusEditor(props: { menus: readonly EditorMenu[]; canWrite: boolean }) {
+/** Tipurile de legătură oferite: cele spre blog doar cu flag-ul `blog` pornit. */
+const OfferedTypes = createContext<readonly MenuLinkType[]>(LINK_TYPES);
+
+export function MenusEditor({
+  blog,
+  ...props
+}: {
+  menus: readonly EditorMenu[];
+  canWrite: boolean;
+  blog: boolean;
+}) {
   return (
     <UnsavedChangesProvider message={m.leaveWarning}>
-      <Editor {...props} />
+      <OfferedTypes value={blog ? LINK_TYPES : LINK_TYPES.filter((type) => !isBlogType(type))}>
+        <Editor {...props} />
+      </OfferedTypes>
     </UnsavedChangesProvider>
   );
 }
+
+const isBlogType = (type: MenuLinkType): boolean => type === "blogPost" || type === "blogCategory";
 
 function Editor({ menus, canWrite }: { menus: readonly EditorMenu[]; canWrite: boolean }) {
   const router = useRouter();
@@ -215,6 +237,7 @@ interface ItemListProps {
 
 /** Elementele unui meniu (sau subelementele unuia), cu mutare prin butoane; `maxDepth` hotărăște dacă există subniveluri. */
 function ItemList(props: ItemListProps) {
+  const offered = useContext(OfferedTypes);
   const { items, onChange, level, maxDepth, path, errors, canWrite, server } = props;
   const [picking, setPicking] = useState<number | null>(null);
   const [removing, setRemoving] = useState<number | null>(null);
@@ -274,7 +297,10 @@ function ItemList(props: ItemListProps) {
                       })
                     }
                   >
-                    {LINK_TYPES.map((type) => (
+                    {LINK_TYPES.filter(
+                      // un element existent spre blog își păstrează tipul în listă și cu blogul oprit
+                      (type) => offered.includes(type) || type === item.linkType,
+                    ).map((type) => (
                       <option key={type} value={type}>
                         {m.types[type]}
                       </option>

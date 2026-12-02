@@ -35,20 +35,27 @@ const visibilityFor = (roleKey: string, enabled: FeatureKey[] = []) => {
 const idsFor = (roleKey: string, enabled: FeatureKey[] = []) =>
   visibleNav(ADMIN_NAV, visibilityFor(roleKey, enabled)).map((e) => e.id);
 
+const contentFor = (roleKey: string, enabled: FeatureKey[] = []) =>
+  visibleNav(ADMIN_NAV, visibilityFor(roleKey, enabled))
+    .find((e) => e.id === "content")
+    ?.children?.map((item) => item.id) ?? [];
+
 describe("visibleNav", () => {
   it("cu toate flag-urile oprite, funcțiile opționale lipsesc din meniu (Owner)", () => {
     const ids = idsFor("owner");
-    for (const hidden of ["blog", "reviews", "vouchers"]) {
+    for (const hidden of ["reviews", "vouchers"]) {
       expect(ids, hidden).not.toContain(hidden);
     }
+    expect(contentFor("owner")).not.toContain("contentBlog");
     expect(ids).toContain("orders");
     expect(ids).toContain("users");
   });
 
   it("flag-ul pornit arată funcția; doar cea pornită", () => {
     const ids = idsFor("owner", ["blog"]);
-    expect(ids).toContain("blog");
+    expect(contentFor("owner", ["blog"])).toContain("contentBlog");
     expect(ids).not.toContain("reviews");
+    expect(ids).not.toContain("blog");
   });
 
   it("ascunde intrările fără permisiune: Suport nu vede catalogul, setări, utilizatori, audit", () => {
@@ -60,10 +67,10 @@ describe("visibleNav", () => {
   });
 
   it("permisiunea ȘI flag-ul trebuie să fie îndeplinite: Editor vede blogul doar cu flag pornit", () => {
-    expect(idsFor("editor")).not.toContain("blog");
-    expect(idsFor("editor", ["blog"])).toContain("blog");
+    expect(contentFor("editor")).not.toContain("contentBlog");
+    expect(contentFor("editor", ["blog"])).toContain("contentBlog");
     // Depozit nu are content.read: nu vede blogul nici cu flag pornit.
-    expect(idsFor("warehouse", ["blog"])).not.toContain("blog");
+    expect(contentFor("warehouse", ["blog"])).toEqual([]);
   });
 
   it("Panoul e vizibil oricărui rol cu acces în admin", () => {

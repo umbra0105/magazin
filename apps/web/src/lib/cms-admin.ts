@@ -1,5 +1,5 @@
 import { revalidateTag } from "next/cache";
-import { BannerService, MenuService, PageService, PresetService } from "@ecom/core";
+import { BannerService, BlogService, MenuService, PageService, PresetService } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getAudit } from "./admin-writes";
 import { getSettings } from "./services";
@@ -26,6 +26,11 @@ export const getPageService = (): PageService =>
   });
 export const getMenuService = (): MenuService => new MenuService(deps());
 export const getPresetService = (): PresetService => new PresetService(deps());
+export const getBlogService = (): BlogService =>
+  new BlogService({
+    ...deps(),
+    getTimeZone: async () => (await getSettings().getGroup("regional")).timezone,
+  });
 export const getBannerService = (): BannerService =>
   new BannerService({
     ...deps(),
