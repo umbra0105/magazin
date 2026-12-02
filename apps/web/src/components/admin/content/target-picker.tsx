@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState, useTransition, type FormEvent } from "react";
-import { createPortal } from "react-dom";
 import type { TargetOption } from "@ecom/core";
 import { Button, Dialog, Input, Label } from "@ecom/ui";
 import { searchMenuTargets } from "@/app/(admin)/admin/continut/meniuri/actions";
 import { getMessages } from "@/messages";
+import { adminPortal } from "./admin-portal";
 
 const m = getMessages().admin.content.menus;
 
@@ -48,7 +48,7 @@ export function TargetPicker({
   };
 
   // în afara formularului meniurilor: dialogul are propriul formular de căutare
-  return createPortal(
+  return adminPortal(
     <Dialog
       open
       onClose={onClose}
@@ -95,6 +95,5 @@ export function TargetPicker({
         ))}
       </ul>
     </Dialog>,
-    document.body,
   );
 }

@@ -73,6 +73,9 @@ async function login(page: Page, account: Account, next: string) {
   await page.waitForURL((url) => url.pathname !== "/autentificare");
 }
 
+/** Dialogul deschis stă în suprafața adminului (docs/17), nu în `body`, unde ar lua stilul vitrinei. */
+const dialogInAdmin = (page: Page) => page.locator('[data-surface="admin"] dialog[open]');
+
 /** Invalidează cache-ul serverului după ce specul a scris direct în bază; un refuz pică testul. */
 async function revalidateContent(appUrl: string): Promise<void> {
   const revalidate = createRemoteRevalidator({
@@ -212,6 +215,7 @@ test("pagină nouă cu două blocuri: adresa rezervată e refuzată, ciorna nu s
   await expect(toolbar.getByRole("button", { name: "Link", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Legătură" });
+  await expect(dialogInAdmin(page)).toHaveCount(1);
   const url = dialog.getByLabel("Adresa legăturii");
   await url.fill("javascript:alert(1)");
   await url.press("Enter");
@@ -292,6 +296,7 @@ test("meniurile: legătura periculoasă e refuzată; pagina adăugată în subso
   await item.getByLabel("Tip de legătură").selectOption({ label: "Pagină" });
   await item.getByRole("button", { name: "Alege ținta" }).click();
   const picker = page.getByRole("dialog", { name: "Alege: Pagină" });
+  await expect(dialogInAdmin(page)).toHaveCount(1);
   await picker.getByLabel("Caută după nume").fill(pageTitle);
   await picker.getByRole("button", { name: "Caută", exact: true }).click();
   await picker.getByRole("button", { name: `Alege ${pageTitle}` }).click();
@@ -394,6 +399,7 @@ test("pagina de start: imaginea din Media apare după publicare și fișierul nu
   await hero.getByLabel("Titlu", { exact: true }).fill(homeTitle);
   await hero.getByRole("button", { name: "Alege imaginea" }).click();
   const picker = page.getByRole("dialog");
+  await expect(dialogInAdmin(page)).toHaveCount(1);
   await picker.getByLabel("Caută după nume, text alternativ sau tag").fill(tag);
   await picker.getByRole("button", { name: "Caută", exact: true }).click();
   await picker.getByRole("button", { name: new RegExp(`^(Alege )?hero-${tag}`) }).click();

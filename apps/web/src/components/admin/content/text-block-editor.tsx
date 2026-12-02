@@ -10,10 +10,10 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
-import { createPortal } from "react-dom";
 import { LINK_MESSAGE, isSafeLink } from "@ecom/shared/safe-link";
 import { Button, Dialog, Input, Label } from "@ecom/ui";
 import { getMessages } from "@/messages";
+import { adminPortal } from "./admin-portal";
 
 /**
  * Editorul MINIMAL al blocului «Text liber» (decizia utilizatorului, 2026-12-02): paragraf, două niveluri de titlu, aldin,
@@ -286,7 +286,7 @@ function LinkDialog({ editor, onClose }: { editor: Editor; onClose: () => void }
     apply();
   };
 
-  return createPortal(
+  return adminPortal(
     <Dialog open onClose={close} title={m.linkTitle} closeLabel={m.close} className="max-w-lg">
       <div className="flex flex-col gap-1">
         <Label htmlFor="text-link-url">{m.linkAddress}</Label>
@@ -320,6 +320,5 @@ function LinkDialog({ editor, onClose }: { editor: Editor; onClose: () => void }
         </Button>
       </div>
     </Dialog>,
-    document.body,
   );
 }

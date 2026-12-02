@@ -2,12 +2,12 @@
 
 import { ImageIcon } from "lucide-react";
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import type { MediaFieldValue } from "@ecom/core";
 import { Button, Input, Label } from "@ecom/ui";
 import { getMediaStatuses } from "@/app/(admin)/admin/media/actions";
 import { MediaPicker } from "@/components/admin/media/media-picker";
 import { getMessages } from "@/messages";
+import { adminPortal } from "./admin-portal";
 import { FieldError, errorProps } from "./field-error";
 import type { FieldControlProps } from "./field-types";
 
@@ -94,7 +94,7 @@ export function MediaField({ id, path, label, value, onChange, errors, env }: Fi
       ) : null}
       {open
         ? // în afara formularului paginii: selectorul are propriul formular de căutare
-          createPortal(
+          adminPortal(
             <MediaPicker
               open
               mode="single"
@@ -102,7 +102,6 @@ export function MediaField({ id, path, label, value, onChange, errors, env }: Fi
               onClose={() => setOpen(false)}
               onConfirm={(ids) => void pick(ids)}
             />,
-            document.body,
           )
         : null}
     </fieldset>
