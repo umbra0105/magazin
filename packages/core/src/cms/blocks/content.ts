@@ -3,8 +3,10 @@ import { CMS_TEXT_TOKENS } from "@ecom/shared/cms-texts-ro";
 import { sanitizeDescription } from "../../catalog/rich-text/description";
 import { MAX_BLOCKS_PER_PAGE, MAX_CONTENT_CHARS } from "../constants";
 import { cmsValidationError, type CmsIssue } from "../errors";
+import { LINK_MESSAGE } from "../links";
 import { BLOCK_DEFINITIONS, isBlockType, type Block } from "./definitions";
 import type { FieldSpec, MediaFieldValue } from "./fields";
+import { hasForbiddenLink, unwrapForbiddenLinks } from "./rich-links";
 
 /** Id-ul unui bloc: stabil cât trăiește blocul (cheie de listă în editor și în pagină). */
 const BLOCK_ID = /^[a-z0-9]{6,40}$/;
@@ -13,16 +15,19 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /**
- * HTML-ul blocului «Text liber»: DOAR prin sanitizatorul comun al descrierilor (aceeași listă albă), fără nicio imagine
- * (setul de fișiere permise e gol, deci orice `<img>` dispare). Rezultatul gol se păstrează ca șir gol.
+ * HTML-ul blocului «Text liber», aceeași curățare la scriere și la afișare: sanitizatorul comun al descrierilor (aceeași
+ * listă albă), fără nicio imagine (setul de fișiere permise e gol), apoi doar legături «https://» sau căi interne.
+ * Rezultatul gol se păstrează ca șir gol.
  */
 export function sanitizeBlockHtml(html: string): string {
-  return sanitizeDescription(html, { allowedMediaIds: new Set() }).html ?? "";
+  const clean = sanitizeDescription(html, { allowedMediaIds: new Set() }).html ?? "";
+  return unwrapForbiddenLinks(clean);
 }
 
 type Parsed = { ok: true; block: Block } | { ok: false; issues: CmsIssue[] };
 
-function parseBlock(input: unknown, index: number): Parsed {
+/** `strict` = la scriere: o legătură nepermisă refuză blocul; la citire, ea devine doar text. */
+function parseBlock(input: unknown, index: number, strict: boolean): Parsed {
   const at = `blocks.${index}`;
   const fail = (path: string, message: string): Parsed => ({
     ok: false,
@@ -46,6 +51,7 @@ function parseBlock(input: unknown, index: number): Parsed {
   const block = { id, type, data: result.data } as Block;
   if (block.type === "richText") {
     try {
+      if (strict && hasForbiddenLink(block.data.html)) return fail(`${at}.data.html`, LINK_MESSAGE);
       block.data = { html: sanitizeBlockHtml(block.data.html) };
     } catch (error) {
       if (!(error instanceof ValidationError)) throw error;
@@ -74,7 +80,7 @@ export function normalizeBlocks(input: unknown): Block[] {
   const issues: CmsIssue[] = [];
   const ids = new Set<string>();
   input.forEach((item, index) => {
-    const parsed = parseBlock(item, index);
+    const parsed = parseBlock(item, index, true);
     if (!parsed.ok) {
       issues.push(...parsed.issues);
       return;
@@ -122,7 +128,7 @@ export function parseStoredBlocks(value: unknown): { blocks: Block[]; skipped: S
   value.slice(0, MAX_BLOCKS_PER_PAGE).forEach((item, index) => {
     let parsed: Parsed;
     try {
-      parsed = parseBlock(item, index);
+      parsed = parseBlock(item, index, false);
     } catch {
       parsed = { ok: false, issues: [] };
     }

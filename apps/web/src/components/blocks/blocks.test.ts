@@ -78,6 +78,19 @@ describe("«Text liber» la afișare", () => {
   );
 });
 
+describe("«Text liber» la afișare: aceleași reguli ca la scriere", () => {
+  it("o legătură nepermisă ajunsă în date rămâne text", TIMEOUT, async () => {
+    const out = await renderPage([
+      block("richText", {
+        html: '<p><a href="mailto:a@exemplu.test">poștă</a> <a href="/bun">bun</a></p>',
+      }),
+    ]);
+    expect(out).not.toContain("mailto:");
+    expect(out).toContain("poștă");
+    expect(out).toContain('<a href="/bun">bun</a>');
+  });
+});
+
 describe("titlul paginii", () => {
   const benefits = () => defaultHomeBlocks().filter((b) => b.type === "benefitsBar");
 

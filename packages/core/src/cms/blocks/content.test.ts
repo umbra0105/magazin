@@ -126,11 +126,11 @@ describe("blocuri la scriere", () => {
     ).toEqual(["blocks.0.data.items.1.icon"]);
   });
 
-  it("«Text liber»: HTML-ul se sanitizează la scriere; scripturile, imaginile și legăturile periculoase dispar", () => {
+  it("«Text liber»: HTML-ul se sanitizează la scriere; scripturile, evenimentele și imaginile dispar", () => {
     const [saved] = normalizeBlocks([
       block("richText", {
         html:
-          '<p onclick="x()">Salut <a href="javascript:alert(1)">aici</a></p><script>alert(1)</script>' +
+          '<p onclick="x()">Salut aici</p><script>alert(1)</script>' +
           `<img data-media-id="${MEDIA_A}" alt="x"><img src="https://rau.ro/x.png" onerror="alert(1)"><iframe src="//rau"></iframe>`,
       }),
     ]);
@@ -189,6 +189,56 @@ describe("fișierele media și semnele din texte", () => {
     expect(applyTextTokens("{slogan}", { storeName: "X", tagline: "" })).toBe("");
     expect(applyTextTokens("Bun venit la {magazin}", { storeName: "$& <b>", tagline: "t" })).toBe(
       "Bun venit la $& <b>",
+    );
+  });
+});
+
+describe("legăturile din «Text liber»: doar https:// sau cale internă cu «/»", () => {
+  const html = (href: string) => block("richText", { html: `<p><a href="${href}">aici</a></p>` });
+
+  it.each([
+    "http://exemplu.test",
+    "mailto:a@exemplu.test",
+    "tel:0700000000",
+    "javascript:alert(1)",
+    "JaVaScRiPt:alert(1)",
+    "&#106;avascript:alert(1)",
+    "java&#x09;script:alert(1)",
+    "data:text/html,x",
+    "//alt-site.test",
+    "/\\alt-site.test",
+    "pagina-relativa",
+    "#sus",
+    "",
+  ])("serverul refuză la scriere «%s», cu mesaj la câmp", (href) => {
+    expect(issuesOf([html(href)])).toEqual(["blocks.0.data.html"]);
+  });
+
+  it("acceptă https și căi interne; legăturile externe primesc rel de la server", () => {
+    const [saved] = normalizeBlocks([
+      block("richText", {
+        html: `<p><a href="https://exemplu.test/x">afară</a> și <a href="/despre-noi">înăuntru</a></p>`,
+      }),
+    ]);
+    const out = (saved?.data as { html: string }).html;
+    expect(out).toContain(
+      `href="https://exemplu.test/x" target="_blank" rel="noopener noreferrer"`,
+    );
+    expect(out).toContain(`<a href="/despre-noi">înăuntru</a>`);
+  });
+
+  it("o legătură nepermisă scrisă direct în bază rămâne doar text la citire; celelalte rămân", () => {
+    const { blocks } = parseStoredBlocks([
+      {
+        id: "bloc000001",
+        type: "richText",
+        data: {
+          html: `<p><a href="mailto:a@exemplu.test">poștă</a> <a href="http://exemplu.test">nesigur</a> <a href="/bun">bun</a></p>`,
+        },
+      },
+    ]);
+    expect((blocks[0]?.data as { html: string }).html).toBe(
+      `<p>poștă nesigur <a href="/bun">bun</a></p>`,
     );
   });
 });

@@ -24,6 +24,7 @@ export {
   applyTextTokens,
   blockMediaIds,
   createDefaultBlockData,
+  sanitizeBlockHtml,
   type SkippedBlock,
 } from "./blocks/content";
 export { defaultHomeBlocks, DEFAULT_MENU_ITEMS } from "./defaults";

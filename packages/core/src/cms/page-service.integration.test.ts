@@ -344,8 +344,7 @@ describe("fișierele media ale paginii", () => {
 });
 
 describe("sanitizare și conținut stricat în bază", () => {
-  const hostile =
-    '<p>ok</p><script>alert(1)</script><a href="javascript:alert(1)">x</a><img src=x onerror=alert(1)>';
+  const hostile = "<p>ok</p><script>alert(1)</script><img src=x onerror=alert(1)>";
 
   it("HTML-ul ostil nu ajunge în bază, nici în ciornă, nici în varianta publicată", async () => {
     await run(async (world) => {
@@ -383,6 +382,30 @@ describe("sanitizare și conținut stricat în bază", () => {
       const live = await world.reader.getPublishedPage(input.slug);
       expect(live?.blocks.map((b) => b.type)).toEqual(["richText"]);
       expect((await world.pages.get(world.editor, id)).skipped).toEqual([]);
+    });
+  });
+});
+
+describe("legăturile din «Text liber»", () => {
+  it("o legătură în afară de https sau cale internă refuză salvarea și publicarea, fără nicio scriere", async () => {
+    await run(async (world) => {
+      const { id, input } = await makePage(world, {}, { publish: false });
+      const before = await world.tx.page.findUniqueOrThrow({ where: { id } });
+      const rows = world.audit.rows.length;
+      for (const href of ["mailto:a@exemplu.test", "javascript:alert(1)", "http://exemplu.test"]) {
+        const bad = { ...input, blocks: [textBlock(`<p><a href="${href}">x</a></p>`)] };
+        expect(await codeOf(world.pages.saveDraft(world.editor, id, bad)), href).toBe(
+          "VALIDATION_ERROR",
+        );
+      }
+      expect(await world.tx.page.findUniqueOrThrow({ where: { id } })).toEqual(before);
+      await world.tx.page.update({
+        where: { id },
+        data: { draftContent: [textBlock('<p><a href="javascript:alert(1)">x</a></p>')] },
+      });
+      expect(await codeOf(world.pages.publish(world.editor, id))).toBe("VALIDATION_ERROR");
+      expect(await world.reader.getPublishedPage(input.slug)).toBeNull();
+      expect(world.audit.rows).toHaveLength(rows);
     });
   });
 });

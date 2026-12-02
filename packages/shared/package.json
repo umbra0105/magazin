@@ -25,6 +25,7 @@
     "./price-display": "./src/price-display.ts",
     "./zoned-time": "./src/zoned-time.ts",
     "./plural": "./src/plural.ts",
-    "./cms-texts-ro": "./src/cms-texts-ro.ts"
+    "./cms-texts-ro": "./src/cms-texts-ro.ts",
+    "./safe-link": "./src/safe-link.ts"
   }
 }
