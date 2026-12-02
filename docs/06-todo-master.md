@@ -539,6 +539,7 @@ Scopul (deciziile utilizatorului, 2026-12-02; orice abatere = 🛑): schema `Pag
 - [x] **Homepage construit exclusiv din blocuri** *(`28f5316`, paritate cu pagina dinainte dovedită octet cu octet)*
 - [x] Editor de meniuri (arbore) _(16a: reordonare cu butoane; drag & drop în 16b)_ *(`eca68e0`, `6122d53`, E2E `59b70f3`)*
 - [x] Invalidarea cache-ului la publicare, retragere și schimbare de meniu (partea «pagini» a punctului cu flag-urile, mutat în 16c) *(`eca68e0`, `28f5316`; E2E verifică imediat după fiecare acțiune, `59b70f3`)*
+- [x] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, apoi poarta *(dovedit: `verify:full` pe `222a9f2`: unitare 5203, integrare 3532 + 3532, E2E 688, 0 picate; PR #41, CI 16/16 verde; îmbinată PRIN POARTĂ la `b4b1f82`, 2026-12-02, etichetele `pre-faza-16a` și `faza-16a-completa`; rularea în mod de probă a porții nu e consemnată separat: dovada e poarta reală; vezi PROGRESS, «Închiderea Fazei 16a»)*
 
 ## FAZA 16b — Editor vizual de pagini (mod A, ramura `faza-16b`)
 
