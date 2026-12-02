@@ -4162,3 +4162,35 @@ export async function insertE2eBlockPreset(
     }
   });
 }
+
+/** Datele de probă ale Fazei 16c (colecții, bannere, blog, întrebări, mesaje): doar cele cu eticheta fișierului. */
+export async function removeE2e16c(tag: string): Promise<void> {
+  const like = `%${tag}%`;
+  await withClient(async (db) => {
+    await db.query(`delete from collection where slug like $1`, [like]);
+    await db.query(`delete from banner where name like $1`, [like]);
+    await db.query(`delete from blog_post where title like $1`, [like]);
+    await db.query(`delete from blog_category where name like $1`, [like]);
+    await db.query(`delete from faq where question like $1`, [like]);
+    await db.query(`delete from faq_category where name like $1`, [like]);
+    await db.query(
+      `delete from email_dispatch d using contact_message m
+       where d.template = 'internal.contact_message' and d."eventKey" = 'contact:' || m.id and m.email like $1`,
+      [like],
+    );
+    await db.query(`delete from contact_message where email like $1`, [like]);
+  });
+}
+
+/** Mesajele de contact ale fișierului (după eticheta din adresă): adresa și starea, în ordinea adreselor. */
+export async function readE2eContactMessages(
+  tag: string,
+): Promise<{ email: string; status: string }[]> {
+  return withClient(async (db) => {
+    const result = await db.query(
+      `select email, status from contact_message where email like $1 order by email`,
+      [`%${tag}%`],
+    );
+    return result.rows as { email: string; status: string }[];
+  });
+}

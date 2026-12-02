@@ -10,7 +10,7 @@ import { expectResponseOk } from "./support/diagnostics";
 
 /**
  * Blocul 8c în browser: meniul din stânga are grupul «Catalog» (se deschide și se închide, cu săgeată), cu sub-elementele
- * Produse, Categorii, Branduri, Atribute, Unități de măsură, Fișe explodate, Stoc; bara de taburi a dispărut. Elementele
+ * Produse, Categorii, Colecții, Branduri, Atribute, Unități de măsură, Fișe explodate, Stoc; bara de taburi a dispărut. Elementele
  * după drepturile rolului, grupul se deschide singur pe paginile lui cu elementul curent evidențiat, editorul de produs
  * ține «Produse» evidențiat, adresele vechi → noi (308, cu parametrii), firimiturile «Panou › Catalog › …», telefonul.
  * Flag-ul `partsDiagrams` e global și îl pornește/oprește `parts-diagrams.spec.ts`: aici «Fișe explodate» se ignoră în
@@ -67,7 +67,14 @@ async function itemNames(page: Page): Promise<string[]> {
   return names.map((n) => n.trim()).filter((n) => n !== "Fișe explodate" && n !== "Depozite");
 }
 
-const CATALOG_ITEMS = ["Produse", "Categorii", "Branduri", "Atribute", "Unități de măsură"];
+const CATALOG_ITEMS = [
+  "Produse",
+  "Categorii",
+  "Colecții",
+  "Branduri",
+  "Atribute",
+  "Unități de măsură",
+];
 
 /** Un clic dat înainte de hidratare se pierde: îl repetăm până apare efectul. */
 async function openDrawer(page: Page) {
@@ -138,7 +145,11 @@ test.describe("meniul «Catalog», pe roluri", () => {
     await expect(page).toHaveURL(/\/admin\/acces-interzis/);
   });
 
-  for (const role of ["support", "accountant"]) {
+  for (const [role, groups] of [
+    // Suport are și «Conținut», doar cu «Mesaje de contact» (`contact.read`, Faza 16c)
+    ["support", 3],
+    ["accountant", 2],
+  ] as const) {
     test(`${role}: fără grupul «Catalog» în meniu și fără acces la ecranele lui`, async ({
       page,
       request,
@@ -149,7 +160,7 @@ test.describe("meniul «Catalog», pe roluri", () => {
       await expect(sidebar(page).getByRole("link", { name: "Panou", exact: true })).toBeVisible();
       await expect(groupButton(page)).toHaveCount(0);
       // Suport și Contabil au acces la «Comenzi» (orders.read) și la «Clienți» (customers.read / reports.read), nu și la «Catalog»
-      await expect(sidebar(page).locator("[data-nav-group]")).toHaveCount(2);
+      await expect(sidebar(page).locator("[data-nav-group]")).toHaveCount(groups);
       await expect(sidebar(page).locator('[data-nav-group="catalog"]')).toHaveCount(0);
       for (const url of ["/admin/produse", "/admin/produse/categorii", "/admin/produse/stoc"]) {
         await page.goto(url);
