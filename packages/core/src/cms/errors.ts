@@ -13,6 +13,7 @@ export const CMS_ERROR_CODES = [
   "CMS_MENU_UNKNOWN",
   "CMS_MENU_TOO_DEEP",
   "CMS_MENU_TARGET_MISSING",
+  "CMS_BANNER_NOT_FOUND",
 ] as const;
 export type CmsErrorCode = (typeof CMS_ERROR_CODES)[number];
 

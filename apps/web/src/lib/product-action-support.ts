@@ -167,6 +167,7 @@ const DOMAIN_CODES = new Set([
   "CMS_MENU_UNKNOWN",
   "CMS_MENU_TOO_DEEP",
   "CMS_MENU_TARGET_MISSING",
+  "CMS_BANNER_NOT_FOUND",
   // limitele pe utilizator (pașii importului): mesajul e deja în română și se arată ca atare
   "AUTH_RATE_LIMITED",
 ]);
