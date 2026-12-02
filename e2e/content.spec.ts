@@ -1,10 +1,15 @@
 import { randomBytes } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import {
+  E2E_COST_SENTINEL,
   createE2eRole,
   promoteE2eUser,
+  removeE2eBlockPresets,
+  removeE2eProducts,
   removeE2eRole,
   restoreE2eCms,
+  seedE2eChosenProducts,
+  setE2eProductStatus,
   snapshotE2eCms,
   type E2eCmsSnapshot,
 } from "../packages/core/test/e2e-support";
@@ -20,6 +25,10 @@ import { solidPng } from "./support/png";
  *
  * Verificările publice NU reîncearcă: «imediat după acțiune» dovedește invalidarea cache-ului (altfel pagina veche ar
  * rămâne până la expirare). Fiecare acțiune e întâi dovedită încheiată de mesajul ei din bara de salvare.
+ *
+ * Faza 16b: o pagină dintr-un șablon, previzualizarea ciornei (doar cu sesiune și drept), blocurile salvate (copii
+ * independente, fișiere protejate), produsele alese manual și aplicarea unui șablon pe pagina de start (publicul se
+ * schimbă doar la «Publică»).
  *
  * Specul schimbă pagina de start și meniurile, comune întregii aplicații: le readuce la final.
  */
@@ -38,6 +47,12 @@ const bodyText = `Text liber ${tag}`;
 const footerLabel = `Ghid ${tag}`;
 const headerLabel = `Ofertă ${tag}`;
 const homeTitle = `Titlu de probă ${tag}`;
+const templateSlug = `e2e-sablon-${tag}`;
+const aboutSlug = `e2e-despre-${tag}`;
+const presetName = `e2e-bloc-${tag}`;
+const renamedPreset = `e2e-livrare-${tag}`;
+const imagePreset = `e2e-poza-${tag}`;
+const presetText = `Livrare în toată țara ${tag}`;
 
 const SAVED = "Ciorna a fost salvată.";
 const PUBLISHED = "Pagina a fost publicată.";
@@ -48,6 +63,8 @@ let manager: Account;
 let reader: Account;
 let snapshot: E2eCmsSnapshot;
 let editorUrl = "";
+let templateEditor = "";
+let aboutEditor = "";
 
 async function createAccount(
   request: APIRequestContext,
@@ -77,7 +94,10 @@ async function login(page: Page, account: Account, next: string) {
 const dialogInAdmin = (page: Page) => page.locator('[data-surface="admin"] dialog[open]');
 
 /** Invalidează cache-ul serverului după ce specul a scris direct în bază; un refuz pică testul. */
-async function revalidateContent(appUrl: string): Promise<void> {
+async function revalidateContent(
+  appUrl: string,
+  tags: string[] = ["cms", "storefront-chrome"],
+): Promise<void> {
   const revalidate = createRemoteRevalidator({
     appUrl,
     appKey: process.env["APP_KEY"] ?? "",
@@ -87,7 +107,7 @@ async function revalidateContent(appUrl: string): Promise<void> {
       },
     },
   });
-  await revalidate(["cms", "storefront-chrome"]);
+  await revalidate(tags);
 }
 
 const saveBar = (page: Page) => page.locator("[data-save-bar]");
@@ -129,9 +149,11 @@ test.beforeAll(async ({ request, baseURL }) => {
 });
 
 test.afterAll(async ({ baseURL }) => {
+  await removeE2eBlockPresets(tag);
   if (snapshot) {
     await restoreE2eCms(snapshot);
-    await revalidateContent(baseURL as string);
+    await removeE2eProducts();
+    await revalidateContent(baseURL as string, ["cms", "storefront-chrome", "catalog"]);
   }
   await removeE2eRole(READ_ROLE);
 });
@@ -143,7 +165,7 @@ test("fără drept de conținut (Manager), ecranele sunt refuzate și meniul nu 
   const sidebar = page.getByRole("navigation", { name: "Navigare principală" });
   await expect(sidebar.getByRole("button", { name: "Catalog" })).toBeVisible();
   await expect(sidebar.getByRole("button", { name: "Conținut" })).toHaveCount(0);
-  for (const path of ["pagini", "pagini/nou", "meniuri"]) {
+  for (const path of ["pagini", "pagini/nou", "meniuri", "blocuri"]) {
     await page.goto(`/admin/continut/${path}`);
     await expect(page).toHaveURL(/\/admin\/acces-interzis$/);
   }
@@ -168,6 +190,9 @@ test("cu drept doar de citire, paginile și meniurile se văd, dar nu se pot mod
   await expect(page.getByRole("heading", { level: 1, name: "Meniuri" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Salvează meniurile" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Adaugă element" })).toHaveCount(0);
+  await page.goto("/admin/continut/blocuri");
+  await expect(page.getByRole("heading", { level: 1, name: /^Blocuri salvate/ })).toBeVisible();
+  await expect(page.getByRole("note")).toContainText("doar de citire");
 });
 
 test("pagină nouă cu două blocuri: adresa rezervată e refuzată, ciorna nu se vede, publicarea o arată", async ({
@@ -456,4 +481,364 @@ test("«Mută jos» schimbă ordinea blocurilor pe pagina de start, după public
   await page.goto("/");
   await expect(hero()).toBeVisible();
   expect(await top(benefits())).toBeLessThan(await top(hero()));
+});
+
+// ---------------------------------------------------------------- Faza 16b
+
+async function createPage(page: Page, title: string, address: string, template?: string) {
+  await page.goto("/admin/continut/pagini/nou");
+  await page.getByLabel("Titlu", { exact: true }).fill(title);
+  await page.getByLabel("Adresă", { exact: true }).fill(address);
+  if (template) await page.getByRole("radio", { name: template, exact: true }).check();
+  await page.getByRole("button", { name: "Creează ciorna" }).click();
+  await page.waitForURL(/\/admin\/continut\/pagini\/(?!nou$)[^/]+$/);
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  return new URL(page.url()).pathname;
+}
+
+const previewPath = (editorPath: string) =>
+  editorPath.replace("/admin/continut/pagini/", "/admin/previzualizare/pagini/");
+
+/** Textul conținutului principal, cum îl citește vizitatorul (spațiile strânse). */
+const mainText = async (page: Page) =>
+  (await page.locator("main").innerText()).replace(/\s+/g, " ").trim();
+
+const confirmIn = (page: Page, title: string) =>
+  page.getByRole("dialog", { name: title }).locator("[data-confirm]").click();
+
+async function uploadImage(page: Page, origin: string, fileName: string, query: string) {
+  await expect
+    .poll(
+      async () => {
+        // 503 = limita globală de decodări: se reîncearcă
+        const response = await page.request.post(`${origin}/api/media`, {
+          headers: { origin, "x-file-name": fileName },
+          data: solidPng(640, 480, [120, 60, 30]),
+        });
+        return response.status();
+      },
+      { timeout: 60_000, intervals: [2000] },
+    )
+    .toBe(201);
+  await expect(async () => {
+    await page.goto(`/admin/media?q=${query}`);
+    await expect(page.locator("[data-media-card]").getByText("Gata", { exact: true })).toHaveCount(
+      1,
+      { timeout: 2000 },
+    );
+  }).toPass({ timeout: 90_000 });
+}
+
+test("o pagină nouă din șablonul «Catalog» pornește cu blocurile lui", async ({ page }) => {
+  await login(page, editor, "/admin/continut/pagini");
+  templateEditor = await createPage(page, `Din șablon ${tag}`, templateSlug, "Catalog");
+  expect(await blockTypes(page)).toEqual([
+    "products",
+    "products",
+    "featuredCategories",
+    "benefitsBar",
+    "brands",
+  ]);
+});
+
+test("«Previzualizează ciorna»: doar cu sesiune și drept, neindexată, fără cache, egală cu pagina publicată", async ({
+  page,
+  browser,
+  request,
+}) => {
+  const title = `Titlu doar în ciornă ${tag}`;
+  await login(page, editor, templateEditor);
+  // titlul paginii (blocurile șablonului au și ele câmpul «Titlu»)
+  await page.locator("#page-title").fill(title);
+  // cu modificări nesalvate nu se deschide nimic: întâi se salvează
+  await expect(page.getByRole("button", { name: "Previzualizează ciorna" })).toBeDisabled();
+  await expect(page.locator("[data-preview-hint]")).toHaveText(
+    "Salvează ciorna ca să vezi modificările.",
+  );
+  await expect(page.getByRole("link", { name: "Previzualizează ciorna" })).toHaveCount(0);
+  await saveDraft(page);
+  const [tab] = await Promise.all([
+    page.waitForEvent("popup"),
+    page.getByRole("link", { name: "Previzualizează ciorna" }).click(),
+  ]);
+  await expect(tab.locator("[data-preview-banner]")).toContainText(
+    "Previzualizare — conținut nepublicat",
+  );
+  await expect(tab.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  await expect(tab.locator("[data-consent-banner]")).toHaveCount(0);
+
+  const path = previewPath(templateEditor);
+  const own = await page.request.get(path);
+  expect(own.status()).toBe(200);
+  expect(own.headers()["cache-control"]).toContain("no-store");
+  expect(own.headers()["x-robots-tag"]).toContain("noindex");
+  const ownHtml = await own.text();
+  expect(ownHtml).toContain(title);
+  expect(ownHtml).toMatch(/<meta name="robots" content="[^"]*noindex/);
+
+  // fără sesiune: redirecționare la autentificare, fără nimic din ciornă
+  const anonymous = await request.get(path, { maxRedirects: 0 });
+  expect(anonymous.status()).toBeGreaterThanOrEqual(300);
+  expect(anonymous.status()).toBeLessThan(400);
+  expect(anonymous.headers()["location"]).toContain("/autentificare");
+  expect(await anonymous.text()).not.toContain(title);
+  expect(await (await request.get(path)).text()).not.toContain(title);
+  // cu sesiune, dar fără drept de conținut
+  const other = await browser.newContext({
+    extraHTTPHeaders: { "x-forwarded-for": uniqueClientIp() },
+  });
+  const outsider = await other.newPage();
+  await login(outsider, manager, "/admin");
+  await outsider.goto(path);
+  await expect(outsider).toHaveURL(/\/admin\/acces-interzis$/);
+  await expect(outsider.getByText(title)).toHaveCount(0);
+  await other.close();
+  // ciorna nu a ajuns public
+  expect((await request.get(`/${templateSlug}`)).status()).toBe(404);
+  const map = await sitemap(request);
+  expect(map).not.toContain(templateSlug);
+  expect(map).not.toContain("previzualizare");
+
+  await publish(page);
+  await tab.reload();
+  await expect(tab.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  const preview = await mainText(tab);
+  await tab.goto(`/${templateSlug}`);
+  await expect(tab.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  await expect(tab.locator("[data-preview-banner]")).toHaveCount(0);
+  expect(await mainText(tab)).toBe(preview);
+  await tab.close();
+});
+
+test("blocuri salvate: card restrâns și duplicat, salvare, inserare ca o copie, redenumire, ștergere", async ({
+  page,
+}) => {
+  await login(page, editor, templateEditor);
+  await addBlock(page, "Text liber");
+  const card = page.locator("li[data-block]").nth(5);
+  const textbox = card.getByRole("textbox", { name: "Textul" });
+  await textbox.click();
+  await page.keyboard.type(presetText);
+  const toggle = card.getByRole("button", { name: "Câmpurile blocului 6. Text liber" });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(textbox).toBeHidden();
+  await expect(card.locator("[data-block-summary]")).toHaveText(presetText);
+  await toggle.click();
+  await expect(textbox).toBeVisible();
+
+  await card.getByRole("button", { name: "Duplică blocul 6. Text liber" }).click();
+  await expect(page.locator("li[data-block]")).toHaveCount(7);
+  await expect(
+    page.locator("li[data-block]").nth(6).getByRole("textbox", { name: "Textul" }),
+  ).toHaveText(presetText);
+
+  const save = async (name: string) => {
+    await card.getByRole("button", { name: "Salvează ca bloc salvat: 6. Text liber" }).click();
+    const dialog = page.getByRole("dialog", { name: "Salvează ca bloc salvat" });
+    await expect(dialogInAdmin(page)).toHaveCount(1);
+    await dialog.getByLabel("Numele blocului salvat").fill(name);
+    await dialog.getByRole("button", { name: "Salvează blocul" }).click();
+    return dialog;
+  };
+  const first = await save(presetName);
+  await expect(first).toBeHidden();
+  await expect(outcome(page)).toHaveText(`Blocul a fost salvat ca «${presetName}».`);
+  const again = await save(presetName);
+  await expect(again.locator('[data-field-error="name"]')).toContainText(
+    "Există deja un bloc salvat",
+  );
+  await expect(again.getByLabel("Numele blocului salvat")).toHaveAttribute("aria-invalid", "true");
+  await again.getByRole("button", { name: "Anulează" }).click();
+  await saveDraft(page);
+
+  aboutEditor = await createPage(page, "Despre noi", aboutSlug);
+  await page.getByRole("button", { name: "Inserează bloc salvat" }).click();
+  const insert = page.getByRole("dialog", { name: "Inserează bloc salvat" });
+  await insert.getByRole("button", { name: `Inserează «${presetName}»` }).click();
+  await expect(insert).toBeHidden();
+  await expect(outcome(page)).toHaveText(
+    `Blocul salvat «${presetName}» a fost inserat la sfârșit.`,
+  );
+  const copy = block(page, "richText").getByRole("textbox", { name: "Textul" });
+  await expect(copy).toHaveText(presetText);
+  await copy.click();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.type(`Doar în copie ${tag}`);
+  await saveDraft(page);
+
+  await page.goto("/admin/continut/blocuri");
+  const row = page.locator(`[data-preset-row="${presetName}"]`);
+  await expect(row).toContainText(presetText);
+  await expect(row).not.toContainText("Doar în copie");
+  await row.getByRole("button", { name: `Redenumește «${presetName}»` }).click();
+  const rename = page.getByRole("dialog", { name: "Redenumește blocul salvat" });
+  await rename.getByLabel("Numele blocului salvat").fill(renamedPreset);
+  await rename.getByRole("button", { name: "Salvează numele" }).click();
+  const renamed = page.locator(`[data-preset-row="${renamedPreset}"]`);
+  await expect(renamed).toBeVisible();
+  await renamed.getByRole("button", { name: `Șterge «${renamedPreset}»` }).click();
+  await confirmIn(page, "Ștergi blocul salvat?");
+  await expect(renamed).toHaveCount(0);
+  await page.goto(aboutEditor);
+  await expect(copy).toHaveText(`Doar în copie ${tag}`);
+});
+
+test("un fișier dintr-un bloc salvat nu se poate șterge din Media; după ștergerea blocului, da", async ({
+  page,
+  baseURL,
+}) => {
+  const query = `poza${tag}`;
+  const fileName = `${query}.png`;
+  await login(page, editor, "/admin/media");
+  await uploadImage(page, baseURL as string, fileName, query);
+
+  await page.goto(aboutEditor);
+  await addBlock(page, "Text cu imagine");
+  const media = block(page, "textWithImage");
+  await media.getByLabel("Titlu", { exact: true }).fill(`Cu poză ${tag}`);
+  await media.getByRole("button", { name: "Alege imaginea" }).click();
+  const picker = page.getByRole("dialog");
+  await picker.getByLabel("Caută după nume, text alternativ sau tag").fill(query);
+  await picker.getByRole("button", { name: "Caută", exact: true }).click();
+  await picker.getByRole("button", { name: new RegExp(`^(Alege )?${query}`) }).click();
+  await picker.getByRole("button", { name: "Alege 1 imagine" }).click();
+  await expect(picker).toBeHidden();
+  await media.getByLabel("Text alternativ (obligatoriu)").fill(`Poză ${tag}`);
+  await media.getByRole("button", { name: /^Salvează ca bloc salvat/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Salvează ca bloc salvat" });
+  await dialog.getByLabel("Numele blocului salvat").fill(imagePreset);
+  await dialog.getByRole("button", { name: "Salvează blocul" }).click();
+  await expect(outcome(page)).toHaveText(`Blocul a fost salvat ca «${imagePreset}».`);
+  // pagina nu păstrează blocul: fișierul rămâne folosit doar de blocul salvat
+  await media.getByRole("button", { name: /^Șterge blocul/ }).click();
+  await confirmIn(page, "Ștergi blocul?");
+  await expect(media).toHaveCount(0);
+  await expect(page.locator("[data-unsaved-mark]")).toHaveCount(0);
+
+  const tryDelete = async () => {
+    await page.goto(`/admin/media?q=${query}`);
+    await page.getByRole("button", { name: `Deschide ${fileName}` }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Șterge…" }).click();
+    await page.getByRole("button", { name: "Șterge definitiv" }).click();
+  };
+  await tryDelete();
+  const refusal = page.getByRole("dialog", { name: "Fișierul este folosit" });
+  await expect(refusal.getByRole("link", { name: `Bloc salvat: ${imagePreset}` })).toHaveAttribute(
+    "href",
+    "/admin/continut/blocuri",
+  );
+  await refusal.getByRole("button", { name: "Anulează" }).click();
+
+  await page.goto("/admin/continut/blocuri");
+  const row = page.locator(`[data-preset-row="${imagePreset}"]`);
+  await row.getByRole("button", { name: `Șterge «${imagePreset}»` }).click();
+  await confirmIn(page, "Ștergi blocul salvat?");
+  await expect(row).toHaveCount(0);
+  await tryDelete();
+  await expect(async () => {
+    await page.goto(`/admin/media?q=${query}`);
+    await expect(page.locator("[data-media-card]")).toHaveCount(0, { timeout: 2000 });
+  }).toPass({ timeout: 30_000 });
+});
+
+test("produse alese manual: apar în ordinea aleasă, iar un produs retras dispare din bloc", async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const products = await seedE2eChosenProducts(tag, 4);
+  const [one, two, three, four] = products.map((product) => product.title) as [
+    string,
+    string,
+    string,
+    string,
+  ];
+  await login(page, editor, aboutEditor);
+  await addBlock(page, "Produse");
+  const card = block(page, "products");
+  await card.getByLabel("Titlu", { exact: true }).fill(`Alese ${tag}`);
+  await card.getByLabel("Sursa produselor").selectOption({ label: "Alese manual" });
+  await expect(card.getByLabel("Câte produse")).toHaveCount(0);
+  await page.getByRole("button", { name: "Salvează ciorna" }).click();
+  await expect(card.locator("[data-field-error]")).toHaveText("Alege cel puțin un produs.");
+
+  const search = card.getByLabel("Caută după nume sau SKU");
+  await search.fill(`ales ${tag}`);
+  // Enter caută, nu salvează pagina
+  await search.press("Enter");
+  await expect(card.locator("[data-product-results] li")).toHaveCount(4);
+  await expect(outcome(page)).toHaveText("");
+  for (const title of [three, one, two]) {
+    await card.getByRole("button", { name: `Adaugă «${title}»` }).click();
+  }
+  await expect(card.getByRole("button", { name: `«${two}» e deja adăugat` })).toBeDisabled();
+  await expect(card.getByText("Alese (3 din 12)")).toBeVisible();
+  const chosen = () =>
+    card
+      .locator("li[data-chosen]")
+      .evaluateAll((items) => items.map((item) => item.getAttribute("data-chosen")));
+  expect(await chosen()).toEqual([three, one, two]);
+  await card.getByRole("button", { name: `Mută sus: ${two}` }).click();
+  expect(await chosen()).toEqual([three, two, one]);
+  // tragerea browserului: «unu» peste primul
+  await card.locator(`li[data-chosen="${one}"]`).dragTo(card.locator(`li[data-chosen="${three}"]`));
+  await expect.poll(chosen).toEqual([one, three, two]);
+  await publish(page);
+
+  const shown = async () => {
+    const html = await (await request.get(`/${aboutSlug}`)).text();
+    expect(html).not.toContain(String(E2E_COST_SENTINEL));
+    await page.goto(`/${aboutSlug}`);
+    const text = await mainText(page);
+    return [one, two, three, four]
+      .filter((title) => text.includes(title))
+      .sort((a, b) => text.indexOf(a) - text.indexOf(b));
+  };
+  expect(await shown()).toEqual([one, three, two]);
+
+  await setE2eProductStatus(products[2]!.slug, "draft");
+  await revalidateContent(baseURL as string, ["catalog"]);
+  expect(await shown()).toEqual([one, two]);
+  await page.goto(aboutEditor);
+  await expect(card.locator(`li[data-chosen="${three}"]`)).toContainText("Nu se vede în magazin");
+  await expect(card.locator(`li[data-chosen="${one}"]`)).toContainText("SKU");
+  await expect(card.locator(`li[data-chosen="${one}"]`)).not.toContainText("Nu se vede");
+});
+
+test("«Aplică un șablon» pe pagina de start: publicul nu se schimbă până la «Publică»", async ({
+  page,
+  request,
+}) => {
+  const campaign = "Campanie de sezon";
+  await login(page, editor, "/admin/continut/pagini");
+  await page.locator('[data-page-row="home"]').getByRole("link").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Pagina de start" })).toBeVisible();
+  const before = await blockTypes(page);
+  expect(await home(request)).toContain(homeTitle);
+
+  await page.getByRole("button", { name: "Aplică un șablon" }).click();
+  const dialog = page.getByRole("dialog", { name: "Aplică un șablon" });
+  await expect(dialogInAdmin(page)).toHaveCount(1);
+  await expect(dialog.locator("[data-template-warning]")).toContainText(
+    `Cele ${before.length} blocuri din ciornă vor fi înlocuite.`,
+  );
+  await dialog.getByRole("radio", { name: "Accent pe imagine", exact: true }).check();
+  await dialog.getByRole("button", { name: "Înlocuiește blocurile" }).click();
+  await expect(outcome(page)).toHaveText(
+    "Șablonul «Accent pe imagine» a fost aplicat în ciornă. Publicul nu s-a schimbat.",
+  );
+  const applied = ["hero", "campaignBanner", "textWithImage", "products", "brands"];
+  expect(await blockTypes(page)).toEqual(applied);
+  const unchanged = await home(request);
+  expect(unchanged).toContain(homeTitle);
+  expect(unchanged).not.toContain(campaign);
+  await page.reload();
+  expect(await blockTypes(page)).toEqual(applied);
+  await expect(page.locator("[data-unpublished-changes]")).toBeVisible();
+
+  await publish(page);
+  const after = await home(request);
+  expect(after).toContain(campaign);
+  expect(after).not.toContain(homeTitle);
 });
