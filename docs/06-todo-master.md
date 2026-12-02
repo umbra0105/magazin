@@ -556,14 +556,23 @@ Scopul (decizia utilizatorului, 2026-12-02, forma simplificată; orice abatere =
 
 ## FAZA 16c — Blog, FAQ, bannere, colecții și contact (mod A, ramura `faza-16c`)
 
-Blog, FAQ, bannere programabile (cu providerii de utilizare media pentru bannere și blog, înregistrați înainte de editoarele lor), blog și FAQ în spatele flag-urilor (cu invalidarea cache-ului la schimbarea flag-ului; flag-ul `faq` se adaugă în registru), ecranul de admin pentru colecții, formularul de contact cu anti-spam; blogul trece în grupul de meniu «Conținut».
+Scopul (deciziile utilizatorului, 2026-12-02; orice abatere = 🛑). Șase părți independente, în ordinea: registrul de verificări, colecții în admin, bannere programabile, blog, FAQ, formular de contact. Blogul și FAQ-ul sunt în spatele flag-urilor (oprite implicit). **Nu se fac:** pop-up-uri (rămân în Faza 17, cu captarea de emailuri), comentarii, etichete și articole similare pe blog, motorul de reguli pentru colecții automate, CAPTCHA extern, hartă încorporată, pagini legale, versionare, cookie-uri (16d), utilizatori și roluri (mini-faza lor, în afară de cele două permisiuni de contact), drag & drop, previzualizare live, kituri de temă, newsletter, recenzii, promoții. Prețurile, coșul, stocul, comenzile, schema tabelelor existente și datele existente nu se ating; migrările adaugă doar tabele noi, separate pe domeniu.
 
-- [ ] Blog, FAQ, bannere programabile
-- [ ] Schema `Banner`, `BlogPost`, `Faq` (din punctul «Schema» al Fazei 16a)
+- [ ] **Registrul de verificări manuale** (`docs/VERIFICARI.md`): pașii de verificare ai fazelor, în ordine cronologică inversă, cu importanța («Esențial» / «Dacă ai timp») și starea, ca să poată fi reluați în luna de probă; conținut inițial: 16a și 16b (din `docs/PROGRESS.md`), apoi 16c; fazele vechi sunt listate «De completat retroactiv înainte de lansare». De acum, pașii din fiecare 🏁 se trec aici înainte de `verify:full`
+- [ ] **Ecran de admin pentru colecții** (`docs/04` §5.6, «Categorii, colecții, branduri»), element în grupul «Catalog»: creare, editare, ștergere (nu se șterg produse, doar legătura): nume, adresă unică, descriere (text simplu), SEO, produse atașate manual cu ordine. **Doar colecții `manual`**: ecranul nu creează `automated`; cele existente se arată cu mențiunea că regulile vin într-o fază viitoare și afișează doar produsele atașate. Fără schimbare de schemă; pagina publică `/colectie/<slug>` nu își schimbă comportamentul (test de paritate)
+- [ ] **AMÂNAT: motorul de reguli pentru colecții automate** (editorul de reguli pentru `type = automated`; decizia utilizatorului, 2026-12-02)
+- [ ] **Bannere programabile: anunț și banner de campanie, FĂRĂ pop-up-uri** (decizia utilizatorului, 2026-12-02): locurile `announcement`, `home-top`, `category-top`; interval în fusul orar al magazinului (UTC în bază), prioritate, un singur banner pe loc; un anunț programat activ are prioritate peste anunțul permanent din Setări → Aspect; intrarea și ieșirea din interval apar singure (cache de cel mult 60 s)
+- [ ] Schema `Banner`, `BlogPost`, `Faq` (din punctul «Schema» al Fazei 16a; plus `BlogCategory`, `FaqCategory`, legăturile media)
 - [ ] ⚠️ Provideri de utilizare media pentru bannere și blog, înregistrați înainte de editoarele lor, cu test (restul punctului din Faza 16a)
-- [ ] ⚠️ **Blog, FAQ și paginile din CMS în spatele flag-urilor** (`requireFeature`): gardarea face ruta dinamică; la schimbarea unui flag din admin invalidează cache-ul paginilor afectate (și meniul/sitemap-ul care îl listează), altfel o funcție oprită rămâne vizibilă din cache _(partea «pagini» e în 16a)_
-- [ ] **Ecran de admin pentru colecții** (`docs/04` §5.6, «Categorii, colecții, branduri»): creare și editare (nume, adresă, descriere, SEO), produse atașate manual cu ordine și, pentru `type = automated`, reguli. Azi colecțiile (`collection`, `collection_product`) nu au ecran: paginile `/colectie/<slug>` din Faza 7 le citesc, iar cele automate arată doar produsele atașate explicit (fără motor de reguli); se creează direct în baza de date (de exemplu cu `local-data/demo-piscine/seed-f7.mts`, doar în dezvoltare)
-- [ ] Formular de contact cu anti-spam
+- [ ] **Blog (flag `blog`): articole, categorii și programare, FĂRĂ comentarii, etichete sau articole similare** (decizia utilizatorului, 2026-12-02): conținut sanitizat cu imagini din Media, `/blog`, `/blog/<adresă>`, `/blog/categorie/<adresă>`, date structurate, sitemap; blogul trece în grupul de meniu «Conținut»
+- [ ] **Bloc nou `blogPosts`** (ultimele 3–6 articole), oferit doar cu flag-ul `blog` pornit; oprit sau fără articole nu desenează nimic
+- [ ] **FAQ (flag nou `faq`)**: categorii și întrebări (răspuns sanitizat, fără imagini), pagina `/intrebari-frecvente` cu acordeon și date structurate doar cu întrebările publicate
+- [ ] ⚠️ **Blog și FAQ în spatele flag-urilor** (`requireFeature`): gardarea face ruta dinamică; la schimbarea unui flag invalidează cache-ul paginilor afectate (și meniul, subsolul, pagina de start și sitemap-ul care îl listează), altfel o funcție oprită rămâne vizibilă din cache _(partea «pagini» e în 16a)_
+- [ ] **Formular de contact cu anti-spam intern** (decizia utilizatorului, 2026-12-02): pagina `/contact`, căsuță în admin, notificare prin email (prin coadă), câmp-capcană, timp minim cu jeton semnat, limite pe IP și email, **FĂRĂ CAPTCHA extern și FĂRĂ hartă încorporată** (doar legătură spre Google Maps)
+- [ ] **Permisiuni noi `contact.read` și `contact.write`** (Owner, Admin, Manager, Suport; NU Editor de conținut, NU Depozit), verificate în `packages/core`
+- [ ] **Păstrarea mesajelor de contact**: setarea `contact.retentionDays` (implicit 365, între 30 și 1825) și jobul de ștergere definitivă a mesajelor mai vechi, cu eveniment de audit doar cu numărul lor
+- [ ] E2E pe build de producție, mutanți manuali (cel puțin 20) pe logica critică, capturi la 390 și 1440 px în ambele teme, documentație
+- [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
 
 ## FAZA 16d — Pagini legale, versionare și cookie-uri (mod B, se înregistrează la pregătirea ei)
 
@@ -573,6 +582,7 @@ Pagini legale cu versionare, generatorul de pagini legale precompletate, banneru
 - [ ] **Generator de pagini legale precompletate cu datele firmei** (pentru instalator)
 - [ ] Banner de cookie-uri care **blochează efectiv scripturile** + Consent Mode v2
 - [ ] ⚠️ **Link către politica de confidențialitate în formularul „Anunță-mă”** (Faza 7: formularul are doar bifa de acord și o frază de informare, provizorii, în `ro.ts`; linkul nu se pune până există pagina; formularea finală: `docs/INTREBARI-AVOCAT.md` §6)
+- [ ] ⚠️ **Link către politica de confidențialitate în formularul de contact** (Faza 16c: informarea de lângă bifă e provizorie și fără link; formularea finală: `docs/INTREBARI-AVOCAT.md`, secțiunea «Formularul de contact»; la schimbarea textului se schimbă și versiunea salvată pe mesaj)
 
 ## Mini-fază «utilizatori și roluri» (mod B, se înregistrează la pregătirea ei)
 
