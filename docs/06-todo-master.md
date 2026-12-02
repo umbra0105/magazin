@@ -526,7 +526,7 @@ Vezi `14-loializare-si-vouchere.md`, Partea B. Înregistrată: `PHASE_MODES` (B)
 
 ## FAZA 16 — CMS și conținut
 
-Spartă în cinci (decizia utilizatorului, 2026-12-02): **16a** (fundația CMS: pagini, homepage din blocuri, meniuri, formular simplu per bloc), **16b** (editor vizual), **16c** (blog, FAQ, bannere, colecții, contact), **16d** (pagini legale și cookie-uri, mod B) și mini-faza **«utilizatori și roluri»** (mod B). Punctele de mai jos sunt cele ale fazei vechi, mutate fără rescriere; unde un punct se împarte între faze, nota din paranteză spune cum, iar faza care preia restul are un punct propriu. Doar 16a, 16b și 16c sunt înregistrate în `PHASE_MODES`; 16d și mini-faza de utilizatori sunt în modul B și se înregistrează la pregătirea lor, cu linia utilizatorului din `docs/AUTONOM-APROBARI.md`.
+Spartă în cinci (decizia utilizatorului, 2026-12-02): **16a** (fundația CMS: pagini, homepage din blocuri, meniuri, formular simplu per bloc), **16b** (șabloane de pagină, previzualizarea ciornei, blocuri salvate, produse alese manual), **16c** (blog, FAQ, bannere, colecții, contact), **16d** (pagini legale și cookie-uri, mod B) și mini-faza **«utilizatori și roluri»** (mod B). Punctele de mai jos sunt cele ale fazei vechi, mutate fără rescriere; unde un punct se împarte între faze, nota din paranteză spune cum, iar faza care preia restul are un punct propriu. Doar 16a, 16b și 16c sunt înregistrate în `PHASE_MODES`; 16d și mini-faza de utilizatori sunt în modul B și se înregistrează la pregătirea lor, cu linia utilizatorului din `docs/AUTONOM-APROBARI.md`.
 
 ## FAZA 16a — Pagini, homepage din blocuri și meniuri (mod A, ramura `faza-16a`)
 
@@ -537,16 +537,22 @@ Scopul (deciziile utilizatorului, 2026-12-02; orice abatere = 🛑): schema `Pag
 - [x] Schema: Page, Menu, Banner, BlogPost, Faq, Redirect, SeoMeta, BlockPreset _(16a: `Page`, `Menu`, `MenuItem` (și `PageMedia`); `Banner`, `BlogPost`, `Faq` în 16c; `Redirect` în Faza 17; `BlockPreset` în 16b; `SeoMeta` nu e tabel separat)_ *(partea 16a făcută: migrația `20261202120000_cms_pages_menus`, `960346f`)*
 - [x] Sistem de blocuri cu registry, schema Zod per bloc, formular de editare *(`d6b99ab`, `6122d53`, `7509e7c`, `2713f50`, `c3ea132`)*
 - [x] **Homepage construit exclusiv din blocuri** *(`28f5316`, paritate cu pagina dinainte dovedită octet cu octet)*
-- [x] Editor de meniuri (arbore) _(16a: reordonare cu butoane; drag & drop în 16b)_ *(`eca68e0`, `6122d53`, E2E `59b70f3`)*
+- [x] Editor de meniuri (arbore) _(16a: reordonare cu butoane; drag & drop: amânat, vezi Faza 16b)_ *(`eca68e0`, `6122d53`, E2E `59b70f3`)*
 - [x] Invalidarea cache-ului la publicare, retragere și schimbare de meniu (partea «pagini» a punctului cu flag-urile, mutat în 16c) *(`eca68e0`, `28f5316`; E2E verifică imediat după fiecare acțiune, `59b70f3`)*
 - [x] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, apoi poarta *(dovedit: `verify:full` pe `222a9f2`: unitare 5203, integrare 3532 + 3532, E2E 688, 0 picate; PR #41, CI 16/16 verde; îmbinată PRIN POARTĂ la `b4b1f82`, 2026-12-02, etichetele `pre-faza-16a` și `faza-16a-completa`; rularea în mod de probă a porții nu e consemnată separat: dovada e poarta reală; vezi PROGRESS, «Închiderea Fazei 16a»)*
 
-## FAZA 16b — Editor vizual de pagini (mod A, ramura `faza-16b`)
+## FAZA 16b — Șabloane de pagină, previzualizarea ciornei, blocuri salvate și produse alese manual (mod A, ramura `faza-16b`)
 
-Editor drag & drop cu previzualizare live (și drag & drop la meniuri), `BlockPreset`.
+Scopul (decizia utilizatorului, 2026-12-02, forma simplificată; orice abatere = 🛑). Titlul vechi al fazei era «Editor vizual de pagini». **Nu se fac:** drag & drop pe blocuri și meniuri, previzualizare live a modificărilor nesalvate, bloc comun legat, kituri de temă (faza lor separată), tipuri noi de bloc. Schema `Page` / `Menu` / `MenuItem`, regulile de publicare și retragere, cache-ul public, seed-ul paginii de start, motorul de prețuri, coșul, stocul și comenzile rămân neatinse.
 
-- [ ] Editor de pagini drag & drop cu preview live
-- [ ] `BlockPreset`: schema și folosirea lui (din punctul «Schema» al Fazei 16a)
+- [ ] **Șabloane de pagină:** registru în `packages/core/src/cms/templates/` (blocuri din cele 8 existente, fără imagini; texte din mesaje, numele magazinului și sloganul din setări la aplicare), trei șabloane de pornire («Clasic», «Accent pe imagine», «Catalog»); «Gol sau pornește de la un șablon» la «Pagină nouă»; «Aplică un șablon» în editor, cu confirmare: scrie DOAR ciorna, blocuri cu id-uri noi, `content.write` în serviciu, audit `cms.page.apply_template`
+- [ ] **«Previzualizează ciorna»:** ciorna SALVATĂ într-o filă nouă, doar pentru admin cu `content.read` la fiecare cerere; aceleași componente și cititoare ca pagina publică; `no-store`, `noindex`, fără cache comun, fără sitemap, fără link de partajare; bandă «Previzualizare — conținut nepublicat»
+- [ ] `BlockPreset`: schema și folosirea lui (din punctul «Schema» al Fazei 16a) _(blocuri salvate = COPII independente: migrație doar cu tabele noi, serviciu cu permisiuni și audit, re-validare la inserare, provider media care protejează fișierele, ecranul «Blocuri salvate» în grupul «Conținut»)_
+- [ ] **Produse alese manual** în blocul «Produse»: 1–12 produse, în ordinea aleasă; în vitrină doar cele active și vizibile, fără eroare când unul dispare; doar prin cititoarele cache-uite ale catalogului
+- [ ] **Cardul de bloc în editor:** restrâns / extins (titlu, tip, rezumat), «Duplică bloc», «Salvează ca bloc salvat», «Șterge» cu dialog
+- [ ] E2E pe build de producție, mutanți manuali (cel puțin 12) pe logica critică, capturi la 390 și 1440 px în ambele teme, documentație
+- [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
+- [ ] **AMÂNAT (decizia utilizatorului, 2026-12-02): drag & drop și previzualizare live a modificărilor nesalvate; butoanele «Mută sus/jos» rămân; piesă separată, de adăugat oricând** _(fostul punct «Editor de pagini drag & drop cu preview live»; la fel drag & drop la meniuri)_
 
 ## FAZA 16c — Blog, FAQ, bannere, colecții și contact (mod A, ramura `faza-16c`)
 
@@ -588,6 +594,13 @@ Utilizatori și roluri (`users.manage`) cu regulile anti-escaladare și testul e
 - [ ] Sitemap dinamic, robots, structured data complet, redirect-uri 301
 - [ ] ⚠️ **Redirecționări 301 din adresele vechi WooCommerce la lansare** (din `legacyUrl` păstrat pe produse, categorii și branduri din Faza 4): tabel de redirecționări, test pe fiecare tip, raport de adrese vechi fără corespondent
 - [ ] Audit SEO intern în admin
+
+## FAZA KITURI — Template kits (kituri de temă pe tematici; se înregistrează la pregătirea ei)
+
+Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest, care schimbă tot aspectul: culori, butoane, fonturi, grafică, structura paginilor; tematici de exemplu piscine, construcții, medical, marketplace. Dependențe: șabloanele de pagină din Faza 16b, presetele din Faza 6, editorul de temă din Faza 18. Faza nu e încă înregistrată în `PHASE_MODES`.
+
+- [ ] **Treapta 1:** un kit = un pachet de setări (preset, paletă, fonturi, variante de header, footer și card, șablon de pagină de start din 16b, meniuri și texte implicite); «Aplică kitul» din admin, cu confirmare; kituri noi adăugate ca date; alegerea unui kit în instalator (Faza 18)
+- [ ] **Treapta 2:** design cu adevărat diferit pe kit: variante noi de componente, grafică și iconițe cu licență clară, teste vizuale pe kit; fiecare kit e un proiect de design, nu se face dintr-o dată
 
 ## FAZA 18 — Instalator și neutralitate white-label 🔑
 - [ ] **(C-02) Instalatorul setează `auth.trustedProxyHops`** (1 în spatele Caddy) și **avertisment în Setări** când pagina de setări există și valoarea e 0 în producție. Aplicația avertizează deja la pornire (log) și are limită globală de rezervă, dar în modul fără IP de încredere pragul de blocare e ×3 și blocarea e plafonată la 1 minut, deci rămâne un DoS limitat rezidual (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
