@@ -16,7 +16,9 @@ const MODE_A = [
   "11",
   "12",
   "14",
-  "16",
+  "16a",
+  "16b",
+  "16c",
   "17",
   "19",
   "20",
@@ -356,5 +358,81 @@ describe("faza ci-instalare-browser (mini-fază, modul A)", () => {
     });
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("faza 16a (pagini, homepage din blocuri și meniuri, modul A)", () => {
+  it("modul A; ramura faza-16a, etichetele pre-faza-16a și faza-16a-completa", () => {
+    expect(modeOf("16a")).toBe("A");
+    expect(branchOf("16a")).toBe("faza-16a");
+    expect(tagsOf("16a")).toEqual({ pre: "pre-faza-16a", done: "faza-16a-completa" });
+    expect(isValidPhaseId("16a")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("16a");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("faza 16b (editorul vizual de pagini, modul A)", () => {
+  it("modul A; ramura faza-16b, etichetele pre-faza-16b și faza-16b-completa", () => {
+    expect(modeOf("16b")).toBe("A");
+    expect(branchOf("16b")).toBe("faza-16b");
+    expect(tagsOf("16b")).toEqual({ pre: "pre-faza-16b", done: "faza-16b-completa" });
+    expect(isValidPhaseId("16b")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("16b");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("faza 16c (blog, FAQ, bannere, colecții și contact, modul A)", () => {
+  it("modul A; ramura faza-16c, etichetele pre-faza-16c și faza-16c-completa", () => {
+    expect(modeOf("16c")).toBe("A");
+    expect(branchOf("16c")).toBe("faza-16c");
+    expect(tagsOf("16c")).toEqual({ pre: "pre-faza-16c", done: "faza-16c-completa" });
+    expect(isValidPhaseId("16c")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("16c");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("faza 16 întreagă nu se mai execută (spartă în 16a–16d și mini-faza de utilizatori, 2026-12-02)", () => {
+  it("nu are mod: poarta o refuză", () => {
+    expect(modeOf("16")).toBeNull();
+  });
+
+  it("16d (mod B) nu e înregistrată încă: se înregistrează la pregătirea ei, cu linia utilizatorului din aprobări", () => {
+    expect(modeOf("16d")).toBeNull();
   });
 });
