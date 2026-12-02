@@ -3,7 +3,8 @@
 import { ChevronDown, Menu } from "lucide-react";
 import { useState } from "react";
 import { NavSheet, StoreButton } from "@ecom/ui";
-import type { MegaMenuItem } from "./mega-menu";
+import { extraLinkProps } from "./extra-link-props";
+import type { MegaMenuItem, MenuExtraLink } from "./mega-menu";
 
 export interface MobileNavProps {
   openLabel: string;
@@ -12,6 +13,7 @@ export interface MobileNavProps {
   allLabel: string;
   allHref: string;
   items: MegaMenuItem[];
+  extraLinks?: readonly MenuExtraLink[];
   className?: string;
   /** Doar pentru galeria de design și teste: pornește cu panoul deschis. */
   initiallyOpen?: boolean;
@@ -32,6 +34,7 @@ export function MobileNav({
   allLabel,
   allHref,
   items,
+  extraLinks = [],
   className,
   initiallyOpen = false,
 }: MobileNavProps) {
@@ -93,6 +96,16 @@ export function MobileNav({
                     </ul>
                   </details>
                 )}
+              </li>
+            ))}
+            {extraLinks.map((link, index) => (
+              <li
+                key={link.id}
+                className={index === 0 ? "mt-2 border-t border-line-subtle pt-2" : ""}
+              >
+                <a {...extraLinkProps(link)} className={ROW}>
+                  {link.label}
+                </a>
               </li>
             ))}
           </ul>

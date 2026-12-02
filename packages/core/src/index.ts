@@ -16,6 +16,7 @@ export * from "./catalog";
 export * from "./channels";
 export * from "./inventory";
 export * from "./storefront";
+export * from "./cms";
 export * from "./pricing";
 export * from "./cart";
 export * from "./orders";

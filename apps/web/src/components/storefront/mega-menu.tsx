@@ -3,6 +3,7 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Container, StoreImage, cn } from "@ecom/ui";
+import { extraLinkProps } from "./extra-link-props";
 
 /** Imaginea unei plăci de categorie (varianta procesată din biblioteca media); lipsă = categoria rămâne text. */
 export interface MegaMenuImage {
@@ -26,11 +27,21 @@ export interface MegaMenuItem {
   }[];
 }
 
+/** O legătură adăugată din admin după categorii (meniul «header-extra»). */
+export interface MenuExtraLink {
+  id: string;
+  label: string;
+  href: string;
+  external: boolean;
+  openInNewTab: boolean;
+}
+
 export interface MegaMenuProps {
   label: string;
   allLabel: string;
   allHref: string;
   items: MegaMenuItem[];
+  extraLinks?: readonly MenuExtraLink[];
   className?: string;
   /** Doar pentru galeria de design și teste: pornește cu panoul deschis. */
   initiallyOpen?: boolean;
@@ -132,6 +143,7 @@ export function MegaMenu({
   allLabel,
   allHref,
   items,
+  extraLinks = [],
   className,
   initiallyOpen = false,
 }: MegaMenuProps) {
@@ -231,6 +243,25 @@ export function MegaMenu({
                 </a>
               </li>
             ))}
+            {extraLinks.length > 0 ? (
+              <li className="mt-2 border-t border-line-subtle pt-3">
+                <ul data-mega-extra className="flex flex-col gap-1">
+                  {extraLinks.map((link) => (
+                    <li key={link.id}>
+                      <a
+                        {...extraLinkProps(link)}
+                        className={cn(
+                          LINK,
+                          "block rounded-card px-4 py-2 font-medium hover:bg-card",
+                        )}
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ) : null}
             <li className="mt-2 border-t border-line-subtle pt-3">
               <a
                 href={allHref}

@@ -3,6 +3,7 @@
  * nu în componente: traducerea în altă limbă (ex. engleză, la cerere) înseamnă un fișier nou cu
  * aceeași formă. Funcțiile primesc valorile dinamice (minute, lungimi), ca acordul să fie corect.
  */
+import { cmsMenuLabelsRo } from "@ecom/shared/cms-texts-ro";
 import { pluralRo } from "@ecom/shared/plural";
 import { adminEmailRo, adminOrdersRo } from "./admin-orders-ro";
 import { accountRo } from "./account-ro";
@@ -13,6 +14,7 @@ import { adminReturnsRo } from "./admin-returns-ro";
 import { adminLoyaltyRo } from "./admin-loyalty-ro";
 import { adminShippingRo } from "./admin-shipping-ro";
 import { adminVouchersRo } from "./admin-vouchers-ro";
+import { adminContentRo } from "./admin-content-ro";
 
 /** Acord cu numărul în română (1 = singular, 0 și 2–19 = plural, 20+ cu «de»); funcția comună și testată din `@ecom/shared`. */
 const countOf = pluralRo;
@@ -150,6 +152,7 @@ export const ro = {
     },
   },
   admin: {
+    content: adminContentRo,
     /** Comenzile și emailurile lor (Faza 11): textele stau în `admin-orders-ro.ts`. */
     orders: adminOrdersRo,
     /** Livrare și AWB (Faza 12): textele stau în `admin-shipping-ro.ts`. */
@@ -234,6 +237,8 @@ export const ro = {
       voucherDebt: "Datorie în vouchere",
       voucherSettings: "Vouchere cadou",
       content: "Conținut",
+      contentPages: "Pagini",
+      contentMenus: "Meniuri",
       reports: "Rapoarte",
       settings: "Setări",
       users: "Utilizatori și roluri",
@@ -4543,8 +4548,8 @@ export const ro = {
         faq: "Întrebări frecvente",
         about: "Despre noi",
         contact: "Contact",
-        terms: "Termeni și condiții",
-        privacy: "Politica de confidențialitate",
+        terms: cmsMenuLabelsRo.terms,
+        privacy: cmsMenuLabelsRo.privacy,
         cookies: "Politica de cookie-uri",
         returns: "Retur și drept de retragere",
       },
@@ -4607,28 +4612,6 @@ export const ro = {
       footerLink: "Setările cookie-urilor",
     },
     /** Pagina principală: numele și fraza magazinului vin din setări; aici doar textele generice ale secțiunilor. */
-    home: {
-      heading: (storeName: string) => storeName,
-      browse: "Vezi categoriile",
-      allProducts: "Toate produsele",
-      categories: { title: "Categorii", lede: "Alege după ce ai nevoie." },
-      featured: {
-        title: "Produse recomandate",
-        lede: "Alese din catalogul magazinului.",
-        all: "Vezi toate produsele",
-      },
-      brands: { title: "Mărci din magazin", label: "Mărcile produselor din magazin" },
-      heroProduct: "Produs în vitrină",
-      trust: {
-        label: "De ce să alegi acest magazin",
-        items: [
-          { title: "Livrare în toată țara", text: "Colete și paleți, cu urmărire." },
-          { title: "Garanție", text: "Cel puțin 24 de luni la echipamente." },
-          { title: "Plată sigură", text: "Card, transfer sau ramburs." },
-          { title: "Ajutor la alegere", text: "Răspundem la telefon și pe email." },
-        ],
-      },
-    },
     /** Listele de produse (categorie, magazin), cardul de produs și pagina de produs. */
     catalog: {
       breadcrumbs: { label: "Firimituri", home: "Acasă", shop: "Produse" },

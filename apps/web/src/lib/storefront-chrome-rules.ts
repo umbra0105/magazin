@@ -1,6 +1,6 @@
 /**
  * Regulile pure ale cadrului vitrinei (header, footer): ce element e activ, dezactivat sau ascuns; lățimea containerului; legătura
- * de telefon; linkurile din footer. Fără acces la date, ca să se poată testa pe valori. Încărcarea datelor: `storefront-chrome.ts`.
+ * de telefon. Linkurile din subsol vin din meniurile editabile (Faza 16a). Fără acces la date, ca să se poată testa pe valori. Încărcarea datelor: `storefront-chrome.ts`.
  */
 
 /**
@@ -39,19 +39,3 @@ export function telHref(phone: string): string | null {
   if (digits.length < 6 || !/^[+\d\s().-]+$/.test(trimmed)) return null;
   return `tel:${trimmed.startsWith("+") ? "+" : ""}${digits}`;
 }
-
-/** Linkurile legale și informative din footer (adresele din `docs/03` §1; paginile se completează în Faza 16). */
-export const FOOTER_LEGAL_LINKS = [
-  { key: "terms", href: "/termeni-si-conditii" },
-  { key: "privacy", href: "/politica-de-confidentialitate" },
-  { key: "cookies", href: "/politica-cookie-uri" },
-  { key: "returns", href: "/politica-de-retur" },
-] as const;
-
-export const FOOTER_INFO_LINKS = [
-  { key: "delivery", href: "/livrare-si-plata" },
-  { key: "warranty", href: "/garantii" },
-  { key: "faq", href: "/intrebari-frecvente" },
-  { key: "about", href: "/despre-noi" },
-  { key: "contact", href: "/contact" },
-] as const;

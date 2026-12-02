@@ -1,9 +1,10 @@
 import type { PrismaClient } from "@ecom/db";
+import { createPageMediaUsageProvider, PAGE_MEDIA_USAGE_PROVIDER } from "../cms/media-usage";
 import { MediaUsageRegistry, type MediaUsage, type MediaUsageProvider } from "../media/usage";
 
 type Db = Pick<
   PrismaClient,
-  "productMedia" | "productDescriptionMedia" | "partsDiagram" | "category" | "brand"
+  "productMedia" | "productDescriptionMedia" | "partsDiagram" | "category" | "brand" | "pageMedia"
 >;
 
 export const PRODUCT_MEDIA_USAGE_PROVIDER = "product-media";
@@ -185,11 +186,12 @@ export const MEDIA_REFERENCING_MODELS: Readonly<Record<string, string>> = {
   PartsDiagram: PARTS_DIAGRAM_MEDIA_USAGE_PROVIDER,
   Category: CATEGORY_MEDIA_USAGE_PROVIDER,
   Brand: BRAND_MEDIA_USAGE_PROVIDER,
+  PageMedia: PAGE_MEDIA_USAGE_PROVIDER,
 };
 
 /**
  * Registrul de utilizare media cu toți providerii nucleului. Aplicația îl folosește pentru
- * `getMediaUsageRegistry()`; fazele următoare (pagini, bannere: Faza 16) își adaugă aici providerul.
+ * `getMediaUsageRegistry()`; fazele următoare (bannere și blog: Faza 16c) își adaugă aici providerul.
  */
 export function createMediaUsageRegistry(db: Db): MediaUsageRegistry {
   const registry = new MediaUsageRegistry();
@@ -198,5 +200,6 @@ export function createMediaUsageRegistry(db: Db): MediaUsageRegistry {
   registry.register(createPartsDiagramMediaUsageProvider(db));
   registry.register(createCategoryMediaUsageProvider(db));
   registry.register(createBrandMediaUsageProvider(db));
+  registry.register(createPageMediaUsageProvider(db));
   return registry;
 }

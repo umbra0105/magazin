@@ -1,0 +1,35 @@
+import { DomainError, ValidationError } from "@ecom/shared";
+
+export type CmsErrorCode =
+  | "CMS_PAGE_NOT_FOUND"
+  | "CMS_SLUG_INVALID"
+  | "CMS_SLUG_RESERVED"
+  | "CMS_SLUG_TAKEN"
+  | "CMS_HOME_PROTECTED"
+  | "CMS_MENU_UNKNOWN"
+  | "CMS_MENU_TOO_DEEP"
+  | "CMS_MENU_TARGET_MISSING";
+
+export class CmsError extends DomainError {
+  declare readonly code: CmsErrorCode;
+  constructor(code: CmsErrorCode, message: string, details?: unknown) {
+    super(code, message, details);
+  }
+}
+
+export interface CmsIssue {
+  /** Calea câmpului, ex. `blocks.0.data.title`, `slug`, `items.2.url`. */
+  path: string;
+  message: string;
+}
+
+/** Date invalide, cu fiecare problemă la câmpul ei (mesaje în română, gata de afișat). */
+export function cmsValidationError(issues: readonly CmsIssue[]): ValidationError {
+  return new ValidationError(issues[0]?.message ?? "Date invalide.", { issues: [...issues] });
+}
+
+export function cmsIssuesOf(error: unknown): CmsIssue[] {
+  if (!(error instanceof ValidationError)) return [];
+  const details = error.details as { issues?: unknown } | undefined;
+  return Array.isArray(details?.issues) ? (details.issues as CmsIssue[]) : [];
+}

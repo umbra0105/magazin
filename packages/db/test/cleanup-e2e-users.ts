@@ -21,6 +21,13 @@ export async function cleanupE2eUsers(databaseUrl: string | undefined): Promise<
       if ((gone.rowCount ?? 0) === 0) break;
     }
     await client.query(`delete from brand where slug like 'e2e-%'`);
+    // Paginile de conținut de test (adresă `e2e-…`) și cele care folosesc fișiere ale conturilor de test: și ele țin
+    // fișierul cu Restrict (pagina de start, dacă se șterge aici, o pune la loc seed-ul rulării următoare).
+    await client.query(
+      `delete from page where slug like 'e2e-%' or id in (
+         select p."pageId" from page_media p join media m on m.id = p."mediaId"
+         where m."uploadedById" in (select id from "user" where email like 'e2e-%@example.test'))`,
+    );
     // Fișierele media încărcate de conturile de test (rândurile; obiectele stau în directorul
     // temporar al E2E, șters de global-teardown) și folderele rămase goale cu prefixul testelor.
     await client.query(

@@ -78,7 +78,7 @@ export const getFacetsCached = unstable_cache(
 
 export const listBrandsCached = unstable_cache(
   (limit: number) => getCatalogReader().listBrands(limit),
-  ["catalog-brands"],
+  ["catalog-brands-v2"],
   CACHE,
 );
 

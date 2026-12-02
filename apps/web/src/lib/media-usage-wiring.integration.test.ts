@@ -11,6 +11,10 @@ describe("aplicația: registrul de utilizare media", () => {
     expect(getMediaUsageRegistry().names).toContain("product-media");
   });
 
+  it("conține providerul paginilor de conținut (Faza 16a): un fișier folosit într-o pagină nu se poate șterge", () => {
+    expect(getMediaUsageRegistry().names).toContain("page-media");
+  });
+
   it("e același obiect la fiecare apel (un singur registru per proces)", () => {
     expect(getMediaUsageRegistry()).toBe(getMediaUsageRegistry());
   });

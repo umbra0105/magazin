@@ -1,12 +1,6 @@
 import { containerWidthOf } from "@ecom/core";
 import { describe, expect, it } from "vitest";
-import {
-  headerSlots,
-  telHref,
-  STOREFRONT_READINESS,
-  FOOTER_INFO_LINKS,
-  FOOTER_LEGAL_LINKS,
-} from "./storefront-chrome-rules";
+import { headerSlots, telHref, STOREFRONT_READINESS } from "./storefront-chrome-rules";
 
 describe("headerSlots: elementele din header care aparțin fazelor viitoare", () => {
   it("căutarea (Faza 7) și coșul (Faza 8) sunt active; favoritele ascunse fără steag", () => {
@@ -65,29 +59,5 @@ describe("telHref", () => {
     for (const bad of ["", "   ", "abc", "12", "javascript:alert(1)"]) {
       expect(telHref(bad), bad).toBeNull();
     }
-  });
-});
-
-describe("linkurile din footer", () => {
-  it("adresele sunt cele din docs/03, cu o singură formă", () => {
-    expect(FOOTER_LEGAL_LINKS.map((l) => l.href)).toEqual([
-      "/termeni-si-conditii",
-      "/politica-de-confidentialitate",
-      "/politica-cookie-uri",
-      "/politica-de-retur",
-    ]);
-    expect(FOOTER_INFO_LINKS.map((l) => l.href)).toEqual([
-      "/livrare-si-plata",
-      "/garantii",
-      "/intrebari-frecvente",
-      "/despre-noi",
-      "/contact",
-    ]);
-  });
-
-  it("toate încep cu / și nu au duplicate", () => {
-    const all = [...FOOTER_LEGAL_LINKS, ...FOOTER_INFO_LINKS].map((l) => l.href);
-    expect(new Set(all).size).toBe(all.length);
-    for (const href of all) expect(href.startsWith("/")).toBe(true);
   });
 });

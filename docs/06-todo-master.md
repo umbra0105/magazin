@@ -525,25 +525,56 @@ Vezi `14-loializare-si-vouchere.md`, Partea B. Înregistrată: `PHASE_MODES` (B)
 - [ ] **AMÂNAT: vouchere gratuite** (emitere din admin, generare în masă, campanii, despăgubiri; mini-fază separată, cu răspunsul contabilului). Nu face parte din Faza 15c (decizia utilizatorului, 2026-11-30)
 
 ## FAZA 16 — CMS și conținut
-- [ ] ⚠️ **Link către politica de confidențialitate în formularul „Anunță-mă”** (Faza 7: formularul are doar bifa de acord și o frază de informare, provizorii, în `ro.ts`; linkul nu se pune până există pagina; formularea finală: `docs/INTREBARI-AVOCAT.md` §6)
+
+Spartă în cinci (decizia utilizatorului, 2026-12-02): **16a** (fundația CMS: pagini, homepage din blocuri, meniuri, formular simplu per bloc), **16b** (editor vizual), **16c** (blog, FAQ, bannere, colecții, contact), **16d** (pagini legale și cookie-uri, mod B) și mini-faza **«utilizatori și roluri»** (mod B). Punctele de mai jos sunt cele ale fazei vechi, mutate fără rescriere; unde un punct se împarte între faze, nota din paranteză spune cum, iar faza care preia restul are un punct propriu. Doar 16a, 16b și 16c sunt înregistrate în `PHASE_MODES`; 16d și mini-faza de utilizatori sunt în modul B și se înregistrează la pregătirea lor, cu linia utilizatorului din `docs/AUTONOM-APROBARI.md`.
+
+## FAZA 16a — Pagini, homepage din blocuri și meniuri (mod A, ramura `faza-16a`)
+
+Scopul (deciziile utilizatorului, 2026-12-02; orice abatere = 🛑): schema `Page`, `Menu`, `MenuItem` (celelalte tabele din listă își primesc schema în faza care le folosește: `Banner`, `BlogPost`, `Faq` în 16c, `Redirect` în Faza 17, `BlockPreset` în 16b; `SeoMeta` NU e tabel separat: câmpurile SEO stau pe fiecare entitate, ca la `Collection`); sistem de blocuri cu registry și schemă Zod per bloc, formular de editare per bloc (cele 8 blocuri: `hero`, `featuredCategories`, `products`, `benefitsBar`, `brands`, `campaignBanner`, `textWithImage`, `richText`); homepage construit exclusiv din blocuri; câmpul pentru imaginea de hero; editor de meniuri (arbore); providerul de utilizare media pentru pagini; invalidarea cache-ului la publicare, retragere și schimbare de meniu. Ciorna și varianta publicată sunt copii separate și nimic nepublicat nu ajunge public. HTML doar prin `sanitizeRichHtml`; fără cost în blocuri; fără drag & drop; fără conținut juridic.
+
+- [x] **Câmp pentru imaginea de hero a paginii de start** (în blocurile din CMS sau în `Branding`): azi hero-ul e o compoziție provizorie în două coloane, cu produsul recomandat pe masă foto (Faza 7). Fotografia `local-data/foto-hero/piscina-exterior.webp` **nu se folosește** până apare acest câmp *(16a: câmpul «Imagine» al blocului «Hero», `d6b99ab`, `28f5316`, `6122d53`; E2E cu imagine din Media, `59b70f3`)*
+- [x] ⚠️ **Provideri de utilizare media pentru pagini și bannere (cerință explicită, cu test):** câte un `MediaUsageProvider` pentru blocurile de pagină (inclusiv homepage), bannere (și blog, dacă are imagini), înregistrate înainte ca editorul de pagini să poată referi fișiere din bibliotecă. Teste: un fișier folosit într-un bloc sau banner nu se poate șterge (refuz cu lista locurilor), iar după ce e scos se poate _(16a: providerul pentru pagini; bannerele și blogul în 16c)_ *(partea 16a făcută: `eca68e0`, teste de integrare și E2E `59b70f3`; refuzul acoperă ciorna și varianta publicată)*
+- [x] Schema: Page, Menu, Banner, BlogPost, Faq, Redirect, SeoMeta, BlockPreset _(16a: `Page`, `Menu`, `MenuItem` (și `PageMedia`); `Banner`, `BlogPost`, `Faq` în 16c; `Redirect` în Faza 17; `BlockPreset` în 16b; `SeoMeta` nu e tabel separat)_ *(partea 16a făcută: migrația `20261202120000_cms_pages_menus`, `960346f`)*
+- [x] Sistem de blocuri cu registry, schema Zod per bloc, formular de editare *(`d6b99ab`, `6122d53`, `7509e7c`, `2713f50`, `c3ea132`)*
+- [x] **Homepage construit exclusiv din blocuri** *(`28f5316`, paritate cu pagina dinainte dovedită octet cu octet)*
+- [x] Editor de meniuri (arbore) _(16a: reordonare cu butoane; drag & drop în 16b)_ *(`eca68e0`, `6122d53`, E2E `59b70f3`)*
+- [x] Invalidarea cache-ului la publicare, retragere și schimbare de meniu (partea «pagini» a punctului cu flag-urile, mutat în 16c) *(`eca68e0`, `28f5316`; E2E verifică imediat după fiecare acțiune, `59b70f3`)*
+
+## FAZA 16b — Editor vizual de pagini (mod A, ramura `faza-16b`)
+
+Editor drag & drop cu previzualizare live (și drag & drop la meniuri), `BlockPreset`.
+
+- [ ] Editor de pagini drag & drop cu preview live
+- [ ] `BlockPreset`: schema și folosirea lui (din punctul «Schema» al Fazei 16a)
+
+## FAZA 16c — Blog, FAQ, bannere, colecții și contact (mod A, ramura `faza-16c`)
+
+Blog, FAQ, bannere programabile (cu providerii de utilizare media pentru bannere și blog, înregistrați înainte de editoarele lor), blog și FAQ în spatele flag-urilor (cu invalidarea cache-ului la schimbarea flag-ului; flag-ul `faq` se adaugă în registru), ecranul de admin pentru colecții, formularul de contact cu anti-spam; blogul trece în grupul de meniu «Conținut».
+
+- [ ] Blog, FAQ, bannere programabile
+- [ ] Schema `Banner`, `BlogPost`, `Faq` (din punctul «Schema» al Fazei 16a)
+- [ ] ⚠️ Provideri de utilizare media pentru bannere și blog, înregistrați înainte de editoarele lor, cu test (restul punctului din Faza 16a)
+- [ ] ⚠️ **Blog, FAQ și paginile din CMS în spatele flag-urilor** (`requireFeature`): gardarea face ruta dinamică; la schimbarea unui flag din admin invalidează cache-ul paginilor afectate (și meniul/sitemap-ul care îl listează), altfel o funcție oprită rămâne vizibilă din cache _(partea «pagini» e în 16a)_
 - [ ] **Ecran de admin pentru colecții** (`docs/04` §5.6, «Categorii, colecții, branduri»): creare și editare (nume, adresă, descriere, SEO), produse atașate manual cu ordine și, pentru `type = automated`, reguli. Azi colecțiile (`collection`, `collection_product`) nu au ecran: paginile `/colectie/<slug>` din Faza 7 le citesc, iar cele automate arată doar produsele atașate explicit (fără motor de reguli); se creează direct în baza de date (de exemplu cu `local-data/demo-piscine/seed-f7.mts`, doar în dezvoltare)
-- [ ] **Câmp pentru imaginea de hero a paginii de start** (în blocurile din CMS sau în `Branding`): azi hero-ul e o compoziție provizorie în două coloane, cu produsul recomandat pe masă foto (Faza 7). Fotografia `local-data/foto-hero/piscina-exterior.webp` **nu se folosește** până apare acest câmp
-- [ ] ⚠️ **Provideri de utilizare media pentru pagini și bannere (cerință explicită, cu test):** câte un `MediaUsageProvider` pentru blocurile de pagină (inclusiv homepage), bannere (și blog, dacă are imagini), înregistrate înainte ca editorul de pagini să poată referi fișiere din bibliotecă. Teste: un fișier folosit într-un bloc sau banner nu se poate șterge (refuz cu lista locurilor), iar după ce e scos se poate
+- [ ] Formular de contact cu anti-spam
+
+## FAZA 16d — Pagini legale, versionare și cookie-uri (mod B, se înregistrează la pregătirea ei)
+
+Pagini legale cu versionare, generatorul de pagini legale precompletate, bannerul de cookie-uri care blochează efectiv scripturile și Consent Mode v2, linkul către politica de confidențialitate în formularul «Anunță-mă».
+
+- [ ] Pagini legale cu versionare (trebuie să știi ce versiune a acceptat clientul)
+- [ ] **Generator de pagini legale precompletate cu datele firmei** (pentru instalator)
+- [ ] Banner de cookie-uri care **blochează efectiv scripturile** + Consent Mode v2
+- [ ] ⚠️ **Link către politica de confidențialitate în formularul „Anunță-mă”** (Faza 7: formularul are doar bifa de acord și o frază de informare, provizorii, în `ro.ts`; linkul nu se pune până există pagina; formularea finală: `docs/INTREBARI-AVOCAT.md` §6)
+
+## Mini-fază «utilizatori și roluri» (mod B, se înregistrează la pregătirea ei)
+
+Utilizatori și roluri (`users.manage`) cu regulile anti-escaladare și testul explicit; cele trei puncte de drepturi rămase deschise.
+
 - [ ] ⚠️ **Utilizatori și roluri în admin (`users.manage`) — reguli anti-escaladare de privilegii** (decizie utilizator): un utilizator nu poate acorda un rol sau o permisiune pe care nu o are; doar Owner atribuie sau retrage rolul Owner; un Admin nu își poate modifica propriul rol și nici pe cel al Owner-ului; **test explicit pentru escaladare de privilegii**. Verificarea stă în `packages/core`, nu în UI
 - [ ] 🟡 **Drepturile Depozitului pe elementele din Catalog** (decizie utilizator, blocul 8b: nu se schimbă modelul de drepturi acum; fostele «taburi din Produse», din 8c elemente ale grupului «Catalog»): Depozit vede acum toate elementele din Catalog; de decis dacă primește o permisiune separată pentru taxonomie (Categorii, Branduri, Atribute, Unități).
 - [ ] 🟡 **Upload media pentru Manager:** acum Managerul are `media.read` dar NU `media.write` (decizie utilizator, Faza 3). De reluat aici dacă vrem ca Managerul să poată încărca imagini (ex. la produse); schimbarea e în `packages/core/src/rbac/catalog.ts` + matricea din `docs/04` §6
 - [ ] ⚠️ **Rambursare pentru Suport: limita de rambursare** — până atunci `orders.refund` nu e la Suport (Faza 11, ecranul de comenzi/rambursări)
-- [ ] Schema: Page, Menu, Banner, BlogPost, Faq, Redirect, SeoMeta, BlockPreset
-- [ ] Sistem de blocuri cu registry, schema Zod per bloc, formular de editare
-- [ ] Editor de pagini drag & drop cu preview live
-- [ ] **Homepage construit exclusiv din blocuri**
-- [ ] Editor de meniuri (arbore)
-- [ ] Blog, FAQ, bannere programabile
-- [ ] Pagini legale cu versionare (trebuie să știi ce versiune a acceptat clientul)
-- [ ] **Generator de pagini legale precompletate cu datele firmei** (pentru instalator)
-- [ ] Formular de contact cu anti-spam
-- [ ] Banner de cookie-uri care **blochează efectiv scripturile** + Consent Mode v2
-- [ ] ⚠️ **Blog, FAQ și paginile din CMS în spatele flag-urilor** (`requireFeature`): gardarea face ruta dinamică; la schimbarea unui flag din admin invalidează cache-ul paginilor afectate (și meniul/sitemap-ul care îl listează), altfel o funcție oprită rămâne vizibilă din cache
 
 ## FAZA 17 — Promoții, recenzii, marketing, SEO
 - [ ] Schema Discount + motor de reguli (teste scrise întâi)
@@ -783,7 +814,7 @@ Motiv (dovedit, 2026-12-01): de trei ori în aceeași zi, la încercarea 1 a une
 - [x] `ci.yml`: cei trei pași «Instalează browserul Playwright» rulează comanda prin script, cu valori alese pe cazul realist, calculat explicit și comparat cu limita de 25 de minute și cu duratele măsurate; nimic altceva din fișier nu se schimbă _(`e2ac6ea`, corectat în `cf311b9`: 2 încercări, pauză de 30 s, fără timp limită; cazul realist 1270 s față de 1500 s; `timeout-minutes` neschimbat; YAML-ul parsat arată exact trei pași schimbați, restul identic; calculul e în PROGRESS)_
 - [x] Garda `ci-workflow` (`test/architecture/ci-workflow.architecture.test.ts`), scrisă ÎNTÂI și văzută picând pe `ci.yml` vechi: fiecare `playwright install` trece prin scriptul de reîncercare, nicio comandă de test nu trece prin el, scriptul există; gardele vechi rămân întregi; mutanți pe regulile noi, toți uciși _(`e2ac6ea`, reformulată în `cf311b9`: bugetul se judecă pe cazul realist, cu cifre măsurate, și `timeout-minutes` al joburilor E2E e fixat la 25; 2 reguli picate pe `ci.yml` vechi; 11 mutanți uciși; nicio regulă veche modificată)_
 - [x] `docs/FINISAJE.md`: S3 «CI: instalarea browserului Playwright pică intermitent din cauza serverului Ubuntu (2026-12-01)», marcat rezolvat la final, cu referința la commit _(intrarea e din `30e900a`; rezolvată cu referința la `f52ddcb`, `e2ac6ea` și corecția `cf311b9`; lecția despre procesele root, tot în FINISAJE)_
-- [~] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push ȘI la cerere (cu pasul de instalare vizibil în jurnal prin script), `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
+- [x] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push ȘI la cerere (cu pasul de instalare vizibil în jurnal prin script), `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde» _(dovedit: `verify:full` pe `d5dca0c`: unitare 5100, integrare 3467 + 3467, E2E 680, 0 picate; PR #40, CI 16/16; utilizatorul a confirmat «am verificat, continuă» la 2026-12-02; îmbinat PRIN POARTĂ la `72b2ead`; etichetele `pre-faza-ci-instalare-browser` și `faza-ci-instalare-browser-completa`; vezi PROGRESS, «Închiderea mini-fazei ci-instalare-browser»)_
 
 ## Documentație: puncte de reconciliat între `18` / `19` și documentele existente (2026-11-13)
 Verificare făcută la intrarea documentelor 18 și 19: fără credențiale sau date personale în ele, iar linkurile dintre ele sunt corecte. **Regula: documentul existent câștigă până decide utilizatorul.** Fiecare punct se reia la începutul fazei care folosește regula, iar 18 și 19 se ajustează atunci (nu înainte).

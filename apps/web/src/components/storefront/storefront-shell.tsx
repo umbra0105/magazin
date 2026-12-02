@@ -62,6 +62,7 @@ export function StorefrontShell({
           storeName={chrome.storeName}
           logoUrl={chrome.logoUrl}
           menu={chrome.menu}
+          extraLinks={chrome.menus["header-extra"]}
           phone={chrome.company.phone}
           slots={chrome.slots}
         />
@@ -76,6 +77,8 @@ export function StorefrontShell({
           menu={chrome.menu}
           company={chrome.company}
           legal={chrome.legal}
+          infoLinks={chrome.menus["footer-info"]}
+          legalLinks={chrome.menus["footer-legal"]}
           year={year}
           variant={chrome.footerVariant}
         />

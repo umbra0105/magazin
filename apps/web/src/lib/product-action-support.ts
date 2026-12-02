@@ -153,6 +153,15 @@ const DOMAIN_CODES = new Set([
   "QUANTITY_NOT_POSITIVE",
   "VALIDATION_ERROR",
   "AUDIT_WRITE_FAILED",
+  // conținutul (Faza 16a): mesajele din nucleu sunt în română și se arată ca atare
+  "CMS_PAGE_NOT_FOUND",
+  "CMS_SLUG_INVALID",
+  "CMS_SLUG_RESERVED",
+  "CMS_SLUG_TAKEN",
+  "CMS_HOME_PROTECTED",
+  "CMS_MENU_UNKNOWN",
+  "CMS_MENU_TOO_DEEP",
+  "CMS_MENU_TARGET_MISSING",
   // limitele pe utilizator (pașii importului): mesajul e deja în română și se arată ca atare
   "AUTH_RATE_LIMITED",
 ]);

@@ -9,6 +9,8 @@ export interface HeroSplitProps {
   actions?: ReactNode;
   /** Coloana din dreapta: de obicei un produs pe masa foto (`HeroProduct`). Pe telefon trece sub text. */
   aside?: ReactNode;
+  /** `h1` pe pagina pe care hero-ul îi dă titlul; `h2` când pagina are deja un `h1`. */
+  titleAs?: "h1" | "h2";
   className?: string;
 }
 
@@ -18,12 +20,19 @@ export interface HeroSplitProps {
  * întunecat și nicio animație de intrare. Fără `aside` textul ocupă toată lățimea. `data-hero` rămâne, ca header-ul «sticlă» să
  * știe că pagina începe cu un hero (acolo se așază sub el).
  */
-export function HeroSplit({ title, lede, actions, aside, className }: HeroSplitProps) {
+export function HeroSplit({
+  title,
+  lede,
+  actions,
+  aside,
+  titleAs: Title = "h1",
+  className,
+}: HeroSplitProps) {
   return (
     <section data-hero className={cn("py-section", className)}>
       <Container className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
         <div className={cn("flex flex-col", aside ? "lg:col-span-6" : "lg:col-span-12")}>
-          <h1 className="heading-display text-hero text-balance">{title}</h1>
+          <Title className="heading-display text-hero text-balance">{title}</Title>
           {lede ? <p className="mt-6 max-w-xl text-lede text-ink-secondary">{lede}</p> : null}
           {actions ? <div className="mt-8 flex flex-wrap gap-3">{actions}</div> : null}
         </div>
