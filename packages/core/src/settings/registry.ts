@@ -609,6 +609,11 @@ export const settingGroups = {
       .refine((v) => v === "" || /^https?:\/\/\S+$/.test(v), "DSN invalid")
       .default(""),
   },
+  /** Blogul (Faza 16c, flag `blog`). */
+  blog: {
+    /** Articole pe pagină în listele blogului. */
+    postsPerPage: z.number().int().min(1).max(48).default(12),
+  },
   /** Modul de mentenanță al vitrinei: cât e pornit, vizitatorii primesc pagina de mentenanță (503); adminul rămâne accesibil. */
   maintenance: {
     enabled: z.boolean().default(false),

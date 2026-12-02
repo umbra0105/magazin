@@ -168,6 +168,11 @@ const DOMAIN_CODES = new Set([
   "CMS_MENU_TOO_DEEP",
   "CMS_MENU_TARGET_MISSING",
   "CMS_BANNER_NOT_FOUND",
+  "CMS_BLOG_POST_NOT_FOUND",
+  "CMS_BLOG_SLUG_TAKEN",
+  "CMS_BLOG_ALREADY_PUBLISHED",
+  "CMS_BLOG_CATEGORY_NOT_FOUND",
+  "CMS_BLOG_CATEGORY_IN_USE",
   // limitele pe utilizator (pașii importului): mesajul e deja în română și se arată ca atare
   "AUTH_RATE_LIMITED",
 ]);
