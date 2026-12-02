@@ -219,6 +219,7 @@ O intrare e o linie care începe cu căsuța de stare, apoi severitatea ca prim 
 - [ ] S3 | Blocul «Produse», sursa «alese manual» (Faza 16a) | amânată la 16b, cum cere planul: selectoarele de produse din admin (oferte, produse asociate, fișe explodate) sunt scrise în componentele lor, deci nu se refolosesc fără refactor. Surse disponibile: recomandate, cele mai noi, dintr-o colecție | -
 
 - [ ] S3 | Cele două editoare de text din admin (Faza 16a, decizia utilizatorului, 2026-12-02) | «Text liber» are un editor minimal propriu (`content/text-block-editor.tsx`), separat de editorul descrierii de produs (`products/description-editor.tsx`, cu imagini și tabele), ca să nu se atingă codul produselor. Scenariu: o îmbunătățire a barei de unelte sau a dialogului de legătură trebuie făcută în două locuri. De unificat într-o componentă comună cu opțiuni, într-o trecere separată | -
+- [ ] S3 | CI, cele două proiecte E2E izolate pot rula simultan (preexistent, observat în 16a citind `ci.yml`; neprodus ca eșec) | jobul `e2e-isolated` rulează `--project=chromium-global-state --project=chromium-orders --no-deps`, deci fără dependența care le ordonează local. Scenariu: `appearance-editor.spec.ts` pornește mentenanța (orice pagină a vitrinei răspunde 503) exact când un spec din `chromium-orders` (de exemplu `card-add-to-cart` sau `content`) citește vitrina → testul pică și trece la reîncercare. `ci.yml` nu se atinge în 16a | -
 
 ## Rezolvate
 
