@@ -111,7 +111,7 @@ function Form({
     if (form.contactHours.trim().length > 300 || /[<>]/.test(form.contactHours))
       found["contactHours"] = "pickupHours";
     const days = form.contactRetentionDays.trim();
-    if (!/^d{1,4}$/.test(days) || Number(days) < 30 || Number(days) > 1825)
+    if (!/^\d{1,4}$/.test(days) || Number(days) < 30 || Number(days) > 1825)
       found["contactRetentionDays"] = "retentionDays";
     for (const key of ["anpcUrl", "salUrl", "odrUrl"] as const) {
       const value = form[key].trim();

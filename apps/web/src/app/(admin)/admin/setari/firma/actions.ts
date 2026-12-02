@@ -49,7 +49,7 @@ const isHttps = (value: string): boolean => {
 
 /** Zile întregi scrise de om; orice altceva rămâne un șir, pe care schema setării îl refuză. */
 const retention = (value: string): unknown =>
-  /^d{1,4}$/.test(value.trim()) ? Number(value.trim()) : value;
+  /^\d{1,4}$/.test(value.trim()) ? Number(value.trim()) : value;
 
 const FIELD_ERRORS: Record<string, string> = {
   pickupHours: "pickupHours",

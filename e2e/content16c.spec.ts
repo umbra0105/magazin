@@ -35,7 +35,11 @@ const bannerName = `e2e-banner-${tag}`;
 const bannerTitle = `Campanie ${tag}`;
 const postTitle = `Articol ${tag}`;
 const questions = [1, 2, 3].map((n) => `Întrebarea ${n} ${tag}?`);
-const SETTINGS = ["contact.minFillSeconds"] as const;
+const SETTINGS = [
+  "contact.minFillSeconds",
+  "contact.retentionDays",
+  "company.contactHours",
+] as const;
 
 let admin: Account;
 let editor: Account;
@@ -288,6 +292,21 @@ test("mesajul unui vizitator ajunge în căsuță; robotul și trimiterea prea r
   await expect(page.locator("[data-message-text]")).toHaveText(`Mesajul ${human}`);
   await page.getByRole("button", { name: "Marchează rezolvat" }).click();
   await expect(page.locator("[data-message-status]")).toHaveText("Rezolvat");
+});
+
+test("programul și durata păstrării din «Setări» → «Firmă» ajung pe pagina de contact", async ({
+  page,
+  request,
+}) => {
+  const hours = `Luni–Vineri ${tag}`;
+  await login(page, admin, "/admin/setari/firma");
+  await page.getByLabel("Programul de contact", { exact: true }).fill(hours);
+  await page.getByLabel("Păstrarea mesajelor de contact (zile)").fill("400");
+  await page.getByRole("button", { name: "Salvează", exact: true }).click();
+  await expect(saveStatus(page)).toHaveText("Salvat. Vitrina se reîmprospătează.");
+  const html = await text(request, "/contact");
+  expect(html).toContain(hours);
+  expect(html).toContain("400 de zile");
 });
 
 test("fără drept pe mesaje (Editor de conținut), căsuța e refuzată și lipsește din meniu", async ({
