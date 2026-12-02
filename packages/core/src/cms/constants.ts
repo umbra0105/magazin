@@ -36,6 +36,8 @@ export const PAGE_SEO_TITLE_MAX = 200;
 export const PAGE_SEO_DESCRIPTION_MAX = 500;
 export const PAGE_SLUG_MAX = 80;
 
+export const BLOCK_PRESET_NAME_MAX = 80;
+
 export const MAX_BLOCKS_PER_PAGE = 30;
 /** Mărimea maximă a listei de blocuri, ca text JSON. */
 export const MAX_CONTENT_CHARS = 300_000;

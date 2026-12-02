@@ -37,6 +37,7 @@ model User {
   loyaltyAccount      LoyaltyAccount?
   /// Faza 16a: paginile de conținut create de utilizator.
   authoredPages       Page[]
+  authoredPresets     BlockPreset[]
 
   @@unique([email])
   @@index([customerGroupId])
@@ -303,6 +304,8 @@ model Media {
   brands              Brand[]
   /// Folosit în blocurile unor pagini, în ciornă sau în varianta publicată (Faza 16a); FK Restrict
   pages               PageMedia[]
+  /// Folosit într-un bloc salvat (Faza 16b); FK Restrict
+  blockPresets        BlockPresetMedia[]
   createdAt           DateTime                  @default(now())
   updatedAt           DateTime                  @updatedAt
 
@@ -2597,6 +2600,37 @@ model PageMedia {
   @@id([pageId, mediaId])
   @@index([mediaId])
   @@map("page_media")
+}
+
+/// Bloc salvat (Faza 16b): o COPIE a datelor unui bloc, inserată apoi tot prin copiere. Nimic din pagini nu îl referă.
+model BlockPreset {
+  id        String             @id @default(cuid())
+  /// 1-80 de caractere, fără spații la capete; unic pe tip (CHECK și index în migrație)
+  name      String
+  /// Cheia tipului de bloc din registru; datele se validează cu schema lui în serviciu, la salvare ȘI la inserare
+  type      String
+  data      Json
+  authorId  String?
+  author    User?              @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  media     BlockPresetMedia[]
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  @@unique([type, name])
+  @@index([authorId])
+  @@map("block_preset")
+}
+
+model BlockPresetMedia {
+  presetId  String
+  preset    BlockPreset @relation(fields: [presetId], references: [id], onDelete: Cascade)
+  mediaId   String
+  media     Media       @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  createdAt DateTime    @default(now())
+
+  @@id([presetId, mediaId])
+  @@index([mediaId])
+  @@map("block_preset_media")
 }
 
 model Menu {

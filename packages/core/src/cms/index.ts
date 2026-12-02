@@ -36,6 +36,11 @@ export {
   type PageListItem,
 } from "./page-service";
 export { PAGE_TEMPLATES, type PageTemplate, type StoreIdentity } from "./templates/registry";
+export { PresetService, type PresetListItem } from "./preset-service";
+export {
+  createBlockPresetMediaUsageProvider,
+  BLOCK_PRESET_MEDIA_USAGE_PROVIDER,
+} from "./media-usage";
 export type { PageEditorOptions } from "./editor-options";
 export { MenuService } from "./menu-service";
 export {

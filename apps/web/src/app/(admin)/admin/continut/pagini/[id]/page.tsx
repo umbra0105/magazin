@@ -4,7 +4,6 @@ import {
   BLOCK_DEFINITIONS,
   BLOCK_TYPES,
   HOME_PAGE_KEY,
-  blockMediaIds,
   can,
   createDefaultBlockData,
 } from "@ecom/core";
@@ -13,7 +12,7 @@ import { CrumbLabel } from "@/components/admin/crumb-labels";
 import { requireAdmin } from "@/lib/admin-page";
 import { getPageService } from "@/lib/cms-admin";
 import { templateViews } from "@/lib/cms-templates";
-import { getMediaLibrary } from "@/lib/media";
+import { blockThumbs } from "@/lib/cms-thumbs";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.content;
@@ -32,13 +31,7 @@ export default async function ContentEditorPage({ params }: { params: Promise<{ 
   });
   const options = await service.editorOptions(subject);
   const canPickMedia = can(subject, "media.read");
-  const thumbs: Record<string, string> = {};
-  const mediaIds = blockMediaIds(page.blocks);
-  if (canPickMedia && mediaIds.length > 0) {
-    for (const item of await getMediaLibrary().statuses(subject, mediaIds.slice(0, 60))) {
-      if (item.thumb) thumbs[item.id] = item.thumb.url;
-    }
-  }
+  const thumbs = await blockThumbs(subject, page.blocks);
   const home = page.key === HOME_PAGE_KEY;
   const publishedPath =
     page.status !== "published" ? null : home ? "/" : `/${page.publishedSlug ?? ""}`;

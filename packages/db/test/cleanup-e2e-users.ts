@@ -28,6 +28,12 @@ export async function cleanupE2eUsers(databaseUrl: string | undefined): Promise<
          select p."pageId" from page_media p join media m on m.id = p."mediaId"
          where m."uploadedById" in (select id from "user" where email like 'e2e-%@example.test'))`,
     );
+    // Blocurile salvate de test (nume `e2e-…`) și cele care folosesc fișiere ale conturilor de test (tot Restrict).
+    await client.query(
+      `delete from block_preset where name like 'e2e-%' or id in (
+         select b."presetId" from block_preset_media b join media m on m.id = b."mediaId"
+         where m."uploadedById" in (select id from "user" where email like 'e2e-%@example.test'))`,
+    );
     // Fișierele media încărcate de conturile de test (rândurile; obiectele stau în directorul
     // temporar al E2E, șters de global-teardown) și folderele rămase goale cu prefixul testelor.
     await client.query(

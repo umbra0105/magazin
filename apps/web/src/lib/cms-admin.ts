@@ -1,5 +1,5 @@
 import { revalidateTag } from "next/cache";
-import { MenuService, PageService } from "@ecom/core";
+import { MenuService, PageService, PresetService } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getAudit } from "./admin-writes";
 import { getSettings } from "./services";
@@ -25,3 +25,4 @@ export const getPageService = (): PageService =>
     },
   });
 export const getMenuService = (): MenuService => new MenuService(deps());
+export const getPresetService = (): PresetService => new PresetService(deps());

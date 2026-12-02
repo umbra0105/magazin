@@ -239,6 +239,7 @@ export const ro = {
       content: "Conținut",
       contentPages: "Pagini",
       contentMenus: "Meniuri",
+      contentBlocks: "Blocuri salvate",
       reports: "Rapoarte",
       settings: "Setări",
       users: "Utilizatori și roluri",

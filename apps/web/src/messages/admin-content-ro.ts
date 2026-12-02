@@ -203,6 +203,12 @@ export const adminContentRo = {
     removeTitle: "Ștergi blocul?",
     removeText: "Blocul dispare din ciornă. Ce e publicat rămâne până la «Publică».",
     removeConfirm: "Șterge blocul",
+    toggleBlock: (name: string) => `Câmpurile blocului ${name}`,
+    duplicate: (name: string) => `Duplică blocul ${name}`,
+    duplicateShort: "Duplică bloc",
+    savePreset: (name: string) => `Salvează ca bloc salvat: ${name}`,
+    savePresetShort: "Salvează ca bloc salvat",
+    noSummary: "Fără text",
     unpublishTitle: "Retragi pagina din publicare?",
     unpublishText:
       "Vizitatorii nu o vor mai vedea, iar legăturile din meniuri spre ea dispar. Ciorna rămâne.",
@@ -217,6 +223,8 @@ export const adminContentRo = {
       moved: (name: string, position: number) => `Blocul ${name} e acum pe poziția ${position}.`,
       removed: (name: string) => `Blocul ${name} a fost șters din ciornă.`,
       added: (name: string) => `Blocul ${name} a fost adăugat la sfârșit.`,
+      duplicated: (name: string, position: number) =>
+        `Blocul ${name} a fost duplicat; copia e pe poziția ${position}.`,
       templateApplied: (name: string) =>
         `Șablonul «${name}» a fost aplicat în ciornă. Publicul nu s-a schimbat.`,
     },
@@ -224,6 +232,63 @@ export const adminContentRo = {
       generic: "Operația nu a reușit. Încearcă din nou.",
       fix: "Verifică câmpurile marcate.",
       AUTH_FORBIDDEN: "Nu ai dreptul să modifici conținutul.",
+    },
+  },
+  presets: {
+    title: "Blocuri salvate",
+    description: "Blocuri păstrate ca să le pui din nou în pagini. Fiecare inserare este o copie.",
+    listLabel: "Lista blocurilor salvate",
+    columns: {
+      name: "Nume",
+      type: "Tip",
+      updated: "Modificat",
+      author: "Autor",
+      actions: "Acțiuni",
+    },
+    unknownType: "Tip necunoscut",
+    invalid: "Nu mai poate fi inserat",
+    nameLabel: "Numele blocului salvat",
+    blockInvalid: (reason: string) =>
+      `Blocul nu se poate salva: ${reason} Corectează-l în pagină și încearcă din nou.`,
+    empty: {
+      title: "Nu ai încă blocuri salvate",
+      description: "Salvează un bloc din cardul lui, din editorul unei pagini.",
+      action: "Deschide paginile",
+    },
+    save: {
+      title: "Salvează ca bloc salvat",
+      note: "Se salvează o copie a blocului de acum. Ce schimbi apoi în pagină nu o atinge.",
+      confirm: "Salvează blocul",
+    },
+    insert: {
+      title: "Inserează bloc salvat",
+      loading: "Se încarcă…",
+      empty: "Nu ai încă blocuri salvate. Salvează unul din cardul unui bloc.",
+      type: "Tip",
+      allTypes: "Toate tipurile",
+      label: "Inserează",
+      action: (name: string) => `Inserează «${name}»`,
+      note: "Se inserează o copie independentă.",
+    },
+    rename: {
+      title: "Redenumește blocul salvat",
+      label: "Redenumește",
+      action: (name: string) => `Redenumește «${name}»`,
+      confirm: "Salvează numele",
+    },
+    delete: {
+      title: "Ștergi blocul salvat?",
+      label: "Șterge",
+      action: (name: string) => `Șterge «${name}»`,
+      text: (name: string) =>
+        `«${name}» dispare din listă. Paginile care au deja o copie nu se schimbă.`,
+      confirm: "Șterge",
+    },
+    live: {
+      saved: (name: string) => `Blocul a fost salvat ca «${name}».`,
+      inserted: (name: string) => `Blocul salvat «${name}» a fost inserat la sfârșit.`,
+      renamed: (name: string) => `Blocul salvat se numește acum «${name}».`,
+      deleted: (name: string) => `Blocul salvat «${name}» a fost șters.`,
     },
   },
   preview: {

@@ -69,7 +69,8 @@ export type AdminNavItemId =
   | "voucherDebt"
   | "voucherSettings"
   | "contentPages"
-  | "contentMenus";
+  | "contentMenus"
+  | "contentBlocks";
 
 /** Orice id cu etichetă în `admin.nav.<id>`. */
 export type AdminNavIcon = AdminNavSectionId | AdminNavItemId;
@@ -253,6 +254,7 @@ export const SETTINGS_ITEMS: readonly AdminNavItem[] = [
 export const CONTENT_ITEMS: readonly AdminNavItem[] = [
   { id: "contentPages", href: "/admin/continut/pagini", permission: "content.read" },
   { id: "contentMenus", href: "/admin/continut/meniuri", permission: "content.read" },
+  { id: "contentBlocks", href: "/admin/continut/blocuri", permission: "content.read" },
 ];
 
 export const ADMIN_NAV: readonly AdminNavEntry[] = [
