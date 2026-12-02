@@ -190,6 +190,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
       "allProducts",
       "products",
       "categories",
+      "collections",
       "brands",
       "attributes",
       "measureUnits",
@@ -208,6 +209,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
     expect(CATALOG_ITEMS.map((t) => t.id)).toEqual([
       "allProducts",
       "categories",
+      "collections",
       "brands",
       "attributes",
       "measureUnits",
@@ -219,6 +221,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
     expect(CATALOG_ITEMS.map((t) => t.href)).toEqual([
       "/admin/produse",
       "/admin/produse/categorii",
+      "/admin/produse/colectii",
       "/admin/produse/branduri",
       "/admin/produse/atribute",
       "/admin/produse/unitati-de-masura",
@@ -241,6 +244,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
       expect(itemIdsFor(role), role).toEqual([
         "allProducts",
         "categories",
+        "collections",
         "brands",
         "attributes",
         "measureUnits",
@@ -250,6 +254,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
       expect(itemIdsFor(role, ["partsDiagrams"]), role).toEqual([
         "allProducts",
         "categories",
+        "collections",
         "brands",
         "attributes",
         "measureUnits",
@@ -295,6 +300,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
     expect(itemIdsFor("editor")).toEqual([
       "allProducts",
       "categories",
+      "collections",
       "brands",
       "attributes",
       "measureUnits",
@@ -315,6 +321,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
     expect(entry("owner")?.children?.map((c) => c.id)).toEqual([
       "allProducts",
       "categories",
+      "collections",
       "brands",
       "attributes",
       "measureUnits",
@@ -340,6 +347,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
     expect(only("products.read")).toEqual([
       "allProducts",
       "categories",
+      "collections",
       "brands",
       "attributes",
       "measureUnits",

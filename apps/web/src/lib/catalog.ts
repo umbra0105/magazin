@@ -3,6 +3,7 @@ import {
   AttributeService,
   BrandService,
   CategoryService,
+  CollectionService,
   PartsDiagramService,
   ProductAttributesService,
   ProductRelationsService,
@@ -30,6 +31,7 @@ import { getFeatureFlags, getSettings } from "./services";
 const globalForCatalog = globalThis as unknown as {
   __ecomCategories?: CategoryService;
   __ecomBrands?: BrandService;
+  __ecomCollections?: CollectionService;
   __ecomProducts?: ProductService;
   __ecomProductList?: ProductListService;
   __ecomLifecycle?: ProductLifecycleService;
@@ -68,6 +70,16 @@ export function getBrandService(): BrandService {
     logger: getLogger(),
   });
   return globalForCatalog.__ecomBrands;
+}
+
+/** Colecțiile (Faza 16c). Un singur serviciu per proces. */
+export function getCollectionService(): CollectionService {
+  globalForCatalog.__ecomCollections ??= new CollectionService({
+    db: getDb(),
+    audit: getAudit(),
+    invalidate,
+  });
+  return globalForCatalog.__ecomCollections;
 }
 
 /**

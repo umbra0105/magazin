@@ -14,6 +14,7 @@ import { adminReturnsRo } from "./admin-returns-ro";
 import { adminLoyaltyRo } from "./admin-loyalty-ro";
 import { adminShippingRo } from "./admin-shipping-ro";
 import { adminVouchersRo } from "./admin-vouchers-ro";
+import { adminCollectionsRo } from "./admin-collections-ro";
 import { adminContentRo } from "./admin-content-ro";
 
 /** Acord cu numărul în română (1 = singular, 0 și 2–19 = plural, 20+ cu «de»); funcția comună și testată din `@ecom/shared`. */
@@ -153,6 +154,7 @@ export const ro = {
   },
   admin: {
     content: adminContentRo,
+    collections: adminCollectionsRo,
     /** Comenzile și emailurile lor (Faza 11): textele stau în `admin-orders-ro.ts`. */
     orders: adminOrdersRo,
     /** Livrare și AWB (Faza 12): textele stau în `admin-shipping-ro.ts`. */
@@ -220,6 +222,7 @@ export const ro = {
       dashboard: "Panou",
       orders: "Comenzi",
       catalog: "Catalog",
+      collections: "Colecții",
       allProducts: "Produse",
       inventory: "Stoc",
       customers: "Clienți",

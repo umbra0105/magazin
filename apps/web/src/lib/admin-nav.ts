@@ -31,6 +31,7 @@ export type AdminNavSectionId =
 export type AdminNavItemId =
   | "allProducts"
   | "categories"
+  | "collections"
   | "brands"
   | "attributes"
   | "measureUnits"
@@ -112,6 +113,7 @@ export interface AdminNavEntry {
 export const CATALOG_ITEMS: readonly AdminNavItem[] = [
   { id: "allProducts", href: "/admin/produse", permission: "products.read", keepParams: ["q"] },
   { id: "categories", href: "/admin/produse/categorii", permission: "products.read" },
+  { id: "collections", href: "/admin/produse/colectii", permission: "products.read" },
   { id: "brands", href: "/admin/produse/branduri", permission: "products.read" },
   { id: "attributes", href: "/admin/produse/atribute", permission: "products.read" },
   { id: "measureUnits", href: "/admin/produse/unitati-de-masura", permission: "products.read" },

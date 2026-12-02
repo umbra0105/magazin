@@ -117,3 +117,21 @@ describe("produsele alese manual", () => {
     });
   });
 });
+
+describe("care produse apar într-o listă publică (pentru ecranul colecțiilor, Faza 16c)", () => {
+  it("și cele indisponibile (lista le arată), dar nu ciornele, arhivatele sau cele șterse", async () => {
+    await run(async (reader, tx) => {
+      const shown = [await makeProduct(tx), await makeProduct(tx, { stockStatus: "outofstock" })];
+      const hidden = [
+        await makeProduct(tx, { status: "draft" }),
+        await makeProduct(tx, { status: "archived" }),
+        await makeProduct(tx, { deletedAt: new Date(Date.now() - 1000) }),
+      ];
+      const ids = [...shown, ...hidden].map((p) => p.id);
+      expect(await reader.publicIds([...ids, "nu-exista"])).toEqual(
+        new Set(shown.map((p) => p.id)),
+      );
+      expect(await reader.publicIds([])).toEqual(new Set());
+    });
+  });
+});
