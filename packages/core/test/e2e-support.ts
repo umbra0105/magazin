@@ -4194,3 +4194,229 @@ export async function readE2eContactMessages(
     return result.rows as { email: string; status: string }[];
   });
 }
+
+/**
+ * Datele capturilor Fazei 16c: o colecție cu produse, un anunț și un banner de campanie active, un banner programat, un
+ * blog cu categorie și articole, întrebări pe categorii și mesaje de contact. Toate momentele sunt relative la acum.
+ * Se șterg cu `removeE2e16c(tag)`.
+ */
+export async function seedE2e16cCaptures(
+  tag: string,
+  mediaId: string,
+  productIds: readonly string[],
+): Promise<{
+  collectionId: string;
+  bannerId: string;
+  postId: string;
+  postSlug: string;
+  faqId: string;
+  messageId: string;
+}> {
+  const ids = {
+    collectionId: `captcol${tag}`,
+    bannerId: `captban${tag}`,
+    postId: `captpost${tag}`,
+    postSlug: `intretinerea-piscinei-${tag}`,
+    faqId: `captfaq${tag}0`,
+    messageId: `captmsg${tag}0`,
+  };
+  await withClient(async (db) => {
+    await db.query(
+      `insert into collection (id, slug, name, description, type, "updatedAt")
+       values ($1, $2, 'Pregătirea sezonului', 'Tot ce trebuie înainte de prima baie.', 'manual', now())`,
+      [ids.collectionId, `pregatirea-sezonului-${tag}`],
+    );
+    for (const [position, productId] of productIds.entries()) {
+      await db.query(
+        `insert into collection_product ("collectionId", "productId", position) values ($1, $2, $3)`,
+        [ids.collectionId, productId, position],
+      );
+    }
+    const banners: [
+      string,
+      string,
+      string,
+      string | null,
+      string,
+      string | null,
+      number,
+      number,
+    ][] = [
+      [
+        `captann${tag}`,
+        `Anunț transport ${tag}`,
+        "announcement",
+        null,
+        "Transport gratuit pentru comenzile de sezon",
+        null,
+        -60,
+        10_000,
+      ],
+      [
+        ids.bannerId,
+        `Campanie vară ${tag}`,
+        "home-top",
+        "Pregătește piscina pentru vară",
+        "Pompe, filtre și acoperiri verificate, într-un singur loc.",
+        mediaId,
+        -60,
+        10_000,
+      ],
+      [
+        `captplan${tag}`,
+        `Campanie de toamnă cu un nume lung ${tag}`,
+        "category-top",
+        "Acoperiri de iarnă",
+        "Din toamnă.",
+        null,
+        20_000,
+        40_000,
+      ],
+    ];
+    for (const [id, name, placement, title, body, image, from, to] of banners) {
+      await db.query(
+        `insert into banner (id, name, placement, title, text, "imageMediaId", "imageAlt", href, "startsAt", "endsAt", priority, "updatedAt")
+         values ($1, $2, $3, $4, $5, $6, $7, '/magazin', now() + ($8 || ' minutes')::interval, now() + ($9 || ' minutes')::interval, 900, now())`,
+        [
+          id,
+          name,
+          placement,
+          title,
+          body,
+          image,
+          image ? "Piscină exterioară" : null,
+          String(from),
+          String(to),
+        ],
+      );
+      if (image) {
+        await db.query(`insert into banner_media ("bannerId", "mediaId") values ($1, $2)`, [
+          id,
+          image,
+        ]);
+      }
+    }
+    await db.query(
+      `insert into blog_category (id, slug, name, "updatedAt") values ($1, $2, $3, now())`,
+      [`captcat${tag}`, `intretinere-${tag}`, `Întreținere ${tag}`],
+    );
+    const body = `<h2>Înainte de sezon</h2><p>Verifică filtrul, pompa și chimia apei. Un filtru curat scurtează timpul de pornire.</p><ul><li>Spală nisipul filtrului.</li><li>Măsoară pH-ul.</li></ul><p><img data-media-id="${mediaId}" alt="Piscină exterioară"></p>`;
+    const posts: [string, string, string, string, string | null, string | null][] = [
+      [
+        ids.postId,
+        ids.postSlug,
+        `Întreținerea piscinei la început de sezon ${tag}`,
+        "published",
+        mediaId,
+        body,
+      ],
+      [
+        `captpost2${tag}`,
+        `chimia-apei-${tag}`,
+        `Chimia apei pe scurt ${tag}`,
+        "published",
+        null,
+        "<p>pH între 7,2 și 7,6.</p>",
+      ],
+      [
+        `captpost3${tag}`,
+        `iernare-${tag}`,
+        `Iernarea piscinei ${tag}`,
+        "scheduled",
+        null,
+        "<p>Din toamnă.</p>",
+      ],
+    ];
+    for (const [id, slug, title, status, cover, content] of posts) {
+      await db.query(
+        `insert into blog_post (id, slug, title, excerpt, content, "coverMediaId", "coverAlt", "categoryId", "authorName", status, "publishAt", "publishedAt", "updatedAt")
+         values ($1, $2, $3, 'Ce verifici și în ce ordine, ca apa să fie limpede din prima săptămână.', $4, $5, $6, $7, 'Echipa magazinului', $8,
+           case when $8 = 'scheduled' then now() + interval '30 days' end,
+           case when $8 = 'published' then now() - interval '2 days' end, now())`,
+        [
+          id,
+          slug,
+          title,
+          content,
+          cover,
+          cover ? "Piscină exterioară" : null,
+          `captcat${tag}`,
+          status,
+        ],
+      );
+      if (cover) {
+        await db.query(`insert into blog_post_media ("postId", "mediaId") values ($1, $2)`, [
+          id,
+          cover,
+        ]);
+      }
+    }
+    await db.query(`insert into faq_category (id, name, "updatedAt") values ($1, $2, now())`, [
+      `captfcat${tag}`,
+      `Livrare ${tag}`,
+    ]);
+    const faqs: [string, string | null, string, string, string][] = [
+      [
+        ids.faqId,
+        `captfcat${tag}`,
+        `Cât durează livrarea unei pompe de căldură voluminoase? ${tag}`,
+        "<p>De obicei două până la patru zile lucrătoare.</p>",
+        "published",
+      ],
+      [
+        `captfaq${tag}1`,
+        `captfcat${tag}`,
+        `Livrați în easybox? ${tag}`,
+        "<p>Doar coletele mici.</p>",
+        "draft",
+      ],
+      [
+        `captfaq${tag}2`,
+        null,
+        `Cum returnez un produs? ${tag}`,
+        "<p>Din contul tău, la «Retururi».</p>",
+        "published",
+      ],
+    ];
+    for (const [position, [id, category, question, answer, status]] of faqs.entries()) {
+      await db.query(
+        `insert into faq (id, "categoryId", question, answer, position, status, "updatedAt") values ($1, $2, $3, $4, $5, $6, now())`,
+        [id, category, question, answer, position, status],
+      );
+    }
+    const messages: [string, string, string, string | null, string][] = [
+      [
+        ids.messageId,
+        "Ioana Marinescu-Dumitrache",
+        `ioana.marinescu-${tag}@example.test`,
+        "Pompă de căldură pentru o piscină de 40 mc",
+        "new",
+      ],
+      [`captmsg${tag}1`, "Andrei Pop", `andrei-${tag}@example.test`, null, "new"],
+      [
+        `captmsg${tag}2`,
+        "Maria Ene",
+        `maria-${tag}@example.test`,
+        "Întrebare despre liner",
+        "read",
+      ],
+    ];
+    for (const [index, [id, name, email, subject, status]] of messages.entries()) {
+      await db.query(
+        `insert into contact_message (id, name, email, phone, subject, message, "consentAt", "consentTextVersion", status, "createdAt")
+         values ($1, $2, $3, $4, $5, $6, now(), 'captura', $7, now() - ($8 || ' hours')::interval)`,
+        [
+          id,
+          name,
+          email,
+          index === 0 ? "0722 000 000" : null,
+          subject,
+          "Bună ziua,\nam o piscină de aproximativ 40 mc și aș vrea o pompă de căldură potrivită. Se poate monta lângă filtru?\nMulțumesc.",
+          status,
+          String(index * 20),
+        ],
+      );
+    }
+  });
+  return ids;
+}
