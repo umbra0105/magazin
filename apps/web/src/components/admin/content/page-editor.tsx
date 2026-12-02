@@ -522,6 +522,32 @@ function Editor(props: PageEditorProps) {
                 </Button>
               </>
             ) : null}
+            {dirty || pending ? (
+              <Button
+                type="button"
+                variant="ghost"
+                disabled
+                aria-describedby={dirty && !pending ? "preview-hint" : undefined}
+              >
+                {m.preview.open}
+                <ExternalLink aria-hidden="true" className="size-4" />
+              </Button>
+            ) : (
+              <a
+                href={`/admin/previzualizare/pagini/${page.id}`}
+                target="_blank"
+                rel="noopener"
+                className={buttonVariants({ variant: "ghost" })}
+              >
+                {m.preview.open}
+                <ExternalLink aria-hidden="true" className="size-4" />
+              </a>
+            )}
+            {dirty && !pending ? (
+              <span id="preview-hint" data-preview-hint className="text-body text-ink-secondary">
+                {m.preview.saveFirst}
+              </span>
+            ) : null}
             {dirty && !pending ? (
               <span data-unsaved-mark className="text-body text-ink-secondary">
                 {e.unsaved}

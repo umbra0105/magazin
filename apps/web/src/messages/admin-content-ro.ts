@@ -226,6 +226,17 @@ export const adminContentRo = {
       AUTH_FORBIDDEN: "Nu ai dreptul să modifici conținutul.",
     },
   },
+  preview: {
+    open: "Previzualizează ciorna",
+    saveFirst: "Salvează ciorna ca să vezi modificările.",
+    title: "Previzualizare — conținut nepublicat",
+    about: (name: string) => `Vezi ciorna salvată a paginii «${name}». Vizitatorii nu o văd.`,
+    broken: (n: number) =>
+      n === 1
+        ? "1 bloc din ciornă nu poate fi afișat și lipsește de aici; la următoarea salvare a ciornei va fi eliminat."
+        : `${pluralRo(n, "bloc", "blocuri", "de blocuri")} din ciornă nu pot fi afișate și lipsesc de aici; la următoarea salvare a ciornei vor fi eliminate.`,
+    back: "Înapoi la editor",
+  },
   templates: {
     legend: "Gol sau pornește de la un șablon",
     empty: { name: "Gol", description: "Fără blocuri. Le adaugi tu." },

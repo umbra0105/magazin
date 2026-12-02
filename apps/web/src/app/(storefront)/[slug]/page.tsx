@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { applyTextTokens } from "@ecom/core";
-import { BlockRenderer } from "@/components/blocks/block-renderer";
+import { contentPageBody } from "@/components/storefront/content-page-body";
 import { getContentPage } from "@/lib/cms";
-import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
 
 /**
@@ -41,12 +40,5 @@ export default async function ContentPage({ params }: { params: Promise<Params> 
   const { slug } = await params;
   const page = await getContentPage(slug);
   if (!page) notFound();
-  const [chrome, format] = await Promise.all([getStorefrontChrome(), getStorefrontFormat()]);
-  return (
-    <BlockRenderer
-      blocks={page.blocks}
-      context={{ chrome, cardLayout: chrome.cardLayout, format, images: page.images }}
-      heading={applyTextTokens(page.title, chrome) || page.title}
-    />
-  );
+  return contentPageBody(page);
 }

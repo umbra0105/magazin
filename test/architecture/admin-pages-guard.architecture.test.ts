@@ -21,7 +21,8 @@ export interface SourceFile {
   content: string;
 }
 
-const ADMIN_PAGES = /^apps\/web\/src\/app\/\(admin\)\/.*\/page\.tsx$/;
+const ADMIN_PAGES = /^apps\/web\/src\/app\/\((admin|preview)\)\/.*\/page\.tsx$/;
+const PREVIEW_AREA = "apps/web/src/app/(preview)/";
 const IMPORT_AREA = "apps/web/src/app/(admin)/admin/produse/import/";
 
 export function findPageGuardViolations(files: readonly SourceFile[]): string[] {
@@ -33,6 +34,19 @@ export function findPageGuardViolations(files: readonly SourceFile[]): string[] 
     if (!/\brequireAdmin\s*\(/.test(code)) {
       problems.push(`${file.path}: pagină de admin fără requireAdmin(…)`);
       continue;
+    }
+    if (file.path.startsWith(PREVIEW_AREA)) {
+      // previzualizarea arată conținut NEPUBLICAT: dreptul de citire a conținutului, la fiecare cerere, fără cache public
+      if (!/permission:\s*["']content\.read["']/.test(code)) {
+        problems.push(
+          `${file.path}: previzualizarea trebuie să ceară requireAdmin({ permission: "content.read" })`,
+        );
+      }
+      if (
+        /unstable_cache|\brevalidate\b|getContentPage|getHomePage|generateStaticParams/.test(code)
+      ) {
+        problems.push(`${file.path}: previzualizarea nu folosește cache-ul paginilor publice`);
+      }
     }
     if (file.path.startsWith(IMPORT_AREA) && !/permission:\s*["']products\.write["']/.test(code)) {
       problems.push(
@@ -55,6 +69,7 @@ function walk(dir: string, out: string[]): void {
 function loadPages(): SourceFile[] {
   const paths: string[] = [];
   walk(join(root, "apps", "web", "src", "app", "(admin)"), paths);
+  walk(join(root, "apps", "web", "src", "app", "(preview)"), paths);
   return paths.map((full) => ({
     path: relative(root, full).split(sep).join("/"),
     content: readFileSync(full, "utf8"),
@@ -72,6 +87,7 @@ describe("paginile de admin își verifică accesul (sursa reală)", () => {
         "apps/web/src/app/(admin)/admin/produse/import/page.tsx",
         "apps/web/src/app/(admin)/admin/produse/import/istoric/page.tsx",
         "apps/web/src/app/(admin)/admin/produse/import/istoric/[id]/page.tsx",
+        "apps/web/src/app/(preview)/admin/previzualizare/pagini/[id]/page.tsx",
       ]),
     );
   });
@@ -102,6 +118,22 @@ describe("findPageGuardViolations pe fișiere sintetice (testul pică când treb
         page("produse/import/istoric/[id]", 'await requireAdmin({ permission: "products.read" });'),
       ]),
     ).toHaveLength(2);
+  });
+
+  it("previzualizarea cere content.read și nu atinge cache-ul public", () => {
+    const preview = (content: string): SourceFile => ({
+      path: "apps/web/src/app/(preview)/admin/previzualizare/x/page.tsx",
+      content,
+    });
+    expect(findPageGuardViolations([preview("await requireAdmin();")])).toHaveLength(1);
+    expect(
+      findPageGuardViolations([
+        preview('await requireAdmin({ permission: "content.read" }); await getContentPage("x");'),
+      ]),
+    ).toHaveLength(1);
+    expect(
+      findPageGuardViolations([preview('await requireAdmin({ permission: "content.read" });')]),
+    ).toEqual([]);
   });
 
   it("acceptă paginile corecte; un comentariu cu numele funcției nu ține loc de apel", () => {
