@@ -72,6 +72,46 @@ describe("validarea prețurilor din formular", () => {
   });
 });
 
+describe("greutatea variantei (grame întregi)", () => {
+  const weigh = (weightGrams: string) =>
+    validatePricing({ ...base, weightGrams }, ["weightGrams"], {
+      ...text,
+      weightInvalid: "greutate",
+    });
+  const patch = (weightGrams: string) =>
+    buildVariantPatch({ ...base, weightGrams }, ["weightGrams"]);
+
+  it("un număr întreg de grame e acceptat și pleacă spre server ca număr", () => {
+    for (const ok of ["1", "1500", " 1500 ", "10000000"]) expect(weigh(ok), ok).toEqual({});
+    expect(patch(" 1500 ")).toEqual({ weightGrams: 1500 });
+  });
+
+  it("gol = fără greutate", () => {
+    for (const empty of ["", "   "]) {
+      expect(weigh(empty)).toEqual({});
+      expect(patch(empty)).toEqual({ weightGrams: null });
+    }
+  });
+
+  it("zecimalele, textul, negativul, zero și peste plafon sunt refuzate", () => {
+    for (const bad of [
+      "1500,5",
+      "1500.5",
+      "1500,0",
+      "abc",
+      "d",
+      "1500 g",
+      "1e3",
+      "+5",
+      "-5",
+      "0",
+      "10000001",
+    ]) {
+      expect(weigh(bad), bad).toEqual({ weightGrams: "greutate" });
+    }
+  });
+});
+
 describe("cererea de modificare a variantei", () => {
   it("conține doar câmpurile modificate, cu bani întregi", () => {
     const patch = buildVariantPatch({ ...base, price: "1 299,00", salePrice: "999,99" }, [
