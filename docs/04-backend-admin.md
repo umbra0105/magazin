@@ -418,7 +418,7 @@ Moderare (aprobă/respinge/editează) · răspuns public · marcaj „achiziție
 - **Editor de pagini pe blocuri** (drag & drop, preview live) — inclusiv homepage
 - Meniuri (header, footer, mobil) cu editor de arbore
 - Blog: articole, categorii, autori, programare _(Faza 16c, flag `blog`: «Conținut» → «Blog», `content.read` / `content.write`; ciornă, programat, publicat; vitrina hotărăște după ceas, iar jobul `blog-publish-scheduled` scrie trecerea la «publicat»; textul trece prin sanitizatorul comun, legături doar https sau interne, imagini doar din Media; numărul de articole pe pagină e setarea `blog.postsPerPage`. Fără comentarii, etichete sau articole similare)_
-- FAQ
+- FAQ _(Faza 16c, flag `faq`: «Conținut» → «Întrebări frecvente», `content.read` / `content.write`; categorii și întrebări cu ordine; răspunsul e curățat ca blocul «Text liber», fără imagini; vitrina `/intrebari-frecvente` arată doar publicatele, ca acordeon, cu date structurate `FAQPage`)_
 - Bannere și pop-up-uri cu programare și targetare _(Faza 16c: anunț și banner de campanie, programabile, în «Conținut» → «Bannere», cu `content.read` / `content.write`; locuri: bara de anunț, deasupra paginii de start, deasupra listei din categorii; un singur banner pe loc: prioritate, apoi startul cel mai recent; datele se scriu în ora magazinului (`regional.timezone`); un anunț programat activ trece peste cel din Setări → Aspect. Pop-up-urile rămân în Faza 17)_
 - Bibliotecă media cu foldere, căutare, optimizare automată
 - Pagini legale cu versiuni (important juridic: să știi ce versiune a acceptat clientul)
