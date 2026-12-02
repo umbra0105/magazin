@@ -3934,6 +3934,8 @@ export const ro = {
     skipToContent: "Sari la conținut",
     /** Numele regiunii bara de anunț (cititoare de ecran). */
     announcementLabel: "Anunț",
+    /** Butonul unui banner de campanie cu legătură. */
+    bannerAction: "Vezi oferta",
     cart: {
       title: "Coșul tău",
       drawerLabel: "Coșul tău",

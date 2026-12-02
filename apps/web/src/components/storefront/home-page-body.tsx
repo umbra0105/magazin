@@ -1,5 +1,7 @@
 import { loadEnv } from "@ecom/config";
+import { Container } from "@ecom/ui";
 import { BlockRenderer } from "@/components/blocks/block-renderer";
+import { campaignView } from "@/components/storefront/campaign-slot";
 import { JsonLdScript } from "@/components/storefront/json-ld";
 import type { PageView } from "@/lib/cms";
 import { getSettings } from "@/lib/services";
@@ -14,6 +16,7 @@ import { getStorefrontChrome } from "@/lib/storefront-chrome";
 export async function homePageBody(home: PageView) {
   const [chrome, format] = await Promise.all([getStorefrontChrome(), getStorefrontFormat()]);
   const company = await getSettings().getGroup("company");
+  const campaign = await campaignView("home-top");
   const appUrl = loadEnv().APP_URL;
   const origin = new URL(appUrl).origin;
   const logo = chrome.logoUrl?.startsWith("/")
@@ -36,6 +39,7 @@ export async function homePageBody(home: PageView) {
           websiteLd(appUrl, chrome.storeName),
         ]}
       />
+      {campaign ? <Container className="pt-6 sm:pt-8">{campaign}</Container> : null}
       <BlockRenderer
         blocks={home.blocks}
         context={{ chrome, cardLayout: chrome.cardLayout, format, images: home.images }}

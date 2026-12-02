@@ -11,6 +11,7 @@ import { loadEnv } from "@ecom/config";
 import { Container } from "@ecom/ui";
 import { Breadcrumbs } from "@/components/storefront/catalog/breadcrumbs";
 import { CatalogListing } from "@/components/storefront/catalog/catalog-listing";
+import { campaignView } from "@/components/storefront/campaign-slot";
 import { JsonLdScript } from "@/components/storefront/json-ld";
 import { getCatalogReader, getCategoryCached, listProductsCached } from "@/lib/storefront-catalog";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
@@ -143,6 +144,8 @@ export default async function CategoryPage({
           ))}
         </nav>
       ) : null}
+
+      {await campaignView("category-top")}
 
       <CatalogListing
         base={base}
