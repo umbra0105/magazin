@@ -24,6 +24,7 @@
     "./money": "./src/money.ts",
     "./price-display": "./src/price-display.ts",
     "./zoned-time": "./src/zoned-time.ts",
-    "./plural": "./src/plural.ts"
+    "./plural": "./src/plural.ts",
+    "./cms-texts-ro": "./src/cms-texts-ro.ts"
   }
 }
