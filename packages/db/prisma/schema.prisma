@@ -35,6 +35,8 @@ model User {
   customerGroup       CustomerGroup?          @relation(fields: [customerGroupId], references: [id], onDelete: Restrict)
   nirImports          NirImport[]
   loyaltyAccount      LoyaltyAccount?
+  /// Faza 16a: paginile de conținut create de utilizator.
+  authoredPages       Page[]
 
   @@unique([email])
   @@index([customerGroupId])
@@ -299,6 +301,8 @@ model Media {
   partsDiagrams       PartsDiagram[]
   categories          Category[]
   brands              Brand[]
+  /// Folosit în blocurile unor pagini, în ciornă sau în varianta publicată (Faza 16a); FK Restrict
+  pages               PageMedia[]
   createdAt           DateTime                  @default(now())
   updatedAt           DateTime                  @updatedAt
 
@@ -2540,4 +2544,94 @@ model VoucherTransaction {
   @@index([orderId])
   @@index([type, createdAt])
   @@map("voucher_transaction")
+}
+
+// ---------------------------------------------------------------------------
+// Conținut (Faza 16a): pagini din blocuri și meniuri
+// ---------------------------------------------------------------------------
+
+/// Pagină de conținut. Ciorna (`title`, `slug`, SEO, `draftContent`) și varianta publicată (`published*`) sunt copii separate:
+/// vizitatorii citesc DOAR coloanele `published*`, deci nicio editare nu li se vede până la «Publică».
+model Page {
+  id                      String      @id @default(cuid())
+  /// "home" = pagina de start (adresa «/»); restul NULL (CHECK în migrație)
+  key                     String?     @unique
+  /// Adresa din ciornă; NULL doar la pagina de start (CHECK în migrație)
+  slug                    String?     @unique
+  title                   String
+  /// Lista de blocuri a ciornei: [{ id, type, data }]
+  draftContent            Json        @default("[]")
+  seoTitle                String?
+  seoDescription          String?
+  noindex                 Boolean     @default(false)
+  /// "draft" | "published" (CHECK în migrație)
+  status                  String      @default("draft")
+  /// Varianta publicată: toate NULL cât pagina nu e publicată (CHECK în migrație)
+  publishedContent        Json?
+  publishedTitle          String?
+  /// Adresa publică «/<publishedSlug>»; NULL la pagina de start
+  publishedSlug           String?     @unique
+  publishedSeoTitle       String?
+  publishedSeoDescription String?
+  publishedNoindex        Boolean?
+  publishedAt             DateTime?
+  authorId                String?
+  author                  User?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  media                   PageMedia[]
+  createdAt               DateTime    @default(now())
+  updatedAt               DateTime    @updatedAt
+
+  @@index([status])
+  @@index([authorId])
+  @@map("page")
+}
+
+/// Fișierele media folosite de o pagină: reuniunea dintre ciornă și varianta publicată, ținută la zi la scriere.
+model PageMedia {
+  pageId    String
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  mediaId   String
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+
+  @@id([pageId, mediaId])
+  @@index([mediaId])
+  @@map("page_media")
+}
+
+model Menu {
+  id        String     @id @default(cuid())
+  /// "footer-info" | "footer-legal" | "header-extra" (CHECK în migrație)
+  key       String     @unique
+  /// Adâncimea maximă a arborelui (CHECK în migrație); în 16a toate meniurile sunt liste simple (1)
+  maxDepth  Int        @default(1)
+  items     MenuItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@map("menu")
+}
+
+model MenuItem {
+  id           String     @id @default(cuid())
+  menuId       String
+  menu         Menu       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  parentId     String?
+  parent       MenuItem?  @relation("MenuItemTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children     MenuItem[] @relation("MenuItemTree")
+  position     Int
+  label        String
+  /// "page" | "category" | "collection" | "brand" | "product" | "url" (CHECK în migrație)
+  linkType     String
+  /// Id-ul țintei (la orice `linkType` în afară de "url"); fără cheie externă: o țintă ștearsă ascunde elementul
+  targetId     String?
+  /// Adresa proprie (doar la `linkType` = "url"): «https://…» sau cale internă (CHECK în migrație)
+  url          String?
+  openInNewTab Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([menuId, parentId, position])
+  @@index([parentId])
+  @@map("menu_item")
 }
