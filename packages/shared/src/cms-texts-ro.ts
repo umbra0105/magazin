@@ -48,3 +48,32 @@ export const cmsBlockTextsRo = {
   bannerTitle: "Campanie",
   textWithImageTitle: "Despre noi",
 } as const;
+
+/**
+ * Șabloanele de pagină (Faza 16b): numele, descrierile și textele copiate în ciorna unei pagini la aplicare. `{magazin}`
+ * și `{slogan}` se înlocuiesc ATUNCI cu valorile din setări. Texte neutre: un magazin din orice domeniu le poate folosi.
+ */
+export const cmsTemplateTextsRo = {
+  classic: {
+    name: "Clasic",
+    description: "Aranjamentul paginii de start de la instalare.",
+  },
+  imageLed: {
+    name: "Accent pe imagine",
+    description: "Loc pentru imagini mari și o campanie în față.",
+    banner: {
+      title: "Campanie de sezon",
+      text: "Spune aici ce ofertă ai acum.",
+      button: "Vezi produsele",
+    },
+    about: {
+      title: "Despre {magazin}",
+      text: "Spune aici cine ești și cu ce îți ajuți clienții.",
+    },
+  },
+  catalog: {
+    name: "Catalog",
+    description: "Produsele sunt primele lucruri văzute.",
+    newest: { title: "Cele mai noi", text: "Ultimele produse intrate în catalog." },
+  },
+} as const;

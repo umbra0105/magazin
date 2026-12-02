@@ -5,19 +5,24 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { Button, Input, Label, buttonVariants } from "@ecom/ui";
 import { createContentPage } from "@/app/(admin)/admin/continut/pagini/actions";
+import type { TemplateView } from "@/lib/cms-templates";
 import { suggestPageSlug } from "@/lib/page-slug-suggestion";
 import { getMessages } from "@/messages";
 import { FieldError, errorProps, focusFirstError } from "./field-error";
+import { TemplateChoice } from "./template-choice";
 
 const m = getMessages().admin.content.newPage;
 const e = getMessages().admin.content.editor.errors;
 
-/** Pagină nouă: titlu și adresă (propusă din titlu până o schimbă administratorul). Pornește ca ciornă. */
-export function NewPageForm() {
+/**
+ * Pagină nouă: titlu, adresă (propusă din titlu până o schimbă administratorul) și «gol» sau un șablon. Pornește ca ciornă.
+ */
+export function NewPageForm({ templates }: { templates: readonly TemplateView[] }) {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
+  const [templateId, setTemplateId] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -28,7 +33,7 @@ export function NewPageForm() {
     setProblem(null);
     startTransition(async () => {
       try {
-        const result = await createContentPage({ title, slug });
+        const result = await createContentPage({ title, slug, templateId });
         if (result.ok) {
           router.push(`/admin/continut/pagini/${result.id}`);
           return;
@@ -46,7 +51,7 @@ export function NewPageForm() {
   };
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-4">
+    <form onSubmit={submit} noValidate className="flex max-w-3xl flex-col gap-4">
       <div className="flex flex-col gap-1">
         <Label htmlFor="page-title">{m.name}</Label>
         <Input
@@ -78,6 +83,14 @@ export function NewPageForm() {
         </p>
         <FieldError errors={errors} path="slug" />
       </div>
+      <TemplateChoice
+        legend={getMessages().admin.content.templates.legend}
+        templates={templates}
+        value={templateId}
+        onChange={setTemplateId}
+        empty
+      />
+      <FieldError errors={errors} path="templateId" />
       {problem ? (
         <p
           role="alert"

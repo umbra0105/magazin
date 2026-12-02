@@ -4,6 +4,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { DEFAULT_ROLES } from "../rbac/catalog";
 import type { PermissionSubject } from "../rbac/can";
 import {
+  CMS_TEST_IDENTITY,
   cmsMedia,
   cmsWorld,
   heroBlock,
@@ -192,6 +193,7 @@ describe("ciorna și varianta publicată sunt separate", () => {
       const { PageService } = await import("./page-service");
       const { AuditService } = await import("../audit/audit-service");
       const pages = new PageService({
+        identity: async () => CMS_TEST_IDENTITY,
         db: world.tx,
         audit: new AuditService(world.audit),
         invalidate: () => {

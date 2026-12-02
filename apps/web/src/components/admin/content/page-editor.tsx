@@ -7,6 +7,7 @@ import { useMemo, useRef, useState, useTransition, type FormEvent } from "react"
 import type { BlockType, FieldSpec, PageEditorOptions } from "@ecom/core";
 import { Button, Input, Label, Section, Select, Textarea, buttonVariants } from "@ecom/ui";
 import {
+  applyContentTemplate,
   deleteContentPage,
   publishContentPage,
   saveContentDraft,
@@ -14,7 +15,9 @@ import {
 } from "@/app/(admin)/admin/continut/pagini/actions";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
 import type { ProductActionFailure } from "@/lib/product-action-support";
+import type { TemplateView } from "@/lib/cms-templates";
 import { getMessages } from "@/messages";
+import { ApplyTemplateDialog } from "./apply-template-dialog";
 import { BlockFields } from "./block-fields";
 import { ConfirmDialog } from "./confirm-dialog";
 import { FieldError, errorProps, focusFirstError, type FieldErrors } from "./field-error";
@@ -57,6 +60,7 @@ export interface PageEditorProps {
   definitions: readonly BlockDefinitionView[];
   options: PageEditorOptions;
   thumbs: Readonly<Record<string, string>>;
+  templates: readonly TemplateView[];
   canWrite: boolean;
   canPickMedia: boolean;
 }
@@ -77,7 +81,8 @@ export function PageEditor(props: PageEditorProps) {
   );
 }
 
-function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: PageEditorProps) {
+function Editor(props: PageEditorProps) {
+  const { page, definitions, options, thumbs, templates, canWrite, canPickMedia } = props;
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const initial: Draft = {
@@ -96,6 +101,7 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
   const [addType, setAddType] = useState<BlockType>(definitions[0]?.type ?? "richText");
   const [removing, setRemoving] = useState<number | null>(null);
   const [confirm, setConfirm] = useState<"unpublish" | "delete" | null>(null);
+  const [choosingTemplate, setChoosingTemplate] = useState(false);
   const [newThumbs, setNewThumbs] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
   const dirty = useMemo(() => JSON.stringify(draft) !== saved, [draft, saved]);
@@ -179,6 +185,27 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
         setErrors({});
         setSaved(JSON.stringify(sent));
         setStatus(done);
+        router.refresh();
+      } catch {
+        setProblem(e.errors.generic);
+      }
+    });
+  };
+
+  /** Șablonul se aplică pe server peste ciorna salvată; pe ecran se schimbă doar blocurile. */
+  const applyTemplate = (template: TemplateView) => {
+    setChoosingTemplate(false);
+    setProblem(null);
+    setStatus("");
+    startTransition(async () => {
+      try {
+        const result = await applyContentTemplate({ id: page.id, templateId: template.id });
+        if (!result.ok) return fail(result);
+        const blocks = result.blocks as unknown as EditorBlock[];
+        setErrors({});
+        setDraft((current) => ({ ...current, blocks }));
+        setSaved((current) => JSON.stringify({ ...(JSON.parse(current) as Draft), blocks }));
+        setStatus(e.live.templateApplied(template.name));
         router.refresh();
       } catch {
         setProblem(e.errors.generic);
@@ -346,7 +373,30 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
             </label>
           </Section>
 
-          <Section id="page-blocks" title={e.blocks}>
+          <Section
+            id="page-blocks"
+            title={e.blocks}
+            action={
+              canWrite ? (
+                <div className="flex flex-col items-start gap-1 sm:items-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={dirty || pending}
+                    aria-describedby={dirty ? "apply-template-hint" : undefined}
+                    onClick={() => setChoosingTemplate(true)}
+                  >
+                    {m.templates.apply}
+                  </Button>
+                  {dirty ? (
+                    <p id="apply-template-hint" className="text-label text-ink-secondary">
+                      {m.templates.saveFirst}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null
+            }
+          >
             <FieldError errors={errors} path="blocks" />
             {draft.blocks.length === 0 ? (
               <p className="text-body text-ink-secondary">{e.noBlocks}</p>
@@ -484,6 +534,14 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
         </div>
       </form>
 
+      {choosingTemplate ? (
+        <ApplyTemplateDialog
+          templates={templates}
+          blockCount={draft.blocks.length + page.skippedCount}
+          onClose={() => setChoosingTemplate(false)}
+          onConfirm={applyTemplate}
+        />
+      ) : null}
       <ConfirmDialog
         open={removing !== null}
         title={e.removeTitle}

@@ -18,12 +18,14 @@ import { assertPageSlug } from "./page-slug";
 import {
   assertMediaUsable,
   canonicalJson,
+  applyTemplateSchema,
   createPageSchema,
   draftSchema,
   parseInput,
   syncPageMedia,
 } from "./page-support";
 import { readEditorOptions, type PageEditorOptions } from "./editor-options";
+import { instantiateTemplate, type StoreIdentity } from "./templates/registry";
 
 /**
  * Paginile de conținut (Faza 16a). Citirea cere `content.read`, orice scriere cere `content.write`, verificate AICI. Ciorna
@@ -37,6 +39,11 @@ export interface CmsDeps {
   /** Invalidare de cache (în aplicație: `revalidateTag`); un eșec nu anulează scrierea. */
   invalidate?: (tags: readonly string[]) => Promise<void> | void;
   now?: () => Date;
+}
+
+export interface PageDeps extends CmsDeps {
+  /** Numele magazinului și sloganul din setări, copiate în blocurile unui șablon la aplicare. */
+  identity: () => Promise<StoreIdentity>;
 }
 
 export interface PageListItem {
@@ -101,7 +108,7 @@ function contentAudit(blocks: readonly Block[]) {
 }
 
 export class PageService {
-  constructor(private readonly deps: CmsDeps) {}
+  constructor(private readonly deps: PageDeps) {}
 
   async list(subject: PermissionSubject | null): Promise<PageListItem[]> {
     assertCan(subject, "content.read");
@@ -141,16 +148,51 @@ export class PageService {
     assertCan(subject, "content.write");
     const data = parseInput(createPageSchema, input);
     const slug = assertPageSlug(data.slug);
+    const templateId = data.templateId || null;
+    const blocks = templateId ? await this.templateBlocks(templateId) : [];
     const row = await this.unique(() =>
       inTx(this.deps.db, async (tx) => {
         await this.assertSlugFree(tx, slug, null);
-        return tx.page.create({ data: { title: data.title, slug, authorId: subject.userId } });
+        return tx.page.create({
+          data: {
+            title: data.title,
+            slug,
+            authorId: subject.userId,
+            draftContent: blocks as unknown as Prisma.InputJsonValue,
+          },
+        });
       }),
     );
     await this.record(subject, "cms.page.create", row.id, {
-      after: { status: row.status, ...contentAudit([]) },
+      after: { status: row.status, ...contentAudit(blocks) },
     });
+    if (templateId) await this.recordTemplate(subject, row.id, templateId, 0);
     return { id: row.id };
+  }
+
+  /**
+   * Înlocuiește blocurile CIORNEI cu o copie a șablonului (identificatori noi). Varianta publicată, titlul, adresa și SEO nu
+   * se ating; vizitatorii nu văd nimic până la «Publică».
+   */
+  async applyTemplate(
+    subject: PermissionSubject | null,
+    id: string,
+    input: unknown,
+  ): Promise<{ blocks: Block[] }> {
+    assertCan(subject, "content.write");
+    const { templateId } = parseInput(applyTemplateSchema, input);
+    const blocks = await this.templateBlocks(templateId);
+    const replaced = await inTx(this.deps.db, async (tx) => {
+      const row = await this.lock(tx, id);
+      await tx.page.update({
+        where: { id },
+        data: { draftContent: blocks as unknown as Prisma.InputJsonValue },
+      });
+      await syncPageMedia(tx, id);
+      return Array.isArray(row.draftContent) ? row.draftContent.length : 0;
+    });
+    await this.recordTemplate(subject, id, templateId, replaced);
+    return { blocks };
   }
 
   /** Pagina de start pe o instalare fără seed: se creează publicată cu compoziția pe care vizitatorul o vede deja. */
@@ -309,6 +351,25 @@ export class PageService {
   }
 
   // ---------------------------------------------------------------- interne
+
+  /** Copia unui șablon, cu valorile din setări, trecută prin aceeași validare ca orice ciornă. */
+  private async templateBlocks(templateId: string): Promise<Block[]> {
+    const blocks = instantiateTemplate(templateId, await this.deps.identity());
+    if (!blocks) throw cmsValidationError([{ path: "templateId", message: "Șablon necunoscut." }]);
+    return normalizeBlocks(blocks);
+  }
+
+  /** Doar identificatori și un număr: conținutul blocurilor nu intră în jurnal. */
+  private recordTemplate(
+    subject: PermissionSubject,
+    pageId: string,
+    templateId: string,
+    replacedBlocks: number,
+  ): Promise<void> {
+    return this.record(subject, "cms.page.apply_template", pageId, {
+      after: { templateId, replacedBlocks },
+    });
+  }
 
   private now(): Date {
     return this.deps.now?.() ?? new Date();

@@ -23,10 +23,16 @@ const optional = (max: number) =>
     .max(max, { error: `Cel mult ${max} de caractere.` })
     .transform((value) => (value === "" ? null : value));
 
+const templateId = z.string({ error: "Alege un șablon." }).max(40, { error: "Alege un șablon." });
+
 export const createPageSchema = z.object({
   title,
   slug: z.string({ error: "Adresa este obligatorie." }),
+  /** Lipsă sau gol = pagină goală. */
+  templateId: templateId.optional(),
 });
+
+export const applyTemplateSchema = z.object({ templateId });
 
 export const draftSchema = z.object({
   title,

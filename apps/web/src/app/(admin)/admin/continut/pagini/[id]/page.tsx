@@ -12,6 +12,7 @@ import { PageEditor, type EditorBlock } from "@/components/admin/content/page-ed
 import { CrumbLabel } from "@/components/admin/crumb-labels";
 import { requireAdmin } from "@/lib/admin-page";
 import { getPageService } from "@/lib/cms-admin";
+import { templateViews } from "@/lib/cms-templates";
 import { getMediaLibrary } from "@/lib/media";
 import { getMessages } from "@/messages";
 
@@ -51,6 +52,7 @@ export default async function ContentEditorPage({ params }: { params: Promise<{ 
         canPickMedia={canPickMedia}
         thumbs={thumbs}
         options={options}
+        templates={templateViews()}
         definitions={BLOCK_TYPES.map((type) => ({
           type,
           fields: BLOCK_DEFINITIONS[type].fields,

@@ -71,6 +71,21 @@ export const publishContentPage = withPermission(
   { action: "cms.page.publish", ...META },
 );
 
+/** Înlocuiește blocurile ciornei cu o copie a unui șablon; varianta publicată nu se atinge. */
+export const applyContentTemplate = withPermission(
+  "content.write",
+  async (input: unknown, subject) => {
+    try {
+      const { id: pageId, ...choice } = withId.parse(input);
+      const { blocks } = await getPageService().applyTemplate(subject, pageId, choice);
+      return { ok: true as const, blocks };
+    } catch (error) {
+      return failure(error);
+    }
+  },
+  { action: "cms.page.apply_template", ...META },
+);
+
 export const unpublishContentPage = withPermission(
   "content.write",
   async (input: unknown, subject) => {

@@ -217,12 +217,32 @@ export const adminContentRo = {
       moved: (name: string, position: number) => `Blocul ${name} e acum pe poziția ${position}.`,
       removed: (name: string) => `Blocul ${name} a fost șters din ciornă.`,
       added: (name: string) => `Blocul ${name} a fost adăugat la sfârșit.`,
+      templateApplied: (name: string) =>
+        `Șablonul «${name}» a fost aplicat în ciornă. Publicul nu s-a schimbat.`,
     },
     errors: {
       generic: "Operația nu a reușit. Încearcă din nou.",
       fix: "Verifică câmpurile marcate.",
       AUTH_FORBIDDEN: "Nu ai dreptul să modifici conținutul.",
     },
+  },
+  templates: {
+    legend: "Gol sau pornește de la un șablon",
+    empty: { name: "Gol", description: "Fără blocuri. Le adaugi tu." },
+    apply: "Aplică un șablon",
+    applyTitle: "Aplică un șablon",
+    saveFirst: "Salvează ciorna ca să aplici un șablon.",
+    pick: "Alege șablonul",
+    warning: (n: number) => {
+      const replaced =
+        n === 0
+          ? "Ciorna nu are blocuri; șablonul le adaugă."
+          : n === 1
+            ? "Blocul din ciornă va fi înlocuit."
+            : `Cele ${pluralRo(n, "bloc", "blocuri", "de blocuri")} din ciornă vor fi înlocuite.`;
+      return `${replaced} Pe site nu se schimbă nimic până apeși «Publică».`;
+    },
+    confirm: "Înlocuiește blocurile",
   },
   fields: {
     none: "—",

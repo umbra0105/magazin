@@ -28,7 +28,14 @@ export {
   type SkippedBlock,
 } from "./blocks/content";
 export { defaultHomeBlocks, DEFAULT_MENU_ITEMS } from "./defaults";
-export { PageService, type CmsDeps, type PageEditorData, type PageListItem } from "./page-service";
+export {
+  PageService,
+  type CmsDeps,
+  type PageDeps,
+  type PageEditorData,
+  type PageListItem,
+} from "./page-service";
+export { PAGE_TEMPLATES, type PageTemplate, type StoreIdentity } from "./templates/registry";
 export type { PageEditorOptions } from "./editor-options";
 export { MenuService } from "./menu-service";
 export {

@@ -30,6 +30,9 @@ async function persist(tx: TestTx, subject: PermissionSubject): Promise<Permissi
   return subject;
 }
 
+/** Numele și sloganul «din setări» ale lumii de test (la aplicarea șabloanelor). */
+export const CMS_TEST_IDENTITY = { storeName: "Magazinul Probă", tagline: "Slogan de probă" };
+
 export async function cmsWorld(tx: TestTx) {
   await tx.page.deleteMany({ where: { key: "home" } });
   await tx.menu.deleteMany({});
@@ -47,7 +50,7 @@ export async function cmsWorld(tx: TestTx) {
     audit,
     invalidated,
     editor: await persist(tx, roleSubject("editor")),
-    pages: new PageService(deps),
+    pages: new PageService({ ...deps, identity: async () => CMS_TEST_IDENTITY }),
     menus: new MenuService(deps),
     reader: new CmsPublicReader(tx),
   };
