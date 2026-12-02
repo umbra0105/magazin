@@ -2,7 +2,9 @@ import type { PrismaClient } from "@ecom/db";
 import {
   BANNER_MEDIA_USAGE_PROVIDER,
   BLOCK_PRESET_MEDIA_USAGE_PROVIDER,
+  BLOG_MEDIA_USAGE_PROVIDER,
   createBannerMediaUsageProvider,
+  createBlogMediaUsageProvider,
   createBlockPresetMediaUsageProvider,
   createPageMediaUsageProvider,
   PAGE_MEDIA_USAGE_PROVIDER,
@@ -19,6 +21,7 @@ type Db = Pick<
   | "pageMedia"
   | "blockPresetMedia"
   | "bannerMedia"
+  | "blogPostMedia"
 >;
 
 export const PRODUCT_MEDIA_USAGE_PROVIDER = "product-media";
@@ -203,11 +206,12 @@ export const MEDIA_REFERENCING_MODELS: Readonly<Record<string, string>> = {
   PageMedia: PAGE_MEDIA_USAGE_PROVIDER,
   BlockPresetMedia: BLOCK_PRESET_MEDIA_USAGE_PROVIDER,
   BannerMedia: BANNER_MEDIA_USAGE_PROVIDER,
+  BlogPostMedia: BLOG_MEDIA_USAGE_PROVIDER,
 };
 
 /**
  * Registrul de utilizare media cu toți providerii nucleului. Aplicația îl folosește pentru
- * `getMediaUsageRegistry()`; un modul nou care referă fișiere media (de exemplu blogul) își adaugă aici providerul.
+ * `getMediaUsageRegistry()`; un modul nou care referă fișiere media își adaugă aici providerul.
  */
 export function createMediaUsageRegistry(db: Db): MediaUsageRegistry {
   const registry = new MediaUsageRegistry();
@@ -219,5 +223,6 @@ export function createMediaUsageRegistry(db: Db): MediaUsageRegistry {
   registry.register(createPageMediaUsageProvider(db));
   registry.register(createBlockPresetMediaUsageProvider(db));
   registry.register(createBannerMediaUsageProvider(db));
+  registry.register(createBlogMediaUsageProvider(db));
   return registry;
 }

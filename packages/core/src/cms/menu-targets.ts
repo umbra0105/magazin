@@ -88,7 +88,49 @@ export async function resolveTargets(
       put("product", row.id, { label: row.title, href: live ? `/produs/${row.slug}` : null });
     }
   }
+  const postIds = idsOf("blogPost");
+  const blogCategoryIds = idsOf("blogCategory");
+  if (postIds.length > 0 || blogCategoryIds.length > 0) {
+    const on = await blogEnabled(db);
+    if (postIds.length > 0) {
+      const rows = await db.blogPost.findMany({
+        where: { id: { in: postIds } },
+        select: { id: true, title: true, slug: true, status: true, publishAt: true },
+      });
+      const now = Date.now();
+      for (const row of rows) {
+        const live =
+          row.status === "published" ||
+          (row.status === "scheduled" && row.publishAt !== null && row.publishAt.getTime() <= now);
+        put("blogPost", row.id, {
+          label: row.title,
+          href: on && live ? `/blog/${row.slug}` : null,
+        });
+      }
+    }
+    if (blogCategoryIds.length > 0) {
+      const rows = await db.blogCategory.findMany({
+        where: { id: { in: blogCategoryIds } },
+        select: { id: true, name: true, slug: true },
+      });
+      for (const row of rows) {
+        put("blogCategory", row.id, {
+          label: row.name,
+          href: on ? `/blog/categorie/${row.slug}` : null,
+        });
+      }
+    }
+  }
   return out;
+}
+
+/** Steagul `blog`, citit din bază: cu el oprit, nicio legătură spre blog nu se desenează. */
+async function blogEnabled(db: Db): Promise<boolean> {
+  const row = await db.featureFlag.findUnique({
+    where: { key: "blog" },
+    select: { enabled: true },
+  });
+  return row?.enabled === true;
 }
 
 export interface TargetOption {
@@ -154,6 +196,33 @@ export async function searchTargetOptions(
         select: { id: true, name: true, slug: true },
       });
       return rows.map((row) => ({ id: row.id, label: row.name, detail: `/brand/${row.slug}` }));
+    }
+    case "blogPost": {
+      if (!(await blogEnabled(db))) return [];
+      const rows = await db.blogPost.findMany({
+        where: {
+          ...match("title"),
+          OR: [{ status: "published" }, { status: "scheduled", publishAt: { lte: new Date() } }],
+        },
+        orderBy: [{ title: "asc" }, { id: "asc" }],
+        take,
+        select: { id: true, title: true, slug: true },
+      });
+      return rows.map((row) => ({ id: row.id, label: row.title, detail: `/blog/${row.slug}` }));
+    }
+    case "blogCategory": {
+      if (!(await blogEnabled(db))) return [];
+      const rows = await db.blogCategory.findMany({
+        where: match("name"),
+        orderBy: [{ name: "asc" }, { id: "asc" }],
+        take,
+        select: { id: true, name: true, slug: true },
+      });
+      return rows.map((row) => ({
+        id: row.id,
+        label: row.name,
+        detail: `/blog/categorie/${row.slug}`,
+      }));
     }
     case "product": {
       const rows = await db.product.findMany({

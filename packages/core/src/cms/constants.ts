@@ -18,6 +18,8 @@ export const MENU_LINK_TYPES = [
   "brand",
   "product",
   "url",
+  "blogPost",
+  "blogCategory",
 ] as const;
 export type MenuLinkType = (typeof MENU_LINK_TYPES)[number];
 

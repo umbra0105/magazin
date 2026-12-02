@@ -39,6 +39,8 @@ export { PAGE_TEMPLATES, type PageTemplate, type StoreIdentity } from "./templat
 export { PresetService, type PresetListItem } from "./preset-service";
 export {
   createBannerMediaUsageProvider,
+  createBlogMediaUsageProvider,
+  BLOG_MEDIA_USAGE_PROVIDER,
   BANNER_MEDIA_USAGE_PROVIDER,
   createBlockPresetMediaUsageProvider,
   BLOCK_PRESET_MEDIA_USAGE_PROVIDER,

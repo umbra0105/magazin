@@ -422,6 +422,8 @@ export const adminContentRo = {
       brand: "Marcă",
       product: "Produs",
       url: "Adresă proprie",
+      blogPost: "Articol de blog",
+      blogCategory: "Categorie de blog",
     },
     url: "Adresa",
     urlHelp: linkHint,

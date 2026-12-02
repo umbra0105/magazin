@@ -36,6 +36,37 @@ export function createPageMediaUsageProvider(
   };
 }
 
+export const BLOG_MEDIA_USAGE_PROVIDER = "blog-media";
+
+/** Articolele care folosesc fișierul (copertă sau în text), în orice stare; refuzul ștergerii le numește. */
+export function createBlogMediaUsageProvider(
+  db: Pick<PrismaClient, "blogPostMedia">,
+): MediaUsageProvider {
+  return {
+    name: BLOG_MEDIA_USAGE_PROVIDER,
+    async findUsages(mediaIds) {
+      const out = new Map<string, MediaUsage[]>();
+      if (mediaIds.length === 0) return out;
+      const rows = await db.blogPostMedia.findMany({
+        where: { mediaId: { in: [...mediaIds] } },
+        select: { mediaId: true, post: { select: { id: true, title: true } } },
+        orderBy: [{ post: { title: "asc" } }, { postId: "asc" }],
+      });
+      for (const row of rows) {
+        out.set(row.mediaId, [
+          ...(out.get(row.mediaId) ?? []),
+          {
+            kind: "blog_post",
+            label: `Articol: ${row.post.title}`,
+            href: `/admin/continut/blog/${row.post.id}`,
+          },
+        ]);
+      }
+      return out;
+    },
+  };
+}
+
 export const BANNER_MEDIA_USAGE_PROVIDER = "banner-media";
 
 /** Bannerele care folosesc fișierul, active sau oprite; refuzul ștergerii le numește și duce la editarea lor. */
