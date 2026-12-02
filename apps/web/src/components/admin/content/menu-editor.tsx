@@ -104,6 +104,8 @@ function Editor({ menus, canWrite }: { menus: readonly EditorMenu[]; canWrite: b
   useDirtyFlag("menus", changed.length > 0);
 
   const submit = (event: FormEvent) => {
+    // căutarea țintei are formularul ei, într-un dialog portat: urcă aici prin React, dar nu salvează meniurile
+    if (event.target !== event.currentTarget) return;
     event.preventDefault();
     if (!canWrite) return;
     setProblem(null);

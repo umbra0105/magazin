@@ -108,6 +108,7 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
     thumbs: { ...thumbs, ...newThumbs },
     setThumb: (mediaId, url) => setNewThumbs((current) => ({ ...current, [mediaId]: url })),
     canPickMedia,
+    canWrite,
   };
 
   const patch = (change: Partial<Draft>) => {
@@ -186,6 +187,8 @@ function Editor({ page, definitions, options, thumbs, canWrite, canPickMedia }: 
   };
 
   const onSave = (event: FormEvent) => {
+    // formularele din dialogurile portate (selectorul de media) urcă aici prin React: nu sunt salvarea paginii
+    if (event.target !== event.currentTarget) return;
     event.preventDefault();
     if (canWrite) submit(saveContentDraft, e.live.saved);
   };

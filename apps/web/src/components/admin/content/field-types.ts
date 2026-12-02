@@ -8,6 +8,8 @@ export interface FieldEnvironment {
   thumbs: Readonly<Record<string, string>>;
   setThumb: (mediaId: string, url: string) => void;
   canPickMedia: boolean;
+  /** Fără drept de scriere, editorul de text e doar pentru citire (un `fieldset` dezactivat nu-l oprește). */
+  canWrite: boolean;
 }
 
 export interface FieldControlProps {

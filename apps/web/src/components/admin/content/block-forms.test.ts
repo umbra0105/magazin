@@ -62,6 +62,7 @@ describe.each(BLOCK_TYPES)("blocul %s în administrare", (type) => {
             thumbs: {},
             setThumb: () => undefined,
             canPickMedia: true,
+            canWrite: true,
           },
         }),
       );
