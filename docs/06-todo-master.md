@@ -536,7 +536,7 @@ Scopul (deciziile utilizatorului, 2026-12-02; orice abatere = 🛑): schema `Pag
 - [ ] ⚠️ **Provideri de utilizare media pentru pagini și bannere (cerință explicită, cu test):** câte un `MediaUsageProvider` pentru blocurile de pagină (inclusiv homepage), bannere (și blog, dacă are imagini), înregistrate înainte ca editorul de pagini să poată referi fișiere din bibliotecă. Teste: un fișier folosit într-un bloc sau banner nu se poate șterge (refuz cu lista locurilor), iar după ce e scos se poate _(16a: providerul pentru pagini; bannerele și blogul în 16c)_
 - [ ] Schema: Page, Menu, Banner, BlogPost, Faq, Redirect, SeoMeta, BlockPreset _(16a: `Page`, `Menu`, `MenuItem` (și `PageMedia`); `Banner`, `BlogPost`, `Faq` în 16c; `Redirect` în Faza 17; `BlockPreset` în 16b; `SeoMeta` nu e tabel separat)_
 - [ ] Sistem de blocuri cu registry, schema Zod per bloc, formular de editare
-- [ ] **Homepage construit exclusiv din blocuri**
+- [~] **Homepage construit exclusiv din blocuri**
 - [ ] Editor de meniuri (arbore) _(16a: reordonare cu butoane; drag & drop în 16b)_
 - [ ] Invalidarea cache-ului la publicare, retragere și schimbare de meniu (partea «pagini» a punctului cu flag-urile, mutat în 16c)
 
