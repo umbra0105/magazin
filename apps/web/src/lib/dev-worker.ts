@@ -8,6 +8,7 @@ import {
   startMediaWorkerFromEnv,
   startNirImportWorkerFromEnv,
   startCartJobsFromEnv,
+  startBlogJobsFromEnv,
   startOfferJobsFromEnv,
   startOrderEmailJobsFromEnv,
   startOrderJobsFromEnv,
@@ -41,6 +42,7 @@ export function startDevEmailWorker(): void {
     startInvoiceJobsFromEnv();
     startLoyaltyJobsFromEnv();
     startVoucherJobsFromEnv();
+    startBlogJobsFromEnv();
     getLogger().info(
       {
         queues: ["emails", "media", "product-import", "nir-import", "product-import-images"],
@@ -68,6 +70,7 @@ export function startDevEmailWorker(): void {
           "voucher-issue",
           "voucher-expire",
           "voucher-expiry-warning",
+          "blog-publish-scheduled",
         ],
       },
       "workeri porniți în procesul de dezvoltare",
