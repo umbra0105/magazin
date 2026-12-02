@@ -1,9 +1,10 @@
 import Link from "next/link";
-import type { FooterVariant, MenuNode } from "@ecom/core";
-import { Container } from "@ecom/ui";
+import type { FooterVariant, MenuNode, PublicMenuItem } from "@ecom/core";
+import { Container, cn } from "@ecom/ui";
 import { getMessages } from "@/messages";
-import { FOOTER_INFO_LINKS, FOOTER_LEGAL_LINKS, telHref } from "@/lib/storefront-chrome-rules";
+import { telHref } from "@/lib/storefront-chrome-rules";
 import { ConsentSettingsButton } from "./consent-banner";
+import { ContentLink } from "./menu-link";
 import { ALL_PRODUCTS_HREF } from "./store-header";
 
 const m = getMessages().storefront.footer;
@@ -20,6 +21,9 @@ export interface StoreFooterProps {
     phone: string;
     email: string;
   };
+  /** Meniurile «Informații» și cel legal din admin (doar elementele cu adresă). O listă goală ascunde coloana. */
+  infoLinks: readonly PublicMenuItem[];
+  legalLinks: readonly PublicMenuItem[];
   /** Adresele ANPC, SAL și SOL din setări; un câmp gol nu produce legătură. */
   legal: { anpcUrl: string; salUrl: string; odrUrl: string };
   year: number;
@@ -50,6 +54,8 @@ export function StoreFooter({
   menu,
   company,
   legal,
+  infoLinks,
+  legalLinks,
   year,
   variant = "default",
 }: StoreFooterProps) {
@@ -69,11 +75,11 @@ export function StoreFooter({
   const legalNav = (
     <nav aria-label={m.legal}>
       <ul className="flex flex-wrap gap-x-6 gap-y-2 lg:justify-end">
-        {FOOTER_LEGAL_LINKS.map((link) => (
-          <li key={link.key}>
-            <Link href={link.href} className={LINK}>
-              {m.links[link.key]}
-            </Link>
+        {legalLinks.map((link) => (
+          <li key={link.id}>
+            <ContentLink link={link} className={LINK}>
+              {link.label}
+            </ContentLink>
           </li>
         ))}
         <li>
@@ -118,7 +124,12 @@ export function StoreFooter({
   }
   return (
     <footer aria-label={m.label} className="mt-section bg-card text-ink">
-      <Container className="grid gap-x-10 gap-y-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+      <Container
+        className={cn(
+          "grid gap-x-10 gap-y-10 py-12 sm:grid-cols-2",
+          infoLinks.length > 0 ? "lg:grid-cols-4" : "lg:grid-cols-3",
+        )}
+      >
         <div className="sm:col-span-2 lg:col-span-1">
           <p className="heading-display text-xl">{storeName}</p>
           {tagline ? <p className="mt-2 max-w-xs text-ink-secondary">{tagline}</p> : null}
@@ -137,15 +148,17 @@ export function StoreFooter({
             </Link>
           </li>
         </Column>
-        <Column title={m.info}>
-          {FOOTER_INFO_LINKS.map((link) => (
-            <li key={link.key}>
-              <Link href={link.href} className={LINK}>
-                {m.links[link.key]}
-              </Link>
-            </li>
-          ))}
-        </Column>
+        {infoLinks.length > 0 ? (
+          <Column title={m.info}>
+            {infoLinks.map((link) => (
+              <li key={link.id}>
+                <ContentLink link={link} className={LINK}>
+                  {link.label}
+                </ContentLink>
+              </li>
+            ))}
+          </Column>
+        ) : null}
         <Column title={m.contact}>
           {tel ? (
             <li>

@@ -20,7 +20,12 @@ export {
   type ProductSource,
 } from "./blocks/definitions";
 export type { FieldCondition, FieldSpec, MediaFieldValue } from "./blocks/fields";
-export { applyTextTokens, createDefaultBlockData, type SkippedBlock } from "./blocks/content";
+export {
+  applyTextTokens,
+  blockMediaIds,
+  createDefaultBlockData,
+  type SkippedBlock,
+} from "./blocks/content";
 export { defaultHomeBlocks, DEFAULT_MENU_ITEMS } from "./defaults";
 export { PageService, type CmsDeps, type PageEditorData, type PageListItem } from "./page-service";
 export { MenuService } from "./menu-service";
@@ -33,5 +38,6 @@ export {
 } from "./menu-read";
 export type { TargetOption } from "./menu-targets";
 export { CmsPublicReader, type PublicPage } from "./public-reader";
+export { resolvePageImages, type PageImage } from "./public-images";
 export { createPageMediaUsageProvider, PAGE_MEDIA_USAGE_PROVIDER } from "./media-usage";
 export { seedCmsDefaults } from "./seed";

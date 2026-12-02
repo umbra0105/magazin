@@ -840,17 +840,25 @@ export class CatalogReader {
   }
 
   /** Mărcile cu cel puțin un produs ACTIV, cele cu mai multe produse întâi (apoi alfabetic). */
-  async listBrands(limit: number): Promise<{ name: string; slug: string; productCount: number }[]> {
+  async listBrands(
+    limit: number,
+  ): Promise<{ id: string; name: string; slug: string; productCount: number }[]> {
     const rows = await this.db.brand.findMany({
       where: { products: { some: { status: "active", deletedAt: null } } },
       select: {
+        id: true,
         name: true,
         slug: true,
         _count: { select: { products: { where: { status: "active", deletedAt: null } } } },
       },
     });
     return rows
-      .map((row) => ({ name: row.name, slug: row.slug, productCount: row._count.products }))
+      .map((row) => ({
+        id: row.id,
+        name: row.name,
+        slug: row.slug,
+        productCount: row._count.products,
+      }))
       .sort((a, b) => b.productCount - a.productCount || a.name.localeCompare(b.name, "ro"))
       .slice(0, limit);
   }

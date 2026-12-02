@@ -17,6 +17,19 @@ import type { SettingsForm } from "./appearance-form";
 const m = getMessages().admin.appearance.preview;
 const gallery = getMessages().storefront.gallery;
 
+const footerLabels = getMessages().storefront.footer.links;
+
+/** Linkurile demonstrative ale subsolului din previzualizare (în pagini vin din meniurile din admin). */
+const demoLinks = (keys: (keyof typeof footerLabels)[]) =>
+  keys.map((key) => ({
+    id: key,
+    label: footerLabels[key],
+    href: "#",
+    external: false,
+    openInNewTab: false,
+    children: [],
+  }));
+
 /** Meniul de demonstrație al previzualizării (din mesaje, fără baza de date). */
 const DEMO_MENU: MenuNode[] = gallery.menu.map((top, index) => ({
   id: `p-${index}`,
@@ -136,6 +149,8 @@ export function AppearancePreview({
           email: gallery.footerCompany.email,
         }}
         legal={{ anpcUrl: "", salUrl: "", odrUrl: "" }}
+        infoLinks={demoLinks(["delivery", "warranty", "faq", "about", "contact"])}
+        legalLinks={demoLinks(["terms", "privacy", "cookies", "returns"])}
         year={new Date().getFullYear()}
       />
     </div>

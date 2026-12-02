@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_MENU_ITEMS, defaultHomeBlocks } from "../../packages/core/src/cms/defaults";
 import { isPageSlugShape, RESERVED_PAGE_SLUGS } from "../../packages/core/src/cms/page-slug";
 import { legacyAdminRedirects } from "../../apps/web/src/lib/admin-redirects";
 
@@ -95,6 +96,18 @@ describe("adresele rezervate ale paginilor (sursa reală)", () => {
     expect(sources.length).toBeGreaterThan(3);
     const prefixes = [...new Set(sources.map((source) => source.split("/")[1] ?? ""))];
     expect(unreserved(prefixes, RESERVED_PAGE_SLUGS)).toEqual([]);
+  });
+
+  it("meniurile și blocurile de pornire (seed și rezervă) leagă doar spre rute care există", () => {
+    const links = [
+      ...Object.values(DEFAULT_MENU_ITEMS).flatMap((items) => items.map((item) => item.url)),
+      ...JSON.stringify(defaultHomeBlocks()).matchAll(/"(?:button|link)Href":"([^"]+)"/g),
+    ].map((link) => (typeof link === "string" ? link : (link[1] as string)));
+    expect(links.length).toBeGreaterThan(3);
+    for (const link of links) {
+      const segment = link.split("/")[1] ?? "";
+      expect(segments, link).toContain(segment);
+    }
   });
 
   it("adresele de conținut planificate sunt libere și nu au rută în cod", () => {

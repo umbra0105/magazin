@@ -83,6 +83,8 @@ export { StorePill, type StorePillTone } from "./storefront/store-pill";
 export { StoreImage, type StoreImageProps } from "./storefront/store-image";
 export { HeroBanner, type HeroBannerProps } from "./storefront/hero-banner";
 export { HeroSplit, type HeroSplitProps } from "./storefront/hero-split";
+export { CampaignBanner, type CampaignBannerProps } from "./storefront/campaign-banner";
+export { MediaText, type MediaTextProps } from "./storefront/media-text";
 export { TrustBar, type TrustItem } from "./storefront/trust-bar";
 export { EnergyLabel, ENERGY_SCALE, type EnergyLabelProps } from "./storefront/energy-label";
 export { StoreSearch, STORE_SEARCH_FIELD, type StoreSearchProps } from "./storefront/store-search";

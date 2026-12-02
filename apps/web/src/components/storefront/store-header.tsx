@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Container, StoreSearch, cn, storeButtonVariants } from "@ecom/ui";
 import { HeaderSearch } from "./header-search";
-import type { HeaderVariant, MenuNode } from "@ecom/core";
+import type { HeaderVariant, MenuNode, PublicMenuItem } from "@ecom/core";
 import { getMessages } from "@/messages";
 import { telHref, type SlotState } from "@/lib/storefront-chrome-rules";
 import { MegaMenu, type MegaMenuItem } from "./mega-menu";
@@ -18,6 +18,8 @@ export interface StoreHeaderProps {
   storeName: string;
   logoUrl: string | null;
   menu: MenuNode[];
+  /** Legăturile din meniul «header-extra» (admin): după categorii, în meniul mare și în cel de pe telefon. */
+  extraLinks?: readonly PublicMenuItem[];
   phone: string;
   slots: { search: SlotState; cart: SlotState; wishlist: SlotState };
   /** `default`: bară opacă; `glass`: translucid cu estompare, hero-ul paginii urcă sub el (regula din `storefront-tokens.css`). */
@@ -99,6 +101,7 @@ export function StoreHeader({
   storeName,
   logoUrl,
   menu,
+  extraLinks = [],
   phone,
   slots,
   variant = "default",
@@ -128,6 +131,7 @@ export function StoreHeader({
           allLabel={m.allProducts}
           allHref={ALL_PRODUCTS_HREF}
           items={items}
+          extraLinks={extraLinks}
           className="lg:hidden"
           initiallyOpen={navInitiallyOpen}
         />
@@ -148,6 +152,7 @@ export function StoreHeader({
             allLabel={m.allProducts}
             allHref={ALL_PRODUCTS_HREF}
             items={items}
+            extraLinks={extraLinks}
             initiallyOpen={menuInitiallyOpen}
           />
         </nav>

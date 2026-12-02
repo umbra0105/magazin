@@ -102,6 +102,21 @@ function demoMenu(photos: DemoPhoto[]) {
   return buildMenuTree(rows, { maxLevels: 3 });
 }
 
+/** Meniurile demonstrative ale subsolului: în pagini vin din administrare, aici din etichetele galeriei. */
+function footerLinks(
+  rows: [keyof ReturnType<typeof getMessages>["storefront"]["footer"]["links"], string][],
+) {
+  const labels = getMessages().storefront.footer.links;
+  return rows.map(([key, href]) => ({
+    id: key,
+    label: labels[key],
+    href,
+    external: false,
+    openInNewTab: false,
+    children: [],
+  }));
+}
+
 /** Substituent plat (fără degrade) cât timp nu există o fotografie: culoarea cardului, textul din pagină. */
 function Placeholder({ caption, className }: { caption: string; className?: string }) {
   return (
@@ -362,6 +377,19 @@ export default async function StorefrontGalleryPage({
             salUrl: "https://exemplu.test/sal",
             odrUrl: "https://exemplu.test/sol",
           }}
+          infoLinks={footerLinks([
+            ["delivery", "/livrare-si-plata"],
+            ["warranty", "/garantii"],
+            ["faq", "/intrebari-frecvente"],
+            ["about", "/despre-noi"],
+            ["contact", "/contact"],
+          ])}
+          legalLinks={footerLinks([
+            ["terms", "/termeni-si-conditii"],
+            ["privacy", "/politica-de-confidentialitate"],
+            ["cookies", "/politica-cookie-uri"],
+            ["returns", "/politica-de-retur"],
+          ])}
           year={2026}
           variant={footerVariant}
         />

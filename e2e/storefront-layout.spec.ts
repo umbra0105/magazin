@@ -44,16 +44,17 @@ test.describe("pagina principală și cadrul real", () => {
     await expect(header.getByRole("link", { name: "Contul meu" })).toHaveAttribute("href", "/cont");
   });
 
-  test("footer: linkurile legale și informative din docs/03", async ({ page }) => {
+  test("footer: din meniurile editabile, doar linkuri legale spre pagini care există (Faza 16a)", async ({
+    page,
+  }) => {
     await page.goto("/");
     const footer = page.getByRole("contentinfo");
-    for (const href of [
-      "/termeni-si-conditii",
-      "/politica-de-confidentialitate",
-      "/politica-cookie-uri",
-      "/politica-de-retur",
-    ]) {
+    for (const href of ["/termeni-si-conditii", "/politica-de-confidentialitate"]) {
       await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(1);
+    }
+    // paginile acestea nu există până nu le creează magazinul: seed-ul nu mai pune legături moarte
+    for (const href of ["/politica-cookie-uri", "/politica-de-retur", "/contact", "/despre-noi"]) {
+      await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(0);
     }
   });
 

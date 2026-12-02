@@ -20,6 +20,7 @@ import {
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getLogger } from "@ecom/shared";
+import { defaultMenus, getStorefrontMenus, type StorefrontMenus } from "./cms";
 import { getStorage } from "./media";
 import { getBranding, getFeatureFlags, getSettings } from "./services";
 import { STOREFRONT_READINESS, headerSlots, type HeaderSlots } from "./storefront-chrome-rules";
@@ -49,9 +50,13 @@ export interface StorefrontChrome {
     email: string;
   };
   legal: { anpcUrl: string; salUrl: string; odrUrl: string };
+  /** Meniurile editabile din admin (Faza 16a): subsolul și legăturile din meniul mare, după categorii. */
+  menus: StorefrontMenus;
 }
 
-const defaults = (): StorefrontChrome => ({
+type ChromeBase = Omit<StorefrontChrome, "menus">;
+
+const defaults = (): ChromeBase => ({
   storeName: settingGroups.general.storeName.parse(undefined),
   tagline: "",
   logoUrl: null,
@@ -71,6 +76,17 @@ const defaults = (): StorefrontChrome => ({
  * rămâne afișabilă, cu valorile implicite din registru (la fel ca tema).
  */
 export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
+  const [base, menus] = await Promise.all([loadChromeBase(), getStorefrontMenus()]);
+  return { ...base, menus };
+}
+
+/** Cadrul cu valorile implicite din registru, fără bază de date. */
+export const fallbackStorefrontChrome = (): StorefrontChrome => ({
+  ...defaults(),
+  menus: defaultMenus(),
+});
+
+async function loadChromeBase(): Promise<ChromeBase> {
   try {
     return await readStorefrontChromeCached();
   } catch (error) {
@@ -87,7 +103,7 @@ export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
  * excepțiile), deci o pană scurtă a bazei de date nu se păstrează 5 minute. Cache-ul se invalidează cu `storefront-chrome`
  * (setări, branding, flag-uri: `AdminWrites`) și cu `catalog` (categoriile din meniu), din aplicație sau din worker.
  */
-async function readStorefrontChrome(): Promise<StorefrontChrome> {
+async function readStorefrontChrome(): Promise<ChromeBase> {
   {
     const settings = getSettings();
     const [general, company, legal, appearance, branding, wishlistFlag, categories] =
