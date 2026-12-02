@@ -2813,3 +2813,26 @@ model Faq {
   @@index([status])
   @@map("faq")
 }
+
+/// Mesajele formularului de contact (Faza 16c): date personale, păstrate cel mult `contact.retentionDays` zile. Fără IP și
+/// fără user-agent. Constrângerile (lungimi, stare, «cine/când» doar la rezolvat) sunt în migrare.
+model ContactMessage {
+  id                 String    @id @default(cuid())
+  name               String
+  email              String
+  phone              String?
+  subject            String?
+  message            String
+  consentAt          DateTime
+  consentTextVersion String
+  /// new | read | resolved | spam
+  status             String    @default("new")
+  resolvedBy         String?
+  resolvedAt         DateTime?
+  createdAt          DateTime  @default(now())
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@index([createdAt])
+  @@map("contact_message")
+}

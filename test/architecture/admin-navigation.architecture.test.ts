@@ -181,6 +181,7 @@ describe("grupul «Conținut» din meniu (Faza 16a, același model ca «Catalog�
       ["contentBanners", "/admin/continut/bannere", "content.read"],
       ["contentBlog", "/admin/continut/blog", "content.read"],
       ["contentFaq", "/admin/continut/intrebari-frecvente", "content.read"],
+      ["contentContact", "/admin/continut/mesaje", "contact.read"],
     ]);
     expect(CONTENT_ITEMS.find((item) => item.id === "contentFaq")?.feature).toBe("faq");
     expect(CONTENT_ITEMS.find((item) => item.id === "contentBlog")?.feature).toBe("blog");

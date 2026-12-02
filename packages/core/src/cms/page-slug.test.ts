@@ -68,6 +68,7 @@ describe("adresa unei pagini: lista rezervată", () => {
       "politica-de-confidentialitate",
       "home",
       "intrebari-frecvente",
+      "contact",
     ]) {
       expect(codeOf(reserved), reserved).toBe("CMS_SLUG_RESERVED");
     }
@@ -76,7 +77,6 @@ describe("adresa unei pagini: lista rezervată", () => {
 
   it("lasă libere paginile de conținut planificate, care nu sunt rute în cod", () => {
     for (const free of [
-      "contact",
       "despre-noi",
       "livrare-si-plata",
       "garantii",

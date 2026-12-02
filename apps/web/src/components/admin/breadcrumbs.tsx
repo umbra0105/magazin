@@ -37,6 +37,8 @@ export function Breadcrumbs() {
         if (raw === "categorii") return m.blog.categoriesTitle;
         return labels[href] ?? m.blog.crumb;
       }
+      // /admin/continut/mesaje/<id>: etichetă generică (subiectul e dată personală)
+      if (section === "contentContact") return previous === null ? m.contact.crumb : null;
       // /admin/continut/intrebari-frecvente/{nou,<id>}
       if (section === "contentFaq") {
         if (previous !== null) return null;

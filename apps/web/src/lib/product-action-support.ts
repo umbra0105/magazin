@@ -175,6 +175,7 @@ const DOMAIN_CODES = new Set([
   "CMS_BLOG_CATEGORY_IN_USE",
   "CMS_FAQ_NOT_FOUND",
   "CMS_FAQ_CATEGORY_NOT_FOUND",
+  "CONTACT_MESSAGE_NOT_FOUND",
   // limitele pe utilizator (pașii importului): mesajul e deja în română și se arată ca atare
   "AUTH_RATE_LIMITED",
 ]);

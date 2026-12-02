@@ -24,6 +24,8 @@ export interface CompanyValues {
   iban: string;
   bankName: string;
   pickupHours: string;
+  contactHours: string;
+  contactRetentionDays: string;
   anpcUrl: string;
   salUrl: string;
   odrUrl: string;
@@ -106,6 +108,11 @@ function Form({
     if (!/^[0-9A-Za-z]{0,20}$/.test(form.vatId.replace(/\s+/g, ""))) found["vatId"] = "vatId";
     if (form.pickupHours.trim().length > 300 || /[<>]/.test(form.pickupHours))
       found["pickupHours"] = "pickupHours";
+    if (form.contactHours.trim().length > 300 || /[<>]/.test(form.contactHours))
+      found["contactHours"] = "pickupHours";
+    const days = form.contactRetentionDays.trim();
+    if (!/^d{1,4}$/.test(days) || Number(days) < 30 || Number(days) > 1825)
+      found["contactRetentionDays"] = "retentionDays";
     for (const key of ["anpcUrl", "salUrl", "odrUrl"] as const) {
       const value = form[key].trim();
       if (value !== "" && !/^https:\/\/\S+$/.test(value)) found[key] = "url";
@@ -180,6 +187,12 @@ function Form({
         <div className="grid gap-4 md:grid-cols-2">
           {text("phone", m.phone)}
           {text("email", m.email)}
+        </div>
+      </Section>
+      <Section id="company-contact-form" title={m.sections.contactForm}>
+        <div className="grid gap-4 md:grid-cols-2">
+          {text("contactHours", m.contactHours, m.contactHoursHelp, true)}
+          {text("contactRetentionDays", m.contactRetentionDays, m.contactRetentionHelp)}
         </div>
       </Section>
       <Section id="company-address" title={m.sections.address}>

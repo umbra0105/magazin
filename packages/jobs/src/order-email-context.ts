@@ -1,4 +1,5 @@
 import {
+  CONTACT_EMAIL_TEMPLATE,
   STOCK_SYNC_ALERT_TEMPLATE,
   formatCompanyAddress,
   getOrderSummary,
@@ -390,6 +391,36 @@ export async function buildOrderEmailContext(
 
   // --- notificări interne fără comandă (nu se citește nicio comandă) ---
   if (!dispatch.orderId) {
+    // mesajul de contact: conținutul se citește abia acum, deci nu rămâne în coadă după ștergerea mesajului
+    if (dispatch.template === CONTACT_EMAIL_TEMPLATE) {
+      const id = typeof data["contactMessageId"] === "string" ? data["contactMessageId"] : "";
+      const message = id
+        ? await env.db.contactMessage.findUnique({
+            where: { id },
+            select: { name: true, email: true, message: true, status: true },
+          })
+        : null;
+      if (!message || message.status === "spam") {
+        return { kind: "skip", reason: "mesajul de contact nu mai există sau e marcat spam" };
+      }
+      return {
+        kind: "ready",
+        definition,
+        to: dispatch.recipient,
+        context: {
+          vars: {
+            magazin: store.storeName,
+            nume: message.name,
+            email: message.email,
+            mesaj: message.message,
+            linkAdmin: `${base}/admin/continut/mesaje/${id}`,
+          },
+          merchant,
+          legal,
+          order: null,
+        },
+      };
+    }
     // alerta de stoc: destinatarul se REVERIFICĂ la trimitere (rol retras, email schimbat în neverificat între timp)
     if (dispatch.template === STOCK_SYNC_ALERT_TEMPLATE) {
       if (!(await isStockAlertRecipient(env.db, dispatch.recipient))) {

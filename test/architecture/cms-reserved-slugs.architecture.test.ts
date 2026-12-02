@@ -18,7 +18,6 @@ const APP = join(root, "apps/web/src/app");
 
 /** Adresele de conținut planificate: LIBERE pentru pagini; dacă apare o rută în cod cu un asemenea nume, trebuie decis. */
 const FREE_FOR_PAGES = [
-  "contact",
   "despre-noi",
   "livrare-si-plata",
   "garantii",

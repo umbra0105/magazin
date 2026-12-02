@@ -73,6 +73,18 @@ describe("visibleNav", () => {
     expect(contentFor("warehouse", ["blog"])).toEqual([]);
   });
 
+  it("mesajele de contact (date personale): Suport vede din «Conținut» doar căsuța; Editorul și Depozitul nu o văd", () => {
+    expect(contentFor("support", ["blog", "faq"])).toEqual(["contentContact"]);
+    expect(
+      visibleNav(ADMIN_NAV, visibilityFor("support")).find((e) => e.id === "content")?.href,
+    ).toBe("/admin/continut/mesaje");
+    expect(contentFor("editor", ["blog", "faq"])).not.toContain("contentContact");
+    expect(contentFor("warehouse")).toEqual([]);
+    for (const role of ["owner", "admin", "manager"]) {
+      expect(contentFor(role), role).toContain("contentContact");
+    }
+  });
+
   it("Panoul e vizibil oricărui rol cu acces în admin", () => {
     for (const role of DEFAULT_ROLES) expect(idsFor(role.key), role.key).toContain("dashboard");
   });

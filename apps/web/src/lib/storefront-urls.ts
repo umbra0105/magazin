@@ -17,6 +17,10 @@ export const productHref = (slug: string): string => `/produs/${slug}`;
 export const categoryHref = (path: string): string => `/categorie/${path}`;
 export const brandHref = (slug: string): string => `/brand/${slug}`;
 export const collectionHref = (slug: string): string => `/colectie/${slug}`;
+export const CONTACT_PATH = "/contact";
+/** Legătură simplă spre căutarea adresei pe hartă: nimic încărcat din afară până nu apasă vizitatorul. */
+export const mapsSearchHref = (address: string): string =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 export const FAQ_PATH = "/intrebari-frecvente";
 export const BLOG_PATH = "/blog";
 export const blogPostHref = (slug: string): string => `${BLOG_PATH}/${slug}`;

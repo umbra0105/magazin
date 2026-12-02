@@ -8,6 +8,7 @@ import { getCatalogReader } from "@/lib/storefront-catalog";
 import { renderSitemap, type SitemapEntry } from "@/lib/seo-files";
 import {
   BLOG_PATH,
+  CONTACT_PATH,
   FAQ_PATH,
   SHOP_PATH,
   blogCategoryHref,
@@ -43,6 +44,7 @@ export async function GET(): Promise<Response> {
   const entries: SitemapEntry[] = [
     { loc: `${base}/` },
     { loc: `${base}${SHOP_PATH}` },
+    { loc: `${base}${CONTACT_PATH}` },
     ...pages.map((p) => ({ loc: `${base}/${p.slug}`, lastmod: p.publishedAt })),
     ...(faq ? [{ loc: `${base}${FAQ_PATH}` }] : []),
     // doar cu flag-ul `blog` pornit; doar articolele vizibile acum

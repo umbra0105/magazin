@@ -15,11 +15,12 @@ export const dynamic = "force-dynamic";
 export default async function CompanyPage() {
   const subject = await requireAdmin({ permission: "settings.read" });
   const settings = getSettings();
-  const [company, legal, tax, regional] = await Promise.all([
+  const [company, legal, tax, regional, contact] = await Promise.all([
     settings.getGroup("company"),
     settings.getGroup("legal"),
     settings.getGroup("tax"),
     settings.getGroup("regional"),
+    settings.getGroup("contact"),
   ]);
   const canSave = can(subject, "settings.write");
   const vatPercent = new Intl.NumberFormat(regional.locale, { maximumFractionDigits: 2 }).format(
@@ -46,6 +47,8 @@ export default async function CompanyPage() {
           iban: company.iban,
           bankName: company.bankName,
           pickupHours: company.pickupHours,
+          contactHours: company.contactHours,
+          contactRetentionDays: String(contact.retentionDays),
           anpcUrl: legal.anpcUrl,
           salUrl: legal.salUrl,
           odrUrl: legal.odrUrl,

@@ -679,6 +679,8 @@ Generată din `packages/core/src/rbac/catalog.ts`; un test pică dacă tabelul d
 | `vouchers.configure` — Modifică setările voucherelor cadou și activează vânzarea lor (doar Owner și Admin) | ✓ | ✓ |  |  |  |  |  |
 | `content.read` — Vede conținutul (CMS, blog, SEO) | ✓ | ✓ |  | ✓ |  |  |  |
 | `content.write` — Editează conținutul (CMS, blog, SEO) | ✓ | ✓ |  | ✓ |  |  |  |
+| `contact.read` — Vede mesajele din formularul de contact (date personale) | ✓ | ✓ | ✓ |  | ✓ |  |  |
+| `contact.write` — Marchează, mută la spam și șterge mesajele de contact | ✓ | ✓ | ✓ |  | ✓ |  |  |
 | `media.read` — Vede biblioteca media și poate alege fișiere în formulare | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |
 | `media.write` — Încarcă și șterge fișiere media | ✓ | ✓ |  | ✓ |  |  |  |
 | `payments.read` — Vede plățile cu card, rambursările și ce necesită atenție | ✓ | ✓ | ✓ |  |  |  | ✓ |

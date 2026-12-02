@@ -16,6 +16,7 @@ import { adminShippingRo } from "./admin-shipping-ro";
 import { adminVouchersRo } from "./admin-vouchers-ro";
 import { adminBannersRo } from "./admin-banners-ro";
 import { adminBlogRo } from "./admin-blog-ro";
+import { adminContactRo } from "./admin-contact-ro";
 import { adminFaqRo } from "./admin-faq-ro";
 import { adminCollectionsRo } from "./admin-collections-ro";
 import { adminContentRo } from "./admin-content-ro";
@@ -161,6 +162,7 @@ export const ro = {
     banners: adminBannersRo,
     blog: adminBlogRo,
     faq: adminFaqRo,
+    contact: adminContactRo,
     /** Comenzile și emailurile lor (Faza 11): textele stau în `admin-orders-ro.ts`. */
     orders: adminOrdersRo,
     /** Livrare și AWB (Faza 12): textele stau în `admin-shipping-ro.ts`. */
@@ -251,6 +253,7 @@ export const ro = {
       contentBanners: "Bannere",
       contentBlog: "Blog",
       contentFaq: "Întrebări frecvente",
+      contentContact: "Mesaje de contact",
       reports: "Rapoarte",
       settings: "Setări",
       users: "Utilizatori și roluri",
@@ -3944,6 +3947,36 @@ export const ro = {
     announcementLabel: "Anunț",
     /** Butonul unui banner de campanie cu legătură. */
     bannerAction: "Vezi oferta",
+    contact: {
+      title: "Contact",
+      description: (storeName: string) => `Cum iei legătura cu ${storeName}.`,
+      phoneLabel: "Telefon",
+      emailLabel: "Email",
+      addressLabel: "Adresă",
+      hoursLabel: "Program",
+      openMaps: "Deschide în Google Maps",
+      formLabel: "Formular de contact",
+      name: "Nume",
+      email: "Email",
+      phone: "Telefon (opțional)",
+      subject: "Subiect (opțional)",
+      message: "Mesaj",
+      /** Textul de informare de lângă bifă (provizoriu; fără link până la 16d). La orice schimbare se schimbă și versiunea. */
+      consent: (operator: string, days: number) =>
+        `Sunt de acord ca ${operator} să folosească datele de mai sus doar ca să îmi răspundă la mesaj. Mesajul se păstrează cel mult ${pluralRo(days, "zi", "zile", "de zile")}, apoi se șterge definitiv.`,
+      consentVersion: "2026-12-02",
+      send: "Trimite mesajul",
+      sending: "Se trimite…",
+      sent: "Mesajul a fost trimis. Mulțumim!",
+      limited: "Ai trimis mai multe mesaje într-un timp scurt. Încearcă din nou mai târziu.",
+      failed: "Mesajul nu a putut fi trimis. Încearcă din nou.",
+      errors: {
+        name: "Scrie numele.",
+        email: "Scrie o adresă de email validă.",
+        message: "Scrie mesajul.",
+        consent: "Bifează acordul ca să putem primi mesajul.",
+      },
+    },
     faq: {
       title: "Întrebări frecvente",
       description: (storeName: string) =>

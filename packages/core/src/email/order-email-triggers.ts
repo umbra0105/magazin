@@ -78,7 +78,8 @@ function dataFor(type: string, event: TriggerEvent, paid: boolean): Prisma.Input
   return out;
 }
 
-async function internalRecipients(tx: Db): Promise<string[]> {
+/** Destinatarii interni configurați (`email.internalRecipients`), cu litere mici, fără dubluri. */
+export async function internalRecipients(tx: Db): Promise<string[]> {
   const row = await tx.setting.findUnique({ where: { key: INTERNAL_RECIPIENTS_SETTING } });
   const value = row?.value;
   if (!Array.isArray(value)) return [];
