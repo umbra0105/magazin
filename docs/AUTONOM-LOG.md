@@ -332,3 +332,5 @@ La final de pas: verificarea completă, citită integral (`npm.cmd run verify:fu
 - 2026-12-02 · 16c · 31 de mutanți manuali, unul pe rând, toți uciși; reguli din sursă pentru rutele cu flag și pentru trimiterea din formular; capturi 84, privite | ec9a6a5 | 31/31 uciși; capturi 3/3 (invarianți) | S3: 2
 - 2026-12-02 · 16c · S2 reparat: durata păstrării din «Firmă» refuza orice număr; test E2E văzut picând | cc97230 | E2E conținut 16c și facturare 15/15 | S2 reparat
 - 2026-12-02 · 16c · 🛑 înainte de verify:full: validarea greutății variantei e stricată pe `main` (editorul de produs, în afara scopului); reprodusă cu test temporar, șters | - | reproducere 1 test picat | S2 deschis, preexistent
+- 2026-12-02 · 16c · 🛑 rezolvat (varianta A a utilizatorului): reparată validarea greutății variantei în editorul de produs, doar atât; teste scrise întâi, văzute picând | fd73eb4 | unitare editor 41/41, E2E editor 54/54, `lint:root`, prettier verzi | S2 închis; S3: 1
+- 2026-12-02 · 16c · documentația de dinaintea verificării finale; urmează `verify:full` pe commit-ul final, push, PR draft, CI, dry-run | - | prettier | -

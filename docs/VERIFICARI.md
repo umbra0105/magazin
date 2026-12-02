@@ -61,6 +61,7 @@ Varianta cu build de producție (în locul serverului de dezvoltare), din `X:\36
 | 12 | «Setări» → «Firmă»: completează telefonul, adresa și «Programul de contact», pune păstrarea 400 de zile, «Salvează», deschide `/contact`. Rezultat: datele completate (ce e gol lipsește), legătura «Deschide în Google Maps», iar textul de lângă bifă spune «400 de zile». Pune la loc 365. | Dacă ai timp | de verificat în luna de probă |
 | 13 | Dacă ai destinatari interni și SMTP configurate («Setări» → «Email», în dezvoltare Mailpit): trimite un mesaj din `/contact`. Rezultat: în cel mult jumătate de minut sosește «Mesaj nou din formularul de contact» cu numele, emailul și textul; cine a scris nu primește nimic. | Dacă ai timp | de verificat în luna de probă |
 | 14 | Îngustează fereastra cât un telefon și deschide «Bannere», «Blog», «Întrebări frecvente», «Mesaje de contact», `/blog`, `/intrebari-frecvente` și `/contact`. Rezultat: fără derulare laterală. | Dacă ai timp | de verificat în luna de probă |
+| 15 | «Catalog» → «Produse» → un produs → «Variante» → «Editează varianta …»: la «Greutate (grame)» scrie 1500, «Salvează varianta», redeschide varianta. Rezultat: greutatea 1500 rămâne. Cu „1500,5” apare eroare la câmp; cu câmpul gol se salvează fără greutate. | Dacă ai timp | de verificat în luna de probă |
 
 ## Faza 16b — Șabloane de pagină, previzualizarea ciornei, blocuri salvate și produse alese manual
 

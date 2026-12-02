@@ -572,7 +572,7 @@ Scopul (deciziile utilizatorului, 2026-12-02; orice abatere = 🛑). Șase păr�
 - [x] _(`c10a001`; matricea din `docs/04` §6 în același commit)_ **Permisiuni noi `contact.read` și `contact.write`** (Owner, Admin, Manager, Suport; NU Editor de conținut, NU Depozit), verificate în `packages/core`
 - [x] _(`c10a001`; jobul rulează în worker, după modelul joburilor de păstrare existente, `contact-retention`)_ **Păstrarea mesajelor de contact**: setarea `contact.retentionDays` (implicit 365, între 30 și 1825) și jobul de ștergere definitivă a mesajelor mai vechi, cu eveniment de audit doar cu numărul lor
 - [x] _(`2cfe531`, `ec9a6a5`, `cc97230`; 31 de mutanți din 31 uciși; 84 de capturi în `local-data/capturi-16c/ecrane/`, privite)_ E2E pe build de producție, mutanți manuali (cel puțin 20) pe logica critică, capturi la 390 și 1440 px în ambele teme, documentație
-- [!] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde» _(🛑 2026-12-02: greutatea variantei, `docs/FINISAJE.md`; decizia utilizatorului înainte de `verify:full`)_
+- [~] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde» _(🛑 despre greutatea variantei rezolvat de utilizator, 2026-12-02: reparată pe ramura fazei, `fd73eb4`)_
 
 ## FAZA 16d — Pagini legale, versionare și cookie-uri (mod B, se înregistrează la pregătirea ei)
 
