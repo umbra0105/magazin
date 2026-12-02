@@ -342,7 +342,7 @@ Paginare cursor, filtrare, `?fields=`, `updated_since`
 
 ## 5. Panoul de administrare — module
 
-**Convenția de navigare (blocuri 8b și 8c, Faza 5):** meniul din stânga are **o singură intrare pe grup**, care **se deschide și se închide** (săgeată, `aria-expanded`), iar ecranele grupului sunt **sub-elemente** ale ei; nu există bară de taburi. Primul grup este **Catalog**: Produse (`/admin/produse`, fostul «Toate produsele»), Categorii, Branduri, Atribute, Unități de măsură, Fișe explodate (cu flag), Stoc, toate sub `/admin/produse/…`; **Media** rămâne intrare separată. Același model se aplică la **Comenzi, Clienți, Marketing, Conținut și Setări** când apar, iar ecranele noi se construiesc direct în structura asta.
+**Convenția de navigare (blocuri 8b și 8c, Faza 5):** meniul din stânga are **o singură intrare pe grup**, care **se deschide și se închide** (săgeată, `aria-expanded`), iar ecranele grupului sunt **sub-elemente** ale ei; nu există bară de taburi. Primul grup este **Catalog**: Produse (`/admin/produse`, fostul «Toate produsele»), Categorii, Colecții, Branduri, Atribute, Unități de măsură, Fișe explodate (cu flag), Stoc, toate sub `/admin/produse/…`; **Media** rămâne intrare separată. Același model se aplică la **Comenzi, Clienți, Marketing, Conținut și Setări** când apar, iar ecranele noi se construiesc direct în structura asta.
 
 - **Drepturi:** un element apare doar dacă utilizatorul are permisiunea (și flag-ul) ecranului; grupul apare dacă vede cel puțin un element și dispare altfel. Meniul nu e măsură de securitate: fiecare pagină își păstrează `requireAdmin`, iar rutele `api/admin` verifică permisiunea.
 - **Evidențiere și deschidere:** grupul se deschide singur pe paginile lui (adresa grupului și tot ce e sub ea), iar elementul curent e evidențiat (`aria-current="page"`); închis manual, titlul grupului rămâne marcat activ. Editorul de produs, «nou», importul și istoricul lui nu au element propriu și țin evidențiat «Produse» (prefixul cel mai lung). Editorul are propriile taburi, în pagină.
@@ -402,6 +402,8 @@ Vizualizare per depozit · ajustări cu motiv · istoric mișcări · transfer �
 
 ### 5.6 Categorii, colecții, branduri
 Arbore drag & drop · imagine și banner · descriere SEO · reguli automate pentru colecții · ordonare produse în categorie (manual + reguli).
+
+**Colecții (Faza 16c).** «Catalog» → «Colecții» (`/admin/produse/colectii`): lista cere `products.read`, orice scriere `products.write`, verificate în `CollectionService`. Nume, adresă unică, descriere în text simplu, SEO și produse atașate manual, cu ordine. Din admin se creează doar colecții `manual`; cele `automated` existente se pot edita, dar arată doar produsele atașate (motorul de reguli e amânat). Poziția din colecție contează întâi doar la sortarea «Recomandate» a paginii `/colectie/<adresă>` și în blocul «Produse» cu sursa «colecție», apoi ordinea obișnuită; celelalte sortări și liste nu o citesc. Ștergerea nu atinge produsele. Audit: `collection.create|update|delete`, `collection.products.update`, doar cu identificatori și numere.
 
 ### 5.7 Reduceri și promoții
 Creare cupon cu toate condițiile · promoții automate · generator de coduri în masă · statistici de utilizare · carduri cadou · reguli de cumulare și prioritate · preview „cine se califică".
