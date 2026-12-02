@@ -36,6 +36,37 @@ export function createPageMediaUsageProvider(
   };
 }
 
+export const BANNER_MEDIA_USAGE_PROVIDER = "banner-media";
+
+/** Bannerele care folosesc fișierul, active sau oprite; refuzul ștergerii le numește și duce la editarea lor. */
+export function createBannerMediaUsageProvider(
+  db: Pick<PrismaClient, "bannerMedia">,
+): MediaUsageProvider {
+  return {
+    name: BANNER_MEDIA_USAGE_PROVIDER,
+    async findUsages(mediaIds) {
+      const out = new Map<string, MediaUsage[]>();
+      if (mediaIds.length === 0) return out;
+      const rows = await db.bannerMedia.findMany({
+        where: { mediaId: { in: [...mediaIds] } },
+        select: { mediaId: true, banner: { select: { id: true, name: true } } },
+        orderBy: [{ banner: { name: "asc" } }, { bannerId: "asc" }],
+      });
+      for (const row of rows) {
+        out.set(row.mediaId, [
+          ...(out.get(row.mediaId) ?? []),
+          {
+            kind: "banner",
+            label: `Banner: ${row.banner.name}`,
+            href: `/admin/continut/bannere/${row.banner.id}`,
+          },
+        ]);
+      }
+      return out;
+    },
+  };
+}
+
 export const BLOCK_PRESET_MEDIA_USAGE_PROVIDER = "block-preset-media";
 
 /** Blocurile salvate care folosesc fișierul; refuzul ștergerii le numește și duce la lista lor. */

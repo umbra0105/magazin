@@ -38,6 +38,7 @@ model User {
   /// Faza 16a: paginile de conținut create de utilizator.
   authoredPages       Page[]
   authoredPresets     BlockPreset[]
+  banners Banner[]
 
   @@unique([email])
   @@index([customerGroupId])
@@ -306,6 +307,8 @@ model Media {
   pages               PageMedia[]
   /// Folosit într-un bloc salvat (Faza 16b); FK Restrict
   blockPresets        BlockPresetMedia[]
+  /// Imaginea unui banner (Faza 16c); FK Restrict
+  banners             BannerMedia[]
   createdAt           DateTime                  @default(now())
   updatedAt           DateTime                  @updatedAt
 
@@ -2668,4 +2671,48 @@ model MenuItem {
   @@index([menuId, parentId, position])
   @@index([parentId])
   @@map("menu_item")
+}
+
+/// Anunț sau banner de campanie, programabil (Faza 16c). Datele sunt UTC; se introduc în fusul magazinului.
+model Banner {
+  id                 String        @id @default(cuid())
+  /// Nume intern, 1-80 de caractere (CHECK în migrație)
+  name               String
+  /// "announcement" | "home-top" | "category-top" (CHECK în migrație)
+  placement          String
+  title              String?
+  text               String?
+  imageMediaId       String?
+  imageMobileMediaId String?
+  /// Obligatoriu când există imagine (CHECK în migrație)
+  imageAlt           String?
+  /// Cale locală sau «https://…» (CHECK în migrație)
+  href               String?
+  /// "brand" | "neutral" (CHECK în migrație); folosit la anunț
+  tone               String        @default("brand")
+  startsAt           DateTime?
+  endsAt             DateTime?
+  isActive           Boolean       @default(true)
+  priority           Int           @default(0)
+  authorId           String?
+  author             User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  media              BannerMedia[]
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([placement, isActive])
+  @@index([authorId])
+  @@map("banner")
+}
+
+model BannerMedia {
+  bannerId  String
+  banner    Banner   @relation(fields: [bannerId], references: [id], onDelete: Cascade)
+  mediaId   String
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+
+  @@id([bannerId, mediaId])
+  @@index([mediaId])
+  @@map("banner_media")
 }
