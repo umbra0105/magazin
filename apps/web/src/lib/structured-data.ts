@@ -30,6 +30,35 @@ export const schemaAvailability = (a: Pick<PublicAvailability, "state">): string
 
 const abs = (base: string, path: string): string => `${base.replace(/\/+$/, "")}${path}`;
 
+/** `Article` pentru un articol de blog: aceleași date ca pagina. */
+export function articleLd(input: {
+  base: string;
+  href: string;
+  headline: string;
+  description: string | null;
+  published: string;
+  modified: string;
+  author: string;
+  image: string | null;
+}): JsonLd {
+  const image = input.image
+    ? input.image.startsWith("/")
+      ? abs(input.base, input.image)
+      : input.image
+    : null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: input.headline,
+    ...(input.description ? { description: input.description } : {}),
+    datePublished: input.published,
+    dateModified: input.modified,
+    author: { "@type": "Person", name: input.author },
+    mainEntityOfPage: abs(input.base, input.href),
+    ...(image ? { image: [image] } : {}),
+  };
+}
+
 export function breadcrumbList(base: string, items: { name: string; href: string }[]): JsonLd {
   return {
     "@context": "https://schema.org",

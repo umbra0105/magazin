@@ -3941,6 +3941,17 @@ export const ro = {
     announcementLabel: "Anunț",
     /** Butonul unui banner de campanie cu legătură. */
     bannerAction: "Vezi oferta",
+    blog: {
+      title: "Blog",
+      description: (storeName: string) => `Articole de la ${storeName}.`,
+      page: (n: number) => `Pagina ${n}`,
+      categories: "Categoriile blogului",
+      all: "Toate articolele",
+      allPosts: "Toate articolele",
+      by: (author: string) => `de ${author}`,
+      empty: "Încă nu sunt articole.",
+      emptyCategory: "Nu sunt articole în această categorie.",
+    },
     cart: {
       title: "Coșul tău",
       drawerLabel: "Coșul tău",

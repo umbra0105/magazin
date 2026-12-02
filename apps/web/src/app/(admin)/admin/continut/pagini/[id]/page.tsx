@@ -12,6 +12,7 @@ import { CrumbLabel } from "@/components/admin/crumb-labels";
 import { requireAdmin } from "@/lib/admin-page";
 import { getPageService } from "@/lib/cms-admin";
 import { templateViews } from "@/lib/cms-templates";
+import { getFeatureFlags } from "@/lib/services";
 import { blockThumbs } from "@/lib/cms-thumbs";
 import { getMessages } from "@/messages";
 
@@ -46,6 +47,7 @@ export default async function ContentEditorPage({ params }: { params: Promise<{ 
         thumbs={thumbs}
         options={options}
         templates={templateViews()}
+        hiddenTypes={(await getFeatureFlags().isEnabled("blog")) ? [] : ["blogPosts"]}
         definitions={BLOCK_TYPES.map((type) => ({
           type,
           fields: BLOCK_DEFINITIONS[type].fields,
