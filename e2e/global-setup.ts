@@ -8,6 +8,7 @@ import {
   removeAllE2eVouchers,
   removeE2eDemoCarrier,
   removeE2eDemoInvoicing,
+  removeE2eLegalVersions,
 } from "../packages/core/test/e2e-support";
 import { cleanupE2eUsers, setTestSetting } from "../packages/db/test/cleanup-e2e-users";
 import { prepareTestDatabase } from "../packages/db/test/prepare-test-database";
@@ -42,6 +43,8 @@ export default async function globalSetup(): Promise<void> {
 
   // Pagini și meniuri rămase dintr-o rulare întreruptă: seed-ul de mai jos le pune la loc pe cele implicite.
   await removeAllE2eCms();
+  // Paginile legale publicate rămase dintr-o rulare întreruptă: schimbă acordul de la comandă.
+  await removeE2eLegalVersions();
 
   // Un proxy de încredere: Next adaugă singur `X-Forwarded-For` (IP-ul socketului) când lipsește, iar
   // testele trimit propriul antet ca să aibă IP-uri distincte (limitele pe IP nu se amestecă).

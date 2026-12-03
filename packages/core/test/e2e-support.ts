@@ -1,7 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
 import { Client } from "pg";
 import { Redis } from "ioredis";
-import { assertTestDatabase, assertTestRedis } from "../../../test/support/test-env";
+import {
+  assertTestDatabase,
+  assertTestRedis,
+  isTestDatabaseName,
+} from "../../../test/support/test-env";
 
 /**
  * Ajutoare pentru testele E2E, care pregătesc starea direct în baza de TEST (după ce conturile se
@@ -4419,4 +4423,20 @@ export async function seedE2e16cCaptures(
     }
   });
   return ids;
+}
+
+/**
+ * Golește versiunile paginilor legale din baza de TEST: o versiune publicată nu se poate șterge, iar golirea întregii
+ * tabele nu pornește triggerul de rând (decizia utilizatorului, 2026-12-03). Garda verifică numele REAL al bazei.
+ * Singurul alt loc cu voie e suportul testelor de integrare (testul de arhitectură `legal-versions`).
+ */
+export async function removeE2eLegalVersions(): Promise<void> {
+  await withClient(async (db) => {
+    const current = await db.query("select current_database() as name");
+    const name = (current.rows[0]?.name as string | undefined) ?? "";
+    if (!isTestDatabaseName(name)) {
+      throw new Error(`REFUZ să golesc versiunile paginilor legale pe baza «${name}»`);
+    }
+    await db.query('TRUNCATE TABLE "legal_document_version"');
+  });
 }

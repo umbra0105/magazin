@@ -74,6 +74,7 @@ export type AdminNavItemId =
   | "contentBanners"
   | "contentBlog"
   | "contentFaq"
+  | "contentLegal"
   | "contentContact";
 
 /** Orice id cu etichetă în `admin.nav.<id>`. */
@@ -270,6 +271,8 @@ export const CONTENT_ITEMS: readonly AdminNavItem[] = [
     permission: "content.read",
     feature: "faq",
   },
+  // paginile legale au permisiunile lor: citirea și ciornele Owner și Admin, publicarea doar Owner
+  { id: "contentLegal", href: "/admin/continut/pagini-legale", permission: "legal.read" },
   { id: "contentContact", href: "/admin/continut/mesaje", permission: "contact.read" },
 ];
 

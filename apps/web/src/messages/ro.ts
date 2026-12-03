@@ -18,6 +18,7 @@ import { adminBannersRo } from "./admin-banners-ro";
 import { adminBlogRo } from "./admin-blog-ro";
 import { adminContactRo } from "./admin-contact-ro";
 import { adminFaqRo } from "./admin-faq-ro";
+import { adminLegalRo } from "./admin-legal-ro";
 import { adminCollectionsRo } from "./admin-collections-ro";
 import { adminContentRo } from "./admin-content-ro";
 
@@ -162,6 +163,7 @@ export const ro = {
     banners: adminBannersRo,
     blog: adminBlogRo,
     faq: adminFaqRo,
+    legal: adminLegalRo,
     contact: adminContactRo,
     /** Comenzile și emailurile lor (Faza 11): textele stau în `admin-orders-ro.ts`. */
     orders: adminOrdersRo,
@@ -253,6 +255,7 @@ export const ro = {
       contentBanners: "Bannere",
       contentBlog: "Blog",
       contentFaq: "Întrebări frecvente",
+      contentLegal: "Pagini legale",
       contentContact: "Mesaje de contact",
       reports: "Rapoarte",
       settings: "Setări",

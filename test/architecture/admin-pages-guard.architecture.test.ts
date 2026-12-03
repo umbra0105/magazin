@@ -23,6 +23,8 @@ export interface SourceFile {
 
 const ADMIN_PAGES = /^apps\/web\/src\/app\/\((admin|preview)\)\/.*\/page\.tsx$/;
 const PREVIEW_AREA = "apps/web/src/app/(preview)/";
+/** Ciornele paginilor legale au dreptul lor de citire (Faza 16d). */
+const LEGAL_PREVIEW = "apps/web/src/app/(preview)/admin/previzualizare/pagini-legale/";
 const IMPORT_AREA = "apps/web/src/app/(admin)/admin/produse/import/";
 
 export function findPageGuardViolations(files: readonly SourceFile[]): string[] {
@@ -36,10 +38,15 @@ export function findPageGuardViolations(files: readonly SourceFile[]): string[] 
       continue;
     }
     if (file.path.startsWith(PREVIEW_AREA)) {
-      // previzualizarea arată conținut NEPUBLICAT: dreptul de citire a conținutului, la fiecare cerere, fără cache public
-      if (!/permission:\s*["']content\.read["']/.test(code)) {
+      // previzualizarea arată conținut NEPUBLICAT: dreptul de citire al acelui conținut, la fiecare cerere, fără cache public
+      const legal = file.path.startsWith(LEGAL_PREVIEW);
+      const needed = legal ? "legal.read" : "content.read";
+      const asked = legal
+        ? /permission:\s*["']legal\.read["']/
+        : /permission:\s*["']content\.read["']/;
+      if (!asked.test(code)) {
         problems.push(
-          `${file.path}: previzualizarea trebuie să ceară requireAdmin({ permission: "content.read" })`,
+          `${file.path}: previzualizarea trebuie să ceară requireAdmin({ permission: "${needed}" })`,
         );
       }
       if (
@@ -88,6 +95,7 @@ describe("paginile de admin își verifică accesul (sursa reală)", () => {
         "apps/web/src/app/(admin)/admin/produse/import/istoric/page.tsx",
         "apps/web/src/app/(admin)/admin/produse/import/istoric/[id]/page.tsx",
         "apps/web/src/app/(preview)/admin/previzualizare/pagini/[id]/page.tsx",
+        "apps/web/src/app/(preview)/admin/previzualizare/pagini-legale/[id]/page.tsx",
       ]),
     );
   });
@@ -134,6 +142,17 @@ describe("findPageGuardViolations pe fișiere sintetice (testul pică când treb
     expect(
       findPageGuardViolations([preview('await requireAdmin({ permission: "content.read" });')]),
     ).toEqual([]);
+  });
+
+  it("previzualizarea paginilor legale cere legal.read, nu doar dreptul de conținut", () => {
+    const legal = (permission: string): SourceFile => ({
+      path: "apps/web/src/app/(preview)/admin/previzualizare/pagini-legale/[id]/page.tsx",
+      content: `await requireAdmin({ permission: "${permission}" });`,
+    });
+    expect(findPageGuardViolations([legal("content.read")])).toEqual([
+      expect.stringContaining('requireAdmin({ permission: "legal.read" })'),
+    ]);
+    expect(findPageGuardViolations([legal("legal.read")])).toEqual([]);
   });
 
   it("acceptă paginile corecte; un comentariu cu numele funcției nu ține loc de apel", () => {
