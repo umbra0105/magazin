@@ -18,6 +18,7 @@ export * from "./inventory";
 export * from "./storefront";
 export * from "./cms";
 export * from "./contact";
+export * from "./legal";
 export * from "./pricing";
 export * from "./cart";
 export * from "./orders";

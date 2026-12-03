@@ -12,6 +12,7 @@ import {
 import { getSettingSchema, listSettingKeys } from "../settings/registry";
 import { SYSTEM_GROUP_NAME, SYSTEM_GROUP_SLUG } from "../customers/constants";
 import { seedCmsDefaults } from "../cms/seed";
+import { seedLegalDocuments } from "../legal/seed";
 
 /** Setări care nu primesc niciun rând din niciun seed (Faza 15c: poarta fiscală a voucherelor). */
 const NEVER_SEEDED: ReadonlySet<string> = new Set(["vouchers.taxMode"]);
@@ -168,6 +169,9 @@ export async function runBaseSeed(db: SeedDb): Promise<BaseSeedResult> {
 
   // Conținutul de pornire (Faza 16a): pagina de start și meniurile; creează doar ce lipsește.
   await seedCmsDefaults(db);
+
+  // Paginile legale (Faza 16d): câte un document pe tip, fără text; nimic nu se publică din seed.
+  await seedLegalDocuments(db);
 
   return {
     permissions: permissions.count,
