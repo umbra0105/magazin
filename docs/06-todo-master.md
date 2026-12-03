@@ -574,7 +574,7 @@ Scopul (deciziile utilizatorului, 2026-12-02; orice abatere = 🛑). Șase păr�
 - [x] _(`2cfe531`, `ec9a6a5`, `cc97230`; 31 de mutanți din 31 uciși; 84 de capturi în `local-data/capturi-16c/ecrane/`, privite)_ E2E pe build de producție, mutanți manuali (cel puțin 20) pe logica critică, capturi la 390 și 1440 px în ambele teme, documentație
 - [~] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde» _(🛑 despre greutatea variantei rezolvat de utilizator, 2026-12-02: reparată pe ramura fazei, `fd73eb4`)_
 
-## FAZA 16d — Pagini legale, versionare și cookie-uri (mod B, se înregistrează la pregătirea ei)
+## FAZA 16d — Pagini legale, versionare și cookie-uri (mod B, ramura `faza-16d`)
 
 Pagini legale cu versionare, generatorul de pagini legale precompletate, bannerul de cookie-uri care blochează efectiv scripturile și Consent Mode v2, linkul către politica de confidențialitate în formularul «Anunță-mă».
 
