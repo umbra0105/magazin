@@ -2836,3 +2836,50 @@ model ContactMessage {
   @@index([createdAt])
   @@map("contact_message")
 }
+
+/// Paginile legale (Faza 16d): câte un document pe tip, fără text. Tipul și adresa sunt fixe (trigger în migrare).
+model LegalDocument {
+  id        String                 @id @default(cuid())
+  /// "terms" | "privacy" | "cookies" | "returns" | "gdpr" | "anpc" (CHECK în migrare)
+  kind      String                 @unique
+  slug      String                 @unique
+  createdAt DateTime               @default(now())
+  versions  LegalDocumentVersion[]
+
+  @@map("legal_document")
+}
+
+/// Versiunile unei pagini legale (Faza 16d). Cel mult o ciornă și o versiune publicată pe document (indexuri parțiale în
+/// migrare). O versiune publicată sau înlocuită nu se mai poate modifica și nu se poate șterge (trigger în migrare).
+model LegalDocumentVersion {
+  id                    String        @id @default(cuid())
+  documentId            String
+  document              LegalDocument @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  versionNumber         Int
+  title                 String
+  /// HTML sanitizat (scris doar prin `LegalService`); șir gol doar la o ciornă.
+  contentHtml           String        @default("")
+  /// "draft" | "published" | "superseded"
+  status                String        @default("draft")
+  /// Crește la fiecare schimbare de titlu sau de text: revizuirea și publicarea numesc revizia pe care au văzut-o.
+  revision              Int           @default(1)
+  /// Momentul publicării (în 16d nu există intrare în vigoare programată).
+  effectiveFrom         DateTime?
+  publishedAt           DateTime?
+  reviewedAt            DateTime?
+  reviewedByUserId      String?
+  reviewNote            String?
+  /// Ce s-a schimbat față de versiunea anterioară; nu apare public.
+  changeSummary         String?
+  /// Versiunea șablonului din care a fost generată ciorna; nul pentru textul scris de mână.
+  generatedFromTemplate Int?
+  /// Ce a folosit și ce a presupus generatorul; doar pentru administrare.
+  generatorData         Json?
+  createdBy             String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  @@unique([documentId, versionNumber])
+  @@index([documentId, status])
+  @@map("legal_document_version")
+}
