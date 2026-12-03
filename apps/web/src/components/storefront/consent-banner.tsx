@@ -26,7 +26,12 @@ export const CONSENT_OPEN_EVENT = "ecom:consent-open";
  * rămâne folosibilă, iar focusul nu e capturat. Alegerea se citește din cookie DUPĂ hidratare (nu pe server): așa pagina
  * vitrinei poate fi servită din cache, la fel pentru toți vizitatorii; cât timp nu e citită, bannerul nu se desenează (nu clipește).
  */
-export function ConsentBanner() {
+export function ConsentBanner({
+  policyHref = null,
+}: {
+  /** Politica de cookie-uri, doar când e publicată; altfel bannerul nu leagă spre nimic. */
+  policyHref?: string | null;
+} = {}) {
   // `undefined` = cookie-ul încă necitit (serverul și prima desenare); `null` = fără alegere valabilă
   const [saved, setSaved] = useState<ConsentChoices | null | undefined>(undefined);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -90,13 +95,15 @@ export function ConsentBanner() {
                 {m.title}
               </p>
               <p className="mt-1 text-sm text-ink-secondary">
-                {m.body}{" "}
-                <Link
-                  href="/politica-cookie-uri"
-                  className="text-link underline underline-offset-2"
-                >
-                  {m.policy}
-                </Link>
+                {m.body}
+                {policyHref ? (
+                  <>
+                    {" "}
+                    <Link href={policyHref} className="text-link underline underline-offset-2">
+                      {m.policy}
+                    </Link>
+                  </>
+                ) : null}
               </p>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row md:shrink-0">

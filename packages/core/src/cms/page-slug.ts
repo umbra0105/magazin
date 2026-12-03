@@ -9,8 +9,8 @@ import { CmsError } from "./errors";
  * `cms-reserved-slugs` citește dosarele de rute și pică dacă o rută nouă de nivel superior lipsește de aici.
  *
  * Adresele de conținut planificate în `docs/03` §1, care nu sunt rute în cod (`despre-noi`, `livrare-si-plata`,
- * `garantii`, `politica-cookie-uri`, `politica-de-retur`, `gdpr`, `anpc`), rămân LIBERE: sunt pagini.
- * `termeni-si-conditii` și `politica-de-confidentialitate` sunt rute statice provizorii (înlocuite în 16d), deci rezervate.
+ * `garantii`, `gdpr`, `anpc`), rămân LIBERE: sunt pagini. Adresele paginilor legale (registrul `@ecom/shared/legal`,
+ * Faza 16d) sunt rezervate; testul de arhitectură `legal-routes` le leagă de rute.
  */
 export const RESERVED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   // vitrina
@@ -25,10 +25,15 @@ export const RESERVED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   "harness-vitrina",
   "magazin",
   "plata-demo",
-  "politica-de-confidentialitate",
   "pret-grup",
   "produs",
   "puncte-produs",
+  // paginile legale (Faza 16d)
+  "anpc-sal-sol",
+  "drepturile-persoanei",
+  "politica-cookie-uri",
+  "politica-de-confidentialitate",
+  "politica-de-retur",
   "termeni-si-conditii",
   // finalizarea comenzii, oferta, mentenanța, autentificarea
   "checkout",

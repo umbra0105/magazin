@@ -352,3 +352,28 @@ body {
   background: color-mix(in oklab, var(--color-border) 40%, transparent);
   font-weight: 600;
 }
+
+/*
+ * «Imprimă» la formularul de retragere (Faza 16d): `data-print` e pus doar cât ține tipărirea pornită din buton și lasă pe
+ * foaie numai secțiunea formularului (și ce o conține).
+ */
+@media print {
+  html[data-print="withdrawal"] {
+    color-scheme: light;
+  }
+  html[data-print="withdrawal"]
+    body
+    :not(:has([data-withdrawal-form])):not([data-withdrawal-form]):not([data-withdrawal-form] *) {
+    display: none !important;
+  }
+  html[data-print="withdrawal"] body,
+  html[data-print="withdrawal"] body * {
+    background: Canvas !important;
+    color: CanvasText !important;
+    box-shadow: none !important;
+  }
+  html[data-print="withdrawal"] [data-withdrawal-form] {
+    border: 0;
+    padding: 0;
+  }
+}

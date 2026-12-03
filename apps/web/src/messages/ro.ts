@@ -4580,6 +4580,11 @@ export const ro = {
       terms: "Termeni și condiții",
       privacy: "Politica de confidențialitate",
       back: "Înapoi la finalizarea comenzii",
+      backHome: "Înapoi la pagina de start",
+    },
+    legalPage: {
+      version: (version: number, date: string) => `Versiunea ${version}, în vigoare din ${date}`,
+      print: "Imprimă",
     },
     header: {
       mainNav: "Navigare principală",

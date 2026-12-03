@@ -79,7 +79,7 @@ export function StorefrontShell({
           variant={chrome.footerVariant}
         />
       )}
-      {consent ? <ConsentBanner /> : null}
+      {consent ? <ConsentBanner policyHref={chrome.cookiePolicyHref} /> : null}
     </div>
   );
 }
