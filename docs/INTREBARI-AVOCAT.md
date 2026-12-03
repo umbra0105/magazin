@@ -351,3 +351,69 @@ Răspuns:
 **15.6. Exportul și ștergerea datelor.** La o cerere de acces sau de ștergere, mesajele de contact se caută după adresa de email; din admin se pot șterge toate mesajele unei adrese. Trebuie incluse și în «Descarcă datele» și în ștergerea contului de client? Ștergerea din baza de date acoperă și copiile ajunse în căsuța de email internă a magazinului: ce scriem în politică despre acestea?
 
 Răspuns:
+
+## 16. Pagini legale, consimțământ și cookie-uri (adăugată în Faza 16d)
+
+Magazinul primește pagini legale cu versiuni: fiecare publicare creează o versiune nouă, versiunile publicate nu se mai pot modifica sau șterge, iar comanda reține ce versiune a Termenilor și a Politicii de confidențialitate a acceptat clientul. Aplicația generează doar **ciorne** precompletate cu datele firmei, marcate «de revizuit de avocat»; nimic nu se publică fără bifa «revizuit juridic». Textele finale vin de la avocat.
+
+**16.1. Paginile obligatorii.** Avem șase pagini: Termeni și condiții, Politica de confidențialitate, Politica de cookie-uri, Politica de retur (cu un formular-model de retragere, de imprimat), Drepturile persoanei vizate și ANPC / SAL / SOL. Pentru un magazin ca al nostru lipsește vreuna obligatorie (de exemplu informații precontractuale la distanță, livrare și plată, garanții)? Ce trebuie să apară pe pagina ANPC / SAL / SOL și e încă necesară legătura SOL? E suficient formularul de retragere ca secțiune de pagină, sau trebuie și un fișier de descărcat sau un formular online?
+
+Răspuns:
+
+**16.2. Produsele digitale și dreptul de retragere.** Ce trebuie să spună Termenii și politica de retur despre conținutul digital livrat imediat și despre renunțarea la dreptul de retragere (bifa separată, vezi 5.2 și 12.1)?
+
+Răspuns:
+
+**16.3. Acordul de la comandă.** Azi e o singură bifă, nepre-bifată: «Am citit și sunt de acord cu Termenii și condițiile și cu Politica de confidențialitate.» E corect să fie o singură bifă pentru amândouă, sau politica de confidențialitate se doar aduce la cunoștință, separat de acceptarea Termenilor? Ce formulare recomandați?
+
+Răspuns:
+
+**16.4. Crearea contului.** La înregistrare nu cerem și nu salvăm nicio acceptare a Termenilor sau a politicii de confidențialitate. E nevoie de un consimțământ sau de o informare separată? Ce dovadă trebuie păstrată?
+
+Răspuns:
+
+**16.5. Ce date prelucrăm, pe ce temei și cât timp.** Comenzile și facturile (azi 10 ani pentru conturile anonimizate, setare), conturile de client, mesajele de contact (implicit 365 de zile), cererile «Anunță-mă» (până la trimitere sau 90 de zile), jurnalul de accesări la produsele digitale (IP și user-agent 180 de zile), jurnalul de audit din administrare (nu se șterge, vezi 3.1). Sunt temeiurile și termenele corecte? Ce trebuie scris în politica de confidențialitate pentru fiecare?
+
+Răspuns:
+
+**16.6. Cookie-urile strict necesare.** Aplicația scrie doar cookie-uri proprii: coșul de oaspete (vezi 3.4), accesul la pagina de confirmare a comenzii (2 ore), alegerea despre cookie-uri (12 luni) și sesiunea de autentificare (client și administrare). Lista exactă, cu durate, se generează din cod în ciorna politicii de cookie-uri. Sunt toate strict necesare? E suficientă formularea pentru cookie-ul coșului de oaspete?
+
+Răspuns:
+
+**16.7. Date păstrate în browser, în afara cookie-urilor.** Formularul de comandă își ține ciorna în memoria locală a browserului (nume, email, telefon, adrese), ca să nu se piardă la reîncărcare; se șterge după plasarea comenzii. Administrarea reține acolo tema și bara laterală. E nevoie de consimțământ sau de mențiune în politica de cookie-uri? Cât timp e acceptabil să rămână o ciornă neterminată?
+
+Răspuns:
+
+**16.8. Mecanismul de consimțământ.** Implicit tot ce nu e strict necesar e refuzat; «Refuz» și «Acceptă tot» sunt la fel de vizibile; alegerea se ține 12 luni într-un cookie propriu, cu versiune (la categorii noi bannerul reapare); retragerea e din subsol. Nu păstrăm pe server o dovadă a alegerii. Respectă cerințele? E nevoie de o dovadă păstrată de noi?
+
+Răspuns:
+
+**16.9. Consent Mode v2.** Când vor exista etichete Google (măsurare, reclame), le pornim doar după acord, cu starea implicită «refuzat» pentru toate semnalele. E suficient, sau există cerințe suplimentare pentru România?
+
+Răspuns:
+
+**16.10. Politica de retur.** Ce trebuie să conțină pentru produsele voluminoase și paletizate (cine suportă transportul, condițiile de ridicare, vezi 11.1), produsele «La comandă» (vezi 1.6), conținutul digital și voucherele cadou (vezi 14.1)?
+
+Răspuns:
+
+**16.11. Dovada versiunii acceptate.** Pe comandă salvăm textul bifei, numerele versiunilor și momentul; textul integral al versiunilor rămâne în aplicație și nu se poate modifica. E suficientă dovada? Trebuie păstrate și IP-ul sau alte date (vezi 7.2)? Cât timp păstrăm versiunile vechi ale paginilor?
+
+Răspuns:
+
+**16.12. Intrarea în vigoare.** O versiune intră în vigoare în momentul publicării; nu se poate programa pentru o dată viitoare. E nevoie de intrare în vigoare programată (de exemplu schimbări anunțate clienților cu un termen înainte)?
+
+Răspuns:
+
+**Puncte de consimțământ din aplicație** (starea de la începutul Fazei 16d, citită din cod; ce se schimbă în fază e în ultima coloană).
+
+| Punct | Ce text se arată | Ce se salvează (text, versiune, moment) | Unde | În Faza 16d |
+| --- | --- | --- | --- | --- |
+| Comandă | «Am citit și sunt de acord cu Termenii și condițiile și cu Politica de confidențialitate.», bifă obligatorie, cu legături | text, versiune (`provizoriu-1`) și moment | pe comandă (`termsConsentText`, `termsConsentVersion`, `termsAcceptedAt`) | cu ambele pagini publicate, textul numește versiunile, iar versiunea salvată devine `terms=<N>;privacy=<M>` |
+| Oferta de plată (link) | aceeași bifă ca la comandă | la fel, pe comanda creată la plată | pe comandă | la fel ca la comandă |
+| Produse digitale | bifă separată; textul din setare (`digital.consentText`) sau cel implicit, provizoriu | text, versiune și moment | pe comandă (`digitalConsentText`, `digitalConsentVersion`, `digitalConsentAt`) | neschimbat |
+| Voucher cadou | bifă separată; textul din setare (`vouchers.consentText`) sau cel implicit, provizoriu | text, versiune și moment | pe comandă (`voucherConsentText`, `voucherConsentVersion`, `voucherConsentAt`) | neschimbat |
+| Formularul de contact | «Sunt de acord ca <firma> să folosească datele de mai sus doar ca să îmi răspundă la mesaj. Mesajul se păstrează cel mult N zile, apoi se șterge definitiv.» | versiunea textului și momentul; **textul nu se salvează** | pe mesaj (`consentTextVersion`, `consentAt`) | legătură spre politica de confidențialitate când e publicată; versiunea devine `privacy=<M>` |
+| «Anunță-mă când revine» | «Sunt de acord să primesc un singur email când produsul revine în stoc.» și o frază despre ștergerea adresei | **nimic despre acord** (doar adresa, varianta și momentul cererii; rândul se șterge după trimitere sau la termen) | — | doar legătura spre politica de confidențialitate când e publicată; dovada versiunii rămâne lipsă |
+| Crearea contului | niciun text de acord, nicio bifă | nimic | — | neschimbat |
+| «Oferte și noutăți» (din cont) | «Vreau să primesc oferte și noutăți pe email», cu «Implicit oprit. Te poți răzgândi oricând.» | decizia, momentul și textul «Vreau să primesc pe email oferte și noutăți de la magazin. Mă pot dezabona oricând din cont.» (**altă formulare decât cea arătată**) | preferințele contului (`customer_preference`) | neschimbat |
+| Cookie-uri | bannerul cu «Refuz», «Acceptă tot», «Preferințe» | alegerea și versiunea ei, doar în cookie-ul din browser; nimic pe server | dispozitivul vizitatorului | legătura spre politica de cookie-uri doar când e publicată |
