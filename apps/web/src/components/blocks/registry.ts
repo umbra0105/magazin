@@ -1,6 +1,7 @@
 import type { BlockType } from "@ecom/core";
 import { BannerBlock } from "./banner-block";
 import { BenefitsBlock } from "./benefits-block";
+import { BlogPostsBlock } from "./blog-posts-block";
 import type { BlockComponent } from "./block-context";
 import { BrandsBlock } from "./brands-block";
 import { CategoriesBlock } from "./categories-block";
@@ -22,6 +23,7 @@ export const BLOCK_RENDERERS: { readonly [T in BlockType]: BlockComponent<T> } =
   campaignBanner: BannerBlock,
   textWithImage: MediaTextBlock,
   richText: RichTextBlock,
+  blogPosts: BlogPostsBlock,
 };
 
 /** Blocurile care ocupă toată lățimea; restul stau în containerul comun, cu spațiu între ele. */

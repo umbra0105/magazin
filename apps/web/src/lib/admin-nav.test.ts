@@ -35,20 +35,27 @@ const visibilityFor = (roleKey: string, enabled: FeatureKey[] = []) => {
 const idsFor = (roleKey: string, enabled: FeatureKey[] = []) =>
   visibleNav(ADMIN_NAV, visibilityFor(roleKey, enabled)).map((e) => e.id);
 
+const contentFor = (roleKey: string, enabled: FeatureKey[] = []) =>
+  visibleNav(ADMIN_NAV, visibilityFor(roleKey, enabled))
+    .find((e) => e.id === "content")
+    ?.children?.map((item) => item.id) ?? [];
+
 describe("visibleNav", () => {
   it("cu toate flag-urile oprite, funcțiile opționale lipsesc din meniu (Owner)", () => {
     const ids = idsFor("owner");
-    for (const hidden of ["blog", "reviews", "vouchers"]) {
+    for (const hidden of ["reviews", "vouchers"]) {
       expect(ids, hidden).not.toContain(hidden);
     }
+    expect(contentFor("owner")).not.toContain("contentBlog");
     expect(ids).toContain("orders");
     expect(ids).toContain("users");
   });
 
   it("flag-ul pornit arată funcția; doar cea pornită", () => {
     const ids = idsFor("owner", ["blog"]);
-    expect(ids).toContain("blog");
+    expect(contentFor("owner", ["blog"])).toContain("contentBlog");
     expect(ids).not.toContain("reviews");
+    expect(ids).not.toContain("blog");
   });
 
   it("ascunde intrările fără permisiune: Suport nu vede catalogul, setări, utilizatori, audit", () => {
@@ -60,10 +67,22 @@ describe("visibleNav", () => {
   });
 
   it("permisiunea ȘI flag-ul trebuie să fie îndeplinite: Editor vede blogul doar cu flag pornit", () => {
-    expect(idsFor("editor")).not.toContain("blog");
-    expect(idsFor("editor", ["blog"])).toContain("blog");
+    expect(contentFor("editor")).not.toContain("contentBlog");
+    expect(contentFor("editor", ["blog"])).toContain("contentBlog");
     // Depozit nu are content.read: nu vede blogul nici cu flag pornit.
-    expect(idsFor("warehouse", ["blog"])).not.toContain("blog");
+    expect(contentFor("warehouse", ["blog"])).toEqual([]);
+  });
+
+  it("mesajele de contact (date personale): Suport vede din «Conținut» doar căsuța; Editorul și Depozitul nu o văd", () => {
+    expect(contentFor("support", ["blog", "faq"])).toEqual(["contentContact"]);
+    expect(
+      visibleNav(ADMIN_NAV, visibilityFor("support")).find((e) => e.id === "content")?.href,
+    ).toBe("/admin/continut/mesaje");
+    expect(contentFor("editor", ["blog", "faq"])).not.toContain("contentContact");
+    expect(contentFor("warehouse")).toEqual([]);
+    for (const role of ["owner", "admin", "manager"]) {
+      expect(contentFor(role), role).toContain("contentContact");
+    }
   });
 
   it("Panoul e vizibil oricărui rol cu acces în admin", () => {
@@ -190,6 +209,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
       "allProducts",
       "products",
       "categories",
+      "collections",
       "brands",
       "attributes",
       "measureUnits",
@@ -208,6 +228,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
     expect(CATALOG_ITEMS.map((t) => t.id)).toEqual([
       "allProducts",
       "categories",
+      "collections",
       "brands",
       "attributes",
       "measureUnits",
@@ -219,6 +240,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
     expect(CATALOG_ITEMS.map((t) => t.href)).toEqual([
       "/admin/produse",
       "/admin/produse/categorii",
+      "/admin/produse/colectii",
       "/admin/produse/branduri",
       "/admin/produse/atribute",
       "/admin/produse/unitati-de-masura",
@@ -241,6 +263,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
       expect(itemIdsFor(role), role).toEqual([
         "allProducts",
         "categories",
+        "collections",
         "brands",
         "attributes",
         "measureUnits",
@@ -250,6 +273,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
       expect(itemIdsFor(role, ["partsDiagrams"]), role).toEqual([
         "allProducts",
         "categories",
+        "collections",
         "brands",
         "attributes",
         "measureUnits",
@@ -295,6 +319,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
     expect(itemIdsFor("editor")).toEqual([
       "allProducts",
       "categories",
+      "collections",
       "brands",
       "attributes",
       "measureUnits",
@@ -315,6 +340,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
     expect(entry("owner")?.children?.map((c) => c.id)).toEqual([
       "allProducts",
       "categories",
+      "collections",
       "brands",
       "attributes",
       "measureUnits",
@@ -340,6 +366,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
     expect(only("products.read")).toEqual([
       "allProducts",
       "categories",
+      "collections",
       "brands",
       "attributes",
       "measureUnits",

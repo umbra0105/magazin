@@ -34,6 +34,13 @@ export const cmsMenuLabelsRo = {
   privacy: "Politica de confidențialitate",
 } as const;
 
+/** Textele implicite ale blogului (Faza 16c). */
+export const cmsBlogTextsRo = {
+  /** Autorul unui articol când contul n-are nume. */
+  defaultAuthor: "Redacția",
+  blockTitle: "Din blog",
+} as const;
+
 /** Valorile cu care pornește un bloc nou adăugat din editor. */
 export const cmsBlockTextsRo = {
   heroTitle: "{magazin}",

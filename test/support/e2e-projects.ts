@@ -32,7 +32,9 @@ export const globalStateSpecPattern = new RegExp(
  * pornește flag-ul `vouchers`, tratamentul fiscal și facturarea DEMO, comune întregii aplicații. Și `card-add-to-cart.spec.ts`
  * (mini-faza `card-adauga-in-cos`): își pune produsele primele pe pagina de start (ordinea recomandată, comună), pornește flag-ul
  * `wishlist` și scrie setările de checkout. Și `content.spec.ts` (Faza 16a): schimbă pagina de start și meniurile vitrinei,
- * comune întregii aplicații (le readuce la final). Capturile fazelor, `faza16a-capturi.spec.ts` și `faza16b-capturi.spec.ts`, schimbă aceleași lucruri.
+ * comune întregii aplicații (le readuce la final). Și `content16c.spec.ts` (Faza 16c): pornește flag-urile `blog` și `faq`,
+ * afișează bannere pe pagina de start și schimbă setările formularului de contact. Capturile fazelor,
+ * `faza16a-capturi.spec.ts`, `faza16b-capturi.spec.ts` și `faza16c-capturi.spec.ts`, schimbă aceleași lucruri.
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "orders-offers.spec.ts",
@@ -41,8 +43,10 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "vouchers.spec.ts",
   "card-add-to-cart.spec.ts",
   "content.spec.ts",
+  "content16c.spec.ts",
   "faza16a-capturi.spec.ts",
   "faza16b-capturi.spec.ts",
+  "faza16c-capturi.spec.ts",
 ];
 
 export const orderFlowSpecPattern = new RegExp(

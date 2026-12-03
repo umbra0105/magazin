@@ -52,6 +52,13 @@ export const settingGroups = {
       .max(300)
       .refine((v) => !/[<>]/.test(v), "Textul nu poate conține HTML")
       .default(""),
+    /** Programul de contact (text liber, scurt, fără HTML), arătat pe pagina «Contact» doar când e completat. */
+    contactHours: z
+      .string()
+      .trim()
+      .max(300)
+      .refine((v) => !/[<>]/.test(v), "Textul nu poate conține HTML")
+      .default(""),
   },
   regional: {
     allowedCountries: z.array(z.string().length(2)).min(1).default(["RO"]),
@@ -608,6 +615,28 @@ export const settingGroups = {
       .string()
       .refine((v) => v === "" || /^https?:\/\/\S+$/.test(v), "DSN invalid")
       .default(""),
+  },
+  /** Blogul (Faza 16c, flag `blog`). */
+  blog: {
+    /** Articole pe pagină în listele blogului. */
+    postsPerPage: z.number().int().min(1).max(48).default(12),
+  },
+  /** Formularul de contact (Faza 16c): păstrarea mesajelor și apărarea internă contra spamului. */
+  contact: {
+    /** După atâtea zile mesajele se șterg definitiv; textul de informare din formular spune durata. */
+    retentionDays: z.number().int().min(30).max(1825).default(365),
+    /** Trimiteri pe oră de la aceeași adresă IP. */
+    perIpPerHour: z.number().int().min(1).max(1000).default(10),
+    /** Limita comună când nu există un IP de încredere (fără proxy configurat). */
+    unknownIpPerHour: z.number().int().min(1).max(10_000).default(100),
+    /** Mesaje pe oră cu același email; peste limită merg la spam. */
+    perEmailPerHour: z.number().int().min(1).max(100).default(3),
+    /** Un formular completat mai repede de atât e spam. */
+    minFillSeconds: z.number().int().min(0).max(60).default(3),
+    /** Un formular deschis de mai mult de atât e spam (larg, ca un om care revine după o pauză să nu fie prins). */
+    tokenMaxAgeMinutes: z.number().int().min(5).max(10_080).default(1440),
+    /** Un mesaj cu mai multe linkuri e spam. */
+    maxLinks: z.number().int().min(0).max(20).default(2),
   },
   /** Modul de mentenanță al vitrinei: cât e pornit, vizitatorii primesc pagina de mentenanță (503); adminul rămâne accesibil. */
   maintenance: {

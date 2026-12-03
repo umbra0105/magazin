@@ -15,6 +15,14 @@ describe("aplicația: registrul de utilizare media", () => {
     expect(getMediaUsageRegistry().names).toContain("page-media");
   });
 
+  it("conține providerul blogului (Faza 16c)", () => {
+    expect(getMediaUsageRegistry().names).toContain("blog-media");
+  });
+
+  it("conține providerul bannerelor (Faza 16c)", () => {
+    expect(getMediaUsageRegistry().names).toContain("banner-media");
+  });
+
   it("conține providerul blocurilor salvate (Faza 16b)", () => {
     expect(getMediaUsageRegistry().names).toContain("block-preset-media");
   });

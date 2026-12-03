@@ -1,6 +1,12 @@
 "use client";
 
-import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
+import {
+  EditorContent,
+  useEditor,
+  useEditorState,
+  type Editor,
+  type Extensions,
+} from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
   useEffect,
@@ -9,6 +15,7 @@ import {
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
 } from "react";
 import { LINK_MESSAGE, isSafeLink } from "@ecom/shared/safe-link";
 import { Button, Dialog, Input, Label } from "@ecom/ui";
@@ -53,6 +60,10 @@ export interface TextBlockEditorProps {
   describedBy?: string | undefined;
   /** HTML-ul curent; șir gol când editorul e gol. */
   onChange: (html: string) => void;
+  /** Extensii în plus (editorul de articol). Lista trebuie să fie constantă. */
+  more?: Extensions;
+  /** Butoane în plus în bara de unelte, făcute cu `EditorTool`. */
+  tools?: ((editor: Editor) => ReactNode) | undefined;
 }
 
 export function TextBlockEditor({
@@ -63,12 +74,14 @@ export function TextBlockEditor({
   invalid,
   describedBy,
   onChange,
+  more,
+  tools,
 }: TextBlockEditorProps) {
   const editor = useEditor({
     immediatelyRender: false,
     editable,
     content: initialHtml,
-    extensions,
+    extensions: more ? [...extensions, ...more] : extensions,
     editorProps: {
       attributes: {
         id,
@@ -88,7 +101,7 @@ export function TextBlockEditor({
       data-text-block-editor
       className="rounded-md border border-line-input bg-surface-page focus-within:ring-2 focus-within:ring-brand"
     >
-      {editor && editable ? <Toolbar editor={editor} /> : null}
+      {editor && editable ? <Toolbar editor={editor} tools={tools} /> : null}
       <div className="overflow-x-auto">
         <EditorContent editor={editor} />
       </div>
@@ -115,7 +128,7 @@ function toolbarState(editor: Editor) {
 /** Un clic pe un buton al barei nu mută focusul din text (altfel selecția se pierde); de la tastatură, butonul îl primește. */
 const keepSelection = (event: MouseEvent) => event.preventDefault();
 
-function Tool({
+export function EditorTool({
   children,
   pressed,
   disabled,
@@ -142,7 +155,13 @@ function Tool({
   );
 }
 
-function Toolbar({ editor }: { editor: Editor }) {
+function Toolbar({
+  editor,
+  tools: more,
+}: {
+  editor: Editor;
+  tools: TextBlockEditorProps["tools"];
+}) {
   const state = useEditorState({
     editor,
     selector: ({ editor: current }) => toolbarState(current),
@@ -201,46 +220,50 @@ function Toolbar({ editor }: { editor: Editor }) {
         onKeyDown={onKeyDown}
         className="flex flex-wrap items-center gap-1 p-1"
       >
-        <Tool pressed={state.paragraph} onClick={() => chain().setParagraph().run()}>
+        <EditorTool pressed={state.paragraph} onClick={() => chain().setParagraph().run()}>
           {m.paragraph}
-        </Tool>
-        <Tool pressed={state.title} onClick={() => chain().toggleHeading({ level: 2 }).run()}>
+        </EditorTool>
+        <EditorTool pressed={state.title} onClick={() => chain().toggleHeading({ level: 2 }).run()}>
           {m.title}
-        </Tool>
-        <Tool pressed={state.subtitle} onClick={() => chain().toggleHeading({ level: 3 }).run()}>
+        </EditorTool>
+        <EditorTool
+          pressed={state.subtitle}
+          onClick={() => chain().toggleHeading({ level: 3 }).run()}
+        >
           {m.subtitle}
-        </Tool>
-        <Tool pressed={state.bold} onClick={() => chain().toggleBold().run()}>
+        </EditorTool>
+        <EditorTool pressed={state.bold} onClick={() => chain().toggleBold().run()}>
           {m.bold}
-        </Tool>
-        <Tool pressed={state.italic} onClick={() => chain().toggleItalic().run()}>
+        </EditorTool>
+        <EditorTool pressed={state.italic} onClick={() => chain().toggleItalic().run()}>
           {m.italic}
-        </Tool>
-        <Tool pressed={state.bulletList} onClick={() => chain().toggleBulletList().run()}>
+        </EditorTool>
+        <EditorTool pressed={state.bulletList} onClick={() => chain().toggleBulletList().run()}>
           {m.bulletList}
-        </Tool>
-        <Tool pressed={state.orderedList} onClick={() => chain().toggleOrderedList().run()}>
+        </EditorTool>
+        <EditorTool pressed={state.orderedList} onClick={() => chain().toggleOrderedList().run()}>
           {m.orderedList}
-        </Tool>
-        <Tool pressed={state.blockquote} onClick={() => chain().toggleBlockquote().run()}>
+        </EditorTool>
+        <EditorTool pressed={state.blockquote} onClick={() => chain().toggleBlockquote().run()}>
           {m.quote}
-        </Tool>
-        <Tool onClick={() => chain().setHorizontalRule().run()}>{m.rule}</Tool>
-        <Tool pressed={state.link} onClick={() => setLinkOpen(true)}>
+        </EditorTool>
+        <EditorTool onClick={() => chain().setHorizontalRule().run()}>{m.rule}</EditorTool>
+        <EditorTool pressed={state.link} onClick={() => setLinkOpen(true)}>
           {m.link}
-        </Tool>
-        <Tool
+        </EditorTool>
+        <EditorTool
           disabled={!state.link}
           onClick={() => chain().extendMarkRange("link").unsetLink().run()}
         >
           {m.unlink}
-        </Tool>
-        <Tool disabled={!state.canUndo} onClick={() => chain().undo().run()}>
+        </EditorTool>
+        {more?.(editor)}
+        <EditorTool disabled={!state.canUndo} onClick={() => chain().undo().run()}>
           {m.undo}
-        </Tool>
-        <Tool disabled={!state.canRedo} onClick={() => chain().redo().run()}>
+        </EditorTool>
+        <EditorTool disabled={!state.canRedo} onClick={() => chain().redo().run()}>
           {m.redo}
-        </Tool>
+        </EditorTool>
       </div>
       {linkOpen ? <LinkDialog editor={editor} onClose={() => setLinkOpen(false)} /> : null}
     </div>

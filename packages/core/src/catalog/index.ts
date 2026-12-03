@@ -179,6 +179,17 @@ export {
   type BrandWithCount,
 } from "./brand-service";
 export {
+  COLLECTION_DESCRIPTION_MAX,
+  COLLECTION_MAX_PRODUCTS,
+  COLLECTION_NAME_MAX,
+  COLLECTION_SEO_DESCRIPTION_MAX,
+  COLLECTION_SEO_TITLE_MAX,
+  CollectionService,
+  type CollectionDetail,
+  type CollectionListItem,
+  type CollectionServiceDeps,
+} from "./collection-service";
+export {
   createPrismaProductListStore,
   DEFAULT_PRODUCT_LIST_PAGE_SIZE,
   MAX_SEARCH_LENGTH,

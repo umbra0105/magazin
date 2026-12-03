@@ -32,10 +32,11 @@ const issuesOf = (input: unknown): string[] => {
 };
 
 describe("registrul de blocuri", () => {
-  it("are exact cele 8 blocuri ale primei versiuni", () => {
+  it("are exact cele 8 blocuri ale primei versiuni și «Din blog» (Faza 16c)", () => {
     expect([...BLOCK_TYPES].sort()).toEqual(
       [
         "benefitsBar",
+        "blogPosts",
         "brands",
         "campaignBanner",
         "featuredCategories",

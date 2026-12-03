@@ -11,7 +11,6 @@ import {
   formatCompanyAddress,
   headerVariantOf,
   settingGroups,
-  type AnnouncementTone,
   type CardLayout,
   type ContainerWidth,
   type FooterVariant,
@@ -20,6 +19,11 @@ import {
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getLogger } from "@ecom/shared";
+import {
+  chromeAnnouncement,
+  type ChromeAnnouncement,
+} from "@/components/storefront/announcement-slot";
+import { getActiveBanner } from "./banners";
 import { defaultMenus, getStorefrontMenus, type StorefrontMenus } from "./cms";
 import { getStorage } from "./media";
 import { getBranding, getFeatureFlags, getSettings } from "./services";
@@ -39,8 +43,8 @@ export interface StorefrontChrome {
   footerVariant: FooterVariant;
   /** Layout-ul cardului de produs (îl folosesc listele din Faza 7; aici ajunge pe carcasă ca `data-card-layout`). */
   cardLayout: CardLayout;
-  /** Bara de anunț: `null` când e oprită sau fără text. */
-  announcement: { text: string; href: string; tone: AnnouncementTone } | null;
+  /** Bara de anunț: bannerul de anunț activ sau anunțul din setări; `null` când nu e niciunul. */
+  announcement: ChromeAnnouncement | null;
   company: {
     legalName: string;
     vatId: string;
@@ -76,8 +80,12 @@ const defaults = (): ChromeBase => ({
  * rămâne afișabilă, cu valorile implicite din registru (la fel ca tema).
  */
 export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
-  const [base, menus] = await Promise.all([loadChromeBase(), getStorefrontMenus()]);
-  return { ...base, menus };
+  const [base, menus, banner] = await Promise.all([
+    loadChromeBase(),
+    getStorefrontMenus(),
+    getActiveBanner("announcement"),
+  ]);
+  return { ...base, announcement: chromeAnnouncement(base.announcement, banner), menus };
 }
 
 /** Cadrul cu valorile implicite din registru, fără bază de date. */

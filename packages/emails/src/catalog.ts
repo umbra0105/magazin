@@ -788,6 +788,49 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
         : [],
   },
   {
+    key: "internal.contact_message",
+    label: "Alertă internă: mesaj nou din formularul de contact",
+    description:
+      "Trimis către destinatarii interni (email.internalRecipients) la un mesaj valid din pagina «Contact»; mesajele marcate spam nu trimit nimic. Expeditorul nu primește confirmare. Conținutul se citește din mesaj la trimitere: un mesaj șters între timp nu mai pleacă.",
+    audience: "internal",
+    wired: true,
+    phaseNote: null,
+    variables: [
+      COMMON.magazin,
+      v("nume", "Numele expeditorului", "Ana Popescu"),
+      v("email", "Adresa expeditorului", "ana@magazin.exemplu"),
+      v("mesaj", "Textul mesajului", "Bună ziua, ce pompă recomandați pentru o piscină 8x4 m?"),
+      v("linkAdmin", "Linkul mesajului în admin", "https://magazin.exemplu/admin/continut/mesaje"),
+    ],
+    defaultSubject: "Mesaj nou din formularul de contact – {{magazin}}",
+    heading: "Mesaj nou din formularul de contact",
+    preview: "Cineva a scris din pagina «Contact».",
+    defaultIntro: "Ai primit un mesaj nou din formularul de contact.",
+    build: (context) => [
+      {
+        type: "keyvalue",
+        rows: [
+          { label: "Nume", value: context.vars["nume"] ?? "" },
+          { label: "Email", value: context.vars["email"] ?? "" },
+        ],
+      },
+      {
+        type: "section",
+        title: "Mesajul",
+        paragraphs: (context.vars["mesaj"] ?? "").split("\n").filter((row) => row.trim() !== ""),
+      },
+      ...(context.vars["linkAdmin"]
+        ? [
+            {
+              type: "button",
+              label: "Deschide mesajul",
+              link: context.vars["linkAdmin"],
+            } satisfies EmailBlock,
+          ]
+        : []),
+    ],
+  },
+  {
     key: "internal.invoice_failed",
     label: "Alertă internă: factura nu s-a putut emite",
     description:

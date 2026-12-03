@@ -27,6 +27,8 @@ const input = z.strictObject({
   iban: z.string().max(60),
   bankName: z.string().max(120),
   pickupHours: z.string().max(1000),
+  contactHours: z.string().max(1000),
+  contactRetentionDays: z.string().max(10),
   anpcUrl: z.string().max(500),
   salUrl: z.string().max(500),
   odrUrl: z.string().max(500),
@@ -43,6 +45,16 @@ const isHttps = (value: string): boolean => {
   } catch {
     return false;
   }
+};
+
+/** Zile întregi scrise de om; orice altceva rămâne un șir, pe care schema setării îl refuză. */
+const retention = (value: string): unknown =>
+  /^\d{1,4}$/.test(value.trim()) ? Number(value.trim()) : value;
+
+const FIELD_ERRORS: Record<string, string> = {
+  pickupHours: "pickupHours",
+  contactHours: "pickupHours",
+  contactRetentionDays: "retentionDays",
 };
 
 const sameValue = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -90,6 +102,8 @@ export const saveCompanySettings = withPermission(
       ["company.iban", iban, "iban"],
       ["company.bankName", d.bankName.trim(), "bankName"],
       ["company.pickupHours", d.pickupHours.trim(), "pickupHours"],
+      ["company.contactHours", d.contactHours.trim(), "contactHours"],
+      ["contact.retentionDays", retention(d.contactRetentionDays), "contactRetentionDays"],
       ["legal.anpcUrl", d.anpcUrl.trim(), "anpcUrl"],
       ["legal.salUrl", d.salUrl.trim(), "salUrl"],
       ["legal.odrUrl", d.odrUrl.trim(), "odrUrl"],
@@ -98,7 +112,7 @@ export const saveCompanySettings = withPermission(
       if (errors[field]) continue;
       const schema = getSettingSchema(key);
       if (schema && !schema.safeParse(value).success) {
-        errors[field] = field === "pickupHours" ? "pickupHours" : "long";
+        errors[field] = FIELD_ERRORS[field] ?? "long";
       }
     }
     if (Object.keys(errors).length > 0) return { ok: false, errors };

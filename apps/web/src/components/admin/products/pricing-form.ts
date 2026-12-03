@@ -77,7 +77,7 @@ export function validatePricing(
     const raw = values["weightGrams"].trim();
     if (raw !== "") {
       const grams = Number(raw);
-      if (!/^d+$/.test(raw) || !Number.isSafeInteger(grams) || grams < 1 || grams > 10_000_000) {
+      if (!/^\d+$/.test(raw) || !Number.isSafeInteger(grams) || grams < 1 || grams > 10_000_000) {
         errors["weightGrams"] = text.weightInvalid ?? text.priceInvalid;
       }
     }

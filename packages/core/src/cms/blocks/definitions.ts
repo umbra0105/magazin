@@ -1,4 +1,4 @@
-import { cmsBlockTextsRo, cmsHomeTextsRo } from "@ecom/shared/cms-texts-ro";
+import { cmsBlockTextsRo, cmsBlogTextsRo, cmsHomeTextsRo } from "@ecom/shared/cms-texts-ro";
 import { z } from "zod";
 import {
   choice,
@@ -156,6 +156,12 @@ const richText = z.strictObject({
     .max(100_000, { error: "Textul este prea lung (cel mult 100.000 de caractere)." }),
 });
 
+const blogPosts = z.strictObject({
+  title: requiredText(80, TITLE_REQUIRED),
+  text: optionalText(200),
+  count: intBetween(3, 6),
+});
+
 const text = (name: string, max: number, required = false): FieldSpec => ({
   name,
   kind: "text",
@@ -310,6 +316,19 @@ export const BLOCK_DEFINITIONS = {
     schema: richText,
     fields: [{ name: "html", kind: "richText" }] satisfies FieldSpec[],
     defaults: (): z.input<typeof richText> => ({ html: "" }),
+  },
+  blogPosts: {
+    schema: blogPosts,
+    fields: [
+      text("title", 80, true),
+      text("text", 200),
+      { name: "count", kind: "integer", min: 3, max: 6 },
+    ] satisfies FieldSpec[],
+    defaults: (): z.input<typeof blogPosts> => ({
+      title: cmsBlogTextsRo.blockTitle,
+      text: "",
+      count: 3,
+    }),
   },
 } as const;
 

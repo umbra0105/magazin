@@ -38,6 +38,8 @@ model User {
   /// Faza 16a: paginile de conținut create de utilizator.
   authoredPages       Page[]
   authoredPresets     BlockPreset[]
+  banners Banner[]
+  blogPosts BlogPost[]
 
   @@unique([email])
   @@index([customerGroupId])
@@ -306,6 +308,10 @@ model Media {
   pages               PageMedia[]
   /// Folosit într-un bloc salvat (Faza 16b); FK Restrict
   blockPresets        BlockPresetMedia[]
+  /// Imaginea unui banner (Faza 16c); FK Restrict
+  banners             BannerMedia[]
+  /// Coperta sau o imagine din textul unui articol (Faza 16c); FK Restrict
+  blogPosts           BlogPostMedia[]
   createdAt           DateTime                  @default(now())
   updatedAt           DateTime                  @updatedAt
 
@@ -2655,7 +2661,7 @@ model MenuItem {
   children     MenuItem[] @relation("MenuItemTree")
   position     Int
   label        String
-  /// "page" | "category" | "collection" | "brand" | "product" | "url" (CHECK în migrație)
+  /// "page" | "category" | "collection" | "brand" | "product" | "url" | "blogPost" | "blogCategory" (CHECK în migrație)
   linkType     String
   /// Id-ul țintei (la orice `linkType` în afară de "url"); fără cheie externă: o țintă ștearsă ascunde elementul
   targetId     String?
@@ -2668,4 +2674,165 @@ model MenuItem {
   @@index([menuId, parentId, position])
   @@index([parentId])
   @@map("menu_item")
+}
+
+/// Anunț sau banner de campanie, programabil (Faza 16c). Datele sunt UTC; se introduc în fusul magazinului.
+model Banner {
+  id                 String        @id @default(cuid())
+  /// Nume intern, 1-80 de caractere (CHECK în migrație)
+  name               String
+  /// "announcement" | "home-top" | "category-top" (CHECK în migrație)
+  placement          String
+  title              String?
+  text               String?
+  imageMediaId       String?
+  imageMobileMediaId String?
+  /// Obligatoriu când există imagine (CHECK în migrație)
+  imageAlt           String?
+  /// Cale locală sau «https://…» (CHECK în migrație)
+  href               String?
+  /// "brand" | "neutral" (CHECK în migrație); folosit la anunț
+  tone               String        @default("brand")
+  startsAt           DateTime?
+  endsAt             DateTime?
+  isActive           Boolean       @default(true)
+  priority           Int           @default(0)
+  authorId           String?
+  author             User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  media              BannerMedia[]
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([placement, isActive])
+  @@index([authorId])
+  @@map("banner")
+}
+
+model BannerMedia {
+  bannerId  String
+  banner    Banner   @relation(fields: [bannerId], references: [id], onDelete: Cascade)
+  mediaId   String
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+
+  @@id([bannerId, mediaId])
+  @@index([mediaId])
+  @@map("banner_media")
+}
+
+/// Categoriile blogului (Faza 16c). Una cu articole nu se șterge (FK Restrict).
+model BlogCategory {
+  id             String     @id @default(cuid())
+  /// Litere mici, cifre și cratime (CHECK în migrație)
+  slug           String     @unique
+  name           String
+  description    String?
+  sortOrder      Int        @default(0)
+  seoTitle       String?
+  seoDescription String?
+  posts          BlogPost[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@map("blog_category")
+}
+
+/// Articolele blogului (Faza 16c). `content` e HTML sanitizat (sau NULL), scris doar prin serviciul blogului.
+model BlogPost {
+  id             String          @id @default(cuid())
+  slug           String          @unique
+  title          String
+  excerpt        String?
+  content        String?
+  coverMediaId   String?
+  /// Obligatoriu cu copertă (CHECK în migrație)
+  coverAlt       String?
+  categoryId     String?
+  category       BlogCategory?   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  authorName     String
+  /// "draft" | "published" | "scheduled" (CHECK în migrație)
+  status         String          @default("draft")
+  /// Doar la "scheduled" (CHECK în migrație)
+  publishAt      DateTime?
+  /// Doar la "published" (CHECK în migrație)
+  publishedAt    DateTime?
+  seoTitle       String?
+  seoDescription String?
+  noindex        Boolean         @default(false)
+  authorId       String?
+  author         User?           @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  media          BlogPostMedia[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([status, publishAt])
+  @@index([categoryId])
+  @@index([authorId])
+  @@map("blog_post")
+}
+
+model BlogPostMedia {
+  postId    String
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  mediaId   String
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+
+  @@id([postId, mediaId])
+  @@index([mediaId])
+  @@map("blog_post_media")
+}
+
+/// Categoriile întrebărilor frecvente (Faza 16c, flag `faq`)
+model FaqCategory {
+  id        String   @id @default(cuid())
+  name      String
+  sortOrder Int      @default(0)
+  questions Faq[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("faq_category")
+}
+
+/// O întrebare frecventă. `answer` e HTML sanitizat, fără imagini, scris doar prin serviciu.
+model Faq {
+  id         String       @id @default(cuid())
+  categoryId String?
+  category   FaqCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  question   String
+  answer     String
+  position   Int          @default(0)
+  /// "draft" | "published" (CHECK în migrație)
+  status     String       @default("draft")
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([categoryId, position])
+  @@index([status])
+  @@map("faq")
+}
+
+/// Mesajele formularului de contact (Faza 16c): date personale, păstrate cel mult `contact.retentionDays` zile. Fără IP și
+/// fără user-agent. Constrângerile (lungimi, stare, «cine/când» doar la rezolvat) sunt în migrare.
+model ContactMessage {
+  id                 String    @id @default(cuid())
+  name               String
+  email              String
+  phone              String?
+  subject            String?
+  message            String
+  consentAt          DateTime
+  consentTextVersion String
+  /// new | read | resolved | spam
+  status             String    @default("new")
+  resolvedBy         String?
+  resolvedAt         DateTime?
+  createdAt          DateTime  @default(now())
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@index([createdAt])
+  @@map("contact_message")
 }

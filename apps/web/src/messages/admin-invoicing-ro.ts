@@ -11,6 +11,7 @@ export const adminInvoicingRo = {
     sections: {
       identity: "Identificare",
       contact: "Contact",
+      contactForm: "Pagina «Contact»",
       address: "Adresa firmei și a magazinului",
       bank: "Cont bancar",
       pickup: "Ridicare personală",
@@ -33,6 +34,11 @@ export const adminInvoicingRo = {
       "Aceasta e și adresa de ridicare personală: fără stradă și oraș, ridicarea dispare din checkout.",
     iban: "IBAN",
     bankName: "Banca",
+    contactHours: "Programul de contact",
+    contactHoursHelp: "Text scurt, fără HTML. Se arată pe pagina «Contact», doar când e completat.",
+    contactRetentionDays: "Păstrarea mesajelor de contact (zile)",
+    contactRetentionHelp:
+      "Între 30 și 1825. După atâtea zile mesajele se șterg definitiv; textul de lângă formular spune durata.",
     pickupHours: "Programul de ridicare personală",
     pickupHoursHelp:
       "Text scurt (de exemplu «Luni–Vineri, 09:00–17:00»), fără HTML. Se arată lângă adresa de ridicare în checkout, la confirmare, în pagina comenzii și în email, doar când e completat.",
@@ -53,6 +59,7 @@ export const adminInvoicingRo = {
       email: "Introdu o adresă de email validă.",
       country: "Codul țării are exact 2 litere (de exemplu RO).",
       pickupHours: "Cel mult 300 de caractere și fără semnele < sau >.",
+      retentionDays: "Un număr întreg de zile, între 30 și 1825.",
       iban: "IBAN-ul are între 15 și 34 de caractere (litere și cifre).",
       vatId: "CUI-ul poate avea cel mult 20 de caractere (litere și cifre).",
       url: "Folosește o adresă care începe cu https://.",

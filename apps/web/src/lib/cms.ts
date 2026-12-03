@@ -20,6 +20,7 @@ import {
 import { getDb } from "@ecom/db";
 import { getLogger } from "@ecom/shared";
 import { getStorage } from "./media";
+import { getFeatureFlags } from "./services";
 
 /**
  * Conținutul public (Faza 16a), citit doar din varianta publicată și ținut în cache cu etichete: `cms` (publicare,
@@ -96,15 +97,23 @@ export const defaultMenus = (): StorefrontMenus => ({
   "header-extra": publicItems(defaultItems("header-extra")),
 });
 
-const readMenusCached = unstable_cache(() => reader().getMenus(), ["cms-menus"], {
-  tags: [CMS_TAG, CATALOG_TAG, STOREFRONT_CHROME_TAG],
-  revalidate: 300,
-});
+// flag-urile `blog` și `faq` sunt în cheie: la schimbarea lor se citesc alte intrări, deci legăturile spre ele apar și
+// dispar imediat
+const readMenusCached = unstable_cache(
+  (blog: boolean, faq: boolean) => {
+    void blog;
+    void faq;
+    return reader().getMenus();
+  },
+  ["cms-menus"],
+  { tags: [CMS_TAG, CATALOG_TAG, STOREFRONT_CHROME_TAG], revalidate: 60 },
+);
 
 /** Meniurile vitrinei; dacă nu se pot citi, legăturile implicite (doar spre pagini care există). */
 export async function getStorefrontMenus(): Promise<StorefrontMenus> {
   try {
-    return await readMenusCached();
+    const flags = getFeatureFlags();
+    return await readMenusCached(await flags.isEnabled("blog"), await flags.isEnabled("faq"));
   } catch (error) {
     getLogger().warn(
       { err: error },

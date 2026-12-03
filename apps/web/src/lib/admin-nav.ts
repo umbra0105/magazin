@@ -19,7 +19,6 @@ export type AdminNavSectionId =
   | "customers"
   | "discounts"
   | "reviews"
-  | "blog"
   | "content"
   | "media"
   | "reports"
@@ -31,6 +30,7 @@ export type AdminNavSectionId =
 export type AdminNavItemId =
   | "allProducts"
   | "categories"
+  | "collections"
   | "brands"
   | "attributes"
   | "measureUnits"
@@ -70,7 +70,11 @@ export type AdminNavItemId =
   | "voucherSettings"
   | "contentPages"
   | "contentMenus"
-  | "contentBlocks";
+  | "contentBlocks"
+  | "contentBanners"
+  | "contentBlog"
+  | "contentFaq"
+  | "contentContact";
 
 /** Orice id cu etichetă în `admin.nav.<id>`. */
 export type AdminNavIcon = AdminNavSectionId | AdminNavItemId;
@@ -112,6 +116,7 @@ export interface AdminNavEntry {
 export const CATALOG_ITEMS: readonly AdminNavItem[] = [
   { id: "allProducts", href: "/admin/produse", permission: "products.read", keepParams: ["q"] },
   { id: "categories", href: "/admin/produse/categorii", permission: "products.read" },
+  { id: "collections", href: "/admin/produse/colectii", permission: "products.read" },
   { id: "brands", href: "/admin/produse/branduri", permission: "products.read" },
   { id: "attributes", href: "/admin/produse/atribute", permission: "products.read" },
   { id: "measureUnits", href: "/admin/produse/unitati-de-masura", permission: "products.read" },
@@ -248,13 +253,24 @@ export const SETTINGS_ITEMS: readonly AdminNavItem[] = [
 ];
 
 /**
- * Ecranele grupului «Conținut» (Faza 16a): paginile din blocuri și meniurile vitrinei. Se văd cu `content.read`; orice
- * scriere cere `content.write`, verificat pe server. Blogul trece aici în Faza 16c.
+ * Ecranele grupului «Conținut»: paginile din blocuri, meniurile, bannerele, blogul, întrebările frecvente și mesajele de
+ * contact. Conținutul se vede cu `content.read` (scrierile cer `content.write`); mesajele sunt date personale și cer
+ * `contact.read`, deci un rol de suport vede din grup doar mesajele. «Blog» și «Întrebări frecvente» apar doar cu flag-ul
+ * lor.
  */
 export const CONTENT_ITEMS: readonly AdminNavItem[] = [
   { id: "contentPages", href: "/admin/continut/pagini", permission: "content.read" },
   { id: "contentMenus", href: "/admin/continut/meniuri", permission: "content.read" },
   { id: "contentBlocks", href: "/admin/continut/blocuri", permission: "content.read" },
+  { id: "contentBanners", href: "/admin/continut/bannere", permission: "content.read" },
+  { id: "contentBlog", href: "/admin/continut/blog", permission: "content.read", feature: "blog" },
+  {
+    id: "contentFaq",
+    href: "/admin/continut/intrebari-frecvente",
+    permission: "content.read",
+    feature: "faq",
+  },
+  { id: "contentContact", href: "/admin/continut/mesaje", permission: "contact.read" },
 ];
 
 export const ADMIN_NAV: readonly AdminNavEntry[] = [
@@ -264,7 +280,6 @@ export const ADMIN_NAV: readonly AdminNavEntry[] = [
   { id: "customers", href: "/admin/clienti", children: CUSTOMERS_ITEMS },
   { id: "discounts", href: "/admin/reduceri", permission: "discounts.read" },
   { id: "reviews", href: "/admin/recenzii", permission: "content.read", feature: "reviews" },
-  { id: "blog", href: "/admin/blog", permission: "content.read", feature: "blog" },
   { id: "content", href: "/admin/continut", children: CONTENT_ITEMS },
   { id: "media", href: "/admin/media", permission: "media.read" },
   { id: "reports", href: "/admin/rapoarte", permission: "reports.read" },

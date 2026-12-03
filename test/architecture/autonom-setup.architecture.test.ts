@@ -60,6 +60,20 @@ describe("documentația modului autonom", () => {
     }
   });
 
+  it("docs/VERIFICARI.md există și are secțiunea fazei curente (cea din ultima sesiune din PROGRESS)", () => {
+    const session = /^## [\d-]+ · Sesiunea \d+ · (Faza \S+|mini-faza `[^`]+`)/m.exec(
+      read("docs/PROGRESS.md"),
+    );
+    const current = (session?.[1] ?? "").replace(/^mini-faza/, "Mini-faza");
+    expect(current, "prima sesiune din PROGRESS numește faza").not.toBe("");
+    expect(existsSync(join(root, "docs/VERIFICARI.md"))).toBe(true);
+    const headings = read("docs/VERIFICARI.md")
+      .split(/\r?\n/)
+      .filter((line) => line.startsWith("## "))
+      .map((line) => line.slice(3));
+    expect(headings.some((heading) => `${heading} `.startsWith(`${current} `))).toBe(true);
+  });
+
   it("docs/20 există, iar README-ul îl pune în index împreună cu 17", () => {
     expect(existsSync(join(root, "docs/20-mod-autonom.md"))).toBe(true);
     const readme = read("docs/README.md");

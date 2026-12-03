@@ -18,6 +18,8 @@ export const MENU_LINK_TYPES = [
   "brand",
   "product",
   "url",
+  "blogPost",
+  "blogCategory",
 ] as const;
 export type MenuLinkType = (typeof MENU_LINK_TYPES)[number];
 
@@ -41,6 +43,16 @@ export const BLOCK_PRESET_NAME_MAX = 80;
 export const MAX_BLOCKS_PER_PAGE = 30;
 /** Mărimea maximă a listei de blocuri, ca text JSON. */
 export const MAX_CONTENT_CHARS = 300_000;
+
+export const BLOG_TITLE_MAX = 200;
+export const BLOG_EXCERPT_MAX = 500;
+export const BLOG_AUTHOR_MAX = 120;
+export const BLOG_COVER_ALT_MAX = 160;
+export const BLOG_SEO_TITLE_MAX = 200;
+export const BLOG_SEO_DESCRIPTION_MAX = 500;
+export const BLOG_CATEGORY_NAME_MAX = 80;
+export const FAQ_QUESTION_MAX = 300;
+export const FAQ_CATEGORY_NAME_MAX = 80;
 
 /** Eticheta de cache a conținutului public (pagini, pagina de start, meniuri). */
 export const CMS_TAG = "cms";

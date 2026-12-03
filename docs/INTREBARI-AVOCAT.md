@@ -323,3 +323,31 @@ Răspuns:
 **14.1. Bifa legală la cumpărarea unui voucher cadou.** Magazinul vinde vouchere cadou (200 / 500 / 1.000 lei, valabile 365 de zile), trimise imediat pe email destinatarului. Un voucher cumpărat și nefolosit deloc se poate rambursa integral în 14 zile; unul folosit, chiar parțial, nu se mai rambursează. La cumpărare apare o bifă separată de Termeni, nepre-bifată, obligatorie, salvată pe comandă. Textul pentru conținut digital («…îmi pierd dreptul de retragere de 14 zile după începerea livrării») ar contrazice rambursarea voucherului nefolosit, așa că voucherul are text propriu, PROVIZORIU și editabil: «Solicit trimiterea imediată a voucherului cadou și am luat la cunoștință că pot cere rambursarea în 14 zile doar cât timp voucherul nu a fost folosit deloc.» Este corect? Ce formulare recomandați, și ce informații precontractuale trebuie arătate înainte de cumpărare (valabilitatea de 365 de zile, pierderea valorii la expirare, cine poate folosi codul)?
 
 Răspuns:
+
+## 15. Formularul de contact (adăugată în Faza 16c)
+
+Pagina `/contact` are un formular (nume, email, telefon și subiect opționale, mesaj) cu o bifă de informare nepre-bifată și obligatorie. Mesajul se salvează în baza de date a magazinului (fără adresa IP și fără user-agent), îl vede doar personalul cu drept de citire a mesajelor, se trimite și ca email intern adreselor magazinului și se șterge definitiv după un termen setabil (implicit 365 de zile). Nu folosim servicii externe anti-spam. Textul de informare de acum e PROVIZORIU și nu are link spre politica de confidențialitate (pagina apare în Faza 16d).
+
+**15.1. Temeiul legal și textul de informare.** Pe ce temei prelucrăm datele din formular (consimțământ, interes legitim, demersuri la cererea persoanei înainte de un contract)? Ce trebuie să spună textul de lângă formular (operator, scop, durata păstrării, drepturile persoanei, destinatari, linkul către politica de confidențialitate care apare în 16d)?
+
+Răspuns:
+
+**15.2. Durata păstrării.** 12 luni de păstrare (implicit, setabil între 30 de zile și 5 ani) sunt acceptabile? Trebuie termene diferite pentru mesaje care țin de o comandă sau de o reclamație?
+
+Răspuns:
+
+**15.3. Bifa de consimțământ.** E necesară o bifă separată, obligatorie, sau este suficientă informarea de lângă formular, fără bifă? Dacă bifa rămâne, salvăm pe mesaj momentul și versiunea textului: e suficient ca dovadă?
+
+Răspuns:
+
+**15.4. Date sensibile trimise din greșeală.** Ce spunem în formular și ce facem când cineva scrie în mesaj date sensibile (sănătate, acte de identitate, date de card)? Trebuie un avertisment lângă câmpul «Mesaj»?
+
+Răspuns:
+
+**15.5. Email de confirmare către expeditor.** Acum NU trimitem un email de confirmare celui care a scris. Dacă am trimite unul, ar schimba ceva (temei, informare, risc de folosire a formularului pentru a trimite mesaje către adrese străine)?
+
+Răspuns:
+
+**15.6. Exportul și ștergerea datelor.** La o cerere de acces sau de ștergere, mesajele de contact se caută după adresa de email; din admin se pot șterge toate mesajele unei adrese. Trebuie incluse și în «Descarcă datele» și în ștergerea contului de client? Ștergerea din baza de date acoperă și copiile ajunse în căsuța de email internă a magazinului: ce scriem în politică despre acestea?
+
+Răspuns:

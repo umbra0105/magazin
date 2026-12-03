@@ -38,15 +38,32 @@ interface Row {
   openInNewTab: boolean;
 }
 
-function view(row: Row, targets: ReadonlyMap<string, TargetInfo>): MenuItemView {
+/** Rutele funcțiilor opționale: o adresă proprie spre ele nu se desenează cât flag-ul lor e oprit. */
+const FEATURE_PATHS = [
+  ["/blog", "blog"],
+  ["/intrebari-frecvente", "faq"],
+] as const;
+
+function offFeatureUrl(url: string, on: ReadonlySet<string>): boolean {
+  const path = url.split(/[?#]/)[0] ?? "";
+  return FEATURE_PATHS.some(
+    ([route, flag]) => !on.has(flag) && (path === route || path.startsWith(`${route}/`)),
+  );
+}
+
+function view(
+  row: Row,
+  targets: ReadonlyMap<string, TargetInfo>,
+  on: ReadonlySet<string>,
+): MenuItemView {
   const linkType = row.linkType as MenuLinkType;
   const target =
     linkType !== "url" && row.targetId
       ? targets.get(targetKey({ linkType, targetId: row.targetId }))
       : undefined;
   // o adresă proprie se verifică și la citire: un rând scris direct în bază nu produce o legătură periculoasă
-  const href =
-    linkType === "url" ? (row.url && isSafeLink(row.url) ? row.url : null) : (target?.href ?? null);
+  const own = row.url && isSafeLink(row.url) && !offFeatureUrl(row.url, on) ? row.url : null;
+  const href = linkType === "url" ? own : (target?.href ?? null);
   return {
     id: row.id,
     label: row.label,
@@ -74,10 +91,18 @@ export async function readMenus(db: Db): Promise<MenuView[]> {
     ),
   );
   const targets = await resolveTargets(db, refs);
+  const on = new Set(
+    (
+      await db.featureFlag.findMany({
+        where: { key: { in: FEATURE_PATHS.map(([, flag]) => flag) }, enabled: true },
+        select: { key: true },
+      })
+    ).map((row) => row.key),
+  );
   return MENU_KEYS.map((key) => {
     const menu = menus.find((m) => m.key === key);
     if (!menu) return { key, maxDepth: MENU_DEFAULT_DEPTH[key], items: defaultItems(key) };
-    const nodes = new Map(menu.items.map((row) => [row.id, view(row, targets)]));
+    const nodes = new Map(menu.items.map((row) => [row.id, view(row, targets, on)]));
     const roots: MenuItemView[] = [];
     for (const row of menu.items) {
       const node = nodes.get(row.id) as MenuItemView;

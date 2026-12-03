@@ -62,6 +62,8 @@ export interface EditorPage {
 export interface PageEditorProps {
   page: EditorPage;
   definitions: readonly BlockDefinitionView[];
+  /** Tipurile care nu se oferă la «Adaugă bloc» (de exemplu «Din blog» cu blogul oprit). */
+  hiddenTypes?: readonly BlockType[];
   options: PageEditorOptions;
   thumbs: Readonly<Record<string, string>>;
   templates: readonly TemplateView[];
@@ -87,6 +89,7 @@ export function PageEditor(props: PageEditorProps) {
 
 function Editor(props: PageEditorProps) {
   const { page, definitions, options, thumbs, templates, canWrite, canPickMedia } = props;
+  const hiddenTypes: readonly BlockType[] = props.hiddenTypes ?? [];
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const initial: Draft = {
@@ -485,11 +488,13 @@ function Editor(props: PageEditorProps) {
                     value={addType}
                     onChange={(event) => setAddType(event.target.value as BlockType)}
                   >
-                    {definitions.map((definition) => (
-                      <option key={definition.type} value={definition.type}>
-                        {nameOf(definition.type)}
-                      </option>
-                    ))}
+                    {definitions
+                      .filter((one) => !hiddenTypes.includes(one.type))
+                      .map((definition) => (
+                        <option key={definition.type} value={definition.type}>
+                          {nameOf(definition.type)}
+                        </option>
+                      ))}
                   </Select>
                 </div>
                 <Button type="button" variant="outline" onClick={add}>

@@ -342,7 +342,7 @@ Paginare cursor, filtrare, `?fields=`, `updated_since`
 
 ## 5. Panoul de administrare — module
 
-**Convenția de navigare (blocuri 8b și 8c, Faza 5):** meniul din stânga are **o singură intrare pe grup**, care **se deschide și se închide** (săgeată, `aria-expanded`), iar ecranele grupului sunt **sub-elemente** ale ei; nu există bară de taburi. Primul grup este **Catalog**: Produse (`/admin/produse`, fostul «Toate produsele»), Categorii, Branduri, Atribute, Unități de măsură, Fișe explodate (cu flag), Stoc, toate sub `/admin/produse/…`; **Media** rămâne intrare separată. Același model se aplică la **Comenzi, Clienți, Marketing, Conținut și Setări** când apar, iar ecranele noi se construiesc direct în structura asta.
+**Convenția de navigare (blocuri 8b și 8c, Faza 5):** meniul din stânga are **o singură intrare pe grup**, care **se deschide și se închide** (săgeată, `aria-expanded`), iar ecranele grupului sunt **sub-elemente** ale ei; nu există bară de taburi. Primul grup este **Catalog**: Produse (`/admin/produse`, fostul «Toate produsele»), Categorii, Colecții, Branduri, Atribute, Unități de măsură, Fișe explodate (cu flag), Stoc, toate sub `/admin/produse/…`; **Media** rămâne intrare separată. Același model se aplică la **Comenzi, Clienți, Marketing, Conținut și Setări** când apar, iar ecranele noi se construiesc direct în structura asta.
 
 - **Drepturi:** un element apare doar dacă utilizatorul are permisiunea (și flag-ul) ecranului; grupul apare dacă vede cel puțin un element și dispare altfel. Meniul nu e măsură de securitate: fiecare pagină își păstrează `requireAdmin`, iar rutele `api/admin` verifică permisiunea.
 - **Evidențiere și deschidere:** grupul se deschide singur pe paginile lui (adresa grupului și tot ce e sub ea), iar elementul curent e evidențiat (`aria-current="page"`); închis manual, titlul grupului rămâne marcat activ. Editorul de produs, «nou», importul și istoricul lui nu au element propriu și țin evidențiat «Produse» (prefixul cel mai lung). Editorul are propriile taburi, în pagină.
@@ -403,6 +403,8 @@ Vizualizare per depozit · ajustări cu motiv · istoric mișcări · transfer �
 ### 5.6 Categorii, colecții, branduri
 Arbore drag & drop · imagine și banner · descriere SEO · reguli automate pentru colecții · ordonare produse în categorie (manual + reguli).
 
+**Colecții (Faza 16c).** «Catalog» → «Colecții» (`/admin/produse/colectii`): lista cere `products.read`, orice scriere `products.write`, verificate în `CollectionService`. Nume, adresă unică, descriere în text simplu, SEO și produse atașate manual, cu ordine. Din admin se creează doar colecții `manual`; cele `automated` existente se pot edita, dar arată doar produsele atașate (motorul de reguli e amânat). Poziția din colecție contează întâi doar la sortarea «Recomandate» a paginii `/colectie/<adresă>` și în blocul «Produse» cu sursa «colecție», apoi ordinea obișnuită; celelalte sortări și liste nu o citesc. Ștergerea nu atinge produsele. Audit: `collection.create|update|delete`, `collection.products.update`, doar cu identificatori și numere.
+
 ### 5.7 Reduceri și promoții
 Creare cupon cu toate condițiile · promoții automate · generator de coduri în masă · statistici de utilizare · carduri cadou · reguli de cumulare și prioritate · preview „cine se califică".
 
@@ -415,11 +417,12 @@ Moderare (aprobă/respinge/editează) · răspuns public · marcaj „achiziție
 ### 5.10 Conținut (CMS)
 - **Editor de pagini pe blocuri** (drag & drop, preview live) — inclusiv homepage
 - Meniuri (header, footer, mobil) cu editor de arbore
-- Blog: articole, categorii, autori, programare
-- FAQ
-- Bannere și pop-up-uri cu programare și targetare
+- Blog: articole, categorii, autori, programare _(Faza 16c, flag `blog`: «Conținut» → «Blog», `content.read` / `content.write`; ciornă, programat, publicat; vitrina hotărăște după ceas, iar jobul `blog-publish-scheduled` scrie trecerea la «publicat»; textul trece prin sanitizatorul comun, legături doar https sau interne, imagini doar din Media; numărul de articole pe pagină e setarea `blog.postsPerPage`. Fără comentarii, etichete sau articole similare)_
+- FAQ _(Faza 16c, flag `faq`: «Conținut» → «Întrebări frecvente», `content.read` / `content.write`; categorii și întrebări cu ordine; răspunsul e curățat ca blocul «Text liber», fără imagini; vitrina `/intrebari-frecvente` arată doar publicatele, ca acordeon, cu date structurate `FAQPage`)_
+- Bannere și pop-up-uri cu programare și targetare _(Faza 16c: anunț și banner de campanie, programabile, în «Conținut» → «Bannere», cu `content.read` / `content.write`; locuri: bara de anunț, deasupra paginii de start, deasupra listei din categorii; un singur banner pe loc: prioritate, apoi startul cel mai recent; datele se scriu în ora magazinului (`regional.timezone`); un anunț programat activ trece peste cel din Setări → Aspect. Pop-up-urile rămân în Faza 17)_
 - Bibliotecă media cu foldere, căutare, optimizare automată
 - Pagini legale cu versiuni (important juridic: să știi ce versiune a acceptat clientul)
+- Mesaje de contact _(Faza 16c: pagina `/contact` și «Conținut» → «Mesaje de contact»; date personale: citire cu `contact.read`, scriere cu `contact.write`, verificate în `ContactService`; apărare internă contra spamului (câmp-capcană, jeton de timp semnat, limite pe IP și pe email, plafon de linkuri), fără serviciu extern; notificare internă prin coadă către `email.internalRecipients`; jurnalul primește doar identificatori, stări și numere; mesajele se șterg definitiv după `contact.retentionDays` (implicit 365 de zile, din «Setări» → «Firmă», unde e și programul de contact `company.contactHours`); fără export și fără hartă încorporată)_
 
 ### 5.11 Marketing
 Newsletter: liste, campanii, template-uri, statistici · automatizări: coș abandonat, bun venit, post-cumpărare, win-back · pop-up-uri de captare · feed-uri produse · UTM și rapoarte pe campanii · integrare Meta/Google/TikTok.
@@ -677,6 +680,8 @@ Generată din `packages/core/src/rbac/catalog.ts`; un test pică dacă tabelul d
 | `vouchers.configure` — Modifică setările voucherelor cadou și activează vânzarea lor (doar Owner și Admin) | ✓ | ✓ |  |  |  |  |  |
 | `content.read` — Vede conținutul (CMS, blog, SEO) | ✓ | ✓ |  | ✓ |  |  |  |
 | `content.write` — Editează conținutul (CMS, blog, SEO) | ✓ | ✓ |  | ✓ |  |  |  |
+| `contact.read` — Vede mesajele din formularul de contact (date personale) | ✓ | ✓ | ✓ |  | ✓ |  |  |
+| `contact.write` — Marchează, mută la spam și șterge mesajele de contact | ✓ | ✓ | ✓ |  | ✓ |  |  |
 | `media.read` — Vede biblioteca media și poate alege fișiere în formulare | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |
 | `media.write` — Încarcă și șterge fișiere media | ✓ | ✓ |  | ✓ |  |  |  |
 | `payments.read` — Vede plățile cu card, rambursările și ce necesită atenție | ✓ | ✓ | ✓ |  |  |  | ✓ |

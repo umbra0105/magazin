@@ -391,7 +391,11 @@ export class CatalogReader {
     const order =
       options.sort === "relevance" && scope.search !== undefined
         ? Prisma.sql`${searchRank(scope.search)} DESC, p.id`
-        : this.orderSql(options.sort === "relevance" ? "recommended" : options.sort, priceSql);
+        : this.orderSql(
+            options.sort === "relevance" ? "recommended" : options.sort,
+            priceSql,
+            scope.collectionId,
+          );
     const [countRows, idRows] = await Promise.all([
       this.db.$queryRaw<{ count: bigint }[]>(
         Prisma.sql`SELECT count(*) AS count FROM product p WHERE ${where}`,
@@ -438,7 +442,11 @@ export class CatalogReader {
       FROM product_variant v WHERE v."productId" = p.id)`;
   }
 
-  private orderSql(sort: ListingSort, price: Prisma.Sql): Prisma.Sql {
+  /**
+   * «Recomandate» într-o colecție (Faza 16c): întâi poziția produsului în ACEA colecție, apoi ordinea obișnuită. Celelalte
+   * sortări și celelalte liste nu citesc poziția; o colecție cu toate pozițiile 0 arată ca orice listă.
+   */
+  private orderSql(sort: ListingSort, price: Prisma.Sql, collectionId?: string): Prisma.Sql {
     switch (sort) {
       case "new":
         return Prisma.sql`p."publishedAt" DESC NULLS LAST, p.id`;
@@ -448,9 +456,22 @@ export class CatalogReader {
         return Prisma.sql`${price} DESC NULLS LAST, p.id`;
       case "name_asc":
         return Prisma.sql`lower(p.title) ASC, p.id`;
-      default:
-        return Prisma.sql`p."sortOrder" ASC, p."publishedAt" DESC NULLS LAST, p.id`;
+      default: {
+        const recommended = Prisma.sql`p."sortOrder" ASC, p."publishedAt" DESC NULLS LAST, p.id`;
+        if (collectionId === undefined) return recommended;
+        return Prisma.sql`(SELECT cp.position FROM collection_product cp
+          WHERE cp."productId" = p.id AND cp."collectionId" = ${collectionId}) ASC, ${recommended}`;
+      }
     }
+  }
+
+  /** Care dintre produse apar într-o listă publică (active, nesterse, «Voucher cadou» doar cât se vinde). */
+  async publicIds(ids: readonly string[]): Promise<Set<string>> {
+    if (ids.length === 0) return new Set();
+    const rows = await this.db.$queryRaw<{ id: string }[]>(
+      Prisma.sql`SELECT p.id FROM product p WHERE ${this.scopeSql({})} AND p.id IN (${Prisma.join([...ids])})`,
+    );
+    return new Set(rows.map((row) => row.id));
   }
 
   /**
@@ -459,10 +480,7 @@ export class CatalogReader {
    */
   async listChosen(ids: readonly string[], settings: CatalogSettings): Promise<ListedProduct[]> {
     if (ids.length === 0) return [];
-    const rows = await this.db.$queryRaw<{ id: string }[]>(
-      Prisma.sql`SELECT p.id FROM product p WHERE ${this.scopeSql({})} AND p.id IN (${Prisma.join([...ids])})`,
-    );
-    const visible = new Set(rows.map((row) => row.id));
+    const visible = await this.publicIds(ids);
     const listed = await this.listedByIds(
       ids.filter((id) => visible.has(id)),
       settings,

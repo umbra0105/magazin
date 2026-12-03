@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { AnnouncementBar } from "@ecom/ui";
 import { getMessages } from "@/messages";
 import type { StorefrontChrome } from "@/lib/storefront-chrome";
+import { AnnouncementSlot } from "./announcement-slot";
 import { CheckoutHeader } from "./checkout-header";
 import { ConsentBanner } from "./consent-banner";
 import { StoreFooter } from "./store-footer";
@@ -45,14 +45,7 @@ export function StorefrontShell({
       >
         {m.skipToContent}
       </a>
-      {chrome.announcement && !minimal ? (
-        <AnnouncementBar
-          label={m.announcementLabel}
-          text={chrome.announcement.text}
-          href={chrome.announcement.href || undefined}
-          tone={chrome.announcement.tone}
-        />
-      ) : null}
+      {minimal ? null : <AnnouncementSlot announcement={chrome.announcement} />}
       {minimal ? (
         <CheckoutHeader
           storeName={chrome.storeName}

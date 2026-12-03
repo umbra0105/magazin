@@ -30,6 +30,32 @@ export function Breadcrumbs() {
         if (previous !== null) return null;
         return raw === "nou" ? m.content.crumbs.newPage : (labels[href] ?? m.content.crumbs.page);
       }
+      // /admin/continut/blog/{nou,categorii,<id>}
+      if (section === "contentBlog") {
+        if (previous !== null) return null;
+        if (raw === "nou") return m.blog.create.title;
+        if (raw === "categorii") return m.blog.categoriesTitle;
+        return labels[href] ?? m.blog.crumb;
+      }
+      // /admin/continut/mesaje/<id>: etichetă generică (subiectul e dată personală)
+      if (section === "contentContact") return previous === null ? m.contact.crumb : null;
+      // /admin/continut/intrebari-frecvente/{nou,<id>}
+      if (section === "contentFaq") {
+        if (previous !== null) return null;
+        return raw === "nou" ? m.faq.editor.createTitle : (labels[href] ?? m.faq.crumb);
+      }
+      // /admin/continut/bannere/<id>: numele bannerului
+      if (section === "contentBanners") {
+        if (previous !== null) return null;
+        return raw === "nou" ? m.banners.form.createTitle : (labels[href] ?? m.banners.crumb);
+      }
+      // /admin/produse/colectii/<id>: numele colecției (înregistrat de pagină)
+      if (section === "collections") {
+        if (previous !== null) return null;
+        return raw === "nou"
+          ? m.collections.form.createTitle
+          : (labels[href] ?? m.collections.crumb);
+      }
       if (section !== "allProducts") return null;
       // /admin/produse/import/istoric și /admin/produse/import/istoric/<id>
       if (raw === "istoric" && previous === "import") return m.productImport.history.title;

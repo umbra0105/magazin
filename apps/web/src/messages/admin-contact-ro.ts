@@ -1,0 +1,62 @@
+import { pluralRo } from "@ecom/shared/plural";
+
+/** Textele ecranelor «Conținut» → «Mesaje de contact» (Faza 16c). */
+export const adminContactRo = {
+  title: "Mesaje de contact",
+  description: (days: number) =>
+    `Mesajele trimise din pagina «Contact». Se șterg definitiv după ${pluralRo(days, "zi", "zile", "de zile")}.`,
+  readOnly: "Doar citire: nu ai drept de modificare a mesajelor.",
+  viewsLabel: "Vederi",
+  views: {
+    all: "Toate",
+    new: (count: number) => `Noi (${count})`,
+    read: "Citite",
+    resolved: "Rezolvate",
+    spam: "Spam",
+  },
+  status: { new: "Nou", read: "Citit", resolved: "Rezolvat", spam: "Spam" },
+  searchLabel: "Caută după nume sau email",
+  search: "Caută",
+  reset: "Resetează căutarea",
+  listLabel: "Mesajele de contact",
+  columns: { sender: "Expeditor", status: "Stare", subject: "Subiect", received: "Primit" },
+  noSubject: "Fără subiect",
+  empty: {
+    title: "Niciun mesaj",
+    description: "Mesajele trimise din pagina «Contact» apar aici.",
+    filtered: "Niciun mesaj nu se potrivește.",
+  },
+  pagination: {
+    label: "Paginare",
+    previous: "Înapoi",
+    next: "Înainte",
+    of: (page: number, count: number) => `Pagina ${page} din ${count}`,
+  },
+  detail: {
+    back: "Înapoi la mesaje",
+    name: "Nume",
+    email: "Email",
+    phone: "Telefon",
+    received: "Primit",
+    consent: "Acord",
+    consentValue: (date: string, version: string) => `${date}, textul versiunea ${version}`,
+    resolved: "Rezolvat de",
+    resolvedValue: (who: string, date: string) => `${who}, ${date}`,
+    messageLabel: "Textul mesajului",
+    markResolved: "Marchează rezolvat",
+    markRead: "Marchează citit",
+    markSpam: "Mută la spam",
+    delete: "Șterge",
+    deleteTitle: "Ștergi mesajul?",
+    deleteText: "Mesajul dispare definitiv.",
+    deleteConfirm: "Șterge mesajul",
+    deleteAll: "Șterge toate mesajele acestui email",
+    deleteAllHelp:
+      "Pentru o cerere de ștergere a datelor: șterge definitiv toate mesajele trimise de pe această adresă.",
+    deleteAllTitle: "Ștergi toate mesajele de pe această adresă?",
+    deleteAllText: "Toate mesajele trimise de pe adresa expeditorului dispar definitiv.",
+    deleteAllConfirm: "Șterge toate mesajele",
+  },
+  error: "Ceva nu a mers. Încearcă din nou.",
+  crumb: "Mesaj",
+} as const;

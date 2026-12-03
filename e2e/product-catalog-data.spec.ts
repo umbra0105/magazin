@@ -295,6 +295,26 @@ test.describe("atribute, relații și variante", () => {
     await expect(row).toContainText("89,90");
     await expect(row).toContainText("36");
 
+    // greutatea: grame întregi; se salvează și se citește din nou din bază
+    const editRow = page.getByRole("button", {
+      name: `Editează varianta ${base}-ALB`,
+      exact: true,
+    });
+    const weight = edit.getByLabel("Greutate (grame)");
+    await editRow.click();
+    await weight.fill("1500,5");
+    await edit.getByRole("button", { name: "Salvează varianta" }).click();
+    await expect(weight).toHaveAttribute("aria-invalid", "true");
+    await weight.fill("1500");
+    await edit.getByRole("button", { name: "Salvează varianta" }).click();
+    await expect(edit).toHaveCount(0);
+    await openProduct(page, tag, title);
+    await tab(page, "Variante").click();
+    await editRow.click();
+    await expect(weight).toHaveValue("1500");
+    await edit.getByRole("button", { name: "Anulează" }).click();
+    await expect(edit).toHaveCount(0);
+
     // ștergere explicită, cu confirmare
     await page.getByRole("button", { name: `Șterge varianta ${base}-ALBASTRU` }).click();
     const confirm = page.getByRole("dialog", { name: `Ștergi varianta «${base}-ALBASTRU»?` });

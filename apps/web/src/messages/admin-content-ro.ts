@@ -140,6 +140,11 @@ const blocks: Readonly<Record<BlockType, BlockTexts>> = {
     hints: { buttonHref: linkHint },
     choices: { imagePosition: { left: "În stânga", right: "În dreapta" } },
   },
+  blogPosts: {
+    name: "Din blog",
+    description: "Ultimele articole publicate. Apare doar cu blogul pornit și când are articole.",
+    fields: { title: "Titlu", text: "Text sub titlu", count: "Câte articole" },
+  },
   richText: {
     name: "Text liber",
     description: "Text formatat (titluri, liste, legături), fără imagini.",
@@ -422,6 +427,8 @@ export const adminContentRo = {
       brand: "Marcă",
       product: "Produs",
       url: "Adresă proprie",
+      blogPost: "Articol de blog",
+      blogCategory: "Categorie de blog",
     },
     url: "Adresa",
     urlHelp: linkHint,
