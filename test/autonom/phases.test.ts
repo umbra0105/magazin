@@ -32,7 +32,7 @@ const MODE_A = [
   "card-adauga-in-cos",
   "ci-instalare-browser",
 ];
-const MODE_B = ["8", "9", "10", "13", "14b", "14c", "15", "15b", "15c"];
+const MODE_B = ["8", "9", "10", "13", "14b", "14c", "15", "15b", "15c", "16d"];
 const MODE_C = ["6", "7", "18", "22"];
 
 describe("modurile fazelor (docs/20 §3)", () => {
@@ -431,8 +431,26 @@ describe("faza 16 întreagă nu se mai execută (spartă în 16a–16d și mini-
   it("nu are mod: poarta o refuză", () => {
     expect(modeOf("16")).toBeNull();
   });
+});
 
-  it("16d (mod B) nu e înregistrată încă: se înregistrează la pregătirea ei, cu linia utilizatorului din aprobări", () => {
-    expect(modeOf("16d")).toBeNull();
+describe("faza 16d (pagini legale cu versiuni, cookie-uri și consimțământ, modul B)", () => {
+  it("modul B (aprobarea utilizatorului); ramura faza-16d, etichetele pre-faza-16d și faza-16d-completa", () => {
+    expect(modeOf("16d")).toBe("B");
+    expect(branchOf("16d")).toBe("faza-16d");
+    expect(tagsOf("16d")).toEqual({ pre: "pre-faza-16d", done: "faza-16d-completa" });
+    expect(isValidPhaseId("16d")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("16d");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
   });
 });
