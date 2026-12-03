@@ -28,6 +28,7 @@
     "./cms-texts-ro": "./src/cms-texts-ro.ts",
     "./safe-link": "./src/safe-link.ts",
     "./legal": "./src/legal.ts",
+    "./cookies": "./src/cookies.ts",
     "./legal-texts-ro": "./src/legal-texts-ro.ts"
   }
 }

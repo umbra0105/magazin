@@ -1,0 +1,176 @@
+import { COOKIE_REGISTRY, findLegalPlaceholders, LEGAL_KINDS, legalPath } from "@ecom/shared";
+import { legalTitlesRo, WITHDRAWAL_FORM_HEADING_RO } from "@ecom/shared/legal-texts-ro";
+import { describe, expect, it } from "vitest";
+import { emptyLegalFacts, fullLegalFacts } from "../test-utils/legal-facts";
+import { legalPlaceholdersIn, sanitizeLegalHtml } from "./content";
+import { LEGAL_TEMPLATES, renderLegalDraft, templateStrings } from "./templates";
+
+/** Generatorul de ciorne (Faza 16d): doar din date; ce lipsește rămâne vizibil «de completat»; nimic scris de mână. */
+const full = (kind: (typeof LEGAL_KINDS)[number], over = {}) =>
+  renderLegalDraft(kind, fullLegalFacts(over));
+const empty = (kind: (typeof LEGAL_KINDS)[number]) => renderLegalDraft(kind, emptyLegalFacts());
+
+describe("șabloanele", () => {
+  it("câte unul pe tip, cu versiune și titlu din numele paginii", () => {
+    expect(Object.keys(LEGAL_TEMPLATES).sort()).toEqual([...LEGAL_KINDS].sort());
+    for (const kind of LEGAL_KINDS) {
+      const draft = empty(kind);
+      expect(draft.templateVersion, kind).toBeGreaterThanOrEqual(1);
+      expect(draft.title, kind).toBe(legalTitlesRo[kind]);
+      expect(draft.notes.length, kind).toBeGreaterThan(0);
+    }
+  });
+
+  it("niciun număr, termen, sumă sau adresă scrise în șabloane: vin din date", () => {
+    const strings = LEGAL_KINDS.flatMap((kind) => templateStrings(kind));
+    expect(strings.length).toBeGreaterThan(40);
+    for (const text of strings) {
+      const bare = text.replace(/\{\{[^}]*\}\}/g, "");
+      expect(bare, text).not.toMatch(/\d/);
+      expect(bare, text).not.toMatch(/@|https?:|\bSRL\b|\blei\b|\bRON\b/);
+    }
+  });
+
+  it("niciun act normativ citat (nu au fost verificate pe surse oficiale)", () => {
+    for (const kind of LEGAL_KINDS) {
+      const { html } = full(kind);
+      expect(html, kind).not.toMatch(
+        /\bOUG\b|\bLeg(?:ea|ii) nr\b|\bRegulamentul(?:ui)? \(|\bDirectiva \d|\bart\. ?\d|\bGDPR\b/,
+      );
+    }
+  });
+
+  it("textul iese deja curat din sanitizator și cu legături permise", () => {
+    for (const kind of LEGAL_KINDS) {
+      for (const draft of [empty(kind), full(kind)]) {
+        expect(sanitizeLegalHtml(draft.html), kind).toBe(draft.html);
+        expect(draft.html.length, kind).toBeGreaterThan(100);
+      }
+    }
+  });
+
+  it("aceleași date, același rezultat", () => {
+    for (const kind of LEGAL_KINDS) expect(full(kind)).toEqual(full(kind));
+  });
+});
+
+describe("date lipsă", () => {
+  it.each(["terms", "privacy", "returns", "gdpr", "anpc"] as const)(
+    "%s: datele firmei necompletate rămân «de completat», nu spații goale",
+    (kind) => {
+      const draft = empty(kind);
+      const found = legalPlaceholdersIn(draft.title, draft.html).join(" | ");
+      expect(found).toContain("denumirea firmei");
+      expect(found).toContain("emailul de contact");
+      // fără etichete urmate de nimic
+      expect(draft.html).not.toMatch(
+        /(?:cu sediul în|identificare fiscală|scrie la|scrie-ne la|email:|telefonic, la) *(?:,|\.|<\/)/i,
+      );
+    },
+  );
+
+  it("adresele ANPC, SAL și SOL lipsă sau nesigure rămân «de completat»", () => {
+    expect(findLegalPlaceholders(empty("anpc").html).join(" ")).toMatch(/ANPC/);
+    const unsafe = full("anpc", {
+      legal: { anpcUrl: "http://nesigur.example", salUrl: "javascript:x", odrUrl: "" },
+    });
+    expect(unsafe.html).not.toContain("nesigur.example");
+    expect(unsafe.html).not.toContain("javascript:");
+    expect(findLegalPlaceholders(unsafe.html).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("orice ciornă păstrează locuri pe care doar omul și avocatul le pot completa (nu se publică așa)", () => {
+    for (const kind of LEGAL_KINDS) {
+      const draft = full(kind);
+      expect(legalPlaceholdersIn(draft.title, draft.html).length, kind).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("datele din setări ajung în text", () => {
+  it("firma, contactul, termenele și limitele", () => {
+    const { html } = full("terms");
+    for (const value of [
+      "Magazinul Santinelă",
+      "Santinelă Comerț",
+      "RO-SANT-001",
+      "J-SANT-002",
+      "Strada Santinelei 3, Orașul Probă",
+      "contact@santinela.example",
+      "0700 000 111",
+      "RO00SANT0000000000000001",
+      "Banca Santinelă",
+      "33",
+      "România",
+      "10.000,00",
+      "5.000,00",
+      "1.234,00",
+      "Livrare până la poartă.",
+    ]) {
+      expect(html, value).toContain(value);
+    }
+    expect(html).toContain(`href="${legalPath("returns")}"`);
+    expect(findLegalPlaceholders(html).join(" ")).not.toMatch(/denumirea firmei|emailul|IBAN/);
+  });
+
+  it("metodele de plată și de livrare apar doar când sunt active", () => {
+    const on = full("terms").html;
+    expect(on).toContain("Netopia");
+    expect(on).toContain("Transfer bancar");
+    expect(on).toContain("Ridicare personală");
+    expect(on).toContain("Sameday");
+    const off = full("terms", {
+      cardProvider: null,
+      transfer: null,
+      pickupEnabled: false,
+      carrier: null,
+    }).html;
+    for (const word of [
+      "Netopia",
+      "Card online",
+      "Transfer bancar",
+      "Ridicare personală",
+      "Sameday",
+    ]) {
+      expect(off, word).not.toContain(word);
+    }
+  });
+
+  it("voucherele și punctele apar doar cu funcția pornită", () => {
+    expect(full("terms").html).toMatch(/voucher/i);
+    expect(full("returns").html).toMatch(/voucher/i);
+    expect(full("terms").html).toMatch(/puncte/i);
+    const off = { vouchers: null, loyalty: null };
+    expect(full("terms", off).html).not.toMatch(/voucher|puncte/i);
+    expect(full("returns", off).html).not.toMatch(/voucher/i);
+  });
+
+  it("magazinul neplătitor de TVA nu afirmă că prețurile includ TVA", () => {
+    expect(full("terms").html).toContain("includ TVA");
+    const company = { ...fullLegalFacts().company, isVatPayer: false };
+    expect(full("terms", { company }).html).not.toContain("includ TVA");
+  });
+
+  it("textul din setări nu poate strecura HTML", () => {
+    const company = { ...fullLegalFacts().company, legalName: '<script>x</script> "Firma" & fiii' };
+    const { html } = full("terms", { company });
+    expect(html).not.toContain("<script>");
+    expect(html).toContain("&lt;script&gt;");
+  });
+
+  it("politica de cookie-uri listează fiecare cookie din registrul din cod", () => {
+    const { html } = full("cookies");
+    for (const cookie of COOKIE_REGISTRY) expect(html, cookie.name).toContain(cookie.name);
+    expect(html).toContain("31 de zile");
+  });
+
+  it("politica de retur are la sfârșit formularul-model, cu datele firmei", () => {
+    const { html } = full("returns");
+    const at = html.indexOf(`<h2>${WITHDRAWAL_FORM_HEADING_RO}</h2>`);
+    expect(at).toBeGreaterThan(0);
+    const form = html.slice(at);
+    expect(form).toContain("Santinelă Comerț");
+    expect(form).toContain("contact@santinela.example");
+    expect(form.indexOf("<h2>", 1)).toBe(-1);
+  });
+});

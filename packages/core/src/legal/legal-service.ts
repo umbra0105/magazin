@@ -24,7 +24,9 @@ import {
   sanitizeLegalHtml,
 } from "./content";
 import { LegalError } from "./errors";
+import type { LegalFacts } from "./facts";
 import { ensureLegalDocument } from "./seed";
+import { changedLegalData, renderLegalDraft } from "./templates";
 
 /**
  * Paginile legale cu versiuni (Faza 16d). Citirea cere `legal.read`, ciornele `legal.write`, iar «revizuit juridic» și
@@ -39,6 +41,8 @@ export interface LegalDeps {
   /** Invalidare de cache (în aplicație: `revalidateTag`); un eșec nu anulează scrierea. */
   invalidate?: (tags: readonly string[]) => Promise<void> | void;
   now?: () => Date;
+  /** Datele din care se compun ciornele (setări, flag-uri, furnizori activi). Cerute doar de generator. */
+  facts?: () => Promise<LegalFacts>;
 }
 
 export type LegalVersionStatus = "draft" | "published" | "superseded";
@@ -69,7 +73,8 @@ export interface LegalVersionDetail extends LegalVersionSummary {
   effectiveFrom: Date | null;
   reviewedByUserId: string | null;
   generatedFromTemplate: number | null;
-  generatorData: unknown;
+  /** Ce a presupus generatorul (doar în administrare); gol pentru textul scris de mână. */
+  generatorNotes: string[];
 }
 
 const revision = z
@@ -97,6 +102,22 @@ const publishSchema = z.strictObject({
   changeSummary: required(LEGAL_SUMMARY_MAX, "Scrie pe scurt ce s-a schimbat."),
   expectedRevision: revision,
 });
+
+const generateSchema = z.strictObject({ replaceRevision: revision.optional() });
+
+/** Ce păstrează generatorul pe ciornă: datele folosite și presupunerile. */
+interface Generation {
+  facts: LegalFacts;
+  notes: string[];
+}
+
+function generationOf(data: unknown): Generation | null {
+  if (typeof data !== "object" || data === null) return null;
+  const { facts, notes } = data as Partial<Generation>;
+  return typeof facts === "object" && facts !== null && Array.isArray(notes)
+    ? { facts, notes }
+    : null;
+}
 
 const kindSchema = z.enum(LEGAL_KINDS, { error: "Tip de pagină necunoscut." });
 
@@ -137,7 +158,7 @@ const detailOf = (row: VersionRow): LegalVersionDetail => ({
   effectiveFrom: row.effectiveFrom,
   reviewedByUserId: row.reviewedByUserId,
   generatedFromTemplate: row.generatedFromTemplate,
-  generatorData: row.generatorData,
+  generatorNotes: generationOf(row.generatorData)?.notes ?? [],
 });
 
 const NO_REVIEW = { reviewedAt: null, reviewedByUserId: null, reviewNote: null } as const;
@@ -253,6 +274,74 @@ export class LegalService {
     return created;
   }
 
+  /**
+   * «Generează ciornă»: textul-model din datele de acum ale magazinului. Peste o ciornă existentă doar cu confirmare
+   * (revizia pe care a văzut-o apelantul); o versiune publicată nu se atinge niciodată.
+   */
+  async generate(
+    subject: PermissionSubject | null,
+    kind: unknown,
+    input: unknown = {},
+  ): Promise<{ id: string; versionNumber: number; revision: number }> {
+    assertCan(subject, "legal.write");
+    const wanted = parseKind(kind);
+    const { replaceRevision } = parseInput(generateSchema, input);
+    const facts = await this.facts();
+    const draft = renderLegalDraft(wanted, facts);
+    const text = {
+      title: draft.title,
+      contentHtml: draft.html,
+      generatedFromTemplate: draft.templateVersion,
+      generatorData: { facts, notes: draft.notes } as unknown as Prisma.InputJsonValue,
+    };
+    const result = await inTx(this.deps.db, async (tx) => {
+      const documentId = await ensureLegalDocument(tx, wanted);
+      await this.lockDocument(tx, documentId);
+      const rows = await tx.legalDocumentVersion.findMany({
+        where: { documentId },
+        orderBy: { versionNumber: "desc" },
+      });
+      const current = rows.find((row) => row.status === "draft");
+      const select = { id: true, versionNumber: true, revision: true } as const;
+      if (!current) {
+        const row = await tx.legalDocumentVersion.create({
+          data: {
+            ...text,
+            documentId,
+            versionNumber: (rows[0]?.versionNumber ?? 0) + 1,
+            createdBy: subject.userId,
+          },
+          select,
+        });
+        return { row, action: "legal.draft.create" };
+      }
+      if (replaceRevision === undefined) {
+        throw new LegalError(
+          "LEGAL_DRAFT_EXISTS",
+          "Există deja o ciornă. Confirmă că vrei s-o înlocuiești cu textul generat.",
+        );
+      }
+      if (current.revision !== replaceRevision) throw changed();
+      const row = await tx.legalDocumentVersion.update({
+        where: { id: current.id },
+        data: { ...text, revision: current.revision + 1, ...NO_REVIEW },
+        select,
+      });
+      return { row, action: "legal.draft.update" };
+    });
+    await this.record(subject, result.action, result.row.id, wanted, result.row.versionNumber);
+    return result.row;
+  }
+
+  /** Ce date s-au schimbat de la generarea versiunii (gol pentru textul scris de mână). Nu regenerează nimic. */
+  async changedSinceGeneration(subject: PermissionSubject | null, id: string): Promise<string[]> {
+    assertCan(subject, "legal.read");
+    const row = await this.load(this.deps.db, id);
+    const generation = generationOf(row.generatorData);
+    if (!generation) return [];
+    return changedLegalData(row.document.kind as LegalKind, generation.facts, await this.facts());
+  }
+
   /** Salvează textul ciornei. O schimbare șterge revizuirea; o salvare identică nu scrie nimic. */
   async saveDraft(
     subject: PermissionSubject | null,
@@ -336,6 +425,11 @@ export class LegalService {
   }
 
   // ---------------------------------------------------------------- interne
+
+  private facts(): Promise<LegalFacts> {
+    if (!this.deps.facts) throw new Error("generatorul paginilor legale cere datele magazinului");
+    return this.deps.facts();
+  }
 
   private async load(db: Db, id: string): Promise<VersionRow> {
     const row = await db.legalDocumentVersion.findUnique({ where: { id }, include: WITH_KIND });

@@ -1,4 +1,16 @@
+import type { CookiePurpose } from "./cookies";
 import type { LegalKind } from "./legal";
+
+/** La ce folosește fiecare cookie din registru (pentru politica de cookie-uri și pentru interfață). */
+export const cookiePurposesRo: Readonly<Record<CookiePurpose, string>> = {
+  cart: "ține coșul de cumpărături al vizitatorului care nu e autentificat",
+  orderAccess: "permite vederea paginii de confirmare imediat după plasarea comenzii",
+  consent: "reține alegerea despre cookie-uri",
+  session: "ține clientul sau personalul magazinului autentificat",
+};
+
+/** Titlul secțiunii cu formularul-model din politica de retur (de la el se imprimă formularul). */
+export const WITHDRAWAL_FORM_HEADING_RO = "Formular de retragere";
 
 /** Numele paginilor legale, folosite de administrare, de vitrină, de subsol și de ciornele noi. */
 export const legalTitlesRo: Readonly<Record<LegalKind, string>> = {
