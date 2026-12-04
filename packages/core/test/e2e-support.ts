@@ -4486,3 +4486,30 @@ export async function seedE2eStaleOffer(
   });
   return { token };
 }
+
+/** Capturi (Faza 16d): locurile «[de completat: …]» ale ciornei unui tip, înlocuite cu un text de probă, ca pagina să se poată publica. */
+export async function fillE2eLegalDraft(kind: string, sample: string): Promise<void> {
+  await withClient(async (db) => {
+    const result = await db.query(
+      `update legal_document_version v
+         set "contentHtml" = regexp_replace(v."contentHtml", '[[]de completat[^]]*[]]', $2, 'g'),
+             title = regexp_replace(v.title, '[[]de completat[^]]*[]]', $2, 'g'), "updatedAt" = now()
+       from legal_document d
+       where d.id = v."documentId" and d.kind = $1 and v.status = 'draft'`,
+      [kind, sample],
+    );
+    if (result.rowCount !== 1) throw new Error(`nu există exact o ciornă «${kind}»`);
+  });
+}
+
+/** Capturi: pornește sau oprește tema întunecată a vitrinei; întoarce valoarea dinainte. */
+export async function setE2eStorefrontDarkMode(enabled: boolean): Promise<boolean> {
+  const before = await withClient(async (db) => {
+    const found = await db.query(`select "darkMode" from branding where id = 'default'`);
+    if (found.rowCount !== 1) throw new Error("rândul Branding lipsește din baza de test");
+    await db.query(`update branding set "darkMode" = $1 where id = 'default'`, [enabled]);
+    return found.rows[0]?.darkMode === true;
+  });
+  await withRedis((redis) => redis.del("ecom:branding:v1"));
+  return before;
+}
