@@ -206,6 +206,8 @@ test("administratorul generează ciorna Termenilor, dar nu o poate marca revizui
 
   await row.getByRole("link").click();
   await page.waitForURL(`**${TERMS}`);
+  const crumbs = page.getByRole("navigation", { name: "Poziția în pagină" });
+  await expect(crumbs.locator("[aria-current=page]")).toHaveText("Termeni și condiții");
   await page.getByRole("button", { name: "Generează ciornă" }).click();
   await expect(announced(page)).toHaveText("Ciorna a fost generată.");
   await expect(warning(page)).toHaveText("Text template. Consultă un avocat înainte de lansare.");
@@ -292,6 +294,9 @@ test("proprietarul: fără revizuire nu se publică, cu loc necompletat se refuz
   // versiunea publicată se poate doar citi
   await page.locator('[data-legal-version="1"]').getByRole("link").click();
   await page.waitForURL(new RegExp(`${TERMS}/[a-z0-9]+$`));
+  await expect(
+    page.getByRole("navigation", { name: "Poziția în pagină" }).locator("[aria-current=page]"),
+  ).toHaveText("Versiunea 1");
   await expect(page.getByRole("main")).toContainText(draftText);
   await expect(page.getByRole("main")).toContainText(`Schimbarea 1 ${tag}`);
   await expect(page.getByRole("textbox")).toHaveCount(0);

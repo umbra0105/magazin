@@ -3,7 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { detailCrumbLabel } from "@/lib/admin-crumbs";
+import { detailCrumbLabel, legalCrumbLabel } from "@/lib/admin-crumbs";
 import { breadcrumbsFor } from "@/lib/admin-nav";
 import { getMessages } from "@/messages";
 import { useCrumbLabels } from "./crumb-labels";
@@ -36,6 +36,10 @@ export function Breadcrumbs() {
         if (raw === "nou") return m.blog.create.title;
         if (raw === "categorii") return m.blog.categoriesTitle;
         return labels[href] ?? m.blog.crumb;
+      }
+      // /admin/continut/pagini-legale/<tip>[/<id>]: numele paginii, apoi «Versiunea N»
+      if (section === "contentLegal") {
+        return legalCrumbLabel(raw, previous, href, labels, m.legal.history);
       }
       // /admin/continut/mesaje/<id>: etichetă generică (subiectul e dată personală)
       if (section === "contentContact") return previous === null ? m.contact.crumb : null;
