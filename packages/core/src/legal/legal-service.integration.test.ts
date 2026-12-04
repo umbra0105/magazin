@@ -523,6 +523,37 @@ describe("citirea publică și starea din listă", () => {
     });
   });
 
+  it("lista publică ține doar versiunea publicată: nici cea înlocuită, nici ciorna care o urmează", async () => {
+    await inWorld(async (w) => {
+      await publish(w);
+      await publish(w, "<p>A doua.</p>");
+      await w.service.createDraft(w.owner, "terms");
+      expect(
+        (await readPublishedLegalVersions(w.tx)).map((row) => [row.kind, row.versionNumber]),
+      ).toEqual([["terms", 2]]);
+      expect((await readPublishedLegal(w.tx, "terms"))?.versionNumber).toBe(2);
+    });
+  });
+
+  it("o versiune cerută după număr e exact aceea; o ciornă sau un număr inexistent nu dau nimic", async () => {
+    await inWorld(async (w) => {
+      await publish(w, "<p>Prima.</p>");
+      await publish(w, "<p>A doua.</p>");
+      await w.service.createDraft(w.owner, "terms");
+      for (const [number, text] of [
+        [1, "<p>Prima.</p>"],
+        [2, "<p>A doua.</p>"],
+      ] as const) {
+        const found = await w.service.versionByNumber(w.owner, "terms", number);
+        expect([found?.versionNumber, found?.contentHtml]).toEqual([number, text]);
+      }
+      for (const missing of [3, 4, 0, 1.5]) {
+        expect(await w.service.versionByNumber(w.owner, "terms", missing)).toBeNull();
+      }
+      expect(await w.service.versionByNumber(w.owner, "privacy", 1)).toBeNull();
+    });
+  });
+
   it("lista celor șase tipuri, cu publicata și ciorna fiecăruia", async () => {
     await inWorld(async (w) => {
       await publish(w);
