@@ -85,6 +85,13 @@ describe("visibleNav", () => {
     }
   });
 
+  it("paginile legale: doar rolurile cu legal.read (Owner și Admin)", () => {
+    for (const role of ["owner", "admin"]) expect(contentFor(role), role).toContain("contentLegal");
+    for (const role of ["manager", "editor", "support", "warehouse", "accountant"]) {
+      expect(contentFor(role, ["blog", "faq"]), role).not.toContain("contentLegal");
+    }
+  });
+
   it("Panoul e vizibil oricărui rol cu acces în admin", () => {
     for (const role of DEFAULT_ROLES) expect(idsFor(role.key), role.key).toContain("dashboard");
   });

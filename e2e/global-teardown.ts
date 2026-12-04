@@ -5,6 +5,7 @@ import {
   removeAllE2eVouchers,
   removeE2eDemoCarrier,
   removeE2eDemoInvoicing,
+  removeE2eLegalVersions,
   removeE2eStock,
 } from "../packages/core/test/e2e-support";
 import { cleanupE2eUsers } from "../packages/db/test/cleanup-e2e-users";
@@ -27,6 +28,7 @@ export default async function globalTeardown(): Promise<void> {
   const orders = await removeAllE2eOrders();
   // voucherele rămase fără comandă și produsul «Voucher cadou» (după comenzi, care le referă)
   await removeAllE2eVouchers();
+  await removeE2eLegalVersions();
   if (orders > 0) console.log(`[e2e] șterse ${orders} comenzi E2E rămase`);
   const storage = process.env["E2E_STORAGE_DIR"];
   if (storage && /ecom-e2e-storage$/.test(storage)) {

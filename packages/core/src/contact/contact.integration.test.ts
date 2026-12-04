@@ -6,6 +6,8 @@ import { AuditService } from "../audit/audit-service";
 import { MemoryCounterStore } from "../auth/counter-store";
 import { INTERNAL_RECIPIENTS_SETTING } from "../email/order-email-triggers";
 import { roleSubject } from "../test-utils/cms-fixtures";
+import { wipeLegalVersions } from "../test-utils/legal-fixtures";
+import { publishLegalForTest } from "../test-utils/legal-publish";
 import { MemoryAudit } from "../test-utils/memory-audit";
 import { inRolledBackTransaction, type TestTx } from "../test-utils/rollback";
 import { ContactService, type ContactLimits } from "./contact-service";
@@ -32,6 +34,7 @@ const LIMITS: ContactLimits = {
 const TEMPLATE = "internal.contact_message";
 
 async function world(tx: TestTx, recipients: string[] = ["echipa@exemplu.test"]) {
+  await wipeLegalVersions(tx);
   await tx.contactMessage.deleteMany({});
   await tx.emailDispatch.deleteMany({ where: { template: TEMPLATE } });
   await tx.setting.upsert({
@@ -424,5 +427,24 @@ describe("constrângerile tabelului", () => {
         "contact_message_lengths_check",
       );
     }
+  });
+});
+
+describe("acordul de lângă bifă și politica de confidențialitate (Faza 16d)", () => {
+  it("cu politica publicată, mesajul păstrează versiunea ei; fără, versiunea textului de azi", async () => {
+    await run(async (c) => {
+      await publishLegalForTest(c.tx, "terms", () => NOW);
+      await send(c, { email: "unu@exemplu.test" });
+      await publishLegalForTest(c.tx, "privacy", () => NOW);
+      await send(c, { email: "doi@exemplu.test" });
+      await publishLegalForTest(c.tx, "privacy", () => NOW);
+      await send(c, { email: "trei@exemplu.test" });
+      const versions = new Map(
+        (await stored(c)).map((message) => [message.email, message.consentTextVersion]),
+      );
+      expect(versions.get("unu@exemplu.test")).toBe("test-1");
+      expect(versions.get("doi@exemplu.test")).toBe("privacy=1");
+      expect(versions.get("trei@exemplu.test")).toBe("privacy=2");
+    });
   });
 });

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CHECKOUT_TERMS_CONSENT, consentSnapshot, readDigitalSettings } from "@ecom/core";
+import { consentSnapshot, readCheckoutConsent, readDigitalSettings } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { Container, storeButtonVariants } from "@ecom/ui";
 import { CheckoutFlow } from "@/components/storefront/checkout/checkout-flow";
@@ -84,13 +84,15 @@ export default async function CheckoutPage() {
     ? consentSnapshot((await readDigitalSettings(getDb())).consentText)
     : null;
 
-  const [counties, bank, transferDeadline, shipping, initial] = await Promise.all([
+  const [counties, bank, transferDeadline, shipping, initial, consent] = await Promise.all([
     getGeoService().counties(),
     readBankDetails(),
     transferDeadlineText(),
     getSettings().getGroup("shipping"),
     // punctele de primit apar din prima clipă în sumar; le calculează nucleul, la fiecare cerere (pagina nu se pune în cache)
     getCheckoutService().preview({ owner, destination: null }),
+    // acordul valabil acum, din bază (Faza 16d); plasarea îl verifică din nou
+    readCheckoutConsent(getDb()),
   ]);
 
   return (
@@ -99,7 +101,11 @@ export default async function CheckoutPage() {
       <CheckoutFlow
         counties={counties.map((county) => ({ code: county.code, label: county.name }))}
         cart={cart}
-        consent={{ text: CHECKOUT_TERMS_CONSENT.text, version: CHECKOUT_TERMS_CONSENT.version }}
+        consent={{
+          text: consent.text,
+          version: consent.version,
+          versioned: consent.pages !== null,
+        }}
         bank={bank}
         transferDeadline={transferDeadline}
         groundNotice={shipping.groundLevelNotice}

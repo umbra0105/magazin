@@ -343,6 +343,9 @@ export const adminOrdersRo = {
       none: "—",
       consent: (version: string, when: string) =>
         `Termeni acceptați (versiunea ${version}) pe ${when}`,
+      viewConsent: "Vezi textul acceptat",
+      consentTerms: (version: number) => `Termeni și condiții, versiunea ${version}`,
+      consentPrivacy: (version: number) => `Politica de confidențialitate, versiunea ${version}`,
       hidden: "Nu ai permisiunea să vezi datele personale ale clientului.",
     },
     notes: {

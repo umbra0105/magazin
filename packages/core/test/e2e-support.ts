@@ -1,7 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
 import { Client } from "pg";
 import { Redis } from "ioredis";
-import { assertTestDatabase, assertTestRedis } from "../../../test/support/test-env";
+import {
+  assertTestDatabase,
+  assertTestRedis,
+  isTestDatabaseName,
+} from "../../../test/support/test-env";
 
 /**
  * Ajutoare pentru testele E2E, care pregătesc starea direct în baza de TEST (după ce conturile se
@@ -4419,4 +4423,93 @@ export async function seedE2e16cCaptures(
     }
   });
   return ids;
+}
+
+/**
+ * Golește versiunile paginilor legale din baza de TEST: o versiune publicată nu se poate șterge, iar golirea întregii
+ * tabele nu pornește triggerul de rând (decizia utilizatorului, 2026-12-03). Garda verifică numele REAL al bazei.
+ * Singurul alt loc cu voie e suportul testelor de integrare (testul de arhitectură `legal-versions`).
+ */
+export async function removeE2eLegalVersions(): Promise<void> {
+  await withClient(async (db) => {
+    const current = await db.query("select current_database() as name");
+    const name = (current.rows[0]?.name as string | undefined) ?? "";
+    if (!isTestDatabaseName(name)) {
+      throw new Error(`REFUZ să golesc versiunile paginilor legale pe baza «${name}»`);
+    }
+    await db.query('TRUNCATE TABLE "legal_document_version"');
+  });
+}
+
+/**
+ * O ofertă de plată ACTIVĂ scrisă direct în baza de test, cu un preț înghețat care nu mai e cel din catalog (la plată e
+ * «învechită»). Scrisă fără ecranele de admin, ca serviciul de oferte al serverului să fie creat de pagina clientului. Se
+ * șterge odată cu comenzile fișierului (`removeE2eOrders({ tag })`, după email).
+ */
+export async function seedE2eStaleOffer(
+  tag: string,
+  product: E2eCartProduct,
+): Promise<{ token: string }> {
+  const token = randomBytes(32).toString("base64url");
+  const id = `e2eoferta${randomBytes(8).toString("hex")}`;
+  const shipping = {
+    fullName: "Ion Popescu",
+    phone: "+40722123456",
+    countyCode: 1,
+    localityCode: 1026,
+    countyName: "Alba",
+    localityName: "Alba Iulia",
+    street: "Str. Exemplu 1",
+    postalCode: "510005",
+    country: "RO",
+  };
+  await withClient(async (db) => {
+    await db.query(
+      `insert into order_offer (id, number, "tokenHash", "expiresAt", "creatorId", "creatorLabel", email, phone, shipping,
+         "shippingOfferCode", "shippingKind", "subtotalMinor", "shippingMinor", "taxMinor", "totalMinor", "taxRateBps", "updatedAt")
+       values ($1, $2, $3, $4, 'e2e', 'E2E', $5, '+40722123456', $6, 'demo:courier', 'courier', 100, 2500, 451, 2600, 2100, now())`,
+      [
+        id,
+        `OF-E2E-${randomBytes(4).toString("hex")}`,
+        createHash("sha256").update(token).digest("hex"),
+        new Date(Date.now() + 3 * 86_400_000),
+        `oferta-${tag}${E2E_ORDER_EMAIL_DOMAIN}`,
+        JSON.stringify(shipping),
+      ],
+    );
+    await db.query(
+      `insert into order_offer_line (id, "offerId", "variantId", sku, title, quantity, "unitSymbol", "unitPriceMinor",
+         "lineTotalMinor", "vatMinor", state, position)
+       values ($1, $2, $3, $4, $5, 10000, 'buc', 100, 100, 17, 'in_stock', 0)`,
+      [`${id}l`, id, product.variantId, product.sku, product.title],
+    );
+  });
+  return { token };
+}
+
+/** Capturi (Faza 16d): locurile «[de completat: …]» ale ciornei unui tip, înlocuite cu un text de probă, ca pagina să se poată publica. */
+export async function fillE2eLegalDraft(kind: string, sample: string): Promise<void> {
+  await withClient(async (db) => {
+    const result = await db.query(
+      `update legal_document_version v
+         set "contentHtml" = regexp_replace(v."contentHtml", '[[]de completat[^]]*[]]', $2, 'g'),
+             title = regexp_replace(v.title, '[[]de completat[^]]*[]]', $2, 'g'), "updatedAt" = now()
+       from legal_document d
+       where d.id = v."documentId" and d.kind = $1 and v.status = 'draft'`,
+      [kind, sample],
+    );
+    if (result.rowCount !== 1) throw new Error(`nu există exact o ciornă «${kind}»`);
+  });
+}
+
+/** Capturi: pornește sau oprește tema întunecată a vitrinei; întoarce valoarea dinainte. */
+export async function setE2eStorefrontDarkMode(enabled: boolean): Promise<boolean> {
+  const before = await withClient(async (db) => {
+    const found = await db.query(`select "darkMode" from branding where id = 'default'`);
+    if (found.rowCount !== 1) throw new Error("rândul Branding lipsește din baza de test");
+    await db.query(`update branding set "darkMode" = $1 where id = 'default'`, [enabled]);
+    return found.rows[0]?.darkMode === true;
+  });
+  await withRedis((redis) => redis.del("ecom:branding:v1"));
+  return before;
 }

@@ -1,3 +1,5 @@
+import { SESSION_COOKIE_NAME } from "@ecom/shared/cookies";
+
 /**
  * Prezența cookie-ului de sesiune Better Auth, pentru middleware (Edge). Citim numele direct, fără
  * `better-auth/cookies`: importul acela aduce `jose` în bundle-ul Edge (avertismente la build).
@@ -6,7 +8,7 @@
  * `useSecureCookies` e activ (producție). Un test de integrare verifică numele față de cel real
  * din instanța Better Auth, pentru ambele variante.
  */
-export const SESSION_COOKIE_NAME = "better-auth.session_token";
+export { SESSION_COOKIE_NAME };
 export const SECURE_COOKIE_PREFIX = "__Secure-";
 
 const NAMES = new Set([SESSION_COOKIE_NAME, `${SECURE_COOKIE_PREFIX}${SESSION_COOKIE_NAME}`]);

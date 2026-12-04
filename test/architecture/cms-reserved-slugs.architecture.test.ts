@@ -17,15 +17,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const APP = join(root, "apps/web/src/app");
 
 /** Adresele de conținut planificate: LIBERE pentru pagini; dacă apare o rută în cod cu un asemenea nume, trebuie decis. */
-const FREE_FOR_PAGES = [
-  "despre-noi",
-  "livrare-si-plata",
-  "garantii",
-  "politica-cookie-uri",
-  "politica-de-retur",
-  "gdpr",
-  "anpc",
-];
+const FREE_FOR_PAGES = ["despre-noi", "livrare-si-plata", "garantii", "gdpr", "anpc"];
 
 export interface Dir {
   name: string;

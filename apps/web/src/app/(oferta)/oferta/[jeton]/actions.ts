@@ -1,9 +1,9 @@
 "use server";
 
 import { z } from "zod";
-import { OfferError } from "@ecom/core";
-import { DomainError, ValidationError, getLogger } from "@ecom/shared";
+import { getLogger } from "@ecom/shared";
 import { allowCheckoutRequest, setOrderAccessCookie } from "@/lib/checkout";
+import { isDomainError, isValidationError } from "@/lib/domain-error";
 import { getOfferService } from "@/lib/offers";
 import { getCardPayments } from "@/lib/payments";
 
@@ -14,7 +14,11 @@ import { getCardPayments } from "@/lib/payments";
  */
 export type PayOfferResult =
   | { ok: true; redirect: string }
-  | { ok: false; code: "consent" | "unavailable" | "cardUnavailable" | "rateLimited" | "failed" };
+  | {
+      ok: false;
+      code:
+        "consent" | "consentChanged" | "unavailable" | "cardUnavailable" | "rateLimited" | "failed";
+    };
 
 const input = z.object({
   token: z.string().min(1).max(100),
@@ -35,12 +39,14 @@ export async function payOfferAction(raw: unknown): Promise<PayOfferResult> {
     const started = await getCardPayments().initiate(result.paymentId);
     return { ok: true, redirect: started.kind === "redirect" ? started.redirect.url : page };
   } catch (error) {
-    if (error instanceof ValidationError) return { ok: false, code: "consent" };
-    if (error instanceof OfferError) {
+    if (isValidationError(error)) return { ok: false, code: "consent" };
+    if (isDomainError(error) && error.code === "CHECKOUT_CONSENT_CHANGED") {
+      return { ok: false, code: "consentChanged" };
+    }
+    if (isDomainError(error)) {
       if (error.code === "OFFER_CARD_UNAVAILABLE") return { ok: false, code: "cardUnavailable" };
       return { ok: false, code: "unavailable" };
     }
-    if (error instanceof DomainError) return { ok: false, code: "unavailable" };
     getLogger().error({ err: error }, "plata ofertei a eșuat");
     return { ok: false, code: "failed" };
   }
@@ -68,7 +74,7 @@ export async function continueOfferPaymentAction(raw: unknown): Promise<Continue
     const retry = await getCardPayments().issueRetryToken(continuation.orderId);
     return { ok: true, redirect: `/comanda/plateste/${encodeURIComponent(retry.token)}` };
   } catch (error) {
-    if (error instanceof DomainError) return { ok: false, code: "unavailable" };
+    if (isDomainError(error)) return { ok: false, code: "unavailable" };
     getLogger().error({ err: error }, "continuarea plății ofertei a eșuat");
     return { ok: false, code: "failed" };
   }

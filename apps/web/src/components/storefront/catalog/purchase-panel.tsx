@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { WishlistButton } from "../account/wishlist-button";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { StoreButton, StorePill, type StorePillTone } from "@ecom/ui";
@@ -68,8 +69,11 @@ export function PurchasePanel({
   wishlist = false,
   loyalty = false,
   giftVoucher,
+  privacyHref = null,
 }: {
   productTitle: string;
+  /** Politica de confidențialitate, doar când e publicată: formularul «Anunță-mă» leagă spre ea. */
+  privacyHref?: string | null;
   /** Faza 15c: produsul e voucherul cadou; adăugarea cere destinatarul (și, opțional, un mesaj). */
   giftVoucher?: { messageMax: number };
   /** Programul de puncte e pornit din flag: se cere și se arată «Primești X puncte». */
@@ -406,7 +410,22 @@ export function PurchasePanel({
               <StoreButton type="submit" disabled={notify === "sending"}>
                 {notify === "sending" ? m.notifySending : m.notifySubmit}
               </StoreButton>
-              <p className="text-sm text-ink-secondary">{m.notifyPrivacy}</p>
+              <p className="text-sm text-ink-secondary">
+                {m.notifyPrivacy}
+                {privacyHref ? (
+                  <>
+                    {" "}
+                    <Link
+                      href={privacyHref}
+                      target="_blank"
+                      rel="noopener"
+                      className="underline underline-offset-4"
+                    >
+                      {m.notifyPrivacyLink}
+                    </Link>
+                  </>
+                ) : null}
+              </p>
             </>
           )}
         </form>

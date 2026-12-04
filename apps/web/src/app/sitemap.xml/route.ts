@@ -1,9 +1,10 @@
 import { loadEnv } from "@ecom/config";
 import { CmsPublicReader, isReservedPageSlug } from "@ecom/core";
 import { getDb } from "@ecom/db";
-import { getLogger } from "@ecom/shared";
+import { getLogger, legalPath } from "@ecom/shared";
 import { blogSitemap } from "@/lib/blog";
 import { faqInSitemap } from "@/lib/faq";
+import { getPublishedLegalLinks } from "@/lib/legal-public";
 import { getCatalogReader } from "@/lib/storefront-catalog";
 import { renderSitemap, type SitemapEntry } from "@/lib/seo-files";
 import {
@@ -35,17 +36,23 @@ async function contentPages() {
 /** Sitemap-ul catalogului din date reale: adresa canonică a fiecărui produs, categorie și marcă, cu `lastmod` și imaginea principală. */
 export async function GET(): Promise<Response> {
   const base = loadEnv().APP_URL.replace(/\/+$/, "");
-  const [source, pages, blog, faq] = await Promise.all([
+  const [source, pages, blog, faq, legal] = await Promise.all([
     getCatalogReader().listSitemapSource(),
     contentPages(),
     blogSitemap(),
     faqInSitemap(),
+    getPublishedLegalLinks(),
   ]);
   const entries: SitemapEntry[] = [
     { loc: `${base}/` },
     { loc: `${base}${SHOP_PATH}` },
     { loc: `${base}${CONTACT_PATH}` },
     ...pages.map((p) => ({ loc: `${base}/${p.slug}`, lastmod: p.publishedAt })),
+    // paginile legale: doar cele publicate (cele fără publicare sunt «noindex»)
+    ...legal.map((p) => ({
+      loc: `${base}${legalPath(p.kind)}`,
+      lastmod: new Date(p.publishedAt),
+    })),
     ...(faq ? [{ loc: `${base}${FAQ_PATH}` }] : []),
     // doar cu flag-ul `blog` pornit; doar articolele vizibile acum
     ...(blog

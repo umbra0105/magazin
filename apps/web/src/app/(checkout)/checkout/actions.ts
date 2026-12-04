@@ -2,7 +2,6 @@
 
 import { z } from "zod";
 import {
-  OrderError,
   PAYMENT_METHODS,
   readPickupHours,
   validateCui,
@@ -10,7 +9,7 @@ import {
   type LocalityOption,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
-import { DomainError, getLogger, localDateTime } from "@ecom/shared";
+import { getLogger, localDateTime } from "@ecom/shared";
 import { resolveCartOwner, resolveOwnerForWrite } from "@/lib/cart";
 import {
   allowCheckoutRequest,
@@ -21,6 +20,7 @@ import {
   setOrderAccessCookie,
 } from "@/lib/checkout";
 import { toCheckoutPreviewDto, type CheckoutPreviewDto } from "@/lib/checkout-dto";
+import { isDomainError } from "@/lib/domain-error";
 import { getCardPayments } from "@/lib/payments";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { voucherAttempts } from "@/lib/voucher-attempts";
@@ -105,7 +105,7 @@ export async function previewCheckoutAction(input: unknown): Promise<PreviewActi
           : dto,
     };
   } catch (error) {
-    if (error instanceof DomainError) return { ok: false, code: "invalid_input" };
+    if (isDomainError(error)) return { ok: false, code: "invalid_input" };
     getLogger().error(
       { err: loggableCheckoutError(error, parsed.data.voucherCode !== undefined) },
       "previzualizarea checkout-ului a eșuat",
@@ -204,21 +204,20 @@ export async function placeOrderAction(input: unknown): Promise<PlaceActionResul
     }
     return { ok: true, number: result.number };
   } catch (error) {
-    if (error instanceof DomainError) {
+    if (isDomainError(error)) {
       if (error.code === "VOUCHER_INVALID") await attempts?.recordFailure();
       const issues = (error.details as { issues?: Array<{ path: string }> } | undefined)?.issues;
       const refresh =
         error.code.startsWith("VOUCHER_") ||
-        ((error instanceof OrderError || error.code === "LOYALTY_INSUFFICIENT_POINTS") &&
-          [
-            "ORDER_TOTAL_CHANGED",
-            "ORDER_CART_CHANGED",
-            "ORDER_OFFER_UNAVAILABLE",
-            "ORDER_PAYMENT_METHOD_UNAVAILABLE",
-            "ORDER_POINTS_UNAVAILABLE",
-            "ORDER_POINTS_INVALID",
-            "LOYALTY_INSUFFICIENT_POINTS",
-          ].includes(error.code));
+        [
+          "ORDER_TOTAL_CHANGED",
+          "ORDER_CART_CHANGED",
+          "ORDER_OFFER_UNAVAILABLE",
+          "ORDER_PAYMENT_METHOD_UNAVAILABLE",
+          "ORDER_POINTS_UNAVAILABLE",
+          "ORDER_POINTS_INVALID",
+          "LOYALTY_INSUFFICIENT_POINTS",
+        ].includes(error.code);
       return fail(error.code, { fields: issues?.map((issue) => issue.path) ?? [], refresh });
     }
     getLogger().error(

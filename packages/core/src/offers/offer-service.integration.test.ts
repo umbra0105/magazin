@@ -3,6 +3,8 @@ import { afterAll, describe, expect, it } from "vitest";
 import { getDb } from "@ecom/db";
 import { CHECKOUT_TERMS_CONSENT } from "../orders/consent";
 import { NOW, codeOf, orderOf, q, type Harness } from "../test-utils/checkout-fixtures";
+import { wipeLegalVersions } from "../test-utils/legal-fixtures";
+import { publishLegalForTest } from "../test-utils/legal-publish";
 import { cardHarness } from "../test-utils/payment-fixtures";
 import { OfferService, type OfferDraftInput } from "./offer-service";
 
@@ -688,6 +690,42 @@ describe("«Duplică» din comandă", () => {
   it("o comandă inexistentă nu se poate duplica", async () => {
     await withOffers(async ({ offers }) => {
       expect(await codeOf(offers.draftFromOrder("nu-exista"))).toBe("ORDER_NOT_FOUND");
+    });
+  });
+});
+
+describe("oferta și acordul pe versiunile paginilor legale (Faza 16d)", () => {
+  const clock = () => NOW;
+
+  it("cu ambele pagini publicate: un acord vechi nu plătește și oferta rămâne activă; cel curent ajunge pe comandă", async () => {
+    await withOffers(async ({ h, offers, draft }) => {
+      await wipeLegalVersions(h.tx);
+      const a = await h.product({ physical: "10" });
+      const created = await offers.create(
+        draft([{ variantId: a.variantId, quantity: "1" }]),
+        ACTOR,
+      );
+      await publishLegalForTest(h.tx, "terms", clock);
+      await publishLegalForTest(h.tx, "privacy", clock);
+
+      expect(await codeOf(offers.convert(created.token, CONSENT))).toBe("CHECKOUT_CONSENT_CHANGED");
+      expect(
+        (await h.tx.orderOffer.findUniqueOrThrow({ where: { id: created.offerId } })).status,
+      ).toBe("active");
+      expect(await h.tx.order.count({ where: { email: "client@exemplu.ro" } })).toBe(0);
+      expect(await h.tx.stockReservation.count({ where: { variantId: a.variantId } })).toBe(0);
+
+      const seen = { accepted: true as const, version: "terms=1;privacy=1" };
+      const result = await offers.convert(created.token, seen);
+      const order = await orderOf(h.tx, result.orderId);
+      expect(order.termsConsentVersion).toBe("terms=1;privacy=1");
+      expect(order.termsConsentText).toContain("(versiunea 1)");
+      expect(order.totalMinor).toBe(created.totals.totalMinor);
+
+      // o publicare ulterioară nu împiedică întoarcerea la comanda existentă
+      await publishLegalForTest(h.tx, "terms", clock);
+      const again = await offers.convert(created.token, seen);
+      expect(again).toMatchObject({ orderId: result.orderId, replayed: true });
     });
   });
 });

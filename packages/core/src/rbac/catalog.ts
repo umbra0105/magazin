@@ -55,6 +55,10 @@ export const PERMISSIONS = {
   "content.write": "Editează conținutul (CMS, blog, SEO)",
   "contact.read": "Vede mesajele din formularul de contact (date personale)",
   "contact.write": "Marchează, mută la spam și șterge mesajele de contact",
+  "legal.read": "Vede paginile legale: versiuni, ciorne și textul acceptat pe comandă",
+  "legal.write": "Creează, generează și editează ciornele paginilor legale",
+  "legal.publish":
+    "Marchează o ciornă «revizuit juridic» și publică paginile legale; doar Owner (publicarea nu se poate anula)",
   "media.read": "Vede biblioteca media și poate alege fișiere în formulare",
   "media.write": "Încarcă și șterge fișiere media",
   "payments.read": "Vede plățile cu card, rambursările și ce necesită atenție",
@@ -111,9 +115,10 @@ export const DEFAULT_ROLES: readonly RoleDefinition[] = [
     key: "admin",
     name: "Admin",
     description:
-      "Tot, mai puțin actualizări de sistem, chei de integrare, chei de plăți și serverul SMTP",
+      "Tot, mai puțin actualizări de sistem, chei de integrare, chei de plăți, serverul SMTP și publicarea paginilor legale",
     permissions: ALL.filter(
       (p) =>
+        p !== "legal.publish" &&
         p !== "system.update" &&
         p !== "integrations.write" &&
         p !== "payments.configure" &&

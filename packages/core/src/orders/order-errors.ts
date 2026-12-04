@@ -6,6 +6,8 @@ export const ORDER_ERROR_CODES = [
   "ORDER_CART_NOT_READY",
   "ORDER_CART_CHANGED",
   "ORDER_TOTAL_CHANGED",
+  /** Faza 16d: acordul a fost dat pe alte versiuni ale paginilor legale decât cele publicate acum. */
+  "CHECKOUT_CONSENT_CHANGED",
   /** Rămâne pentru ofertele de plată (`OFFER_DIGITAL_NOT_SUPPORTED`); checkout-ul nu îl mai întoarce din Faza 14c. */
   "ORDER_DIGITAL_NOT_SUPPORTED",
   /** Faza 14c: coșul are produse digitale, iar cumpărătorul nu e autentificat (oaspetele merge la autentificare, coșul se păstrează). */
