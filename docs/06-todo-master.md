@@ -592,7 +592,7 @@ Scopul (deciziile utilizatorului, 2026-12-03; orice abatere de la ele = 🛑). S
 - [x] _(`89f297a`; probat cu scripturi de probă din harness)_ **Mecanismul de scripturi cu consimțământ** (registru de scripturi terțe și `ConsentGate`): scripturile pornesc doar după acord și se opresc la retragere; **blocare efectivă** dovedită pe build de producție cu un script de test (în 16d nu există scripturi reale)
 - [x] _(`89f297a`; fără etichetă Google reală în această fază)_ **Consent Mode v2**: modul pur cu cele șapte semnale, implicit `denied`; se desenează doar când registrul are o etichetă Google activă
 - [x] _(`89f297a`, legătura spre politică în `a5322ec`; 163 px în loc de 241 px la 390 px)_ **Bannerul de cookie-uri**: legătura spre politica de cookie-uri doar când e publicată; compact pe telefon (390 px), cu «Refuz» la fel de vizibil ca «Acceptă tot»
-- [~] E2E pe build de producție, cel puțin 20 de mutanți manuali pe logica critică, capturi la 390 și 1440 px în ambele teme, documentație și `docs/VERIFICARI.md`
+- [x] _(`63191e9`, `6bb94ee`, `f2866ab`; 30 de mutanți uciși, capturile în `local-data/capturi-16d/`)_ E2E pe build de producție, cel puțin 20 de mutanți manuali pe logica critică, capturi la 390 și 1440 px în ambele teme, documentație și `docs/VERIFICARI.md`
 - [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după aprobarea utilizatorului și «am verificat, continuă»
 
 ## Mini-fază «utilizatori și roluri» (mod B, se înregistrează la pregătirea ei)
