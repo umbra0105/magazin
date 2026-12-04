@@ -14,7 +14,11 @@ import { getCardPayments } from "@/lib/payments";
  */
 export type PayOfferResult =
   | { ok: true; redirect: string }
-  | { ok: false; code: "consent" | "unavailable" | "cardUnavailable" | "rateLimited" | "failed" };
+  | {
+      ok: false;
+      code:
+        "consent" | "consentChanged" | "unavailable" | "cardUnavailable" | "rateLimited" | "failed";
+    };
 
 const input = z.object({
   token: z.string().min(1).max(100),
@@ -36,6 +40,9 @@ export async function payOfferAction(raw: unknown): Promise<PayOfferResult> {
     return { ok: true, redirect: started.kind === "redirect" ? started.redirect.url : page };
   } catch (error) {
     if (isValidationError(error)) return { ok: false, code: "consent" };
+    if (isDomainError(error) && error.code === "CHECKOUT_CONSENT_CHANGED") {
+      return { ok: false, code: "consentChanged" };
+    }
     if (isDomainError(error)) {
       if (error.code === "OFFER_CARD_UNAVAILABLE") return { ok: false, code: "cardUnavailable" };
       return { ok: false, code: "unavailable" };

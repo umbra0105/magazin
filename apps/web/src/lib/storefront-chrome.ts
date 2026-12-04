@@ -64,9 +64,11 @@ export interface StorefrontChrome {
   menus: StorefrontMenus;
   /** Adresa politicii de cookie-uri, doar când e publicată (Faza 16d): bannerul leagă spre ea numai atunci. */
   cookiePolicyHref: string | null;
+  /** Politica de confidențialitate, doar când e publicată: «Contact» și «Anunță-mă» leagă spre ea numai atunci. */
+  privacyPolicyHref: string | null;
 }
 
-type ChromeBase = Omit<StorefrontChrome, "menus" | "cookiePolicyHref">;
+type ChromeBase = Omit<StorefrontChrome, "menus" | "cookiePolicyHref" | "privacyPolicyHref">;
 
 const defaults = (): ChromeBase => ({
   storeName: settingGroups.general.storeName.parse(undefined),
@@ -94,13 +96,14 @@ export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
     getActiveBanner("announcement"),
     getPublishedLegalLinks(),
   ]);
+  const published = (kind: "cookies" | "privacy") =>
+    legalPages.some((page) => page.kind === kind) ? legalPath(kind) : null;
   return {
     ...base,
     announcement: chromeAnnouncement(base.announcement, banner),
     menus: { ...menus, "footer-legal": withLegalLinks(menus["footer-legal"], legalPages) },
-    cookiePolicyHref: legalPages.some((page) => page.kind === "cookies")
-      ? legalPath("cookies")
-      : null,
+    cookiePolicyHref: published("cookies"),
+    privacyPolicyHref: published("privacy"),
   };
 }
 
@@ -109,6 +112,7 @@ export const fallbackStorefrontChrome = (): StorefrontChrome => ({
   ...defaults(),
   menus: defaultMenus(),
   cookiePolicyHref: null,
+  privacyPolicyHref: null,
 });
 
 async function loadChromeBase(): Promise<ChromeBase> {

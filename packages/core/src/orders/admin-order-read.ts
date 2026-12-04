@@ -142,7 +142,8 @@ export interface AdminOrderDetail {
   addresses: AdminOrderAddress[] | null;
   customerNote: string | null;
   installation: { requested: boolean; note: string | null; status: string | null };
-  consent: { acceptedAt: Date; version: string };
+  /** Acordul pentru Termeni salvat pe comandă: momentul, versiunea și textul bifei. */
+  consent: { acceptedAt: Date; version: string; text: string };
   supplier: { markedAt: Date; markedBy: string; name: string | null; note: string | null } | null;
   reservationExpiresAt: Date | null;
   paymentRetryDeadlineAt: Date | null;
@@ -287,7 +288,11 @@ export async function getAdminOrderDetail(
       note: viewer.pii ? order.installationNote : null,
       status: order.installationStatus,
     },
-    consent: { acceptedAt: order.termsAcceptedAt, version: order.termsConsentVersion },
+    consent: {
+      acceptedAt: order.termsAcceptedAt,
+      version: order.termsConsentVersion,
+      text: order.termsConsentText,
+    },
     supplier:
       order.supplierMarkedAt && order.supplierMarkedBy
         ? {

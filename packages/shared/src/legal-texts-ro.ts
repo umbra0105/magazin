@@ -21,3 +21,10 @@ export const legalTitlesRo: Readonly<Record<LegalKind, string>> = {
   gdpr: "Drepturile persoanei vizate",
   anpc: "ANPC, SAL și SOL",
 };
+
+/**
+ * Textul bifei de la comandă când acordul e legat de versiunile publicate (Faza 16d). ⚠️ Formularea finală e a avocatului
+ * (`docs/INTREBARI-AVOCAT.md` 7.3).
+ */
+export const checkoutConsentVersionedRo = (terms: number, privacy: number): string =>
+  `Am citit și sunt de acord cu Termenii și condițiile (versiunea ${terms}) și cu Politica de confidențialitate (versiunea ${privacy}).`;

@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
+import { legalPath } from "@ecom/shared/legal";
 import { storeButtonVariants } from "@ecom/ui";
 import { payOfferAction } from "@/app/(oferta)/oferta/[jeton]/actions";
 import { getMessages } from "@/messages";
@@ -18,8 +20,9 @@ export function OfferPay({
   consent,
 }: {
   token: string;
-  consent: { text: string; version: string };
+  consent: { text: string; version: string; versioned: boolean };
 }) {
+  const router = useRouter();
   const base = useId();
   const box = useRef<HTMLInputElement>(null);
   const [accepted, setAccepted] = useState(false);
@@ -46,6 +49,10 @@ export function OfferPay({
         return;
       }
       setProblem(m.errors[result.code]);
+      if (result.code === "consentChanged") {
+        setAccepted(false);
+        router.refresh();
+      }
     });
   };
 
@@ -71,7 +78,7 @@ export function OfferPay({
         </label>
         <p id={`${base}-links`} className="text-sm text-ink-secondary">
           <Link
-            href="/termeni-si-conditii"
+            href={legalPath("terms")}
             target="_blank"
             rel="noopener"
             className="underline underline-offset-4"
@@ -80,14 +87,14 @@ export function OfferPay({
           </Link>{" "}
           ·{" "}
           <Link
-            href="/politica-de-confidentialitate"
+            href={legalPath("privacy")}
             target="_blank"
             rel="noopener"
             className="underline underline-offset-4"
           >
             {checkout.consentLinks.privacy}
-          </Link>{" "}
-          ({m.draftNotice})
+          </Link>
+          {consent.versioned ? null : ` (${m.draftNotice})`}
         </p>
         {consentError ? (
           <p id={`${base}-error`} role="alert" className="text-sm text-tone-problem-fg">

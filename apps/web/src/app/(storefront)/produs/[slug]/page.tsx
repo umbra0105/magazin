@@ -234,6 +234,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               productTitle={product.title}
               wishlist={chrome.slots.wishlist === "active"}
               loyalty={loyaltyOn && !product.isGiftVoucher}
+              privacyHref={chrome.privacyPolicyHref}
               {...(product.isGiftVoucher
                 ? { giftVoucher: { messageMax: VOUCHER_MESSAGE_MAX } }
                 : {})}

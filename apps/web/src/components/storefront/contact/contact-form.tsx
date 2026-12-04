@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { StoreButton } from "@ecom/ui";
 import { FIELD, Field, TEXTAREA } from "@/components/storefront/checkout/fields";
@@ -17,7 +18,16 @@ const ORDER = ["name", "email", "phone", "subject", "message", "consent"] as con
  * Formularul de contact (Faza 16c). Fără validare nativă: mesaje proprii, focus pe primul câmp greșit. Serverul validează
  * din nou tot și hotărăște singur ce e spam; răspunsul lui nu spune.
  */
-export function ContactForm({ token, consentText }: { token: string; consentText: string }) {
+export function ContactForm({
+  token,
+  consentText,
+  privacyHref,
+}: {
+  token: string;
+  consentText: string;
+  /** Politica de confidențialitate, doar când e publicată. */
+  privacyHref: string | null;
+}) {
   const base = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Errors>({});
@@ -145,6 +155,18 @@ export function ContactForm({ token, consentText }: { token: string; consentText
           />
           <span data-contact-consent>{consentText}</span>
         </label>
+        {privacyHref ? (
+          <p className="pl-8 text-sm">
+            <Link
+              href={privacyHref}
+              target="_blank"
+              rel="noopener"
+              className="underline underline-offset-4"
+            >
+              {m.privacyLink}
+            </Link>
+          </p>
+        ) : null}
         {errors.consent ? (
           <p id={`${id("consent")}-error`} className="text-sm text-tone-problem-fg">
             {errors.consent}

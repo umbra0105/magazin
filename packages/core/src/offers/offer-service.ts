@@ -12,7 +12,7 @@ import type { CartOwner, CartService } from "../cart/cart-service";
 import { CartError } from "../cart/cart-service";
 import { inTx, type Db } from "../db-tx";
 import { notifyAdmins, offerContext } from "../notifications/admin-notifications";
-import { CHECKOUT_TERMS_CONSENT } from "../orders/consent";
+import { assertCheckoutConsent, readCheckoutConsent } from "../orders/consent";
 import {
   addressInputSchema,
   companyInputSchema,
@@ -725,15 +725,12 @@ export class OfferService {
         field: "consent",
       });
     }
-    if (consent.data.version !== CHECKOUT_TERMS_CONSENT.version) {
-      throw new ValidationError("Textul acordului s-a schimbat: citește-l din nou și bifează", {
-        field: "consent",
-      });
-    }
-
+    // o ofertă deja transformată întoarce comanda ei, cu acordul salvat atunci
     if (offer.status === "converted" && offer.convertedOrderId) {
       return this.existingResult(offer.convertedOrderId);
     }
+    // aceeași verificare ca la comandă (care o repetă la scriere), înaintea recalculării
+    assertCheckoutConsent(consent.data.version, await readCheckoutConsent(this.deps.db));
     if (offer.status === "stale") {
       throw new OfferError("OFFER_STALE", UNAVAILABLE_MESSAGE);
     }

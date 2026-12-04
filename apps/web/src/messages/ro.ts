@@ -3964,10 +3964,11 @@ export const ro = {
       phone: "Telefon (opțional)",
       subject: "Subiect (opțional)",
       message: "Mesaj",
-      /** Textul de informare de lângă bifă (provizoriu; fără link până la 16d). La orice schimbare se schimbă și versiunea. */
+      /** Textul de informare de lângă bifă (provizoriu). La orice schimbare se schimbă și versiunea. */
       consent: (operator: string, days: number) =>
         `Sunt de acord ca ${operator} să folosească datele de mai sus doar ca să îmi răspundă la mesaj. Mesajul se păstrează cel mult ${pluralRo(days, "zi", "zile", "de zile")}, apoi se șterge definitiv.`,
       consentVersion: "2026-12-02",
+      privacyLink: "Citește Politica de confidențialitate",
       send: "Trimite mesajul",
       sending: "Se trimite…",
       sent: "Mesajul a fost trimis. Mulțumim!",
@@ -4281,6 +4282,8 @@ export const ro = {
         company: "Scrie denumirea firmei.",
         rateLimited: "Prea multe cereri într-un timp scurt. Încearcă din nou peste puțin timp.",
         failed: "Nu am putut plasa comanda. Încearcă din nou; coșul tău a rămas neschimbat.",
+        CHECKOUT_CONSENT_CHANGED:
+          "Termenii și condițiile sau Politica de confidențialitate s-au actualizat. Reîncarcă pagina, citește textele și bifează din nou acordul. Coșul tău a rămas neschimbat.",
         ORDER_TOTAL_CHANGED:
           "Totalul comenzii s-a schimbat față de cel afișat. L-am actualizat; verifică-l și plasează din nou.",
         ORDER_CART_CHANGED:
@@ -4378,6 +4381,8 @@ export const ro = {
       },
       errors: {
         consent: "Bifează acordul ca să poți plăti.",
+        consentChanged:
+          "Termenii și condițiile sau Politica de confidențialitate s-au actualizat. Reîncarcă pagina, citește textele și bifează din nou acordul.",
         unavailable:
           "Oferta nu mai este disponibilă. Contactează magazinul și îți pregătim una nouă.",
         cardUnavailable:
@@ -4807,6 +4812,7 @@ export const ro = {
         notifyPrivacy:
           "Adresa ta de email este folosită doar pentru această notificare și se șterge după trimitere.",
         notifySubmit: "Anunță-mă",
+        notifyPrivacyLink: "Politica de confidențialitate",
         notifySending: "Se trimite…",
         notifyRegistered: "Gata. Te anunțăm pe email când produsul revine în stoc.",
         notifyAvailable: "Produsul se poate comanda deja.",
