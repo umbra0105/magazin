@@ -42,3 +42,23 @@ export function allowedScripts<T extends ThirdPartyScript>(
 ): T[] {
   return scripts.filter((script) => isConsentGiven(choices, script.category));
 }
+
+/**
+ * Ce trebuie făcut după alegerea de acum, știind ce rulează deja: scripturile de oprit (acord retras) sau, dacă nu e
+ * niciunul, cele de pornit. Cu ceva de oprit pagina se reîncarcă, deci nu se mai pornește nimic în ea.
+ */
+export function planScripts<T extends ThirdPartyScript>(
+  scripts: readonly T[],
+  started: ReadonlySet<string>,
+  choices: ConsentChoices | null,
+): { stop: string[]; start: T[] } {
+  const allowed = new Set(allowedScripts(scripts, choices).map((script) => script.id));
+  const stop = scripts
+    .filter((script) => started.has(script.id) && !allowed.has(script.id))
+    .map((script) => script.id);
+  if (stop.length > 0) return { stop, start: [] };
+  return {
+    stop,
+    start: scripts.filter((script) => allowed.has(script.id) && !started.has(script.id)),
+  };
+}

@@ -71,3 +71,11 @@ export function withLegalLinks(
       })),
   ];
 }
+
+/** Adresa unei pagini legale, doar când e publicată (bannerul de cookie-uri, «Contact», «Anunță-mă»). */
+export function publishedLegalHref(
+  published: readonly { kind: LegalKind }[],
+  kind: LegalKind,
+): string | null {
+  return published.some((page) => page.kind === kind) ? legalPath(kind) : null;
+}

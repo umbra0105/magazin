@@ -18,7 +18,7 @@ import {
   type MenuNode,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
-import { getLogger, legalPath } from "@ecom/shared";
+import { getLogger } from "@ecom/shared";
 import {
   chromeAnnouncement,
   type ChromeAnnouncement,
@@ -32,6 +32,7 @@ import { getBranding, getFeatureFlags, getSettings } from "./services";
 import {
   STOREFRONT_READINESS,
   headerSlots,
+  publishedLegalHref,
   withLegalLinks,
   type HeaderSlots,
 } from "./storefront-chrome-rules";
@@ -103,14 +104,12 @@ export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
     getPublishedLegalLinks(),
     loadThirdPartyScripts(),
   ]);
-  const published = (kind: "cookies" | "privacy") =>
-    legalPages.some((page) => page.kind === kind) ? legalPath(kind) : null;
   return {
     ...base,
     announcement: chromeAnnouncement(base.announcement, banner),
     menus: { ...menus, "footer-legal": withLegalLinks(menus["footer-legal"], legalPages) },
-    cookiePolicyHref: published("cookies"),
-    privacyPolicyHref: published("privacy"),
+    cookiePolicyHref: publishedLegalHref(legalPages, "cookies"),
+    privacyPolicyHref: publishedLegalHref(legalPages, "privacy"),
     thirdPartyScripts,
   };
 }

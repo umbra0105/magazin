@@ -4,6 +4,7 @@ import {
   THIRD_PARTY_SCRIPTS,
   activeScripts,
   allowedScripts,
+  planScripts,
   type ThirdPartyScriptDefinition,
 } from "./third-party-scripts";
 
@@ -43,5 +44,33 @@ describe("scripturile altor firme", () => {
     expect(ids({ analytics: true, marketing: false })).toEqual(["a"]);
     expect(ids({ analytics: false, marketing: true })).toEqual(["b"]);
     expect(ids(ACCEPT_ALL)).toEqual(["a", "b"]);
+  });
+});
+
+describe("planScripts: ce pornește și ce trebuie oprit", () => {
+  const scripts = [definition("a", "analytics"), definition("b", "marketing")];
+  const plan = (started: string[], choices: Parameters<typeof planScripts>[2]) => {
+    const result = planScripts(scripts, new Set(started), choices);
+    return { stop: result.stop, start: result.start.map((script) => script.id) };
+  };
+
+  it("fără acord nu pornește nimic și nu are ce opri", () => {
+    expect(plan([], null)).toEqual({ stop: [], start: [] });
+    expect(plan([], REFUSE_ALL)).toEqual({ stop: [], start: [] });
+  });
+
+  it("pornește o singură dată doar ce e acceptat", () => {
+    expect(plan([], { analytics: true, marketing: false })).toEqual({ stop: [], start: ["a"] });
+    expect(plan(["a"], ACCEPT_ALL)).toEqual({ stop: [], start: ["b"] });
+    expect(plan(["a", "b"], ACCEPT_ALL)).toEqual({ stop: [], start: [] });
+  });
+
+  it("un script pornit al cărui acord e retras se oprește, iar atunci nu mai pornește nimic", () => {
+    expect(plan(["a", "b"], { analytics: true, marketing: false })).toEqual({
+      stop: ["b"],
+      start: [],
+    });
+    expect(plan(["a"], REFUSE_ALL)).toEqual({ stop: ["a"], start: [] });
+    expect(plan(["a"], null)).toEqual({ stop: ["a"], start: [] });
   });
 });

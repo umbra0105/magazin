@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { parseConsent, readConsentCookie, type ConsentChoices } from "@/lib/consent";
 import { consentModeState } from "@/lib/consent-mode";
-import { allowedScripts, type ThirdPartyScript } from "@/lib/third-party-scripts";
+import { planScripts, type ThirdPartyScript } from "@/lib/third-party-scripts";
 
 /**
  * Poarta scripturilor altor firme (Faza 16d): un script intră în pagină DOAR după acordul pe categoria lui. La retragere,
@@ -64,20 +64,16 @@ function start(script: ThirdPartyScript): void {
 }
 
 function apply(scripts: readonly ThirdPartyScript[], choices: ConsentChoices | null): void {
-  const allowed = new Set(allowedScripts(scripts, choices).map((script) => script.id));
-  const withdrawn = scripts.filter((script) => started.has(script.id) && !allowed.has(script.id));
-  if (withdrawn.length > 0) {
-    for (const script of withdrawn) {
-      document.querySelector(`script[data-consent-script="${script.id}"]`)?.remove();
-    }
+  const plan = planScripts(scripts, started, choices);
+  if (plan.stop.length > 0) {
+    for (const id of plan.stop)
+      document.querySelector(`script[data-consent-script="${id}"]`)?.remove();
     window.location.reload();
     return;
   }
   // semnalele Google pleacă înaintea oricărei etichete Google
   if (scripts.some((script) => script.google)) sendConsentMode(choices);
-  for (const script of scripts) {
-    if (allowed.has(script.id) && !started.has(script.id)) start(script);
-  }
+  for (const script of plan.start) start(script);
 }
 
 export function ConsentGate({ scripts }: { scripts: readonly ThirdPartyScript[] }) {

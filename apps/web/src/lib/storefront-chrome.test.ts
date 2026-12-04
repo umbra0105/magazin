@@ -5,6 +5,7 @@ import {
   telHref,
   STOREFRONT_READINESS,
   withLegalLinks,
+  publishedLegalHref,
 } from "./storefront-chrome-rules";
 
 describe("headerSlots: elementele din header care aparțin fazelor viitoare", () => {
@@ -107,5 +108,15 @@ describe("legăturile legale din subsol (Faza 16d)", () => {
       { kind: "privacy", title: "Confidențialitate" },
     ]);
     expect(result).toEqual(menu);
+  });
+});
+
+describe("adresa unei pagini legale, doar când e publicată (Faza 16d)", () => {
+  const published = [{ kind: "terms" as const }, { kind: "cookies" as const }];
+
+  it("există doar pentru ce e publicat", () => {
+    expect(publishedLegalHref(published, "cookies")).toBe("/politica-cookie-uri");
+    expect(publishedLegalHref(published, "privacy")).toBeNull();
+    expect(publishedLegalHref([], "cookies")).toBeNull();
   });
 });
