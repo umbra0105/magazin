@@ -1,3 +1,10 @@
+import {
+  CART_COOKIE_NAME,
+  CONSENT_COOKIE_NAME,
+  CONSENT_COOKIE_SECONDS,
+  ORDER_ACCESS_COOKIE_NAME,
+} from "@ecom/shared/cookies";
+
 /**
  * Consimțământul pentru cookie-uri (docs/19 §1: «consimțământ implicit refuzat»). Logica pură, fără React și fără nucleul (o
  * folosesc și serverul, și componentele client). Regula: cât timp vizitatorul nu a ales, TOT ce nu e strict necesar rămâne oprit;
@@ -5,25 +12,25 @@
  * `SameSite=Lax`, 12 luni, cu versiune: la schimbarea categoriilor (versiune nouă) alegerea veche nu mai e valabilă și
  * bannerul reapare.
  */
-export const CONSENT_COOKIE = "ecom_consent";
+export const CONSENT_COOKIE = CONSENT_COOKIE_NAME;
 
 /**
  * Cookie-ul coșului de oaspete: STRICT NECESAR (fără el coșul nu funcționează), deci nu cere consimțământ și nu apare ca alegere,
  * ci în categoria «necesare» din banner. Valoare aleatorie, `httpOnly`, `SameSite=Lax`, valabilitate din setări
  * (`docs/INTREBARI-AVOCAT.md` §3.4: formularea din politica de cookie-uri se confirmă cu avocatul).
  */
-export const CART_COOKIE = "ecom_cart";
+export const CART_COOKIE = CART_COOKIE_NAME;
 
 /** Cookie-urile strict necesare ale aplicației (lista din politica de cookie-uri); niciunul nu depinde de alegerea vizitatorului. */
 /**
  * Cookie-ul de acces la pagina de confirmare a comenzii (Faza 9): STRICT NECESAR (fără el clientul nu și-ar putea vedea comanda
  * imediat după plasare). Conține un jeton semnat cu HMAC (ID-ul comenzii și un termen scurt), `httpOnly`, `SameSite=Lax`, 2 ore.
  */
-export const ORDER_ACCESS_COOKIE = "ecom_order";
+export const ORDER_ACCESS_COOKIE = ORDER_ACCESS_COOKIE_NAME;
 
 export const NECESSARY_COOKIES = [CART_COOKIE, ORDER_ACCESS_COOKIE] as const;
 export const CONSENT_VERSION = 1;
-export const CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
+export const CONSENT_MAX_AGE_SECONDS = CONSENT_COOKIE_SECONDS;
 
 /** Categoriile care cer consimțământ; «necesar» nu e aici (e mereu activ). */
 export const CONSENT_CATEGORIES = ["analytics", "marketing"] as const;

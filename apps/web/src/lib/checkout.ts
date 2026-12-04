@@ -16,6 +16,7 @@ import {
   type ShippingRuntimeSettings,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
+import { ORDER_ACCESS_COOKIE_SECONDS } from "@ecom/shared/cookies";
 import { AnafClient } from "@ecom/integrations";
 import { ORDER_ACCESS_COOKIE } from "./consent";
 import { getStorage } from "./media";
@@ -126,7 +127,7 @@ export function getGeoService(): GeoService {
 
 // ---------------------------------------------------------------------------------------------------------------- acces
 
-const ACCESS_SECONDS = 2 * 60 * 60;
+const ACCESS_SECONDS = ORDER_ACCESS_COOKIE_SECONDS;
 const accessKey = () => deriveKey(loadEnv().APP_KEY, "ecom:checkout:order-access:v1");
 
 /** Cookie-ul de acces la confirmare: doar din server actions sau rute. */

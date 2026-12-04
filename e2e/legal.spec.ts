@@ -16,6 +16,7 @@ import {
   type E2eCartProduct,
 } from "../packages/core/test/e2e-support";
 import { createRemoteRevalidator } from "../packages/core/src/storefront/revalidation";
+import { COOKIE_REGISTRY } from "../packages/shared/src/cookies";
 import { LEGAL_SLUGS } from "../packages/shared/src/legal";
 import { uniqueClientIp } from "./support/client-ip";
 import { expectResponseOk } from "./support/diagnostics";
@@ -430,6 +431,14 @@ test("comanda după publicare salvează versiunile; un acord schimbat între tim
   await shop.locator("[data-checkout-submit]").click();
   await expect(shop).toHaveURL(/\/comanda\/confirmare$/);
   const number = /E2E-\d{6}/.exec(await shop.locator("[data-order-number]").innerText())?.[0] ?? "";
+  // cookie-urile unui vizitator care a comandat și ale unui cont conectat: toate sunt în registru
+  const known = COOKIE_REGISTRY.flatMap((cookie) => [cookie.name, cookie.secureName]);
+  const written = [...(await visitor.cookies()), ...(await page.context().cookies())];
+  expect(written.map((cookie) => cookie.name)).toEqual(
+    expect.arrayContaining(["ecom_cart", "ecom_order", "ecom_consent"]),
+  );
+  expect(written.filter((cookie) => !known.includes(cookie.name)).map((c) => c.name)).toEqual([]);
+
   const order = await readE2eOrder(number);
   expect(order?.termsConsentVersion).toBe("terms=2;privacy=1");
   expect(order?.termsConsentText).toContain("(versiunea 2)");

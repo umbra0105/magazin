@@ -27,6 +27,7 @@ import { getActiveBanner } from "./banners";
 import { defaultMenus, getStorefrontMenus, type StorefrontMenus } from "./cms";
 import { getPublishedLegalLinks } from "./legal-public";
 import { getStorage } from "./media";
+import { THIRD_PARTY_SCRIPTS, activeScripts, type ThirdPartyScript } from "./third-party-scripts";
 import { getBranding, getFeatureFlags, getSettings } from "./services";
 import {
   STOREFRONT_READINESS,
@@ -66,9 +67,14 @@ export interface StorefrontChrome {
   cookiePolicyHref: string | null;
   /** Politica de confidențialitate, doar când e publicată: «Contact» și «Anunță-mă» leagă spre ea numai atunci. */
   privacyPolicyHref: string | null;
+  /** Scripturile altor firme pornite din setări; le pune în pagină doar poarta consimțământului. */
+  thirdPartyScripts: ThirdPartyScript[];
 }
 
-type ChromeBase = Omit<StorefrontChrome, "menus" | "cookiePolicyHref" | "privacyPolicyHref">;
+type ChromeBase = Omit<
+  StorefrontChrome,
+  "menus" | "cookiePolicyHref" | "privacyPolicyHref" | "thirdPartyScripts"
+>;
 
 const defaults = (): ChromeBase => ({
   storeName: settingGroups.general.storeName.parse(undefined),
@@ -90,11 +96,12 @@ const defaults = (): ChromeBase => ({
  * rămâne afișabilă, cu valorile implicite din registru (la fel ca tema).
  */
 export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
-  const [base, menus, banner, legalPages] = await Promise.all([
+  const [base, menus, banner, legalPages, thirdPartyScripts] = await Promise.all([
     loadChromeBase(),
     getStorefrontMenus(),
     getActiveBanner("announcement"),
     getPublishedLegalLinks(),
+    loadThirdPartyScripts(),
   ]);
   const published = (kind: "cookies" | "privacy") =>
     legalPages.some((page) => page.kind === kind) ? legalPath(kind) : null;
@@ -104,6 +111,7 @@ export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
     menus: { ...menus, "footer-legal": withLegalLinks(menus["footer-legal"], legalPages) },
     cookiePolicyHref: published("cookies"),
     privacyPolicyHref: published("privacy"),
+    thirdPartyScripts,
   };
 }
 
@@ -113,7 +121,18 @@ export const fallbackStorefrontChrome = (): StorefrontChrome => ({
   menus: defaultMenus(),
   cookiePolicyHref: null,
   privacyPolicyHref: null,
+  thirdPartyScripts: [],
 });
+
+/** La o eroare de citire nu pornește niciun script. */
+async function loadThirdPartyScripts(): Promise<ThirdPartyScript[]> {
+  try {
+    return await activeScripts(THIRD_PARTY_SCRIPTS, getSettings());
+  } catch (error) {
+    getLogger().warn({ err: error }, "nu pot citi scripturile active, nu pornește niciunul");
+    return [];
+  }
+}
 
 async function loadChromeBase(): Promise<ChromeBase> {
   try {
