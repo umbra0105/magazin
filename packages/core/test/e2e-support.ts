@@ -4440,3 +4440,49 @@ export async function removeE2eLegalVersions(): Promise<void> {
     await db.query('TRUNCATE TABLE "legal_document_version"');
   });
 }
+
+/**
+ * O ofertă de plată ACTIVĂ scrisă direct în baza de test, cu un preț înghețat care nu mai e cel din catalog (la plată e
+ * «învechită»). Scrisă fără ecranele de admin, ca serviciul de oferte al serverului să fie creat de pagina clientului. Se
+ * șterge odată cu comenzile fișierului (`removeE2eOrders({ tag })`, după email).
+ */
+export async function seedE2eStaleOffer(
+  tag: string,
+  product: E2eCartProduct,
+): Promise<{ token: string }> {
+  const token = randomBytes(32).toString("base64url");
+  const id = `e2eoferta${randomBytes(8).toString("hex")}`;
+  const shipping = {
+    fullName: "Ion Popescu",
+    phone: "+40722123456",
+    countyCode: 1,
+    localityCode: 1026,
+    countyName: "Alba",
+    localityName: "Alba Iulia",
+    street: "Str. Exemplu 1",
+    postalCode: "510005",
+    country: "RO",
+  };
+  await withClient(async (db) => {
+    await db.query(
+      `insert into order_offer (id, number, "tokenHash", "expiresAt", "creatorId", "creatorLabel", email, phone, shipping,
+         "shippingOfferCode", "shippingKind", "subtotalMinor", "shippingMinor", "taxMinor", "totalMinor", "taxRateBps", "updatedAt")
+       values ($1, $2, $3, $4, 'e2e', 'E2E', $5, '+40722123456', $6, 'demo:courier', 'courier', 100, 2500, 451, 2600, 2100, now())`,
+      [
+        id,
+        `OF-E2E-${randomBytes(4).toString("hex")}`,
+        createHash("sha256").update(token).digest("hex"),
+        new Date(Date.now() + 3 * 86_400_000),
+        `oferta-${tag}${E2E_ORDER_EMAIL_DOMAIN}`,
+        JSON.stringify(shipping),
+      ],
+    );
+    await db.query(
+      `insert into order_offer_line (id, "offerId", "variantId", sku, title, quantity, "unitSymbol", "unitPriceMinor",
+         "lineTotalMinor", "vatMinor", state, position)
+       values ($1, $2, $3, $4, $5, 10000, 'buc', 100, 100, 17, 'in_stock', 0)`,
+      [`${id}l`, id, product.variantId, product.sku, product.title],
+    );
+  });
+  return { token };
+}

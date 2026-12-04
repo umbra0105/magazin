@@ -457,6 +457,7 @@ describe("specurile E2E reale", () => {
         "e2e/card-payments.spec.ts",
         "e2e/checkout-digital.spec.ts",
         "e2e/checkout-pickup.spec.ts",
+        "e2e/checkout-refusals.spec.ts",
         "e2e/checkout.spec.ts",
         "e2e/digital.spec.ts",
         "e2e/faza10-capturi.spec.ts",
@@ -496,6 +497,7 @@ describe("specurile E2E reale", () => {
 
   const SEEDING_SPECS = [
     "card-payments.spec.ts",
+    "checkout-refusals.spec.ts",
     "faza10-capturi.spec.ts",
     "faza11-capturi.spec.ts",
     "loyalty.spec.ts",
