@@ -33,7 +33,7 @@ Modul B:
 - Faza 15: aprobat
 - Faza 15b: aprobat
 - Faza 15c: aprobat, 2026-12-01, vouchere verificate
-- Faza 16d: în așteptare
+- Faza 16d: aprobat, 2026-12-06, pagini legale verificate
 
 Modul C:
 
