@@ -39,6 +39,10 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `utilizatori-roluri` — Utilizatori și roluri în administrare
+
+**Stare:** în lucru. Pornirea și pașii de verificare se completează la finalul mini-fazei, înainte de `verify:full`.
+
 ## Faza 16d — Pagini legale cu versiuni, consimțământ și cookie-uri
 
 **Pornire:** oprește serverul de dezvoltare (Ctrl+C); `npm.cmd run db:backup`; `cd X:\360\magazin\packages\db`; `npm.cmd run db:deploy` (migrația nouă `20261204090000_legal_pages`, doar două tabele noi); `cd X:\360\magazin`; `npm.cmd run db:seed` (cele șase documente și permisiunile `legal.*`); `npm.cmd run dev:web`. Adresa: `http://localhost:3000`. Contul: proprietarul magazinului.
