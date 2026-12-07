@@ -114,3 +114,42 @@ describe("conturile cu puncte de loialitate (Faza 15b)", () => {
     }
   });
 });
+
+describe("invitațiile de administrare vechi", () => {
+  it("se șterg doar cele expirate de peste termenul din setări; conturile rămân", async () => {
+    const inviter = await user("invitator", { emailVerified: true });
+    const role = await db.role.create({ data: { key: `ret-${RUN}-rol`, name: "Rol de probă" } });
+    const mk = (name: string, expiresAt: Date, over: { revokedAt?: Date } = {}) =>
+      db.adminInvitation.create({
+        data: {
+          emailNormalized: `ret-${RUN}-${name}@test.invalid`,
+          tokenHash: randomBytes(32).toString("hex"),
+          roleId: role.id,
+          invitedById: inviter.id,
+          createdAt: new Date(expiresAt.getTime() - DAY),
+          expiresAt,
+          ...over,
+        },
+      });
+    try {
+      await mk("de-31", ago(31));
+      await mk("de-31-revocata", ago(31), { revokedAt: ago(31) });
+      await mk("de-29", ago(29));
+      await mk("in-termen", new Date(now.getTime() + DAY));
+      const left = async () =>
+        (await db.adminInvitation.findMany({ where: { roleId: role.id } }))
+          .map((row) => row.emailNormalized.replace(/^ret-[0-9a-f]+-|@test\.invalid$/g, ""))
+          .sort();
+
+      await purgeStaleAuthRecords(db, defaults);
+      expect(await left()).toHaveLength(4);
+
+      const result = await purgeStaleAuthRecords(db, { ...defaults, adminInviteRetentionDays: 30 });
+      expect(result.invitations).toBeGreaterThanOrEqual(2);
+      expect(await left()).toEqual(["de-29", "in-termen"]);
+      expect(await exists("invitator")).toBe(true);
+    } finally {
+      await db.role.delete({ where: { id: role.id } });
+    }
+  });
+});

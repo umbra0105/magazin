@@ -23,6 +23,14 @@ export function buildOfferLink(appUrl: string, token: string): string {
   return `${origin(appUrl)}/oferta/${encodeURIComponent(token)}`;
 }
 
+/**
+ * Linkul invitației de administrare: `/admin/invitatie/{jeton}` (forma cerută pentru această pagină; e noindex, fără
+ * referrer și fără cache, iar jetonul de 256 de biți merge o singură dată și expiră).
+ */
+export function buildAdminInviteLink(appUrl: string, token: string): string {
+  return `${origin(appUrl)}/admin/invitatie/${encodeURIComponent(token)}`;
+}
+
 /** Pagina produsului (`/produs/{slug}`), pentru emailul «Anunță-mă când revine»: fără token, fără query, slugul codificat. */
 export function buildProductLink(appUrl: string, slug: string): string {
   return `${origin(appUrl)}/produs/${encodeURIComponent(slug)}`;

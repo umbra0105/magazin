@@ -9,6 +9,8 @@ export type StaffDb = PrismaClient | Prisma.TransactionClient;
 
 export interface StaffAccessDeps {
   db: StaffDb;
+  /** Ceasul (se injectează doar în teste). */
+  now?: () => Date;
   /** Jurnalul scris în ACEEAȘI tranzacție cu schimbarea: fără rând de audit, schimbarea nu rămâne. */
   audit?: (tx: Prisma.TransactionClient) => AuditService;
   /** Cum se recitesc drepturile actorului, sub blocare. Se schimbă doar în teste. */

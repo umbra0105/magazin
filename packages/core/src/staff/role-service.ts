@@ -55,6 +55,10 @@ const permissionsOf = (row: RoleRow): string[] =>
 export class RoleService {
   constructor(private readonly deps: StaffAccessDeps) {}
 
+  private now(): Date {
+    return this.deps.now?.() ?? new Date();
+  }
+
   async listRoles(subject: PermissionSubject | null): Promise<RoleView[]> {
     assertCan(subject, "users.manage");
     const rows = await this.deps.db.role.findMany({ select: WITH_DETAILS });
@@ -114,6 +118,11 @@ export class RoleService {
       const row = await this.customRole(tx, actor, roleId);
       const { name, description, permissions } = await this.check(tx, actor, input, roleId);
       await tx.role.update({ where: { id: roleId }, data: { name, description } });
+      // invitațiile trimise pentru forma veche a rolului nu mai dau drepturile noi: se anulează
+      await tx.adminInvitation.updateMany({
+        where: { roleId, acceptedAt: null, revokedAt: null },
+        data: { revokedAt: this.now() },
+      });
       await tx.rolePermission.deleteMany({ where: { roleId } });
       await this.grant(tx, roleId, permissions);
       await auditOf(this.deps, tx).record({
@@ -132,6 +141,10 @@ export class RoleService {
     await asUserManager(this.deps, subject, async (tx, actor) => {
       const row = await this.customRole(tx, actor, roleId);
       if (row._count.users > 0) throw new StaffError("ROLE_IN_USE");
+      const invited = await tx.adminInvitation.count({
+        where: { roleId, acceptedAt: null, revokedAt: null, expiresAt: { gt: this.now() } },
+      });
+      if (invited > 0) throw new StaffError("ROLE_IN_USE");
       await tx.role.delete({ where: { id: roleId } });
       await auditOf(this.deps, tx).record({
         actorId: actor.userId,

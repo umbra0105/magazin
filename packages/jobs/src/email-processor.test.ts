@@ -426,3 +426,38 @@ describe("configurarea cozii", () => {
     expect(EMAIL_JOB_OPTIONS.removeOnComplete).toBe(true);
   });
 });
+
+describe("invitația de administrare", () => {
+  const token = "t".repeat(43);
+
+  it("jobul ajunge la livrarea invitațiilor, cu numărul încercării; jetonul nu e în clar în coadă", async () => {
+    const calls: unknown[] = [];
+    const data = sealEmailPayload(APP_KEY, { kind: "admin-invite", token });
+    expect(JSON.stringify(data)).not.toContain(token);
+    const sent: unknown[] = [];
+    const process = createEmailProcessor({
+      appKey: APP_KEY,
+      appUrl: APP_URL,
+      loadMailer: async () => MAILER,
+      loadTheme: async () => THEME,
+      sendMail: async (_config, message) => {
+        sent.push(message);
+      },
+      logger: { info: () => undefined, warn: () => undefined, error: () => undefined },
+      inviteEmail: async (invite, run) => {
+        calls.push([invite, run]);
+      },
+    });
+    await process({ id: "job-inv", data, attemptsMade: 1 });
+    expect(calls).toEqual([[{ token }, { jobId: "job-inv", attempt: 2, maxAttempts: 5 }]]);
+    expect(sent).toEqual([]);
+  });
+
+  it("fără livrarea invitațiilor în worker, jobul eșuează definitiv și nu trimite altceva", async () => {
+    const { process, sent } = setup();
+    await expect(process(job({ kind: "admin-invite", token }))).rejects.toThrow(
+      "EMAIL_NOT_CONFIGURED",
+    );
+    expect(sent).toEqual([]);
+  });
+});

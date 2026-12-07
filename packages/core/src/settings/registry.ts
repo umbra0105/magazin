@@ -424,6 +424,14 @@ export const settingGroups = {
      * efectiv nu e mai scurt decât valabilitatea linkului de verificare plus 24 de ore.
      */
     unverifiedAccountRetentionDays: z.number().int().min(2).max(365).default(7),
+    /** Cât e valabil linkul de invitație pentru un cont de administrare (unică folosință). */
+    adminInviteHours: z.number().int().min(1).max(168).default(72),
+    /** După câte zile de la expirare se șterg invitațiile. */
+    adminInviteRetentionDays: z.number().int().min(1).max(365).default(30),
+    /** Invitații trimise pe oră de aceeași persoană și, separat, de pe aceeași adresă IP. */
+    adminInviteMaxPerHour: z.number().int().min(1).max(1000).default(20),
+    /** Încercări de acceptare a unei invitații pe oră de pe aceeași adresă IP (fără IP de încredere, coș global ×10). */
+    adminInviteAcceptMaxPerHour: z.number().int().min(1).max(1000).default(20),
     /**
      * Conectări EȘUATE ale aceleiași perechi (email, adresă IP) în fereastră, după care perechea se blochează temporar
      * (progresiv: `lockoutMinutes`, dublu la fiecare blocare repetată în 24 h). Se numără doar eșecurile.

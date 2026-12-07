@@ -120,6 +120,7 @@ export const TEMPLATE_KEYS = [
   "digital.ready",
   "order.stock_lost",
   "offer.payment_link",
+  "auth.admin_invite",
   "internal.order_new",
   "internal.stock_out",
   "internal.installation_request",
@@ -161,6 +162,11 @@ export interface TemplateDefinition {
    */
   wired: boolean;
   phaseNote: string | null;
+  /**
+   * Text fix: subiectul și textul de început NU se suprascriu din administrare (o suprascriere salvată se ignoră la
+   * randare). Pentru emailurile al căror link dă drepturi: un text liber l-ar putea trimite în altă parte.
+   */
+  fixedText?: true;
   variables: readonly TemplateVariable[];
   /** Subiectul, titlul și textul de început implicite: pot conține `{{variabile}}` din lista de mai sus. */
   defaultSubject: string;

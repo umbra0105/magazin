@@ -80,6 +80,18 @@ export async function enqueueOfferLink(
   });
 }
 
+/** Invitația de administrare: doar jetonul, sigilat. `jobId` din amprenta lui: aceeași invitație nu se dublează. */
+export async function enqueueAdminInvite(
+  queue: EmailQueue,
+  appKey: string,
+  token: string,
+): Promise<void> {
+  const fingerprint = createHash("sha256").update(token).digest("hex").slice(0, 16);
+  await queue.add("send", sealEmailPayload(appKey, { kind: "admin-invite", token }), {
+    jobId: `admin-invite-${fingerprint}`,
+  });
+}
+
 /** Pune un email în coadă, cu payload-ul criptat cu o cheie derivată din `APP_KEY`. */
 export async function enqueueEmail(
   queue: EmailQueue,
