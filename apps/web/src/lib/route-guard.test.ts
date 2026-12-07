@@ -78,3 +78,24 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/autentificare?next=/admin")).toBeNull();
   });
 });
+
+describe("invitația de administrare: singura pagină publică de sub /admin", () => {
+  it("un vizitator fără sesiune ajunge la pagina invitației", () => {
+    expect(anon("/admin/invitatie/abc123_XY-z")).toEqual({ action: "next" });
+    expect(isProtectedPage("/admin/invitatie/abc123_XY-z")).toBe(false);
+  });
+
+  it("excepția nu se întinde: nici lista, nici adrese mai adânci sau care doar seamănă", () => {
+    for (const path of [
+      "/admin/invitatie",
+      "/admin/invitatie/",
+      "/admin/invitatie/abc/altceva",
+      "/admin/invitatie/..",
+      "/admin/invitatie/%2e%2e",
+      "/admin/invitatiex/abc",
+      "/admin/invitatii/abc",
+    ]) {
+      expect(anon(path).action, path).toBe("redirect");
+    }
+  });
+});

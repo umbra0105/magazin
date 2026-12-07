@@ -16,8 +16,14 @@ export type GuardDecision =
 const inSection = (pathname: string, base: string): boolean =>
   pathname === base || pathname.startsWith(`${base}/`);
 
+/**
+ * Singura pagină publică de sub `/admin`: acceptarea invitației, autorizată de jetonul din adresă. Exact un segment de
+ * litere, cifre, «_» și «-» (deci nici «..», nici adrese mai adânci).
+ */
+const INVITE_PAGE = /^\/admin\/invitatie\/[A-Za-z0-9_-]+$/;
+
 export const isProtectedPage = (pathname: string): boolean =>
-  inSection(pathname, "/admin") || inSection(pathname, "/cont");
+  !INVITE_PAGE.test(pathname) && (inSection(pathname, "/admin") || inSection(pathname, "/cont"));
 
 export const isProtectedApi = (pathname: string): boolean => inSection(pathname, "/api/admin");
 

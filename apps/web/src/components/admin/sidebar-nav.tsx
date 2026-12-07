@@ -13,7 +13,6 @@ import {
   Settings,
   ShoppingCart,
   Star,
-  UserCog,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -43,7 +42,6 @@ const ICONS: Record<AdminNavSectionId, LucideIcon> = {
   media: Images,
   reports: BarChart3,
   settings: Settings,
-  users: UserCog,
   audit: ScrollText,
 };
 

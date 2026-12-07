@@ -51,6 +51,8 @@ const nextConfig: NextConfig = {
     // doar de JSON și formulare mici: limita rămâne mică, ca niciun anonim să nu poată hrăni o rută cu corpuri mari.
     middlewareClientMaxBodySize: "2mb",
   },
+  // Jurnalul de cereri al serverului de dezvoltare nu scrie adresa invitației (conține jetonul).
+  logging: { incomingRequests: { ignore: [/\/admin\/invitatie\//] } },
   serverExternalPackages: ["pg", "ioredis", "pino", "bullmq", "nodemailer", "sharp"],
 };
 

@@ -40,6 +40,11 @@ const contentFor = (roleKey: string, enabled: FeatureKey[] = []) =>
     .find((e) => e.id === "content")
     ?.children?.map((item) => item.id) ?? [];
 
+const settingsFor = (roleKey: string) =>
+  visibleNav(ADMIN_NAV, visibilityFor(roleKey))
+    .find((e) => e.id === "settings")
+    ?.children?.map((item) => item.id) ?? [];
+
 describe("visibleNav", () => {
   it("cu toate flag-urile oprite, funcțiile opționale lipsesc din meniu (Owner)", () => {
     const ids = idsFor("owner");
@@ -48,7 +53,17 @@ describe("visibleNav", () => {
     }
     expect(contentFor("owner")).not.toContain("contentBlog");
     expect(ids).toContain("orders");
-    expect(ids).toContain("users");
+    expect(settingsFor("owner")).toEqual(expect.arrayContaining(["users", "roles"]));
+  });
+
+  it("«Utilizatori» și «Roluri» stau în grupul «Setări», doar cu users.manage (Owner și Admin)", () => {
+    for (const role of ["owner", "admin"]) {
+      expect(settingsFor(role), role).toEqual(expect.arrayContaining(["users", "roles"]));
+    }
+    for (const role of ["manager", "editor", "support", "warehouse", "accountant"]) {
+      expect(settingsFor(role), role).not.toContain("users");
+      expect(settingsFor(role), role).not.toContain("roles");
+    }
   });
 
   it("flag-ul pornit arată funcția; doar cea pornită", () => {

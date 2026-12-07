@@ -349,6 +349,7 @@ test.describe("adresele vechi redirecționează permanent (308), cu parametrii p
     ["/admin/fise-explodate", "/admin/produse/fise-explodate"],
     ["/admin/fise-explodate/abc123", "/admin/produse/fise-explodate/abc123"],
     ["/admin/stoc", "/admin/produse/stoc"],
+    ["/admin/utilizatori", "/admin/setari/utilizatori"],
     [
       "/admin/stoc?q=liner&tip=unmanaged&pagina=2",
       "/admin/produse/stoc?q=liner&tip=unmanaged&pagina=2",

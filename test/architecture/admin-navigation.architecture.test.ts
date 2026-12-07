@@ -337,7 +337,7 @@ describe("bara de taburi a dispărut; grupurile sunt generice", () => {
 describe("adresele vechi există doar în tabelul de redirecturi", () => {
   // și în regex-uri (`/\/admin\/stoc$/`), nu doar în șiruri
   const OLD =
-    /(?:["'`]|\/\\)?\/admin(?:\/|\\\/)(?:categorii|branduri|atribute|unitati-de-masura|fise-explodate|stoc|plati)(?=[/?"'`$\\\s)]|$)/;
+    /(?:["'`]|\/\\)?\/admin(?:\/|\\\/)(?:categorii|branduri|atribute|unitati-de-masura|fise-explodate|stoc|plati|utilizatori)(?=[/?"'`$\\\s)]|$)/;
   const ALLOWED = new Set([
     "apps/web/src/lib/admin-redirects.ts",
     "apps/web/src/lib/admin-redirects.test.ts",
@@ -389,6 +389,7 @@ describe("adresele vechi există doar în tabelul de redirecturi", () => {
         "/admin/plati",
         "/admin/stoc",
         "/admin/unitati-de-masura",
+        "/admin/utilizatori",
       ].sort(),
     );
   });

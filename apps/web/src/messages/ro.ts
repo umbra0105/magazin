@@ -21,6 +21,7 @@ import { adminFaqRo } from "./admin-faq-ro";
 import { adminLegalRo } from "./admin-legal-ro";
 import { adminCollectionsRo } from "./admin-collections-ro";
 import { adminContentRo } from "./admin-content-ro";
+import { adminInviteRo, adminRolesRo, adminStaffRo } from "./admin-staff-ro";
 
 /** Acord cu numărul în română (1 = singular, 0 și 2–19 = plural, 20+ cu «de»); funcția comună și testată din `@ecom/shared`. */
 const countOf = pluralRo;
@@ -159,6 +160,10 @@ export const ro = {
   },
   admin: {
     content: adminContentRo,
+    /** Conturile cu acces, rolurile și invitația: textele stau în `admin-staff-ro.ts`. */
+    staff: adminStaffRo,
+    roles: adminRolesRo,
+    invite: adminInviteRo,
     collections: adminCollectionsRo,
     banners: adminBannersRo,
     blog: adminBlogRo,
@@ -259,7 +264,8 @@ export const ro = {
       contentContact: "Mesaje de contact",
       reports: "Rapoarte",
       settings: "Setări",
-      users: "Utilizatori și roluri",
+      users: "Utilizatori",
+      roles: "Roluri",
       audit: "Jurnal de audit",
       media: "Media",
       categories: "Categorii",

@@ -4513,3 +4513,37 @@ export async function setE2eStorefrontDarkMode(enabled: boolean): Promise<boolea
   await withRedis((redis) => redis.del("ecom:branding:v1"));
   return before;
 }
+
+/** Cheile rolurilor unui cont (după email). */
+export async function readE2eRoleKeys(email: string): Promise<string[]> {
+  return withClient(async (db) => {
+    const result = await db.query(
+      `select r.key from user_role ur join role r on r.id = ur."roleId" join "user" u on u.id = ur."userId"
+       where u.email = $1 order by r.key`,
+      [email],
+    );
+    return result.rows.map((row) => (row as { key: string }).key);
+  });
+}
+
+/** Mută în trecut termenul invitației unui email (și crearea, pe care constrângerea o cere înaintea termenului). */
+export async function expireE2eInvitation(email: string): Promise<void> {
+  await withClient(async (db) => {
+    await db.query(
+      `update admin_invitation set "createdAt" = now() - interval '2 hours', "expiresAt" = now() - interval '1 hour'
+       where "emailNormalized" = $1 and "acceptedAt" is null`,
+      [email],
+    );
+  });
+}
+
+/** Șterge rolurile personalizate create prin interfață de testul care are `tag` în numele lor. */
+export async function removeE2eCustomRoles(tag: string): Promise<void> {
+  if (tag.length < 6) throw new Error("eticheta rolurilor de test e prea scurtă");
+  await withClient(async (db) => {
+    const mine = `select id from role where "isSystem" = false and position($1 in name) > 0`;
+    await db.query(`delete from user_role where "roleId" in (${mine})`, [tag]);
+    await db.query(`delete from role_permission where "roleId" in (${mine})`, [tag]);
+    await db.query(`delete from role where "isSystem" = false and position($1 in name) > 0`, [tag]);
+  });
+}
