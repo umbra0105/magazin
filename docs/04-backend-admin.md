@@ -711,6 +711,8 @@ Generată din `packages/core/src/rbac/catalog.ts`; un test pică dacă tabelul d
 
 <!-- rbac-matrix:end -->
 
+**Conturi și roluri din administrare** (`packages/core/src/staff/`, permisiunea `users.manage`: Owner și Admin). Regulile se verifică în nucleu, pe drepturile recitite din bază: nimeni nu acordă un rol cu permisiuni pe care nu le are; doar un Owner acordă rolul Owner sau modifică un Owner; nimeni nu își modifică propriile roluri; ultimul Owner nu se poate retrage. Un rol personalizat include mereu `admin.access` și nu poate avea `users.manage` sau permisiunile doar-Owner. Retragerea accesului scoate toate rolurile și închide sesiunile. Un cont nou se creează doar prin invitație pe email (link de unică folosință, `auth.adminInviteHours`), niciodată peste un cont existent.
+
 **`products.export` (punctul 14b): cine o are și de ce.** Owner, Admin și Manager (rolurile care pot modifica și importa catalogul). Nu o au Depozit și Editor, deși văd lista (`products.read`): exportul scoate tot catalogul într-un click, cu ciorne, date interne și identificatori, deci cere o poartă proprie, nu `products.read`; `products.write` ar fi cuplat exportul de dreptul de a modifica. Exportul nu conține niciodată prețul de achiziție, nici pentru cine are `products.cost.view`. O instalare veche primește permisiunea la rularea seed-ului (`db:seed`).
 
 Permisiuni ca string-uri: `admin.access`, `orders.read`, `orders.write`, `companies.approve`, `pricelists.write`, `orders.refund`, `orders.cancel`, `products.write`, `inventory.write`, `customers.read_pii`, `settings.write`, `integrations.write`, `users.manage`, `reports.financial`. Verificare **pe server**, la fiecare acțiune.
