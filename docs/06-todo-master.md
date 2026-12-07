@@ -593,16 +593,17 @@ Scopul (deciziile utilizatorului, 2026-12-03; orice abatere de la ele = 🛑). S
 - [x] _(`89f297a`; fără etichetă Google reală în această fază)_ **Consent Mode v2**: modul pur cu cele șapte semnale, implicit `denied`; se desenează doar când registrul are o etichetă Google activă
 - [x] _(`89f297a`, legătura spre politică în `a5322ec`; 163 px în loc de 241 px la 390 px)_ **Bannerul de cookie-uri**: legătura spre politica de cookie-uri doar când e publicată; compact pe telefon (390 px), cu «Refuz» la fel de vizibil ca «Acceptă tot»
 - [x] _(`63191e9`, `6bb94ee`, `f2866ab`; 30 de mutanți uciși, capturile în `local-data/capturi-16d/`)_ E2E pe build de producție, cel puțin 20 de mutanți manuali pe logica critică, capturi la 390 și 1440 px în ambele teme, documentație și `docs/VERIFICARI.md`
-- [~] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după aprobarea utilizatorului și «am verificat, continuă»
+- [x] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după aprobarea utilizatorului și «am verificat, continuă» _(dovedit: `verify:full` pe `a6c1dc6`: unitare 5432, integrare 3811 + 3811, E2E 716, 0 picate; PR #45, CI 16/16; aprobarea din 2026-12-06 (PR #46); îmbinată PRIN POARTĂ la `1c3047d6`, 2026-12-07, etichetele `pre-faza-16d` și `faza-16d-completa`; vezi PROGRESS, «Închiderea Fazei 16d»)_
 
 ## Mini-fază «utilizatori și roluri» (ID `utilizatori-roluri`, mod B, ramura `faza-utilizatori-roluri`)
 
-Utilizatori și roluri (`users.manage`) cu regulile anti-escaladare și testul explicit; cele trei puncte de drepturi rămase deschise.
+Utilizatori și roluri (`users.manage`) cu regulile anti-escaladare și testul explicit; cele trei puncte de drepturi rămase deschise. Deciziile utilizatorului (2026-12-07): invitație pe email (nu parolă provizorie); Depozitul rămâne cu citirea de azi; Managerul primește `media.write`, fără ștergere (permisiune nouă `media.delete`).
 
-- [ ] ⚠️ **Utilizatori și roluri în admin (`users.manage`) — reguli anti-escaladare de privilegii** (decizie utilizator): un utilizator nu poate acorda un rol sau o permisiune pe care nu o are; doar Owner atribuie sau retrage rolul Owner; un Admin nu își poate modifica propriul rol și nici pe cel al Owner-ului; **test explicit pentru escaladare de privilegii**. Verificarea stă în `packages/core`, nu în UI
-- [ ] 🟡 **Drepturile Depozitului pe elementele din Catalog** (decizie utilizator, blocul 8b: nu se schimbă modelul de drepturi acum; fostele «taburi din Produse», din 8c elemente ale grupului «Catalog»): Depozit vede acum toate elementele din Catalog; de decis dacă primește o permisiune separată pentru taxonomie (Categorii, Branduri, Atribute, Unități).
-- [ ] 🟡 **Upload media pentru Manager:** acum Managerul are `media.read` dar NU `media.write` (decizie utilizator, Faza 3). De reluat aici dacă vrem ca Managerul să poată încărca imagini (ex. la produse); schimbarea e în `packages/core/src/rbac/catalog.ts` + matricea din `docs/04` §6
-- [ ] ⚠️ **Rambursare pentru Suport: limita de rambursare** — până atunci `orders.refund` nu e la Suport (Faza 11, ecranul de comenzi/rambursări)
+- [ ] ⚠️ **Utilizatori și roluri în admin (`users.manage`) — reguli anti-escaladare de privilegii** (decizie utilizator): un utilizator nu poate acorda un rol sau o permisiune pe care nu o are; doar Owner atribuie sau retrage rolul Owner; nimeni nu își modifică propriile roluri, iar un Admin nu îl poate modifica pe Owner; ultimul Owner nu se poate retrage, nici prin cereri simultane; rolurile de sistem nu se editează; un rol personalizat nu poate avea `users.manage` sau permisiuni doar-Owner; retragerea accesului șterge rolurile și sesiunile; **test explicit pentru escaladare de privilegii**. Verificarea stă în `packages/core`, nu în UI
+- [ ] ⚠️ **Invitație pe email pentru un cont nou de administrare:** token păstrat doar ca hash, o singură folosință, termen din setări, refuz pentru un email care are deja cont, trimitere prin coadă, re-verificarea invitatorului la acceptare
+- [x] 🟡 **Drepturile Depozitului pe elementele din Catalog** — **decis de utilizator, 2026-12-07: rămâne ca acum.** Depozitul vede în citire, fără date financiare, elementele din Catalog; nicio permisiune nouă pentru taxonomie
+- [ ] 🟡 **Upload media pentru Manager:** Managerul primește `media.write` (încarcă și editează); ștergerea fișierelor devine permisiunea nouă `media.delete`, dată rolurilor care aveau deja `media.write` (decizia utilizatorului, 2026-12-07); matricea din `docs/04` §6 în același commit
+- [ ] ⚠️ **Rambursare pentru Suport: limita de rambursare** — construită în Faza 11 (`payment.supportRefundLimit`); de verificat în cod și în teste înainte de bifare
 
 ## FAZA 17 — Promoții, recenzii, marketing, SEO
 - [ ] Schema Discount + motor de reguli (teste scrise întâi)
@@ -700,6 +701,7 @@ Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest,
 - [ ] Mediu de staging identic cu producția
 
 ## FAZA 22 — Testare finală și lansare
+- [ ] ⚠️ **Mini-fază dedicată pentru curieri, ÎNAINTE de activarea oricărui curier real** (risc S3 deschis din Faza 16d, `docs/FINISAJE.md`): refuzul unui colet se recunoaște după clasa erorii, iar copiile separate ale claselor din build-ul de producție l-ar putea pierde și ar oferi transport mai ieftin (probat în test: 30,00 lei în loc de 350,00 lei)
 - [ ] ⚠️ **Stoc — «înainte de lansare» (D1.5, din Faza 5, punctul 14).** Fără acestea stocul se îndepărtează de realitate:
   - [ ] **Sincronizare regulată:** minim zilnică (la o oră fixă) până apare API-ul; **cineva anume e responsabil** (tu / contabilul) și există o listă de verificare
   - [ ] **Indicatorul de prospețime** funcționează: bannerul «Sincronizare SmartBill» și cardul din Panou, avertisment după X ore (setarea `inventory.snapshotStaleHours`, implicit 24), alertă pe email când e «Neactualizat» (Faza 11)
