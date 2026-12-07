@@ -13,6 +13,8 @@
 
 **Pasul 6 încheiat (2026-12-07):** `e2e/users-roles.spec.ts` (invitația din Mailpit până la cont, link folosit și expirat, Admin față de Owner cu cererea reală retrimisă, retragerea cu sesiune deschisă, rol propriu, client). **Mutanți: 38 din 38 uciși**; doi supraviețuitori au arătat un gol real de testare (tokenurile folosite și revocate erau verificate doar după expirare), închis. 36 de capturi la 390 și 1440 px, în ambele teme, în `local-data/capturi-utilizatori-roluri/`; în ele s-a văzut firimitura cu id-ul tehnic al rolului, reparată (`5757a5e`). `docs/VERIFICARI.md` completat.
 
+**Prima verificare completă (2026-12-07, pe `c63a8e1`)** a picat la un singur test E2E: `admin.spec.ts` căuta intrarea de meniu «Utilizatori și roluri», mutată intenționat în «Setări» (unitare 5466 și integrare 3881 pe fiecare bază verzi; E2E 605 trecute, 1 picat, 117 nerulate). Testul actualizat (`2b744cc`); cele 117 rulate separat, toate trecute; apoi o nouă verificare completă pe codul final.
+
 **De unde reiau:** pe `faza-utilizatori-roluri`; urmează `verify:full` pe codul final, push, PR draft, CI verde la push și la cerere, `gate:merge --faza utilizatori-roluri --dry-run`, apoi 🏁. Poarta reală abia după aprobarea utilizatorului, «am verificat, continuă» și «CI e verde».
 
 ## 2026-12-03 · Sesiunea 49 · Faza 16d (mod B, ramura faza-16d) — pagini legale, consimțământ și cookie-uri; închiderea Fazei 16c
