@@ -8,7 +8,7 @@ import { withPermission } from "@/lib/session";
 
 /**
  * Acțiunile bibliotecii media. Fiecare: validare Zod la graniță, `withPermission` (citirea cere
- * `media.read`, orice modificare `media.write`; refuzul se înregistrează în audit), apoi serviciul
+ * `media.read`, modificările `media.write`, ștergerea `media.delete`; refuzul se înregistrează în audit), apoi serviciul
  * din `@ecom/core`, care verifică din nou permisiunea și scrie în audit. Erorile de domeniu se
  * întorc ca rezultat (cod stabil), nu ca excepții, ca UI-ul să arate mesajul potrivit.
  */
@@ -86,7 +86,7 @@ export const updateMedia = withPermission(
 );
 
 export const deleteMedia = withPermission(
-  "media.write",
+  "media.delete",
   async (input: unknown, subject) => {
     try {
       const parsed = z.object({ id }).parse(input);

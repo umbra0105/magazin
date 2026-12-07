@@ -54,8 +54,9 @@ export async function renderTemplateEmail(
   const definition = templateDefinition(key);
   if (!definition) throw new UnknownTemplateError(key);
   const vars = context.vars;
-  const subjectText = options.override?.subject ?? definition.defaultSubject;
-  const introText = options.override?.intro ?? definition.defaultIntro;
+  const override = definition.fixedText ? null : options.override;
+  const subjectText = override?.subject ?? definition.defaultSubject;
+  const introText = override?.intro ?? definition.defaultIntro;
   const subject = singleLine(
     `${options.testSend ? "[TEST] " : ""}${interpolate(subjectText, vars)}`,
   );

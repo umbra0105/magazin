@@ -60,6 +60,11 @@ export function Breadcrumbs() {
           ? m.collections.form.createTitle
           : (labels[href] ?? m.collections.crumb);
       }
+      // /admin/setari/roluri/{nou,<id>}: numele rolului (înregistrat de pagină), nu id-ul tehnic
+      if (section === "roles") {
+        if (previous !== null) return null;
+        return raw === "nou" ? m.roles.editor.newTitle : (labels[href] ?? m.roles.crumb);
+      }
       if (section !== "allProducts") return null;
       // /admin/produse/import/istoric și /admin/produse/import/istoric/<id>
       if (raw === "istoric" && previous === "import") return m.productImport.history.title;

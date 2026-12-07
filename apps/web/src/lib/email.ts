@@ -1,7 +1,13 @@
 import { EmailVerificationService, redactSecrets, type AuthEmailSender } from "@ecom/core";
 import { loadEnv } from "@ecom/config";
 import { getDb } from "@ecom/db";
-import { createEmailQueue, enqueueEmail, enqueueOfferLink, type EmailQueue } from "@ecom/jobs";
+import {
+  createEmailQueue,
+  enqueueEmail,
+  enqueueAdminInvite,
+  enqueueOfferLink,
+  type EmailQueue,
+} from "@ecom/jobs";
 import { getLogger } from "@ecom/shared";
 import { getSettings } from "./services";
 
@@ -87,6 +93,27 @@ export function createAuthEmailSender(): AuthEmailSender {
       });
     },
   };
+}
+
+/**
+ * Pune în coadă invitația de administrare. Jetonul călătorește doar sigilat; la eșec întoarce `false` (serviciul anulează
+ * invitația), fără să arunce și fără jeton în log.
+ */
+export async function queueAdminInvite(token: string): Promise<boolean> {
+  try {
+    await withTimeout(
+      enqueueAdminInvite(getEmailQueue(), loadEnv().APP_KEY, token),
+      ENQUEUE_TIMEOUT_MS,
+    );
+    return true;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    getLogger().warn(
+      { reason: redactSecrets(message, [token]) },
+      "email: nu am putut pune în coadă invitația",
+    );
+    return false;
+  }
 }
 
 /**

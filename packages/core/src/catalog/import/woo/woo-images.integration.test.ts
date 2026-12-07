@@ -260,6 +260,28 @@ async function withImages<T>(
   });
 }
 
+/** Niciun rol de sistem nu mai are `products.write` fără `media.write`: testul își face unul. */
+const NO_MEDIA_ROLE = "import-fara-media";
+
+async function createRoleWithoutMediaWrite(tx: TestTx): Promise<string> {
+  const source = await tx.role.findUniqueOrThrow({
+    where: { key: "manager" },
+    include: { permissions: { include: { permission: true } } },
+  });
+  const role = await tx.role.create({
+    data: {
+      key: NO_MEDIA_ROLE,
+      name: "Import fără media",
+      permissions: {
+        create: source.permissions
+          .filter((link) => link.permission.key !== "media.write")
+          .map((link) => ({ permissionId: link.permissionId })),
+      },
+    },
+  });
+  return role.id;
+}
+
 const row = (sku: string, images: string, extra: WooFixtureRow = {}): WooFixtureRow => ({
   ID: String(100 + Number(sku.replace(/\D/g, "") || 0)),
   Tip: "simple",
@@ -358,9 +380,10 @@ describe("dry-run: nicio cerere în rețea", () => {
     });
   });
 
-  it("un cont fără media.write (Manager) nu importă imagini, dar importul produselor merge", async () => {
+  it("un cont fără media.write nu importă imagini, dar importul produselor merge", async () => {
     await withImages(async ({ tx, world, service, as, queued }) => {
-      const manager = await as("manager");
+      await createRoleWithoutMediaWrite(tx);
+      const manager = await as(NO_MEDIA_ROLE);
       const { analysis, validation } = await check(service, manager, [row("A-1", url("a"))]);
       expect(analysis.woo?.images.canImport).toBe(false);
       expect(validation.report.woo?.images?.enabled).toBe(false);
@@ -768,10 +791,10 @@ describe("drepturi", () => {
       const admin = await as("admin");
       const { validation } = await check(service, admin, [row("A-1", url("a"))]);
       await apply(service, admin, validation);
-      // contul rămâne doar cu drepturi de Manager (products.write, fără media.write)
+      // contul rămâne cu drepturile Managerului, minus media.write
       await tx.userRole.deleteMany({ where: { userId: admin?.userId } });
-      const manager = await tx.role.findUniqueOrThrow({ where: { key: "manager" } });
-      await tx.userRole.create({ data: { userId: admin?.userId as string, roleId: manager.id } });
+      const reduced = await createRoleWithoutMediaWrite(tx);
+      await tx.userRole.create({ data: { userId: admin?.userId as string, roleId: reduced } });
       const summary = await importer.run(validation.importId);
       expect(summary).toMatchObject({ downloaded: 0, failed: 1 });
       expect(await tx.productImportImage.findFirstOrThrow()).toMatchObject({
@@ -783,14 +806,15 @@ describe("drepturi", () => {
   });
 
   it("reluarea imaginilor cere products.write și media.write, și doar utilizatorul care a pornit importul", async () => {
-    await withImages(async ({ service, importer, as, page }) => {
+    await withImages(async ({ tx, service, importer, as, page }) => {
       page("/poze/b.png", await png(1, 2, 3));
       const owner = await as("owner");
       const { validation } = await check(service, owner, [row("A-1", url("b"))]);
       await apply(service, owner, validation);
       await importer.run(validation.importId);
-      const manager = await as("manager");
-      await expect(service.retryImages(manager, validation.importId)).rejects.toMatchObject({
+      await createRoleWithoutMediaWrite(tx);
+      const reduced = await as(NO_MEDIA_ROLE);
+      await expect(service.retryImages(reduced, validation.importId)).rejects.toMatchObject({
         code: "AUTH_FORBIDDEN",
       });
       const otherAdmin = await as("admin");

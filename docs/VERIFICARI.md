@@ -39,6 +39,27 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `utilizatori-roluri` — Utilizatori și roluri în administrare
+
+**Pornire:** oprește serverul de dezvoltare (Ctrl+C); `npm.cmd run db:backup`; `cd X:\360\magazin\packages\db`; `npm.cmd run db:deploy` (migrația nouă `20261207160000_admin_invitations`, doar un tabel nou); `cd X:\360\magazin`; `npm.cmd run db:seed` (dă `media.write` Managerului și `media.delete` rolurilor Admin și Editor; până atunci acestea două nu pot șterge fișiere); `npm.cmd run dev:web`. Adresa: `http://localhost:3000`. Contul: proprietarul magazinului.
+
+Varianta cu build de producție (în locul serverului de dezvoltare), din `X:\360\magazin`: `$env:NEXT_DIST_DIR=".next-verificare"`, `npm.cmd run build:web`, `node scripts/in.mjs apps/web node_modules/next/dist/bin/next start --port 3000`; într-o a doua fereastră `npm.cmd run worker`. La final: Ctrl+C în ambele, șterge `apps\web\.next-verificare`, apoi `git restore apps/web/tsconfig.json apps/web/next-env.d.ts`.
+
+**Emailurile:** Docker trebuie pornit (Mailpit); le citești la `http://localhost:8025`. Dacă «Invită» spune că serverul de email nu e configurat: «Setări» → «Email (SMTP)»: server `localhost`, port `1025`, o adresă de expeditor (de exemplu `magazin@exemplu.test`), bifa de activare, «Salvează». Mailpit primește orice adresă, deci poți inventa emailuri ca `depozit-proba@exemplu.test`.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | «Setări» → «Utilizatori» → «Invită»: emailul `depozit-proba@exemplu.test`, rolul «Depozit». Deschide `http://localhost:8025`, emailul «Invitație în administrarea magazinului …», apasă «Creează contul» (într-o fereastră privată), scrie un nume și o parolă de cel puțin 12 caractere, apoi conectează-te cu ele. Rezultat: vezi Panou, Comenzi, Catalog și Media; nu există «Setări», deci nici «Utilizatori»; adresa `/admin/setari/utilizatori` dă «Acces interzis». | Esențial | de verificat în luna de probă |
+| 2 | Deschide a doua oară același link din email. Rezultat: «Invitația nu mai poate fi folosită. Cere o invitație nouă celui care te-a invitat.», fără formular. | Esențial | de verificat în luna de probă |
+| 3 | Invită `admin-proba@exemplu.test` cu rolul «Admin», creează-i contul și conectează-te cu el într-o fereastră privată → «Setări» → «Utilizatori». Rezultat: pe rândul proprietarului și pe rândul tău nu există niciun buton; la «Schimbă rolurile» pe contul de Depozit nu apare rolul «Owner», iar la «Invită» nu apare «Owner» în lista de roluri. | Esențial | de verificat în luna de probă |
+| 4 | Lasă contul de Depozit conectat într-o fereastră privată. În fereastra proprietarului: «Utilizatori» → pe rândul lui «Retrage accesul» → confirmă. În fereastra de Depozit apasă orice din meniu sau reîncarcă. Rezultat: e trimis la autentificare; după ce se conectează din nou, nu mai are administrarea. | Esențial | de verificat în luna de probă |
+| 5 | Invită `manager-proba@exemplu.test` cu rolul «Manager», creează contul, conectează-te → «Media» → încarcă o imagine. Rezultat: imaginea apare; deschisă, are «Salvează» și «Regenerează variantele», dar nu are «Șterge…». Ca proprietar, «Șterge…» există. | Esențial | de verificat în luna de probă |
+| 6 | Ca proprietar: «Setări» → «Roluri» → «Rol nou»: nume «Sezonier», bifează «Vede comenzile», «Salvează rolul». Rezultat: rolul apare la «Roluri proprii»; în selector, permisiunile «Doar Owner» și «Gestionează utilizatorii și rolurile» sunt dezactivate, cu motivul scris. Rolurile de sistem se pot doar citi. | Dacă ai timp | de verificat în luna de probă |
+| 7 | «Invită» un email și apoi, în «Invitații în așteptare», «Retrimite». Rezultat: în Mailpit apar două emailuri; linkul din primul spune că invitația nu mai poate fi folosită, al doilea merge. Apoi «Revocă»: nici al doilea nu mai merge. | Dacă ai timp | de verificat în luna de probă |
+| 8 | «Invită» cu emailul unui client care are deja cont. Rezultat: «Există deja un cont cu acest email. Invitația creează numai conturi noi.» | Dacă ai timp | de verificat în luna de probă |
+| 9 | «Comenzi» → «Șabloane email» → «Invitație în administrare». Rezultat: previzualizarea există, iar în loc de câmpurile de text scrie că textul e fix. | Dacă ai timp | de verificat în luna de probă |
+| 10 | Pe telefon (sau o fereastră îngustă) deschide «Utilizatori» și «Roluri». Rezultat: fără derulare laterală, butoanele se apasă ușor. | Dacă ai timp | de verificat în luna de probă |
+
 ## Faza 16d — Pagini legale cu versiuni, consimțământ și cookie-uri
 
 **Pornire:** oprește serverul de dezvoltare (Ctrl+C); `npm.cmd run db:backup`; `cd X:\360\magazin\packages\db`; `npm.cmd run db:deploy` (migrația nouă `20261204090000_legal_pages`, doar două tabele noi); `cd X:\360\magazin`; `npm.cmd run db:seed` (cele șase documente și permisiunile `legal.*`); `npm.cmd run dev:web`. Adresa: `http://localhost:3000`. Contul: proprietarul magazinului.

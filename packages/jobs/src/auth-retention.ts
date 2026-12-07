@@ -36,7 +36,7 @@ export function startAuthRetention(options: AuthRetentionOptions): { close(): vo
       const result = await run();
       logger.info(
         result,
-        "retenția autentificării: conturi neverificate și verificări expirate șterse",
+        "retenția autentificării: conturi neverificate, verificări și invitații expirate șterse",
       );
     } catch (error) {
       logger.warn(
@@ -76,6 +76,7 @@ export function startAuthRetentionFromEnv() {
         requireEmailVerification: auth.requireEmailVerification,
         unverifiedAccountDays: auth.unverifiedAccountRetentionDays,
         emailVerificationHours: auth.emailVerificationHours,
+        adminInviteRetentionDays: auth.adminInviteRetentionDays,
       });
     },
   });

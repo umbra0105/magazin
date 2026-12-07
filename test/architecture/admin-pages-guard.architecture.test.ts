@@ -26,6 +26,10 @@ const PREVIEW_AREA = "apps/web/src/app/(preview)/";
 /** Ciornele paginilor legale au dreptul lor de citire (Faza 16d). */
 const LEGAL_PREVIEW = "apps/web/src/app/(preview)/admin/previzualizare/pagini-legale/";
 const IMPORT_AREA = "apps/web/src/app/(admin)/admin/produse/import/";
+/** Conturile și rolurile: orice pagină de acolo cere `users.manage`. */
+const STAFF_AREA = /^apps\/web\/src\/app\/\(admin\)\/admin\/setari\/(utilizatori|roluri)\//;
+/** Singura pagină sub `/admin` care nu cere acces: acceptarea invitației (autorizată de jetonul din adresă). */
+const PUBLIC_ADMIN_PAGE = "apps/web/src/app/(auth)/admin/invitatie/[token]/page.tsx";
 
 export function findPageGuardViolations(files: readonly SourceFile[]): string[] {
   const problems: string[] = [];
@@ -54,6 +58,9 @@ export function findPageGuardViolations(files: readonly SourceFile[]): string[] 
       ) {
         problems.push(`${file.path}: previzualizarea nu folosește cache-ul paginilor publice`);
       }
+    }
+    if (STAFF_AREA.test(file.path) && !/permission:\s*["']users\.manage["']/.test(code)) {
+      problems.push(`${file.path}: trebuie să ceară requireAdmin({ permission: "users.manage" })`);
     }
     if (file.path.startsWith(IMPORT_AREA) && !/permission:\s*["']products\.write["']/.test(code)) {
       problems.push(
@@ -102,6 +109,25 @@ describe("paginile de admin își verifică accesul (sursa reală)", () => {
 
   it("nicio pagină nu lipsește de requireAdmin; zona de import cere products.write", () => {
     expect(findPageGuardViolations(pages)).toEqual([]);
+  });
+
+  it("în afara zonei păzite, sub /admin există doar pagina de acceptare a invitației", () => {
+    const all: string[] = [];
+    walk(join(root, "apps", "web", "src", "app"), all);
+    const outside = all
+      .map((full) => relative(root, full).split(sep).join("/"))
+      .filter((path) => path.includes("/admin/") && !ADMIN_PAGES.test(path));
+    expect(outside).toEqual([PUBLIC_ADMIN_PAGE]);
+  });
+
+  it("paginile de utilizatori și roluri cer users.manage", () => {
+    const staff = pages.filter((page) => STAFF_AREA.test(page.path));
+    expect(staff.length).toBeGreaterThanOrEqual(4);
+    const weak = {
+      path: "apps/web/src/app/(admin)/admin/setari/roluri/x/page.tsx",
+      content: "await requireAdmin({ permission: 'settings.read' });",
+    };
+    expect(findPageGuardViolations([weak])).toEqual([expect.stringContaining("users.manage")]);
   });
 });
 

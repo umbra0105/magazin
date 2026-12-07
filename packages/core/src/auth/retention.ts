@@ -10,6 +10,7 @@ import type { PrismaClient } from "@ecom/db";
  *    e cerută (`auth.requireEmailVerification`): altfel un cont neverificat este un cont obișnuit și nu se atinge. Termenul
  *    efectiv nu e niciodată mai scurt decât valabilitatea linkului de verificare plus 24 de ore.
  *  - `verification`: rândurile expirate de mai mult de o zi.
+ *  - Invitațiile de administrare: cele expirate de peste `auth.adminInviteRetentionDays` zile (conturile nu se ating).
  * Se șterge în loturi, ca o curățare mare să nu țină tranzacții lungi.
  */
 
@@ -20,11 +21,14 @@ export interface AuthRetentionOptions {
   unverifiedAccountDays: number;
   /** Valabilitatea linkului de verificare (ore): termenul efectiv e cel puțin aceasta plus 24 h. */
   emailVerificationHours: number;
+  /** Zile de la expirare după care o invitație de administrare se șterge; lipsă = nu se șterg. */
+  adminInviteRetentionDays?: number;
 }
 
 export interface AuthRetentionResult {
   users: number;
   verifications: number;
+  invitations: number;
 }
 
 const HOUR = 3600 * 1000;
@@ -72,5 +76,12 @@ export async function purgeStaleAuthRecords(
     where: { expiresAt: { lt: new Date(now.getTime() - VERIFICATION_GRACE_MS) } },
   });
 
-  return { users, verifications: expired.count };
+  let invitations = 0;
+  if (options.adminInviteRetentionDays !== undefined) {
+    const cutoff = new Date(now.getTime() - options.adminInviteRetentionDays * 24 * HOUR);
+    invitations = (await db.adminInvitation.deleteMany({ where: { expiresAt: { lt: cutoff } } }))
+      .count;
+  }
+
+  return { users, verifications: expired.count, invitations };
 }

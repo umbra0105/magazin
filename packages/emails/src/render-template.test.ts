@@ -342,3 +342,44 @@ describe("fără valori de brand în șabloane", () => {
     expect(html.toLowerCase()).toContain("#123456");
   });
 });
+
+describe("invitația de administrare (`auth.admin_invite`)", () => {
+  const link = "https://magazin.exemplu/admin/invitatie/abcDEF123";
+  const context = () => ({
+    ...sampleContext(def("auth.admin_invite")),
+    vars: {
+      magazin: "Piscine Demo",
+      rol: "Depozit",
+      expira: "vineri, 20 noiembrie 2026, 18:00",
+      link,
+    },
+  });
+
+  it("e în catalog, legat, cu text fix", () => {
+    expect(def("auth.admin_invite")).toMatchObject({ wired: true, fixedText: true });
+  });
+
+  it("spune magazinul, rolul, termenul și că linkul merge o singură dată; are linkul", async () => {
+    const email = await renderTemplateEmail(theme, "auth.admin_invite", context());
+    expect(email.subject).toContain("Piscine Demo");
+    for (const part of [email.html, email.text]) {
+      expect(part).toContain(link);
+      expect(part).toContain("Depozit");
+      expect(part).toContain("vineri, 20 noiembrie 2026, 18:00");
+      expect(part).toContain("o singură dată");
+    }
+  });
+
+  it("o suprascriere salvată în bază NU se aplică: textul ar putea duce linkul în altă parte", async () => {
+    const email = await renderTemplateEmail(theme, "auth.admin_invite", context(), {
+      override: {
+        subject: "Subiect schimbat {{magazin}}",
+        intro: "Deschide https://alt-site.exemplu/?t={{link}}",
+      },
+    });
+    expect(email.subject).not.toContain("Subiect schimbat");
+    for (const part of [email.html, email.text]) {
+      expect(part).not.toContain("alt-site.exemplu");
+    }
+  });
+});

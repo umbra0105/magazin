@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG_ITEMS, ORDERS_ITEMS } from "./admin-nav";
+import { CATALOG_ITEMS, ORDERS_ITEMS, SETTINGS_ITEMS } from "./admin-nav";
 import { LEGACY_ADMIN_ROUTES, legacyAdminRedirects } from "./admin-redirects";
 
 describe("redirecturile adreselor vechi de admin", () => {
@@ -13,7 +13,7 @@ describe("redirecturile adreselor vechi de admin", () => {
     );
   });
 
-  it("acoperă exact cele șapte adrese mutate (șase sub «Produse», plățile sub «Comenzi»)", () => {
+  it("acoperă exact cele opt adrese mutate (șase sub «Produse», plățile sub «Comenzi», conturile sub «Setări»)", () => {
     expect(LEGACY_ADMIN_ROUTES).toEqual([
       { from: "/admin/categorii", to: "/admin/produse/categorii" },
       { from: "/admin/branduri", to: "/admin/produse/branduri" },
@@ -22,11 +22,14 @@ describe("redirecturile adreselor vechi de admin", () => {
       { from: "/admin/fise-explodate", to: "/admin/produse/fise-explodate" },
       { from: "/admin/stoc", to: "/admin/produse/stoc" },
       { from: "/admin/plati", to: "/admin/comenzi/plati" },
+      { from: "/admin/utilizatori", to: "/admin/setari/utilizatori" },
     ]);
   });
 
-  it("destinația fiecărei redirecționări e un element real al unui grup din meniu («Catalog» sau «Comenzi»)", () => {
-    const tabHrefs = new Set([...CATALOG_ITEMS, ...ORDERS_ITEMS].map((item) => item.href));
+  it("destinația fiecărei redirecționări e un element real al unui grup din meniu («Catalog», «Comenzi» sau «Setări»)", () => {
+    const tabHrefs = new Set(
+      [...CATALOG_ITEMS, ...ORDERS_ITEMS, ...SETTINGS_ITEMS].map((item) => item.href),
+    );
     for (const { to } of LEGACY_ADMIN_ROUTES) expect(tabHrefs.has(to), to).toBe(true);
   });
 

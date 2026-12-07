@@ -686,7 +686,8 @@ Generată din `packages/core/src/rbac/catalog.ts`; un test pică dacă tabelul d
 | `legal.write` — Creează, generează și editează ciornele paginilor legale | ✓ | ✓ |  |  |  |  |  |
 | `legal.publish` — Marchează o ciornă «revizuit juridic» și publică paginile legale; doar Owner (publicarea nu se poate anula) | ✓ |  |  |  |  |  |  |
 | `media.read` — Vede biblioteca media și poate alege fișiere în formulare | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |
-| `media.write` — Încarcă și șterge fișiere media | ✓ | ✓ |  | ✓ |  |  |  |
+| `media.write` — Încarcă fișiere media și le editează (text alternativ, etichete, foldere) | ✓ | ✓ | ✓ | ✓ |  |  |  |
+| `media.delete` — Șterge fișiere media (cele folosite undeva nu se pot șterge) | ✓ | ✓ |  | ✓ |  |  |  |
 | `payments.read` — Vede plățile cu card, rambursările și ce necesită atenție | ✓ | ✓ | ✓ |  |  |  | ✓ |
 | `payments.refund` — Rambursează plăți cu card (parțial sau total) și confirmă rambursări făcute manual | ✓ | ✓ | ✓ |  |  |  |  |
 | `payments.configure` — Configurează furnizorii de plăți cu card (chei, mod test/live, activare); doar Owner, ca la cheile de integrare | ✓ |  |  |  |  |  |  |
@@ -709,6 +710,8 @@ Generată din `packages/core/src/rbac/catalog.ts`; un test pică dacă tabelul d
 | `system.update` — Actualizează sistemul și rulează mentenanță | ✓ |  |  |  |  |  |  |
 
 <!-- rbac-matrix:end -->
+
+**Conturi și roluri din administrare** (`packages/core/src/staff/`, permisiunea `users.manage`: Owner și Admin). Regulile se verifică în nucleu, pe drepturile recitite din bază: nimeni nu acordă un rol cu permisiuni pe care nu le are; doar un Owner acordă rolul Owner sau modifică un Owner; nimeni nu își modifică propriile roluri; ultimul Owner nu se poate retrage. Un rol personalizat include mereu `admin.access` și nu poate avea `users.manage` sau permisiunile doar-Owner. Retragerea accesului scoate toate rolurile și închide sesiunile. Un cont nou se creează doar prin invitație pe email (link de unică folosință, `auth.adminInviteHours`), niciodată peste un cont existent.
 
 **`products.export` (punctul 14b): cine o are și de ce.** Owner, Admin și Manager (rolurile care pot modifica și importa catalogul). Nu o au Depozit și Editor, deși văd lista (`products.read`): exportul scoate tot catalogul într-un click, cu ciorne, date interne și identificatori, deci cere o poartă proprie, nu `products.read`; `products.write` ar fi cuplat exportul de dreptul de a modifica. Exportul nu conține niciodată prețul de achiziție, nici pentru cine are `products.cost.view`. O instalare veche primește permisiunea la rularea seed-ului (`db:seed`).
 

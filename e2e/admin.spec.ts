@@ -56,7 +56,12 @@ test.describe("zona de admin", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: "Panou de control" })).toBeVisible();
     await expect(sidebar(page).getByRole("button", { name: "Comenzi", exact: true })).toBeVisible();
-    await expect(sidebar(page).getByRole("link", { name: "Utilizatori și roluri" })).toBeVisible();
+    // conturile și rolurile sunt elemente ale grupului «Setări» (mini-faza utilizatori-roluri)
+    await page.waitForLoadState("networkidle");
+    await sidebar(page).getByRole("button", { name: "Setări", exact: true }).click();
+    for (const item of ["Utilizatori", "Roluri"]) {
+      await expect(sidebar(page).getByRole("link", { name: item, exact: true })).toBeVisible();
+    }
     // Implicit toate funcțiile opționale sunt oprite și nu apar în meniu.
     for (const hidden of ["Recenzii", "Puncte de loialitate", "Vouchere"]) {
       await expect(sidebar(page).getByRole("link", { name: hidden })).toHaveCount(0);
@@ -103,9 +108,10 @@ test.describe("zona de admin", () => {
     const support = await createAccount(request, baseURL as string, "support");
     await login(page, support);
     await expect(sidebar(page).getByRole("button", { name: "Comenzi", exact: true })).toBeVisible();
-    for (const hidden of ["Produse", "Setări", "Utilizatori și roluri", "Jurnal de audit"]) {
+    for (const hidden of ["Produse", "Setări", "Utilizatori", "Roluri", "Jurnal de audit"]) {
       await expect(sidebar(page).getByRole("link", { name: hidden })).toHaveCount(0);
     }
+    await expect(sidebar(page).getByRole("button", { name: "Setări", exact: true })).toHaveCount(0);
     await page.goto("/admin/produse");
     await expect(page).toHaveURL(/\/admin\/acces-interzis$/);
     await expect(

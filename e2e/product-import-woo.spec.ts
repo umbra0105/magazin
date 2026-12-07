@@ -1,8 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { DEFAULT_ROLES } from "../packages/core/src/rbac/catalog";
 import { WOO_COST_SENTINEL, syntheticWooRows, wooCsv } from "../packages/core/test/woo-fixture";
 import {
   countE2eProductsBySku,
+  createE2eRole,
+  removeE2eRole,
   promoteE2eUser,
   readE2eImageTasks,
   removeE2eImageData,
@@ -524,15 +527,22 @@ test.describe("import WooCommerce: imagini din adrese (15b)", () => {
     expect(JSON.stringify(finished)).not.toContain("imagini.localhost");
   });
 
-  test("un cont fără drept de media (Manager) importă produsele, dar nu vede opțiunea de imagini", async ({
+  test("un cont fără drept de media importă produsele, dar nu vede opțiunea de imagini", async ({
     page,
     request,
     baseURL,
   }) => {
     await setE2eImageHosts(["imagini.localhost"]);
-    const manager = await createAccount(request, baseURL as string, "manager");
     const tag = randomBytes(3).toString("hex");
-    await login(page, manager, "/admin/produse/import");
+    // niciun rol de sistem nu mai are products.write fără media.write: rolul de test ia drepturile Managerului minus ea
+    const roleKey = `e2e-fara-media-${tag}`;
+    const manager = DEFAULT_ROLES.find((role) => role.key === "manager");
+    await createE2eRole(
+      roleKey,
+      (manager?.permissions ?? []).filter((permission) => permission !== "media.write"),
+    );
+    const account = await createAccount(request, baseURL as string, roleKey);
+    await login(page, account, "/admin/produse/import");
     await upload(page, `e2e-${tag}-img-m.csv`, Buffer.from(wooCsv(imageRows())), true);
     await expect(page.locator("[data-images-no-right]")).toContainText(
       "Contul tău nu poate încărca fișiere în biblioteca media",
@@ -545,5 +555,6 @@ test.describe("import WooCommerce: imagini din adrese (15b)", () => {
     await expect(page.locator("[data-import-done]")).toBeVisible({ timeout: 60_000 });
     expect(await countE2eProductsBySku(["IMG-E2E-1", "IMG-E2E-2"])).toBe(2);
     await expect(page.locator("[data-import-images]")).toHaveCount(0);
+    await removeE2eRole(roleKey);
   });
 });

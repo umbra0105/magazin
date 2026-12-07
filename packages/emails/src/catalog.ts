@@ -673,6 +673,42 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     ],
   },
   {
+    key: "auth.admin_invite",
+    label: "Invitație în administrare",
+    description:
+      "Trimis persoanei invitate să administreze magazinul (Setări, Utilizatori). Linkul creează contul, merge o singură dată și expiră; o retrimitere face un link nou, iar cel vechi nu mai merge. Textul e fix: nu se poate modifica din administrare, ca linkul să nu poată fi trimis în altă parte.",
+    audience: "internal",
+    wired: true,
+    phaseNote: null,
+    fixedText: true,
+    variables: [
+      COMMON.magazin,
+      v("rol", "Rolul primit", "Manager"),
+      v("expira", "Până când e valabil linkul", "vineri, 20 noiembrie 2026, 18:00"),
+      v("link", "Linkul de creare a contului", "https://magazin.exemplu/admin/invitatie/exemplu"),
+    ],
+    defaultSubject: "Invitație în administrarea magazinului {{magazin}}",
+    heading: "Invitație în administrare",
+    preview: "Creează-ți contul de administrare la {{magazin}}.",
+    defaultIntro:
+      "Ai primit o invitație în administrarea magazinului {{magazin}}, cu rolul «{{rol}}». Deschide linkul de mai jos și alege-ți numele și parola.",
+    build: (context) => [
+      ...(context.vars["link"]
+        ? [
+            {
+              type: "button",
+              label: "Creează contul",
+              link: context.vars["link"],
+            } satisfies EmailBlock,
+          ]
+        : []),
+      para(
+        `Linkul e valabil până la ${context.vars["expira"] ?? ""} și merge o singură dată. Nu îl da mai departe. Dacă nu te așteptai la acest email, ignoră-l: nu se creează niciun cont.`,
+        "muted",
+      ),
+    ],
+  },
+  {
     key: "internal.order_new",
     label: "Notificare internă: comandă nouă",
     description: "Trimis echipei (setarea `email.internalRecipients`) la fiecare comandă nouă.",

@@ -83,12 +83,18 @@ export default async function EmailTemplatePage({ params }: { params: Promise<{ 
       </Section>
 
       <Section id="override" title={m.detail.overrideTitle}>
-        <OverrideForm
-          template={definition.key}
-          canWrite={canWrite}
-          defaults={{ subject: definition.defaultSubject, intro: definition.defaultIntro }}
-          initial={override ? { subject: override.subject, intro: override.intro } : null}
-        />
+        {definition.fixedText ? (
+          <p role="note" className="rounded-lg bg-surface-subtle p-3 text-body">
+            {m.detail.fixedText}
+          </p>
+        ) : (
+          <OverrideForm
+            template={definition.key}
+            canWrite={canWrite}
+            defaults={{ subject: definition.defaultSubject, intro: definition.defaultIntro }}
+            initial={override ? { subject: override.subject, intro: override.intro } : null}
+          />
+        )}
       </Section>
 
       <Section id="preview" title={m.detail.previewTitle} description={m.detail.previewHelp}>

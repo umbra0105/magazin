@@ -23,7 +23,6 @@ export type AdminNavSectionId =
   | "media"
   | "reports"
   | "settings"
-  | "users"
   | "audit";
 
 /** Sub-elementele grupului «Catalog» (fără pictogramă; etichetele vin din traduceri). */
@@ -37,6 +36,8 @@ export type AdminNavItemId =
   | "partsDiagrams"
   | "inventory"
   | "warehouses"
+  | "users"
+  | "roles"
   | "appearance"
   | "maintenance"
   | "cartSettings"
@@ -251,6 +252,9 @@ export const SETTINGS_ITEMS: readonly AdminNavItem[] = [
   { id: "paymentSettings", href: "/admin/setari/plati", permission: "payments.configure" },
   // serverul SMTP (parola criptată): doar cu `email.configure` (Owner), ca la integrări
   { id: "emailSettings", href: "/admin/setari/email", permission: "email.configure" },
+  // conturile cu acces la administrare și rolurile lor (mini-faza utilizatori-roluri)
+  { id: "users", href: "/admin/setari/utilizatori", permission: "users.manage" },
+  { id: "roles", href: "/admin/setari/roluri", permission: "users.manage" },
 ];
 
 /**
@@ -287,7 +291,6 @@ export const ADMIN_NAV: readonly AdminNavEntry[] = [
   { id: "media", href: "/admin/media", permission: "media.read" },
   { id: "reports", href: "/admin/rapoarte", permission: "reports.read" },
   { id: "settings", href: "/admin/setari", children: SETTINGS_ITEMS },
-  { id: "users", href: "/admin/utilizatori", permission: "users.manage" },
   { id: "audit", href: "/admin/jurnal", permission: "audit.read" },
 ];
 

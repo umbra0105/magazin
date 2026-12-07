@@ -1,5 +1,6 @@
 import type * as SentryNs from "@sentry/nextjs";
 import { REQUEST_ID_HEADER, getLogger, getRequestContext } from "@ecom/shared";
+import { scrubInviteToken } from "./invite-scrub";
 
 type SentryModule = typeof SentryNs;
 type RequestErrorArgs = Parameters<SentryModule["captureRequestError"]>;
@@ -52,7 +53,7 @@ export function createSentryController({ getDsn, loadSentry }: SentryControllerD
       // Doar erori: fără tracing și fără date personale (IP, cookies) implicit.
       tracesSampleRate: 0,
       dataCollection: { userInfo: false },
-      beforeSend: tagRequestId,
+      beforeSend: (event) => scrubInviteToken(tagRequestId(event)),
     });
     activeDsn = dsn;
   }

@@ -44,6 +44,8 @@ export const saveOverrideAction = withPermission(
     if (!parsed.success) return { ok: false, code: "failed" };
     const definition = templateDefinition(parsed.data.template);
     if (!definition) return { ok: false, code: "unknown" };
+    // textul fix nu se suprascrie nici printr-o cerere directă (iar o suprascriere rămasă în bază se ignoră la randare)
+    if (definition.fixedText) return { ok: false, code: "failed" };
     const problems = validateOverride(
       { subject: parsed.data.subject, intro: parsed.data.intro },
       definition.variables.map((variable) => variable.name),

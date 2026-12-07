@@ -43,6 +43,12 @@ export const emailPayloadSchema = z.discriminatedUnion("kind", [
     to: z.string().min(3),
     token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
   }),
+  // Invitația de administrare: DOAR jetonul (în bază stă amprenta lui); adresa și rolul se citesc la trimitere, deci nu
+  // ajung niciodată în Redis.
+  z.object({
+    kind: z.literal("admin-invite"),
+    token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  }),
 ]);
 
 export type EmailPayload = z.infer<typeof emailPayloadSchema>;

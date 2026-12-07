@@ -53,7 +53,7 @@ test("Faza 2 cap-coadă: înregistrare → email → login → fără admin → 
   await expect(page.getByRole("heading", { level: 1, name: "Acces interzis" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Navigare principală" })).toHaveCount(0);
 
-  // 5. Primește rolul Suport (ca din „Utilizatori și roluri”): intră, dar doar în ce are voie.
+  // 5. Primește rolul Suport (ca din «Setări» → «Utilizatori»): intră, dar doar în ce are voie.
   await promoteE2eUser(email, "support");
   await page.goto("/admin");
   const sidebar = page.getByRole("navigation", { name: "Navigare principală" });

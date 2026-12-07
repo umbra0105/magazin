@@ -60,7 +60,8 @@ export const PERMISSIONS = {
   "legal.publish":
     "Marchează o ciornă «revizuit juridic» și publică paginile legale; doar Owner (publicarea nu se poate anula)",
   "media.read": "Vede biblioteca media și poate alege fișiere în formulare",
-  "media.write": "Încarcă și șterge fișiere media",
+  "media.write": "Încarcă fișiere media și le editează (text alternativ, etichete, foldere)",
+  "media.delete": "Șterge fișiere media (cele folosite undeva nu se pot șterge)",
   "payments.read": "Vede plățile cu card, rambursările și ce necesită atenție",
   "payments.refund":
     "Rambursează plăți cu card (parțial sau total) și confirmă rambursări făcute manual",
@@ -156,6 +157,7 @@ export const DEFAULT_ROLES: readonly RoleDefinition[] = [
       "products.export",
       "products.cost.view",
       "media.read",
+      "media.write",
       "inventory.read",
       "inventory.write",
       "customers.read",
@@ -184,6 +186,7 @@ export const DEFAULT_ROLES: readonly RoleDefinition[] = [
       "content.write",
       "media.read",
       "media.write",
+      "media.delete",
       "products.read",
       "products.content.write",
     ],

@@ -20,6 +20,7 @@ interface Props {
   item: LibraryItem | null;
   folders: readonly LibraryFolder[];
   canWrite: boolean;
+  canDelete: boolean;
   onClose: () => void;
   onChanged: (item: LibraryItem) => void;
   onDeleted: (id: string) => void;
@@ -29,12 +30,13 @@ interface Props {
 /**
  * Detalii, editare (alt-text, taguri, folder), regenerare și ștergere pentru un fișier.
  * Utilizatorul doar cu `media.read` vede informațiile, dar nu și câmpurile editabile sau butoanele de
- * scriere; serverul refuză oricum orice scriere fără `media.write`.
+ * scriere, iar «Șterge» apare doar cu `media.delete`; serverul refuză oricum orice scriere fără permisiunea ei.
  */
 export function MediaDetailDialog({
   item,
   folders,
   canWrite,
+  canDelete,
   onClose,
   onChanged,
   onDeleted,
@@ -263,14 +265,16 @@ export function MediaDetailDialog({
 
           {canWrite && (
             <div data-media-actions className="flex flex-wrap items-center justify-between gap-2">
-              <Button
-                variant="ghost"
-                onClick={() => setConfirmDelete(true)}
-                disabled={pending}
-                className="text-tone-problem-fg"
-              >
-                {m.detail.delete}
-              </Button>
+              {canDelete && (
+                <Button
+                  variant="ghost"
+                  onClick={() => setConfirmDelete(true)}
+                  disabled={pending}
+                  className="text-tone-problem-fg"
+                >
+                  {m.detail.delete}
+                </Button>
+              )}
               <div className="ml-auto flex flex-wrap justify-end gap-2">
                 <Button variant="outline" onClick={regenerate} disabled={pending}>
                   {m.detail.regenerate}

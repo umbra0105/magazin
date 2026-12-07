@@ -769,6 +769,8 @@ export const adminEmailRo = {
   detail: {
     title: (label: string) => label,
     overrideTitle: "Subiectul și textul de început",
+    fixedText:
+      "Textul acestui email e fix și nu se poate modifica: linkul din el dă drepturi în administrare.",
     variables: "Variabile permise",
     variablesHelp:
       "Folosește-le între acolade duble, de exemplu {{numar}}. O variabilă necunoscută nu se acceptă.",

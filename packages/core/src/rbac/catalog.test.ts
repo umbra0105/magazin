@@ -64,17 +64,32 @@ describe("catalogul RBAC", () => {
     expect(rolesWith("products.cost.edit")).toEqual(["admin", "owner"]);
   });
 
-  it("media.read o au rolurile care văd produse sau conținut; media.write rămâne la Owner, Admin, Editor", () => {
+  it("media.read o au rolurile care văd produse sau conținut; media.write are și Managerul (decizia 2026-12-07)", () => {
     expect(rolesWith("media.read")).toEqual(["admin", "editor", "manager", "owner", "warehouse"]);
-    expect(rolesWith("media.write")).toEqual(["admin", "editor", "owner"]);
+    expect(rolesWith("media.write")).toEqual(["admin", "editor", "manager", "owner"]);
   });
 
-  it("oricine poate încărca fișiere poate și să le vadă (media.write implică media.read)", () => {
+  it("ștergerea fișierelor (media.delete) o au rolurile care o aveau prin media.write: Owner, Admin, Editor; Managerul NU", () => {
+    expect(rolesWith("media.delete")).toEqual(["admin", "editor", "owner"]);
+  });
+
+  it("oricine poate încărca fișiere poate și să le vadă; cine șterge poate și să vadă, și să încarce", () => {
     for (const role of DEFAULT_ROLES) {
       if (role.permissions.includes("media.write")) {
         expect(role.permissions, role.key).toContain("media.read");
       }
+      if (role.permissions.includes("media.delete")) {
+        expect(role.permissions, role.key).toContain("media.write");
+      }
     }
+  });
+
+  it("Managerul primește pe media doar citire și încărcare (nimic altceva odată cu media.write)", () => {
+    const manager = DEFAULT_ROLES.find((r) => r.key === "manager");
+    expect(manager?.permissions.filter((p) => p.startsWith("media."))).toEqual([
+      "media.read",
+      "media.write",
+    ]);
   });
 
   it("fiecare rol folosește doar permisiuni din catalog, fără duplicate", () => {

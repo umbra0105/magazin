@@ -188,6 +188,7 @@ export default async function MediaDepoziteHarnessPage({
         items={items}
         folders={list}
         canWrite={canWrite}
+        canDelete={canWrite}
         currentFolder={null}
         totalCount={stare === "filtrata" ? 12 : items.length}
         maxUploadMb={10}

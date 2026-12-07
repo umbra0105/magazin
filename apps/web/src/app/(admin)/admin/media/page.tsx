@@ -20,8 +20,8 @@ const first = (value: string | string[] | undefined): string =>
   (Array.isArray(value) ? value[0] : value) ?? "";
 
 /**
- * Biblioteca media. Pagina cere `media.read`; butoanele de scriere apar doar cu `media.write`
- * (serverul refuză oricum). Căutarea, filtrele și pagina sunt în URL (formular GET), deci merg și
+ * Biblioteca media. Pagina cere `media.read`; butoanele de scriere apar doar cu `media.write`, iar
+ * ștergerea doar cu `media.delete` (serverul refuză oricum). Căutarea, filtrele și pagina sunt în URL (formular GET), deci merg și
  * fără JavaScript și se pot trimite ca link.
  */
 export default async function MediaPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -49,6 +49,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
   ]);
 
   const canWrite = can(subject, "media.write");
+  const canDelete = can(subject, "media.delete");
   const hrefWith = (overrides: { folder?: string | null; page?: number }) => {
     const search = new URLSearchParams();
     if (q) search.set("q", q);
@@ -114,6 +115,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
         items={result.items}
         folders={folders}
         canWrite={canWrite}
+        canDelete={canDelete}
         currentFolder={folderParam ? folderParam : null}
         totalCount={result.total}
         maxUploadMb={Math.max(Math.round(maxUploadBytes / (1024 * 1024)), 1)}
