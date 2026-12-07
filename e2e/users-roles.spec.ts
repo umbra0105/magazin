@@ -292,12 +292,17 @@ test("un Admin își face un rol propriu doar cu permisiunile care se pot da", a
   await expect(box("admin.access")).toBeChecked();
   await expect(box("admin.access")).toBeDisabled();
 
+  const crumbs = page.getByRole("navigation", { name: "Poziția în pagină" });
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveText("Rol nou");
+
   const name = `Sezonier ${tag}`;
   await page.getByLabel("Numele rolului").fill(name);
   await box("orders.read").check();
   await page.getByRole("button", { name: "Salvează rolul" }).click();
   await page.waitForURL((url) => /\/admin\/setari\/roluri\/(?!nou$)[^/]+$/.test(url.pathname));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+  // firimitura are numele rolului, nu id-ul lui tehnic
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveText(name);
   await expect(box("orders.read")).toBeChecked();
   await expect(box("orders.write")).not.toBeChecked();
 

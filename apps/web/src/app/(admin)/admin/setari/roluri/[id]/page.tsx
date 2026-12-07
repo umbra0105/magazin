@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ROLE_DESCRIPTION_MAX, ROLE_NAME_MAX } from "@ecom/core";
+import { CrumbLabel } from "@/components/admin/crumb-labels";
 import { PageHeader } from "@/components/admin/page-header";
 import { RoleEditor } from "@/components/admin/staff/role-editor";
 import { requireAdmin } from "@/lib/admin-page";
@@ -24,6 +25,7 @@ export default async function RolePage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="flex flex-col gap-6">
+      <CrumbLabel label={role.name} />
       <Link href="/admin/setari/roluri" className="text-body text-link underline">
         {m.back}
       </Link>

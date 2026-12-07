@@ -76,7 +76,9 @@ function RoleTable({ label, roles }: { label: string; roles: readonly RoleView[]
             <Td priority="secondary" numeric>
               {role.permissions.length}
             </Td>
-            <Td numeric>{m.accountsValue(role.userCount)}</Td>
+            <Td numeric className="whitespace-nowrap">
+              {m.accountsValue(role.userCount)}
+            </Td>
           </Tr>
         ))}
       </TBody>

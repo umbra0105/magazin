@@ -64,6 +64,7 @@ export const adminRolesRo = {
   system: "Roluri de sistem",
   empty: "Nu ai încă niciun rol propriu.",
   back: "Înapoi la roluri",
+  crumb: "Rol",
   cancel: "Anulează",
   close: "Închide",
   columns: { role: "Rol", permissions: "Permisiuni", accounts: "Conturi" },
@@ -131,7 +132,7 @@ export const adminRolesRo = {
 export const adminInviteRo = {
   title: "Creează contul de administrare",
   metaTitle: "Invitație în administrare",
-  description: (role: string) => `Ai fost invitat în administrare, cu rolul «${role}».`,
+  description: (role: string) => `Ai primit o invitație în administrare, cu rolul «${role}».`,
   emailLabel: "Contul se creează pentru",
   name: "Numele tău",
   nameRequired: "Scrie numele tău.",
