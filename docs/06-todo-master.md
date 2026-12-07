@@ -595,7 +595,7 @@ Scopul (deciziile utilizatorului, 2026-12-03; orice abatere de la ele = 🛑). S
 - [x] _(`63191e9`, `6bb94ee`, `f2866ab`; 30 de mutanți uciși, capturile în `local-data/capturi-16d/`)_ E2E pe build de producție, cel puțin 20 de mutanți manuali pe logica critică, capturi la 390 și 1440 px în ambele teme, documentație și `docs/VERIFICARI.md`
 - [~] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după aprobarea utilizatorului și «am verificat, continuă»
 
-## Mini-fază «utilizatori și roluri» (mod B, se înregistrează la pregătirea ei)
+## Mini-fază «utilizatori și roluri» (ID `utilizatori-roluri`, mod B, ramura `faza-utilizatori-roluri`)
 
 Utilizatori și roluri (`users.manage`) cu regulile anti-escaladare și testul explicit; cele trei puncte de drepturi rămase deschise.
 

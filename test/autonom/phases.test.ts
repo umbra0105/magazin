@@ -32,7 +32,19 @@ const MODE_A = [
   "card-adauga-in-cos",
   "ci-instalare-browser",
 ];
-const MODE_B = ["8", "9", "10", "13", "14b", "14c", "15", "15b", "15c", "16d"];
+const MODE_B = [
+  "8",
+  "9",
+  "10",
+  "13",
+  "14b",
+  "14c",
+  "15",
+  "15b",
+  "15c",
+  "16d",
+  "utilizatori-roluri",
+];
 const MODE_C = ["6", "7", "18", "22"];
 
 describe("modurile fazelor (docs/20 §3)", () => {
@@ -443,6 +455,31 @@ describe("faza 16d (pagini legale cu versiuni, cookie-uri și consimțământ, m
 
   it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
     const branch = branchOf("16d");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("faza utilizatori-roluri (mini-fază: conturile de administrare și rolurile, modul B)", () => {
+  it("modul B (aprobarea utilizatorului); ramura faza-utilizatori-roluri, etichetele pre-faza-utilizatori-roluri și faza-utilizatori-roluri-completa", () => {
+    expect(modeOf("utilizatori-roluri")).toBe("B");
+    expect(branchOf("utilizatori-roluri")).toBe("faza-utilizatori-roluri");
+    expect(tagsOf("utilizatori-roluri")).toEqual({
+      pre: "pre-faza-utilizatori-roluri",
+      done: "faza-utilizatori-roluri-completa",
+    });
+    expect(isValidPhaseId("utilizatori-roluri")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("utilizatori-roluri");
     expect(isPhaseBranch(branch)).toBe(true);
     const problems = approvalsGuardProblems({
       branch,
