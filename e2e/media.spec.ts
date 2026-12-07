@@ -14,7 +14,7 @@ import { expectResponseOk } from "./support/diagnostics";
 
 /**
  * Biblioteca media, în browser: încărcare multiplă cu progres, procesare în fundal (workerul din
- * serverul de dev), editare, foldere, ștergere, citire-doar pentru Manager, telefon, mod întunecat,
+ * serverul de dev), editare, foldere, ștergere, citire-doar pentru Depozit, Managerul fără ștergere, telefon, mod întunecat,
  * tastatură. Conturile `e2e-*@example.test` se șterg la final; fișierele stau într-un director
  * temporar.
  */
@@ -216,7 +216,7 @@ test.describe("biblioteca media", () => {
     await expect(page.locator("[data-media-card]")).toHaveCount(0, { timeout: 15_000 });
   });
 
-  test("Manager (doar media.read): vede biblioteca, fără butoane de scriere; serverul refuză oricum", async ({
+  test("Depozit (doar media.read): vede biblioteca, fără butoane de scriere; serverul refuză oricum", async ({
     page,
     request,
     baseURL,
@@ -238,8 +238,8 @@ test.describe("biblioteca media", () => {
     ).toBe(201);
     await ownerContext.close();
 
-    const manager = await createAccount(request, origin, "manager");
-    await login(page, manager, "/admin/media");
+    const reader = await createAccount(request, origin, "warehouse");
+    await login(page, reader, "/admin/media");
     await expect(page.getByRole("heading", { level: 1, name: "Biblioteca media" })).toBeVisible();
     await expect(page.getByText("Ai acces doar de citire")).toBeVisible();
     await expect(page.locator("[data-media-card]").first()).toBeVisible();
@@ -259,6 +259,75 @@ test.describe("biblioteca media", () => {
       data: solidPng(32, 32, [1, 2, 3]),
     });
     expect(direct.status()).toBe(403);
+  });
+
+  test("Manager: încarcă și editează, dar nu are «Șterge» și nu poate șterge nici printr-o cerere directă", async ({
+    page,
+    request,
+    baseURL,
+    browser,
+  }) => {
+    const origin = baseURL as string;
+    const tag = randomBytes(3).toString("hex");
+    const fileName = `manager-${tag}.png`;
+    const manager = await createAccount(request, origin, "manager");
+    await login(page, manager, "/admin/media");
+    await page.locator('input[type="file"]').setInputFiles([png(fileName, [30, 90, 120])]);
+    await expect(page.getByText("1 din 1 încărcate")).toBeVisible({ timeout: 60_000 });
+
+    await page.goto(`/admin/media?q=${tag}`);
+    await page.getByRole("button", { name: `Deschide ${fileName}` }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Text alternativ").fill(`Poză de la manager ${tag}`);
+    await dialog.getByRole("button", { name: "Salvează", exact: true }).click();
+    await expect(dialog.getByText("Salvat.")).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Șterge…" })).toHaveCount(0);
+
+    // Cererea reală de ștergere o pornește un Owner; o oprim înainte de server și o retrimitem.
+    const owner = await createAccount(request, origin, "owner");
+    const ownerContext = await browser.newContext({ baseURL: origin });
+    const ownerPage = await ownerContext.newPage();
+    await login(ownerPage, owner, "/admin/media");
+    await ownerPage.goto(`/admin/media?q=${tag}`);
+    await ownerPage.getByRole("button", { name: `Deschide ${fileName}` }).click();
+    await ownerPage.getByRole("dialog").getByRole("button", { name: "Șterge…" }).click();
+    let captured: { url: string; headers: Record<string, string>; body: Buffer } | undefined;
+    await ownerPage.route("**/*", async (route) => {
+      const sent = route.request();
+      const action = sent.headers()["next-action"];
+      if (sent.method() !== "POST" || !action) return route.continue();
+      captured = {
+        url: sent.url(),
+        headers: {
+          origin,
+          "next-action": action,
+          "content-type": sent.headers()["content-type"] ?? "text/plain;charset=UTF-8",
+          accept: "text/x-component",
+        },
+        body: sent.postDataBuffer() ?? Buffer.alloc(0),
+      };
+      return route.abort();
+    });
+    await ownerPage.getByRole("button", { name: "Șterge definitiv" }).click();
+    await expect.poll(() => captured !== undefined).toBe(true);
+    const deletion = captured!;
+
+    // Cu sesiunea Managerului: refuzată, fișierul rămâne.
+    const refused = await page.request.post(deletion.url, {
+      headers: deletion.headers,
+      data: deletion.body,
+    });
+    expect(refused.ok()).toBe(false);
+    expect(await readE2eMediaByName(fileName)).not.toBeNull();
+
+    // Martorul: aceeași cerere, cu sesiunea Owner-ului, chiar șterge (deci cererea era una reală).
+    const allowed = await ownerContext.request.post(deletion.url, {
+      headers: deletion.headers,
+      data: deletion.body,
+    });
+    expect(allowed.ok()).toBe(true);
+    await expect.poll(() => readE2eMediaByName(fileName)).toBeNull();
+    await ownerContext.close();
   });
 
   test("tastatură: săgețile mută focusul între carduri, Enter deschide, Escape închide", async ({

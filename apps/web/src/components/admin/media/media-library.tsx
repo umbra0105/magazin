@@ -22,6 +22,8 @@ export interface MediaLibraryProps {
   items: LibraryItem[];
   folders: LibraryFolder[];
   canWrite: boolean;
+  /** `media.delete`: arată «Șterge» în detaliile fișierului. */
+  canDelete: boolean;
   /** Filtrul de folder din URL: `null` = toate, `"root"` = fără folder, altfel id. */
   currentFolder: string | null;
   totalCount: number;
@@ -40,6 +42,7 @@ export function MediaLibrary({
   items: initialItems,
   folders,
   canWrite,
+  canDelete,
   currentFolder,
   totalCount,
   maxUploadMb,
@@ -133,6 +136,7 @@ export function MediaLibrary({
         item={selected}
         folders={folders}
         canWrite={canWrite}
+        canDelete={canDelete}
         onClose={() => setSelectedId(null)}
         onChanged={(updated) => {
           setItems((current) => current.map((i) => (i.id === updated.id ? updated : i)));

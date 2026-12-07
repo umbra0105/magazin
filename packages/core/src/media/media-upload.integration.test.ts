@@ -187,7 +187,13 @@ describe("upload media: rolurile reale din seed, baza reală, storage local", ()
     });
   });
 
-  it.each(["manager", "warehouse", "support", "accountant"])(
+  it("manager are media.write: încarcă (decizia 2026-12-07)", async () => {
+    await uploadAs("manager", {}, async ({ response }) => {
+      expect(response.status).toBe(201);
+    });
+  });
+
+  it.each(["warehouse", "support", "accountant"])(
     "%s nu are media.write: 403, nimic scris în storage sau în media, audit denied",
     async (role) => {
       const before = await objectCount();

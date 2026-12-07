@@ -207,23 +207,41 @@ describe("biblioteca media: citire", () => {
 });
 
 describe("biblioteca media: permisiuni (și în core, nu doar în acțiuni)", () => {
-  it("Manager și Depozit (doar media.read) citesc, dar orice scriere e refuzată; Editor poate", async () => {
+  it("Depozit (doar media.read) citește, dar orice scriere e refuzată; Editor poate", async () => {
     await withLibrary(async ({ service, as, media }) => {
       const id = await media({ variants: true });
-      for (const role of ["manager", "warehouse"]) {
-        const s = await as(role);
-        expect((await service.list(s)).total).toBe(1);
-        await expect(service.update(s, id, { alt: "x" })).rejects.toMatchObject({
-          code: "AUTH_FORBIDDEN",
-        });
-        await expect(service.delete(s, id)).rejects.toMatchObject({ code: "AUTH_FORBIDDEN" });
-        await expect(service.regenerate(s, id)).rejects.toMatchObject({ code: "AUTH_FORBIDDEN" });
-        await expect(service.createFolder(s, "F", null)).rejects.toMatchObject({
-          code: "AUTH_FORBIDDEN",
-        });
-      }
+      const s = await as("warehouse");
+      expect((await service.list(s)).total).toBe(1);
+      await expect(service.update(s, id, { alt: "x" })).rejects.toMatchObject({
+        code: "AUTH_FORBIDDEN",
+      });
+      await expect(service.delete(s, id)).rejects.toMatchObject({ code: "AUTH_FORBIDDEN" });
+      await expect(service.regenerate(s, id)).rejects.toMatchObject({ code: "AUTH_FORBIDDEN" });
+      await expect(service.createFolder(s, "F", null)).rejects.toMatchObject({
+        code: "AUTH_FORBIDDEN",
+      });
       const editor = await as("editor");
       await expect(service.update(editor, id, { alt: "ok" })).resolves.toMatchObject({ alt: "ok" });
+    });
+  });
+
+  it("Manager editează și organizează fișierele, dar NU le poate șterge (media.delete lipsește): nimic dispărut, fără audit de ștergere", async () => {
+    await withLibrary(async ({ service, as, media, tx }) => {
+      const id = await media({ variants: true });
+      const row = await tx.media.findUniqueOrThrow({ where: { id } });
+      const manager = await as("manager");
+
+      await expect(service.update(manager, id, { alt: "de la manager" })).resolves.toMatchObject({
+        alt: "de la manager",
+      });
+      await expect(service.createFolder(manager, "Poze noi", null)).resolves.toMatchObject({
+        name: "Poze noi",
+      });
+      await expect(service.delete(manager, id)).rejects.toMatchObject({ code: "AUTH_FORBIDDEN" });
+
+      expect(await tx.media.count({ where: { id } })).toBe(1);
+      expect(await storage.stat(row.storageKey)).not.toBeNull();
+      expect(await tx.auditLog.count({ where: { action: "media.delete", entityId: id } })).toBe(0);
     });
   });
 

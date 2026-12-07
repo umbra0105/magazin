@@ -259,7 +259,7 @@ test.describe("MediaPicker (harness E2E)", () => {
     ]);
   });
 
-  test("Owner încarcă din selector și fișierul apare când e gata; Manager alege, dar nu are încărcare", async ({
+  test("Owner încarcă din selector și fișierul apare când e gata; Depozit alege, dar nu are încărcare", async ({
     page,
     request,
     baseURL,
@@ -279,20 +279,20 @@ test.describe("MediaPicker (harness E2E)", () => {
     await expect(dialog.getByText("1 din 1 încărcate")).toBeVisible({ timeout: 60_000 });
     await expect(dialog.locator("[data-media-card]")).toHaveCount(5, { timeout: 90_000 });
 
-    // Manager: același selector, fără zona de încărcare.
-    const manager = await createAccount(request, origin, "manager");
+    // Depozit (doar media.read): același selector, fără zona de încărcare.
+    const reader = await createAccount(request, origin, "warehouse");
     const context = await browser.newContext({ baseURL: origin });
-    const managerPage = await context.newPage();
-    await login(managerPage, manager, HARNESS);
-    await managerPage.getByRole("button", { name: "Deschide selector (multiplu, max 3)" }).click();
-    const managerDialog = managerPage.getByRole("dialog");
-    await expect(managerDialog.locator("[data-media-card]").first()).toBeVisible();
-    await expect(managerDialog.getByText("Încarcă imagini noi")).toHaveCount(0);
-    await managerDialog.locator("[data-media-card]").first().click();
-    await managerDialog.getByRole("button", { name: "Alege 1 imagine" }).click();
-    expect(
-      JSON.parse((await managerPage.getByTestId("result").textContent()) ?? "[]"),
-    ).toHaveLength(1);
+    const readerPage = await context.newPage();
+    await login(readerPage, reader, HARNESS);
+    await readerPage.getByRole("button", { name: "Deschide selector (multiplu, max 3)" }).click();
+    const readerDialog = readerPage.getByRole("dialog");
+    await expect(readerDialog.locator("[data-media-card]").first()).toBeVisible();
+    await expect(readerDialog.getByText("Încarcă imagini noi")).toHaveCount(0);
+    await readerDialog.locator("[data-media-card]").first().click();
+    await readerDialog.getByRole("button", { name: "Alege 1 imagine" }).click();
+    expect(JSON.parse((await readerPage.getByTestId("result").textContent()) ?? "[]")).toHaveLength(
+      1,
+    );
     await context.close();
   });
 

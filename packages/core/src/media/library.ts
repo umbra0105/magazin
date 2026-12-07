@@ -144,7 +144,7 @@ const actorOf = (subject: PermissionSubject) => ({
 
 /**
  * Biblioteca media din admin. Fiecare metodă verifică ea însăși permisiunea (`media.read` pentru
- * citire, `media.write` pentru orice modificare), în plus față de `withPermission` din acțiunile
+ * citire, `media.write` pentru modificări, `media.delete` pentru ștergere), în plus față de `withPermission` din acțiunile
  * de server: o a doua barieră, în `packages/core`, nu în UI. Orice scriere intră în jurnalul de audit.
  */
 export class MediaLibraryService {
@@ -269,7 +269,7 @@ export class MediaLibraryService {
    * dacă storage-ul cade nu mai sunt referite de nimic și se raportează în loguri.
    */
   async delete(subject: PermissionSubject, id: string): Promise<void> {
-    assertCan(subject, "media.write");
+    assertCan(subject, "media.delete");
     const row = await this.deps.store.get(id);
     if (!row) throw new MediaLibraryError("MEDIA_NOT_FOUND", "Fișierul nu există");
 

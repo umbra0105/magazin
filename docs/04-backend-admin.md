@@ -686,7 +686,8 @@ Generată din `packages/core/src/rbac/catalog.ts`; un test pică dacă tabelul d
 | `legal.write` — Creează, generează și editează ciornele paginilor legale | ✓ | ✓ |  |  |  |  |  |
 | `legal.publish` — Marchează o ciornă «revizuit juridic» și publică paginile legale; doar Owner (publicarea nu se poate anula) | ✓ |  |  |  |  |  |  |
 | `media.read` — Vede biblioteca media și poate alege fișiere în formulare | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |
-| `media.write` — Încarcă și șterge fișiere media | ✓ | ✓ |  | ✓ |  |  |  |
+| `media.write` — Încarcă fișiere media și le editează (text alternativ, etichete, foldere) | ✓ | ✓ | ✓ | ✓ |  |  |  |
+| `media.delete` — Șterge fișiere media (cele folosite undeva nu se pot șterge) | ✓ | ✓ |  | ✓ |  |  |  |
 | `payments.read` — Vede plățile cu card, rambursările și ce necesită atenție | ✓ | ✓ | ✓ |  |  |  | ✓ |
 | `payments.refund` — Rambursează plăți cu card (parțial sau total) și confirmă rambursări făcute manual | ✓ | ✓ | ✓ |  |  |  |  |
 | `payments.configure` — Configurează furnizorii de plăți cu card (chei, mod test/live, activare); doar Owner, ca la cheile de integrare | ✓ |  |  |  |  |  |  |
