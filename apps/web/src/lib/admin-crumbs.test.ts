@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { breadcrumbsFor } from "./admin-nav";
-import { detailCrumbLabel, type CrumbTexts } from "./admin-crumbs";
+import { detailCrumbLabel, legalCrumbLabel, type CrumbTexts } from "./admin-crumbs";
 
 /**
  * Firimiturile paginilor de detaliu din grupul «Comenzi» (Faza 11, C4): ultima migă e NUMĂRUL comenzii sau al ofertei sau numele
@@ -80,5 +80,22 @@ describe("firimiturile detaliilor din «Comenzi»", () => {
     expect(
       detailCrumbLabel("allProducts", "cm1", null, "/admin/produse/cm1", {}, texts),
     ).toBeNull();
+  });
+});
+
+describe("firimiturile paginilor legale (Faza 16d)", () => {
+  const texts = { version: "Versiune" };
+
+  it("tipul: numele paginii, nu cheia tehnică", () => {
+    expect(legalCrumbLabel("terms", null, "/x/terms", {}, texts)).toBe("Termeni și condiții");
+    expect(legalCrumbLabel("anpc", null, "/x/anpc", {}, texts)).toBe("ANPC, SAL și SOL");
+  });
+
+  it("versiunea: numărul înregistrat de pagină, niciodată id-ul intern", () => {
+    const href = "/x/terms/cmx1";
+    expect(legalCrumbLabel("cmx1", "terms", href, {}, texts)).toBe("Versiune");
+    expect(legalCrumbLabel("cmx1", "terms", href, { [href]: "Versiunea 2" }, texts)).toBe(
+      "Versiunea 2",
+    );
   });
 });

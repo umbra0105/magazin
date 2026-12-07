@@ -37,7 +37,7 @@ import {
 import { splitVoucher, type VoucherSplit } from "../vouchers/voucher-split";
 import type { ShippingQuote, ShippingService } from "../shipping/shipping-service";
 import type { Parcel, RateOffer, ShippingClass } from "../shipping/types";
-import { CHECKOUT_TERMS_CONSENT } from "./consent";
+import { assertCheckoutConsent, readCheckoutConsent } from "./consent";
 import { placeOrderInputSchema, type AddressInput, type PlaceOrderInput } from "./checkout-input";
 import { verifyCuiForCheckout, type CuiLookupPort } from "./cui-verification";
 import { OrderError } from "./order-errors";
@@ -846,14 +846,10 @@ export class CheckoutService {
       });
     }
     const input = parsed.data;
-    if (input.consent.version !== CHECKOUT_TERMS_CONSENT.version) {
-      throw new ValidationError("Textul acordului s-a schimbat: citește-l din nou și bifează", {
-        field: "consent",
-      });
-    }
-
     const early = await this.findByKey(input.idempotencyKey);
     if (early) return early;
+    // refuz timpuriu, înaintea apelurilor externe; hotărârea se ia din nou la scriere
+    assertCheckoutConsent(input.consent.version, await readCheckoutConsent(this.deps.db));
 
     const prepared = await this.prepare(owner, input);
     try {
@@ -1187,6 +1183,10 @@ export class CheckoutService {
         };
       }
 
+      // textul și versiunea de pe comandă: citite acum, din bază, în tranzacția care o scrie (Faza 16d)
+      const consent = await readCheckoutConsent(tx);
+      assertCheckoutConsent(input.consent.version, consent);
+
       const cart = this.deps.createCart(tx);
       if (!(await cart.lockForCheckout(owner))) {
         throw new OrderError("ORDER_CART_NOT_READY", "Coșul este gol sau a expirat");
@@ -1353,8 +1353,8 @@ export class CheckoutService {
             ? { installationNote: input.installation.note }
             : {}),
           termsAcceptedAt: now,
-          termsConsentText: CHECKOUT_TERMS_CONSENT.text,
-          termsConsentVersion: CHECKOUT_TERMS_CONSENT.version,
+          termsConsentText: consent.text,
+          termsConsentVersion: consent.version,
           reservationExpiresAt: reservationEnd,
           paymentRetryDeadlineAt: retryDeadline,
           idempotencyKey: input.idempotencyKey,

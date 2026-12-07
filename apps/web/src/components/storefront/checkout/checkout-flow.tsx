@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { legalPath } from "@ecom/shared/legal";
 import { StoreButton, StorePill, cn, storeButtonVariants } from "@ecom/ui";
 import {
   getLocalitiesAction,
@@ -111,7 +112,8 @@ const ATTEMPT_KEY = "ecom.checkout.attempt";
 export interface CheckoutFlowProps {
   counties: Option[];
   cart: CartDto;
-  consent: { text: string; version: string };
+  /** Acordul de pe server; `versioned` = legat de paginile publicate (altfel textul provizoriu). */
+  consent: { text: string; version: string; versioned: boolean };
   bank: { holder: string; bankName: string; iban: string } | null;
   transferDeadline: string;
   groundNotice: string;
@@ -508,6 +510,11 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
         return;
       }
       setProblem(result.message);
+      if (result.code === "CHECKOUT_CONSENT_CHANGED") {
+        // textele s-au schimbat: bifa cade și pagina aduce acordul nou; coșul și formularul rămân
+        set({ consent: false });
+        router.refresh();
+      }
       if (result.refresh) await refresh();
       if (result.code === "ORDER_CART_NOT_READY" || result.code === "STOCK_INSUFFICIENT") {
         // cheie nouă: coșul s-a schimbat, o încercare nouă nu trebuie confundată cu cea eșuată
@@ -1341,7 +1348,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
               </label>
               <p id={`${base}-consent-links`} className="text-sm text-ink-secondary">
                 <Link
-                  href="/termeni-si-conditii"
+                  href={legalPath("terms")}
                   target="_blank"
                   rel="noopener"
                   className="underline underline-offset-4"
@@ -1350,14 +1357,14 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                 </Link>{" "}
                 ·{" "}
                 <Link
-                  href="/politica-de-confidentialitate"
+                  href={legalPath("privacy")}
                   target="_blank"
                   rel="noopener"
                   className="underline underline-offset-4"
                 >
                   {m.consentLinks.privacy}
-                </Link>{" "}
-                ({m.draftNotice})
+                </Link>
+                {props.consent.versioned ? null : ` (${m.draftNotice})`}
               </p>
               {errors["consent"] ? (
                 <p

@@ -176,6 +176,13 @@ const DOMAIN_CODES = new Set([
   "CMS_FAQ_NOT_FOUND",
   "CMS_FAQ_CATEGORY_NOT_FOUND",
   "CONTACT_MESSAGE_NOT_FOUND",
+  "LEGAL_VERSION_NOT_FOUND",
+  "LEGAL_DRAFT_EXISTS",
+  "LEGAL_NOT_DRAFT",
+  "LEGAL_DRAFT_CHANGED",
+  "LEGAL_NOT_REVIEWED",
+  "LEGAL_EMPTY",
+  "LEGAL_PLACEHOLDERS",
   // limitele pe utilizator (pașii importului): mesajul e deja în română și se arată ca atare
   "AUTH_RATE_LIMITED",
 ]);

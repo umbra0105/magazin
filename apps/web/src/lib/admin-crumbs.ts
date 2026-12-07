@@ -1,3 +1,6 @@
+import { isLegalKind } from "@ecom/shared/legal";
+import { legalTitlesRo } from "@ecom/shared/legal-texts-ro";
+
 /**
  * Firimiturile paginilor de detaliu din grupul «Comenzi» (Faza 11, C4). O adresă ca `/admin/comenzi/<id>` nu are în ea numărul
  * comenzii (doar id-ul intern), deci pagina, care a citit deja comanda, înregistrează numărul ca etichetă pentru adresa ei
@@ -35,4 +38,18 @@ export function detailCrumbLabel(
   if (known) return known;
   if (section === "offers" && raw === "nou") return texts.newOffer;
   return texts[DETAIL_SECTIONS[section]];
+}
+
+/** «Conținut» → «Pagini legale»: tipul are numele paginii, iar versiunea eticheta ei («Versiunea N»), nu chei și id-uri. */
+export function legalCrumbLabel(
+  raw: string,
+  previous: string | null,
+  href: string,
+  labels: Readonly<Record<string, string>>,
+  texts: { version: string },
+): string {
+  const known = labels[href];
+  if (known) return known;
+  if (previous !== null) return texts.version;
+  return isLegalKind(raw) ? legalTitlesRo[raw] : raw;
 }

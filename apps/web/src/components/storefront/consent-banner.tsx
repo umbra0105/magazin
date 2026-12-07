@@ -13,8 +13,12 @@ import {
   type ConsentChoices,
 } from "@/lib/consent";
 import { getMessages } from "@/messages";
+import { announceConsentChange } from "./consent-gate";
 
 const m = getMessages().storefront.consent;
+
+/** Butoanele bannerului pe telefon: mai mici, dar cu ținta de cel puțin 44 px. */
+const COMPACT = "max-sm:h-11 max-sm:min-w-0 max-sm:px-1 max-sm:text-sm";
 
 /** Evenimentul prin care subsolul redeschide preferințele (butonul «Setările cookie-urilor»). */
 export const CONSENT_OPEN_EVENT = "ecom:consent-open";
@@ -26,7 +30,12 @@ export const CONSENT_OPEN_EVENT = "ecom:consent-open";
  * rămâne folosibilă, iar focusul nu e capturat. Alegerea se citește din cookie DUPĂ hidratare (nu pe server): așa pagina
  * vitrinei poate fi servită din cache, la fel pentru toți vizitatorii; cât timp nu e citită, bannerul nu se desenează (nu clipește).
  */
-export function ConsentBanner() {
+export function ConsentBanner({
+  policyHref = null,
+}: {
+  /** Politica de cookie-uri, doar când e publicată; altfel bannerul nu leagă spre nimic. */
+  policyHref?: string | null;
+} = {}) {
   // `undefined` = cookie-ul încă necitit (serverul și prima desenare); `null` = fără alegere valabilă
   const [saved, setSaved] = useState<ConsentChoices | null | undefined>(undefined);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -73,6 +82,7 @@ export function ConsentBanner() {
     document.cookie = consentCookieString(choices, window.location.protocol === "https:");
     setSaved(choices);
     setDialogOpen(false);
+    announceConsentChange();
   };
 
   return (
@@ -84,31 +94,42 @@ export function ConsentBanner() {
           data-consent-banner
           className="fixed inset-x-0 bottom-0 z-50 border-t border-line-subtle bg-surface-page text-ink shadow-popover"
         >
-          <div className="mx-auto flex max-w-(--container-width) flex-col gap-4 px-gutter py-4 md:flex-row md:items-center md:justify-between">
+          <div className="mx-auto flex max-w-(--container-width) flex-col gap-3 px-gutter py-3 md:flex-row md:items-center md:justify-between md:gap-4 md:py-4">
             <div className="max-w-3xl">
-              <p id={titleId} className="font-semibold">
+              <p id={titleId} className="text-sm font-semibold sm:text-base">
                 {m.title}
               </p>
-              <p className="mt-1 text-sm text-ink-secondary">
-                {m.body}{" "}
-                <Link
-                  href="/politica-cookie-uri"
-                  className="text-link underline underline-offset-2"
-                >
-                  {m.policy}
-                </Link>
+              <p className="mt-1 text-sm leading-snug text-ink-secondary sm:leading-normal">
+                {m.body}
+                {policyHref ? (
+                  <>
+                    {" "}
+                    <Link href={policyHref} className="text-link underline underline-offset-2">
+                      {m.policy}
+                    </Link>
+                  </>
+                ) : null}
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row md:shrink-0">
-              <StoreButton data-consent="reject" onClick={() => choose(REFUSE_ALL)}>
+            {/* pe telefon: toate trei pe un rând, 44 px; «Refuz» exact ca «Acceptă tot» */}
+            <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-row md:shrink-0">
+              <StoreButton
+                className={COMPACT}
+                data-consent="reject"
+                onClick={() => choose(REFUSE_ALL)}
+              >
                 {m.reject}
               </StoreButton>
-              <StoreButton data-consent="accept" onClick={() => choose(ACCEPT_ALL)}>
+              <StoreButton
+                className={COMPACT}
+                data-consent="accept"
+                onClick={() => choose(ACCEPT_ALL)}
+              >
                 {m.accept}
               </StoreButton>
               <StoreButton
                 variant="secondary"
-                className="col-span-2 sm:col-auto"
+                className={COMPACT}
                 data-consent="preferences"
                 onClick={() => {
                   setDraft(REFUSE_ALL);

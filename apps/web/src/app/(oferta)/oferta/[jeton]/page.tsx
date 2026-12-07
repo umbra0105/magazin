@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CHECKOUT_TERMS_CONSENT, type PublicOffer } from "@ecom/core";
+import { readCheckoutConsent, type PublicOffer } from "@ecom/core";
+import { getDb } from "@ecom/db";
 import { Container, storeButtonVariants } from "@ecom/ui";
 import { OfferContinue } from "@/components/storefront/offer/offer-continue";
 import { OfferPay } from "@/components/storefront/offer/offer-pay";
@@ -73,9 +74,11 @@ export default async function OfferPage({ params }: { params: Promise<{ jeton: s
   const offer = await getOfferService().publicView(jeton);
   if (!offer) return <Unavailable />;
 
+  const current = await readCheckoutConsent(getDb());
   const consent = {
-    text: CHECKOUT_TERMS_CONSENT.text,
-    version: CHECKOUT_TERMS_CONSENT.version,
+    text: current.text,
+    version: current.version,
+    versioned: current.pages !== null,
   };
   if (offer.status === "converted") {
     // plata cu cardul s-a oprit, dar comanda mai poate fi plătită: «Continuă plata» (mecanismul de reîncercare din Faza 10);

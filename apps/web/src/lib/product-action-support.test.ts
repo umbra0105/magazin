@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CatalogError, CMS_ERROR_CODES, CmsError } from "@ecom/core";
+import { CatalogError, CMS_ERROR_CODES, CmsError, LEGAL_ERROR_CODES, LegalError } from "@ecom/core";
 import { productFailure } from "./product-action-support";
 
 /**
@@ -122,6 +122,16 @@ describe("productFailure: erorile de conținut ajung la administrator cu mesajul
 describe("productFailure: erorile colecțiilor ajung la administrator cu mesajul lor", () => {
   it.each(["COLLECTION_NOT_FOUND", "COLLECTION_SLUG_CONFLICT"])("%s nu se rearuncă", (code) => {
     expect(productFailure(new CatalogError(code, "Mesaj clar."))).toEqual({
+      ok: false,
+      code,
+      message: "Mesaj clar.",
+    });
+  });
+});
+
+describe("productFailure: erorile paginilor legale ajung la administrator cu mesajul lor", () => {
+  it.each(LEGAL_ERROR_CODES)("%s nu se rearuncă", (code) => {
+    expect(productFailure(new LegalError(code, "Mesaj clar."))).toEqual({
       ok: false,
       code,
       message: "Mesaj clar.",

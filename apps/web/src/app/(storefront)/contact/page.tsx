@@ -32,10 +32,11 @@ const link =
 
 export default async function ContactPage() {
   const settings = getSettings();
-  const [company, general, contact] = await Promise.all([
+  const [company, general, contact, chrome] = await Promise.all([
     settings.getGroup("company"),
     settings.getGroup("general"),
     settings.getGroup("contact"),
+    getStorefrontChrome(),
   ]);
   const env = loadEnv();
   const { address } = company;
@@ -110,6 +111,7 @@ export default async function ContactPage() {
           <ContactForm
             token={issueContactToken(env.APP_KEY, new Date())}
             consentText={m.consent(operator, contact.retentionDays)}
+            privacyHref={chrome.privacyPolicyHref}
           />
         </div>
       </div>

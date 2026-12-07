@@ -66,6 +66,10 @@ describe("adresa unei pagini: lista rezervată", () => {
       "mentenanta",
       "termeni-si-conditii",
       "politica-de-confidentialitate",
+      "politica-cookie-uri",
+      "politica-de-retur",
+      "drepturile-persoanei",
+      "anpc-sal-sol",
       "home",
       "intrebari-frecvente",
       "contact",
@@ -76,15 +80,7 @@ describe("adresa unei pagini: lista rezervată", () => {
   });
 
   it("lasă libere paginile de conținut planificate, care nu sunt rute în cod", () => {
-    for (const free of [
-      "despre-noi",
-      "livrare-si-plata",
-      "garantii",
-      "politica-cookie-uri",
-      "politica-de-retur",
-      "gdpr",
-      "anpc",
-    ]) {
+    for (const free of ["despre-noi", "livrare-si-plata", "garantii", "gdpr", "anpc"]) {
       expect(codeOf(free), free).toBe("ok");
     }
   });

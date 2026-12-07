@@ -25,6 +25,7 @@ import {
 import { CrumbLabel } from "@/components/admin/crumb-labels";
 import { InvoicePanel } from "@/components/admin/invoicing/invoice-panel";
 import { DigitalPanel, type DigitalPanelItem } from "@/components/admin/orders/digital-panel";
+import { AcceptedTerms } from "@/components/admin/orders/accepted-terms";
 import { PickupPanel } from "@/components/admin/orders/pickup-panel";
 import { ShipmentPanel, type ShipmentDto } from "@/components/admin/shipping/shipment-panel";
 import { OrderActions } from "@/components/admin/orders/order-actions";
@@ -698,6 +699,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         <p className="text-label text-ink-secondary">
           {t.detail.customer.consent(detail.consent.version, when(detail.consent.acceptedAt))}
         </p>
+        <AcceptedTerms subject={subject} consent={detail.consent} />
       </Section>
 
       {detail.installation.status && (

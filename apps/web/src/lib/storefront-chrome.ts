@@ -25,9 +25,17 @@ import {
 } from "@/components/storefront/announcement-slot";
 import { getActiveBanner } from "./banners";
 import { defaultMenus, getStorefrontMenus, type StorefrontMenus } from "./cms";
+import { getPublishedLegalLinks } from "./legal-public";
 import { getStorage } from "./media";
+import { THIRD_PARTY_SCRIPTS, activeScripts, type ThirdPartyScript } from "./third-party-scripts";
 import { getBranding, getFeatureFlags, getSettings } from "./services";
-import { STOREFRONT_READINESS, headerSlots, type HeaderSlots } from "./storefront-chrome-rules";
+import {
+  STOREFRONT_READINESS,
+  headerSlots,
+  publishedLegalHref,
+  withLegalLinks,
+  type HeaderSlots,
+} from "./storefront-chrome-rules";
 
 /** Nivelurile de categorii din meniu: rădăcini, subcategorii, sub-subcategorii (mai adânc nu se afișează în meniu). */
 const MENU_LEVELS = 3;
@@ -56,9 +64,18 @@ export interface StorefrontChrome {
   legal: { anpcUrl: string; salUrl: string; odrUrl: string };
   /** Meniurile editabile din admin (Faza 16a): subsolul și legăturile din meniul mare, după categorii. */
   menus: StorefrontMenus;
+  /** Adresa politicii de cookie-uri, doar când e publicată (Faza 16d): bannerul leagă spre ea numai atunci. */
+  cookiePolicyHref: string | null;
+  /** Politica de confidențialitate, doar când e publicată: «Contact» și «Anunță-mă» leagă spre ea numai atunci. */
+  privacyPolicyHref: string | null;
+  /** Scripturile altor firme pornite din setări; le pune în pagină doar poarta consimțământului. */
+  thirdPartyScripts: ThirdPartyScript[];
 }
 
-type ChromeBase = Omit<StorefrontChrome, "menus">;
+type ChromeBase = Omit<
+  StorefrontChrome,
+  "menus" | "cookiePolicyHref" | "privacyPolicyHref" | "thirdPartyScripts"
+>;
 
 const defaults = (): ChromeBase => ({
   storeName: settingGroups.general.storeName.parse(undefined),
@@ -80,19 +97,41 @@ const defaults = (): ChromeBase => ({
  * rămâne afișabilă, cu valorile implicite din registru (la fel ca tema).
  */
 export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
-  const [base, menus, banner] = await Promise.all([
+  const [base, menus, banner, legalPages, thirdPartyScripts] = await Promise.all([
     loadChromeBase(),
     getStorefrontMenus(),
     getActiveBanner("announcement"),
+    getPublishedLegalLinks(),
+    loadThirdPartyScripts(),
   ]);
-  return { ...base, announcement: chromeAnnouncement(base.announcement, banner), menus };
+  return {
+    ...base,
+    announcement: chromeAnnouncement(base.announcement, banner),
+    menus: { ...menus, "footer-legal": withLegalLinks(menus["footer-legal"], legalPages) },
+    cookiePolicyHref: publishedLegalHref(legalPages, "cookies"),
+    privacyPolicyHref: publishedLegalHref(legalPages, "privacy"),
+    thirdPartyScripts,
+  };
 }
 
 /** Cadrul cu valorile implicite din registru, fără bază de date. */
 export const fallbackStorefrontChrome = (): StorefrontChrome => ({
   ...defaults(),
   menus: defaultMenus(),
+  cookiePolicyHref: null,
+  privacyPolicyHref: null,
+  thirdPartyScripts: [],
 });
+
+/** La o eroare de citire nu pornește niciun script. */
+async function loadThirdPartyScripts(): Promise<ThirdPartyScript[]> {
+  try {
+    return await activeScripts(THIRD_PARTY_SCRIPTS, getSettings());
+  } catch (error) {
+    getLogger().warn({ err: error }, "nu pot citi scripturile active, nu pornește niciunul");
+    return [];
+  }
+}
 
 async function loadChromeBase(): Promise<ChromeBase> {
   try {

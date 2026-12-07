@@ -7,6 +7,7 @@ import type { CounterStore } from "../auth/counter-store";
 import { inTx, type Db } from "../db-tx";
 import { enqueueDispatches } from "../email/dispatch";
 import { internalRecipients } from "../email/order-email-triggers";
+import { readPublishedLegalVersions } from "../legal/public-reader";
 import { assertCan, type PermissionSubject } from "../rbac/can";
 import { countLinks, parseContactInput, type ContactInput } from "./contact-rules";
 import { checkContactToken } from "./contact-token";
@@ -51,7 +52,7 @@ export interface ContactDeps {
   appKey: string;
   now: () => Date;
   readLimits: () => Promise<ContactLimits>;
-  /** Versiunea textului de informare de lângă bifă, salvată pe mesaj. */
+  /** Versiunea textului de informare de lângă bifă, salvată pe mesaj cât politica de confidențialitate nu e publicată. */
   consentVersion: string;
 }
 
@@ -235,6 +236,10 @@ export class ContactService {
 
   private async save(input: ContactInput, status: "new" | "spam", now: Date): Promise<void> {
     await inTx(this.deps.db, async (tx) => {
+      // cu politica de confidențialitate publicată, informarea trimite la ea: se păstrează versiunea ei (Faza 16d)
+      const privacy = (await readPublishedLegalVersions(tx)).find(
+        (page) => page.kind === "privacy",
+      );
       const row = await tx.contactMessage.create({
         data: {
           name: input.name,
@@ -243,7 +248,9 @@ export class ContactService {
           subject: input.subject,
           message: input.message,
           consentAt: now,
-          consentTextVersion: this.deps.consentVersion,
+          consentTextVersion: privacy
+            ? `privacy=${privacy.versionNumber}`
+            : this.deps.consentVersion,
           status,
           createdAt: now,
         },
