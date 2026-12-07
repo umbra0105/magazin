@@ -607,6 +607,8 @@ Utilizatori și roluri (`users.manage`) cu regulile anti-escaladare și testul e
 - [~] Verificarea finală: `verify:full` pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după aprobarea utilizatorului și «am verificat, continuă»
 
 ## FAZA 17 — Promoții, recenzii, marketing, SEO
+Spartă în patru (decizia utilizatorului, 2026-12-07). Prima: **17a, cupoane de reducere** (ID `17a`, mod B, ramura `faza-17a`); 17b–17d se înregistrează la pregătirea lor.
+
 - [ ] Schema Discount + motor de reguli (teste scrise întâi)
 - [ ] Admin reduceri, generator de coduri, statistici
 - [ ] Recenzii: submit, moderare, răspuns, achiziție verificată, solicitare automată post-livrare
