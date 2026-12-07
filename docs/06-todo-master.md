@@ -703,6 +703,7 @@ Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest,
 - [ ] Mediu de staging identic cu producția
 
 ## FAZA 22 — Testare finală și lansare
+- [ ] ⚠️ **Retragerea accesului în timpul unei cereri, ÎNAINTE de lansare** (mini-faza utilizatori-roluri; atinge criteriul S1 (c) «cerere în curs»; amânat prin decizia utilizatorului, 2026-12-07): o acțiune de admin trecută deja de verificarea permisiunii se poate termina după «Retrage accesul» (următoarele sunt refuzate; scrierile pe conturi și roluri recitesc drepturile sub blocare). Dedus din cod, nereprodus cu test. De făcut într-o mini-fază proprie: drepturile recitite din bază, în tranzacție, la scrierile sensibile (bani, plăți, prețuri), cu test care pică întâi
 - [ ] ⚠️ **Mini-fază dedicată pentru curieri, ÎNAINTE de activarea oricărui curier real** (risc S3 deschis din Faza 16d, `docs/FINISAJE.md`): refuzul unui colet se recunoaște după clasa erorii, iar copiile separate ale claselor din build-ul de producție l-ar putea pierde și ar oferi transport mai ieftin (probat în test: 30,00 lei în loc de 350,00 lei)
 - [ ] ⚠️ **Stoc — «înainte de lansare» (D1.5, din Faza 5, punctul 14).** Fără acestea stocul se îndepărtează de realitate:
   - [ ] **Sincronizare regulată:** minim zilnică (la o oră fixă) până apare API-ul; **cineva anume e responsabil** (tu / contabilul) și există o listă de verificare
