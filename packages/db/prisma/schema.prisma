@@ -38,10 +38,10 @@ model User {
   /// Faza 16a: paginile de conținut create de utilizator.
   authoredPages       Page[]
   authoredPresets     BlockPreset[]
-  banners Banner[]
-  blogPosts BlogPost[]
+  banners             Banner[]
+  blogPosts           BlogPost[]
   /// Invitațiile de cont de administrare trimise de utilizator (mini-faza utilizatori-roluri).
-  adminInvitations AdminInvitation[]
+  adminInvitations    AdminInvitation[]
 
   @@unique([email])
   @@index([customerGroupId])
@@ -212,11 +212,11 @@ model AuditLog {
 // ---------------------------------------------------------------------------
 
 model Role {
-  id          String           @id @default(cuid())
-  key         String           @unique
+  id          String            @id @default(cuid())
+  key         String            @unique
   name        String
   description String?
-  isSystem    Boolean          @default(false)
+  isSystem    Boolean           @default(false)
   permissions RolePermission[]
   users       UserRole[]
   invitations AdminInvitation[]
@@ -1325,16 +1325,18 @@ model SlugRedirect {
 /// (CHECK în migrație, cu comparații explicite `IS NULL` / `IS NOT NULL`). Un utilizator are cel mult un coș. Coșul NU rezervă
 /// stoc (D4) și nu păstrează prețuri: prețul, starea de stoc și totalul se recalculează la fiecare afișare, pe server.
 model Cart {
-  id        String     @id @default(cuid())
-  userId    String?    @unique
-  user      User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String        @id @default(cuid())
+  userId    String?       @unique
+  user      User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// SHA-256 (hex) al tokenului din cookie; tokenul în sine nu se păstrează niciodată în baza de date.
-  tokenHash String?    @unique
+  tokenHash String?       @unique
   /// După această dată coșul e șters de jobul de curățare; fiecare modificare o prelungește.
   expiresAt DateTime
   items     CartItem[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  /// Faza 17a: codul de reducere aplicat pe coș (cel mult unul), în tabela `cart_discount`.
+  discount  CartDiscount?
 
   @@index([expiresAt])
   @@map("cart")
@@ -1507,6 +1509,8 @@ model Order {
   createdAt              DateTime             @default(now())
   updatedAt              DateTime             @updatedAt
   lines                  OrderLine[]
+  /// Faza 17a: utilizarea cuponului (cel mult una pe comandă).
+  discountUsage          DiscountUsage?
   events                 OrderEvent[]
   payments               Payment[]
   addresses              Address[]
@@ -1582,6 +1586,10 @@ model OrderLine {
   giftMessage             String?
   /// Faza 15c: partea de voucher (plată anticipată) care acoperă linia, în bani; `lineTotalMinor` rămâne neschimbat.
   voucherShareMinor       Int                 @default(0)
+  /// Faza 17a: partea de cupon a liniei, în bani, și TVA-ul ei extras din brut; ca la puncte, `lineTotalMinor` rămâne
+  /// valoarea dinaintea cuponului, iar `Order.discountMinor` = cupon + puncte.
+  couponDiscountMinor     Int                 @default(0)
+  couponDiscountTaxMinor  Int                 @default(0)
   createdAt               DateTime            @default(now())
   returnItems             ReturnItem[]
   digitalEntitlement      DigitalEntitlement?
@@ -2579,6 +2587,96 @@ model VoucherTransaction {
   @@index([orderId])
   @@index([type, createdAt])
   @@map("voucher_transaction")
+}
+
+// ---------------------------------------------------------------------------
+// Faza 17a: cupoane de reducere. CHECK-urile și triggerele stau în migrare. Numărul de utilizări NU se ține ca un contor:
+// se numără din rândurile `active` din `discount_usage`.
+// ---------------------------------------------------------------------------
+
+/// Cuponul cu cod. Un lot generat în masă are câte un rând pe cod, legate prin `batchId`.
+model Discount {
+  id                     String          @id @default(cuid())
+  /// NORMALIZAT (majuscule, cifre și «-»). Nu ajunge în loguri, audit, adrese sau mesaje de eroare.
+  code                   String          @unique
+  /// Numele intern, pentru administrare.
+  name                   String
+  /// percent | fixed | free_shipping
+  type                   String
+  /// Doar la `percent`: puncte de bază (1000 = 10%).
+  percentBps             Int?
+  /// Doar la `fixed`: bani, cu TVA inclus.
+  amountMinor            Int?
+  /// Plafonul reducerii pe comandă, în bani (nu la transport gratuit).
+  maxDiscountMinor       Int?
+  /// Valoarea minimă a produselor, după prețul de grup și înainte de cupon.
+  minSubtotalMinor       Int?
+  excludedProductIds     String[]        @default([])
+  excludedCategoryIds    String[]        @default([])
+  /// Gol = toate grupurile de clienți.
+  customerGroupIds       String[]        @default([])
+  notForDiscountedGroups Boolean         @default(false)
+  firstOrderOnly         Boolean         @default(false)
+  /// Nul = nelimitat.
+  usageLimit             Int?
+  usageLimitPerCustomer  Int?
+  startsAt               DateTime?
+  /// Exclusiv: la `endsAt` codul nu mai e valabil.
+  endsAt                 DateTime?
+  isActive               Boolean         @default(true)
+  /// Doar la transport gratuit; gol = clasele din setarea `checkout.freeShippingClasses`.
+  freeShippingClasses    String[]        @default([])
+  /// Doar la transport gratuit: cât transport acoperă cel mult, în bani.
+  maxShippingMinor       Int?
+  batchId                String?
+  createdById            String?
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @default(now()) @updatedAt
+  usages                 DiscountUsage[]
+  carts                  CartDiscount[]
+
+  @@index([createdAt])
+  @@index([batchId])
+  @@map("discount")
+}
+
+/// O folosire a unui cupon pe o comandă, cu instantaneul regulii. Se schimbă o singură dată: `active` → `released`.
+model DiscountUsage {
+  id                    String    @id @default(cuid())
+  discountId            String
+  discount              Discount  @relation(fields: [discountId], references: [id], onDelete: Restrict)
+  orderId               String    @unique
+  order                 Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// Cheia limitei pe client: id-ul contului sau emailul normalizat al oaspetelui.
+  customerKey           String
+  code                  String
+  type                  String
+  percentBps            Int?
+  amountMinor           Int?
+  /// Reducerea pe produse (= suma `couponDiscountMinor` de pe linii), în bani.
+  discountMinor         Int       @default(0)
+  /// Transportul acoperit, în bani.
+  shippingDiscountMinor Int       @default(0)
+  /// active | released
+  status                String    @default("active")
+  releasedAt            DateTime?
+  createdAt             DateTime  @default(now())
+
+  @@index([discountId, status])
+  @@index([discountId, customerKey])
+  @@map("discount_usage")
+}
+
+/// Codul aplicat pe un coș.
+model CartDiscount {
+  cartId     String   @id
+  cart       Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  discountId String
+  discount   Discount @relation(fields: [discountId], references: [id], onDelete: Cascade)
+  appliedAt  DateTime @default(now())
+
+  @@index([discountId])
+  @@map("cart_discount")
 }
 
 // ---------------------------------------------------------------------------
