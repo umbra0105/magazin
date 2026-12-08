@@ -129,6 +129,8 @@ function orderModelOf(summary: OrderSummary, store: StoreEmailSettings): OrderEm
   const digitalOnly = summary.shipping.kind === "digital";
   const term = summary.longestLeadTimeDays;
   const estimated = summary.shipping.estimatedDays;
+  const pointsDiscountMinor =
+    (summary.totals.discountMinor ?? 0) - (summary.coupon?.discountMinor ?? 0);
   return {
     number: summary.number,
     ...(summary.loyalty
@@ -155,9 +157,16 @@ function orderModelOf(summary: OrderSummary, store: StoreEmailSettings): OrderEm
       shipping:
         summary.totals.shippingMinor === 0 ? "Gratuit" : money(summary.totals.shippingMinor),
       codFee: summary.totals.codFeeMinor > 0 ? money(summary.totals.codFeeMinor) : null,
-      ...(summary.totals.discountMinor
-        ? { pointsDiscount: money(-summary.totals.discountMinor) }
+      ...(summary.coupon && summary.coupon.discountMinor > 0
+        ? {
+            couponDiscount: {
+              label: `Reducere cupon ${summary.coupon.code}`,
+              value: money(-summary.coupon.discountMinor),
+            },
+          }
         : {}),
+      // din reducerea de pe linii, punctele sunt restul după cupon
+      ...(pointsDiscountMinor > 0 ? { pointsDiscount: money(-pointsDiscountMinor) } : {}),
       vat: money(summary.totals.taxMinor),
       total: money(summary.totals.totalMinor),
       ...(summary.voucher

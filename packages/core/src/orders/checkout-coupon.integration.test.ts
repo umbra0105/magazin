@@ -3,7 +3,10 @@ import { afterAll, describe, expect, it } from "vitest";
 import { getDb } from "@ecom/db";
 import { vatFromGross } from "@ecom/shared";
 import { NOW, codeOf, harness, orderOf, q, type Harness } from "../test-utils/checkout-fixtures";
+import { getAccountOrder } from "../account/account-orders";
+import { getAdminOrderDetail } from "./admin-order-read";
 import { cancelOrder } from "./order-actions";
+import { getOrderSummary } from "./order-read";
 import { confirmBankTransferPayment, expireDueTransferOrders } from "./order-payments";
 import { addOrderEvent, transitionOrder } from "./order-service";
 
@@ -114,6 +117,38 @@ describe("comanda cu cupon procentual", () => {
         shippingDiscountMinor: 0,
         status: "active",
       });
+    });
+  });
+
+  it("recapitularea, contul și administrarea arată codul și suma", async () => {
+    await harness(async (h) => {
+      const code = (await discount(h)).code;
+      const owner = await cartWith(h, [{ price: 10_000 }], code);
+      const placed = await h.checkout.place(owner, await h.input(owner));
+      const expected = { code, discountMinor: 1_000, shippingDiscountMinor: 0 };
+      expect((await getOrderSummary(h.tx, placed.orderId))?.coupon).toEqual(expected);
+      const admin = await getAdminOrderDetail(h.tx, placed.orderId, {
+        pii: true,
+        payments: true,
+        emails: true,
+      } as never);
+      expect(admin?.coupon).toEqual(expected);
+      const order = await orderOf(h.tx, placed.orderId);
+      const user = await h.tx.user.create({
+        data: {
+          id: `u_${randomUUID().slice(0, 12)}`,
+          name: "C",
+          email: order.email,
+          emailVerified: true,
+        },
+      });
+      const mine = await getAccountOrder(
+        h.tx,
+        { id: user.id, email: user.email, emailVerified: true },
+        placed.orderId,
+        NOW,
+      );
+      expect(mine?.coupon).toEqual(expected);
     });
   });
 

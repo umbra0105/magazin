@@ -1,4 +1,5 @@
 import type { Db } from "../db-tx";
+import type { OrderCouponSummary } from "../discounts/discount-rules";
 import { pickupAddressTextFromSnapshot } from "../shipping/pickup-address";
 import { readPickupHours } from "../shipping/pickup-hours";
 import { voucherLastFour } from "../vouchers/voucher-codes";
@@ -65,13 +66,15 @@ export interface OrderSummary {
     subtotalMinor: number;
     shippingMinor: number;
     codFeeMinor: number;
-    /** Reducerea din puncte de loialitate (Faza 15b); prezentă doar când s-au folosit puncte. */
+    /** Toată reducerea de pe linii (puncte și cupon); prezentă doar când există. */
     discountMinor?: number;
     taxMinor: number;
     totalMinor: number;
   };
   /** Punctele de loialitate ale comenzii: folosite și de primit; lipsește când comanda nu are puncte. */
   loyalty?: { pointsUsed: number; pointsToEarn: number };
+  /** Cuponul comenzii (Faza 17a): codul, reducerea pe produse și transportul acoperit; lipsește fără cupon. */
+  coupon?: OrderCouponSummary;
   installationRequested: boolean;
   /**
    * Mesaje pentru client legate de plată: `stock_lost` = plata a ajuns după expirarea rezervării, produsele nu mai erau în stoc,
@@ -108,6 +111,7 @@ const SELECT = {
   shippingMinor: true,
   codFeeMinor: true,
   discountMinor: true,
+  discountUsage: { select: { code: true, discountMinor: true, shippingDiscountMinor: true } },
   loyaltyPointsUsed: true,
   loyaltyPointsToEarn: true,
   taxMinor: true,
@@ -208,6 +212,7 @@ function toSummary(row: Row): OrderSummary {
       taxMinor: row.taxMinor,
       totalMinor: row.totalMinor,
     },
+    ...(row.discountUsage ? { coupon: row.discountUsage } : {}),
     ...(row.loyaltyPointsUsed > 0 || (row.loyaltyPointsToEarn ?? 0) > 0
       ? {
           loyalty: {

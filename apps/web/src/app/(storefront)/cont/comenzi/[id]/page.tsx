@@ -122,11 +122,27 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ i
                 <dd>{format.money(order.codFeeMinor)}</dd>
               </div>
             ) : null}
-            {order.discountMinor > 0 ? (
+            {order.coupon && order.coupon.discountMinor > 0 ? (
+              <div className="flex justify-between gap-4" data-order-coupon>
+                <dt className="min-w-0 break-words">
+                  {getMessages().storefront.coupon.discountLine(order.coupon.code)}
+                </dt>
+                <dd className="shrink-0">−{format.money(order.coupon.discountMinor)}</dd>
+              </div>
+            ) : null}
+            {order.discountMinor - (order.coupon?.discountMinor ?? 0) > 0 ? (
               <div className="flex justify-between">
                 <dt>{order.loyalty?.pointsUsed ? m.points.discount : m.detail.discount}</dt>
-                <dd>−{format.money(order.discountMinor)}</dd>
+                <dd>−{format.money(order.discountMinor - (order.coupon?.discountMinor ?? 0))}</dd>
               </div>
+            ) : null}
+            {order.coupon && order.coupon.shippingDiscountMinor > 0 ? (
+              <p className="break-words text-ink-secondary" data-order-coupon-shipping>
+                {getMessages().storefront.coupon.shippingCoveredBy(
+                  order.coupon.code,
+                  format.money(order.coupon.shippingDiscountMinor),
+                )}
+              </p>
             ) : null}
             <div className="flex justify-between text-ink-secondary">
               <dt>{m.detail.vat}</dt>

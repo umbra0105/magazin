@@ -4107,6 +4107,8 @@ export const ro = {
       freeShippingLater: "Transportul gratuit se aplică la finalizare, la livrările eligibile.",
       shippingCovered: (amount: string) => `Cuponul acoperă ${amount} din transport.`,
       shippingNotCovered: "Cuponul nu acoperă transportul ales.",
+      shippingCoveredBy: (code: string, amount: string) =>
+        `Cuponul ${code} a acoperit ${amount} din transport.`,
       minimumLost: "Comanda nu mai atinge valoarea minimă a codului.",
       changed: (why: string) =>
         `${why} Am scos cuponul din coș: verifică totalul și confirmă din nou.`,

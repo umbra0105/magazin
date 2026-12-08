@@ -10,6 +10,13 @@ import type { CouponOutcome } from "../pricing/engine";
  */
 export type DiscountType = "percent" | "fixed" | "free_shipping";
 
+/** Cuponul unei comenzi, așa cum îl arată recapitularea, contul, administrarea și emailul. */
+export interface OrderCouponSummary {
+  code: string;
+  discountMinor: number;
+  shippingDiscountMinor: number;
+}
+
 export type DiscountRefusal =
   | "unavailable"
   | "group_not_allowed"

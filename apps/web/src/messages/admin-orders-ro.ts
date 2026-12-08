@@ -254,6 +254,8 @@ export const adminOrdersRo = {
         days === null ? "La comandă" : `La comandă (${pluralRo(days, "zi", "zile", "de zile")})`,
       subtotal: "Produse",
       discount: "Reducere",
+      coupon: (code: string) => `Cupon ${code}`,
+      couponShipping: (code: string) => `Transport acoperit de cuponul ${code}`,
       shipping: "Livrare",
       codFee: "Taxă de ramburs",
       tax: "din care TVA",

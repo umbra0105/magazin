@@ -50,6 +50,7 @@ function linesBlock(order: OrderEmailModel): EmailBlock {
     })),
     totals: [
       { label: "Produse", value: order.totals.products },
+      ...(order.totals.couponDiscount ? [order.totals.couponDiscount] : []),
       ...(order.totals.pointsDiscount
         ? [{ label: "Reducere din puncte de loialitate", value: order.totals.pointsDiscount }]
         : []),

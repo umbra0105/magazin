@@ -137,6 +137,11 @@ export const adminInvoicingRo = {
       codFeeLabel: "Denumirea taxei de ramburs",
       pointsDiscountLabel: "Denumirea reducerii din puncte",
       pointsDiscountHelp: "Urmează numele produsului pe rândul de reducere de pe factură.",
+      couponDiscountLabel: "Denumirea reducerii din cupon",
+      couponDiscountHelp:
+        "Rândul de reducere când linia are doar cupon; urmează numele produsului.",
+      couponAndPointsLabel: "Denumirea reducerii din cupon și puncte",
+      couponAndPointsHelp: "Un singur rând, când pe aceeași linie sunt și cuponul, și punctele.",
       voucherUseLabel: "Denumirea rândului de voucher cadou",
       voucherUseHelp:
         "Pe rândul negativ de pe factură urmează ultimele 4 caractere ale codului și ce acoperă (produsul sau transportul).",

@@ -1,6 +1,7 @@
 import { compareQuantity, quantityFromTicks } from "@ecom/shared";
 import { voucherLastFour } from "../vouchers/voucher-codes";
 import type { Db } from "../db-tx";
+import type { OrderCouponSummary } from "../discounts/discount-rules";
 import { orderLoyaltyView, type OrderLoyaltyView } from "../loyalty/loyalty-read";
 import { loadReturnableLines, type ReturnableLine } from "../returns/return-lines";
 import { resolveReturnWindow, type ReturnWindow } from "../returns/return-delivery";
@@ -168,6 +169,8 @@ export interface AccountOrderDetail {
   discountMinor: number;
   /** Punctele comenzii (folosite, primite, de primit); `null` = nimic de arătat. */
   loyalty: OrderLoyaltyView | null;
+  /** Cuponul comenzii (Faza 17a): codul, reducerea pe produse și transportul acoperit; lipsește fără cupon. */
+  coupon?: OrderCouponSummary;
   taxMinor: number;
   totalMinor: number;
   /** Voucherul cadou folosit (Faza 15c); lipsește fără voucher. Niciodată codul întreg. */
@@ -246,6 +249,7 @@ export async function getAccountOrder(
       shippingMinor: true,
       codFeeMinor: true,
       discountMinor: true,
+      discountUsage: { select: { code: true, discountMinor: true, shippingDiscountMinor: true } },
       taxMinor: true,
       totalMinor: true,
       lines: {
@@ -347,6 +351,7 @@ export async function getAccountOrder(
     shippingMinor: order.shippingMinor,
     codFeeMinor: order.codFeeMinor,
     discountMinor: order.discountMinor,
+    ...(order.discountUsage ? { coupon: order.discountUsage } : {}),
     taxMinor: order.taxMinor,
     totalMinor: order.totalMinor,
     ...(order.voucherAmountMinor > 0 && order.voucher

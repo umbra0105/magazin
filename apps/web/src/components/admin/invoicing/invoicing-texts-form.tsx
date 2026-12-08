@@ -13,6 +13,8 @@ export interface InvoicingTextsValues {
   shippingLabel: string;
   codFeeLabel: string;
   pointsDiscountLabel: string;
+  couponDiscountLabel: string;
+  couponAndPointsLabel: string;
   voucherUseLabel: string;
   serviceUnit: string;
   unitNames: string;
@@ -48,6 +50,8 @@ export function InvoicingTextsForm({
       "shippingLabel",
       "codFeeLabel",
       "pointsDiscountLabel",
+      "couponDiscountLabel",
+      "couponAndPointsLabel",
       "voucherUseLabel",
       "serviceUnit",
     ] as const) {
@@ -84,7 +88,13 @@ export function InvoicingTextsForm({
 
   const field = (
     key:
-      "shippingLabel" | "codFeeLabel" | "pointsDiscountLabel" | "voucherUseLabel" | "serviceUnit",
+      | "shippingLabel"
+      | "codFeeLabel"
+      | "pointsDiscountLabel"
+      | "couponDiscountLabel"
+      | "couponAndPointsLabel"
+      | "voucherUseLabel"
+      | "serviceUnit",
     label: string,
     help?: string,
   ) => (
@@ -114,6 +124,8 @@ export function InvoicingTextsForm({
         {field("shippingLabel", m.shippingLabel)}
         {field("codFeeLabel", m.codFeeLabel)}
         {field("pointsDiscountLabel", m.pointsDiscountLabel, m.pointsDiscountHelp)}
+        {field("couponDiscountLabel", m.couponDiscountLabel, m.couponDiscountHelp)}
+        {field("couponAndPointsLabel", m.couponAndPointsLabel, m.couponAndPointsHelp)}
         {field("voucherUseLabel", m.voucherUseLabel, m.voucherUseHelp)}
         {field("serviceUnit", m.serviceUnit, m.serviceUnitHelp)}
       </div>

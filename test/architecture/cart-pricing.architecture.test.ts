@@ -158,6 +158,16 @@ export const COUPON_SURFACE: readonly string[] = [
   "apps/web/src/components/storefront/cart/cart-panel.tsx",
   "apps/web/src/components/storefront/cart/coupon-field.tsx",
   "apps/web/src/components/storefront/checkout/checkout-flow.tsx",
+  // comanda plasată: recapitularea, contul clientului și detaliul din administrare
+  "apps/web/src/components/storefront/order/order-summary-view.tsx",
+  "apps/web/src/app/(storefront)/cont/comenzi/[id]/page.tsx",
+  "apps/web/src/app/(admin)/admin/comenzi/[id]/page.tsx",
+  "apps/web/src/messages/admin-orders-ro.ts",
+  // denumirile rândurilor de reducere de pe factură
+  "apps/web/src/messages/admin-invoicing-ro.ts",
+  "apps/web/src/components/admin/invoicing/invoicing-texts-form.tsx",
+  "apps/web/src/app/(admin)/admin/setari/facturare/actions.ts",
+  "apps/web/src/app/(admin)/admin/setari/facturare/page.tsx",
 ];
 
 export function findCouponSurfaceViolations(files: readonly SourceFile[]): string[] {

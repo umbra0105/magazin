@@ -369,10 +369,28 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         <dl className="ml-auto grid w-full max-w-sm grid-cols-[1fr_auto] gap-x-6 gap-y-1 text-body tabular-nums">
           <dt className="text-ink-secondary">{t.detail.lines.subtotal}</dt>
           <dd className="text-right">{money(detail.totals.subtotalMinor)}</dd>
-          {detail.totals.discountMinor > 0 && (
+          {detail.coupon && detail.coupon.discountMinor > 0 && (
+            <>
+              <dt className="min-w-0 break-words text-ink-secondary" data-order-coupon>
+                {t.detail.lines.coupon(detail.coupon.code)}
+              </dt>
+              <dd className="text-right">−{money(detail.coupon.discountMinor)}</dd>
+            </>
+          )}
+          {detail.totals.discountMinor - (detail.coupon?.discountMinor ?? 0) > 0 && (
             <>
               <dt className="text-ink-secondary">{t.detail.lines.discount}</dt>
-              <dd className="text-right">−{money(detail.totals.discountMinor)}</dd>
+              <dd className="text-right">
+                −{money(detail.totals.discountMinor - (detail.coupon?.discountMinor ?? 0))}
+              </dd>
+            </>
+          )}
+          {detail.coupon && detail.coupon.shippingDiscountMinor > 0 && (
+            <>
+              <dt className="min-w-0 break-words text-ink-secondary" data-order-coupon-shipping>
+                {t.detail.lines.couponShipping(detail.coupon.code)}
+              </dt>
+              <dd className="text-right">{money(detail.coupon.shippingDiscountMinor)}</dd>
             </>
           )}
           <dt className="text-ink-secondary">{t.detail.lines.shipping}</dt>

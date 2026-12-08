@@ -575,3 +575,26 @@ describe("alerta «sincronizarea SmartBill e neactualizată»: reverificarea la 
     });
   });
 });
+
+describe("comanda cu cupon (Faza 17a)", () => {
+  it("emailul de confirmare arată rândul de reducere cu codul; subiectul nu conține codul", async () => {
+    await harness(async (h) => {
+      const code = "EMAILCUPON17";
+      await h.tx.discount.create({
+        data: { code, name: "Probă", type: "percent", percentBps: 1_000 },
+      });
+      const product = await h.product({ physical: "100", price: 10_000 });
+      const owner = await h.fill([{ variantId: product.variantId, quantity: q("1") }]);
+      expect((await h.cart.applyDiscount(owner, code)).refusal).toBeNull();
+      const { orderId } = await h.checkout.place(owner, await h.input(owner));
+      const { sent, run } = setup(h);
+      await run((await rowOf(h, orderId, "order.confirmation")).id);
+      const { message } = sent[0] as Sent;
+      for (const part of [message.html, message.text]) {
+        expect(part).toContain(`Reducere cupon ${code}`);
+        expect(part).not.toContain("Reducere din puncte");
+      }
+      expect(message.subject).not.toContain(code);
+    });
+  });
+});
