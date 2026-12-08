@@ -110,6 +110,7 @@ describe("grupul «Catalog» din meniu", () => {
       "orders",
       "catalog",
       "customers",
+      "marketing",
       "content",
       "settings",
     ]);
@@ -387,6 +388,7 @@ describe("adresele vechi există doar în tabelul de redirecturi", () => {
         "/admin/categorii",
         "/admin/fise-explodate",
         "/admin/plati",
+        "/admin/reduceri",
         "/admin/stoc",
         "/admin/unitati-de-masura",
         "/admin/utilizatori",

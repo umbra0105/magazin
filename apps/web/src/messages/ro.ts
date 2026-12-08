@@ -15,6 +15,7 @@ import { adminLoyaltyRo } from "./admin-loyalty-ro";
 import { adminShippingRo } from "./admin-shipping-ro";
 import { adminVouchersRo } from "./admin-vouchers-ro";
 import { adminBannersRo } from "./admin-banners-ro";
+import { adminDiscountsRo } from "./admin-discounts-ro";
 import { adminBlogRo } from "./admin-blog-ro";
 import { adminContactRo } from "./admin-contact-ro";
 import { adminFaqRo } from "./admin-faq-ro";
@@ -166,6 +167,7 @@ export const ro = {
     invite: adminInviteRo,
     collections: adminCollectionsRo,
     banners: adminBannersRo,
+    discounts: adminDiscountsRo,
     blog: adminBlogRo,
     faq: adminFaqRo,
     legal: adminLegalRo,
@@ -245,6 +247,7 @@ export const ro = {
       customerList: "Lista clienților",
       customerGroups: "Grupuri de clienți",
       customerSales: "Vânzări per grup",
+      marketing: "Marketing",
       discounts: "Reduceri",
       reviews: "Recenzii",
       loyaltyPoints: "Puncte",

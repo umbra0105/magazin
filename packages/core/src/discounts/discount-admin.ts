@@ -4,6 +4,11 @@ import { DomainError, ValidationError } from "@ecom/shared";
 import { z } from "zod";
 import type { AuditService } from "../audit/audit-service";
 import { SHIPPING_CLASSES } from "../catalog/constants";
+import {
+  readContentProducts,
+  searchContentProducts,
+  type ContentProductOption,
+} from "../cms/content-products";
 import { formatStoreDateTime, parseStoreDateTime } from "../cms/store-datetime";
 import { inTx, type Db } from "../db-tx";
 import { assertCan, type PermissionSubject } from "../rbac/can";
@@ -41,7 +46,7 @@ export const DISCOUNT_STATUSES = [
 export type DiscountStatus = (typeof DISCOUNT_STATUSES)[number];
 
 export const DISCOUNT_NAME_MAX = 120;
-const IDS_MAX = 500;
+export const DISCOUNT_IDS_MAX = 500;
 const MONEY_MAX = 1_000_000_000;
 export const DISCOUNT_PAGE_SIZE = 50;
 
@@ -94,6 +99,11 @@ export type DiscountEditorData = DiscountInput & {
   batchId: string | null;
 };
 
+export interface DiscountFormOptions {
+  categories: { id: string; name: string; depth: number }[];
+  groups: { id: string; name: string }[];
+}
+
 export interface DiscountStatistics {
   activeUsages: number;
   releasedUsages: number;
@@ -105,7 +115,7 @@ export interface DiscountStatistics {
 }
 
 const optionalInt = (max: number) => z.number().int().min(0).max(max).nullable();
-const ids = z.array(z.string().min(1).max(64)).max(IDS_MAX);
+const ids = z.array(z.string().min(1).max(64)).max(DISCOUNT_IDS_MAX);
 
 const fields = z.object({
   name: z.string().trim().max(DISCOUNT_NAME_MAX),
@@ -311,6 +321,39 @@ export class DiscountAdminService {
       FROM discount_usage u JOIN customer_order o ON o.id = u."orderId"
       WHERE ${id}::text IS NULL OR u."discountId" = ${id}`;
     return rows[0]!;
+  }
+
+  /** Categoriile (în ordinea arborelui) și grupurile de clienți din care se aleg condițiile. */
+  async formOptions(subject: PermissionSubject | null): Promise<DiscountFormOptions> {
+    assertCan(subject, "discounts.read");
+    const [categories, groups] = await Promise.all([
+      this.deps.db.category.findMany({
+        orderBy: { path: "asc" },
+        select: { id: true, name: true, depth: true },
+      }),
+      this.deps.db.customerGroup.findMany({
+        orderBy: { name: "asc" },
+        select: { id: true, name: true },
+      }),
+    ]);
+    return { categories, groups };
+  }
+
+  /** Căutarea din selectorul de produse excluse: doar identificator, titlu și SKU, fără prețuri. */
+  async searchProducts(
+    subject: PermissionSubject | null,
+    query: string,
+  ): Promise<ContentProductOption[]> {
+    assertCan(subject, "discounts.read");
+    return searchContentProducts(this.deps.db, query);
+  }
+
+  async describeProducts(
+    subject: PermissionSubject | null,
+    productIds: readonly string[],
+  ): Promise<ContentProductOption[]> {
+    assertCan(subject, "discounts.read");
+    return readContentProducts(this.deps.db, productIds.slice(0, DISCOUNT_IDS_MAX));
   }
 
   // ---------------------------------------------------------------- scriere

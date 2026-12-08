@@ -168,6 +168,13 @@ export const COUPON_SURFACE: readonly string[] = [
   "apps/web/src/components/admin/invoicing/invoicing-texts-form.tsx",
   "apps/web/src/app/(admin)/admin/setari/facturare/actions.ts",
   "apps/web/src/app/(admin)/admin/setari/facturare/page.tsx",
+  // administrarea cupoanelor («Marketing» → «Reduceri»)
+  "apps/web/src/messages/admin-discounts-ro.ts",
+  "apps/web/src/lib/discount-admin.ts",
+  "apps/web/src/lib/discount-form.ts",
+  "apps/web/src/lib/discount-form-page.ts",
+  "apps/web/src/components/admin/discounts/discount-stats.tsx",
+  "apps/web/src/app/(admin)/admin/marketing/reduceri/[id]/page.tsx",
 ];
 
 export function findCouponSurfaceViolations(files: readonly SourceFile[]): string[] {

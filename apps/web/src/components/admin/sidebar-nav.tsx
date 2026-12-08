@@ -36,7 +36,7 @@ const ICONS: Record<AdminNavSectionId, LucideIcon> = {
   payments: CreditCard,
   catalog: Package,
   customers: Users,
-  discounts: Percent,
+  marketing: Percent,
   reviews: Star,
   content: FileText,
   media: Images,
