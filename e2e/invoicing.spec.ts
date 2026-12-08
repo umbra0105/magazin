@@ -18,14 +18,17 @@ import {
   type E2eCartProduct,
 } from "../packages/core/test/e2e-support";
 import { addToCart, createAccount, login, step, type Account } from "./support/card-flow";
+import { createInvoiceQueue, type InvoiceQueue } from "../packages/jobs/src/invoice-queue";
+import { assertTestRedis } from "../test/support/test-env";
 
 /**
  * Facturare (Faza 13), din browser: datele firmei (salvare, program de ridicare), configurarea furnizorului (garda LIVE refuzată de
  * server), comanda cu ramburs și ridicare plasată prin checkout-ul real (programul de ridicare în checkout și la confirmare, factura
  * pusă în coadă de aplicație la plasare), panoul «Facturare» al comenzii (document SIMULAT, PDF marcat, storno, reîncercare după un
- * rezultat nesigur), lista facturilor și lista «Comenzi fără factură». Niciun test nu emite o factură reală: în E2E nu rulează niciun
- * lucrător, deci trecerea documentului din coadă în «emis» sau «eșuat» o face ajutorul `setE2eInvoiceState` (starea engine-ului e
- * acoperită de testele de integrare). Fiecare fișier își șterge doar comenzile lui, pe tag; starea comună (furnizorul DEMO, programul
+ * rezultat nesigur), lista facturilor și lista «Comenzi fără factură». Niciun test nu emite o factură reală. Serverul E2E are un
+ * lucrător real, deci fișierul îi ține coada de facturi pe loc (pauza BullMQ, în Redis-ul de test): documentele rămân «în coadă»,
+ * iar trecerea în «emis» sau «eșuat» o face ajutorul `setE2eInvoiceState` (starea engine-ului e acoperită de testele de integrare).
+ * Fiecare fișier își șterge doar comenzile lui, pe tag; starea comună (furnizorul DEMO, programul
  * de ridicare) se aduce înapoi în `afterAll`. Adresele și datele sunt FICTIVE.
  */
 const tag = randomBytes(3).toString("hex");
@@ -39,7 +42,26 @@ let owner: Account;
 let orderNumber = "";
 let orderId = "";
 
+async function withInvoiceQueue<T>(fn: (queue: InvoiceQueue) => Promise<T>): Promise<T> {
+  const url = process.env["TEST_REDIS_URL"];
+  assertTestRedis(url);
+  const queue = createInvoiceQueue(url);
+  try {
+    return await fn(queue);
+  } finally {
+    await queue.close();
+  }
+}
+
+/** Starea sarcinii de emitere a documentului; `null` cât lucrătorul nu a pus-o încă în coadă. */
+const invoiceJobState = (invoiceId: string): Promise<string | null> =>
+  withInvoiceQueue(async (queue) => {
+    const job = (await queue.getJobs()).find((item) => item?.data.invoiceId === invoiceId);
+    return job ? job.getState() : null;
+  });
+
 test.beforeAll(async ({ request, baseURL }) => {
+  await withInvoiceQueue((queue) => queue.pause());
   await seedE2eCheckoutSettings();
   await setE2eSettings({
     "checkout.anafTimeoutMs": 500,
@@ -56,11 +78,16 @@ test.beforeAll(async ({ request, baseURL }) => {
 });
 
 test.afterAll(async () => {
-  await removeE2eDemoInvoicing();
-  await removeE2eOrders({ tag });
-  await removeE2eCarts();
-  await removeE2eProducts();
-  await clearE2eSettings(["company.address", "company.pickupHours", "invoicing.shippingLabel"]);
+  try {
+    await removeE2eDemoInvoicing();
+    await removeE2eOrders({ tag });
+    await removeE2eCarts();
+    await removeE2eProducts();
+    await clearE2eSettings(["company.address", "company.pickupHours", "invoicing.shippingLabel"]);
+  } finally {
+    // abia după ștergerea comenzilor fișierului; alte specuri (vouchere) au nevoie de emitere
+    await withInvoiceQueue((queue) => queue.resume());
+  }
 });
 
 const next = (page: Page, id: string) => page.locator(`[data-continue="${id}"]`).click();
@@ -199,6 +226,15 @@ test.describe("comandă cu ramburs și ridicare, cu facturare activă", () => {
       series: null,
     });
     expect(docs[0]?.totalMinor).toBeGreaterThan(0);
+    // lucrătorul o mătură în coada de emitere (la 15 secunde), unde așteaptă: nici după aceea nu e emisă
+    await expect
+      .poll(() => invoiceJobState(docs[0]!.id), { timeout: 45_000 })
+      .toMatch(/^(waiting|paused)$/);
+    expect((await readE2eInvoices(orderNumber))[0]).toMatchObject({
+      status: "queued",
+      attempts: 0,
+      series: null,
+    });
   });
 
   test("panoul «Facturare» al comenzii: în coadă, apoi emis (SIMULAT), cu PDF marcat", async ({

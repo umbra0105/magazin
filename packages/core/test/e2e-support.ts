@@ -3364,6 +3364,7 @@ export async function removeE2eDemoInvoicing(): Promise<void> {
 }
 
 export interface E2eInvoiceRow {
+  id: string;
   kind: string;
   docKey: string;
   status: string;
@@ -3380,7 +3381,7 @@ export interface E2eInvoiceRow {
 export async function readE2eInvoices(orderNumber: string): Promise<E2eInvoiceRow[]> {
   return withClient(async (db) => {
     const found = await db.query(
-      `select i.kind, i."docKey", i.status, i.attempts, i.series, i.number, i.simulated, i."lastErrorCode",
+      `select i.id, i.kind, i."docKey", i.status, i.attempts, i.series, i.number, i.simulated, i."lastErrorCode",
               i."totalMinor", i."taxMinor"
          from invoice i join customer_order o on o.id = i."orderId" where o.number = $1 order by i."createdAt", i.id`,
       [orderNumber],
@@ -3390,7 +3391,7 @@ export async function readE2eInvoices(orderNumber: string): Promise<E2eInvoiceRo
 }
 
 /**
- * Trece un document din coadă în starea dorită, ca și cum lucrătorul l-ar fi procesat (în E2E nu rulează niciun lucrător):
+ * Trece un document din coadă în starea dorită, ca și cum lucrătorul l-ar fi procesat (cine îl folosește ține coada de facturi pe loc):
  * `issued` (document DEMO emis, SIMULAT) sau `failed` (cu cod de rezultat nesigur sau de refuz). Doar pentru documente create de
  * aplicație la plasarea comenzii; nu emite nimic real.
  */
