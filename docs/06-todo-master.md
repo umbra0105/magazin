@@ -614,7 +614,7 @@ Spartă în patru (decizia utilizatorului, 2026-12-07); magazinul e un pachet wh
 
 Deciziile utilizatorului (2026-12-07): **doar cupoane cu cod** (procent, sumă fixă, transport gratuit, cu condiții); **un singur cod pe comandă**; utilizarea **se consumă la plasare și se eliberează** la anulare sau la eșecul definitiv al plății, **nu** la un retur după livrare; **punctele se acumulează pe suma plătită, după cupon**.
 
-- [!] Schema (`Discount`, `DiscountUsage`, `CartDiscount`, cele două coloane de pe linia comenzii) și regulile de valabilitate în motor (teste scrise întâi) _(oprit la 🛑: extinderea `order_totals_integrity`; vezi PROGRESS)_
+- [~] Schema (`Discount`, `DiscountUsage`, `CartDiscount`, cele două coloane de pe linia comenzii) și regulile de valabilitate în motor (teste scrise întâi)
 - [ ] Consumul la plasare și eliberarea, sigure sub concurență
 - [ ] Câmpul «Ai un cupon?» în coș și la comandă, fără enumerare de coduri
 - [ ] Reprezentarea pe linia comenzii, pe factură, la retur și la puncte; afișarea reducerii
