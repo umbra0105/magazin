@@ -6,6 +6,7 @@ import {
   readPickupHours,
   validateCui,
   verifyCuiForCheckout,
+  type DiscountRefusal,
   type LocalityOption,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
@@ -63,6 +64,8 @@ const previewInput = z.object({
   loyaltyPoints: z.number().int().min(0).max(1_000_000_000).optional(),
   /** Codul de voucher (Faza 15c): vine doar în corpul cererii și nu se loghează. */
   voucherCode: z.string().trim().min(1).max(100).optional(),
+  /** Emailul din formular: condițiile cuponului care țin de client (Faza 17a). */
+  email: z.string().trim().email().max(254).optional(),
 });
 
 export async function previewCheckoutAction(input: unknown): Promise<PreviewActionResult> {
@@ -85,6 +88,7 @@ export async function previewCheckoutAction(input: unknown): Promise<PreviewActi
       vatId,
       ...(parsed.data.loyaltyPoints ? { loyaltyPoints: parsed.data.loyaltyPoints } : {}),
       ...(voucherCode ? { voucherCode } : {}),
+      ...(parsed.data.email ? { email: parsed.data.email } : {}),
     });
     if (attempts && preview.voucher?.error?.code === "VOUCHER_INVALID") {
       await attempts.recordFailure();
@@ -218,6 +222,13 @@ export async function placeOrderAction(input: unknown): Promise<PlaceActionResul
           "ORDER_POINTS_INVALID",
           "LOYALTY_INSUFFICIENT_POINTS",
         ].includes(error.code);
+      if (error.code === "ORDER_COUPON_CHANGED") {
+        // mesajul spune ce s-a schimbat; codul a fost deja scos din coș de serviciu
+        const { reason } = error.details as { reason: DiscountRefusal };
+        const text = getMessages().storefront.coupon;
+        const why = reason === "min_subtotal" ? text.minimumLost : text.reasons[reason];
+        return fail(error.code, { message: text.changed(why), refresh: true });
+      }
       return fail(error.code, { fields: issues?.map((issue) => issue.path) ?? [], refresh });
     }
     getLogger().error(

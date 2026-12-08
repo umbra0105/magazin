@@ -13,8 +13,9 @@ import { describe, expect, it } from "vitest";
  *     grupul coșului real e «none»). Interogările coșului folosesc liste `select`, niciodată `include` (care ar aduce toate
  *     câmpurile variantei).
  *  3. Niciun calcul de preț duplicat: `priceLines` și `resolveUnitPrice` se apelează doar din `pricing/` și `cart/`.
- *  4. Nicio suprafață publică de aplicare a cuponului: în `apps/web/src` nu apare cuvântul «coupon»/«cupon». Câmpul «Ai un cupon?»
- *     rămâne ascuns până în Faza 17 (tabela de reduceri, adminul, generatorul de coduri); atunci testul se extinde, nu se ocolește.
+ *  4. Cuponul (Faza 17a) trăiește doar în suprafața lui: în `apps/web/src` cuvântul «coupon»/«cupon» apare NUMAI în fișierele
+ *     din `COUPON_SURFACE` (coșul, finalizarea comenzii, mesajele, paginile de comandă și de administrare). Paginile publice
+ *     cache-uite (listă, produs, categorie) nu au voie să știe de el. Un fișier nou intră în listă explicit.
  *
  * Funcțiile `find…` sunt pure și testate pe cazuri sintetice, ca testul să nu poată trece «în gol».
  */
@@ -147,15 +148,28 @@ export function findDuplicatedPricingViolations(files: readonly SourceFile[]): s
   return problems;
 }
 
+export const COUPON_SURFACE: readonly string[] = [
+  "apps/web/src/messages/ro.ts",
+  "apps/web/src/lib/cart-dto.ts",
+  "apps/web/src/lib/checkout-dto.ts",
+  "apps/web/src/app/(storefront)/cos/actions.ts",
+  "apps/web/src/app/(checkout)/checkout/actions.ts",
+  "apps/web/src/components/storefront/cart/cart-store.ts",
+  "apps/web/src/components/storefront/cart/cart-panel.tsx",
+  "apps/web/src/components/storefront/cart/coupon-field.tsx",
+  "apps/web/src/components/storefront/checkout/checkout-flow.tsx",
+];
+
 export function findCouponSurfaceViolations(files: readonly SourceFile[]): string[] {
   const problems: string[] = [];
   for (const file of files) {
     if (!file.path.startsWith("apps/web/src/") || !isCode(file.path)) continue;
+    if (COUPON_SURFACE.includes(file.path)) continue;
     if (/coupon|cupon/i.test(file.path)) problems.push(`${file.path}: cale cu «cupon»`);
     file.content.split("\n").forEach((line, index) => {
       if (/coupon|cupon/i.test(line)) {
         problems.push(
-          `${file.path}:${index + 1}: «cupon» în interfață; câmpul vine în Faza 17 (extinde testul atunci)`,
+          `${file.path}:${index + 1}: «cupon» în afara suprafeței lui (vezi COUPON_SURFACE)`,
         );
       }
     });
@@ -268,8 +282,15 @@ describe("arhitectură: motor de prețuri și coș (Faza 8)", () => {
     expect(findDuplicatedPricingViolations(allFiles())).toEqual([]);
   });
 
-  it("nicio suprafață publică de aplicare a cuponului (rămâne ascuns până în Faza 17)", () => {
+  it("cuponul apare doar în suprafața lui", () => {
     expect(findCouponSurfaceViolations(allFiles())).toEqual([]);
+  });
+
+  it("lista suprafeței conține doar fișiere reale și nicio pagină publică de catalog", () => {
+    const paths = new Set(allFiles().map((f) => f.path));
+    expect(COUPON_SURFACE.filter((path) => !paths.has(path))).toEqual([]);
+    const catalog = /catalog|produs|categor|marci|colectii|cautare|\(storefront\)\/magazin/i;
+    expect(COUPON_SURFACE.filter((path) => catalog.test(path))).toEqual([]);
   });
 
   it("zonele reale există (regulile nu se aplică pe niciun fișier din greșeală)", () => {

@@ -11,14 +11,17 @@ import {
   resolveOwnerForWrite,
   setCartCookie,
 } from "@/lib/cart";
-import { toCartDto, type CartDto } from "@/lib/cart-dto";
+import { couponReasonText, toCartDto, type CartDto } from "@/lib/cart-dto";
+import { discountAttempts } from "@/lib/discount-attempts";
+import { formatMoney } from "@/lib/money-input";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
+import { getMessages } from "@/messages";
 
 /**
  * Acțiunile coșului (Faza 8), apelate din interfață. Fiecare: validează intrarea cu Zod, aplică limita de modificări pe minut,
  * lasă serviciul (`CartService`) să valideze pasul, stocul și plafoanele PE SERVER și întoarce coșul gata formatat. Coșul NU
  * rezervă stoc. Nicio acțiune nu primește id de coș sau de linie: proprietarul vine din sesiune sau din cookie, linia se
- * alege după variantă. Câmpul pentru coduri de reducere nu există încă (vine în Faza 17).
+ * alege după variantă. Codul de reducere (Faza 17a) vine doar în corpul cererii: nu ajunge în adrese și nu se loghează.
  */
 
 const variantId = z.string().min(1).max(64);
@@ -122,6 +125,55 @@ export async function acknowledgeCartPriceAction(input: unknown): Promise<CartAc
   const parsed = z.object({ variantId }).safeParse(input);
   if (!parsed.success) return failure("invalid_input");
   return mutate((owner) => getCartService().acknowledgePrice(owner, parsed.data.variantId));
+}
+
+export interface CouponActionResult {
+  ok: boolean;
+  /** Ce se anunță clientului. */
+  message: string;
+  cart: CartDto | null;
+}
+
+/** Aplică un cod de reducere pe coș. Codurile greșite sunt numărate pe adresă și pe coș. */
+export async function applyCouponAction(input: unknown): Promise<CouponActionResult> {
+  const text = getMessages().storefront.coupon;
+  const refused = (message: string, cart: CartDto | null = null) => ({
+    ok: false,
+    message,
+    cart,
+  });
+  const parsed = z.object({ code: z.string().trim().min(1).max(100) }).safeParse(input);
+  if (!parsed.success) return refused(text.reasons.unavailable);
+  if (!(await allowCartMutation())) return refused(text.rateLimited);
+  try {
+    const { owner } = await resolveOwnerForWrite();
+    const attempts = await discountAttempts(owner);
+    if (!(await attempts.allowed())) return refused(text.rateLimited);
+    const result = await getCartService().applyDiscount(owner, parsed.data.code);
+    const cart = await dto(result.view);
+    if (result.refusal) {
+      await attempts.recordFailure();
+      const format = await getStorefrontFormat();
+      const money = (minor: number) => formatMoney(minor, format.currency, format.locale);
+      return refused(couponReasonText(result.refusal, result.minSubtotalMinor, money), cart);
+    }
+    return { ok: true, message: cart.coupon?.statusText ?? "", cart };
+  } catch (error) {
+    // doar numele erorii: mesajul unei erori de bază de date ar putea conține codul scris
+    getLogger().error(
+      { err: error instanceof Error ? error.name : "necunoscută" },
+      "aplicarea codului de reducere a eșuat",
+    );
+    return refused(text.failed);
+  }
+}
+
+export async function removeCouponAction(): Promise<CouponActionResult> {
+  const text = getMessages().storefront.coupon;
+  if (!(await allowCartMutation())) return { ok: false, message: text.rateLimited, cart: null };
+  const { owner } = await resolveOwnerForWrite();
+  const view = await getCartService().removeDiscount(owner);
+  return { ok: true, message: text.removed, cart: await dto(view) };
 }
 
 /**

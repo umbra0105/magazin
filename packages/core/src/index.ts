@@ -21,6 +21,7 @@ export * from "./cms";
 export * from "./contact";
 export * from "./legal";
 export * from "./pricing";
+export * from "./discounts";
 export * from "./cart";
 export * from "./orders";
 export * from "./shipping";

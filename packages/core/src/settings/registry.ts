@@ -223,6 +223,14 @@ export const settingGroups = {
     /** Marcaj intern: `db:seed:store` a pornit deja funcția acestei instalări. Nu apare în admin. */
     storeSeeded: z.boolean().default(false),
   },
+  discounts: {
+    /** Câte coduri de reducere se pot genera într-un singur lot (Faza 17a). */
+    maxBatchSize: z.number().int().min(1).max(5_000).default(500),
+    /** Limita codurilor greșite la aplicare: fereastra, în minute, și numărul pe IP și pe coș. */
+    attemptWindowMinutes: z.number().int().min(1).max(1_440).default(15),
+    attemptsPerIp: z.number().int().min(1).max(1_000).default(20),
+    attemptsPerSession: z.number().int().min(1).max(1_000).default(10),
+  },
   loyalty: {
     /**
      * Punctele de loialitate (Faza 15b). Programul merge doar cu flag-ul `loyalty` pornit ȘI cu `enabled`. Transportul plătit

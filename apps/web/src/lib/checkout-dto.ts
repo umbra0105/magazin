@@ -1,6 +1,7 @@
 import type { CheckoutPreview, PaymentMethodAvailability, RateOffer } from "@ecom/core";
 import { pluralRo } from "@ecom/shared";
 import { getMessages } from "@/messages";
+import { couponReasonText } from "./cart-dto";
 import { formatMoney } from "./money-input";
 
 /**
@@ -65,7 +66,18 @@ export interface CheckoutVoucherDto {
   errorText: string | null;
 }
 
+/** Codul de reducere la finalizarea comenzii (Faza 17a). */
+export interface CheckoutCouponDto {
+  code: string;
+  applied: boolean;
+  statusText: string;
+  /** Cât aduce acum (produse și transport), trimis înapoi la plasare. */
+  amountMinor: number;
+}
+
 export interface CheckoutPreviewDto {
+  /** Prezent doar când coșul are un cod scris. */
+  coupon?: CheckoutCouponDto;
   loyalty: CheckoutLoyaltyDto | null;
   /** Doar cu voucherele pornite; lipsește altfel. */
   voucher?: CheckoutVoucherDto;
@@ -88,6 +100,8 @@ export interface CheckoutPreviewDto {
     codFeeText: string | null;
     /** Reducerea din puncte, ca linie separată («−50,00 lei»), doar când s-au ales puncte. */
     discountText: string | null;
+    /** Rândul cuponului (Faza 17a), doar când scade ceva din produse. */
+    coupon?: { label: string; amountText: string };
     vatText: string;
     totalText: string;
     totalMinor: number;
@@ -262,6 +276,32 @@ function voucherDto(
   };
 }
 
+function couponDto(
+  preview: CheckoutPreview,
+  money: (minor: number) => string,
+): CheckoutCouponDto | null {
+  const coupon = preview.coupon;
+  if (!coupon) return null;
+  const text = getMessages().storefront.coupon;
+  const minimum = preview.view.coupon?.minSubtotalMinor ?? null;
+  const shipping =
+    coupon.type !== "free_shipping" || preview.digital?.only
+      ? null
+      : coupon.shippingDiscountMinor > 0
+        ? text.shippingCovered(money(coupon.shippingDiscountMinor))
+        : preview.selectedOffer
+          ? text.shippingNotCovered
+          : text.freeShippingLater;
+  return {
+    code: coupon.code,
+    applied: coupon.refusal === null,
+    statusText: coupon.refusal
+      ? text.inactive(coupon.code, couponReasonText(coupon.refusal, minimum, money))
+      : [text.applied(coupon.code), shipping].filter(Boolean).join(" "),
+    amountMinor: coupon.discountMinor + coupon.shippingDiscountMinor,
+  };
+}
+
 export function toCheckoutPreviewDto(
   preview: CheckoutPreview,
   format: CheckoutFormat,
@@ -273,7 +313,11 @@ export function toCheckoutPreviewDto(
   const offers = preview.shipping?.offers.map((offer) => offerDto(offer, format)) ?? [];
   const reference = preview.selectedOffer ?? preview.shipping?.offers[0] ?? null;
   const applied = preview.voucher?.applied ?? null;
+  const coupon = couponDto(preview, money);
+  const couponMinor = preview.totals?.couponDiscountMinor ?? 0;
+  const pointsMinor = (preview.totals?.discountMinor ?? 0) - couponMinor;
   return {
+    ...(coupon ? { coupon } : {}),
     loyalty: loyaltyDto(preview, money),
     ...(preview.voucher ? { voucher: voucherDto(preview.voucher, money) } : {}),
     ...(preview.giftVoucher ? { voucherConsent: preview.giftVoucher.consent } : {}),
@@ -297,9 +341,15 @@ export function toCheckoutPreviewDto(
             preview.totals.shippingMinor === 0 ? text.free : money(preview.totals.shippingMinor),
           shippingFree: preview.totals.shippingMinor === 0,
           codFeeText: preview.totals.codFeeMinor > 0 ? money(preview.totals.codFeeMinor) : null,
-          discountText: preview.totals.discountMinor
-            ? `−${money(preview.totals.discountMinor)}`
-            : null,
+          discountText: pointsMinor > 0 ? `−${money(pointsMinor)}` : null,
+          ...(coupon && couponMinor > 0
+            ? {
+                coupon: {
+                  label: getMessages().storefront.coupon.discountLine(coupon.code),
+                  amountText: `−${money(couponMinor)}`,
+                },
+              }
+            : {}),
           vatText: money(preview.totals.taxMinor),
           totalText: money(preview.totals.totalMinor),
           totalMinor: preview.totals.totalMinor,

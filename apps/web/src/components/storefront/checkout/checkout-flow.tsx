@@ -22,6 +22,8 @@ import {
 import { getMessages } from "@/messages";
 import { FIELD, Field, TEXTAREA } from "./fields";
 import { PointsChoice } from "./points-choice";
+import { applyCoupon, removeCoupon } from "../cart/cart-store";
+import { CouponField } from "../cart/coupon-field";
 import { VoucherChoice } from "./voucher-choice";
 
 const m = getMessages().storefront.checkout;
@@ -265,6 +267,9 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
             vatId: current.isCompany ? current.vatId.trim() || null : null,
             ...(current.loyaltyPoints > 0 ? { loyaltyPoints: current.loyaltyPoints } : {}),
             ...(current.voucherCode ? { voucherCode: current.voucherCode } : {}),
+            ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(current.email.trim())
+              ? { email: current.email.trim() }
+              : {}),
           });
           if (sequence !== previewSeq.current) return null;
           if (!result.ok) {
@@ -482,6 +487,8 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
         ...(giftConsent && values.voucherConsent
           ? { voucherConsent: { accepted: true, version: giftConsent.version } }
           : {}),
+        // reducerea văzută: dacă codul nu o mai dă, comanda nu se plasează
+        ...(data.coupon?.amountMinor ? { expectedCouponMinor: data.coupon.amountMinor } : {}),
         ...(values.note.trim() ? { customerNote: values.note.trim() } : {}),
         installation: {
           requested: values.installRequested,
@@ -1430,6 +1437,19 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
               {props.cart.groupLineText}
             </p>
           ) : null}
+          {totals?.coupon ? (
+            <div className="flex justify-between gap-4" data-summary-coupon>
+              <dt className="min-w-0 break-words text-ink-secondary">{totals.coupon.label}</dt>
+              <dd className="shrink-0 tabular-nums">{totals.coupon.amountText}</dd>
+            </div>
+          ) : !totals && props.cart.coupon?.line ? (
+            <div className="flex justify-between gap-4" data-summary-coupon>
+              <dt className="min-w-0 break-words text-ink-secondary">
+                {props.cart.coupon.line.label}
+              </dt>
+              <dd className="shrink-0 tabular-nums">{props.cart.coupon.line.amountText}</dd>
+            </div>
+          ) : null}
           {totals?.discountText ? (
             <div className="flex justify-between gap-4" data-summary-points>
               <dt className="text-ink-secondary">{m.loyalty.discount}</dt>
@@ -1481,6 +1501,22 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
             </div>
           ) : null}
         </dl>
+        <CouponField
+          coupon={preview ? (preview.coupon ?? null) : (props.cart.coupon ?? null)}
+          onApply={async (code) => {
+            const result = await applyCoupon(code);
+            if (!result.ok) return result.message;
+            setProblem(null);
+            await refresh();
+            router.refresh();
+            return null;
+          }}
+          onRemove={async () => {
+            await removeCoupon();
+            await refresh();
+            router.refresh();
+          }}
+        />
         {pickupFrom ? (
           <p className="text-sm" data-summary-pickup>
             {pickupFrom}

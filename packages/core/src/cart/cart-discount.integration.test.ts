@@ -106,6 +106,8 @@ describe("aplicarea codului", () => {
         refusal: null,
         discountMinor: 1_000,
         minSubtotalMinor: null,
+        // TVA-ul de pe comandă: TVA-ul liniei de 100,00 lei (17,36) minus cel al reducerii de 10,00 lei (1,74)
+        vatMinor: 1_562,
       });
       // rămâne pe coș
       expect(total(await h.service.view(owner))).toEqual([9_000, 1_000]);

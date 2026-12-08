@@ -43,7 +43,7 @@ import {
   type PricingTotals,
 } from "../pricing/engine";
 import { applyPointsDiscount } from "../pricing/points";
-import { couponCapMinor } from "../pricing/coupon";
+import { couponCapMinor, couponLineAmounts } from "../pricing/coupon";
 import { normalizeDiscountCode } from "../discounts/discount-codes";
 import { engineCouponOf, ruleOf } from "../discounts/discount-mapping";
 import {
@@ -198,6 +198,8 @@ export interface CartCouponView {
   discountMinor: number;
   /** Valoarea minimă, doar când ea e motivul. */
   minSubtotalMinor: number | null;
+  /** TVA-ul din ce se plătește pe produse, ca pe comandă; prezent doar când cuponul scade ceva din ele. */
+  vatMinor?: number;
 }
 
 export interface ApplyDiscountResult {
@@ -1143,6 +1145,17 @@ export class CartService {
       ),
     );
     const hasPriced = lines.some((line) => line.pricing !== null);
+    // TVA-ul de afișat lângă total e cel de pe comandă: TVA-ul liniilor minus TVA-ul reducerii
+    const couponView =
+      coupon && coupon.view.discountMinor > 0
+        ? {
+            ...coupon.view,
+            vatMinor: [...priced.lines.values()].reduce((sum, line) => {
+              const amounts = couponLineAmounts(line);
+              return sum + amounts.taxMinor - amounts.couponDiscountTaxMinor;
+            }, 0),
+          }
+        : coupon?.view;
     return {
       lines,
       totals: priced.totals,
@@ -1157,7 +1170,7 @@ export class CartService {
         pricing.record && pricing.record.pricingType !== "none"
           ? toPublicGroupView(pricing.record)
           : null,
-      ...(coupon ? { coupon: coupon.view } : {}),
+      ...(couponView ? { coupon: couponView } : {}),
     };
   }
 

@@ -4092,6 +4092,35 @@ export const ro = {
         failed: "Nu am putut actualiza coșul. Încearcă din nou.",
       },
     },
+    /** Cuponul de reducere (Faza 17a): câmpul din coș și din recapitularea comenzii. */
+    coupon: {
+      title: "Ai un cupon?",
+      codeLabel: "Codul cuponului",
+      apply: "Aplică",
+      applying: "Se verifică…",
+      remove: "Scoate cuponul",
+      empty: "Scrie codul.",
+      applied: (code: string) => `Cuponul ${code} este aplicat.`,
+      inactive: (code: string, why: string) => `Cuponul ${code} nu se aplică acum. ${why}`,
+      removed: "Cuponul a fost scos.",
+      discountLine: (code: string) => `Reducere cupon ${code}`,
+      freeShippingLater: "Transportul gratuit se aplică la finalizare, la livrările eligibile.",
+      shippingCovered: (amount: string) => `Cuponul acoperă ${amount} din transport.`,
+      shippingNotCovered: "Cuponul nu acoperă transportul ales.",
+      minimumLost: "Comanda nu mai atinge valoarea minimă a codului.",
+      changed: (why: string) =>
+        `${why} Am scos cuponul din coș: verifică totalul și confirmă din nou.`,
+      reasons: {
+        unavailable: "Codul nu poate fi folosit.",
+        group_not_allowed: "Codul nu este valabil pentru tipul tău de cont.",
+        min_subtotal: (amount: string) => `Codul se aplică de la produse de ${amount}.`,
+        no_eligible_lines: "Codul nu se aplică produselor din coș.",
+        first_order_only: "Codul este doar pentru prima comandă.",
+        digital_cart: "Codul de transport gratuit nu se aplică produselor digitale.",
+      },
+      rateLimited: "Prea multe încercări. Încearcă din nou mai târziu.",
+      failed: "Nu am putut verifica codul. Încearcă din nou.",
+    },
     /**
      * Finalizarea comenzii (Faza 9): pagina `/checkout`, doar pentru oaspete, cu ramburs sau transfer bancar. Textele juridice
      * (acordul, butonul final) sunt PROVIZORII până la răspunsul avocatului (`docs/INTREBARI-AVOCAT.md` 7.1–7.3).
