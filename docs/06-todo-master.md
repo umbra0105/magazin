@@ -614,11 +614,11 @@ Spartă în patru (decizia utilizatorului, 2026-12-07); magazinul e un pachet wh
 
 Deciziile utilizatorului (2026-12-07): **doar cupoane cu cod** (procent, sumă fixă, transport gratuit, cu condiții); **un singur cod pe comandă**; utilizarea **se consumă la plasare și se eliberează** la anulare sau la eșecul definitiv al plății, **nu** la un retur după livrare; **punctele se acumulează pe suma plătită, după cupon**.
 
-- [~] Schema (`Discount`, `DiscountUsage`, `CartDiscount`, cele două coloane de pe linia comenzii) și regulile de valabilitate în motor (teste scrise întâi)
-- [ ] Consumul la plasare și eliberarea, sigure sub concurență
-- [ ] Câmpul «Ai un cupon?» în coș și la comandă, fără enumerare de coduri
-- [ ] Reprezentarea pe linia comenzii, pe factură, la retur și la puncte; afișarea reducerii
-- [ ] Admin «Marketing» → «Reduceri»: creare, generator de coduri în masă, export, statistici
+- [x] Schema (`Discount`, `DiscountUsage`, `CartDiscount`, cele două coloane de pe linia comenzii) și regulile de valabilitate în motor (teste scrise întâi) — `a3a717e`, `2d9689f`
+- [x] Consumul la plasare și eliberarea, sigure sub concurență — `0f52b5b`, `f668752`
+- [x] Câmpul «Ai un cupon?» în coș și la comandă, fără enumerare de coduri — `4b7d8cf`, `c5781f3`, `a79dbe7`, `3a80442`
+- [x] Reprezentarea pe linia comenzii, pe factură, la retur și la puncte; afișarea reducerii — `f668752`, `8b808f1`, `f7c74e7`
+- [x] Admin «Marketing» → «Reduceri»: creare, generator de coduri în masă, export, statistici — `5e409b2`, `425ed32`, `5c027c8`
 - [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după aprobarea utilizatorului și «am verificat, continuă»
 - [ ] **AMÂNAT: dacă și când le vrea proprietarul** — reguli automate de reducere (2+1, a doua bucată, reducere pe categorie)
 
