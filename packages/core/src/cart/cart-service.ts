@@ -1,4 +1,4 @@
-import { Prisma, type PrismaClient } from "@ecom/db";
+import { Prisma, type Discount, type PrismaClient } from "@ecom/db";
 import type { StorageDriver } from "@ecom/integrations";
 import {
   DomainError,
@@ -36,12 +36,28 @@ import {
   excludedFromGroupPricing,
   priceLines,
   resolveUnitPrice,
+  type CouponOutcome,
   type PricedLine,
   type PricingLineInput,
   type PricingOptions,
   type PricingTotals,
 } from "../pricing/engine";
 import { applyPointsDiscount } from "../pricing/points";
+import { couponCapMinor } from "../pricing/coupon";
+import { normalizeDiscountCode } from "../discounts/discount-codes";
+import { engineCouponOf, ruleOf } from "../discounts/discount-mapping";
+import {
+  discountAvailable,
+  validateDiscount,
+  type DiscountRefusal,
+  type DiscountType,
+} from "../discounts/discount-rules";
+import {
+  discountUsageCounts,
+  hasPriorOrder,
+  type DiscountCustomer,
+} from "../discounts/discount-store";
+import { readLoyaltySettings } from "../loyalty/loyalty-settings";
 import {
   cartExpiry,
   checkCartQuantity,
@@ -169,6 +185,41 @@ export interface CartView {
    * la «Client standard». Conține doar numele, tipul și reducerea; adaosul unui partener nu se trimite niciodată.
    */
   group: PublicGroupView | null;
+  /** Codul de reducere scris pe coș (Faza 17a); prezent DOAR când există unul. */
+  coupon?: CartCouponView;
+}
+
+export interface CartCouponView {
+  code: string;
+  type: DiscountType;
+  /** `null` = se aplică; altfel nu reduce nimic acum, iar clientul vede de ce. */
+  refusal: DiscountRefusal | null;
+  /** Reducerea pe produse, în bani; 0 la transport gratuit (se vede la finalizare) și când nu se aplică. */
+  discountMinor: number;
+  /** Valoarea minimă, doar când ea e motivul. */
+  minSubtotalMinor: number | null;
+}
+
+export interface ApplyDiscountResult {
+  refusal: DiscountRefusal | null;
+  minSubtotalMinor: number | null;
+  view: CartView;
+}
+
+export interface CartViewOptions {
+  pointsDiscountMinor?: number;
+  /** Transportul ales, pentru minimul de plată pe care cuponul nu îl poate depăși; necunoscut în coș. */
+  shippingMinor?: number;
+  /** Emailul scris la comandă: limita pe client și «prima comandă» la oaspete. */
+  email?: string;
+}
+
+/** Cuponul de judecat odată cu coșul. */
+interface CouponRequest {
+  discount: Discount;
+  owner: CartOwner;
+  email: string | undefined;
+  shippingMinor: number;
 }
 
 export interface CartMutation {
@@ -291,7 +342,16 @@ export class CartService {
    * `pointsDiscountMinor` (Faza 15b, doar checkout-ul): reducerea din puncte, pusă de motorul de prețuri peste linii, ca ultim
    * pas. Totalurile liniilor, TVA-ul lor și pragul de transport gratuit rămân cele DINAINTEA punctelor.
    */
-  async view(owner: CartOwner, options: { pointsDiscountMinor?: number } = {}): Promise<CartView> {
+  async view(owner: CartOwner, options: CartViewOptions = {}): Promise<CartView> {
+    return this.viewWith(owner, options, null);
+  }
+
+  /** `tried` = un cupon încă nescris pe coș, de judecat în locul celui scris. */
+  private async viewWith(
+    owner: CartOwner,
+    options: CartViewOptions,
+    tried: Discount | null,
+  ): Promise<CartView> {
     const settings = await this.readSettings();
     const cart = await this.findLiveCart(owner);
     const pricing = await this.pricingOf(owner);
@@ -307,7 +367,141 @@ export class CartService {
         giftMessage: true,
       },
     });
-    return this.buildView(items, settings, pricing, options.pointsDiscountMinor ?? 0);
+    const discount =
+      tried ??
+      (
+        await this.db.cartDiscount.findUnique({
+          where: { cartId: cart.id },
+          select: { discount: true },
+        })
+      )?.discount ??
+      null;
+    return this.buildView(
+      items,
+      settings,
+      pricing,
+      options.pointsDiscountMinor ?? 0,
+      discount
+        ? { discount, owner, email: options.email, shippingMinor: options.shippingMinor ?? 0 }
+        : null,
+    );
+  }
+
+  // ---------------------------------------------------------------- cupon
+
+  /**
+   * Scrie codul pe coș doar dacă se aplică acum. Pentru un cod inexistent, oprit, neînceput, expirat sau epuizat răspunsul e
+   * unul singur și se fac aceleași interogări, ca să nu se poată afla ce coduri există.
+   */
+  async applyDiscount(
+    owner: CartOwner,
+    rawCode: unknown,
+    options: CartViewOptions = {},
+  ): Promise<ApplyDiscountResult> {
+    const cart = await this.findLiveCart(owner);
+    const code = normalizeDiscountCode(rawCode);
+    // un text care nu poate fi cod se caută ca un cod care sigur nu există
+    const discount = await this.db.discount.findUnique({ where: { code: code ?? "-" } });
+    const customer = await this.discountCustomer(owner, options.email);
+    const counts = await discountUsageCounts(this.db, discount?.id ?? "-", customer);
+    const refused = async (
+      refusal: DiscountRefusal,
+      minSubtotalMinor: number | null = null,
+    ): Promise<ApplyDiscountResult> => ({
+      refusal,
+      minSubtotalMinor,
+      view: await this.view(owner, options),
+    });
+    if (
+      !cart ||
+      !discount ||
+      !discountAvailable(ruleOf(discount), { now: this.now(), ...counts })
+    ) {
+      return refused("unavailable");
+    }
+    const view = await this.viewWith(owner, options, discount);
+    if (view.coupon?.refusal) return refused(view.coupon.refusal, view.coupon.minSubtotalMinor);
+    await this.db.cartDiscount.upsert({
+      where: { cartId: cart.id },
+      create: { cartId: cart.id, discountId: discount.id, appliedAt: this.now() },
+      update: { discountId: discount.id, appliedAt: this.now() },
+    });
+    await this.touch(cart.id, owner);
+    return { refusal: null, minSubtotalMinor: null, view };
+  }
+
+  async removeDiscount(owner: CartOwner): Promise<CartView> {
+    const cart = await this.findLiveCart(owner);
+    if (cart) await this.db.cartDiscount.deleteMany({ where: { cartId: cart.id } });
+    return this.view(owner);
+  }
+
+  /** Cuponul scris pe coș, cu toate regulile lui (checkout-ul: transportul gratuit și consumul). */
+  async appliedDiscount(owner: CartOwner): Promise<Discount | null> {
+    const cart = await this.findLiveCart(owner);
+    if (!cart) return null;
+    const row = await this.db.cartDiscount.findUnique({
+      where: { cartId: cart.id },
+      select: { discount: true },
+    });
+    return row?.discount ?? null;
+  }
+
+  /** Cine folosește codul: contul (cu emailul lui) sau emailul scris de oaspete. */
+  async discountCustomer(owner: CartOwner, email?: string): Promise<DiscountCustomer> {
+    if (owner.kind !== "user") return { userId: null, email: email ?? null };
+    const user = await this.db.user.findUnique({
+      where: { id: owner.userId },
+      select: { email: true },
+    });
+    return { userId: owner.userId, email: user?.email ?? email ?? null };
+  }
+
+  private async judgeCoupon(
+    request: CouponRequest,
+    inputs: readonly PricingLineInput[],
+    hasPhysicalLines: boolean,
+    options: PricingOptions,
+    pricing: CustomerPricing,
+  ): Promise<{ options: PricingOptions; view: CartCouponView }> {
+    const { discount } = request;
+    const base = this.priceIncluded(inputs, options, 0, new Set());
+    const { minCashAmount } = await readLoyaltySettings(this.db);
+    const withCoupon: PricingOptions = {
+      ...options,
+      coupon: engineCouponOf(discount),
+      maxCouponMinor: couponCapMinor({
+        productsMinor: base.totals.totalMinor,
+        shippingMinor: request.shippingMinor,
+        minCashMinor: minCashAmount,
+      }),
+    };
+    const trial = this.priceIncluded(inputs, withCoupon, 0, new Set());
+    const customer = await this.discountCustomer(request.owner, request.email);
+    const verdict = validateDiscount(ruleOf(discount), {
+      now: this.now(),
+      customerGroupId: pricing.record?.id ?? null,
+      pricingType: pricing.group.pricingType,
+      outcome: trial.coupon,
+      ...(await discountUsageCounts(this.db, discount.id, customer)),
+      hasPriorOrder: discount.firstOrderOnly ? await hasPriorOrder(this.db, customer) : false,
+      hasPhysicalLines,
+    });
+    const refusal: DiscountRefusal | null = verdict.ok
+      ? inputs.length === 0
+        ? "no_eligible_lines"
+        : null
+      : verdict.reason;
+    return {
+      options: refusal === null ? withCoupon : options,
+      view: {
+        code: discount.code,
+        type: discount.type as DiscountType,
+        refusal,
+        discountMinor: refusal === null ? trial.totals.couponMinor : 0,
+        minSubtotalMinor: refusal === "min_subtotal" ? discount.minSubtotalMinor : null,
+      },
+    };
   }
 
   /**
@@ -465,6 +659,16 @@ export class CartService {
           lines += 1;
           result.merged += 1;
         }
+      }
+      // codul de reducere al oaspetelui trece în coșul contului dacă acesta nu are deja unul
+      const written = await tx.cartDiscount.findUnique({ where: { cartId: guest.id } });
+      if (written) {
+        await tx.cartDiscount.createMany({
+          data: [
+            { cartId: target.id, discountId: written.discountId, appliedAt: written.appliedAt },
+          ],
+          skipDuplicates: true,
+        });
       }
       await tx.cart.delete({ where: { id: guest.id } });
       await tx.cart.update({
@@ -738,6 +942,8 @@ export class CartService {
         quantity,
         step,
         taxRateBps: percentToBasisPoints(settings.taxStandardRate),
+        // cuponul nu reduce cumpărarea unui voucher cadou
+        ...(product.isGiftVoucher ? { couponExcluded: true } : {}),
         excludeFromGroupDiscount:
           product.isGiftVoucher ||
           excludedFromGroupPricing(
@@ -811,6 +1017,7 @@ export class CartService {
     settings: CartRuntimeSettings,
     pricing: CustomerPricing,
     pointsDiscountMinor = 0,
+    couponRequest: CouponRequest | null = null,
   ): Promise<CartView> {
     const rows = await this.loadRows(items.map((item) => item.variantId));
     const warehouse = await this.warehouse();
@@ -898,9 +1105,19 @@ export class CartService {
       });
     }
 
+    const inputs = drafts.flatMap((draft) => (draft.input ? [draft.input] : []));
+    const coupon = couponRequest
+      ? await this.judgeCoupon(
+          couponRequest,
+          inputs,
+          drafts.some((draft) => draft.input !== null && !draft.view.isDigital),
+          options,
+          pricing,
+        )
+      : null;
     const priced = this.priceIncluded(
-      drafts.flatMap((draft) => (draft.input ? [draft.input] : [])),
-      options,
+      inputs,
+      coupon?.options ?? options,
       pointsDiscountMinor,
       // punctele nu plătesc un voucher cadou
       new Set(drafts.flatMap((draft) => (draft.view.isGiftVoucher ? [draft.view.variantId] : []))),
@@ -940,6 +1157,7 @@ export class CartService {
         pricing.record && pricing.record.pricingType !== "none"
           ? toPublicGroupView(pricing.record)
           : null,
+      ...(coupon ? { coupon: coupon.view } : {}),
     };
   }
 
@@ -949,8 +1167,8 @@ export class CartService {
     options: PricingOptions,
     pointsDiscountMinor: number,
     pointsExcluded: ReadonlySet<string>,
-  ): { lines: Map<string, PricedLine>; totals: PricingTotals } {
-    if (inputs.length === 0) return { lines: new Map(), totals: ZERO_TOTALS };
+  ): { lines: Map<string, PricedLine>; totals: PricingTotals; coupon: CouponOutcome | null } {
+    if (inputs.length === 0) return { lines: new Map(), totals: ZERO_TOTALS, coupon: null };
     const attempt = (list: readonly PricingLineInput[]) => {
       const result = applyPointsDiscount(
         priceLines(list, options),
@@ -960,6 +1178,7 @@ export class CartService {
       return {
         lines: new Map(result.lines.map((line) => [line.key, line])),
         totals: result.totals,
+        coupon: result.coupon,
       };
     };
     try {
@@ -977,6 +1196,8 @@ export class CartService {
         throw inner;
       }
     });
-    return usable.length === 0 ? { lines: new Map(), totals: ZERO_TOTALS } : attempt(usable);
+    return usable.length === 0
+      ? { lines: new Map(), totals: ZERO_TOTALS, coupon: null }
+      : attempt(usable);
   }
 }

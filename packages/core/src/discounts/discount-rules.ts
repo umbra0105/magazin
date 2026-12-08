@@ -50,7 +50,11 @@ export type DiscountVerdict = { ok: true } | { ok: false; reason: DiscountRefusa
 
 const no = (reason: DiscountRefusal): DiscountVerdict => ({ ok: false, reason });
 
-function available(rule: DiscountRule, context: DiscountContext): boolean {
+/** Codul e pornit, în interval și neepuizat: singurele lucruri despre care un străin nu află nimic. */
+export function discountAvailable(
+  rule: DiscountRule,
+  context: Pick<DiscountContext, "now" | "activeUsages" | "customerUsages">,
+): boolean {
   const at = context.now.getTime();
   return (
     rule.isActive &&
@@ -62,7 +66,7 @@ function available(rule: DiscountRule, context: DiscountContext): boolean {
 }
 
 export function validateDiscount(rule: DiscountRule, context: DiscountContext): DiscountVerdict {
-  if (!available(rule, context)) return no("unavailable");
+  if (!discountAvailable(rule, context)) return no("unavailable");
   const group = context.customerGroupId;
   if (rule.customerGroupIds.length > 0 && (!group || !rule.customerGroupIds.includes(group))) {
     return no("group_not_allowed");
