@@ -1,0 +1,334 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, describe, expect, it } from "vitest";
+import { getDb } from "@ecom/db";
+import { vatFromGross } from "@ecom/shared";
+import { NOW, codeOf, harness, orderOf, q, type Harness } from "../test-utils/checkout-fixtures";
+import { cancelOrder } from "./order-actions";
+import { confirmBankTransferPayment, expireDueTransferOrders } from "./order-payments";
+import { addOrderEvent, transitionOrder } from "./order-service";
+
+/**
+ * Comanda cu cupon (Faza 17a), cap-coadă pe Postgres real, în tranzacție anulată: reprezentarea pe linii (ca la puncte), TVA-ul,
+ * consumul utilizării, refuzurile și eliberarea. Verificările amânate până la COMMIT se forțează după fiecare comandă.
+ */
+const db = getDb();
+afterAll(() => db.$disconnect());
+
+const vat = (gross: number): number => vatFromGross(gross, 2100);
+const WHO = { actorLabel: "operator@exemplu.ro", now: NOW };
+const checkConstraints = (h: Harness) => h.tx.$executeRawUnsafe("SET CONSTRAINTS ALL IMMEDIATE");
+
+const discount = (h: Harness, over: Record<string, unknown> = {}) =>
+  h.tx.discount.create({
+    data: {
+      code: `T${randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase()}`,
+      name: "Probă",
+      type: "percent",
+      percentBps: 1_000,
+      ...over,
+    },
+  });
+const freeShipping = (h: Harness, over: Record<string, unknown> = {}) =>
+  discount(h, { type: "free_shipping", percentBps: null, ...over });
+
+const destination = (h: Harness) => ({
+  countyCode: h.geo.countyCode,
+  localityCode: h.geo.localityCode,
+  postalCode: "123456",
+});
+
+/** Un coș cu produsele date (preț, clasă) și codul aplicat. */
+async function cartWith(
+  h: Harness,
+  products: Array<{ price: number; shippingClass?: "standard" | "pallet" }>,
+  code: string | null,
+) {
+  const items = [];
+  for (const opts of products) items.push({ variantId: (await h.product(opts)).variantId });
+  const owner = await h.fill(items);
+  if (code) expect((await h.cart.applyDiscount(owner, code)).refusal).toBeNull();
+  return owner;
+}
+
+const usageOf = (h: Harness, orderId: string) =>
+  h.tx.discountUsage.findUnique({ where: { orderId } });
+
+describe("comanda cu cupon procentual", () => {
+  it("linia păstrează valoarea de dinainte; cuponul și TVA-ul lui stau separat, iar totalul e ce plătește clientul", async () => {
+    await harness(async (h) => {
+      const code = (await discount(h)).code;
+      const owner = await cartWith(h, [{ price: 19_999 }, { price: 3_333 }], code);
+      const preview = await h.checkout.preview({
+        owner,
+        destination: destination(h),
+        offerCode: "demo:courier",
+        paymentMethod: "cod",
+      });
+      const shipping = preview.selectedOffer!.priceMinor;
+      const fee = preview.selectedOffer!.codFeeMinor;
+      // 10% pe fiecare linie, o singură rotunjire: 19999 → 17999, 3333 → 3000
+      const coupon = 2_000 + 333;
+      expect(preview.totals).toMatchObject({
+        subtotalMinor: 23_332,
+        discountMinor: coupon,
+        couponDiscountMinor: coupon,
+        totalMinor: 23_332 - coupon + shipping + fee,
+      });
+      expect(preview.coupon).toEqual({
+        code,
+        type: "percent",
+        refusal: null,
+        discountMinor: coupon,
+        shippingDiscountMinor: 0,
+      });
+
+      const placed = await h.checkout.place(owner, await h.input(owner));
+      await checkConstraints(h);
+      const order = await orderOf(h.tx, placed.orderId);
+      expect(order).toMatchObject({
+        subtotalMinor: 23_332,
+        discountMinor: coupon,
+        totalMinor: 23_332 - coupon + shipping + fee,
+        loyaltyPointsUsed: 0,
+      });
+      const lines = [...order.lines].sort((a, b) => b.lineTotalMinor - a.lineTotalMinor);
+      expect(
+        lines.map((l) => [
+          l.lineTotalMinor,
+          l.taxMinor,
+          l.couponDiscountMinor,
+          l.couponDiscountTaxMinor,
+        ]),
+      ).toEqual([
+        [19_999, vat(19_999), 2_000, vat(2_000)],
+        [3_333, vat(3_333), 333, vat(333)],
+      ]);
+      expect(order.taxMinor).toBe(
+        vat(19_999) - vat(2_000) + vat(3_333) - vat(333) + vat(shipping) + vat(fee),
+      );
+      expect(order.payments[0]!.amountMinor).toBe(order.totalMinor);
+      expect(await usageOf(h, order.id)).toMatchObject({
+        code,
+        customerKey: "client@exemplu.ro",
+        discountMinor: coupon,
+        shippingDiscountMinor: 0,
+        status: "active",
+      });
+    });
+  });
+
+  it("emailul, adresa și evenimentele comenzii nu conțin codul", async () => {
+    await harness(async (h) => {
+      const code = (await discount(h)).code;
+      const owner = await cartWith(h, [{ price: 10_000 }], code);
+      const placed = await h.checkout.place(owner, await h.input(owner));
+      const events = await h.tx.orderEvent.findMany({ where: { orderId: placed.orderId } });
+      expect(JSON.stringify(events)).not.toContain(code);
+      const audit = await h.tx.auditLog.findMany({ where: { entityId: placed.orderId } });
+      expect(JSON.stringify(audit)).not.toContain(code);
+    });
+  });
+
+  it("un cod devenit indisponibil după previzualizare oprește comanda, spune de ce și iese de pe coș", async () => {
+    await harness(async (h) => {
+      const row = await discount(h);
+      const owner = await cartWith(h, [{ price: 10_000 }], row.code);
+      const input = await h.input(owner, { expectedCouponMinor: 1_000 });
+      await h.tx.discount.update({ where: { id: row.id }, data: { isActive: false } });
+      const orders = await h.tx.order.count();
+      await expect(h.checkout.place(owner, input)).rejects.toMatchObject({
+        code: "ORDER_COUPON_CHANGED",
+        details: { reason: "unavailable" },
+      });
+      expect(await h.tx.order.count()).toBe(orders);
+      const view = await h.cart.view(owner);
+      expect(view.coupon).toBeUndefined();
+      expect(view.lines).toHaveLength(1);
+    });
+  });
+
+  it("doar prima comandă: emailul scris la comandă o oprește pentru un client vechi", async () => {
+    await harness(async (h) => {
+      const first = await cartWith(h, [{ price: 5_000 }], null);
+      await h.checkout.place(first, await h.input(first));
+      const code = (await discount(h, { firstOrderOnly: true })).code;
+      const owner = await cartWith(h, [{ price: 10_000 }], code);
+      const preview = await h.checkout.preview({
+        owner,
+        destination: destination(h),
+        offerCode: "demo:courier",
+        paymentMethod: "cod",
+        email: "client@exemplu.ro",
+      });
+      expect(preview.coupon?.refusal).toBe("first_order_only");
+      expect(preview.totals?.couponDiscountMinor).toBeUndefined();
+      const input = await h.input(owner, { expectedCouponMinor: 1_000 });
+      expect(await codeOf(h.checkout.place(owner, input))).toBe("ORDER_COUPON_CHANGED");
+    });
+  });
+});
+
+describe("transportul gratuit", () => {
+  const preview = (h: Harness, owner: Awaited<ReturnType<typeof cartWith>>, offer: string) =>
+    h.checkout.preview({
+      owner,
+      destination: destination(h),
+      offerCode: offer,
+      paymentMethod: "cod",
+    });
+
+  it("acoperă transportul unui produs standard: comanda are transportul 0, utilizarea ține suma", async () => {
+    await harness(async (h) => {
+      const owner = await cartWith(h, [{ price: 10_000 }], (await freeShipping(h)).code);
+      const seen = await preview(h, owner, "demo:courier");
+      const price = seen.selectedOffer!.priceMinor;
+      expect(price).toBeGreaterThan(0);
+      expect(seen.coupon).toMatchObject({ shippingDiscountMinor: price, discountMinor: 0 });
+      expect(seen.totals).toMatchObject({ shippingMinor: 0, shippingTaxMinor: 0 });
+      const placed = await h.checkout.place(owner, await h.input(owner));
+      await checkConstraints(h);
+      const order = await orderOf(h.tx, placed.orderId);
+      expect(order).toMatchObject({ shippingMinor: 0, discountMinor: 0, subtotalMinor: 10_000 });
+      expect(order.shippingSnapshot).toMatchObject({ priceMinor: 0, freeShipping: true });
+      expect(await usageOf(h, order.id)).toMatchObject({
+        discountMinor: 0,
+        shippingDiscountMinor: price,
+      });
+    });
+  });
+
+  it("cu plafon, clientul plătește restul", async () => {
+    await harness(async (h) => {
+      const row = await freeShipping(h, { maxShippingMinor: 500 });
+      const owner = await cartWith(h, [{ price: 10_000 }], row.code);
+      const placed = await h.checkout.place(owner, await h.input(owner));
+      const order = await orderOf(h.tx, placed.orderId);
+      const usage = (await usageOf(h, order.id))!;
+      expect(usage.shippingDiscountMinor).toBe(500);
+      expect(order.shippingMinor).toBeGreaterThan(0);
+      expect(order.shippingTaxMinor).toBe(vat(order.shippingMinor));
+    });
+  });
+
+  it("nu acoperă o clasă nepermisă (transport paletizat) și nu se consumă", async () => {
+    await harness(async (h) => {
+      const row = await freeShipping(h);
+      const owner = await cartWith(h, [{ price: 10_000, shippingClass: "pallet" }], row.code);
+      const seen = await h.checkout.preview({
+        owner,
+        destination: destination(h),
+        paymentMethod: "cod",
+      });
+      const offer = seen.shipping!.offers.find((o) => o.kind !== "pickup")!;
+      const placed = await h.checkout.place(
+        owner,
+        await h.input(owner, { shippingOfferCode: offer.code }),
+      );
+      expect((await orderOf(h.tx, placed.orderId)).shippingMinor).toBe(offer.priceMinor);
+      expect(await usageOf(h, placed.orderId)).toBeNull();
+    });
+  });
+
+  it("dacă pragul magazinului dă deja transport gratuit, codul nu se consumă", async () => {
+    await harness(
+      async (h) => {
+        const owner = await cartWith(h, [{ price: 10_000 }], (await freeShipping(h)).code);
+        const placed = await h.checkout.place(owner, await h.input(owner));
+        expect((await orderOf(h.tx, placed.orderId)).shippingMinor).toBe(0);
+        expect(await usageOf(h, placed.orderId)).toBeNull();
+      },
+      { shipping: { freeShippingThresholdMinor: 5_000 } },
+    );
+  });
+});
+
+describe("eliberarea utilizării", () => {
+  async function placedWith(h: Harness, paymentMethod: string) {
+    const row = await discount(h, { usageLimit: 1 });
+    const owner = await cartWith(h, [{ price: 10_000 }], row.code);
+    const placed = await h.checkout.place(owner, await h.input(owner, { paymentMethod }));
+    return { ...placed, discountId: row.id };
+  }
+  const status = async (h: Harness, orderId: string) => (await usageOf(h, orderId))!.status;
+
+  it("la anularea comenzii, o singură dată", async () => {
+    await harness(async (h) => {
+      const { orderId } = await placedWith(h, "cod");
+      expect(await status(h, orderId)).toBe("active");
+      await cancelOrder(h.tx, orderId, { ...WHO, reason: "Clientul a renunțat" });
+      expect(await status(h, orderId)).toBe("released");
+      const released = (await usageOf(h, orderId))!.releasedAt;
+      await addOrderEvent(h.tx, orderId, { type: "note.added", message: "După anulare" });
+      expect((await usageOf(h, orderId))!.releasedAt).toEqual(released);
+      const events = await h.tx.orderEvent.findMany({
+        where: { orderId, type: "discount.released" },
+      });
+      expect(events).toHaveLength(1);
+    });
+  });
+
+  it("la expirarea rezervării unui transfer neplătit", async () => {
+    await harness(async (h) => {
+      const { orderId } = await placedWith(h, "bank_transfer");
+      await expireDueTransferOrders(h.tx, { now: new Date(NOW.getTime() + 30 * 86_400_000) });
+      expect((await orderOf(h.tx, orderId)).status).toBe("cancelled");
+      expect(await status(h, orderId)).toBe("released");
+    });
+  });
+
+  it("nu se eliberează când plata se confirmă", async () => {
+    await harness(async (h) => {
+      const { orderId } = await placedWith(h, "bank_transfer");
+      await confirmBankTransferPayment(h.tx, orderId, { now: NOW });
+      expect(await status(h, orderId)).toBe("active");
+    });
+  });
+
+  it("coletul refuzat și neplătit eliberează; returul după livrare nu", async () => {
+    await harness(async (h) => {
+      const { orderId } = await placedWith(h, "cod");
+      await transitionOrder(
+        h.tx,
+        orderId,
+        { fulfillmentStatus: "fulfilled" },
+        { type: "order.fulfilled", message: "Pregătită" },
+        NOW,
+      );
+      await transitionOrder(
+        h.tx,
+        orderId,
+        { fulfillmentStatus: "returned" },
+        { type: "order.returned_to_sender", message: "Colet întors" },
+        NOW,
+      );
+      expect(await status(h, orderId)).toBe("released");
+    });
+    await harness(async (h) => {
+      const { orderId } = await placedWith(h, "cod");
+      for (const [fulfillmentStatus, type] of [
+        ["fulfilled", "order.fulfilled"],
+        ["in_transit", "order.shipped"],
+        ["delivered", "order.delivered"],
+        ["returned", "order.returned"],
+      ] as const) {
+        await transitionOrder(h.tx, orderId, { fulfillmentStatus }, { type, message: type }, NOW);
+      }
+      expect(await status(h, orderId)).toBe("active");
+    });
+  });
+
+  it("fără cupon nu apare nimic: nici utilizare, nici eveniment", async () => {
+    await harness(async (h) => {
+      const variant = await h.product();
+      const owner = await h.fill([{ variantId: variant.variantId, quantity: q("1") }]);
+      const placed = await h.checkout.place(owner, await h.input(owner));
+      await cancelOrder(h.tx, placed.orderId, { ...WHO, reason: "Clientul a renunțat" });
+      expect(await usageOf(h, placed.orderId)).toBeNull();
+      expect(
+        await h.tx.orderEvent.count({
+          where: { orderId: placed.orderId, type: { startsWith: "discount." } },
+        }),
+      ).toBe(0);
+    });
+  });
+});

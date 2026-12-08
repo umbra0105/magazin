@@ -454,7 +454,7 @@ export class CartService {
       where: { id: owner.userId },
       select: { email: true },
     });
-    return { userId: owner.userId, email: user?.email ?? email ?? null };
+    return { userId: owner.userId, email: user?.email ?? null, contactEmail: email ?? null };
   }
 
   private async judgeCoupon(

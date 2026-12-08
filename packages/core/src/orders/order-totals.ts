@@ -18,6 +18,12 @@ export interface OrderTotalsInput {
     vatMinor: number;
     pointsDiscountMinor?: number;
     pointsDiscountVatMinor?: number;
+    /**
+     * Cuponul (Faza 17a), ca punctele: cu el, `totalMinor` și `vatMinor` de mai sus sunt ale liniilor DINAINTEA lui
+     * (`couponLineAmounts`), iar reducerea și TVA-ul ei se scad aici.
+     */
+    couponDiscountMinor?: number;
+    couponDiscountVatMinor?: number;
   };
   shippingMinor: number;
   /** Taxa de ramburs a ofertei; se ignoră dacă plata nu e rambursul. */
@@ -28,8 +34,10 @@ export interface OrderTotalsInput {
 
 export interface OrderTotals {
   subtotalMinor: number;
-  /** Reducerea din puncte; prezentă DOAR când s-au folosit puncte. */
+  /** Toată reducerea de pe linii (cupon + puncte); prezentă DOAR când există. */
   discountMinor?: number;
+  /** Partea de cupon din ea; prezentă DOAR cu cupon. */
+  couponDiscountMinor?: number;
   shippingMinor: number;
   codFeeMinor: number;
   shippingTaxMinor: number;
@@ -58,16 +66,22 @@ export function computeOrderTotals(input: OrderTotalsInput): OrderTotals {
   const codFeeMinor = input.paymentMethod === "cod" ? input.codFeeMinor : 0;
   const shippingTaxMinor = vatFromGross(input.shippingMinor, input.taxRateBps);
   const codFeeTaxMinor = vatFromGross(codFeeMinor, input.taxRateBps);
-  const discountMinor = input.cart.pointsDiscountMinor ?? 0;
-  const discountVatMinor = input.cart.pointsDiscountVatMinor ?? 0;
-  assertMinor(discountMinor, "reducere din puncte");
-  assertMinor(discountVatMinor, "TVA reducere din puncte");
+  const couponMinor = input.cart.couponDiscountMinor ?? 0;
+  const couponVatMinor = input.cart.couponDiscountVatMinor ?? 0;
+  assertMinor(couponMinor, "reducere din cupon");
+  assertMinor(couponVatMinor, "TVA reducere din cupon");
+  assertMinor(input.cart.pointsDiscountMinor ?? 0, "reducere din puncte");
+  assertMinor(input.cart.pointsDiscountVatMinor ?? 0, "TVA reducere din puncte");
+  const discountMinor = couponMinor + (input.cart.pointsDiscountMinor ?? 0);
+  const discountVatMinor = couponVatMinor + (input.cart.pointsDiscountVatMinor ?? 0);
   const totalMinor = input.cart.totalMinor - discountMinor + input.shippingMinor + codFeeMinor;
-  // regula dură a punctelor: reducerea atinge doar produsele, iar comanda de 0 lei nu poate apărea
+  // regula dură: reducerile ating doar produsele, iar comanda de 0 lei nu poate apărea
   if (discountMinor > 0 && (discountMinor > input.cart.totalMinor || totalMinor <= 0)) {
     throw new DomainError(
       "ORDER_AMOUNT_INVALID",
-      "Reducerea din puncte depășește suma pe care o poate acoperi",
+      couponMinor > 0
+        ? "Reducerile depășesc suma pe care o pot acoperi"
+        : "Reducerea din puncte depășește suma pe care o poate acoperi",
     );
   }
   if (!Number.isSafeInteger(totalMinor)) {
@@ -79,6 +93,7 @@ export function computeOrderTotals(input: OrderTotalsInput): OrderTotals {
   return {
     subtotalMinor: input.cart.totalMinor,
     ...(discountMinor > 0 ? { discountMinor } : {}),
+    ...(couponMinor > 0 ? { couponDiscountMinor: couponMinor } : {}),
     shippingMinor: input.shippingMinor,
     codFeeMinor,
     shippingTaxMinor,

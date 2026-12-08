@@ -8,24 +8,30 @@ import type { Db } from "../db-tx";
  */
 export interface DiscountCustomer {
   userId: string | null;
+  /** Emailul contului sau, la oaspete, cel scris la comandă. */
   email: string | null;
+  /** La un client cu cont: emailul de contact scris la comandă, dacă diferă. */
+  contactEmail?: string | null;
 }
 
-const identity = (customer: DiscountCustomer) => ({
-  userId: customer.userId,
-  email: customer.email === null ? null : normalizeEmail(customer.email) || null,
-});
+function identity(customer: DiscountCustomer) {
+  const emails = [customer.email, customer.contactEmail]
+    .map((email) => (email ? normalizeEmail(email) : ""))
+    .filter((email) => email !== "");
+  return { userId: customer.userId, emails: [...new Set(emails)], email: emails[0] ?? null };
+}
 
 export async function discountUsageCounts(
   db: Db,
   discountId: string,
   customer: DiscountCustomer,
 ): Promise<{ activeUsages: number; customerUsages: number }> {
-  const { userId, email } = identity(customer);
+  const { userId, emails } = identity(customer);
   const rows = await db.$queryRaw<{ total: number; own: number }[]>`
     SELECT count(*)::int AS total,
-      count(*) FILTER (WHERE u."customerKey" IN (${userId}, ${email})
-        OR lower(btrim(o.email)) = ${email} OR o."customerId" = ${userId})::int AS own
+      count(*) FILTER (WHERE u."customerKey" = ${userId} OR u."customerKey" = ANY(${emails}::text[])
+        OR lower(btrim(o.email)) = ANY(${emails}::text[]) OR o."customerId" = ${userId}
+        OR o."loyaltyCustomerId" = ${userId})::int AS own
     FROM discount_usage u JOIN customer_order o ON o.id = u."orderId"
     WHERE u."discountId" = ${discountId} AND u.status = 'active'`;
   return { activeUsages: rows[0]?.total ?? 0, customerUsages: rows[0]?.own ?? 0 };
@@ -36,13 +42,14 @@ export async function discountUsageCounts(
  * anulată (deci plătită sau încă în curs). `null` când nu se știe încă cine e (oaspete fără email scris).
  */
 export async function hasPriorOrder(db: Db, customer: DiscountCustomer): Promise<boolean | null> {
-  const { userId, email } = identity(customer);
-  if (userId === null && email === null) return null;
+  const { userId, emails } = identity(customer);
+  if (userId === null && emails.length === 0) return null;
   const rows = await db.$queryRaw<{ found: boolean }[]>`
     SELECT EXISTS (
       SELECT 1 FROM customer_order o
       WHERE o.status <> 'cancelled' AND o."paymentStatus" NOT IN ('failed', 'cancelled')
-        AND (o."customerId" = ${userId} OR lower(btrim(o.email)) = ${email})
+        AND (o."customerId" = ${userId} OR o."loyaltyCustomerId" = ${userId}
+          OR lower(btrim(o.email)) = ANY(${emails}::text[]))
     ) AS found`;
   return rows[0]?.found ?? false;
 }
@@ -63,7 +70,7 @@ export interface ConsumeDiscountInput {
  * limitele mai permit. Într-o singură instrucțiune numărătoarea n-ar vedea utilizările salvate cât a așteptat blocarea.
  */
 export async function consumeDiscount(tx: Db, input: ConsumeDiscountInput): Promise<boolean> {
-  const { userId, email } = identity(input.customer);
+  const { userId, email, emails } = identity(input.customer);
   const key = userId ?? email;
   if (key === null) return false;
   await tx.$queryRaw`SELECT id FROM discount WHERE id = ${input.discountId} FOR UPDATE`;
@@ -82,8 +89,9 @@ export async function consumeDiscount(tx: Db, input: ConsumeDiscountInput): Prom
       AND (d."usageLimitPerCustomer" IS NULL OR d."usageLimitPerCustomer" > (
         SELECT count(*) FROM discount_usage u JOIN customer_order o ON o.id = u."orderId"
         WHERE u."discountId" = d.id AND u.status = 'active' AND u."orderId" <> ${input.orderId}
-          AND (u."customerKey" IN (${userId}, ${email}) OR lower(btrim(o.email)) = ${email}
-            OR o."customerId" = ${userId})))`;
+          AND (u."customerKey" = ${userId} OR u."customerKey" = ANY(${emails}::text[])
+            OR lower(btrim(o.email)) = ANY(${emails}::text[]) OR o."customerId" = ${userId}
+            OR o."loyaltyCustomerId" = ${userId})))`;
   return inserted === 1;
 }
 

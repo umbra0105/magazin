@@ -43,7 +43,10 @@ import { verifyCuiForCheckout, type CuiLookupPort } from "./cui-verification";
 import { OrderError } from "./order-errors";
 import { allocateOrderNumber } from "./order-number";
 import { addOrderEvent, transitionOrder } from "./order-service";
-import { computeOrderTotals, type OrderTotals } from "./order-totals";
+import { consumeDiscount } from "../discounts/discount-store";
+import type { DiscountRefusal, DiscountType } from "../discounts/discount-rules";
+import { couponLineAmounts, couponShippingMinor } from "../pricing/coupon";
+import { computeOrderTotals, type OrderTotals, type OrderTotalsInput } from "./order-totals";
 import {
   assertPaymentMethodAllowed,
   availablePaymentMethods,
@@ -113,6 +116,19 @@ export interface CheckoutPreviewInput {
   loyaltyPoints?: number;
   /** Codul de voucher scris de client (Faza 15c). ⚠️ Vine doar din corpul unei cereri; nu se loghează. */
   voucherCode?: string | null;
+  /** Emailul scris în formular (Faza 17a): limita pe client și «prima comandă» ale codului de reducere. */
+  email?: string | null;
+}
+
+/** Codul de reducere în previzualizare (Faza 17a); prezent doar când coșul are unul scris. */
+export interface CheckoutCouponPreview {
+  code: string;
+  type: DiscountType;
+  refusal: DiscountRefusal | null;
+  /** Reducerea pe produse, în bani. */
+  discountMinor: number;
+  /** Cât din transportul ofertei alese acoperă codul, în bani. */
+  shippingDiscountMinor: number;
 }
 
 /** Voucherul în previzualizare (Faza 15c); prezent doar când voucherele se pot folosi (flag și `taxMode`). */
@@ -178,7 +194,25 @@ export interface CheckoutPreview {
   voucher?: CheckoutVoucherPreview;
   /** Coșul cumpără un voucher cadou: textul bifei lui, separată de celelalte. */
   giftVoucher?: { consent: { text: string; version: string } };
+  coupon?: CheckoutCouponPreview;
 }
+
+/** Ce spune clientului o comandă oprită pentru că codul de reducere văzut nu mai poate fi folosit. */
+const COUPON_CHANGED_MESSAGES: Record<DiscountRefusal, string> = {
+  unavailable: "Codul de reducere nu mai este disponibil.",
+  group_not_allowed: "Codul de reducere nu se aplică grupului tău de client.",
+  min_subtotal: "Comanda nu atinge valoarea minimă a codului de reducere.",
+  no_eligible_lines: "Codul de reducere nu se aplică produselor sau livrării alese.",
+  first_order_only: "Codul de reducere este doar pentru prima comandă.",
+  digital_cart: "Codul de transport gratuit nu se aplică unei comenzi fără livrare.",
+};
+
+const couponChanged = (reason: DiscountRefusal): OrderError =>
+  new OrderError(
+    "ORDER_COUPON_CHANGED",
+    `${COUPON_CHANGED_MESSAGES[reason]} L-am scos din coș: verifică totalul și confirmă din nou.`,
+    { reason },
+  );
 
 export interface PlaceOrderResult {
   orderId: string;
@@ -288,6 +322,8 @@ interface Context {
   hasGiftVoucher: boolean;
   /** Există produse digitale care NU sunt vouchere (pentru bifa conținutului digital). */
   hasDigitalContent: boolean;
+  /** Opțiunile cu care se recalculează coșul când are un cod de reducere (transportul plătit și emailul). */
+  couponOptions: { shippingMinor?: number; email?: string };
 }
 
 /** Fără transport și fără taxă de ramburs: valorile coșului 100% digital (nu există ofertă de curier). */
@@ -317,9 +353,10 @@ export class CheckoutService {
 
   // ------------------------------------------------------------------------------------------------------------ context
 
-  private async context(owner: CartOwner): Promise<Context> {
+  private async context(owner: CartOwner, email?: string): Promise<Context> {
     const settings = await this.deps.readSettings();
-    const view = await this.deps.createCart(this.deps.db).view(owner);
+    const couponOptions = email ? { email } : {};
+    const view = await this.deps.createCart(this.deps.db).view(owner, couponOptions);
     const sources = await loadParcelSources(
       this.deps.db,
       view.lines.map((line) => line.variantId),
@@ -365,6 +402,7 @@ export class CheckoutService {
     return {
       loyalty,
       points,
+      couponOptions,
       voucherSettings: await readVoucherSettings(this.deps.db),
       hasGiftVoucher: view.lines.some((line) => line.isGiftVoucher === true),
       hasDigitalContent: view.lines.some(
@@ -489,6 +527,90 @@ export class CheckoutService {
         : line.state;
   }
 
+  // ------------------------------------------------------------------------------------------------------------- cupon
+
+  /**
+   * Coșul recalculat cu transportul ofertei alese și, la un cod de transport gratuit, oferta cu partea acoperită scăzută.
+   * Fără cod pe coș, întoarce exact ce a primit.
+   */
+  private async withCoupon(
+    ctx: Context,
+    owner: CartOwner,
+    offer: RateOffer | null,
+  ): Promise<{ ctx: Context; offer: RateOffer | null; shippingDiscountMinor: number }> {
+    if (!ctx.view.coupon) return { ctx, offer, shippingDiscountMinor: 0 };
+    const cart = this.deps.createCart(this.deps.db);
+    const couponOptions = { ...ctx.couponOptions, shippingMinor: offer?.priceMinor ?? 0 };
+    const view = await cart.view(owner, couponOptions);
+    const next = { ...ctx, view, couponOptions };
+    const discount =
+      view.coupon?.type === "free_shipping" && view.coupon.refusal === null && offer
+        ? await cart.appliedDiscount(owner)
+        : null;
+    if (!discount || !offer) return { ctx: next, offer, shippingDiscountMinor: 0 };
+    const rules = await this.deps.shipping.freeShippingRules();
+    const physical = this.physicalLines(next);
+    const categories = await this.deps.db.productCategory.findMany({
+      where: { productId: { in: physical.map((line) => line.productId) } },
+      select: { productId: true, categoryId: true },
+    });
+    const covered = couponShippingMinor({
+      offerPriceMinor: offer.priceMinor,
+      offerKind: offer.kind,
+      lines: physical.map((line) => ({
+        ...line,
+        categoryIds: categories
+          .filter((row) => row.productId === line.productId)
+          .map((row) => row.categoryId),
+      })),
+      allowedClasses: discount.freeShippingClasses.length
+        ? (discount.freeShippingClasses as ShippingClass[])
+        : rules.classes,
+      excludedProductIds: [...rules.excludedProductIds, ...discount.excludedProductIds],
+      excludedCategoryIds: discount.excludedCategoryIds,
+      maxShippingMinor: discount.maxShippingMinor,
+      productsMinor: view.totals.totalMinor,
+      minCashMinor: ctx.loyalty.minCashAmount,
+    });
+    if (covered === 0) return { ctx: next, offer, shippingDiscountMinor: 0 };
+    const priceMinor = offer.priceMinor - covered;
+    return {
+      ctx: { ...next, couponOptions: { ...couponOptions, shippingMinor: priceMinor } },
+      offer: { ...offer, priceMinor, freeShipping: priceMinor === 0 },
+      shippingDiscountMinor: covered,
+    };
+  }
+
+  private couponPreview(
+    view: CartView,
+    shippingDiscountMinor: number,
+  ): { coupon?: CheckoutCouponPreview } {
+    if (!view.coupon) return {};
+    const { code, type, refusal, discountMinor } = view.coupon;
+    return { coupon: { code, type, refusal, discountMinor, shippingDiscountMinor } };
+  }
+
+  /**
+   * Sumele produselor pentru totalul comenzii: cu cupon, cele ale liniilor de dinaintea lui plus reducerea și TVA-ul ei (ca la
+   * puncte); fără cupon, exact totalurile motorului.
+   */
+  private orderCart(view: CartView): OrderTotalsInput["cart"] {
+    const amounts = view.lines.flatMap((line) =>
+      line.pricing ? [couponLineAmounts(line.pricing)] : [],
+    );
+    const sum = (pick: (row: (typeof amounts)[number]) => number) =>
+      amounts.reduce((total, row) => total + pick(row), 0);
+    const couponDiscountMinor = sum((row) => row.couponDiscountMinor);
+    if (couponDiscountMinor === 0) return view.totals;
+    return {
+      ...view.totals,
+      totalMinor: sum((row) => row.lineTotalMinor),
+      vatMinor: sum((row) => row.taxMinor),
+      couponDiscountMinor,
+      couponDiscountVatMinor: sum((row) => row.couponDiscountTaxMinor),
+    };
+  }
+
   // ------------------------------------------------------------------------------------------------------------ puncte
 
   /** Câte puncte se pot folosi la comanda cu transportul dat (0 dacă nu se pot folosi deloc). */
@@ -514,9 +636,10 @@ export class CheckoutService {
   /** Coșul cu reducerea din puncte pusă de motorul de prețuri pe linii; fără puncte, coșul neschimbat. */
   private async withPoints(ctx: Context, db: Db, owner: CartOwner, points: number) {
     if (points === 0) return ctx.view;
-    return this.deps
-      .createCart(db)
-      .view(owner, { pointsDiscountMinor: points * ctx.loyalty.pointValue });
+    return this.deps.createCart(db).view(owner, {
+      ...(ctx.view.coupon ? ctx.couponOptions : {}),
+      pointsDiscountMinor: points * ctx.loyalty.pointValue,
+    });
   }
 
   /** Linia contează la acumulare: voucherele cadou nu aduc puncte, iar produsele la promoție pot fi excluse din setări. */
@@ -695,7 +818,7 @@ export class CheckoutService {
   // ------------------------------------------------------------------------------------------------------- previzualizare
 
   async preview(input: CheckoutPreviewInput): Promise<CheckoutPreview> {
-    const ctx = await this.context(input.owner);
+    let ctx = await this.context(input.owner, input.email ?? undefined);
     const blocked = this.blockReason(ctx);
     const empty = {
       view: ctx.view,
@@ -720,6 +843,7 @@ export class CheckoutService {
           }
         : {}),
       ...this.loyaltyPreview(ctx, input.owner, ctx.view, 0, 0),
+      ...this.couponPreview(ctx.view, 0),
     } satisfies CheckoutPreview;
     if (blocked) return empty;
 
@@ -756,7 +880,7 @@ export class CheckoutService {
         ),
         totals: input.paymentMethod
           ? computeOrderTotals({
-              cart: priced.totals,
+              cart: this.orderCart(priced),
               shippingMinor: NO_SHIPPING.priceMinor,
               codFeeMinor: NO_SHIPPING.codFeeMinor,
               paymentMethod: input.paymentMethod,
@@ -781,7 +905,11 @@ export class CheckoutService {
     const selected = input.offerCode
       ? (shipping.offers.find((offer) => offer.code === input.offerCode) ?? null)
       : null;
-    const reference = selected ?? shipping.offers[0] ?? null;
+    const listed = selected ?? shipping.offers[0] ?? null;
+    const coupon = await this.withCoupon(ctx, input.owner, listed);
+    ctx = coupon.ctx;
+    // oferta cu transportul pe care îl plătește clientul (fără cod de transport, chiar cea din listă)
+    const reference = coupon.offer;
     const isCompany = isCompanyBuyer({
       vatId: input.vatId ?? null,
       groupPricingType: ctx.pricing.record?.pricingType ?? "none",
@@ -803,11 +931,11 @@ export class CheckoutService {
         )
       : null;
     const totals =
-      selected && input.paymentMethod
+      selected && reference && input.paymentMethod
         ? computeOrderTotals({
-            cart: priced.totals,
-            shippingMinor: selected.priceMinor,
-            codFeeMinor: selected.codFeeMinor,
+            cart: this.orderCart(priced),
+            shippingMinor: reference.priceMinor,
+            codFeeMinor: reference.codFeeMinor,
             paymentMethod: input.paymentMethod,
             taxRateBps: ctx.taxRateBps,
           })
@@ -830,6 +958,8 @@ export class CheckoutService {
       selectedOffer: selected,
       methods,
       totals,
+      view: ctx.view,
+      ...this.couponPreview(ctx.view, coupon.shippingDiscountMinor),
     };
   }
 
@@ -851,13 +981,17 @@ export class CheckoutService {
     // refuz timpuriu, înaintea apelurilor externe; hotărârea se ia din nou la scriere
     assertCheckoutConsent(input.consent.version, await readCheckoutConsent(this.deps.db));
 
-    const prepared = await this.prepare(owner, input);
     try {
+      const prepared = await this.prepare(owner, input);
       return await this.commit(owner, input, prepared);
     } catch (error) {
       // O cerere simultană cu aceeași cheie poate fi câștigat: dacă există deja comanda, întoarcem comanda ei.
       const winner = await this.findByKey(input.idempotencyKey).catch(() => null);
       if (winner) return winner;
+      // codul care nu mai poate fi folosit iese de pe coș (în afara tranzacției anulate), ca totalul afișat să fie fără el
+      if (error instanceof OrderError && error.code === "ORDER_COUPON_CHANGED") {
+        await this.deps.createCart(this.deps.db).removeDiscount(owner);
+      }
       throw error;
     }
   }
@@ -892,7 +1026,7 @@ export class CheckoutService {
 
   /** Etapa A: validări și calcule fără tranzacție (aici sunt apelurile externe: tarife de livrare, ANAF). */
   private async prepare(owner: CartOwner, input: PlaceOrderInput) {
-    const ctx = await this.context(owner);
+    let ctx = await this.context(owner, input.contact.email);
     const blocked = this.blockReason(ctx);
     if (blocked) throw new OrderError(blocked.code as never, blocked.message);
 
@@ -1043,6 +1177,26 @@ export class CheckoutService {
         );
       }
     }
+    // codul de reducere: coșul se recalculează cu transportul ales, iar un cod de transport scade partea acoperită
+    const coupon = await this.withCoupon(ctx, owner, offer);
+    ctx = coupon.ctx;
+    offer = coupon.offer;
+    const applied = ctx.view.coupon?.refusal === null ? ctx.view.coupon : null;
+    const couponDiscountMinor = applied?.discountMinor ?? 0;
+    // clientul a văzut o reducere pe care codul nu o mai dă: comanda nu se plasează pe alt total
+    if (
+      (input.expectedCouponMinor ?? 0) > 0 &&
+      couponDiscountMinor + coupon.shippingDiscountMinor === 0
+    ) {
+      throw couponChanged(
+        ctx.view.coupon ? (ctx.view.coupon.refusal ?? "no_eligible_lines") : "unavailable",
+      );
+    }
+    // un cod care nu aduce nimic acestei comenzi nu se consumă
+    const discount =
+      couponDiscountMinor + coupon.shippingDiscountMinor > 0
+        ? await this.deps.createCart(this.deps.db).appliedDiscount(owner)
+        : null;
     const charged = offer ?? NO_SHIPPING;
 
     // punctele: cerute de client, verificate AICI (nu se taie în tăcere), cu transportul ofertei alese
@@ -1125,7 +1279,7 @@ export class CheckoutService {
     }
 
     const totals = computeOrderTotals({
-      cart: priced.totals,
+      cart: this.orderCart(priced),
       shippingMinor: charged.priceMinor,
       codFeeMinor: charged.codFeeMinor,
       paymentMethod: input.paymentMethod,
@@ -1151,6 +1305,13 @@ export class CheckoutService {
       digitalConsent,
       voucherConsent,
       voucherUse,
+      coupon: discount
+        ? {
+            discountId: discount.id,
+            discountMinor: couponDiscountMinor,
+            shippingDiscountMinor: coupon.shippingDiscountMinor,
+          }
+        : null,
       signature: viewSignature(ctx.view),
     };
   }
@@ -1191,7 +1352,11 @@ export class CheckoutService {
       if (!(await cart.lockForCheckout(owner))) {
         throw new OrderError("ORDER_CART_NOT_READY", "Coșul este gol sau a expirat");
       }
-      const view = await cart.view(owner);
+      const view = await cart.view(owner, ctx.view.coupon ? ctx.couponOptions : {});
+      // codul devenit între timp indisponibil are propriul răspuns, înaintea celui general despre coș
+      if (prepared.coupon && view.coupon?.refusal !== null) {
+        throw couponChanged(view.coupon?.refusal ?? "unavailable");
+      }
       if (!view.canCheckout || viewSignature(view) !== prepared.signature) {
         throw new OrderError(
           "ORDER_CART_CHANGED",
@@ -1259,7 +1424,6 @@ export class CheckoutService {
               loyaltyCustomerId: buyerId,
               ...(loyaltyPoints > 0
                 ? {
-                    discountMinor: totals.discountMinor ?? 0,
                     loyaltyPointsUsed: loyaltyPoints,
                     loyaltyPointValueMinor: ctx.loyalty.pointValue,
                     loyaltyVatMode: ctx.loyalty.vatMode,
@@ -1284,6 +1448,7 @@ export class CheckoutService {
           email: input.contact.email,
           phone: input.contact.phone,
           subtotalMinor: totals.subtotalMinor,
+          ...(totals.discountMinor ? { discountMinor: totals.discountMinor } : {}),
           shippingMinor: totals.shippingMinor,
           codFeeMinor: totals.codFeeMinor,
           shippingTaxMinor: totals.shippingTaxMinor,
@@ -1410,6 +1575,7 @@ export class CheckoutService {
           throw new OrderError("ORDER_CART_CHANGED", "Un produs din coș nu mai poate fi comandat");
         }
         const state = this.stateOf(line);
+        const amounts = couponLineAmounts(pricing);
         await tx.orderLine.create({
           data: {
             orderId: order.id,
@@ -1422,9 +1588,11 @@ export class CheckoutService {
             unitSymbol: line.unit.symbol,
             unitDecimals: line.unit.decimals,
             unitPriceMinor: pricing.unitPriceMinor,
-            lineTotalMinor: pricing.totalMinor,
-            netMinor: pricing.netMinor,
-            taxMinor: pricing.vatMinor,
+            lineTotalMinor: amounts.lineTotalMinor,
+            netMinor: amounts.netMinor,
+            taxMinor: amounts.taxMinor,
+            couponDiscountMinor: amounts.couponDiscountMinor,
+            couponDiscountTaxMinor: amounts.couponDiscountTaxMinor,
             taxRateBps: pricing.taxRateBps,
             loyaltyDiscountMinor: pricedLines.get(line.variantId)?.pointsDiscountMinor ?? 0,
             loyaltyDiscountTaxMinor: pricedLines.get(line.variantId)?.pointsDiscountVatMinor ?? 0,
@@ -1458,6 +1626,17 @@ export class CheckoutService {
         });
       }
 
+      // utilizarea codului de reducere: în aceeași tranzacție, condiționată în bază; limita atinsă = nicio comandă
+      if (prepared.coupon) {
+        const consumed = await consumeDiscount(tx, {
+          ...prepared.coupon,
+          orderId: order.id,
+          customer: await cart.discountCustomer(owner, input.contact.email),
+          now,
+        });
+        if (!consumed) throw couponChanged("unavailable");
+      }
+
       // stocul: ramburs angajează direct; transferul rezervă până la termen. Fără stoc negativ (CHECK + comandă condiționată).
       const stock = new StockService({ db: tx, now: () => now });
       const ref = { refType: ORDER_REF_TYPE, refId: order.id };
@@ -1483,7 +1662,10 @@ export class CheckoutService {
         await addOrderEvent(tx, order.id, {
           type: "loyalty.redeemed",
           message: `Clientul a folosit ${pluralRo(loyaltyPoints, "punct", "puncte", "de puncte")} de loialitate`,
-          data: { points: loyaltyPoints, discountMinor: totals.discountMinor ?? 0 },
+          data: {
+            points: loyaltyPoints,
+            discountMinor: (totals.discountMinor ?? 0) - (totals.couponDiscountMinor ?? 0),
+          },
         });
       }
 

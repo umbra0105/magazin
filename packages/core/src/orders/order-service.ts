@@ -5,6 +5,7 @@ import { scheduleOrderEmails } from "../email/order-email-triggers";
 import { scheduleOrderInvoices } from "../invoicing/invoice-schedule";
 import { settleReturnOnRefund } from "../returns/return-settle";
 import { scheduleOrderLoyalty, type LoyaltyPorts } from "../loyalty/order-loyalty";
+import { scheduleOrderDiscounts, type DiscountOrderPorts } from "../discounts/order-discounts";
 import { scheduleOrderVouchers, type VoucherOrderPorts } from "../vouchers/order-vouchers";
 import { OrderError } from "./order-errors";
 import {
@@ -149,6 +150,10 @@ export const LOYALTY_PORTS: LoyaltyPorts = {
   },
 };
 
+const DISCOUNT_ORDER_PORTS: DiscountOrderPorts = {
+  emit: (tx, orderId, event, now) => addOrderEvent(tx, orderId, event, now),
+};
+
 export const VOUCHER_ORDER_PORTS: VoucherOrderPorts = {
   emit: (tx, orderId, event, now) => addOrderEvent(tx, orderId, event, now),
 };
@@ -187,6 +192,8 @@ export async function addOrderEvent(
   );
   // punctele de loialitate (Faza 15b): întoarcere, revocare și data acordării, după retur și accesul digital de mai sus
   await scheduleOrderLoyalty(tx, orderId, { type: event.type }, LOYALTY_PORTS);
+  // cuponul (Faza 17a): utilizarea se eliberează când comanda cade înainte de a fi plătită și livrată
+  await scheduleOrderDiscounts(tx, orderId, { type: event.type }, DISCOUNT_ORDER_PORTS, now);
   // voucherul cadou folosit pe comandă (Faza 15c): eliberare sau întoarcere pe voucher, după retur
   await scheduleOrderVouchers(
     tx,
