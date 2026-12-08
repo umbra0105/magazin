@@ -267,9 +267,6 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
             vatId: current.isCompany ? current.vatId.trim() || null : null,
             ...(current.loyaltyPoints > 0 ? { loyaltyPoints: current.loyaltyPoints } : {}),
             ...(current.voucherCode ? { voucherCode: current.voucherCode } : {}),
-            ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(current.email.trim())
-              ? { email: current.email.trim() }
-              : {}),
           });
           if (sequence !== previewSeq.current) return null;
           if (!result.ok) {

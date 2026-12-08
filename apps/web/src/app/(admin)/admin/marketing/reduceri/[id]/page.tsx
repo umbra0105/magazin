@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DiscountAdminError } from "@ecom/core";
+import { CrumbLabel } from "@/components/admin/crumb-labels";
 import { DiscountForm } from "@/components/admin/discounts/discount-form";
 import { DiscountStats } from "@/components/admin/discounts/discount-stats";
 import { requireAdmin } from "@/lib/admin-page";
@@ -27,6 +28,7 @@ export default async function DiscountPage({ params }: { params: Promise<{ id: s
   ]);
   return (
     <div className="flex flex-col gap-6">
+      <CrumbLabel label={data.name} />
       <DiscountForm
         // alt cupon (după «Duplică») = formular nou, nu starea celui dinainte
         key={data.id}

@@ -10,7 +10,7 @@ const m = getMessages().storefront.coupon;
 
 /**
  * «Ai un cupon?» (Faza 17a), în coș și în recapitularea comenzii. Codul se verifică doar pe server; aici stă cât îl scrie
- * clientul. Nu e un `<form>`: în recapitulare trăiește în formularul de comandă, deci Enter aplică codul fără să-l trimită.
+ * clientul. Cu un cod deja scris (unul pe comandă) rămân doar starea lui și scoaterea. Nu e un `<form>`: în recapitulare trăiește în formularul de comandă, deci Enter aplică codul fără să-l trimită.
  */
 export function CouponField(props: {
   coupon: Pick<CartCouponDto, "code" | "applied" | "statusText"> | null;
@@ -73,54 +73,57 @@ export function CouponField(props: {
             {m.remove}
           </StoreButton>
         </div>
-      ) : null}
-      <label htmlFor={id} className="text-sm font-semibold">
-        {m.title}
-      </label>
-      <div className="flex min-w-0 flex-wrap gap-2">
-        <input
-          id={id}
-          type="text"
-          value={code}
-          maxLength={100}
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          placeholder={m.codeLabel}
-          aria-label={m.codeLabel}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-error` : undefined}
-          onChange={(event) => {
-            setError(null);
-            setCode(event.target.value);
-          }}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter") return;
-            event.preventDefault();
-            apply();
-          }}
-          className={`${FIELD} min-w-0 flex-1 basis-40 uppercase placeholder:normal-case`}
-        />
-        <StoreButton
-          type="button"
-          variant="secondary"
-          onClick={apply}
-          disabled={pending}
-          data-coupon-apply
-        >
-          {pending ? m.applying : m.apply}
-        </StoreButton>
-      </div>
-      {error ? (
-        <p
-          id={`${id}-error`}
-          role="alert"
-          className="text-sm text-tone-problem-fg"
-          data-coupon-error
-        >
-          {error}
-        </p>
-      ) : null}
+      ) : (
+        <>
+          <label htmlFor={id} className="text-sm font-semibold">
+            {m.title}
+          </label>
+          <div className="flex min-w-0 flex-wrap gap-2">
+            <input
+              id={id}
+              type="text"
+              value={code}
+              maxLength={100}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              placeholder={m.codeLabel}
+              aria-label={m.codeLabel}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? `${id}-error` : undefined}
+              onChange={(event) => {
+                setError(null);
+                setCode(event.target.value);
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                apply();
+              }}
+              className={`${FIELD} min-w-0 flex-1 basis-40 uppercase placeholder:normal-case`}
+            />
+            <StoreButton
+              type="button"
+              variant="secondary"
+              onClick={apply}
+              disabled={pending}
+              data-coupon-apply
+            >
+              {pending ? m.applying : m.apply}
+            </StoreButton>
+          </div>
+          {error ? (
+            <p
+              id={`${id}-error`}
+              role="alert"
+              className="text-sm text-tone-problem-fg"
+              data-coupon-error
+            >
+              {error}
+            </p>
+          ) : null}
+        </>
+      )}
     </div>
   );
 }

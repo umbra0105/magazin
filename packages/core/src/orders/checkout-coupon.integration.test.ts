@@ -2,9 +2,11 @@ import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { getDb } from "@ecom/db";
 import { vatFromGross } from "@ecom/shared";
-import { NOW, codeOf, harness, orderOf, q, type Harness } from "../test-utils/checkout-fixtures";
+import { NOW, harness, orderOf, q, type Harness } from "../test-utils/checkout-fixtures";
 import { getAccountOrder } from "../account/account-orders";
 import { getAdminOrderDetail } from "./admin-order-read";
+import { addTo } from "../test-utils/digital-checkout";
+import { loyaltyWorld } from "../test-utils/loyalty-fixtures";
 import { cancelOrder } from "./order-actions";
 import { getOrderSummary } from "./order-read";
 import { confirmBankTransferPayment, expireDueTransferOrders } from "./order-payments";
@@ -182,7 +184,7 @@ describe("comanda cu cupon procentual", () => {
     });
   });
 
-  it("doar prima comandă: emailul scris la comandă o oprește pentru un client vechi", async () => {
+  it("doar prima comandă: previzualizarea unui oaspete nu spune nimic despre adresa scrisă; plasarea o oprește", async () => {
     await harness(async (h) => {
       const first = await cartWith(h, [{ price: 5_000 }], null);
       await h.checkout.place(first, await h.input(first));
@@ -193,12 +195,15 @@ describe("comanda cu cupon procentual", () => {
         destination: destination(h),
         offerCode: "demo:courier",
         paymentMethod: "cod",
-        email: "client@exemplu.ro",
+        // un client care ar trimite și emailul nu află nimic: câmpul nu există în previzualizare
+        ...({ email: "client@exemplu.ro" } as object),
       });
-      expect(preview.coupon?.refusal).toBe("first_order_only");
-      expect(preview.totals?.couponDiscountMinor).toBeUndefined();
+      expect(preview.coupon?.refusal).toBeNull();
       const input = await h.input(owner, { expectedCouponMinor: 1_000 });
-      expect(await codeOf(h.checkout.place(owner, input))).toBe("ORDER_COUPON_CHANGED");
+      await expect(h.checkout.place(owner, input)).rejects.toMatchObject({
+        code: "ORDER_COUPON_CHANGED",
+        details: { reason: "first_order_only" },
+      });
     });
   });
 });
@@ -364,6 +369,33 @@ describe("eliberarea utilizării", () => {
           where: { orderId: placed.orderId, type: { startsWith: "discount." } },
         }),
       ).toBe(0);
+    });
+  });
+});
+
+describe("punctele vin după cupon", () => {
+  it("maximul de puncte e ce rămâne de plată pe produse după cupon", async () => {
+    await harness(async (h) => {
+      const world = await loyaltyWorld(h, 500);
+      const code = (await discount(h)).code;
+      const { variantId } = await h.product({ price: 10_000 });
+      await addTo(world, [{ variantId }]);
+      expect((await h.cart.applyDiscount(world.owner, code)).refusal).toBeNull();
+      const preview = await h.checkout.preview({
+        owner: world.owner,
+        destination: destination(h),
+        offerCode: "demo:courier",
+        paymentMethod: "bank_transfer",
+        loyaltyPoints: 500,
+      });
+      // 100,00 − 10,00 cupon = 90,00 lei, adică 90 de puncte (transportul se plătește în bani)
+      expect(preview.loyalty?.redeem?.maxPoints).toBe(90);
+      expect(preview.loyalty?.appliedPoints).toBe(90);
+      expect(preview.totals).toMatchObject({
+        couponDiscountMinor: 1_000,
+        discountMinor: 10_000,
+        totalMinor: preview.selectedOffer!.priceMinor,
+      });
     });
   });
 });

@@ -1,6 +1,7 @@
 /** Mesajele ecranelor «Marketing» → «Reduceri» (Faza 17a): cupoanele de reducere. */
 export const adminDiscountsRo = {
   title: "Reduceri",
+  crumb: "Cupon",
   description:
     "Cupoane cu cod: procent, sumă fixă sau transport gratuit. Un singur cod pe comandă; utilizarea se consumă la plasare.",
   readOnly: "Poți doar să vezi reducerile. Pentru modificări e nevoie de dreptul de a le edita.",
@@ -95,6 +96,8 @@ export const adminDiscountsRo = {
     groups: "Doar pentru grupurile de clienți",
     groupsHelp: "Nimic bifat = toți clienții, și cei fără cont.",
     categories: "Categorii excluse",
+    categoriesHelp:
+      "Se exclud produsele puse în categoria bifată. Pentru o subcategorie, bifeaz-o și pe ea.",
     products: "Produse excluse",
     productsHint: "Produsele alese aici nu primesc reducerea.",
     startsAt: "Valabil de la",

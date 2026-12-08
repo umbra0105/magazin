@@ -116,8 +116,6 @@ export interface CheckoutPreviewInput {
   loyaltyPoints?: number;
   /** Codul de voucher scris de client (Faza 15c). ⚠️ Vine doar din corpul unei cereri; nu se loghează. */
   voucherCode?: string | null;
-  /** Emailul scris în formular (Faza 17a): limita pe client și «prima comandă» ale codului de reducere. */
-  email?: string | null;
 }
 
 /** Codul de reducere în previzualizare (Faza 17a); prezent doar când coșul are unul scris. */
@@ -818,7 +816,9 @@ export class CheckoutService {
   // ------------------------------------------------------------------------------------------------------- previzualizare
 
   async preview(input: CheckoutPreviewInput): Promise<CheckoutPreview> {
-    let ctx = await this.context(input.owner, input.email ?? undefined);
+    // emailul tastat NU intră în previzualizare: «prima comandă» și limita pe client ar spune, pentru orice adresă scrisă, dacă
+    // a mai comandat aici. La previzualizare contează doar contul; adresa scrisă se judecă la plasare.
+    let ctx = await this.context(input.owner);
     const blocked = this.blockReason(ctx);
     const empty = {
       view: ctx.view,

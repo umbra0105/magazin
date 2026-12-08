@@ -454,6 +454,7 @@ function Form({
                       box("excludedCategoryIds", category.id, category.name, category.depth),
                     )}
                   </div>
+                  <p className="text-label text-ink-secondary">{m.form.categoriesHelp}</p>
                 </fieldset>
               ) : null}
               <ProductPicker
