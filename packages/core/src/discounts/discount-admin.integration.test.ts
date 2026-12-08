@@ -120,9 +120,10 @@ describe("drepturile se verifică în serviciu", () => {
   it("scrierile cer discounts.write: doar Owner, Admin și Manager", async () => {
     await run(async ({ service }) => {
       const { id } = await service.create(owner, input());
-      for (const role of DEFAULT_ROLES) {
-        const subject = roleSubject(role.key);
-        if (writers.includes(role.key)) continue;
+      // și un rol propriu care doar citește: rolurile implicite au ori ambele drepturi, ori niciunul
+      for (const subject of [...DEFAULT_ROLES.map((r) => roleSubject(r.key)), reader]) {
+        const role = { key: subject.roles[0] ?? "" };
+        if (subject !== reader && writers.includes(role.key)) continue;
         for (const write of [
           () => service.create(subject, input()),
           () => service.update(subject, id, input()),

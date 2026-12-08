@@ -107,6 +107,17 @@ describe("plafonul reducerii pe comandă", () => {
   });
 });
 
+describe("o singură rotunjire pe linie", () => {
+  it("procentul se aplică pe valoarea exactă a liniei, nu pe cea deja rotunjită", () => {
+    const half = quantityFromTicks(5_000n);
+    // 0,5 × 3,33 lei = 166,5 bani; 50% = 83,25 → 83 (rotunjind întâi s-ar ajunge la 84)
+    const [priced] = price([line("a", 333, { quantity: half, step: half })], percent(5_000)).lines;
+    expect([priced!.afterGroupMinor, priced!.totalMinor, priced!.couponMinor]).toEqual([
+      167, 83, 84,
+    ]);
+  });
+});
+
 describe("liniile care nu primesc cupon (voucherul cadou cumpărat)", () => {
   const gift = line("g", 20_000, { couponExcluded: true });
 

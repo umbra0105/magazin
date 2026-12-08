@@ -36,6 +36,7 @@ export const globalStateSpecPattern = new RegExp(
  * afișează bannere pe pagina de start și schimbă setările formularului de contact. Și `legal.spec.ts` (Faza 16d): publică pagini legale,
  * ceea ce schimbă acordul de la comandă și subsolul vitrinei (le golește la final). Și `checkout-refusals.spec.ts`: pornește furnizorul de card DEMO, comun aplicației. Capturile fazelor,
  * `faza16a-capturi.spec.ts`, `faza16b-capturi.spec.ts`, `faza16c-capturi.spec.ts` și `faza16d-capturi.spec.ts`, schimbă aceleași lucruri.
+ * Și `discounts.spec.ts` cu `faza17a-capturi.spec.ts` (Faza 17a): scriu aceleași setări de checkout și plasează comenzi.
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "orders-offers.spec.ts",
@@ -51,6 +52,8 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "faza16b-capturi.spec.ts",
   "faza16c-capturi.spec.ts",
   "faza16d-capturi.spec.ts",
+  "discounts.spec.ts",
+  "faza17a-capturi.spec.ts",
 ];
 
 export const orderFlowSpecPattern = new RegExp(

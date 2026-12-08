@@ -272,6 +272,27 @@ describe("consumul refuză un cod care nu mai e valabil", () => {
     expect(await place(discount.id, guest())).toBeNull();
   });
 
+  it("exact la sfârșitul valabilității nu mai trece; cu o milisecundă înainte, trece", async () => {
+    const endsAt = inDays(1);
+    const at = async (now: Date) => {
+      const discount = await createDiscount({ endsAt });
+      return inRolledBackTransaction(db, async (tx) => {
+        const customer = guest();
+        const { orderId } = await writeOrder(tx, customer);
+        return consumeDiscount(tx, {
+          discountId: discount.id,
+          orderId,
+          customer,
+          discountMinor: 1_000,
+          shippingDiscountMinor: 0,
+          now,
+        });
+      });
+    };
+    expect(await at(endsAt)).toBe(false);
+    expect(await at(new Date(endsAt.getTime() - 1))).toBe(true);
+  });
+
   it("scrie instantaneul regulii și cheia clientului", async () => {
     const discount = await createDiscount({ type: "fixed", percentBps: null, amountMinor: 1_000 });
     const address = email();
