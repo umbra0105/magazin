@@ -1575,7 +1575,8 @@ export class CheckoutService {
           throw new OrderError("ORDER_CART_CHANGED", "Un produs din coș nu mai poate fi comandat");
         }
         const state = this.stateOf(line);
-        const amounts = couponLineAmounts(pricing);
+        // linia cu punctele puse de motor: TVA-ul cuponului ține cont de ele
+        const amounts = couponLineAmounts(pricedLines.get(line.variantId) ?? pricing);
         await tx.orderLine.create({
           data: {
             orderId: order.id,

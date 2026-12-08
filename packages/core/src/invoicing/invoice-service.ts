@@ -526,6 +526,8 @@ export class InvoiceService {
             digital: l.isDigital,
             loyaltyDiscountMinor: l.loyaltyDiscountMinor,
             loyaltyDiscountTaxMinor: l.loyaltyDiscountTaxMinor,
+            couponDiscountMinor: l.couponDiscountMinor,
+            couponDiscountTaxMinor: l.couponDiscountTaxMinor,
             voucherShareMinor: l.voucherShareMinor,
           })),
           ...(order.voucher
@@ -552,6 +554,8 @@ export class InvoiceService {
             shipping: settings.shippingLabel,
             codFee: settings.codFeeLabel,
             pointsDiscount: settings.pointsDiscountLabel,
+            couponDiscount: settings.couponDiscountLabel,
+            couponAndPoints: settings.couponAndPointsLabel,
             voucherUse: settings.voucherUseLabel,
             serviceUnit: settings.serviceUnit,
           },

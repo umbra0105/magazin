@@ -392,6 +392,9 @@ export const settingGroups = {
       .min(1)
       .max(80)
       .default("Reducere din puncte de loialitate"),
+    /** Rândul de reducere al unui cupon și, pe aceeași linie, al cuponului cu punctele (Faza 17a); urmează numele produsului. */
+    couponDiscountLabel: z.string().trim().min(1).max(80).default("Reducere cupon"),
+    couponAndPointsLabel: z.string().trim().min(1).max(80).default("Reducere cupon și puncte"),
     /** Denumirea rândului de folosire a unui voucher cadou (Faza 15c); urmează «…XXXX» și numele rândului acoperit. */
     voucherUseLabel: z.string().trim().min(1).max(80).default("Utilizare voucher cadou"),
     serviceUnit: z.string().trim().min(1).max(40).default("buc"),

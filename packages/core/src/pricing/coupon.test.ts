@@ -224,6 +224,21 @@ describe("cum se scrie cuponul pe linia comenzii", () => {
     });
   });
 
+  it("cu cupon și puncte, TVA-ul celor două reduceri e exact TVA-ul extras din suma lor (rândul de pe factură)", () => {
+    for (let points = 1; points < 400; points += 1) {
+      const [priced] = price([line("a", 12_345)], percent(1_000)).lines;
+      const pointsVat = vatFromGross(points, 2100);
+      const amounts = couponLineAmounts({
+        ...priced!,
+        pointsDiscountMinor: points,
+        pointsDiscountVatMinor: pointsVat,
+      });
+      expect(amounts.couponDiscountTaxMinor + pointsVat).toBe(vatFromGross(1_234 + points, 2100));
+      expect(amounts.couponDiscountTaxMinor).toBeGreaterThanOrEqual(0);
+      expect(amounts.couponDiscountTaxMinor).toBeLessThanOrEqual(amounts.couponDiscountMinor);
+    }
+  });
+
   it("cu cupon, linia păstrează valoarea dinainte, iar reducerea are TVA-ul extras din brut", () => {
     const [priced] = price([line("a", 12_345)], percent(1_000)).lines;
     const amounts = couponLineAmounts(priced!);

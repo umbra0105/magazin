@@ -10,6 +10,9 @@ import type { PricedLine } from "./engine";
  *
  * `couponLineAmounts`: pe comandă și pe factură cuponul se scrie ca punctele. Linia păstrează valoarea de dinaintea lui, cu TVA-ul
  * ei, iar reducerea și TVA-ul reducerii (extras din brut) stau separat. Fără cupon, sumele sunt exact cele ale motorului.
+ *
+ * Pe o linie cu cupon ȘI puncte factura are un singur rând de reducere, cu TVA-ul extras din suma lor. De aceea TVA-ul
+ * cuponului e diferența dintre TVA-ul acelei sume și TVA-ul punctelor (poate diferi cu un ban de TVA-ul cuponului singur).
  */
 export function couponCapMinor(input: {
   productsMinor: number;
@@ -84,6 +87,8 @@ export function couponLineAmounts(line: PricedLine): CouponLineAmounts {
     netMinor: net,
     taxMinor: gross - net,
     couponDiscountMinor: line.couponMinor,
-    couponDiscountTaxMinor: vatFromGross(line.couponMinor, line.taxRateBps),
+    couponDiscountTaxMinor:
+      vatFromGross(line.couponMinor + (line.pointsDiscountMinor ?? 0), line.taxRateBps) -
+      (line.pointsDiscountVatMinor ?? 0),
   };
 }
