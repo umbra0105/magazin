@@ -195,21 +195,15 @@ export interface CheckoutPreview {
   coupon?: CheckoutCouponPreview;
 }
 
-/** Ce spune clientului o comandă oprită pentru că codul de reducere văzut nu mai poate fi folosit. */
-const COUPON_CHANGED_MESSAGES: Record<DiscountRefusal, string> = {
-  unavailable: "Codul de reducere nu mai este disponibil.",
-  group_not_allowed: "Codul de reducere nu se aplică grupului tău de client.",
-  min_subtotal: "Comanda nu atinge valoarea minimă a codului de reducere.",
-  no_eligible_lines: "Codul de reducere nu se aplică produselor sau livrării alese.",
-  first_order_only: "Codul de reducere este doar pentru prima comandă.",
-  digital_cart: "Codul de transport gratuit nu se aplică unei comenzi fără livrare.",
-};
-
-const couponChanged = (reason: DiscountRefusal): OrderError =>
+/**
+ * Refuzul de la plasare pentru total sau pentru cupon (decizia din 2026-12-08): același cod și același mesaj oricare ar fi
+ * motivul. Cu un cupon în joc nu are nici detalii, ca răspunsul să nu spună dacă adresa scrisă a mai comandat.
+ */
+const totalChanged = (details?: { expectedMinor: number; actualMinor: number }): OrderError =>
   new OrderError(
-    "ORDER_COUPON_CHANGED",
-    `${COUPON_CHANGED_MESSAGES[reason]} L-am scos din coș: verifică totalul și confirmă din nou.`,
-    { reason },
+    "ORDER_TOTAL_CHANGED",
+    "Totalul comenzii s-a schimbat față de cel afișat: verifică-l și confirmă din nou",
+    details,
   );
 
 export interface PlaceOrderResult {
@@ -321,7 +315,7 @@ interface Context {
   /** Există produse digitale care NU sunt vouchere (pentru bifa conținutului digital). */
   hasDigitalContent: boolean;
   /** Opțiunile cu care se recalculează coșul când are un cod de reducere (transportul plătit și emailul). */
-  couponOptions: { shippingMinor?: number; email?: string };
+  couponOptions: { shippingMinor?: number };
 }
 
 /** Fără transport și fără taxă de ramburs: valorile coșului 100% digital (nu există ofertă de curier). */
@@ -351,9 +345,11 @@ export class CheckoutService {
 
   // ------------------------------------------------------------------------------------------------------------ context
 
-  private async context(owner: CartOwner, email?: string): Promise<Context> {
+  private async context(owner: CartOwner): Promise<Context> {
     const settings = await this.deps.readSettings();
-    const couponOptions = email ? { email } : {};
+    // emailul tastat NU intră aici (nici la previzualizare, nici la calculul de dinaintea plasării): «prima comandă» și limita
+    // pe client ar spune, pentru orice adresă scrisă, dacă a mai comandat. Se judecă ultima, la consumul codului.
+    const couponOptions = {};
     const view = await this.deps.createCart(this.deps.db).view(owner, couponOptions);
     const sources = await loadParcelSources(
       this.deps.db,
@@ -816,8 +812,6 @@ export class CheckoutService {
   // ------------------------------------------------------------------------------------------------------- previzualizare
 
   async preview(input: CheckoutPreviewInput): Promise<CheckoutPreview> {
-    // emailul tastat NU intră în previzualizare: «prima comandă» și limita pe client ar spune, pentru orice adresă scrisă, dacă
-    // a mai comandat aici. La previzualizare contează doar contul; adresa scrisă se judecă la plasare.
     let ctx = await this.context(input.owner);
     const blocked = this.blockReason(ctx);
     const empty = {
@@ -988,9 +982,10 @@ export class CheckoutService {
       // O cerere simultană cu aceeași cheie poate fi câștigat: dacă există deja comanda, întoarcem comanda ei.
       const winner = await this.findByKey(input.idempotencyKey).catch(() => null);
       if (winner) return winner;
-      // codul care nu mai poate fi folosit iese de pe coș (în afara tranzacției anulate), ca totalul afișat să fie fără el
-      if (error instanceof OrderError && error.code === "ORDER_COUPON_CHANGED") {
-        await this.deps.createCart(this.deps.db).removeDiscount(owner);
+      // la orice refuz de total, codul iese de pe coș (în afara tranzacției anulate), oricare ar fi fost motivul
+      if (error instanceof OrderError && error.code === "ORDER_TOTAL_CHANGED") {
+        const cart = this.deps.createCart(this.deps.db);
+        if (await cart.appliedDiscount(owner)) await cart.removeDiscount(owner);
       }
       throw error;
     }
@@ -1026,7 +1021,7 @@ export class CheckoutService {
 
   /** Etapa A: validări și calcule fără tranzacție (aici sunt apelurile externe: tarife de livrare, ANAF). */
   private async prepare(owner: CartOwner, input: PlaceOrderInput) {
-    let ctx = await this.context(owner, input.contact.email);
+    let ctx = await this.context(owner);
     const blocked = this.blockReason(ctx);
     if (blocked) throw new OrderError(blocked.code as never, blocked.message);
 
@@ -1188,9 +1183,7 @@ export class CheckoutService {
       (input.expectedCouponMinor ?? 0) > 0 &&
       couponDiscountMinor + coupon.shippingDiscountMinor === 0
     ) {
-      throw couponChanged(
-        ctx.view.coupon ? (ctx.view.coupon.refusal ?? "no_eligible_lines") : "unavailable",
-      );
+      throw totalChanged();
     }
     // un cod care nu aduce nimic acestei comenzi nu se consumă
     const discount =
@@ -1286,10 +1279,10 @@ export class CheckoutService {
       taxRateBps: ctx.taxRateBps,
     });
     if (totals.totalMinor !== input.expectedTotalMinor) {
-      throw new OrderError(
-        "ORDER_TOTAL_CHANGED",
-        "Totalul comenzii s-a schimbat față de cel afișat: verifică-l și confirmă din nou",
-        { expectedMinor: input.expectedTotalMinor, actualMinor: totals.totalMinor },
+      throw totalChanged(
+        ctx.view.coupon
+          ? undefined
+          : { expectedMinor: input.expectedTotalMinor, actualMinor: totals.totalMinor },
       );
     }
     return {
@@ -1353,10 +1346,8 @@ export class CheckoutService {
         throw new OrderError("ORDER_CART_NOT_READY", "Coșul este gol sau a expirat");
       }
       const view = await cart.view(owner, ctx.view.coupon ? ctx.couponOptions : {});
-      // codul devenit între timp indisponibil are propriul răspuns, înaintea celui general despre coș
-      if (prepared.coupon && view.coupon?.refusal !== null) {
-        throw couponChanged(view.coupon?.refusal ?? "unavailable");
-      }
+      // codul devenit între timp indisponibil: refuzul de total, înaintea celui general despre coș
+      if (prepared.coupon && view.coupon?.refusal !== null) throw totalChanged();
       if (!view.canCheckout || viewSignature(view) !== prepared.signature) {
         throw new OrderError(
           "ORDER_CART_CHANGED",
@@ -1627,17 +1618,6 @@ export class CheckoutService {
         });
       }
 
-      // utilizarea codului de reducere: în aceeași tranzacție, condiționată în bază; limita atinsă = nicio comandă
-      if (prepared.coupon) {
-        const consumed = await consumeDiscount(tx, {
-          ...prepared.coupon,
-          orderId: order.id,
-          customer: await cart.discountCustomer(owner, input.contact.email),
-          now,
-        });
-        if (!consumed) throw couponChanged("unavailable");
-      }
-
       // stocul: ramburs angajează direct; transferul rezervă până la termen. Fără stoc negativ (CHECK + comandă condiționată).
       const stock = new StockService({ db: tx, now: () => now });
       const ref = { refType: ORDER_REF_TYPE, refId: order.id };
@@ -1747,6 +1727,18 @@ export class CheckoutService {
             : "Stoc rezervat până la termenul de plată prin transfer bancar",
           data: { reservationExpiresAt: reservationEnd.toISOString() },
         });
+      }
+
+      // utilizarea codului de reducere: în aceeași tranzacție, condiționată în bază; limita atinsă = nicio comandă. ⚠️ ULTIMA
+      // verificare a plasării: aici se judecă adresa scrisă, deci orice alt refuz posibil a venit deja, la fel pentru orice adresă
+      if (prepared.coupon) {
+        const consumed = await consumeDiscount(tx, {
+          ...prepared.coupon,
+          orderId: order.id,
+          customer: await cart.discountCustomer(owner, input.contact.email),
+          now,
+        });
+        if (!consumed) throw totalChanged();
       }
 
       await cart.clearAfterOrder(owner);

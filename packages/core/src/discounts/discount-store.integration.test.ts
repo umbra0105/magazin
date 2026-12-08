@@ -293,6 +293,28 @@ describe("consumul refuză un cod care nu mai e valabil", () => {
     expect(await at(new Date(endsAt.getTime() - 1))).toBe(true);
   });
 
+  it("doar prima comandă: o altă comandă a clientului oprește consumul; comanda curentă nu se numără", async () => {
+    const discount = await createDiscount({ firstOrderOnly: true });
+    await inRolledBackTransaction(db, async (tx) => {
+      const customer = guest();
+      const take = (orderId: string) =>
+        consumeDiscount(tx, {
+          discountId: discount.id,
+          orderId,
+          customer,
+          discountMinor: 1_000,
+          shippingDiscountMinor: 0,
+          now: new Date(),
+        });
+      const cancelled = await writeOrder(tx, customer, { coupon: 0, status: "cancelled" });
+      expect(cancelled.orderId).toBeTruthy();
+      const first = await writeOrder(tx, customer);
+      expect(await take(first.orderId)).toBe(true);
+      const second = await writeOrder(tx, customer);
+      expect(await take(second.orderId)).toBe(false);
+    });
+  });
+
   it("scrie instantaneul regulii și cheia clientului", async () => {
     const discount = await createDiscount({ type: "fixed", percentBps: null, amountMinor: 1_000 });
     const address = email();

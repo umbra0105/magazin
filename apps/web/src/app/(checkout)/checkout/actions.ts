@@ -6,12 +6,11 @@ import {
   readPickupHours,
   validateCui,
   verifyCuiForCheckout,
-  type DiscountRefusal,
   type LocalityOption,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getLogger, localDateTime } from "@ecom/shared";
-import { resolveCartOwner, resolveOwnerForWrite } from "@/lib/cart";
+import { getCartService, resolveCartOwner, resolveOwnerForWrite } from "@/lib/cart";
 import {
   allowCheckoutRequest,
   anafPort,
@@ -21,6 +20,7 @@ import {
   setOrderAccessCookie,
 } from "@/lib/checkout";
 import { toCheckoutPreviewDto, type CheckoutPreviewDto } from "@/lib/checkout-dto";
+import { discountAttempts } from "@/lib/discount-attempts";
 import { isDomainError } from "@/lib/domain-error";
 import { getCardPayments } from "@/lib/payments";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
@@ -183,11 +183,17 @@ export async function placeOrderAction(input: unknown): Promise<PlaceActionResul
     "voucher" in input &&
     input.voucher !== undefined;
   let attempts: Awaited<ReturnType<typeof voucherAttempts>> | null = null;
+  // un coș cu cupon: respingerile se numără în limita de coduri greșite, altfel răspunsurile s-ar putea încerca la nesfârșit
+  let couponAttempts: Awaited<ReturnType<typeof discountAttempts>> | null = null;
   try {
     const { owner } = await resolveOwnerForWrite();
     if (hasVoucher) {
       attempts = await voucherAttempts(owner);
       if (!(await attempts.allowed())) return fail("VOUCHER_RATE_LIMITED", { refresh: true });
+    }
+    if (await getCartService().appliedDiscount(owner)) {
+      couponAttempts = await discountAttempts(owner);
+      if (!(await couponAttempts.allowed())) return fail("COUPON_RATE_LIMITED", { refresh: true });
     }
     const result = await getCheckoutService().place(owner, input);
     await setOrderAccessCookie(result.orderId);
@@ -208,6 +214,8 @@ export async function placeOrderAction(input: unknown): Promise<PlaceActionResul
     if (isDomainError(error)) {
       if (error.code === "VOUCHER_INVALID") await attempts?.recordFailure();
       const issues = (error.details as { issues?: Array<{ path: string }> } | undefined)?.issues;
+      // un formular incomplet (`issues`) nu încearcă nimic; orice altă respingere, da
+      if (!issues) await couponAttempts?.recordFailure();
       const refresh =
         error.code.startsWith("VOUCHER_") ||
         [
@@ -219,17 +227,10 @@ export async function placeOrderAction(input: unknown): Promise<PlaceActionResul
           "ORDER_POINTS_INVALID",
           "LOYALTY_INSUFFICIENT_POINTS",
         ].includes(error.code);
-      if (error.code === "ORDER_COUPON_CHANGED") {
-        // mesajul spune ce s-a schimbat; codul a fost deja scos din coș de serviciu
-        const { reason } = error.details as { reason: DiscountRefusal };
-        const text = getMessages().storefront.coupon;
-        const why = reason === "min_subtotal" ? text.minimumLost : text.reasons[reason];
-        return fail(error.code, { message: text.changed(why), refresh: true });
-      }
       return fail(error.code, { fields: issues?.map((issue) => issue.path) ?? [], refresh });
     }
     getLogger().error(
-      { err: loggableCheckoutError(error, hasVoucher) },
+      { err: loggableCheckoutError(error, hasVoucher || couponAttempts !== null) },
       "plasarea comenzii a eșuat",
     );
     return fail("failed");

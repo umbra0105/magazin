@@ -68,6 +68,7 @@ export interface ConsumeDiscountInput {
  * epuizat. Întâi blochează rândul cuponului: plasările aceluiași cod trec una câte una (și așteaptă o modificare din
  * administrare). Abia apoi, într-o instrucțiune NOUĂ, care vede ce au salvat cele dinainte, inserează utilizarea doar dacă
  * limitele mai permit. Într-o singură instrucțiune numărătoarea n-ar vedea utilizările salvate cât a așteptat blocarea.
+ * Tot aici se judecă adresa scrisă la comandă («doar prima comandă» și limita pe client), deci și două plasări simultane.
  */
 export async function consumeDiscount(tx: Db, input: ConsumeDiscountInput): Promise<boolean> {
   const { userId, email, emails } = identity(input.customer);
@@ -84,6 +85,11 @@ export async function consumeDiscount(tx: Db, input: ConsumeDiscountInput): Prom
     WHERE d.id = ${input.discountId} AND d."isActive"
       AND (d."startsAt" IS NULL OR d."startsAt" <= ${input.now}::timestamptz AT TIME ZONE 'utc')
       AND (d."endsAt" IS NULL OR d."endsAt" > ${input.now}::timestamptz AT TIME ZONE 'utc')
+      AND (NOT d."firstOrderOnly" OR NOT EXISTS (
+        SELECT 1 FROM customer_order o
+        WHERE o.id <> ${input.orderId} AND o.status <> 'cancelled' AND o."paymentStatus" NOT IN ('failed', 'cancelled')
+          AND (o."customerId" = ${userId} OR o."loyaltyCustomerId" = ${userId}
+            OR lower(btrim(o.email)) = ANY(${emails}::text[]))))
       AND (d."usageLimit" IS NULL OR d."usageLimit" > (
         SELECT count(*) FROM discount_usage u WHERE u."discountId" = d.id AND u.status = 'active'))
       AND (d."usageLimitPerCustomer" IS NULL OR d."usageLimitPerCustomer" > (

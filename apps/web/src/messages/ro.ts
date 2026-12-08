@@ -4112,9 +4112,6 @@ export const ro = {
       shippingNotCovered: "Cuponul nu acoperă transportul ales.",
       shippingCoveredBy: (code: string, amount: string) =>
         `Cuponul ${code} a acoperit ${amount} din transport.`,
-      minimumLost: "Comanda nu mai atinge valoarea minimă a codului.",
-      changed: (why: string) =>
-        `${why} Am scos cuponul din coș: verifică totalul și confirmă din nou.`,
       reasons: {
         unavailable: "Codul nu poate fi folosit.",
         group_not_allowed: "Codul nu este valabil pentru tipul tău de cont.",
@@ -4325,7 +4322,9 @@ export const ro = {
         CHECKOUT_CONSENT_CHANGED:
           "Termenii și condițiile sau Politica de confidențialitate s-au actualizat. Reîncarcă pagina, citește textele și bifează din nou acordul. Coșul tău a rămas neschimbat.",
         ORDER_TOTAL_CHANGED:
-          "Totalul comenzii s-a schimbat față de cel afișat. L-am actualizat; verifică-l și plasează din nou.",
+          "Totalul comenzii s-a schimbat față de cel afișat. L-am actualizat; verifică-l și plasează din nou. Dacă aveai un cupon, l-am scos din coș.",
+        COUPON_RATE_LIMITED:
+          "Prea multe încercări cu un cupon. Scoate cuponul ca să plasezi comanda fără el sau încearcă din nou mai târziu.",
         ORDER_CART_CHANGED:
           "Coșul s-a schimbat în timp ce plasai comanda. Verifică-l și încearcă din nou.",
         VOUCHER_INVALID: "Cod invalid sau expirat",

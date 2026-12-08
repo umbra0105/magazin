@@ -165,29 +165,68 @@ describe("comanda cu cupon procentual", () => {
       expect(JSON.stringify(audit)).not.toContain(code);
     });
   });
+});
 
-  it("un cod devenit indisponibil după previzualizare oprește comanda, spune de ce și iese de pe coș", async () => {
-    await harness(async (h) => {
-      const row = await discount(h);
-      const owner = await cartWith(h, [{ price: 10_000 }], row.code);
-      const input = await h.input(owner, { expectedCouponMinor: 1_000 });
-      await h.tx.discount.update({ where: { id: row.id }, data: { isActive: false } });
-      const orders = await h.tx.order.count();
-      await expect(h.checkout.place(owner, input)).rejects.toMatchObject({
-        code: "ORDER_COUPON_CHANGED",
-        details: { reason: "unavailable" },
-      });
-      expect(await h.tx.order.count()).toBe(orders);
-      const view = await h.cart.view(owner);
-      expect(view.coupon).toBeUndefined();
-      expect(view.lines).toHaveLength(1);
-    });
+/**
+ * Decizia utilizatorului (2026-12-08): la plasare, orice refuz de cupon sau de total arată la fel, ca răspunsul să nu spună
+ * dacă adresa scrisă a mai comandat. Adresa se judecă ultima, deci nici o cerere stricată altfel nu o deosebește.
+ */
+const REFUSED = {
+  code: "ORDER_TOTAL_CHANGED",
+  message: "Totalul comenzii s-a schimbat față de cel afișat: verifică-l și confirmă din nou",
+  details: undefined,
+};
+const OLD = "client@exemplu.ro";
+
+/** Tot ce se poate vedea dintr-o plasare. */
+const outcomeOf = (placing: Promise<unknown>) =>
+  placing.then(
+    () => "plasată" as const,
+    (error: { code: string; message: string; details?: unknown }) => ({
+      code: error.code,
+      message: error.message,
+      details: error.details,
+    }),
+  );
+
+/** O comandă deja existentă pe adresa «veche», fără cupon. */
+async function earlierOrder(h: Harness) {
+  const owner = await cartWith(h, [{ price: 5_000 }], null);
+  await h.checkout.place(owner, await h.input(owner));
+}
+
+/** Un coș cu codul, trimis de pe adresa dată: răspunsul și ce a rămas în urmă. */
+async function attempt(
+  h: Harness,
+  code: string,
+  email: string,
+  extra: Record<string, unknown> = {},
+  beforePlacing: () => Promise<unknown> = async () => undefined,
+) {
+  const owner = await cartWith(h, [{ price: 10_000 }], code);
+  const input = await h.input(owner, {
+    contact: { email, phone: "0722 123 456" },
+    expectedCouponMinor: 1_000,
+    ...extra,
   });
+  await beforePlacing();
+  const before = await h.tx.order.count();
+  const outcome = await outcomeOf(h.checkout.place(owner, input));
+  const view = await h.cart.view(owner);
+  return {
+    outcome,
+    orders: (await h.tx.order.count()) - before,
+    coupon: view.coupon?.code ?? null,
+    lines: view.lines.length,
+  };
+}
 
-  it("doar prima comandă: previzualizarea unui oaspete nu spune nimic despre adresa scrisă; plasarea o oprește", async () => {
+const refusedAttempt = { outcome: REFUSED, orders: 0, coupon: null, lines: 1 };
+
+describe("refuzul de la plasare nu spune motivul", () => {
+  it("doar prima comandă: previzualizarea unui oaspete nu spune nimic despre adresa scrisă", async () => {
     await harness(async (h) => {
-      const first = await cartWith(h, [{ price: 5_000 }], null);
-      await h.checkout.place(first, await h.input(first));
+      await earlierOrder(h);
       const code = (await discount(h, { firstOrderOnly: true })).code;
       const owner = await cartWith(h, [{ price: 10_000 }], code);
       const preview = await h.checkout.preview({
@@ -196,14 +235,84 @@ describe("comanda cu cupon procentual", () => {
         offerCode: "demo:courier",
         paymentMethod: "cod",
         // un client care ar trimite și emailul nu află nimic: câmpul nu există în previzualizare
-        ...({ email: "client@exemplu.ro" } as object),
+        ...({ email: OLD } as object),
       });
       expect(preview.coupon?.refusal).toBeNull();
-      const input = await h.input(owner, { expectedCouponMinor: 1_000 });
-      await expect(h.checkout.place(owner, input)).rejects.toMatchObject({
-        code: "ORDER_COUPON_CHANGED",
-        details: { reason: "first_order_only" },
+    });
+  });
+
+  it("total greșit: adresa veche și cea nouă primesc același răspuns și același coș", async () => {
+    await harness(async (h) => {
+      await earlierOrder(h);
+      const code = (await discount(h, { firstOrderOnly: true })).code;
+      const old = await attempt(h, code, OLD, { expectedTotalMinor: 1 });
+      const fresh = await attempt(h, code, "altcineva@exemplu.ro", { expectedTotalMinor: 1 });
+      expect(old).toEqual(refusedAttempt);
+      expect(fresh).toEqual(refusedAttempt);
+    });
+  });
+
+  it("o cerere stricată altfel primește aceeași eroare, indiferent de adresă", async () => {
+    await harness(async (h) => {
+      await earlierOrder(h);
+      const code = (await discount(h, { firstOrderOnly: true })).code;
+      // metoda de plată se verifică după reducere: aici o adresă judecată prea devreme s-ar vedea
+      const broken = { paymentMethod: "card", expectedTotalMinor: 1 };
+      const old = await attempt(h, code, OLD, broken);
+      const fresh = await attempt(h, code, "altcineva@exemplu.ro", broken);
+      expect(old).toEqual(fresh);
+      expect(old.orders).toBe(0);
+      expect(old.outcome).not.toEqual(REFUSED);
+    });
+  });
+
+  it("total corect: adresa veche primește exact refuzul de total, cea nouă comandă cu reducere", async () => {
+    await harness(async (h) => {
+      await earlierOrder(h);
+      const code = (await discount(h, { firstOrderOnly: true })).code;
+      expect(await attempt(h, code, OLD)).toEqual(refusedAttempt);
+      const fresh = await attempt(h, code, "altcineva@exemplu.ro");
+      expect(fresh).toMatchObject({ outcome: "plasată", orders: 1 });
+    });
+  });
+
+  it("limita pe client: adresa care a folosit codul primește același refuz", async () => {
+    await harness(async (h) => {
+      const code = (await discount(h, { usageLimitPerCustomer: 1 })).code;
+      expect(await attempt(h, code, OLD)).toMatchObject({ outcome: "plasată" });
+      expect(await attempt(h, code, OLD)).toEqual(refusedAttempt);
+      expect(await attempt(h, code, "altcineva@exemplu.ro")).toMatchObject({ outcome: "plasată" });
+    });
+  });
+
+  it.each([
+    ["oprit", { isActive: false }],
+    ["expirat", { endsAt: new Date(NOW.getTime() - 1_000) }],
+    ["cu minim neatins", { minSubtotalMinor: 100_000 }],
+  ])(
+    "un cod %s după previzualizare: același refuz, fără motiv, și iese de pe coș",
+    async (_, change) => {
+      await harness(async (h) => {
+        const row = await discount(h);
+        const result = await attempt(h, row.code, OLD, {}, () =>
+          h.tx.discount.update({ where: { id: row.id }, data: change }),
+        );
+        expect(result).toEqual(refusedAttempt);
       });
+    },
+  );
+
+  it("fără cupon nimic nu se schimbă: totalul greșit păstrează detaliile, cel corect trece", async () => {
+    await harness(async (h) => {
+      const owner = await cartWith(h, [{ price: 10_000 }], null);
+      const wrong = await h.input(owner, { expectedTotalMinor: 1 });
+      const outcome = await outcomeOf(h.checkout.place(owner, wrong));
+      expect(outcome).toMatchObject({
+        code: REFUSED.code,
+        message: REFUSED.message,
+        details: { expectedMinor: 1 },
+      });
+      expect((await h.checkout.place(owner, await h.input(owner))).replayed).toBe(false);
     });
   });
 });

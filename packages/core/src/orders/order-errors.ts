@@ -7,7 +7,6 @@ export const ORDER_ERROR_CODES = [
   "ORDER_CART_CHANGED",
   "ORDER_TOTAL_CHANGED",
   /** Faza 17a: codul de reducere văzut de client nu mai poate fi folosit; comanda nu se plasează. */
-  "ORDER_COUPON_CHANGED",
   /** Faza 16d: acordul a fost dat pe alte versiuni ale paginilor legale decât cele publicate acum. */
   "CHECKOUT_CONSENT_CHANGED",
   /** Rămâne pentru ofertele de plată (`OFFER_DIGITAL_NOT_SUPPORTED`); checkout-ul nu îl mai întoarce din Faza 14c. */

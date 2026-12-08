@@ -199,11 +199,7 @@ describe("plasări simultane cu același cod", () => {
     for (let i = 0; i < 4; i += 1) buyers.push(await ready(row.code, mail(`t${i}`)));
     const { placed, refused } = await placeAll(buyers);
     expect(placed).toHaveLength(1);
-    expect(refused).toEqual([
-      "ORDER_COUPON_CHANGED",
-      "ORDER_COUPON_CHANGED",
-      "ORDER_COUPON_CHANGED",
-    ]);
+    expect(refused).toEqual(["ORDER_TOTAL_CHANGED", "ORDER_TOTAL_CHANGED", "ORDER_TOTAL_CHANGED"]);
     expect(await db.discountUsage.count({ where: { discountId: row.id, status: "active" } })).toBe(
       1,
     );
@@ -229,7 +225,17 @@ describe("plasări simultane cu același cod", () => {
     const buyers = [await ready(row.code, email), await ready(row.code, email.toUpperCase())];
     const { placed, refused } = await placeAll(buyers);
     expect(placed).toHaveLength(1);
-    expect(refused).toEqual(["ORDER_COUPON_CHANGED"]);
+    expect(refused).toEqual(["ORDER_TOTAL_CHANGED"]);
+  });
+
+  it("doar prima comandă: același email din două coșuri deodată, o singură comandă cu reducere", async () => {
+    const row = await discount({ firstOrderOnly: true });
+    const email = mail("prima");
+    const buyers = [await ready(row.code, email), await ready(row.code, email.toUpperCase())];
+    const { placed, refused } = await placeAll(buyers);
+    expect(placed).toHaveLength(1);
+    expect(refused).toEqual(["ORDER_TOTAL_CHANGED"]);
+    expect(await db.discountUsage.count({ where: { discountId: row.id } })).toBe(1);
   });
 
   it("dublu clic pe aceeași comandă: o singură utilizare", async () => {
