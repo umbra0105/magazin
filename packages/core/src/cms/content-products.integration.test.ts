@@ -35,6 +35,18 @@ async function product(
   });
 }
 
+/**
+ * Fiecare rezultat are exact `id`, `sku`, `title`, iar niciunul nu este costul de test. Comparația e pe VALOAREA întreagă:
+ * identificatorii și SKU-urile sunt aleatoare și pot conține din întâmplare cifrele costului.
+ */
+function expectOnlyPublicFields(rows: readonly object[]) {
+  for (const row of rows) {
+    expect(Object.keys(row).sort()).toEqual(["id", "sku", "title"]);
+    expect(Object.values(row)).not.toContain(4321);
+    expect(Object.values(row)).not.toContain("4321");
+  }
+}
+
 describe("căutarea produselor pentru un bloc", () => {
   it("găsește după nume, fără diacritice și fără diferență de majuscule, în ordinea numelor", async () => {
     await run(async (c) => {
@@ -73,12 +85,21 @@ describe("căutarea produselor pentru un bloc", () => {
   it("întoarce cel mult 12 rezultate, fiecare doar cu id, titlu și SKU", async () => {
     await run(async (c) => {
       const tag = uid();
-      for (let i = 0; i < 14; i += 1) await product(c.tx, `Serie ${tag} ${i}`);
+      // Primul rezultat are un SKU care conține din întâmplare cifrele costului, ca rularea CI #317 de pe `main`.
+      await product(c.tx, `Serie ${tag} 0`, { sku: `CP-0432112463-${tag}` });
+      for (let i = 1; i < 14; i += 1) await product(c.tx, `Serie ${tag} ${i}`);
       const found = await c.pages.searchProducts(c.editor, tag);
       expect(found).toHaveLength(12);
-      expect(Object.keys(found[0]!).sort()).toEqual(["id", "sku", "title"]);
-      expect(JSON.stringify(found)).not.toContain("4321");
+      expectOnlyPublicFields(found);
     });
+  });
+
+  it("verificarea rezultatelor prinde un cost scăpat, ca număr, ca text sau pe un câmp în plus", () => {
+    const clean = { id: "a", sku: "CP-0432112463", title: "Serie 4321 b" };
+    expectOnlyPublicFields([clean]);
+    expect(() => expectOnlyPublicFields([{ ...clean, costPrice: 4321 }])).toThrow();
+    expect(() => expectOnlyPublicFields([clean, { ...clean, title: "4321" }])).toThrow();
+    expect(() => expectOnlyPublicFields([{ ...clean, sku: 4321 }])).toThrow();
   });
 
   it("produsele alese se citesc în ordinea aleasă, și cele șterse (ca să poată fi scoase); un id dispărut lipsește", async () => {
