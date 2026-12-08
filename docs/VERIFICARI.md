@@ -39,6 +39,10 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 17a — Cupoane de reducere
+
+Faza e în lucru; pașii se completează înainte de `verify:full`, din raportul 🏁.
+
 ## Mini-faza `utilizatori-roluri` — Utilizatori și roluri în administrare
 
 **Pornire:** oprește serverul de dezvoltare (Ctrl+C); `npm.cmd run db:backup`; `cd X:\360\magazin\packages\db`; `npm.cmd run db:deploy` (migrația nouă `20261207160000_admin_invitations`, doar un tabel nou); `cd X:\360\magazin`; `npm.cmd run db:seed` (dă `media.write` Managerului și `media.delete` rolurilor Admin și Editor; până atunci acestea două nu pot șterge fișiere); `npm.cmd run dev:web`. Adresa: `http://localhost:3000`. Contul: proprietarul magazinului.
