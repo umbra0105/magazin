@@ -5,6 +5,7 @@ import { AnnouncementSlot } from "./announcement-slot";
 import { CheckoutHeader } from "./checkout-header";
 import { ConsentBanner } from "./consent-banner";
 import { ConsentGate } from "./consent-gate";
+import { NewsletterForm } from "./newsletter/newsletter-form";
 import { StoreFooter } from "./store-footer";
 import { StoreHeader } from "./store-header";
 
@@ -78,6 +79,7 @@ export function StorefrontShell({
           legalLinks={chrome.menus["footer-legal"]}
           year={year}
           variant={chrome.footerVariant}
+          newsletter={chrome.newsletter ? <NewsletterForm /> : null}
         />
       )}
       {consent ? (

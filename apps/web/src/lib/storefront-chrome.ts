@@ -46,6 +46,8 @@ export interface StorefrontChrome {
   logoUrl: string | null;
   menu: MenuNode[];
   slots: HeaderSlots;
+  /** Flag-ul `newsletter`: formularul de înscriere din subsol (Faza 17c). */
+  newsletter: boolean;
   container: ContainerWidth;
   headerVariant: HeaderVariant;
   footerVariant: FooterVariant;
@@ -83,6 +85,7 @@ const defaults = (): ChromeBase => ({
   logoUrl: null,
   menu: [],
   slots: headerSlots({ wishlistFlag: false, readiness: STOREFRONT_READINESS }),
+  newsletter: false,
   container: "xl",
   headerVariant: "default",
   footerVariant: "default",
@@ -153,22 +156,32 @@ async function loadChromeBase(): Promise<ChromeBase> {
 async function readStorefrontChrome(): Promise<ChromeBase> {
   {
     const settings = getSettings();
-    const [general, company, legal, appearance, branding, wishlistFlag, categories] =
-      await Promise.all([
-        settings.getGroup("general"),
-        settings.getGroup("company"),
-        settings.getGroup("legal"),
-        settings.getGroup("appearance"),
-        getBranding().getConfig(),
-        getFeatureFlags().isEnabled("wishlist"),
-        createPrismaMenuStore(getDb(), { storage: getStorage() }).listCategories(),
-      ]);
+    const [
+      general,
+      company,
+      legal,
+      appearance,
+      branding,
+      wishlistFlag,
+      newsletterFlag,
+      categories,
+    ] = await Promise.all([
+      settings.getGroup("general"),
+      settings.getGroup("company"),
+      settings.getGroup("legal"),
+      settings.getGroup("appearance"),
+      getBranding().getConfig(),
+      getFeatureFlags().isEnabled("wishlist"),
+      getFeatureFlags().isEnabled("newsletter"),
+      createPrismaMenuStore(getDb(), { storage: getStorage() }).listCategories(),
+    ]);
     return {
       storeName: general.storeName,
       tagline: general.storeTagline,
       logoUrl: branding.logoUrl,
       menu: buildMenuTree(categories, { maxLevels: MENU_LEVELS }),
       slots: headerSlots({ wishlistFlag, readiness: STOREFRONT_READINESS }),
+      newsletter: newsletterFlag,
       container: containerWidthOf(appearance.containerWidth),
       headerVariant: headerVariantOf(appearance.headerVariant),
       footerVariant: footerVariantOf(appearance.footerVariant),

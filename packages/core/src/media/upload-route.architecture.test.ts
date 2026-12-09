@@ -34,6 +34,10 @@ const EXCEPTIONS: Readonly<Record<string, string>> = {
     "«Anunță-mă când revine»: public (fără sesiune), verifică originea cererii, are capcană pentru roboți, limită pe IP și plafoane în serviciu; fără fișiere",
   "apps/web/src/app/api/contact/route.ts":
     "formularul de contact (Faza 16c): public (fără sesiune), verifică originea cererii, corp mic, iar capcana, jetonul de timp, limitele pe IP și pe email și validarea strictă sunt în `ContactService`; răspuns identic pentru primit, spam și capcană; fără fișiere",
+  "apps/web/src/app/api/newsletter/route.ts":
+    "înscrierea la newsletter (Faza 17c): public (fără sesiune), verifică originea cererii, corp mic, 404 cu funcția oprită; capcana, limitele pe IP și pe adresă, validarea și răspunsul identic pentru orice adresă sunt în `NewsletterService`; fără fișiere",
+  "apps/web/src/app/api/dezabonare-newsletter/[token]/route.ts":
+    "dezabonarea cu un click din clientul de email (RFC 8058, Faza 17c): server-la-server, fără sesiune și fără origine de browser; singura autorizare e jetonul semnat din adresă (HMAC cu cheie derivată din APP_KEY, fără el nu se poate forma), iar efectul e doar oprirea mesajelor, idempotent; funcționează mereu, cu orice flag oprit; GET nu face nimic (405)",
   "apps/web/src/app/api/webhooks/payments/[provider]/route.ts":
     "webhook de plată (Faza 10): server-la-server, fără sesiune și fără origine de browser; singura autentificare e semnătura procesatorului, verificată în timp constant pe corpul brut (fără semnătură validă: respins, înregistrat fără conținut și fără niciun efect); corp limitat; fără fișiere. Păzit de testul de arhitectură `payments`",
   "apps/web/src/app/api/cont/digital/acces/route.ts":

@@ -39,12 +39,21 @@ export default async function UnsubscribeReviewsPage({
     <Container className="flex max-w-2xl flex-col gap-4 py-12" data-review-unsubscribe={outcome}>
       <h1 className="heading-display text-3xl">{done ? m.done : m.invalid}</h1>
       <p className="text-ink-secondary">{done ? m.doneHelp : m.invalidHelp}</p>
+      <p className="text-sm text-ink-secondary" data-review-unsubscribe-marketing-note>
+        {m.marketingNote}
+      </p>
       <div className="flex flex-wrap gap-4">
         <Link href="/" className="underline underline-offset-2 hover:no-underline">
           {m.toShop}
         </Link>
         <Link href="/cont/recenzii" className="underline underline-offset-2 hover:no-underline">
           {m.toAccount}
+        </Link>
+        <Link
+          href="/cont/date-personale"
+          className="underline underline-offset-2 hover:no-underline"
+        >
+          {m.toPersonalData}
         </Link>
       </div>
     </Container>

@@ -22,6 +22,8 @@ export interface AccountConsentInput {
   optIn: boolean;
   now: Date;
   settings: NewsletterSettings;
+  /** De unde vine decizia: preferința din cont (implicit) sau bifa de la comandă. */
+  source?: "account" | "checkout";
 }
 
 export interface AccountConsentResult {
@@ -38,6 +40,7 @@ export async function syncAccountConsent(
   input: AccountConsentInput,
 ): Promise<AccountConsentResult> {
   const { userId, optIn, now, settings } = input;
+  const source = input.source ?? "account";
   const user = await tx.user.findUnique({
     where: { id: userId },
     select: { email: true, emailVerified: true, anonymizedAt: true },
@@ -75,7 +78,7 @@ export async function syncAccountConsent(
   if (user.emailVerified) {
     const data = {
       status: "confirmed",
-      source: "account",
+      source,
       userId,
       consentText: MARKETING_CONSENT_TEXT,
       consentAt: now,
@@ -99,7 +102,7 @@ export async function syncAccountConsent(
         email,
         userId,
         status: "pending",
-        source: "account",
+        source,
         consentText: MARKETING_CONSENT_TEXT,
         consentAt: now,
         lastConfirmationSentAt: settings.featureOn ? now : null,
@@ -116,7 +119,7 @@ export async function syncAccountConsent(
     data: flip
       ? {
           status: "pending",
-          source: "account",
+          source,
           userId,
           consentText: MARKETING_CONSENT_TEXT,
           consentAt: now,

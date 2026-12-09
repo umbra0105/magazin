@@ -18,6 +18,7 @@ import { adminBannersRo } from "./admin-banners-ro";
 import { adminDiscountsRo } from "./admin-discounts-ro";
 import { adminReviewsRo } from "./admin-reviews-ro";
 import { reviewsRo } from "./reviews-ro";
+import { newsletterRo } from "./newsletter-ro";
 import { adminBlogRo } from "./admin-blog-ro";
 import { adminContactRo } from "./admin-contact-ro";
 import { adminFaqRo } from "./admin-faq-ro";
@@ -38,6 +39,7 @@ const hotspoturi = (n: number): string => countOf(n, "hotspot", "hotspot-uri", "
 export const ro = {
   /** Recenziile de produs (Faza 17b): vitrina, contul și formularul; textele stau în `reviews-ro.ts`. */
   reviews: reviewsRo,
+  newsletter: newsletterRo,
   /** Contul clientului și retururile (Faza 14): textele stau în `account-ro.ts`. */
   account: accountRo,
   /** Produsele digitale (Faza 14b): pagina produsului, biblioteca clientului, erorile accesului; textele stau în `digital-ro.ts`. */

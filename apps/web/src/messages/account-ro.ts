@@ -1,3 +1,4 @@
+import { MARKETING_CONSENT_TEXT } from "@ecom/shared/marketing-constants";
 /**
  * Textele contului clientului și ale retururilor (Faza 14): meniul contului, dashboard, comenzi, adrese, retururi, favorite, date
  * personale. Codurile de eroare ale serviciilor (`ACCOUNT_*`, `RETURN_*`, `WISHLIST_*`) se traduc aici, niciodată în cod. Nicio
@@ -402,7 +403,8 @@ export const accountRo = {
     passwordFailed: "Nu am putut schimba parola. Încearcă din nou.",
     changePassword: "Schimbă parola",
     serviceEmails: "Emailurile despre comenzile tale sunt mesaje de serviciu și se trimit mereu.",
-    marketing: "Vreau să primesc oferte și noutăți pe email",
+    // textul acordului e CEL salvat la decizie (Faza 17c): acoperă și mementourile despre produsele rămase în coș
+    marketing: MARKETING_CONSENT_TEXT,
     marketingHelp: "Implicit oprit. Te poți răzgândi oricând.",
     marketingSaved: "Preferința a fost salvată.",
     exportText:

@@ -22,6 +22,7 @@ import {
 import { toCheckoutPreviewDto, type CheckoutPreviewDto } from "@/lib/checkout-dto";
 import { discountAttempts } from "@/lib/discount-attempts";
 import { isDomainError } from "@/lib/domain-error";
+import { subscribeFromPlacedOrder } from "@/lib/newsletter";
 import { getCardPayments } from "@/lib/payments";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { voucherAttempts } from "@/lib/voucher-attempts";
@@ -175,7 +176,11 @@ function fail(
 }
 
 /** Plasează comanda. Totalul, livrarea, metoda de plată și textul acordului se verifică din nou pe server. */
-export async function placeOrderAction(input: unknown): Promise<PlaceActionResult> {
+export async function placeOrderAction(
+  input: unknown,
+  extras?: unknown,
+): Promise<PlaceActionResult> {
+  const wantsNewsletter = z.object({ newsletter: z.literal(true) }).safeParse(extras).success;
   if (!(await allowCheckoutRequest("place"))) return fail("rateLimited");
   const hasVoucher =
     typeof input === "object" &&
@@ -197,6 +202,8 @@ export async function placeOrderAction(input: unknown): Promise<PlaceActionResul
     }
     const result = await getCheckoutService().place(owner, input);
     await setOrderAccessCookie(result.orderId);
+    // bifa de newsletter (opțională, nepre-bifată): după plasare, în afara comenzii; nu poate strica comanda
+    if (wantsNewsletter) await subscribeFromPlacedOrder(result.orderId);
     if (result.paymentId) {
       // card: pornirea plăților se face în afara tranzacției de plasare, cu timp limită; la eșec comanda rămâne în așteptare
       const started = await getCardPayments().initiate(result.paymentId);

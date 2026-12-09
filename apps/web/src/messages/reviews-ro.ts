@@ -147,5 +147,9 @@ export const reviewsRo = {
     invalidHelp: "Poți opri cererile și din contul tău, la «Recenziile mele».",
     toShop: "Înapoi în magazin",
     toAccount: "Mergi în cont",
+    // Faza 17c: cererile de recenzie sunt separate de newsletter și de mementourile de coș (fiecare are dezabonarea lui)
+    marketingNote:
+      "Aceasta oprește doar cererile de recenzie. Ofertele, noutățile și mementourile despre coș se opresc separat: din linkul de dezabonare din acele mesaje sau din contul tău, la «Date personale».",
+    toPersonalData: "Date personale",
   },
 } as const;

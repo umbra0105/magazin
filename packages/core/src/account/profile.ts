@@ -87,6 +87,7 @@ export async function setMarketingConsent(
   userId: string,
   optIn: boolean,
   now: Date,
+  source: "account" | "checkout" = "account",
 ): Promise<void> {
   const decision = {
     marketingOptIn: optIn,
@@ -103,6 +104,7 @@ export async function setMarketingConsent(
       userId,
       optIn,
       now,
+      source,
       settings: await readNewsletterSettings(tx),
     });
   });

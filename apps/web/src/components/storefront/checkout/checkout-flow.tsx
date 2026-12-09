@@ -28,6 +28,7 @@ import { VoucherChoice } from "./voucher-choice";
 
 const m = getMessages().storefront.checkout;
 const md = getMessages().digital.checkout;
+const mn = getMessages().newsletter.checkout;
 
 type StepId = "contact" | "delivery" | "shipping" | "billing" | "payment" | "review";
 const PHYSICAL_STEPS: StepId[] = [
@@ -80,6 +81,8 @@ interface Values {
   voucherCode: string;
   /** Bifa de la cumpărarea unui voucher cadou: separată de Termeni, nepre-bifată. */
   voucherConsent: boolean;
+  /** Bifa «oferte și noutăți» (Faza 17c): opțională, nepre-bifată; nu se păstrează în ciornă. */
+  newsletter: boolean;
 }
 
 const EMPTY: Values = {
@@ -106,6 +109,7 @@ const EMPTY: Values = {
   loyaltyPoints: 0,
   voucherCode: "",
   voucherConsent: false,
+  newsletter: false,
 };
 
 const DRAFT_KEY = "ecom.checkout.v1";
@@ -129,6 +133,8 @@ export interface CheckoutFlowProps {
   initialPointsNote: string | null;
   /** Faza 15c: coșul cumpără un voucher cadou (are bifa lui); `only` = doar vouchere cadou. */
   giftVoucher: { consent: { text: string; version: string }; only: boolean } | null;
+  /** Faza 17c: se oferă bifa «oferte și noutăți» (funcția pornită și clientul nu e deja abonat). */
+  newsletterOffer: boolean;
 }
 
 type CuiState =
@@ -155,6 +161,7 @@ function readDraft(): Values | null {
       loyaltyPoints: 0,
       voucherCode: "",
       voucherConsent: false,
+      newsletter: false,
     };
   } catch {
     return null;
@@ -456,48 +463,58 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
       postalCode: v.postalCode.trim(),
     });
     try {
-      const result = await placeOrderAction({
-        idempotencyKey: keyRef.current,
-        expectedTotalMinor: data.totals.totalMinor,
-        contact: { email: values.email.trim(), phone: values.phone.trim() },
-        // coșul 100% digital: fără adresă și fără ofertă de livrare (facturarea are adresă proprie)
-        ...(digitalOnly ? {} : { shipping: address(values), shippingOfferCode: values.offerCode }),
-        billing:
-          values.billingSame && !digitalOnly
-            ? { sameAsShipping: true }
-            : { sameAsShipping: false, address: address(values.billing) },
-        company: values.isCompany
-          ? {
-              name: values.companyName.trim(),
-              vatId: values.vatId.trim(),
-              ...(values.tradeRegisterNo.trim()
-                ? { tradeRegisterNo: values.tradeRegisterNo.trim() }
-                : {}),
-            }
-          : null,
-        paymentMethod: values.paymentMethod,
-        ...(values.loyaltyPoints > 0 ? { loyaltyPoints: values.loyaltyPoints } : {}),
-        // suma trimisă e cea afișată: dacă serverul calculează alta, comanda nu se plasează
-        ...(values.voucherCode && data.voucher?.amountMinor
-          ? { voucher: { code: values.voucherCode, expectedAmountMinor: data.voucher.amountMinor } }
-          : {}),
-        ...(giftConsent && values.voucherConsent
-          ? { voucherConsent: { accepted: true, version: giftConsent.version } }
-          : {}),
-        // reducerea văzută: dacă codul nu o mai dă, comanda nu se plasează
-        ...(data.coupon?.amountMinor ? { expectedCouponMinor: data.coupon.amountMinor } : {}),
-        ...(values.note.trim() ? { customerNote: values.note.trim() } : {}),
-        installation: {
-          requested: values.installRequested,
-          ...(values.installRequested && values.installNote.trim()
-            ? { note: values.installNote.trim() }
+      const result = await placeOrderAction(
+        {
+          idempotencyKey: keyRef.current,
+          expectedTotalMinor: data.totals.totalMinor,
+          contact: { email: values.email.trim(), phone: values.phone.trim() },
+          // coșul 100% digital: fără adresă și fără ofertă de livrare (facturarea are adresă proprie)
+          ...(digitalOnly
+            ? {}
+            : { shipping: address(values), shippingOfferCode: values.offerCode }),
+          billing:
+            values.billingSame && !digitalOnly
+              ? { sameAsShipping: true }
+              : { sameAsShipping: false, address: address(values.billing) },
+          company: values.isCompany
+            ? {
+                name: values.companyName.trim(),
+                vatId: values.vatId.trim(),
+                ...(values.tradeRegisterNo.trim()
+                  ? { tradeRegisterNo: values.tradeRegisterNo.trim() }
+                  : {}),
+              }
+            : null,
+          paymentMethod: values.paymentMethod,
+          ...(values.loyaltyPoints > 0 ? { loyaltyPoints: values.loyaltyPoints } : {}),
+          // suma trimisă e cea afișată: dacă serverul calculează alta, comanda nu se plasează
+          ...(values.voucherCode && data.voucher?.amountMinor
+            ? {
+                voucher: {
+                  code: values.voucherCode,
+                  expectedAmountMinor: data.voucher.amountMinor,
+                },
+              }
+            : {}),
+          ...(giftConsent && values.voucherConsent
+            ? { voucherConsent: { accepted: true, version: giftConsent.version } }
+            : {}),
+          // reducerea văzută: dacă codul nu o mai dă, comanda nu se plasează
+          ...(data.coupon?.amountMinor ? { expectedCouponMinor: data.coupon.amountMinor } : {}),
+          ...(values.note.trim() ? { customerNote: values.note.trim() } : {}),
+          installation: {
+            requested: values.installRequested,
+            ...(values.installRequested && values.installNote.trim()
+              ? { note: values.installNote.trim() }
+              : {}),
+          },
+          consent: { accepted: true, version: props.consent.version },
+          ...(props.digital.present && props.digitalConsent
+            ? { digitalConsent: { accepted: true, version: props.digitalConsent.version } }
             : {}),
         },
-        consent: { accepted: true, version: props.consent.version },
-        ...(props.digital.present && props.digitalConsent
-          ? { digitalConsent: { accepted: true, version: props.digitalConsent.version } }
-          : {}),
-      });
+        props.newsletterOffer && values.newsletter ? { newsletter: true } : undefined,
+      );
       if (result.ok) {
         try {
           window.localStorage.removeItem(DRAFT_KEY);
@@ -1334,6 +1351,25 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                     {errors["voucherConsent"]}
                   </p>
                 ) : null}
+              </div>
+            ) : null}
+            {props.newsletterOffer ? (
+              <div className="flex flex-col gap-2" data-newsletter-optin>
+                <label className="flex min-h-11 items-start gap-3">
+                  <input
+                    id={`${base}-newsletter`}
+                    type="checkbox"
+                    name="newsletter"
+                    checked={values.newsletter}
+                    aria-describedby={`${base}-newsletter-help`}
+                    onChange={(e) => set({ newsletter: e.target.checked })}
+                    className="mt-1 size-5 shrink-0 accent-brand"
+                  />
+                  <span data-newsletter-optin-text>{mn.label}</span>
+                </label>
+                <p id={`${base}-newsletter-help`} className="text-sm text-ink-secondary">
+                  {mn.help}
+                </p>
               </div>
             ) : null}
             <div className="flex flex-col gap-2">
