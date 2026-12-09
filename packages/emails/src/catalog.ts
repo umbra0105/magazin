@@ -1076,19 +1076,44 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
   ).map(([key, label, heading, intro]): TemplateDefinition => ({
     key,
     label,
-    description: "Șablon înregistrat; declanșatorul și dezabonarea vin în Faza 17 (marketing).",
+    description:
+      "Trimis doar clienților cu cont care au bifat «oferte și noutăți» și au un coș nemodificat de la ultima reamintire; nu se trimite după o comandă plasată, dacă acordul a fost retras sau dacă produsele nu mai sunt disponibile. Emailul numește cel mult trei produse, fără prețuri și fără cupon, și conține mereu linkul de dezabonare (nu se poate scoate prin suprascriere). Momentele (implicit după 1 oră, 24 de ore și 72 de ore) se schimbă din «Coș abandonat».",
     audience: "customer",
-    wired: false,
-    phaseNote: "Declanșatorul se leagă în Faza 17 (marketing, cu dezabonare).",
-    variables: [COMMON.magazin, COMMON.client, COMMON.link],
+    wired: true,
+    phaseNote: null,
+    variables: [
+      COMMON.magazin,
+      COMMON.client,
+      v(
+        "produse",
+        "Până la trei produse din coș, separate prin virgulă",
+        "Pompă de căldură X, Filtru Y",
+      ),
+      v("link", "Linkul către coș", "https://magazin.exemplu/cos"),
+      v(
+        "dezabonare",
+        "Linkul de dezabonare (semnat, fără termen)",
+        "https://magazin.exemplu/dezabonare-newsletter/exemplu",
+      ),
+    ],
     defaultSubject: `${heading} – {{magazin}}`,
     heading,
     preview: heading,
     defaultIntro: intro,
-    build: (context) =>
-      context.vars["link"]
-        ? [{ type: "button", label: "Înapoi la coș", link: context.vars["link"] }]
-        : [],
+    build: (context) => [
+      ...(context.vars["produse"] ? [para(`În coș ai: ${context.vars["produse"]}.`)] : []),
+      ...trackButton(context, "Înapoi la coș"),
+      ...(context.vars["dezabonare"]
+        ? ([
+            {
+              type: "link",
+              text: "Nu mai vrei astfel de mesaje?",
+              label: "Dezabonează-te",
+              link: context.vars["dezabonare"],
+            },
+          ] as EmailBlock[])
+        : []),
+    ],
   })),
   {
     key: "marketing.review_request",

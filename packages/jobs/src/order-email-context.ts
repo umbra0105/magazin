@@ -7,9 +7,11 @@ import {
   isStockAlertRecipient,
   INVOICE_ALERT_TEMPLATE,
   LOYALTY_WARNING_TEMPLATE,
+  ABANDONED_CART_TEMPLATES,
   NEWSLETTER_CONFIRM_TEMPLATE,
   NEWSLETTER_WELCOME_TEMPLATE,
   REVIEW_REQUEST_TEMPLATE,
+  prepareAbandonedCartEmail,
   prepareNewsletterConfirmEmail,
   prepareNewsletterWelcomeEmail,
   prepareReviewRequestEmail,
@@ -457,6 +459,35 @@ export async function buildOrderEmailContext(
           link: `${base}/`,
           dezabonare: prepared.unsubscribeLink,
         },
+        merchant,
+        legal,
+        order: null,
+      },
+    };
+  }
+
+  // mementourile de coș abandonat (Faza 17c): totul se reverifică la trimitere (funcția, acordul, coșul, comanda, produsele)
+  if ((ABANDONED_CART_TEMPLATES as readonly string[]).includes(dispatch.template)) {
+    if (!env.appKey) return { kind: "skip", reason: "cheia aplicației lipsește" };
+    const prepared = await prepareAbandonedCartEmail(env.db, {
+      reminderId: typeof data["reminderId"] === "string" ? data["reminderId"] : "",
+      recipient: dispatch.recipient,
+      appKey: env.appKey,
+      appUrl: env.appUrl,
+      now: env.now(),
+    });
+    if (prepared.kind === "skip") return prepared;
+    // pasul din rând trebuie să fie cel al șablonului cerut (un rând de memento nu poate trimite alt pas decât al lui)
+    if (dispatch.template !== ABANDONED_CART_TEMPLATES[prepared.step - 1]) {
+      return { kind: "skip", reason: "șablonul nu corespunde pasului" };
+    }
+    return {
+      kind: "ready",
+      definition,
+      to: prepared.to,
+      headers: prepared.headers,
+      context: {
+        vars: { magazin: store.storeName, ...prepared.vars },
         merchant,
         legal,
         order: null,

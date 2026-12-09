@@ -23,6 +23,7 @@ import { startOfferJobsFromEnv } from "./offer-jobs";
 import { startShippingJobsFromEnv } from "./shipping-jobs";
 import { startInvoiceJobsFromEnv } from "./invoice-jobs";
 import { startOrderEmailJobsFromEnv } from "./order-email-jobs";
+import { startAbandonedCartJobsFromEnv } from "./abandoned-cart-jobs";
 import { startReviewJobsFromEnv } from "./review-jobs";
 
 try {
@@ -53,6 +54,7 @@ const invoiceJobs = startInvoiceJobsFromEnv();
 const blogJobs = startBlogJobsFromEnv();
 const contactJobs = startContactJobsFromEnv();
 const reviewJobs = startReviewJobsFromEnv();
+const abandonedCartJobs = startAbandonedCartJobsFromEnv();
 logger.info(
   {
     queues: [
@@ -87,6 +89,7 @@ async function shutdown(signal: string): Promise<void> {
     blogJobs.close();
     contactJobs.close();
     reviewJobs.close();
+    abandonedCartJobs.close();
     await paymentJobs.close();
     await invoiceJobs.close();
     await orderEmailJobs.close();

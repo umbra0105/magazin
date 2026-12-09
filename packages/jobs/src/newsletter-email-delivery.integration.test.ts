@@ -1,9 +1,12 @@
 import { afterAll, describe, expect, it } from "vitest";
 import {
+  abandonedCartSettingsFrom,
   claimDispatch,
   enqueueDispatches,
   issueWelcomeCoupon,
   newsletterSettingsFrom,
+  queueAbandonedCartReminders,
+  setMarketingConsent,
   type Db,
   type MailerConfig,
 } from "@ecom/core";
@@ -246,6 +249,115 @@ describe("emailul de bun venit cu cupon", () => {
       await run(dispatch.id);
       expect(sent).toHaveLength(1);
       expect(await claimDispatch(tx as Db, dispatch.id, NOW)).toBeNull();
+    });
+  });
+});
+
+describe("mementoul de coș abandonat", () => {
+  async function reminder(tx: TestTx) {
+    const warehouse =
+      (await tx.warehouse.findFirst({ where: { isDefault: true } })) ??
+      (await tx.warehouse.create({
+        data: {
+          code: `w_${Math.random().toString(36).slice(2, 8)}`,
+          name: "Depozit",
+          isDefault: true,
+        },
+      }));
+    void warehouse;
+    await tx.featureFlag.upsert({
+      where: { key: "abandonedCart" },
+      create: { key: "abandonedCart", enabled: true },
+      update: { enabled: true },
+    });
+    const user = await tx.user.create({
+      data: {
+        id: `u_${Math.random().toString(36).slice(2, 12)}`,
+        name: "Ana Popescu",
+        email: `cos-${Math.random().toString(36).slice(2, 10)}@exemplu.test`,
+        emailVerified: true,
+      },
+    });
+    await setMarketingConsent(tx as Db, user.id, true, new Date(NOW.getTime() - 10 * 86_400_000));
+    const product = await tx.product.create({
+      data: {
+        slug: `p-${Math.random().toString(36).slice(2, 10)}`,
+        title: "Pompă de căldură X",
+        status: "active",
+        type: "physical",
+        manageStock: false,
+        stockStatus: "instock",
+      },
+    });
+    const variant = await tx.productVariant.create({
+      data: {
+        productId: product.id,
+        sku: `S-${Math.random().toString(36).slice(2, 10)}`,
+        price: 10_000,
+        isDefault: true,
+      },
+    });
+    const cart = await tx.cart.create({
+      data: {
+        userId: user.id,
+        expiresAt: new Date(NOW.getTime() + 30 * 86_400_000),
+        items: { create: [{ variantId: variant.id, quantity: 10_000n }] },
+      },
+    });
+    await tx.$executeRaw`UPDATE cart SET "updatedAt" = ${new Date(NOW.getTime() - 120 * 60_000)} WHERE id = ${cart.id}`;
+    await queueAbandonedCartReminders(tx as Db, {
+      now: NOW,
+      settings: abandonedCartSettingsFrom(new Map(), true),
+    });
+    const dispatch = await tx.emailDispatch.findFirstOrThrow({
+      where: { template: "marketing.abandoned_cart_1", recipient: user.email },
+    });
+    return { user, cart, dispatch };
+  }
+
+  it("se trimite cu produsele, butonul spre coș și dezabonarea; fără prețuri și fără cupon; cu antetele de dezabonare", async () => {
+    await inRolledBackTransaction(db, async (tx) => {
+      const { sent, logs, run } = setup(tx);
+      const { user, dispatch } = await reminder(tx);
+      await run(dispatch.id);
+      expect(sent).toHaveLength(1);
+      const message = sent[0]!;
+      expect(message.to).toBe(user.email);
+      expect(message.text).toContain("Pompă de căldură X");
+      expect(message.html).toContain("https://magazin.test/cos");
+      expect(message.text).toMatch(
+        /https:\/\/magazin\.test\/dezabonare-newsletter\/[\w-]+\.[\w-]+/,
+      );
+      expect(message.headers?.["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
+      expect(message.text).not.toMatch(/\d[\d.]*,\d{2}\s*(RON|lei)/i);
+      expect(message.text).not.toMatch(/cupon|reducere/i);
+      expect(logs.join("\n")).not.toContain(user.email);
+    });
+  });
+
+  it("clientul a plasat între timp o comandă: emailul se omite la trimitere", async () => {
+    await inRolledBackTransaction(db, async (tx) => {
+      const { sent, run } = setup(tx);
+      const { cart, dispatch } = await reminder(tx);
+      await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
+      await run(dispatch.id);
+      expect(sent).toHaveLength(0);
+      expect(
+        (await tx.emailDispatch.findUniqueOrThrow({ where: { id: dispatch.id } })).status,
+      ).toBe("skipped");
+    });
+  });
+
+  it("șablonul altui pas decât al rândului nu trimite nimic", async () => {
+    await inRolledBackTransaction(db, async (tx) => {
+      const { sent, run } = setup(tx);
+      const { dispatch } = await reminder(tx);
+      await tx.emailDispatch.update({
+        where: { id: dispatch.id },
+        data: { template: "marketing.abandoned_cart_3" },
+      });
+      await run(dispatch.id);
+      expect(sent).toHaveLength(0);
     });
   });
 });

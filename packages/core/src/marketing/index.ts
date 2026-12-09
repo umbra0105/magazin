@@ -6,3 +6,5 @@ export * from "./newsletter-service";
 export * from "./welcome-coupon";
 export * from "./newsletter-prepare";
 export * from "./checkout-optin";
+export * from "./abandoned-cart-settings";
+export * from "./abandoned-cart";
