@@ -15,7 +15,9 @@ import { PurchasePanel } from "@/components/storefront/catalog/purchase-panel";
 import { SpecsTable } from "@/components/storefront/catalog/specs-table";
 import { DownloadsList, PartsTab } from "@/components/storefront/catalog/product-extras";
 import { DigitalProductSection } from "@/components/storefront/digital/digital-product-section";
+import { ProductRatingLink, ProductReviews } from "@/components/storefront/reviews/product-reviews";
 import { JsonLdScript } from "@/components/storefront/json-ld";
+import { readProductReviews } from "@/lib/review-ratings";
 import { getFeatureFlags } from "@/lib/services";
 import { breadcrumbList, productLd } from "@/lib/structured-data";
 import { renderDescriptionHtml } from "@/lib/rich-text";
@@ -93,6 +95,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const loyaltyOn = await getFeatureFlags().isEnabled("loyalty");
   const product = await getProductCached(resolved.canonical, format, includeDiagram);
   if (!product) notFound();
+  // recenziile (Faza 17b): `null` cu funcția oprită, deci nimic nu apare; cu ea pornită, doar recenziile aprobate
+  const reviewData = await readProductReviews(product.id, "newest", 1);
 
   const descriptionHtml = product.descriptionHtml
     ? await renderDescriptionHtml(product.descriptionHtml)
@@ -206,6 +210,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             <h1 className={`heading-display text-balance ${productTitleSize(product.title)}`}>
               {product.title}
             </h1>
+            {reviewData ? <ProductRatingLink data={reviewData} locale={format.locale} /> : null}
             {product.energyClass ? (
               <div className="mt-1 flex flex-wrap items-center gap-3">
                 <EnergyLabel
@@ -273,6 +278,15 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       </div>
 
       <ProductTabs tabs={tabs} />
+
+      {reviewData ? (
+        <ProductReviews
+          data={reviewData}
+          product={{ id: product.id, slug: product.slug }}
+          storeName={chrome.storeName}
+          locale={format.locale}
+        />
+      ) : null}
 
       {product.compatible.length > 0 ? (
         <section className="flex flex-col gap-6">

@@ -12,6 +12,8 @@ import { getMessages } from "@/messages";
  * ambele așezări, excepția «Favorite», accesibilitatea și HTML-ul de pe server al listei (cel care intră în cache): fără nimic
  * care să depindă de client. Acțiunile de server și cadrul vitrinei sunt înlocuite: aici se verifică doar ce se desenează.
  */
+// recenziile (Faza 17b) sunt oprite în aceste teste: cardurile nu primesc evaluări, iar HTML-ul rămâne cel de dinainte
+vi.mock("@/lib/review-ratings", () => ({ readCardRatings: async () => new Map() }));
 vi.mock("@/app/(storefront)/cos/actions", () => ({}));
 vi.mock("@/app/(storefront)/cont/actions", () => ({}));
 vi.mock("@/lib/storefront-chrome", () => ({

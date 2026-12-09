@@ -39,6 +39,10 @@ export const reviewsRo = {
     sortLabel: "Sortează",
     sort: { newest: "Cele mai noi", best: "Cele mai bune", worst: "Cele mai slabe" },
     listLabel: "Lista recenziilor",
+    starsOf: (stars: number) => `Evaluare ${stars} din 5`,
+    loading: "Se încarcă recenziile…",
+    loadError: "Nu am putut încărca recenziile. Încearcă din nou.",
+    summaryLink: "Vezi recenziile",
     reply: (storeName: string) => `Răspunsul ${storeName}`,
     published: (date: string) => `Publicată pe ${date}`,
     pagination: {
