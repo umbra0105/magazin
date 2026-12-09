@@ -137,7 +137,10 @@ function sources(): SourceFile[] {
   const files: SourceFile[] = [];
   for (const dir of ["apps/web/src", "packages", "scripts"]) walk(join(root, dir), files);
   // fixture-urile de test din `test-utils` pot crea recenzii aprobate prin mașina de stări; nu fac parte din cod de producție
-  return files.filter((file) => !file.path.includes("/test-utils/"));
+  // și suportul testelor E2E (`packages/core/test`), care scrie direct în bază ca să pregătească sau să curețe date de test
+  return files.filter(
+    (file) => !file.path.includes("/test-utils/") && !file.path.includes("/test/"),
+  );
 }
 
 describe("recenzii: scrieri doar prin serviciile lor", () => {
