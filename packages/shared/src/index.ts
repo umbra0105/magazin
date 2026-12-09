@@ -21,3 +21,4 @@ export * from "./invoice-provider";
 export * from "./media-delivery-provider";
 export * from "./legal";
 export * from "./cookies";
+export * from "./xml";
