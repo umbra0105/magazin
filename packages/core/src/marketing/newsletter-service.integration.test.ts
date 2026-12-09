@@ -152,6 +152,8 @@ describe("NewsletterService.subscribe: înscrierea din subsol sau de la comandă
     await run(async (ctx) => {
       const address = email("resend");
       await signup(ctx, address);
+      // ceasul înaintează (cheia din outbox depinde de moment), dar rămânem în fereastra de retrimitere
+      ctx.clock.at = new Date(NOW.getTime() + 60_000);
       await signup(ctx, address);
       expect(await confirmMails(ctx.tx, address)).toHaveLength(1);
       ctx.clock.at = new Date(NOW.getTime() + hours(ctx.settings.confirmationResendHours) + 1000);

@@ -165,6 +165,8 @@ export const COUPON_SURFACE: readonly string[] = [
   "apps/web/src/messages/admin-orders-ro.ts",
   // denumirile rândurilor de reducere de pe factură
   "apps/web/src/messages/admin-invoicing-ro.ts",
+  // cuponul de bun venit al newsletterului (Faza 17c): setările lui și explicațiile din «Marketing»
+  "apps/web/src/messages/admin-marketing-ro.ts",
   "apps/web/src/components/admin/invoicing/invoicing-texts-form.tsx",
   "apps/web/src/app/(admin)/admin/setari/facturare/actions.ts",
   "apps/web/src/app/(admin)/admin/setari/facturare/page.tsx",

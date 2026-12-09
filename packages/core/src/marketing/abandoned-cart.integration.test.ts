@@ -369,6 +369,7 @@ describe("episodul, modificarea coșului și pauza dintre serii", () => {
   it("coșul modificat închide episodul: pasul 2 al episodului vechi nu mai pleacă la trimitere", async () => {
     await inRolledBackTransaction(db, async (tx) => {
       const { customer, cartId } = await ready(tx, 61);
+      await enableFlag(tx);
       await queueAbandonedCartReminders(tx, { now: NOW, settings: settingsOf() });
       const first = (await reminders(tx, cartId))[0]!;
       // clientul schimbă coșul după punerea în coadă a pasului 1
@@ -380,7 +381,7 @@ describe("episodul, modificarea coșului și pauza dintre serii", () => {
         appUrl: APP_URL,
         now: at(6),
       });
-      expect(prepared).toEqual({ kind: "skip", reason: expect.stringContaining("coșul") });
+      expect(prepared).toEqual({ kind: "skip", reason: "coșul s-a modificat sau a dispărut" });
       // iar episodul NOU începe de la ultima modificare: nimic nu e datorat încă
       expect(
         (await queueAbandonedCartReminders(tx, { now: at(6), settings: settingsOf() })).queued,
@@ -515,6 +516,26 @@ describe("reverificarea la trimitere", () => {
       });
       await (change as (tx: TestTx, c: typeof ctx) => Promise<unknown>)(tx, ctx);
       expect((await prepareAbandonedCartEmail(tx, { ...ctx.input, now: at(2) })).kind).toBe("skip");
+    });
+  });
+
+  it("preferința din cont retrasă direct (abonatul rămas confirmat): niciun memento nou, iar cel din coadă se omite", async () => {
+    await inRolledBackTransaction(db, async (tx) => {
+      const ctx = await queued(tx);
+      await tx.customerPreference.update({
+        where: { userId: ctx.customer.id },
+        data: { marketingOptIn: false },
+      });
+      expect((await prepareAbandonedCartEmail(tx, { ...ctx.input, now: at(2) })).kind).toBe("skip");
+      const other = await consenting(tx);
+      const item = await product(tx);
+      const cartId = await cartOf(tx, other.id, [item.variantId], 120);
+      await tx.customerPreference.update({
+        where: { userId: other.id },
+        data: { marketingOptIn: false },
+      });
+      await queueAbandonedCartReminders(tx, { now: NOW, settings: settingsOf() });
+      expect(await reminders(tx, cartId)).toHaveLength(0);
     });
   });
 

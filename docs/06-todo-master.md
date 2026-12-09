@@ -655,15 +655,15 @@ Marketing prin email OPȚIONAL (pachet white-label): două flag-uri noi, oprite 
 3. **Cupon de bun venit:** după confirmarea abonării, abonatul primește UN cupon: cod unic, o singură folosire, doar la prima comandă, valabilitate limitată; procentul și valabilitatea din setări; oprit prin setare.
 4. **Fără pop-up de înscriere** (rămâne amânat).
 
-- [ ] Flag-urile `newsletter` și `abandonedCart`, permisiunile `marketing.read` și `marketing.manage` (Owner, Admin, Manager), setările `newsletter.*` și `abandonedCart.*` cu validare Zod
-- [ ] Schema (doar tabele noi, o migrație aditivă): `NewsletterSubscriber`, `NewsletterWelcomeCoupon`, `AbandonedCartReminder`, cu CHECK-uri explicite și teste «una setată, una nulă»
-- [ ] Serviciile din `packages/core/src/marketing/`: stările abonatului, jetoane semnate de confirmare și de dezabonare (scopuri distincte), înscriere anti-enumerare, sincronizare cont ↔ abonat (o singură sursă de adevăr), dezabonare care merge mereu, chiar și cu flag oprit
-- [ ] Cuponul de bun venit prin serviciile din 17a (unic pe abonat, o singură folosire, doar prima comandă, expirare), emailuri prin coadă cu payload sigilat; șabloanele noi `marketing.newsletter_confirm` și `marketing.newsletter_welcome`
-- [ ] Formularul din subsol, bifa neprebifată din checkout, paginile de confirmare și de dezabonare (cu explicația despre cererile de recenzie), textul acordului din cont extins la mementourile de coș
-- [ ] Coș abandonat: job periodic, trei emailuri (implicit la 1 oră, 24 de ore și 72 de ore), episod și pași idempotenți, reverificare la trimitere, fără prețuri și fără cupon în email
-- [ ] Admin «Marketing»: «Abonați» (listă, filtre, «Dezabonează», «Șterge», export CSV prin `toCsv`) și «Coș abandonat» (setări, contoare); audit fără email și fără cod de cupon
-- [ ] Exportul și ștergerea datelor unui cont includ abonarea și mementourile
-- [ ] E2E pe build de producție, mutanți (cel puțin 22), capturi la 390 și 1440 px în ambele teme, `docs/VERIFICARI.md`
+- [x] Flag-urile `newsletter` și `abandonedCart`, permisiunile `marketing.read` și `marketing.manage` (Owner, Admin, Manager), setările `newsletter.*` și `abandonedCart.*` cu validare Zod _(`d5208d5`; permisiunile în matricea din `docs/04`, setările cu chei de două niveluri: `newsletter.welcomeEnabled` etc.)_
+- [x] Schema (doar tabele noi, o migrație aditivă): `NewsletterSubscriber`, `NewsletterWelcomeCoupon`, `AbandonedCartReminder`, cu CHECK-uri explicite și teste «una setată, una nulă» _(`af37e4d`; 46 de teste de constrângeri, 20 pică fără CHECK-uri)_
+- [x] Serviciile din `packages/core/src/marketing/`: stările abonatului, jetoane semnate de confirmare și de dezabonare (scopuri distincte), înscriere anti-enumerare, sincronizare cont ↔ abonat (o singură sursă de adevăr), dezabonare care merge mereu, chiar și cu flag oprit _(`104c12d`; 83 de teste pe Postgres real, cu cereri simultane)_
+- [x] Cuponul de bun venit prin serviciile din 17a (unic pe abonat, o singură folosire, doar prima comandă, expirare), emailuri prin coadă cu payload sigilat; șabloanele noi `marketing.newsletter_confirm` și `marketing.newsletter_welcome` _(`234ece0`; cale internă minimă în `discounts/`, cuponul unic pe abonat sub concurență)_
+- [x] Formularul din subsol, bifa neprebifată din checkout, paginile de confirmare și de dezabonare (cu explicația despre cererile de recenzie), textul acordului din cont extins la mementourile de coș _(`944e62a`; GET arată butonul, POST acționează; dezabonare cu un click RFC 8058)_
+- [x] Coș abandonat: job periodic, trei emailuri (implicit la 1 oră, 24 de ore și 72 de ore), episod și pași idempotenți, reverificare la trimitere, fără prețuri și fără cupon în email _(`86d1544`; 32 de teste de integrare + rulări simultane)_
+- [x] Admin «Marketing»: «Abonați» (listă, filtre, «Dezabonează», «Șterge», export CSV prin `toCsv`) și «Coș abandonat» (setări, contoare); audit fără email și fără cod de cupon _(`f06de3f`; machete în `docs/17` §12)_
+- [x] Exportul și ștergerea datelor unui cont includ abonarea și mementourile _(`f06de3f`)_
+- [x] E2E pe build de producție, mutanți (cel puțin 22), capturi la 390 și 1440 px în ambele teme, `docs/VERIFICARI.md` _(E2E: `newsletter.spec` 10 teste, `abandoned-cart.spec` 5, capturi 5; 30 de mutanți manuali, toți uciși după întărirea a trei teste; capturi în `local-data/capturi-17c/`)_
 - [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
 - [ ] **AMÂNAT: dacă și când le vrea proprietarul** — pop-up de înscriere, campanii de newsletter, editor de campanii și trimitere în masă, import de abonați, adăugare manuală de abonați, segmente, mementouri de coș pentru oaspeți, cupon în emailul de coș abandonat
 

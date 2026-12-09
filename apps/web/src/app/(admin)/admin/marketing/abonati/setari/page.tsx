@@ -3,9 +3,9 @@ import Link from "next/link";
 import { can } from "@ecom/core";
 import {
   MarketingSettingsForm,
-  minorToLei,
   type SectionSpec,
 } from "@/components/admin/marketing/marketing-settings-form";
+import { minorToLei } from "@/lib/lei";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { getSettings } from "@/lib/services";

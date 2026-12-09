@@ -39,6 +39,8 @@ export const globalStateSpecPattern = new RegExp(
  * Și `discounts.spec.ts` cu `faza17a-capturi.spec.ts` (Faza 17a): scriu aceleași setări de checkout și plasează comenzi.
  * Și `reviews.spec.ts` cu `faza17b-capturi.spec.ts` (Faza 17b): pornesc flag-ul `reviews`, comun întregii aplicații (meniul adminului,
  * pagina produsului, cardurile din liste), și îl opresc la final.
+ * Și `newsletter.spec.ts`, `abandoned-cart.spec.ts` și `faza17c-capturi.spec.ts` (Faza 17c): pornesc flag-urile `newsletter` și
+ * `abandonedCart` (subsolul vitrinei, checkout-ul, meniul adminului) și le opresc la final.
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "orders-offers.spec.ts",
@@ -58,6 +60,9 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "faza17a-capturi.spec.ts",
   "reviews.spec.ts",
   "faza17b-capturi.spec.ts",
+  "newsletter.spec.ts",
+  "abandoned-cart.spec.ts",
+  "faza17c-capturi.spec.ts",
 ];
 
 export const orderFlowSpecPattern = new RegExp(

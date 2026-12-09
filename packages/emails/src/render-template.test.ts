@@ -540,7 +540,7 @@ describe("coșul abandonat: cele trei mementouri (Faza 17c)", () => {
       expect(text, key).toContain(context.vars["dezabonare"] ?? "?");
       // prețul din email nu trebuie să poată diferi de cel din site; cuponul nu face parte din acest email
       for (const part of [html, text, subject]) {
-        expect(part, key).not.toMatch(/d[d.]*,d{2}s*(?:RON|lei)/i);
+        expect(part, key).not.toMatch(/\d[\d.]*,\d{2}\s*(?:RON|lei)/i);
         expect(part, key).not.toMatch(/cupon|cod de reducere|reducere/i);
       }
     }
