@@ -84,6 +84,14 @@ export function Breadcrumbs() {
       }
       if (section === "abandonedCart")
         return previous === null ? m.marketing.abandonedCart.crumb : null;
+      // /admin/marketing/feed-merchant/{excluse,categorii,setari}: etichetă pe vedere
+      if (section === "merchantFeed") {
+        if (previous !== null) return null;
+        if (raw === "setari") return m.feed.settings.crumb;
+        if (raw === "excluse") return m.feed.crumbs.excluded;
+        if (raw === "categorii") return m.feed.crumbs.categories;
+        return m.feed.crumb;
+      }
       if (section !== "allProducts") return null;
       // /admin/produse/import/istoric și /admin/produse/import/istoric/<id>
       if (raw === "istoric" && previous === "import") return m.productImport.history.title;

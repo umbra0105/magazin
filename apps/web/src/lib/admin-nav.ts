@@ -30,6 +30,7 @@ export type AdminNavItemId =
   | "reviews"
   | "subscribers"
   | "abandonedCart"
+  | "merchantFeed"
   | "allProducts"
   | "categories"
   | "collections"
@@ -206,7 +207,7 @@ export const CUSTOMERS_ITEMS: readonly AdminNavItem[] = [
   },
 ];
 
-/** Ecranele grupului «Marketing»: cupoanele (Faza 17a), recenziile (Faza 17b), abonații și coșul abandonat (Faza 17c), fiecare în spatele flag-ului lui. */
+/** Ecranele grupului «Marketing»: cupoanele (Faza 17a), recenziile (Faza 17b), abonații și coșul abandonat (Faza 17c), feed-ul Merchant (Faza 17d), fiecare în spatele flag-ului lui. */
 export const MARKETING_ITEMS: readonly AdminNavItem[] = [
   { id: "discounts", href: "/admin/marketing/reduceri", permission: "discounts.read" },
   {
@@ -227,6 +228,13 @@ export const MARKETING_ITEMS: readonly AdminNavItem[] = [
     href: "/admin/marketing/cos-abandonat",
     permission: "marketing.read",
     feature: "abandonedCart",
+  },
+  // feed-ul Google Merchant (Faza 17d), în spatele flag-ului `merchantFeed`
+  {
+    id: "merchantFeed",
+    href: "/admin/marketing/feed-merchant",
+    permission: "marketing.read",
+    feature: "merchantFeed",
   },
 ];
 
