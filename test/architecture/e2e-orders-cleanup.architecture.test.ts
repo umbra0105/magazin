@@ -465,6 +465,7 @@ describe("specurile E2E reale", () => {
         "e2e/faza11-capturi.spec.ts",
         "e2e/faza13-capturi.spec.ts",
         "e2e/faza17a-capturi.spec.ts",
+        "e2e/faza17b-capturi.spec.ts",
         "e2e/faza9-capturi.spec.ts",
         "e2e/invoicing.spec.ts",
         "e2e/legal.spec.ts",
