@@ -51,6 +51,12 @@ export async function cleanupE2eUsers(databaseUrl: string | undefined): Promise<
     await client.query(
       `delete from loyalty_account where "customerId" in (select id from "user" where email like 'e2e-%@example.test')`,
     );
+    // recenziile, cererile și dezabonările de recenzii (Faza 17b) țin clientul cu RESTRICT
+    for (const table of ["review", "review_request", "review_request_opt_out"]) {
+      await client.query(
+        `delete from ${table} where "customerId" in (select id from "user" where email like 'e2e-%@example.test')`,
+      );
+    }
     const result = await client.query(`delete from "user" where email like 'e2e-%@example.test'`);
     return result.rowCount ?? 0;
   } finally {

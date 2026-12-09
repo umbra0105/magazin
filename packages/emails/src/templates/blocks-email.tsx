@@ -99,6 +99,18 @@ export function BlocksEmail(props: BlocksEmailProps) {
                 </Text>
               </div>
             );
+          case "link":
+            return (
+              <Text key={key} style={{ ...small, color: colors.muted }}>
+                {block.text}{" "}
+                <Link
+                  href={block.link}
+                  style={{ color: colors.muted, textDecoration: "underline" }}
+                >
+                  {block.label}
+                </Link>
+              </Text>
+            );
           case "section":
             return (
               <div key={key} style={{ margin: "20px 0 8px" }}>

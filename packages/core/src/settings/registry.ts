@@ -640,6 +640,34 @@ export const settingGroups = {
     /** Articole pe pagină în listele blogului. */
     postsPerPage: z.number().int().min(1).max(48).default(12),
   },
+  /**
+   * Recenziile de produs (Faza 17b, flag `reviews`). Funcția e flag-ul, nu `reviews.enabled`. Nu există aprobare sau respingere
+   * automată: nicio setare nu face o alegere după părere sau după numărul de stele.
+   */
+  reviews: {
+    /** Cererea automată de recenzie după livrare (cu flag-ul pornit). */
+    requestsEnabled: z.boolean().default(true),
+    /** Cererea pleacă la cel puțin atâtea zile după livrare... */
+    requestDelayDays: z.number().int().min(0).max(60).default(5),
+    /** ...și cel mult atâtea zile după (frâna: comenzile mai vechi nu primesc cerere când se pornește funcția). */
+    requestMaxAgeDays: z.number().int().min(1).max(120).default(10),
+    /** Cât timp e valabil linkul de dezabonare din emailul cu cererea de recenzie (zile de la trimitere). */
+    unsubscribeValidDays: z.number().int().min(30).max(1_095).default(180),
+    /** Media și numărul apar pe carduri și în liste doar de la atâtea recenzii aprobate. */
+    minCountToShow: z.number().int().min(1).max(50).default(1),
+    /** Recenzii pe pagină în lista de pe pagina produsului. */
+    pageSize: z.number().int().min(1).max(50).default(10),
+    /** Limite de trimitere: pe client pe zi și pe adresă IP pe oră. */
+    maxPerCustomerPerDay: z.number().int().min(1).max(100).default(10),
+    maxPerIpPerHour: z.number().int().min(1).max(1_000).default(20),
+    /** Dimensiunile textului recenziei, în caractere. */
+    bodyMinLength: z.number().int().min(1).max(500).default(10),
+    bodyMaxLength: z.number().int().min(50).max(5_000).default(2_000),
+    /** Textul de informare «Cum verificăm recenziile»; gol = textul implicit, provizoriu (ciornă pentru avocat). */
+    infoText: z.string().trim().max(1_500).default(""),
+    /** Alegerea implicită a numelui afișat în formular. */
+    defaultDisplayName: z.enum(["initial", "anonymous"]).default("initial"),
+  },
   /** Formularul de contact (Faza 16c): păstrarea mesajelor și apărarea internă contra spamului. */
   contact: {
     /** După atâtea zile mesajele se șterg definitiv; textul de informare din formular spune durata. */

@@ -1093,17 +1093,48 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
   {
     key: "marketing.review_request",
     label: "Cerere de recenzie",
-    description: "Șablon înregistrat; declanșatorul vine în Faza 17 (recenzii).",
+    description:
+      "Trimis o singură dată pe comandă, la câteva zile după livrare, clienților cu cont verificat care nu s-au dezabonat și au produse încă neevaluate. Conține mereu linkul de dezabonare; nu se poate scoate prin suprascriere.",
     audience: "customer",
-    wired: false,
-    phaseNote: "Declanșatorul se leagă în Faza 17 (recenzii).",
-    variables: customerVars(),
+    wired: true,
+    phaseNote: null,
+    variables: [
+      COMMON.magazin,
+      COMMON.client,
+      COMMON.numar,
+      v(
+        "produse",
+        "Până la trei produse de evaluat, separate prin virgulă",
+        "Pompă de căldură X, Filtru Y",
+      ),
+      v("link", "Linkul către «Recenziile mele» din cont", "https://magazin.exemplu/cont/recenzii"),
+      v(
+        "dezabonare",
+        "Linkul de dezabonare de la cererile de recenzie (semnat, valabil o perioadă setată)",
+        "https://magazin.exemplu/dezabonare-recenzii/exemplu",
+      ),
+    ],
     defaultSubject: "Cum a fost comanda {{numar}}? – {{magazin}}",
     heading: "Spune-ne cum a fost",
     preview: "Părerea ta contează.",
     defaultIntro:
       "Ți-a plăcut ce ai comandat de la {{magazin}}? Părerea ta ne ajută pe noi și pe ceilalți clienți.",
-    build: (context) => trackButton(context, "Scrie o recenzie"),
+    build: (context) => [
+      ...(context.vars["produse"]
+        ? [para(`Produse pe care le poți evalua: ${context.vars["produse"]}.`)]
+        : []),
+      ...trackButton(context, "Scrie o recenzie"),
+      ...(context.vars["dezabonare"]
+        ? ([
+            {
+              type: "link",
+              text: "Nu mai vrei astfel de mesaje?",
+              label: "Nu mai primi cereri de recenzie",
+              link: context.vars["dezabonare"],
+            },
+          ] as EmailBlock[])
+        : []),
+    ],
   },
   {
     key: "marketing.newsletter",

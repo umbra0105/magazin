@@ -34,6 +34,8 @@ export interface ProductCardProps {
   /** După preț, pe același rând: de exemplu prețul standard tăiat și eticheta grupului de clienți (Faza 15), desenate de apelant. */
   priceExtra?: ReactNode;
   status?: { label: string; detail?: string | undefined; tone: StorePillTone } | undefined;
+  /** Evaluarea (stele și număr de recenzii), desenată de apelant; apare între titlu și preț doar când există (funcția «Recenzii» pornită). */
+  rating?: ReactNode;
   /** Marcajul din colțul imaginii (eticheta energetică), desenat de apelant. */
   badge?: ReactNode;
   /** Acțiune în colțul din dreapta sus al imaginii (de exemplu «Favorite»): deasupra legăturii care acoperă cardul, deci se poate apăsa separat. */
@@ -65,6 +67,7 @@ export function ProductCard({
   oldPrice,
   priceExtra,
   status,
+  rating,
   badge,
   action,
   footer,
@@ -112,6 +115,11 @@ export function ProductCard({
             {name}
           </a>
         </Heading>
+        {rating ? (
+          <div className="text-sm text-ink-secondary" data-card-rating>
+            {rating}
+          </div>
+        ) : null}
         <div className="mt-auto flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-3">
           <span className="whitespace-nowrap text-xl font-semibold tracking-tight sm:text-2xl">
             {price}

@@ -21,6 +21,7 @@ import { allowAccountRequest, getAddressBook, getCustomer, requireFlag } from "@
 import { getCartService, resolveOwnerForWrite, setCartCookie } from "@/lib/cart";
 import { getGeoService } from "@/lib/checkout";
 import { getAudit } from "@/lib/admin-writes";
+import { invalidateReviews } from "@/lib/reviews";
 import { getAuth } from "@/lib/services";
 
 /**
@@ -262,7 +263,19 @@ export async function deleteAccountAction(raw: unknown): Promise<ActionResult> {
     // sesiunile (inclusiv cele din Redis) se revocă ÎNAINTE de anonimizare
     const auth = await getAuth();
     await auth.api.revokeSessions({ headers: await headers() });
-    await anonymizeAccount(getDb(), customer.user, new Date());
+    const removed = await anonymizeAccount(getDb(), customer.user, new Date());
+    // recenziile aprobate șterse dispar din vitrină imediat; auditul primește doar numărul și produsele, niciodată textul
+    for (const productId of removed.productIds) invalidateReviews(productId);
+    if (removed.deletedReviews > 0) {
+      await getAudit().record({
+        actorId: customer.user.id,
+        actorLabel: `client:${customer.user.id}`,
+        action: "review.deleted_with_account",
+        entity: "user",
+        entityId: customer.user.id,
+        after: { deletedReviews: removed.deletedReviews, productIds: removed.productIds },
+      });
+    }
     await getAudit().record({
       actorId: customer.user.id,
       actorLabel: `client:${customer.user.id}`,

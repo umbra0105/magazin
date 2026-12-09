@@ -335,14 +335,14 @@ Bifează pe măsură ce termini. Acest fișier e memoria proiectului între sesi
 ## FAZA 14 — Cont client și retururi
 **Deciziile utilizatorului (2026-11-22; nu se rediscută, orice abatere = 🛑; sursa: `local-data/prompt-faza-14.md` §3):**
 - **D1 Suma rambursată la retur:** DOAR produsele returnate (liniile acceptate, la prețul plătit, o singură rotunjire pe linie, half-up, prin `Money`/`Quantity`); transportul NU se adaugă automat (adminul îl poate adăuga manual, cu motiv); rambursarea trece EXCLUSIV prin serviciul din Faza 10; storno-ul parțial se emite pe aceleași linii și sume (diferență de 1 ban = 🛑). Întrebările contabile #11 și #14 rămân 🟡: de confirmat cu contabilul înainte de lansare.
-- **D2 «Recenziile mele»:** amânat în Faza 17 (decizia utilizatorului, 2026-11-22); fără pagină goală și fără intrare de meniu.
+- **D2 «Recenziile mele»:** amânat în Faza 17 (decizia utilizatorului, 2026-11-22); fără pagină goală și fără intrare de meniu. **Făcut în 17b** (decizia utilizatorului, 2026-12-09; `00f3836`; vezi «FAZA 17b»).
 - **D3 Comenzi de oaspete în cont:** doar după email verificat (`emailVerified = true`, comparație normalizată ca la checkout) plus `customerId`; `CheckoutService` nu se modifică; schimbarea emailului nu face parte din fază.
 - **D4 Ștergerea contului = anonimizare;** comenzile, facturile și snapshot-urile rămân neschimbate; refuzată cu comenzi nefinalizate sau retur deschis; cere parola și un `Dialog`; termenul de păstrare a comenzilor e o setare («de confirmat cu avocatul», 3.3); emailul clientului nu intră în `audit_log`.
 - **D5 AWB de retur:** manual din admin (număr, curier, link), fără API de curier.
 - **D6 Fereastra de retur:** 14 zile de la livrare, setarea `returns.windowDays`; fără livrare consemnată, clientul nu poate iniția returul; nicio blocare pe «la comandă», «paletizat», «supradimensionat».
 - **D7 Wishlist** în spatele flag-ului `wishlist` (oprit = 404 și niciun cod încărcat), doar pentru clienți autentificați.
 - **D8 Preferințe de comunicare:** emailurile de serviciu mereu active; «oferte și noutăți» = consimțământ de marketing implicit OPRIT, cu momentul și textul salvate; nimic de marketing trimis în această fază.
-- **Notă:** «Recenziile mele» din linia 2 de mai jos rămâne nebifat, «amânat în Faza 17 (decizia utilizatorului, 2026-11-22)».
+- **Notă:** «Recenziile mele» din linia 2 de mai jos rămâne nebifat, «amânat în Faza 17 (decizia utilizatorului, 2026-11-22)»; **făcut în 17b** (2026-12-09; `00f3836`, `21ecdac`).
 
 - [x] Dashboard, istoric comenzi, detaliu cu timeline și tracking AWB
 - [ ] Agendă de adrese, descărcare facturi, wishlist, recenziile mele *(**«Recenziile mele» rămâne nebifat: amânat în Faza 17 (decizia utilizatorului, 2026-11-22).** Restul punctului, agenda de adrese, descărcarea facturilor și wishlist-ul, e implementat și îmbinat în Faza 14, `ae1deda`)*
@@ -608,7 +608,7 @@ Utilizatori și roluri (`users.manage`) cu regulile anti-escaladare și testul e
 
 ## FAZA 17 — Promoții, recenzii, marketing, SEO
 
-Spartă în patru (decizia utilizatorului, 2026-12-07); magazinul e un pachet white-label, deci nimic nu pornește de la un magazin vechi. 17b–17d se înregistrează în `PHASE_MODES` la pregătirea lor.
+Spartă în patru (decizia utilizatorului, 2026-12-07); magazinul e un pachet white-label, deci nimic nu pornește de la un magazin vechi. 17b e înregistrată în `PHASE_MODES` (modul A, 2026-12-09); 17c–17d se înregistrează la pregătirea lor.
 
 ## FAZA 17a — Cupoane de reducere (ID `17a`, mod B, ramura `faza-17a`)
 
@@ -619,12 +619,31 @@ Deciziile utilizatorului (2026-12-07): **doar cupoane cu cod** (procent, sumă f
 - [x] Câmpul «Ai un cupon?» în coș și la comandă, fără enumerare de coduri — `4b7d8cf`, `c5781f3`, `a79dbe7`, `3a80442`
 - [x] Reprezentarea pe linia comenzii, pe factură, la retur și la puncte; afișarea reducerii — `f668752`, `8b808f1`, `f7c74e7`
 - [x] Admin «Marketing» → «Reduceri»: creare, generator de coduri în masă, export, statistici — `5e409b2`, `425ed32`, `5c027c8`
-- [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după aprobarea utilizatorului și «am verificat, continuă»
+- [x] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după aprobarea utilizatorului și «am verificat, continuă» _(dovedit: `verify:full` pe `f447977` (`verificare.json`): unitare 5563, integrare 4053 + 4053, E2E 732, 0 picate, 0 sărite, 0 nerulate, 0 intermitente; PR #51, CI 16/16; aprobarea din 2026-12-08; îmbinată PRIN POARTĂ la `6456479`, 2026-12-09, etichetele `pre-faza-17a` și `faza-17a-completa`; vezi PROGRESS, «Închiderea Fazei 17a»)_
 - [ ] **AMÂNAT: dacă și când le vrea proprietarul** — reguli automate de reducere (2+1, a doua bucată, reducere pe categorie)
 
-## FAZA 17b — Recenzii (se înregistrează la pregătirea ei)
+## FAZA 17b — Recenzii de produs (ID `17b`, mod A, ramura `faza-17b`)
 
-- [ ] Recenzii: submit, moderare, răspuns, achiziție verificată, solicitare automată post-livrare
+Funcție OPȚIONALĂ, în spatele flag-ului `reviews` (oprit implicit): cu flag-ul oprit nu se vede nimic, nici în vitrină, nici în cont, nici în admin, nici în emailuri. Sursa: `local-data/prompt-faza-17b.md`. Faza se îmbină prin poartă DOAR după «am verificat, continuă» și «CI e verde».
+
+**Deciziile utilizatorului (2026-12-09; nu se rediscută, orice abatere = 🛑):**
+1. **Orice client cu cont poate scrie o recenzie;** insigna «Achiziție verificată» o primesc doar cei care au cumpărat produsul prin magazin, calculată NUMAI pe server; recenziile fără insignă apar fără ea.
+2. **Pre-moderare:** fiecare recenzie apare abia după aprobare; se publică și cele negative; respingerea se face DOAR pentru motive dintr-o listă fixă, niciodată după număr de stele.
+3. **Fără întrebări și răspunsuri pe produs** (rămân pentru mai târziu).
+4. **Fără fotografii sau video** în recenzii.
+5. **Structured data `AggregateRating`/`Review` NU se face aici** (Faza 17d, pe sumarul de aici).
+6. **Fără** bloc de pagină «Recenzii clienți», Google Customer Reviews sau import de recenzii din alt magazin (amânate).
+
+- [x] Schema (doar tabele noi, o migrație aditivă): `Review`, `ProductReviewSummary`, `ReviewRequest`, `ReviewRequestOptOut`, cu CHECK-uri explicite și teste «una setată, una nulă» _(`ff55c77`; 52 de teste de constrângeri, văzute picând fără CHECK-uri)_
+- [x] Servicii în `packages/core/src/reviews/`: mașina de stări (`transitionReview`), sumar și medie (aritmetică întreagă, half-up la o zecimală), eligibilitate și insigna «Achiziție verificată», concurență pe Postgres real _(`a5b09c6`; concurență pe Postgres real în `review-concurrency.integration.test.ts`)_
+- [x] Permisiunile `reviews.read` și `reviews.moderate`; intrarea «Recenzii» în grupul «Marketing» (`/admin/marketing/recenzii`, vechiul `/admin/recenzii` redirecționează 308); moderare: listă, detaliu, aprobare, respingere cu motiv, răspuns public, ștergere, audit fără text _(`770e649`)_
+- [x] Componenta `Rating` în `packages/ui`, blocul de recenzii pe pagina produsului, stelele pe carduri și în liste, cache și flag _(`770e649`, `17e9b89`)_
+- [x] Formularul de recenzie, contul clientului («De evaluat», «Recenziile mele», comutatorul de cereri), exportul datelor, ștergerea contului _(`00f3836`, ștergerea contului `21ecdac`)_
+- [x] **Ștergerea contului și recenziile clientului** (🛑 rezolvat de utilizator, 2026-12-09, varianta A): se șterg TOATE recenziile clientului, cu răspunsurile, în aceeași tranzacție cu anonimizarea; sumarul produselor afectate se reface acolo, cache-ul se invalidează, auditul păstrează doar numărul și produsele _(`21ecdac`)_
+- [x] Cererea automată după livrare: șablonul `marketing.review_request` legat, job periodic, dezabonare semnată, setările «Setări recenzii» _(`fb34cda`; dezabonarea mereu activă `21ecdac`)_
+- [x] E2E pe build de producție, mutanți (cel puțin 22), capturi la 390 și 1440 px în ambele teme, `docs/VERIFICARI.md` _(`f63ad0f`, `544268f`; E2E complet 653 trecute; 32 de mutanți din 32 uciși; capturi în `local-data/capturi-17b/`)_
+- [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
+- [ ] **AMÂNAT:** întrebări și răspunsuri pe produs, fotografii în recenzii, bloc de pagină «Recenzii clienți», `AggregateRating` (17d), import de recenzii, raport de recenzii pe produs
 
 ## FAZA 17c — Newsletter și coș abandonat (se înregistrează la pregătirea ei)
 
@@ -637,6 +656,7 @@ Deciziile utilizatorului (2026-12-07): **doar cupoane cu cod** (procent, sumă f
   - [ ] ⚠️ **Generatorul de feed Merchant** (cerință din `19-seo-si-migrare-merchant.md` §2, 2026-11-13): feed-ul se generează DOAR din prețurile noastre verificate, niciodată din exportul vechi; **plafon de plauzibilitate la preț**, configurabil din setări (peste valoare: alertă și excludere din feed) plus un raport de produse excluse; **test automat «preț în feed = preț pe pagina de produs»** (un preț greșit într-un feed poate duce la suspendarea întregului cont, nu doar a produsului); `g:id` = SKU, fără id-uri noi; include produsele active și pe cele fără stoc; criteriile de trecere din §2 (0 id-uri lipsă, 0 prețuri suspecte, 0 duplicate, adrese vechi 200/301, linkuri din feed 200) înainte de comutarea DNS
 - [ ] GA4 + Meta Pixel + CAPI server-side, cu consimțământ (pe mecanismul de scripturi cu consimțământ din Faza 16d)
 - [ ] Sitemap dinamic, robots, structured data complet
+  - [ ] structured data `AggregateRating`/`Review` pe sumarul din 17b (`ProductReviewSummary`: doar recenzii aprobate, doar cu flag-ul `reviews` pornit)
 - [ ] Audit SEO intern în admin
 - [ ] **OPȚIONAL, la sfârșit, doar pentru un client care are deja un magazin** (`19-seo-si-migrare-merchant.md` §2): ⚠️ **redirecționări 301 din adresele vechi** (din `legacyUrl` păstrat pe produse, categorii și branduri din Faza 4): tabel de redirecționări, test pe fiecare tip, raport de adrese vechi fără corespondent
 

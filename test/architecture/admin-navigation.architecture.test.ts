@@ -388,6 +388,7 @@ describe("adresele vechi există doar în tabelul de redirecturi", () => {
         "/admin/categorii",
         "/admin/fise-explodate",
         "/admin/plati",
+        "/admin/recenzii",
         "/admin/reduceri",
         "/admin/stoc",
         "/admin/unitati-de-masura",

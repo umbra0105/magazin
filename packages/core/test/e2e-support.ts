@@ -2781,6 +2781,7 @@ export async function removeE2eTaggedAccounts(options: { tag: string }): Promise
       `delete from loyalty_account where "customerId" in (select id from "user" where email like $1)`,
       [pattern],
     );
+    await deleteE2eReviewsOf(db, `select id from "user" where email like $1`, [pattern]);
     const removed = await db.query(`delete from "user" where email like $1`, [pattern]);
     return removed.rowCount ?? 0;
   });
@@ -2856,6 +2857,11 @@ async function deleteE2eOrders(pattern: string): Promise<number> {
     // rambursările pornite pentru retururi (Faza 14) refera comanda cu RESTRICT: se șterg după retururile care le referă
     await db.query(
       `delete from refund where "orderId" in (select id from customer_order where email like $1)`,
+      [pattern],
+    );
+    // cererile de recenzie (Faza 17b) refera comanda cu RESTRICT: se șterg înaintea ei
+    await db.query(
+      `delete from review_request where "orderId" in (select id from customer_order where email like $1)`,
       [pattern],
     );
     const removed = await db.query(`delete from customer_order where email like $1`, [pattern]);
@@ -4653,5 +4659,158 @@ export async function deliverE2eOrder(orderNumber: string, customerEmail: string
       [orderId],
     );
     return orderId;
+  });
+}
+
+// ----------------------------------------------------------------------------------------------------- recenzii (Faza 17b)
+
+type PgClient = Parameters<Parameters<typeof withClient>[0]>[0];
+
+/** Recenziile, cererile și dezabonările clienților dați (ținute cu RESTRICT de contul clientului), înaintea contului. */
+async function deleteE2eReviewsOf(
+  db: PgClient,
+  usersSql: string,
+  params: unknown[],
+): Promise<void> {
+  await db.query(`delete from review where "customerId" in (${usersSql})`, params);
+  await db.query(`delete from review_request where "customerId" in (${usersSql})`, params);
+  await db.query(`delete from review_request_opt_out where "customerId" in (${usersSql})`, params);
+}
+
+export interface E2eReviewRow {
+  id: string;
+  status: string;
+  rating: number;
+  isVerified: boolean;
+  rejectionReason: string | null;
+  reply: string | null;
+  body: string;
+  displayName: string;
+}
+
+/** Recenzia unui client (după emailul contului) pe un produs (după adresă), așa cum e în bază. */
+export async function readE2eReview(
+  customerEmail: string,
+  productSlug: string,
+): Promise<E2eReviewRow | null> {
+  return withClient(async (db) => {
+    const row = await db.query(
+      `select r.id, r.status, r.rating, r."isVerified", r."rejectionReason", r.reply, r.body, r."displayName"
+         from review r join "user" u on u.id = r."customerId" join product p on p.id = r."productId"
+        where u.email = $1 and p.slug = $2`,
+      [customerEmail, productSlug],
+    );
+    return (row.rows[0] as E2eReviewRow | undefined) ?? null;
+  });
+}
+
+/** Sumarul recenziilor aprobate ale unui produs, din bază (numărătoare și suma stelelor). */
+export async function readE2eReviewSummary(
+  productSlug: string,
+): Promise<{ count: number; sum: number }> {
+  return withClient(async (db) => {
+    const row = await db.query(
+      `select s."approvedCount" as count, s."ratingSum" as sum from product_review_summary s join product p on p.id = s."productId" where p.slug = $1`,
+      [productSlug],
+    );
+    return { count: Number(row.rows[0]?.count ?? 0), sum: Number(row.rows[0]?.sum ?? 0) };
+  });
+}
+
+/** O cerere de recenzie pentru o comandă (ca și cum jobul ar fi pus-o în coadă) și identificatorul ei, pentru jetonul de dezabonare. */
+export async function seedE2eReviewRequest(
+  orderNumber: string,
+  customerEmail: string,
+): Promise<string> {
+  return withClient(async (db) => {
+    const order = await db.query(`select id from customer_order where number = $1`, [orderNumber]);
+    const user = await db.query(`select id from "user" where email = $1`, [customerEmail]);
+    const request = await db.query(
+      `insert into review_request (id, "orderId", "customerId", status) values (gen_random_uuid()::text, $1, $2, 'queued') returning id`,
+      [order.rows[0]?.id, user.rows[0]?.id],
+    );
+    return request.rows[0]?.id as string;
+  });
+}
+
+export async function isE2eReviewOptedOut(customerEmail: string): Promise<boolean> {
+  return withClient(async (db) => {
+    const row = await db.query(
+      `select 1 from review_request_opt_out o join "user" u on u.id = o."customerId" where u.email = $1`,
+      [customerEmail],
+    );
+    return (row.rowCount ?? 0) > 0;
+  });
+}
+
+/** Șterge recenziile unor produse de test (după adresă), ca să nu rămână în vitrină după spec. */
+export async function removeE2eReviewsOfProducts(slugs: readonly string[]): Promise<void> {
+  await withClient(async (db) => {
+    await db.query(
+      `delete from review where "productId" in (select id from product where slug = any($1::text[]))`,
+      [slugs],
+    );
+  });
+}
+
+/** O recenzie scrisă direct în bază (pentru capturi): starea, insigna și răspunsul se aleg de test; moderatorul e un id de probă. */
+export async function seedE2eReview(input: {
+  productSlug: string;
+  customerEmail: string;
+  rating: number;
+  title?: string;
+  body: string;
+  status?: "pending" | "approved" | "rejected";
+  verified?: boolean;
+  reply?: string;
+  displayName?: string;
+  rejectionReason?: string;
+}): Promise<string> {
+  const status = input.status ?? "approved";
+  return withClient(async (db) => {
+    const row = await db.query(
+      `insert into review (id, "productId", "customerId", rating, title, body, "displayName", status, "rejectionReason", "isVerified",
+         "moderatedAt", "moderatedById", reply, "repliedAt", "repliedById", "updatedAt")
+       select gen_random_uuid()::text, p.id, u.id, $3, $4, $5, $6, $7, $8, $9,
+         case when $7 = 'pending' then null else now() end, case when $7 = 'pending' then null else 'e2e-moderator' end,
+         $10, case when $10::text is null then null else now() end, case when $10::text is null then null else 'e2e-moderator' end, now()
+       from product p, "user" u where p.slug = $1 and u.email = $2
+       returning id`,
+      [
+        input.productSlug,
+        input.customerEmail,
+        input.rating,
+        input.title ?? null,
+        input.body,
+        input.displayName ?? "Maria P.",
+        status,
+        status === "rejected" ? (input.rejectionReason ?? "spam") : null,
+        input.verified ?? false,
+        input.reply ?? null,
+      ],
+    );
+    const id = row.rows[0]?.id as string | undefined;
+    if (!id) throw new Error("Recenzia de probă nu s-a creat (produs sau client inexistent)");
+    if (status === "approved") {
+      await db.query(
+        `insert into product_review_summary ("productId", "updatedAt")
+           select "productId", now() from review where id = $1 on conflict ("productId") do nothing`,
+        [id],
+      );
+      await db.query(
+        `update product_review_summary s set
+           "approvedCount" = c.n, "ratingSum" = c.sum,
+           count1 = c.c1, count2 = c.c2, count3 = c.c3, count4 = c.c4, count5 = c.c5, "updatedAt" = now()
+         from (select r."productId", count(*)::int n, coalesce(sum(r.rating),0)::int sum,
+                 count(*) filter (where rating=1)::int c1, count(*) filter (where rating=2)::int c2,
+                 count(*) filter (where rating=3)::int c3, count(*) filter (where rating=4)::int c4,
+                 count(*) filter (where rating=5)::int c5
+               from review r where r."productId" = (select "productId" from review where id = $1) and r.status = 'approved'
+               group by r."productId") c
+         where s."productId" = c."productId"`,
+        [id],
+      );
+    }
+    return id;
   });
 }

@@ -21,6 +21,8 @@ vi.mock("@ecom/config", async (original) => ({
   loadEnv: () => ({ APP_URL: "https://magazin.test" }),
 }));
 vi.mock("@/lib/storefront-chrome", () => ({ getStorefrontChrome: async () => PARITY_CHROME }));
+// recenziile (Faza 17b) sunt oprite în aceste teste: cardurile nu primesc evaluări, iar HTML-ul rămâne cel de dinainte
+vi.mock("@/lib/review-ratings", () => ({ readCardRatings: async () => new Map() }));
 vi.mock("@/lib/services", () => ({
   getSettings: () => ({ getGroup: async () => PARITY_COMPANY }),
 }));

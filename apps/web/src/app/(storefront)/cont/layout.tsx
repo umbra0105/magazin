@@ -20,15 +20,16 @@ export const dynamic = "force-dynamic";
 
 /**
  * Cadrul contului clientului: meniu lateral în stilul vitrinei. Verificarea sesiunii e pe server (middleware-ul vede doar cookie-ul).
- * «Favorite» apare doar cu flag-ul `wishlist` pornit; «Recenziile mele» vin în Faza 17 și nu au intrare (fără pagină goală).
+ * «Favorite» apare doar cu flag-ul `wishlist` pornit; «Recenziile mele» (Faza 17b) apare doar cu flag-ul `reviews` pornit.
  */
 export default async function AccountLayout({ children }: { children: ReactNode }) {
   const { user } = await requireCustomer("/cont");
-  const [wishlist, digital, loyalty, vouchers] = await Promise.all([
+  const [wishlist, digital, loyalty, vouchers, reviews] = await Promise.all([
     isFlagOn("wishlist"),
     hasDigitalProducts(getDb(), user.id),
     isFlagOn("loyalty"),
     isFlagOn("vouchers"),
+    isFlagOn("reviews"),
   ]);
   const items: AccountNavItem[] = [
     { href: "/cont", label: m.nav.dashboard },
@@ -39,6 +40,7 @@ export default async function AccountLayout({ children }: { children: ReactNode 
     { href: "/cont/retururi", label: m.nav.returns },
     { href: "/cont/adrese", label: m.nav.addresses },
     ...(wishlist ? [{ href: "/cont/favorite", label: m.nav.favorites }] : []),
+    ...(reviews ? [{ href: "/cont/recenzii", label: getMessages().reviews.account.nav }] : []),
     ...(loyalty ? [{ href: "/cont/puncte", label: m.nav.points }] : []),
     ...(vouchers ? [{ href: "/cont/vouchere", label: m.nav.vouchers }] : []),
     { href: "/cont/date-personale", label: m.nav.profile },

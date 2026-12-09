@@ -28,6 +28,8 @@ export const RESERVED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   "pret-grup",
   "produs",
   "puncte-produs",
+  // dezabonarea de la cererile de recenzie (Faza 17b)
+  "dezabonare-recenzii",
   // paginile legale (Faza 16d)
   "anpc-sal-sol",
   "drepturile-persoanei",

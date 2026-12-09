@@ -39,6 +39,10 @@ export const PERMISSIONS = {
   "customers.groups.manage": "Gestionează grupurile de clienți",
   "discounts.read": "Vede reducerile și cupoanele",
   "discounts.write": "Creează și modifică reduceri și cupoane",
+  "reviews.read":
+    "Vede recenziile produselor (cele în așteptare, aprobate și respinse) și setările lor",
+  "reviews.moderate":
+    "Aprobă, respinge (cu motiv din lista fixă), răspunde public și șterge recenziile produselor",
   "loyalty.view": "Vede punctele de loialitate ale clienților și raportul «datorie în puncte»",
   "loyalty.adjust": "Ajustează manual punctele unui client (cu motiv obligatoriu)",
   "loyalty.configure": "Modifică setările programului «Puncte de loialitate» (doar Owner și Admin)",
@@ -165,6 +169,8 @@ export const DEFAULT_ROLES: readonly RoleDefinition[] = [
       "customers.write",
       "discounts.read",
       "discounts.write",
+      "reviews.read",
+      "reviews.moderate",
       "loyalty.view",
       "loyalty.adjust",
       "vouchers.view",
@@ -207,6 +213,8 @@ export const DEFAULT_ROLES: readonly RoleDefinition[] = [
       "digital.view",
       "customers.read",
       "customers.read_pii",
+      "reviews.read",
+      "reviews.moderate",
       "loyalty.view",
       "vouchers.view",
       "contact.read",

@@ -72,6 +72,11 @@ export function Breadcrumbs() {
         if (raw === "generator") return m.discounts.form.generateTitle;
         return labels[href] ?? m.discounts.crumb;
       }
+      // /admin/marketing/recenzii/{setari,<id>}: etichete generice (recenzia poartă text de client, nu se pune în firul de navigare)
+      if (section === "reviews") {
+        if (previous !== null) return null;
+        return raw === "setari" ? m.reviews.settings.crumb : m.reviews.crumb;
+      }
       if (section !== "allProducts") return null;
       // /admin/produse/import/istoric și /admin/produse/import/istoric/<id>
       if (raw === "istoric" && previous === "import") return m.productImport.history.title;

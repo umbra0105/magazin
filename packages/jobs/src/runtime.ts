@@ -124,6 +124,7 @@ export function createEmailRuntime(): {
     orderEmail: createOrderEmailDelivery({
       db,
       appUrl: env.APP_URL,
+      appKey: env.APP_KEY,
       now: () => new Date(),
       loadMailer: () => loadMailerConfig({ integrations, settings }),
       loadTheme: async () => {

@@ -42,6 +42,10 @@ model User {
   blogPosts           BlogPost[]
   /// Invitațiile de cont de administrare trimise de utilizator (mini-faza utilizatori-roluri).
   adminInvitations    AdminInvitation[]
+  /// Faza 17b: recenziile clientului, cererile de recenzie primite și dezabonarea de la ele (doar relații, fără coloane).
+  reviews             Review[]
+  reviewRequests      ReviewRequest[]
+  reviewRequestOptOut ReviewRequestOptOut?
 
   @@unique([email])
   @@index([customerGroupId])
@@ -478,6 +482,9 @@ model Product {
   legacyUrl                String?
   deletedAt                DateTime?
   variants                 ProductVariant[]
+  /// Faza 17b: recenziile produsului și sumarul lor (doar relații, fără coloane).
+  reviews                  Review[]
+  reviewSummary            ProductReviewSummary?
   freeShippingExclusion    FreeShippingExclusion?
   categories               ProductCategory[]
   media                    ProductMedia[]
@@ -1511,6 +1518,9 @@ model Order {
   lines                  OrderLine[]
   /// Faza 17a: utilizarea cuponului (cel mult una pe comandă).
   discountUsage          DiscountUsage?
+  /// Faza 17b: cererea de recenzie trimisă după livrare (cel mult una pe comandă) și recenziile legate de comandă.
+  reviewRequest          ReviewRequest?
+  reviews                Review[]
   events                 OrderEvent[]
   payments               Payment[]
   addresses              Address[]
@@ -3006,4 +3016,96 @@ model LegalDocumentVersion {
   @@unique([documentId, versionNumber])
   @@index([documentId, status])
   @@map("legal_document_version")
+}
+
+// ---------------------------------------------------------------------------
+// Recenzii de produs (Faza 17b): funcție opțională, în spatele flag-ului `reviews`
+// ---------------------------------------------------------------------------
+
+/// Recenzia unui client pe un produs. Text simplu (fără HTML), pre-moderată: apare public doar cu `status = 'approved'`.
+/// `status` se schimbă DOAR prin `transitionReview` (packages/core/src/reviews); motivul respingerii vine dintr-o listă fixă.
+/// `isVerified` și `orderId` le calculează serverul din comenzi; clientul nu le poate trimite. CHECK-urile sunt în migrare.
+model Review {
+  id              String    @id @default(cuid())
+  productId       String
+  product         Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId      String
+  customer        User      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  /// Comanda care face recenzia «verificată»; nu se arată public.
+  orderId         String?
+  order           Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  /// 1–5 (CHECK)
+  rating          Int
+  title           String?
+  body            String
+  /// Instantaneul numelui afișat: «Prenume și inițială» sau «Anonim»; emailul și numele întreg nu ies din bază.
+  displayName     String
+  /// pending | approved | rejected (CHECK)
+  status          String    @default("pending")
+  /// abusive | personal_data | spam | off_topic | duplicate | suspected_fake; nenul exact când status = rejected (CHECK)
+  rejectionReason String?
+  isVerified      Boolean   @default(false)
+  /// Ambele nule (în așteptare) sau ambele nenule (decizie luată); fără cheie străină, ca perechea să rămână întreagă.
+  moderatedAt     DateTime?
+  moderatedById   String?
+  /// Răspunsul magazinului (text simplu): cele trei câmpuri nule sau toate trei setate (CHECK).
+  reply           String?
+  repliedAt       DateTime?
+  repliedById     String?
+  editedAt        DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([customerId, productId])
+  @@index([productId, status, createdAt])
+  @@index([status, createdAt])
+  @@index([orderId])
+  @@map("review")
+}
+
+/// Sumarul recenziilor APROBATE ale unui produs (numărătoare pe stele). Derivat din `Review` și ținut la zi în aceeași
+/// tranzacție cu fiecare schimbare; se poate reface oricând prin `recomputeSummary`. Media nu se stochează.
+model ProductReviewSummary {
+  productId     String   @id
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  approvedCount Int      @default(0)
+  ratingSum     Int      @default(0)
+  count1        Int      @default(0)
+  count2        Int      @default(0)
+  count3        Int      @default(0)
+  count4        Int      @default(0)
+  count5        Int      @default(0)
+  updatedAt     DateTime @updatedAt
+
+  @@map("product_review_summary")
+}
+
+/// Cererea de recenzie trimisă după livrare: cel mult una pe comandă (unic pe `orderId`).
+model ReviewRequest {
+  id         String    @id @default(cuid())
+  orderId    String    @unique
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  customerId String
+  customer   User      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  /// queued | sent | skipped (CHECK)
+  status     String    @default("queued")
+  /// Nenul exact când status = skipped (CHECK)
+  skipReason String?
+  /// Nenul exact când status = sent (CHECK)
+  sentAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([customerId])
+  @@index([status, createdAt])
+  @@map("review_request")
+}
+
+/// Clienții care nu mai vor cereri de recenzie (dezabonare din email sau din cont).
+model ReviewRequestOptOut {
+  id         String   @id @default(cuid())
+  customerId String   @unique
+  customer   User     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@map("review_request_opt_out")
 }

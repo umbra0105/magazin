@@ -12,7 +12,6 @@ import {
   ScrollText,
   Settings,
   ShoppingCart,
-  Star,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -37,7 +36,6 @@ const ICONS: Record<AdminNavSectionId, LucideIcon> = {
   catalog: Package,
   customers: Users,
   marketing: Percent,
-  reviews: Star,
   content: FileText,
   media: Images,
   reports: BarChart3,

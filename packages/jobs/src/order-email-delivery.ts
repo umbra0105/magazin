@@ -27,6 +27,8 @@ import { buildOrderEmailContext, type StoreEmailSettings } from "./order-email-c
 export interface OrderEmailDeliveryDeps {
   db: Db;
   appUrl: string;
+  /** `APP_KEY` (pentru linkul de dezabonare semnat din cererea de recenzie). */
+  appKey?: string;
   now: () => Date;
   loadMailer(): Promise<MailerConfig | null>;
   loadTheme(): Promise<EmailTheme>;
@@ -83,7 +85,13 @@ export function createOrderEmailDelivery(deps: OrderEmailDeliveryDeps) {
     try {
       const store = await deps.loadStore();
       const built = await buildOrderEmailContext(
-        { db: deps.db, appUrl: deps.appUrl, now: deps.now, store },
+        {
+          db: deps.db,
+          appUrl: deps.appUrl,
+          ...(deps.appKey !== undefined && { appKey: deps.appKey }),
+          now: deps.now,
+          store,
+        },
         row,
       );
       if (built.kind === "skip") {

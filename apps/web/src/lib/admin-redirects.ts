@@ -16,6 +16,8 @@ export const LEGACY_ADMIN_ROUTES: readonly { from: string; to: string }[] = [
   { from: "/admin/utilizatori", to: "/admin/setari/utilizatori" },
   // Faza 17a: reducerile intră în grupul «Marketing»
   { from: "/admin/reduceri", to: "/admin/marketing/reduceri" },
+  // Faza 17b: recenziile intră în grupul «Marketing»
+  { from: "/admin/recenzii", to: "/admin/marketing/recenzii" },
 ];
 
 export function legacyAdminRedirects(): { source: string; destination: string; permanent: true }[] {

@@ -1,5 +1,7 @@
-import { EnergyLabel, ProductCard, StoreImage } from "@ecom/ui";
+import { EnergyLabel, ProductCard, Rating, StoreImage } from "@ecom/ui";
 import { cardPurchaseAction, type CardLayout, type ListedProduct } from "@ecom/core";
+import { formatTenths } from "@/lib/review-format";
+import { readCardRatings, type CardRating } from "@/lib/review-ratings";
 import { formatPrice, type StorefrontFormat } from "@/lib/storefront-catalog";
 import { productHref } from "@/lib/storefront-urls";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
@@ -58,6 +60,7 @@ export function ProductCardView({
   priority = false,
   wishlist = false,
   purchaseButton,
+  rating,
 }: {
   product: ListedProduct;
   format: Format;
@@ -68,6 +71,8 @@ export function ProductCardView({
   wishlist?: boolean;
   /** Acțiunea de cumpărare de sub preț. Obligatoriu: fiecare loc hotărăște explicit («Favorite» din cont: `false`). */
   purchaseButton: boolean;
+  /** Evaluarea din recenziile aprobate (funcția `reviews` pornită și numărul peste prag); lipsă = cardul nu arată stele. */
+  rating?: CardRating | undefined;
 }) {
   const price = product.price;
   const amount = price ? formatPrice(price.amount, format) : m.card.noPrice;
@@ -77,6 +82,22 @@ export function ProductCardView({
       href={productHref(product.slug)}
       name={product.title}
       brand={product.brandName ?? undefined}
+      rating={
+        rating ? (
+          <Rating
+            tenths={rating.tenths}
+            size="sm"
+            label={getMessages().reviews.ratingLabel(
+              formatTenths(rating.tenths, format.locale),
+              rating.count,
+            )}
+          >
+            <span className="tabular-nums">
+              {formatTenths(rating.tenths, format.locale)} ({rating.count})
+            </span>
+          </Rating>
+        ) : undefined
+      }
       media={
         product.image ? (
           <StoreImage
@@ -144,6 +165,8 @@ export async function ProductGrid({
   narrow?: boolean;
 }) {
   const wishlist = (await getStorefrontChrome()).slots.wishlist === "active";
+  // evaluările tuturor cardurilor dintr-o singură interogare (fără N+1); gol cu funcția oprită
+  const ratings = await readCardRatings(products.map((product) => product.id));
   return (
     <ul
       aria-label={label}
@@ -165,6 +188,7 @@ export async function ProductGrid({
             priority={index < 2}
             wishlist={wishlist}
             purchaseButton
+            rating={ratings.get(product.id)}
           />
         </li>
       ))}
