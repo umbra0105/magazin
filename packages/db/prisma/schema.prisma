@@ -46,6 +46,8 @@ model User {
   reviews             Review[]
   reviewRequests      ReviewRequest[]
   reviewRequestOptOut ReviewRequestOptOut?
+  newsletterSubscriber   NewsletterSubscriber?
+  abandonedCartReminders AbandonedCartReminder[]
 
   @@unique([email])
   @@index([customerGroupId])
@@ -2644,6 +2646,7 @@ model Discount {
   updatedAt              DateTime        @default(now()) @updatedAt
   usages                 DiscountUsage[]
   carts                  CartDiscount[]
+  newsletterWelcome      NewsletterWelcomeCoupon?
 
   @@index([createdAt])
   @@index([batchId])
@@ -3108,4 +3111,64 @@ model ReviewRequestOptOut {
   createdAt  DateTime @default(now())
 
   @@map("review_request_opt_out")
+}
+
+/// Abonatul la newsletter (Faza 17c, dublu opt-in). Doar abonați: campaniile se trimit din afara aplicației. `email` e NORMALIZAT
+/// (litere mici, fără spații) și nu ajunge în audit sau loguri. `status`: pending | confirmed | unsubscribed (CHECK). `source`:
+/// footer | checkout | account (CHECK). Pentru un client cu cont, `userId` e legat și `CustomerPreference.marketingOptIn` rămâne decizia
+/// (sincronizate în aceeași tranzacție). `confirmedAt` = PRIMA confirmare (rămâne și după dezabonare sau reabonare); `unsubscribedAt`
+/// nenul exact când status = unsubscribed (CHECK). `consentText` și `consentAt` = textul EXACT arătat și momentul ultimei decizii.
+model NewsletterSubscriber {
+  id                     String                  @id @default(cuid())
+  email                  String                  @unique
+  status                 String                  @default("pending")
+  source                 String
+  userId                 String?                 @unique
+  user                   User?                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  consentText            String
+  consentAt              DateTime
+  confirmedAt            DateTime?
+  unsubscribedAt         DateTime?
+  lastConfirmationSentAt DateTime?
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  welcomeCoupon          NewsletterWelcomeCoupon?
+
+  @@index([status, createdAt])
+  @@map("newsletter_subscriber")
+}
+
+/// Cuponul de bun venit al unui abonat: garantează UN singur cupon pe abonat, chiar și la reabonare (unic pe `subscriberId`) și un
+/// cupon aparține unui singur abonat (unic pe `discountId`). Cuponul însuși e un `Discount` creat prin serviciile din Faza 17a.
+model NewsletterWelcomeCoupon {
+  id           String               @id @default(cuid())
+  subscriberId String               @unique
+  subscriber   NewsletterSubscriber @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+  discountId   String               @unique
+  discount     Discount             @relation(fields: [discountId], references: [id], onDelete: Restrict)
+  createdAt    DateTime             @default(now())
+
+  @@map("newsletter_welcome_coupon")
+}
+
+/// Mementoul de coș abandonat (Faza 17c). `cartId` e păstrat ca text, FĂRĂ cheie străină: ștergerea coșului (curățarea coșurilor
+/// expirate) nu e blocată de un memento. `episodeAt` = momentul ultimei modificări a coșului în episodul respectiv. Unic pe
+/// (cartId, step, episodeAt): un pas pleacă o singură dată pe episod. `status`: queued | sent | skipped (CHECK); `skipReason` nenul
+/// exact când skipped, `sentAt` nenul exact când sent (CHECK).
+model AbandonedCartReminder {
+  id         String    @id @default(cuid())
+  cartId     String
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  step       Int
+  episodeAt  DateTime
+  status     String    @default("queued")
+  skipReason String?
+  sentAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([cartId, step, episodeAt])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("abandoned_cart_reminder")
 }

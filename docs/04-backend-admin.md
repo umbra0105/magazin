@@ -670,6 +670,8 @@ Generată din `packages/core/src/rbac/catalog.ts`; un test pică dacă tabelul d
 | `discounts.write` — Creează și modifică reduceri și cupoane | ✓ | ✓ | ✓ |  |  |  |  |
 | `reviews.read` — Vede recenziile produselor (cele în așteptare, aprobate și respinse) și setările lor | ✓ | ✓ | ✓ |  | ✓ |  |  |
 | `reviews.moderate` — Aprobă, respinge (cu motiv din lista fixă), răspunde public și șterge recenziile produselor | ✓ | ✓ | ✓ |  | ✓ |  |  |
+| `marketing.read` — Vede abonații la newsletter (lista, starea și contoarele), mementourile de coș abandonat și setările lor | ✓ | ✓ | ✓ |  |  |  |  |
+| `marketing.manage` — Dezabonează sau șterge abonați, descarcă lista (CSV) și modifică setările newsletterului și ale coșului abandonat | ✓ | ✓ | ✓ |  |  |  |  |
 | `loyalty.view` — Vede punctele de loialitate ale clienților și raportul «datorie în puncte» | ✓ | ✓ | ✓ |  | ✓ |  | ✓ |
 | `loyalty.adjust` — Ajustează manual punctele unui client (cu motiv obligatoriu) | ✓ | ✓ | ✓ |  |  |  |  |
 | `loyalty.configure` — Modifică setările programului «Puncte de loialitate» (doar Owner și Admin) | ✓ | ✓ |  |  |  |  |  |

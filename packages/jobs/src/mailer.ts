@@ -42,6 +42,7 @@ export async function sendViaSmtp(config: MailerConfig, message: OutgoingMessage
       subject: message.subject,
       html: message.html,
       text: message.text,
+      ...(message.headers && { headers: message.headers }),
     });
   } finally {
     transport.close();

@@ -4814,3 +4814,214 @@ export async function seedE2eReview(input: {
     return id;
   });
 }
+
+// ------------------------------------------------------------------------------------------------ newsletter și coș abandonat (17c)
+
+/** Emailurile abonaților de test: `<cheie>-<tag>@e2e-newsletter.test`, ca să se poată curăța pe tag, fără să atingă altceva. */
+export const E2E_NEWSLETTER_DOMAIN = "@e2e-newsletter.test";
+export const e2eNewsletterEmail = (key: string, tag: string): string => {
+  assertE2eTag(tag);
+  return `${key}-${tag}${E2E_NEWSLETTER_DOMAIN}`;
+};
+
+export interface E2eSubscriber {
+  id: string;
+  status: string;
+  source: string;
+  userId: string | null;
+  hasCoupon: boolean;
+  confirmedAt: Date | null;
+}
+
+/** Abonatul cu adresa dată (direct din baza de test), cu faptul că are sau nu cupon de bun venit. */
+export async function readE2eSubscriber(email: string): Promise<E2eSubscriber | null> {
+  return withClient(async (db) => {
+    const row = await db.query(
+      `select s.id, s.status, s.source, s."userId", s."confirmedAt",
+              exists (select 1 from newsletter_welcome_coupon w where w."subscriberId" = s.id) as "hasCoupon"
+         from newsletter_subscriber s where s.email = $1`,
+      [email.toLowerCase()],
+    );
+    return (row.rows[0] as E2eSubscriber | undefined) ?? null;
+  });
+}
+
+/** Un abonat în starea dată, scris direct (pentru scenariile care nu trec prin înscriere). */
+export async function seedE2eSubscriber(
+  email: string,
+  status: "pending" | "confirmed" | "unsubscribed",
+): Promise<{ id: string }> {
+  return withClient(async (db) => {
+    const row = await db.query(
+      `insert into newsletter_subscriber (id, email, status, source, "consentText", "consentAt", "confirmedAt", "unsubscribedAt", "updatedAt")
+       values ('e2e_' || substr(md5(random()::text), 1, 20), $1, $2, 'footer', 'Text de probă', now(),
+               case when $2 = 'confirmed' then now() end, case when $2 = 'unsubscribed' then now() end, now())
+       returning id`,
+      [email.toLowerCase(), status],
+    );
+    return { id: row.rows[0].id as string };
+  });
+}
+
+/**
+ * Acordul de marketing al unui client, scris ca în aplicație (preferința din cont + abonat confirmat, legat de cont), direct în
+ * baza de test, ca specurile coșului abandonat să nu depindă de interfața contului pentru fiecare client.
+ */
+export async function seedE2eMarketingConsent(email: string): Promise<void> {
+  await withClient(async (db) => {
+    const user = await db.query(`select id from "user" where email = $1`, [email]);
+    const userId = user.rows[0]?.id as string | undefined;
+    if (!userId) throw new Error(`Clientul de test ${email} nu există`);
+    const text = "Text de probă pentru acord";
+    await db.query(
+      `insert into customer_preference ("userId", "marketingOptIn", "marketingDecisionAt", "marketingDecisionText", "updatedAt")
+       values ($1, true, now() - interval '10 days', $2, now())
+       on conflict ("userId") do update set "marketingOptIn" = true, "marketingDecisionAt" = now() - interval '10 days',
+         "marketingDecisionText" = $2, "updatedAt" = now()`,
+      [userId, text],
+    );
+    await db.query(
+      `insert into newsletter_subscriber (id, email, status, source, "userId", "consentText", "consentAt", "confirmedAt", "updatedAt")
+       values ('e2e_' || substr(md5(random()::text), 1, 20), $1, 'confirmed', 'account', $2, $3, now() - interval '10 days',
+               now() - interval '10 days', now())
+       on conflict ("userId") do update set status = 'confirmed', "unsubscribedAt" = null`,
+      [email.toLowerCase(), userId, text],
+    );
+  });
+}
+
+/**
+ * Un coș al clientului cu produsul dat, nemodificat de `idleMinutes` minute (updatedAt se pune explicit). Coșul se șterge odată cu
+ * produsul (`removeE2eCarts`) sau cu clientul.
+ */
+export async function seedE2eAbandonedCart(input: {
+  email: string;
+  variantSku: string;
+  idleMinutes: number;
+}): Promise<{ cartId: string }> {
+  return withClient(async (db) => {
+    const user = await db.query(`select id from "user" where email = $1`, [input.email]);
+    const userId = user.rows[0]?.id as string | undefined;
+    if (!userId) throw new Error(`Clientul de test ${input.email} nu există`);
+    const variant = await db.query(`select id from product_variant where sku = $1`, [
+      input.variantSku,
+    ]);
+    const variantId = variant.rows[0]?.id as string | undefined;
+    if (!variantId) throw new Error(`Varianta ${input.variantSku} nu există`);
+    await db.query(`delete from cart where "userId" = $1`, [userId]);
+    const cart = await db.query(
+      `insert into cart (id, "userId", "expiresAt", "createdAt", "updatedAt")
+       values ('e2e_' || substr(md5(random()::text), 1, 20), $1, now() + interval '30 days', now(), now() - ($2 || ' minutes')::interval)
+       returning id`,
+      [userId, String(input.idleMinutes)],
+    );
+    const cartId = cart.rows[0].id as string;
+    await db.query(
+      `insert into cart_item (id, "cartId", "variantId", quantity, "createdAt", "updatedAt")
+       values ('e2e_' || substr(md5(random()::text), 1, 20), $1, $2, 10000, now(), now())`,
+      [cartId, variantId],
+    );
+    // inserarea liniei nu atinge coșul, dar o fixăm oricum după ea
+    await db.query(
+      `update cart set "updatedAt" = now() - ($2 || ' minutes')::interval where id = $1`,
+      [cartId, String(input.idleMinutes)],
+    );
+    trackedCartVariants.add(variantId);
+    return { cartId };
+  });
+}
+
+export interface E2eReminder {
+  step: number;
+  status: string;
+  skipReason: string | null;
+}
+
+/** Mementourile de coș ale unui client (după email), în ordinea pașilor. */
+export async function readE2eReminders(email: string): Promise<E2eReminder[]> {
+  return withClient(async (db) => {
+    const rows = await db.query(
+      `select r.step, r.status, r."skipReason" from abandoned_cart_reminder r join "user" u on u.id = r."userId"
+        where u.email = $1 order by r."episodeAt", r.step`,
+      [email],
+    );
+    return rows.rows as E2eReminder[];
+  });
+}
+
+/**
+ * Curăță tot ce au creat specurile newsletterului și ale coșului abandonat: abonații cu adresele date sau cu tag-ul, emailurile lor
+ * din outbox, cupoanele de bun venit (și legăturile) și mementourile clienților dați. Doar pe adrese precise sau pe tag.
+ */
+export async function removeE2eNewsletter(options: {
+  tag: string;
+  emails?: readonly string[];
+}): Promise<void> {
+  assertE2eTag(options.tag);
+  const exact = (options.emails ?? []).map((email) => email.toLowerCase());
+  const like = `%-${options.tag}${E2E_NEWSLETTER_DOMAIN}`;
+  await withClient(async (db) => {
+    const subscribers = await db.query(
+      `select id from newsletter_subscriber where email like $1 or email = any($2::text[])`,
+      [like, exact],
+    );
+    const ids = subscribers.rows.map((row) => row.id as string);
+    const coupons = await db.query(
+      `select "discountId" from newsletter_welcome_coupon where "subscriberId" = any($1::text[])`,
+      [ids],
+    );
+    await db.query(
+      `delete from email_dispatch where template like 'marketing.%' and (recipient like $1 or recipient = any($2::text[]))`,
+      [like, exact],
+    );
+    const users = await db.query(`select id from "user" where email = any($1::text[])`, [exact]);
+    await db.query(`delete from abandoned_cart_reminder where "userId" = any($1::text[])`, [
+      users.rows.map((row) => row.id as string),
+    ]);
+    await db.query(
+      `delete from newsletter_subscriber where id = any($1::text[]) or "userId" = any($2::text[])`,
+      [ids, users.rows.map((row) => row.id as string)],
+    );
+    const discountIds = coupons.rows.map((row) => row.discountId as string);
+    // o folosire a cuponului (comanda E2E) se șterge odată cu comanda; cupoanele nefolosite se șterg aici
+    await db.query(
+      `delete from discount d where d.id = any($1::text[]) and not exists (select 1 from discount_usage u where u."discountId" = d.id)`,
+      [discountIds],
+    );
+    await db.query(`delete from customer_preference where "userId" = any($1::text[])`, [
+      users.rows.map((row) => row.id as string),
+    ]);
+  });
+}
+
+/** Codul cuponului de bun venit al unui abonat (pentru verificările din browser; nu se loghează). */
+export async function readE2eWelcomeCouponCode(email: string): Promise<string | null> {
+  return withClient(async (db) => {
+    const row = await db.query(
+      `select d.code from newsletter_subscriber s join newsletter_welcome_coupon w on w."subscriberId" = s.id
+         join discount d on d.id = w."discountId" where s.email = $1`,
+      [email.toLowerCase()],
+    );
+    return (row.rows[0]?.code as string | undefined) ?? null;
+  });
+}
+
+/** Un memento de coș abandonat scris direct (pentru capturile ecranului de administrare). */
+export async function seedE2eReminder(
+  email: string,
+  step: number,
+  status: "sent" | "skipped" | "queued",
+  skipReason: string | null,
+): Promise<void> {
+  await withClient(async (db) => {
+    const user = await db.query(`select id from "user" where email = $1`, [email]);
+    const userId = user.rows[0]?.id as string | undefined;
+    if (!userId) throw new Error(`Clientul de test ${email} nu există`);
+    await db.query(
+      `insert into abandoned_cart_reminder (id, "cartId", "userId", step, "episodeAt", status, "skipReason", "sentAt")
+       values ('e2e_' || substr(md5(random()::text), 1, 20), 'e2e-cos-' || ($2::int)::text, $1, $2::int, now() - interval '2 days', $3::text, $4::text,
+               case when $3::text = 'sent' then now() - interval '1 day' end)`,
+      [userId, step, status, skipReason],
+    );
+  });
+}

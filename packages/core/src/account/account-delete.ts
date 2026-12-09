@@ -1,6 +1,7 @@
 import { inTx, type Db } from "../db-tx";
 import { anonymizeAccessLogs } from "../digital/digital-privacy";
 import { OPEN_RETURN_STATUSES } from "../returns/return-constants";
+import { eraseMarketingData } from "../marketing/marketing-privacy";
 import { lockSummary, recomputeSummaryInTx } from "../reviews/review-summary";
 import { anonymizeVoucherData } from "../vouchers/voucher-privacy";
 import { AccountError } from "./account-errors";
@@ -98,6 +99,8 @@ export async function anonymizeAccount(
     for (const productId of productIds) await lockSummary(tx, productId);
     const deleted = await tx.review.deleteMany({ where: { customerId: user.id } });
     for (const productId of productIds) await recomputeSummaryInTx(tx, productId);
+    // abonarea la newsletter și mementourile de coș: șterse cu adresa REALĂ (încă neanonimizată), în aceeași tranzacție
+    await eraseMarketingData(tx, { userId: user.id, email: fresh.email });
     await tx.session.deleteMany({ where: { userId: user.id } });
     await tx.account.deleteMany({ where: { userId: user.id } });
     await tx.customerAddress.deleteMany({ where: { userId: user.id } });

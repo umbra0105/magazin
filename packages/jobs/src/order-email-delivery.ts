@@ -116,6 +116,7 @@ export function createOrderEmailDelivery(deps: OrderEmailDeliveryDeps) {
         subject: rendered.subject,
         html: rendered.html,
         text: rendered.text,
+        ...(built.headers && { headers: built.headers }),
       });
     } catch (error) {
       const raw = error instanceof Error ? error.message : String(error);

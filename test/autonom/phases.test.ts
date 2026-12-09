@@ -11,6 +11,7 @@ import { approvalsGuardProblems, isPhaseBranch } from "../../scripts/autonom/app
 /** Tabelul din docs/20 §3, scris a doua oară aici: o modificare accidentală a modurilor pică testul. */
 const MODE_A = [
   "17b",
+  "17c",
   "redesign-final",
   "redesign-finisaje",
   "15d",
@@ -531,6 +532,28 @@ describe("faza 17b (recenzii de produs, modul A)", () => {
 
   it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
     const branch = branchOf("17b");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("faza 17c (newsletter și coș abandonat, modul A)", () => {
+  it("modul A (fără aprobare la îmbinare); ramura faza-17c, etichetele pre-faza-17c și faza-17c-completa", () => {
+    expect(modeOf("17c")).toBe("A");
+    expect(branchOf("17c")).toBe("faza-17c");
+    expect(tagsOf("17c")).toEqual({ pre: "pre-faza-17c", done: "faza-17c-completa" });
+    expect(isValidPhaseId("17c")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("17c");
     expect(isPhaseBranch(branch)).toBe(true);
     const problems = approvalsGuardProblems({
       branch,

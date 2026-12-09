@@ -77,6 +77,13 @@ export function Breadcrumbs() {
         if (previous !== null) return null;
         return raw === "setari" ? m.reviews.settings.crumb : m.reviews.crumb;
       }
+      // /admin/marketing/abonati/setari: etichetă generică (adresele abonaților nu intră în firul de navigare)
+      if (section === "subscribers") {
+        if (previous !== null) return null;
+        return raw === "setari" ? m.marketing.settings.crumb : m.marketing.crumb;
+      }
+      if (section === "abandonedCart")
+        return previous === null ? m.marketing.abandonedCart.crumb : null;
       if (section !== "allProducts") return null;
       // /admin/produse/import/istoric și /admin/produse/import/istoric/<id>
       if (raw === "istoric" && previous === "import") return m.productImport.history.title;

@@ -452,6 +452,7 @@ describe("specurile E2E reale", () => {
     );
     expect(callers.map((entry) => entry.path).sort()).toEqual(
       [
+        "e2e/abandoned-cart.spec.ts",
         "e2e/account.spec.ts",
         "e2e/card-add-to-cart.spec.ts",
         "e2e/card-payments.spec.ts",
@@ -470,6 +471,7 @@ describe("specurile E2E reale", () => {
         "e2e/invoicing.spec.ts",
         "e2e/legal.spec.ts",
         "e2e/loyalty.spec.ts",
+        "e2e/newsletter.spec.ts",
         "e2e/orders-offers.spec.ts",
         "e2e/payments-admin.spec.ts",
         "e2e/pickup-collect.spec.ts",

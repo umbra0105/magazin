@@ -137,6 +137,7 @@ describe("CSV-urile generate trec prin funcția comună (sursa reală)", () => {
       [
         "apps/web/src/app/api/admin/discounts/export/route.ts",
         "apps/web/src/app/api/admin/loyalty/debt/route.ts",
+        "apps/web/src/app/api/admin/newsletter/export/route.ts",
         "apps/web/src/app/api/admin/nir-imports/[id]/report/route.ts",
         "apps/web/src/app/api/admin/nir-imports/template/route.ts",
         "apps/web/src/app/api/admin/order-exports/route.ts",

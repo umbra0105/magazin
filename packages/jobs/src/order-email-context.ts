@@ -7,7 +7,13 @@ import {
   isStockAlertRecipient,
   INVOICE_ALERT_TEMPLATE,
   LOYALTY_WARNING_TEMPLATE,
+  ABANDONED_CART_TEMPLATES,
+  NEWSLETTER_CONFIRM_TEMPLATE,
+  NEWSLETTER_WELCOME_TEMPLATE,
   REVIEW_REQUEST_TEMPLATE,
+  prepareAbandonedCartEmail,
+  prepareNewsletterConfirmEmail,
+  prepareNewsletterWelcomeEmail,
   prepareReviewRequestEmail,
   formatVoucherCode,
   readLoyaltySettings,
@@ -66,7 +72,14 @@ export interface OrderEmailContextEnv {
 }
 
 export type OrderEmailContextResult =
-  | { kind: "ready"; definition: TemplateDefinition; to: string; context: TemplateContext }
+  | {
+      kind: "ready";
+      definition: TemplateDefinition;
+      to: string;
+      context: TemplateContext;
+      /** Antete suplimentare ale mesajului (dezabonarea cu un click la emailurile de marketing). */
+      headers?: Record<string, string>;
+    }
   | { kind: "skip"; reason: string };
 
 const asRecord = (value: unknown): Record<string, unknown> =>
@@ -94,6 +107,10 @@ export function formatDateTime(date: Date, locale: string, timeZone: string): st
     timeZone,
   }).format(date);
 }
+
+/** «10%» sau «12,5%» din puncte de bază. */
+const percentText = (bps: number, locale: string): string =>
+  `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(bps / 100)}%`;
 
 const points = (count: number): string => pluralRo(count, "punct", "puncte", "de puncte");
 
@@ -386,6 +403,91 @@ export async function buildOrderEmailContext(
           }).format(lot.expiresAt),
           link: `${base}/cont/puncte`,
         },
+        merchant,
+        legal,
+        order: null,
+      },
+    };
+  }
+
+  // newsletterul (Faza 17c): totul se reverifică la trimitere (funcția, starea abonatului, destinatarul, cuponul)
+  if (
+    dispatch.template === NEWSLETTER_CONFIRM_TEMPLATE ||
+    dispatch.template === NEWSLETTER_WELCOME_TEMPLATE
+  ) {
+    if (!env.appKey) return { kind: "skip", reason: "cheia aplicației lipsește" };
+    const input = {
+      subscriberId: typeof data["subscriberId"] === "string" ? data["subscriberId"] : "",
+      recipient: dispatch.recipient,
+      appKey: env.appKey,
+      appUrl: env.appUrl,
+      now: env.now(),
+    };
+    if (dispatch.template === NEWSLETTER_CONFIRM_TEMPLATE) {
+      const prepared = await prepareNewsletterConfirmEmail(env.db, input);
+      if (prepared.kind === "skip") return prepared;
+      return {
+        kind: "ready",
+        definition,
+        to: prepared.to,
+        context: {
+          vars: { magazin: store.storeName, ...prepared.vars },
+          merchant,
+          legal,
+          order: null,
+        },
+      };
+    }
+    const prepared = await prepareNewsletterWelcomeEmail(env.db, input);
+    if (prepared.kind === "skip") return prepared;
+    return {
+      kind: "ready",
+      definition,
+      to: prepared.to,
+      headers: prepared.headers,
+      context: {
+        vars: {
+          magazin: store.storeName,
+          // codul intră doar în corpul emailului (nu e variabilă declarată a șablonului)
+          cod: prepared.code,
+          reducere: percentText(prepared.percentBps, store.locale),
+          dataExpirare: new Intl.DateTimeFormat(store.locale, {
+            dateStyle: "long",
+            timeZone: store.timeZone,
+          }).format(prepared.endsAt),
+          minim: prepared.minSubtotalMinor === null ? "" : money(prepared.minSubtotalMinor),
+          link: `${base}/`,
+          dezabonare: prepared.unsubscribeLink,
+        },
+        merchant,
+        legal,
+        order: null,
+      },
+    };
+  }
+
+  // mementourile de coș abandonat (Faza 17c): totul se reverifică la trimitere (funcția, acordul, coșul, comanda, produsele)
+  if ((ABANDONED_CART_TEMPLATES as readonly string[]).includes(dispatch.template)) {
+    if (!env.appKey) return { kind: "skip", reason: "cheia aplicației lipsește" };
+    const prepared = await prepareAbandonedCartEmail(env.db, {
+      reminderId: typeof data["reminderId"] === "string" ? data["reminderId"] : "",
+      recipient: dispatch.recipient,
+      appKey: env.appKey,
+      appUrl: env.appUrl,
+      now: env.now(),
+    });
+    if (prepared.kind === "skip") return prepared;
+    // pasul din rând trebuie să fie cel al șablonului cerut (un rând de memento nu poate trimite alt pas decât al lui)
+    if (dispatch.template !== ABANDONED_CART_TEMPLATES[prepared.step - 1]) {
+      return { kind: "skip", reason: "șablonul nu corespunde pasului" };
+    }
+    return {
+      kind: "ready",
+      definition,
+      to: prepared.to,
+      headers: prepared.headers,
+      context: {
+        vars: { magazin: store.storeName, ...prepared.vars },
         merchant,
         legal,
         order: null,

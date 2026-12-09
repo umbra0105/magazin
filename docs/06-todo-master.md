@@ -608,7 +608,7 @@ Utilizatori și roluri (`users.manage`) cu regulile anti-escaladare și testul e
 
 ## FAZA 17 — Promoții, recenzii, marketing, SEO
 
-Spartă în patru (decizia utilizatorului, 2026-12-07); magazinul e un pachet white-label, deci nimic nu pornește de la un magazin vechi. 17b e înregistrată în `PHASE_MODES` (modul A, 2026-12-09); 17c–17d se înregistrează la pregătirea lor.
+Spartă în patru (decizia utilizatorului, 2026-12-07); magazinul e un pachet white-label, deci nimic nu pornește de la un magazin vechi. 17b și 17c sunt înregistrate în `PHASE_MODES` (modul A, 2026-12-09; 17c: ID `17c`, ramura `faza-17c`); 17d se înregistrează la pregătirea ei.
 
 ## FAZA 17a — Cupoane de reducere (ID `17a`, mod B, ramura `faza-17a`)
 
@@ -642,13 +642,30 @@ Funcție OPȚIONALĂ, în spatele flag-ului `reviews` (oprit implicit): cu flag-
 - [x] **Ștergerea contului și recenziile clientului** (🛑 rezolvat de utilizator, 2026-12-09, varianta A): se șterg TOATE recenziile clientului, cu răspunsurile, în aceeași tranzacție cu anonimizarea; sumarul produselor afectate se reface acolo, cache-ul se invalidează, auditul păstrează doar numărul și produsele _(`21ecdac`)_
 - [x] Cererea automată după livrare: șablonul `marketing.review_request` legat, job periodic, dezabonare semnată, setările «Setări recenzii» _(`fb34cda`; dezabonarea mereu activă `21ecdac`)_
 - [x] E2E pe build de producție, mutanți (cel puțin 22), capturi la 390 și 1440 px în ambele teme, `docs/VERIFICARI.md` _(`f63ad0f`, `544268f`; E2E complet 653 trecute; 32 de mutanți din 32 uciși; capturi în `local-data/capturi-17b/`)_
-- [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
+- [x] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde» _(dovedit: `verify:full` pe `f96ee64` (`verificare.json`): unitare 5635, integrare 4232 + 4232, E2E 743, 0 picate, 0 sărite, 0 nerulate, 0 intermitente; PR #53, CI 16/16; îmbinată PRIN POARTĂ la `22b3eb8`, 2026-12-09, etichetele `pre-faza-17b` și `faza-17b-completa`; vezi PROGRESS, «Închiderea Fazei 17b»)_
 - [ ] **AMÂNAT:** întrebări și răspunsuri pe produs, fotografii în recenzii, bloc de pagină «Recenzii clienți», `AggregateRating` (17d), import de recenzii, raport de recenzii pe produs
 
-## FAZA 17c — Newsletter și coș abandonat (se înregistrează la pregătirea ei)
+## FAZA 17c — Newsletter cu dublu opt-in, cupon de bun venit și coș abandonat (ID `17c`, mod A, ramura `faza-17c`)
 
-- [ ] Newsletter cu dublu opt-in, coș abandonat (3 emailuri)
-- [ ] Eventual pop-up (de decis la pregătirea fazei)
+Marketing prin email OPȚIONAL (pachet white-label): două flag-uri noi, oprite implicit, `newsletter` și `abandonedCart`. Sursa: `local-data/prompt-faza-17c.md`. Faza se îmbină prin poartă DOAR după «am verificat, continuă» și «CI e verde». Șabloanele `marketing.abandoned_cart_1..3` și `marketing.newsletter` existau înregistrate și nelegate; consimțământul de marketing există în cont (`CustomerPreference.marketingOptIn`, cu momentul și textul exact salvate, implicit oprit); faza le leagă.
+
+**Deciziile utilizatorului (2026-12-09; nu se rediscută, orice abatere = 🛑):**
+1. **Coșul abandonat ajunge DOAR la clienți cu cont care au bifat «oferte și noutăți»** (nu la oaspeți, nu la clienți fără bifă).
+2. **Newsletterul în 17c = doar abonați** (înscriere, confirmare, dezabonare, listă, export); NU editor de campanii, NU trimitere în masă (campaniile se trimit din unealta externă a proprietarului, din exportul de aici).
+3. **Cupon de bun venit:** după confirmarea abonării, abonatul primește UN cupon: cod unic, o singură folosire, doar la prima comandă, valabilitate limitată; procentul și valabilitatea din setări; oprit prin setare.
+4. **Fără pop-up de înscriere** (rămâne amânat).
+
+- [x] Flag-urile `newsletter` și `abandonedCart`, permisiunile `marketing.read` și `marketing.manage` (Owner, Admin, Manager), setările `newsletter.*` și `abandonedCart.*` cu validare Zod _(`d5208d5`; permisiunile în matricea din `docs/04`, setările cu chei de două niveluri: `newsletter.welcomeEnabled` etc.)_
+- [x] Schema (doar tabele noi, o migrație aditivă): `NewsletterSubscriber`, `NewsletterWelcomeCoupon`, `AbandonedCartReminder`, cu CHECK-uri explicite și teste «una setată, una nulă» _(`af37e4d`; 46 de teste de constrângeri, 20 pică fără CHECK-uri)_
+- [x] Serviciile din `packages/core/src/marketing/`: stările abonatului, jetoane semnate de confirmare și de dezabonare (scopuri distincte), înscriere anti-enumerare, sincronizare cont ↔ abonat (o singură sursă de adevăr), dezabonare care merge mereu, chiar și cu flag oprit _(`104c12d`; 83 de teste pe Postgres real, cu cereri simultane)_
+- [x] Cuponul de bun venit prin serviciile din 17a (unic pe abonat, o singură folosire, doar prima comandă, expirare), emailuri prin coadă cu payload sigilat; șabloanele noi `marketing.newsletter_confirm` și `marketing.newsletter_welcome` _(`234ece0`; cale internă minimă în `discounts/`, cuponul unic pe abonat sub concurență)_
+- [x] Formularul din subsol, bifa neprebifată din checkout, paginile de confirmare și de dezabonare (cu explicația despre cererile de recenzie), textul acordului din cont extins la mementourile de coș _(`944e62a`; GET arată butonul, POST acționează; dezabonare cu un click RFC 8058)_
+- [x] Coș abandonat: job periodic, trei emailuri (implicit la 1 oră, 24 de ore și 72 de ore), episod și pași idempotenți, reverificare la trimitere, fără prețuri și fără cupon în email _(`86d1544`; 32 de teste de integrare + rulări simultane)_
+- [x] Admin «Marketing»: «Abonați» (listă, filtre, «Dezabonează», «Șterge», export CSV prin `toCsv`) și «Coș abandonat» (setări, contoare); audit fără email și fără cod de cupon _(`f06de3f`; machete în `docs/17` §12)_
+- [x] Exportul și ștergerea datelor unui cont includ abonarea și mementourile _(`f06de3f`)_
+- [x] E2E pe build de producție, mutanți (cel puțin 22), capturi la 390 și 1440 px în ambele teme, `docs/VERIFICARI.md` _(E2E: `newsletter.spec` 10 teste, `abandoned-cart.spec` 5, capturi 5; 30 de mutanți manuali, toți uciși după întărirea a trei teste; capturi în `local-data/capturi-17c/`)_
+- [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
+- [ ] **AMÂNAT: dacă și când le vrea proprietarul** — pop-up de înscriere, campanii de newsletter, editor de campanii și trimitere în masă, import de abonați, adăugare manuală de abonați, segmente, mementouri de coș pentru oaspeți, cupon în emailul de coș abandonat
 
 ## FAZA 17d — SEO și marketing (se înregistrează la pregătirea ei)
 

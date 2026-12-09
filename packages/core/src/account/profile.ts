@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { ValidationError } from "@ecom/shared";
-import type { Db } from "../db-tx";
+import { MARKETING_CONSENT_TEXT } from "@ecom/shared/marketing-constants";
+import { inTx, type Db } from "../db-tx";
+import { syncAccountConsent } from "../marketing/account-consent";
+import { readNewsletterSettings } from "../marketing/newsletter-settings";
 import { normalizeRoPhone } from "../orders/checkout-input";
 import { AccountError } from "./account-errors";
 
@@ -9,8 +12,7 @@ import { AccountError } from "./account-errors";
  * pot opri și nu apar ca opțiune. «Oferte și noutăți» e un consimțământ de MARKETING, implicit OPRIT; la fiecare decizie se salvează
  * momentul și textul EXACT arătat clientului (Faza 17 le va folosi; această fază nu trimite nimic de marketing).
  */
-export const MARKETING_CONSENT_TEXT =
-  "Vreau să primesc pe email oferte și noutăți de la magazin. Mă pot dezabona oricând din cont.";
+export { MARKETING_CONSENT_TEXT };
 
 export const profileInputSchema = z.object({
   name: z.string().trim().min(2, "Scrie numele").max(120),
@@ -76,21 +78,34 @@ export async function updateProfile(db: Db, userId: string, raw: unknown): Promi
   });
 }
 
-/** Decizia despre «oferte și noutăți»: salvează valoarea, momentul și textul exact arătat. */
+/**
+ * Decizia despre «oferte și noutăți»: salvează valoarea, momentul și textul exact arătat, și oglindește decizia pe rândul de abonat
+ * (Faza 17c), în aceeași tranzacție: contul și abonatul nu pot diverge.
+ */
 export async function setMarketingConsent(
   db: Db,
   userId: string,
   optIn: boolean,
   now: Date,
+  source: "account" | "checkout" = "account",
 ): Promise<void> {
   const decision = {
     marketingOptIn: optIn,
     marketingDecisionAt: now,
     marketingDecisionText: MARKETING_CONSENT_TEXT,
   };
-  await db.customerPreference.upsert({
-    where: { userId },
-    create: { userId, ...decision },
-    update: decision,
+  await inTx(db, async (tx) => {
+    await tx.customerPreference.upsert({
+      where: { userId },
+      create: { userId, ...decision },
+      update: decision,
+    });
+    await syncAccountConsent(tx, {
+      userId,
+      optIn,
+      now,
+      source,
+      settings: await readNewsletterSettings(tx),
+    });
   });
 }

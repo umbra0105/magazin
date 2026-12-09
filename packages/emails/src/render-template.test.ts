@@ -48,6 +48,11 @@ describe("catalogul șabloanelor", () => {
       "internal.stock_out",
       "internal.installation_request",
       "marketing.review_request",
+      "marketing.newsletter_confirm",
+      "marketing.newsletter_welcome",
+      "marketing.abandoned_cart_1",
+      "marketing.abandoned_cart_2",
+      "marketing.abandoned_cart_3",
     ] as const) {
       expect(def(key).wired, key).toBe(true);
     }
@@ -56,13 +61,7 @@ describe("catalogul șabloanelor", () => {
   it("șabloanele cu declanșator în alte faze sunt înregistrate, nelegate, cu faza responsabilă", () => {
     const unwired = TEMPLATE_CATALOG.filter((d) => !d.wired);
     expect(unwired.map((d) => d.key).sort()).toEqual(
-      [
-        "account.welcome",
-        "marketing.abandoned_cart_1",
-        "marketing.abandoned_cart_2",
-        "marketing.abandoned_cart_3",
-        "marketing.newsletter",
-      ].sort(),
+      ["account.welcome", "marketing.newsletter"].sort(),
     );
     for (const d of unwired) expect(d.phaseNote, d.key).toMatch(/Faza 1[47]/);
   });
@@ -435,6 +434,134 @@ describe("cererea de recenzie (Faza 17b)", () => {
       ...context,
       vars: { ...context.vars, produse: `<img src=x onerror=alert(1)>` },
     });
+    expect(html).not.toContain("<img src=x");
+    expect(html).toContain("&lt;img src=x");
+  });
+});
+
+describe("newsletterul: confirmare și bun venit (Faza 17c)", () => {
+  const confirm = def("marketing.newsletter_confirm");
+  const welcome = def("marketing.newsletter_welcome");
+  const welcomeWith = (extra: Record<string, string>) => {
+    const base = sampleContext(welcome);
+    const vars: Record<string, string> = { ...base.vars, ...extra };
+    return { ...base, vars };
+  };
+
+  it("sunt legate, fără notă de fază, pentru clienți", () => {
+    for (const d of [confirm, welcome]) {
+      expect(d, d.key).toMatchObject({ wired: true, phaseNote: null, audience: "customer" });
+    }
+  });
+
+  it("confirmarea are butonul de confirmare și termenul, dar NICIUN link de dezabonare (nu e mesaj de marketing)", async () => {
+    const context = sampleContext(confirm);
+    const { html, text } = await renderTemplateEmail(theme, confirm.key, context);
+    const link = context.vars["link"] ?? "";
+    expect(link).not.toBe("");
+    expect(html).toContain(`href="${link}"`);
+    expect(text).toContain(link);
+    expect(text).toContain(context.vars["zile"] ?? "?");
+    expect(html).not.toMatch(/href="[^"]*dezabon/);
+    expect(confirm.variables.map((variable) => variable.name)).not.toContain("dezabonare");
+  });
+
+  it("bun venit: codul, reducerea și termenul apar în corp; linkul de dezabonare e mereu acolo", async () => {
+    const context = welcomeWith({ cod: "BV-ABCD2345EFGH" });
+    const { html, text, subject } = await renderTemplateEmail(theme, welcome.key, context);
+    for (const part of [html, text]) {
+      expect(part).toContain("BV-ABCD2345EFGH");
+      expect(part).toContain(context.vars["reducere"] ?? "?");
+      expect(part).toContain(context.vars["dataExpirare"] ?? "?");
+    }
+    const unsubscribe = context.vars["dezabonare"] ?? "";
+    expect(unsubscribe).not.toBe("");
+    expect(html).toContain(`href="${unsubscribe}"`);
+    expect(text).toContain(unsubscribe);
+    // codul nu poate ajunge în subiect
+    expect(subject).not.toContain("BV-ABCD2345EFGH");
+  });
+
+  it("codul nu e o variabilă declarată: nu poate fi cerut în subiect sau în textul de început din admin", () => {
+    expect(welcome.variables.map((variable) => variable.name)).not.toContain("cod");
+  });
+
+  it("o suprascriere din admin schimbă subiectul și introducerea, dar nu poate scoate dezabonarea sau codul din corp", async () => {
+    const context = welcomeWith({ cod: "BV-XYZ" });
+    const { html } = await renderTemplateEmail(theme, welcome.key, context, {
+      override: { subject: "Subiect nou {{magazin}}", intro: "Text nou pentru {{reducere}}." },
+    });
+    expect(html).toContain("BV-XYZ");
+    expect(html).toContain(`href="${context.vars["dezabonare"]}"`);
+    expect(html).toContain("Text nou pentru");
+  });
+
+  it("cuponul fără valoare minimă nu scrie condiția de minim; cu minim, o scrie", async () => {
+    const base = welcomeWith({ cod: "BV-1" });
+    const bare = await renderTemplateEmail(theme, welcome.key, {
+      ...base,
+      vars: { ...base.vars, minim: "" },
+    });
+    const withMin = await renderTemplateEmail(theme, welcome.key, {
+      ...base,
+      vars: { ...base.vars, minim: "300,00 RON" },
+    });
+    expect(bare.text).not.toContain("minimum");
+    expect(withMin.text).toContain("300,00 RON");
+  });
+});
+
+describe("coșul abandonat: cele trei mementouri (Faza 17c)", () => {
+  const keys = [
+    "marketing.abandoned_cart_1",
+    "marketing.abandoned_cart_2",
+    "marketing.abandoned_cart_3",
+  ] as const;
+
+  it("sunt legate, pentru clienți, cu produsele, linkul spre coș și dezabonarea", () => {
+    for (const key of keys) {
+      const d = def(key);
+      expect(d, key).toMatchObject({ wired: true, phaseNote: null, audience: "customer" });
+      expect(d.variables.map((variable) => variable.name)).toEqual(
+        expect.arrayContaining(["magazin", "client", "produse", "link", "dezabonare"]),
+      );
+    }
+  });
+
+  it("emailul are produsele, butonul «Înapoi la coș» și dezabonarea, mereu; NU are prețuri sau cupon", async () => {
+    for (const key of keys) {
+      const d = def(key);
+      const context = sampleContext(d);
+      const { html, text, subject } = await renderTemplateEmail(theme, key, context);
+      expect(text, key).toContain(context.vars["produse"] ?? "?");
+      expect(html, key).toContain(`href="${context.vars["link"]}"`);
+      expect(html, key).toContain("Înapoi la coș");
+      expect(html, key).toContain(`href="${context.vars["dezabonare"]}"`);
+      expect(text, key).toContain(context.vars["dezabonare"] ?? "?");
+      // prețul din email nu trebuie să poată diferi de cel din site; cuponul nu face parte din acest email
+      for (const part of [html, text, subject]) {
+        expect(part, key).not.toMatch(/\d[\d.]*,\d{2}\s*(?:RON|lei)/i);
+        expect(part, key).not.toMatch(/cupon|cod de reducere|reducere/i);
+      }
+    }
+  });
+
+  it("o suprascriere din admin nu poate scoate dezabonarea sau butonul", async () => {
+    const d = def("marketing.abandoned_cart_2");
+    const context = sampleContext(d);
+    const { html } = await renderTemplateEmail(theme, d.key, context, {
+      override: { subject: "Subiect nou {{magazin}}", intro: "Salut {{client}}." },
+    });
+    expect(html).toContain("Salut");
+    expect(html).toContain(`href="${context.vars["dezabonare"]}"`);
+    expect(html).toContain(`href="${context.vars["link"]}"`);
+  });
+
+  it("numele produselor se escapează în HTML", async () => {
+    const d = def("marketing.abandoned_cart_1");
+    const base = sampleContext(d);
+    const vars: Record<string, string> = { ...base.vars, produse: "<img src=x onerror=alert(1)>" };
+    const { html } = await renderTemplateEmail(theme, d.key, { ...base, vars });
     expect(html).not.toContain("<img src=x");
     expect(html).toContain("&lt;img src=x");
   });

@@ -61,6 +61,16 @@ export async function expectNoEmail(to: string, ms = 4000): Promise<void> {
   }
 }
 
+/** Confirmă că NU ajunge niciun email cu subiectul potrivit `subject` pentru `to` (un cont nou primește oricum emailul de verificare). */
+export async function expectNoEmailMatching(to: string, subject: RegExp, ms = 4000): Promise<void> {
+  const start = Date.now();
+  while (Date.now() - start < ms) {
+    if ((await findMessages(to)).some((message) => subject.test(message.Subject)))
+      throw new Error(`A ajuns un email neașteptat pentru ${to}`);
+    await new Promise((r) => setTimeout(r, 400));
+  }
+}
+
 /** Linkul cu `#token=` din corpul unui email. */
 export function extractTokenLink(body: string): string {
   const match = /https?:\/\/[^\s\])"<>]+#token=[A-Za-z0-9_%.-]+/.exec(body);

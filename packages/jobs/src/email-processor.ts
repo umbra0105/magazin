@@ -19,6 +19,8 @@ export interface OutgoingMessage {
   subject: string;
   html: string;
   text: string;
+  /** Antete suplimentare (ex. `List-Unsubscribe` la emailurile de marketing). */
+  headers?: Record<string, string>;
 }
 
 export interface JobLogger {

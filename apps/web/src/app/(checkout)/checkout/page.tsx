@@ -16,6 +16,7 @@ import {
   transferDeadlineText,
 } from "@/lib/checkout";
 import { pointsNote } from "@/lib/checkout-dto";
+import { offerNewsletterAtCheckout } from "@/lib/newsletter";
 import { getSettings } from "@/lib/services";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { getMessages } from "@/messages";
@@ -84,16 +85,19 @@ export default async function CheckoutPage() {
     ? consentSnapshot((await readDigitalSettings(getDb())).consentText)
     : null;
 
-  const [counties, bank, transferDeadline, shipping, initial, consent] = await Promise.all([
-    getGeoService().counties(),
-    readBankDetails(),
-    transferDeadlineText(),
-    getSettings().getGroup("shipping"),
-    // punctele de primit apar din prima clipă în sumar; le calculează nucleul, la fiecare cerere (pagina nu se pune în cache)
-    getCheckoutService().preview({ owner, destination: null }),
-    // acordul valabil acum, din bază (Faza 16d); plasarea îl verifică din nou
-    readCheckoutConsent(getDb()),
-  ]);
+  const [counties, bank, transferDeadline, shipping, initial, consent, newsletterOffer] =
+    await Promise.all([
+      getGeoService().counties(),
+      readBankDetails(),
+      transferDeadlineText(),
+      getSettings().getGroup("shipping"),
+      // punctele de primit apar din prima clipă în sumar; le calculează nucleul, la fiecare cerere (pagina nu se pune în cache)
+      getCheckoutService().preview({ owner, destination: null }),
+      // acordul valabil acum, din bază (Faza 16d); plasarea îl verifică din nou
+      readCheckoutConsent(getDb()),
+      // bifa de newsletter: doar cu funcția pornită, și doar cine nu e deja abonat
+      offerNewsletterAtCheckout(customer?.user.id ?? null),
+    ]);
 
   return (
     <Container className="flex flex-col gap-8 py-8 sm:py-12">
@@ -113,6 +117,7 @@ export default async function CheckoutPage() {
         digitalConsent={digitalConsent}
         accountEmail={hasDigital && customer ? customer.user.email : null}
         initialPointsNote={pointsNote(initial.loyalty)}
+        newsletterOffer={newsletterOffer}
         giftVoucher={
           initial.giftVoucher ? { consent: initial.giftVoucher.consent, only: giftOnly } : null
         }

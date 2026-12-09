@@ -2,6 +2,7 @@ import { formatQuantity, quantityFromTicks } from "@ecom/shared";
 import type { Db } from "../db-tx";
 import { buildDigitalExport } from "../digital/digital-privacy";
 import { buildLoyaltyExport } from "../loyalty/loyalty-export";
+import { buildMarketingExport } from "../marketing/marketing-privacy";
 import { buildReviewExport } from "../reviews/review-privacy";
 import { buildVoucherExport } from "../vouchers/voucher-privacy";
 import { ownedOrdersWhere, type AccountUser } from "./order-ownership";
@@ -152,6 +153,7 @@ export async function buildAccountExport(
   const loyalty = await buildLoyaltyExport(db, user.id);
   const vouchers = await buildVoucherExport(db, user);
   const reviews = await buildReviewExport(db, user.id);
+  const marketing = await buildMarketingExport(db, user.id);
   const qty = (ticks: bigint | null): string | null =>
     ticks === null ? null : formatQuantity(quantityFromTicks(ticks));
   return {
@@ -252,6 +254,8 @@ export async function buildAccountExport(
     // voucherele cadou cumpărate și primite (Faza 15c): fără cod întreg; doar dacă există
     ...(vouchers ? { vouchers } : {}),
     // recenziile scrise (Faza 17b): fără id-ul clientului, al comenzii sau al celui care a moderat; doar dacă există
+    // abonarea la newsletter și mementourile de coș (Faza 17c): doar dacă există
+    ...(marketing ? { marketing } : {}),
     ...(reviews
       ? { reviews: reviews.reviews, reviewRequestsOptedOut: reviews.reviewRequestsOptedOut }
       : {}),

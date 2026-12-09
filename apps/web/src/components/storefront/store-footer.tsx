@@ -29,6 +29,8 @@ export interface StoreFooterProps {
   year: number;
   /** `default`: coloane de linkuri + bara legală; `compact`: un singur bloc (firmă și linkuri legale). */
   variant?: FooterVariant;
+  /** Formularul de înscriere la newsletter (doar cu flag-ul pornit; altfel `null`). */
+  newsletter?: React.ReactNode;
 }
 
 const LINK =
@@ -58,6 +60,7 @@ export function StoreFooter({
   legalLinks,
   year,
   variant = "default",
+  newsletter = null,
 }: StoreFooterProps) {
   const tel = telHref(company.phone);
   const external = [
@@ -116,6 +119,7 @@ export function StoreFooter({
                 ) : null}
               </p>
             ) : null}
+            {newsletter ? <div className="mt-6 max-w-sm">{newsletter}</div> : null}
           </div>
           {legalNav}
         </Container>
@@ -133,6 +137,7 @@ export function StoreFooter({
         <div className="sm:col-span-2 lg:col-span-1">
           <p className="heading-display text-xl">{storeName}</p>
           {tagline ? <p className="mt-2 max-w-xs text-ink-secondary">{tagline}</p> : null}
+          {newsletter ? <div className="mt-8 max-w-sm">{newsletter}</div> : null}
         </div>
         <Column title={m.shop}>
           {menu.slice(0, 7).map((node) => (
