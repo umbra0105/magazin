@@ -15,6 +15,7 @@ import { adminLoyaltyRo } from "./admin-loyalty-ro";
 import { adminShippingRo } from "./admin-shipping-ro";
 import { adminVouchersRo } from "./admin-vouchers-ro";
 import { adminBannersRo } from "./admin-banners-ro";
+import { adminDiscountsRo } from "./admin-discounts-ro";
 import { adminBlogRo } from "./admin-blog-ro";
 import { adminContactRo } from "./admin-contact-ro";
 import { adminFaqRo } from "./admin-faq-ro";
@@ -166,6 +167,7 @@ export const ro = {
     invite: adminInviteRo,
     collections: adminCollectionsRo,
     banners: adminBannersRo,
+    discounts: adminDiscountsRo,
     blog: adminBlogRo,
     faq: adminFaqRo,
     legal: adminLegalRo,
@@ -245,6 +247,7 @@ export const ro = {
       customerList: "Lista clienților",
       customerGroups: "Grupuri de clienți",
       customerSales: "Vânzări per grup",
+      marketing: "Marketing",
       discounts: "Reduceri",
       reviews: "Recenzii",
       loyaltyPoints: "Puncte",
@@ -4092,6 +4095,34 @@ export const ro = {
         failed: "Nu am putut actualiza coșul. Încearcă din nou.",
       },
     },
+    /** Cuponul de reducere (Faza 17a): câmpul din coș și din recapitularea comenzii. */
+    coupon: {
+      title: "Ai un cupon?",
+      codeLabel: "Codul cuponului",
+      apply: "Aplică",
+      applying: "Se verifică…",
+      remove: "Scoate cuponul",
+      empty: "Scrie codul.",
+      applied: (code: string) => `Cuponul ${code} este aplicat.`,
+      inactive: (code: string, why: string) => `Cuponul ${code} nu se aplică acum. ${why}`,
+      removed: "Cuponul a fost scos.",
+      discountLine: (code: string) => `Reducere cupon ${code}`,
+      freeShippingLater: "Transportul gratuit se aplică la finalizare, la livrările eligibile.",
+      shippingCovered: (amount: string) => `Cuponul acoperă ${amount} din transport.`,
+      shippingNotCovered: "Cuponul nu acoperă transportul ales.",
+      shippingCoveredBy: (code: string, amount: string) =>
+        `Cuponul ${code} a acoperit ${amount} din transport.`,
+      reasons: {
+        unavailable: "Codul nu poate fi folosit.",
+        group_not_allowed: "Codul nu este valabil pentru tipul tău de cont.",
+        min_subtotal: (amount: string) => `Codul se aplică de la produse de ${amount}.`,
+        no_eligible_lines: "Codul nu se aplică produselor din coș.",
+        first_order_only: "Codul este doar pentru prima comandă.",
+        digital_cart: "Codul de transport gratuit nu se aplică produselor digitale.",
+      },
+      rateLimited: "Prea multe încercări. Încearcă din nou mai târziu.",
+      failed: "Nu am putut verifica codul. Încearcă din nou.",
+    },
     /**
      * Finalizarea comenzii (Faza 9): pagina `/checkout`, doar pentru oaspete, cu ramburs sau transfer bancar. Textele juridice
      * (acordul, butonul final) sunt PROVIZORII până la răspunsul avocatului (`docs/INTREBARI-AVOCAT.md` 7.1–7.3).
@@ -4291,7 +4322,9 @@ export const ro = {
         CHECKOUT_CONSENT_CHANGED:
           "Termenii și condițiile sau Politica de confidențialitate s-au actualizat. Reîncarcă pagina, citește textele și bifează din nou acordul. Coșul tău a rămas neschimbat.",
         ORDER_TOTAL_CHANGED:
-          "Totalul comenzii s-a schimbat față de cel afișat. L-am actualizat; verifică-l și plasează din nou.",
+          "Totalul comenzii s-a schimbat față de cel afișat. L-am actualizat; verifică-l și plasează din nou. Dacă aveai un cupon, l-am scos din coș.",
+        COUPON_RATE_LIMITED:
+          "Prea multe încercări cu un cupon. Scoate cuponul ca să plasezi comanda fără el sau încearcă din nou mai târziu.",
         ORDER_CART_CHANGED:
           "Coșul s-a schimbat în timp ce plasai comanda. Verifică-l și încearcă din nou.",
         VOUCHER_INVALID: "Cod invalid sau expirat",

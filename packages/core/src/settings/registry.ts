@@ -223,6 +223,14 @@ export const settingGroups = {
     /** Marcaj intern: `db:seed:store` a pornit deja funcția acestei instalări. Nu apare în admin. */
     storeSeeded: z.boolean().default(false),
   },
+  discounts: {
+    /** Câte coduri de reducere se pot genera într-un singur lot (Faza 17a). */
+    maxBatchSize: z.number().int().min(1).max(5_000).default(500),
+    /** Limita codurilor greșite la aplicare: fereastra, în minute, și numărul pe IP și pe coș. */
+    attemptWindowMinutes: z.number().int().min(1).max(1_440).default(15),
+    attemptsPerIp: z.number().int().min(1).max(1_000).default(20),
+    attemptsPerSession: z.number().int().min(1).max(1_000).default(10),
+  },
   loyalty: {
     /**
      * Punctele de loialitate (Faza 15b). Programul merge doar cu flag-ul `loyalty` pornit ȘI cu `enabled`. Transportul plătit
@@ -384,6 +392,9 @@ export const settingGroups = {
       .min(1)
       .max(80)
       .default("Reducere din puncte de loialitate"),
+    /** Rândul de reducere al unui cupon și, pe aceeași linie, al cuponului cu punctele (Faza 17a); urmează numele produsului. */
+    couponDiscountLabel: z.string().trim().min(1).max(80).default("Reducere cupon"),
+    couponAndPointsLabel: z.string().trim().min(1).max(80).default("Reducere cupon și puncte"),
     /** Denumirea rândului de folosire a unui voucher cadou (Faza 15c); urmează «…XXXX» și numele rândului acoperit. */
     voucherUseLabel: z.string().trim().min(1).max(80).default("Utilizare voucher cadou"),
     serviceUnit: z.string().trim().min(1).max(40).default("buc"),

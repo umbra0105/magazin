@@ -4,11 +4,14 @@ import { useSyncExternalStore } from "react";
 import {
   acknowledgeCartPriceAction,
   addToCartAction,
+  applyCouponAction,
   getCartAction,
   getCartCountAction,
   removeCartLineAction,
+  removeCouponAction,
   setCartQuantityAction,
   type CartActionResult,
+  type CouponActionResult,
 } from "@/app/(storefront)/cos/actions";
 import type { CartDto } from "@/lib/cart-dto";
 import { getMessages } from "@/messages";
@@ -128,6 +131,25 @@ export async function runCartAction(
     set({ busy: false });
   }
 }
+
+/** Aplică sau scoate cuponul; coșul primit de la server înlocuiește starea, mesajul îl afișează câmpul. */
+export async function runCouponAction(
+  run: () => Promise<CouponActionResult>,
+): Promise<CouponActionResult> {
+  set({ busy: true });
+  try {
+    const result = await run();
+    if (result.cart) set({ cart: result.cart, count: result.cart.count });
+    return result;
+  } catch {
+    return { ok: false, message: getMessages().storefront.coupon.failed, cart: null };
+  } finally {
+    set({ busy: false });
+  }
+}
+
+export const applyCoupon = (code: string) => runCouponAction(() => applyCouponAction({ code }));
+export const removeCoupon = () => runCouponAction(() => removeCouponAction());
 
 export function addToCart(
   variantId: string,

@@ -46,6 +46,8 @@ export interface OrderEmailModel {
     codFee: string | null;
     /** Reducerea din puncte de loialitate, cu minus; lipsește fără puncte folosite. */
     pointsDiscount?: string;
+    /** Cuponul (Faza 17a): «Reducere cupon COD», cu suma scăzută din produse. */
+    couponDiscount?: { label: string; value: string };
     /** TVA-ul inclus în total (informativ). */
     vat: string;
     total: string;

@@ -6,10 +6,13 @@ import { useEffect } from "react";
 import { EnergyLabel, StoreButton, StoreImage, StorePill, cn, storeButtonVariants } from "@ecom/ui";
 import type { CartDto, CartIssueDto, CartLineDto } from "@/lib/cart-dto";
 import { getMessages } from "@/messages";
+import { CouponField } from "./coupon-field";
 import {
   acknowledgePrice,
+  applyCoupon,
   closeDrawer,
   loadCart,
+  removeCoupon,
   removeLine,
   setQuantity,
   useCartState,
@@ -206,6 +209,12 @@ export function OrderSummary({ cart }: { cart: CartDto }) {
               {cart.groupLineText}
             </p>
           ) : null}
+          {cart.coupon?.line ? (
+            <div className="flex justify-between gap-4" data-summary-coupon>
+              <dt className="min-w-0 break-words text-ink-secondary">{cart.coupon.line.label}</dt>
+              <dd className="shrink-0 tabular-nums">{cart.coupon.line.amountText}</dd>
+            </div>
+          ) : null}
           <div className="flex justify-between gap-4">
             <dt className="text-ink-secondary">{m.shipping}</dt>
             <dd>{m.shippingLater}</dd>
@@ -220,6 +229,18 @@ export function OrderSummary({ cart }: { cart: CartDto }) {
             <dd className="text-right tabular-nums">{m.vatIncluded(totals.vatText)}</dd>
           </div>
         </dl>
+      ) : null}
+      {totals ? (
+        <CouponField
+          coupon={cart.coupon ?? null}
+          onApply={async (code) => {
+            const result = await applyCoupon(code);
+            return result.ok ? null : result.message;
+          }}
+          onRemove={async () => {
+            await removeCoupon();
+          }}
+        />
       ) : null}
       {cart.leadTimeText ? <p className="text-sm text-ink-secondary">{cart.leadTimeText}</p> : null}
       <p className="text-sm text-ink-secondary" id="cart-shipping-note">

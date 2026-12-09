@@ -65,6 +65,13 @@ export function Breadcrumbs() {
         if (previous !== null) return null;
         return raw === "nou" ? m.roles.editor.newTitle : (labels[href] ?? m.roles.crumb);
       }
+      // /admin/marketing/reduceri/{nou,generator,<id>}: titlul paginii sau numele reducerii (înregistrat de pagină)
+      if (section === "discounts") {
+        if (previous !== null) return null;
+        if (raw === "nou") return m.discounts.form.createTitle;
+        if (raw === "generator") return m.discounts.form.generateTitle;
+        return labels[href] ?? m.discounts.crumb;
+      }
       if (section !== "allProducts") return null;
       // /admin/produse/import/istoric și /admin/produse/import/istoric/<id>
       if (raw === "istoric" && previous === "import") return m.productImport.history.title;

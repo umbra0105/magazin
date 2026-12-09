@@ -604,21 +604,41 @@ Utilizatori și roluri (`users.manage`) cu regulile anti-escaladare și testul e
 - [x] 🟡 **Drepturile Depozitului pe elementele din Catalog** — **decis de utilizator, 2026-12-07: rămâne ca acum.** Depozitul vede în citire, fără date financiare, elementele din Catalog; nicio permisiune nouă pentru taxonomie
 - [x] _(`3a81417`; ștergerea refuzată și prin cererea reală retrimisă)_ 🟡 **Upload media pentru Manager:** Managerul primește `media.write` (încarcă și editează); ștergerea fișierelor devine permisiunea nouă `media.delete`, dată rolurilor care aveau deja `media.write` (decizia utilizatorului, 2026-12-07); matricea din `docs/04` §6 în același commit
 - [x] _(construită în Faza 11: `refund-limit.ts`, `order-refund.ts`, aplicată pe server în cele trei acțiuni de rambursare; 10 teste unitare și 13 de integrare rulate la 2026-12-07; fără cod nou)_ ⚠️ **Rambursare pentru Suport: limita de rambursare** — construită în Faza 11 (`payment.supportRefundLimit`); de verificat în cod și în teste înainte de bifare
-- [~] Verificarea finală: `verify:full` pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după aprobarea utilizatorului și «am verificat, continuă»
+- [x] Verificarea finală: `verify:full` pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după aprobarea utilizatorului și «am verificat, continuă» _(dovedit: `verify:full` pe `2b4a8c3`: unitare 5466, integrare 3881 + 3881, E2E 723, 0 picate; PR #48, CI 16/16; aprobarea din 2026-12-07 (PR #49); îmbinată PRIN POARTĂ la `b3ba7c6`, etichetele `pre-faza-utilizatori-roluri` și `faza-utilizatori-roluri-completa`; vezi PROGRESS, «Închiderea mini-fazei `utilizatori-roluri`»)_
 
 ## FAZA 17 — Promoții, recenzii, marketing, SEO
-Spartă în patru (decizia utilizatorului, 2026-12-07). Prima: **17a, cupoane de reducere** (ID `17a`, mod B, ramura `faza-17a`); 17b–17d se înregistrează la pregătirea lor.
 
-- [ ] Schema Discount + motor de reguli (teste scrise întâi)
-- [ ] Admin reduceri, generator de coduri, statistici
+Spartă în patru (decizia utilizatorului, 2026-12-07); magazinul e un pachet white-label, deci nimic nu pornește de la un magazin vechi. 17b–17d se înregistrează în `PHASE_MODES` la pregătirea lor.
+
+## FAZA 17a — Cupoane de reducere (ID `17a`, mod B, ramura `faza-17a`)
+
+Deciziile utilizatorului (2026-12-07): **doar cupoane cu cod** (procent, sumă fixă, transport gratuit, cu condiții); **un singur cod pe comandă**; utilizarea **se consumă la plasare și se eliberează** la anulare sau la eșecul definitiv al plății, **nu** la un retur după livrare; **punctele se acumulează pe suma plătită, după cupon**.
+
+- [x] Schema (`Discount`, `DiscountUsage`, `CartDiscount`, cele două coloane de pe linia comenzii) și regulile de valabilitate în motor (teste scrise întâi) — `a3a717e`, `2d9689f`
+- [x] Consumul la plasare și eliberarea, sigure sub concurență — `0f52b5b`, `f668752`
+- [x] Câmpul «Ai un cupon?» în coș și la comandă, fără enumerare de coduri — `4b7d8cf`, `c5781f3`, `a79dbe7`, `3a80442`
+- [x] Reprezentarea pe linia comenzii, pe factură, la retur și la puncte; afișarea reducerii — `f668752`, `8b808f1`, `f7c74e7`
+- [x] Admin «Marketing» → «Reduceri»: creare, generator de coduri în masă, export, statistici — `5e409b2`, `425ed32`, `5c027c8`
+- [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după aprobarea utilizatorului și «am verificat, continuă»
+- [ ] **AMÂNAT: dacă și când le vrea proprietarul** — reguli automate de reducere (2+1, a doua bucată, reducere pe categorie)
+
+## FAZA 17b — Recenzii (se înregistrează la pregătirea ei)
+
 - [ ] Recenzii: submit, moderare, răspuns, achiziție verificată, solicitare automată post-livrare
+
+## FAZA 17c — Newsletter și coș abandonat (se înregistrează la pregătirea ei)
+
 - [ ] Newsletter cu dublu opt-in, coș abandonat (3 emailuri)
+- [ ] Eventual pop-up (de decis la pregătirea fazei)
+
+## FAZA 17d — SEO și marketing (se înregistrează la pregătirea ei)
+
 - [ ] Feed Google Merchant + Facebook
   - [ ] ⚠️ **Generatorul de feed Merchant** (cerință din `19-seo-si-migrare-merchant.md` §2, 2026-11-13): feed-ul se generează DOAR din prețurile noastre verificate, niciodată din exportul vechi; **plafon de plauzibilitate la preț**, configurabil din setări (peste valoare: alertă și excludere din feed) plus un raport de produse excluse; **test automat «preț în feed = preț pe pagina de produs»** (un preț greșit într-un feed poate duce la suspendarea întregului cont, nu doar a produsului); `g:id` = SKU, fără id-uri noi; include produsele active și pe cele fără stoc; criteriile de trecere din §2 (0 id-uri lipsă, 0 prețuri suspecte, 0 duplicate, adrese vechi 200/301, linkuri din feed 200) înainte de comutarea DNS
-- [ ] GA4 + Meta Pixel + CAPI server-side, cu consimțământ
-- [ ] Sitemap dinamic, robots, structured data complet, redirect-uri 301
-- [ ] ⚠️ **Redirecționări 301 din adresele vechi WooCommerce la lansare** (din `legacyUrl` păstrat pe produse, categorii și branduri din Faza 4): tabel de redirecționări, test pe fiecare tip, raport de adrese vechi fără corespondent
+- [ ] GA4 + Meta Pixel + CAPI server-side, cu consimțământ (pe mecanismul de scripturi cu consimțământ din Faza 16d)
+- [ ] Sitemap dinamic, robots, structured data complet
 - [ ] Audit SEO intern în admin
+- [ ] **OPȚIONAL, la sfârșit, doar pentru un client care are deja un magazin** (`19-seo-si-migrare-merchant.md` §2): ⚠️ **redirecționări 301 din adresele vechi** (din `legacyUrl` păstrat pe produse, categorii și branduri din Faza 4): tabel de redirecționări, test pe fiecare tip, raport de adrese vechi fără corespondent
 
 ## FAZA KITURI — Template kits (kituri de temă pe tematici; se înregistrează la pregătirea ei)
 

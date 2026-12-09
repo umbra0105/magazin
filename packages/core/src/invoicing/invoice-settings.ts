@@ -8,6 +8,8 @@ export interface InvoicingSettings {
   shippingLabel: string;
   codFeeLabel: string;
   pointsDiscountLabel: string;
+  couponDiscountLabel: string;
+  couponAndPointsLabel: string;
   voucherUseLabel: string;
   serviceUnit: string;
   sendEmailByProvider: boolean;

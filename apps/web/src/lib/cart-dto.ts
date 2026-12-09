@@ -16,8 +16,8 @@ import { productHref } from "./storefront-urls";
 /**
  * Cartea de vizită a coșului pentru interfață: toate textele (bani, cantități, mesaje) gata formatate pe SERVER, ca să nu ajungă
  * în JavaScript-ul clientului nicio regulă de preț și niciun calcul de sumă. Funcție PURĂ (testată pe valori): primește
- * vederea din `CartService` și formatul (moneda și limba din setări). Coșul nu arată nicio reducere: cât vitrina nu afișează
- * reduceri, motorul percepe prețul întreg, iar vederea nu are linii de reducere.
+ * vederea din `CartService` și formatul (moneda și limba din setări). Singura reducere arătată ca linie separată e cuponul
+ * (Faza 17a): liniile păstrează valoarea de dinaintea lui, ca pe comandă.
  */
 
 const m = () => getMessages().storefront.cart;
@@ -68,7 +68,18 @@ export interface CartLineDto {
   isDigital?: boolean;
 }
 
+/** Codul de reducere scris pe coș, cu textele gata formatate. */
+export interface CartCouponDto {
+  code: string;
+  applied: boolean;
+  statusText: string;
+  /** Rândul de reducere din sumar («−10,00 lei»); lipsește când nu scade nimic din produse. */
+  line: { label: string; amountText: string } | null;
+}
+
 export interface CartDto {
+  /** Prezent doar când coșul are un cod scris. */
+  coupon?: CartCouponDto;
   lines: CartLineDto[];
   count: number;
   totals: { productsText: string; vatText: string; totalText: string } | null;
@@ -195,8 +206,13 @@ function lineDto(line: CartLineView, format: CartFormat): CartLineDto {
     minNote:
       minSteps > 1 ? text.minNote(formatQuantity(stepsToQuantity(minSteps, step)), symbol) : null,
     unitPriceText: unitPriceText(line, format),
+    // valoarea liniei de dinaintea cuponului: reducerea apare o singură dată, în sumar
     totalText: line.pricing
-      ? formatMoney(line.pricing.totalMinor, format.currency, format.locale)
+      ? formatMoney(
+          line.pricing.totalMinor + (line.pricing.couponMinor ?? 0),
+          format.currency,
+          format.locale,
+        )
       : null,
     stateLabel: stateText.label,
     stateTone: stateText.tone,
@@ -220,6 +236,40 @@ function groupLineText(view: CartView, money: (minor: number) => string): string
   return text.groupPartner(money(advantage));
 }
 
+/** Motivul pentru care un cod nu se aplică, ca text. */
+export function couponReasonText(
+  refusal: NonNullable<NonNullable<CartView["coupon"]>["refusal"]>,
+  minSubtotalMinor: number | null,
+  money: (minor: number) => string,
+): string {
+  const reasons = getMessages().storefront.coupon.reasons;
+  return refusal === "min_subtotal"
+    ? reasons.min_subtotal(money(minSubtotalMinor ?? 0))
+    : reasons[refusal];
+}
+
+function couponDto(
+  coupon: NonNullable<CartView["coupon"]>,
+  money: (minor: number) => string,
+): CartCouponDto {
+  const text = getMessages().storefront.coupon;
+  const applied = coupon.refusal === null;
+  const status = coupon.refusal
+    ? text.inactive(coupon.code, couponReasonText(coupon.refusal, coupon.minSubtotalMinor, money))
+    : coupon.type === "free_shipping"
+      ? `${text.applied(coupon.code)} ${text.freeShippingLater}`
+      : text.applied(coupon.code);
+  return {
+    code: coupon.code,
+    applied,
+    statusText: status,
+    line:
+      coupon.discountMinor > 0
+        ? { label: text.discountLine(coupon.code), amountText: `−${money(coupon.discountMinor)}` }
+        : null,
+  };
+}
+
 export function toCartDto(view: CartView, format: CartFormat): CartDto {
   const text = m();
   const money = (minor: number) => formatMoney(minor, format.currency, format.locale);
@@ -229,10 +279,11 @@ export function toCartDto(view: CartView, format: CartFormat): CartDto {
     lines: view.lines.map((line) => lineDto(line, format)),
     count: view.lines.length,
     groupLineText: groupLineText(view, money),
+    ...(view.coupon ? { coupon: couponDto(view.coupon, money) } : {}),
     totals: priced
       ? {
-          productsText: money(view.totals.totalMinor),
-          vatText: money(view.totals.vatMinor),
+          productsText: money(view.totals.totalMinor + view.totals.couponMinor),
+          vatText: money(view.coupon?.vatMinor ?? view.totals.vatMinor),
           totalText: money(view.totals.totalMinor),
         }
       : null,

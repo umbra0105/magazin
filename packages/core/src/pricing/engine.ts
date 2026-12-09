@@ -59,11 +59,19 @@ export interface PricingLineInput {
   excludeFromGroupDiscount: boolean;
   /** Prețul de intrare NET pe aceeași bază; doar pentru `cost_plus`, de la un apelant autorizat. */
   costNetMinor?: number | null;
+  /** Linia nu primește cupon și nu se socotește la valoarea lui minimă (cumpărarea unui voucher cadou). */
+  couponExcluded?: boolean;
 }
 
 export interface PricingCoupon {
   code: string;
-  discount: { type: "percent"; bps: number } | { type: "fixed"; amountMinor: number };
+  /** La transport gratuit motorul judecă doar condițiile; liniile rămân neatinse (vezi `couponShippingMinor`). */
+  discount:
+    | { type: "percent"; bps: number }
+    | { type: "fixed"; amountMinor: number }
+    | { type: "free_shipping" };
+  /** Plafonul reducerii pe comandă, în bani. */
+  maxDiscountMinor?: number | null;
   /** Blocat pentru orice grup cu `pricingType ≠ none`. */
   notForDiscountedGroups: boolean;
   excludedProductIds: readonly string[];
@@ -83,6 +91,8 @@ export interface PricingOptions {
   applySale: boolean;
   group: PriceGroup;
   coupon?: PricingCoupon | null;
+  /** Cât poate lua cuponul ca să rămână minimul de plată (`couponCapMinor`), în bani. */
+  maxCouponMinor?: number | null;
   now: Date;
   /** Plafonul unei linii, în bani (`MAX_MONEY`): peste el se refuză, nu se taie. */
   maxLineMinor: number;
@@ -272,8 +282,11 @@ function lineValue(
 function validateCoupon(coupon: PricingCoupon): void {
   if (coupon.discount.type === "percent") {
     assertBps(coupon.discount.bps, "Procentul cuponului (puncte de bază)", 1, BPS);
-  } else {
+  } else if (coupon.discount.type === "fixed") {
     assertBps(coupon.discount.amountMinor, "Valoarea cuponului (bani)", 1, Number.MAX_SAFE_INTEGER);
+  }
+  if (coupon.maxDiscountMinor !== null && coupon.maxDiscountMinor !== undefined) {
+    assertBps(coupon.maxDiscountMinor, "Plafonul cuponului (bani)", 1, Number.MAX_SAFE_INTEGER);
   }
   if (coupon.minSubtotalMinor !== null) {
     assertBps(
@@ -327,28 +340,40 @@ export function priceLines(
   const couponByIndex = new Map<number, bigint>();
   const totalByIndex = new Map<number, bigint>();
 
-  if (coupon && outcome?.status === "applied") {
+  if (coupon && outcome?.status === "applied" && coupon.discount.type !== "free_shipping") {
     const eligible = working
       .map((w, index) => ({ w, index }))
       .filter(({ w }) => isEligible(coupon, w.input));
-    if (coupon.discount.type === "percent") {
-      const keep = BPS - coupon.discount.bps;
-      for (const { w, index } of eligible) {
-        // procentul se aplică pe valoarea EXACTĂ, cu o singură rotunjire
-        const total = roundHalfUp(scaleExact(w.afterGroup, keep, BPS));
-        totalByIndex.set(index, total);
-        couponByIndex.set(index, w.afterGroupMinor - total);
-      }
-    } else {
-      const weights = eligible.map(({ w }) => w.afterGroupMinor);
+    const weights = eligible.map(({ w }) => w.afterGroupMinor);
+    const limits = [coupon.maxDiscountMinor, options.maxCouponMinor].flatMap((limit) =>
+      limit === null || limit === undefined ? [] : [BigInt(limit)],
+    );
+    const atMost = (value: bigint): bigint =>
+      limits.reduce((low, limit) => (limit < low ? limit : low), value);
+    /** Suma întreagă `wanted` repartizată pe liniile eligibile, cât permit valoarea lor și plafoanele. */
+    const spread = (wanted: bigint): void => {
       const cap = weights.reduce((acc, weight) => acc + weight, 0n);
-      const wanted = BigInt(coupon.discount.amountMinor);
-      const parts = allocateMinor(wanted < cap ? wanted : cap, weights);
+      const parts = allocateMinor(atMost(wanted < cap ? wanted : cap), weights);
       eligible.forEach(({ w, index }, position) => {
         const part = parts[position] as bigint;
         couponByIndex.set(index, part);
         totalByIndex.set(index, w.afterGroupMinor - part);
       });
+    };
+    if (coupon.discount.type === "percent") {
+      const keep = BPS - coupon.discount.bps;
+      let taken = 0n;
+      for (const { w, index } of eligible) {
+        // procentul se aplică pe valoarea EXACTĂ, cu o singură rotunjire
+        const total = roundHalfUp(scaleExact(w.afterGroup, keep, BPS));
+        totalByIndex.set(index, total);
+        couponByIndex.set(index, w.afterGroupMinor - total);
+        taken += w.afterGroupMinor - total;
+      }
+      // peste plafon, procentul se poartă ca o sumă fixă egală cu plafonul
+      if (atMost(taken) < taken) spread(taken);
+    } else {
+      spread(BigInt(coupon.discount.amountMinor));
     }
   }
 
@@ -398,6 +423,7 @@ export function priceLines(
 
 function isEligible(coupon: PricingCoupon, input: PricingLineInput): boolean {
   return (
+    input.couponExcluded !== true &&
     !coupon.excludedProductIds.includes(input.productId) &&
     !input.categoryIds.some((id) => coupon.excludedCategoryIds.includes(id))
   );
@@ -420,7 +446,10 @@ function evaluateCoupon(
     return reject("blocked_for_group");
   }
   if (coupon.minSubtotalMinor !== null) {
-    const subtotal = working.reduce((acc, w) => acc + w.afterGroupMinor, 0n);
+    const subtotal = working.reduce(
+      (acc, w) => (w.input.couponExcluded ? acc : acc + w.afterGroupMinor),
+      0n,
+    );
     if (subtotal < BigInt(coupon.minSubtotalMinor)) return reject("min_subtotal");
   }
   if (!working.some((w) => isEligible(coupon, w.input))) return reject("no_eligible_lines");

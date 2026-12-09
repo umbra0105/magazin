@@ -51,6 +51,12 @@ export interface ShippingStore {
   excludedProductIds(): Promise<string[]>;
 }
 
+/** Clasele și produsele pragului de transport gratuit; cuponul de transport pleacă de la ele (Faza 17a). */
+export interface FreeShippingRules {
+  classes: readonly ShippingClass[];
+  excludedProductIds: readonly string[];
+}
+
 export interface ShippingQuoteInput {
   parcels: readonly Parcel[];
   /** Liniile fizice ale comenzii, pentru pragul de transport gratuit. */
@@ -129,6 +135,14 @@ export class ShippingService {
     } finally {
       if (timer) clearTimeout(timer);
     }
+  }
+
+  async freeShippingRules(): Promise<FreeShippingRules> {
+    const settings = await this.deps.readSettings();
+    return {
+      classes: settings.freeShippingClasses,
+      excludedProductIds: await this.deps.store.excludedProductIds(),
+    };
   }
 
   async quote(input: ShippingQuoteInput): Promise<ShippingQuote> {

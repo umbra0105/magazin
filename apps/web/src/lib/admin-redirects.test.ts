@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG_ITEMS, ORDERS_ITEMS, SETTINGS_ITEMS } from "./admin-nav";
+import { CATALOG_ITEMS, MARKETING_ITEMS, ORDERS_ITEMS, SETTINGS_ITEMS } from "./admin-nav";
 import { LEGACY_ADMIN_ROUTES, legacyAdminRedirects } from "./admin-redirects";
 
 describe("redirecturile adreselor vechi de admin", () => {
@@ -13,7 +13,7 @@ describe("redirecturile adreselor vechi de admin", () => {
     );
   });
 
-  it("acoperă exact cele opt adrese mutate (șase sub «Produse», plățile sub «Comenzi», conturile sub «Setări»)", () => {
+  it("acoperă exact cele nouă adrese mutate (șase sub «Produse», plățile sub «Comenzi», conturile sub «Setări», reducerile sub «Marketing»)", () => {
     expect(LEGACY_ADMIN_ROUTES).toEqual([
       { from: "/admin/categorii", to: "/admin/produse/categorii" },
       { from: "/admin/branduri", to: "/admin/produse/branduri" },
@@ -23,12 +23,15 @@ describe("redirecturile adreselor vechi de admin", () => {
       { from: "/admin/stoc", to: "/admin/produse/stoc" },
       { from: "/admin/plati", to: "/admin/comenzi/plati" },
       { from: "/admin/utilizatori", to: "/admin/setari/utilizatori" },
+      { from: "/admin/reduceri", to: "/admin/marketing/reduceri" },
     ]);
   });
 
-  it("destinația fiecărei redirecționări e un element real al unui grup din meniu («Catalog», «Comenzi» sau «Setări»)", () => {
+  it("destinația fiecărei redirecționări e un element real al unui grup din meniu", () => {
     const tabHrefs = new Set(
-      [...CATALOG_ITEMS, ...ORDERS_ITEMS, ...SETTINGS_ITEMS].map((item) => item.href),
+      [...CATALOG_ITEMS, ...ORDERS_ITEMS, ...SETTINGS_ITEMS, ...MARKETING_ITEMS].map(
+        (item) => item.href,
+      ),
     );
     for (const { to } of LEGACY_ADMIN_ROUTES) expect(tabHrefs.has(to), to).toBe(true);
   });

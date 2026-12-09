@@ -20,7 +20,7 @@ import { expectResponseOk } from "./support/diagnostics";
 /**
  * Coșul (Faza 8), în browser: adăugare din pagina de produs, selector în PAȘI (pasul exact, validat pe server), sertar și `/cos`,
  * coș mixt, produs devenit indisponibil, preț schimbat, îmbinare la autentificare, cross-sell, piese de schimb, finalizare
- * dezactivată, fără câmp de cupon, fără reduceri afișate, telefon. Produsele sunt create de test (stoc negestionat) și șterse la
+ * dezactivată, câmpul de cupon fără cod și fără reduceri afișate, telefon. Produsele sunt create de test (stoc negestionat) și șterse la
  * final; fiecare test rulează într-un context de browser propriu, deci cu un coș de oaspete propriu.
  */
 const tag = randomBytes(3).toString("hex");
@@ -130,7 +130,7 @@ test.describe("adăugare din pagina de produs", () => {
     await expect(page.locator("[data-order-summary]")).toContainText("34,54");
   });
 
-  test("finalizarea duce la /checkout când coșul nu are probleme, transportul se calculează la finalizare, fără câmp de cupon și fără reduceri", async ({
+  test("finalizarea duce la /checkout când coșul nu are probleme, transportul se calculează la finalizare, cu câmpul de cupon gol și fără nicio reducere", async ({
     page,
   }) => {
     await addFromProductPage(page, bucati);
@@ -142,9 +142,10 @@ test.describe("adăugare din pagina de produs", () => {
     await expect(page.locator("main")).toContainText(
       "Transportul se calculează la finalizarea comenzii",
     );
-    const text = (await page.locator("body").innerText()).toLowerCase();
-    expect(text).not.toMatch(/cupon|cod de reducere|reducere/);
-    await expect(page.locator("input[name*='coupon' i], input[name*='cupon' i]")).toHaveCount(0);
+    // câmpul de cupon există (Faza 17a); fără un cod scris, coșul nu arată nicio reducere
+    await expect(page.locator("main [data-coupon-field]")).toHaveCount(1);
+    await expect(page.locator("main [data-coupon-status]")).toHaveCount(0);
+    await expect(page.locator("main [data-order-summary]")).not.toContainText(/reducere/i);
     // un singur buton principal pe pagina de coș
     await expect(page.locator("main [data-checkout]")).toHaveCount(1);
   });

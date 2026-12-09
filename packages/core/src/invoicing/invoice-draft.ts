@@ -58,6 +58,9 @@ export interface DraftOrderLine {
   /** Partea de reducere din puncte a liniei și TVA-ul ei (Faza 15b); lipsesc sau 0 fără puncte. */
   loyaltyDiscountMinor?: number;
   loyaltyDiscountTaxMinor?: number;
+  /** Partea de cupon a liniei și TVA-ul ei (Faza 17a); lipsesc sau 0 fără cupon. */
+  couponDiscountMinor?: number;
+  couponDiscountTaxMinor?: number;
   /** Partea din linie plătită cu voucher cadou (Faza 15c); lipsește sau 0 fără voucher. */
   voucherShareMinor?: number;
 }
@@ -119,6 +122,9 @@ export interface DraftLabels {
   serviceUnit: string;
   /** Denumirea rândului de reducere din puncte (se completează cu numele produsului). */
   pointsDiscount?: string;
+  /** Rândul de reducere al unui cupon și al cuponului împreună cu punctele (Faza 17a). */
+  couponDiscount?: string;
+  couponAndPoints?: string;
   /** Denumirea rândului de folosire a unui voucher cadou (urmează «…XXXX» și rândul acoperit). */
   voucherUse?: string;
 }
@@ -217,9 +223,11 @@ function serviceLine(
 }
 
 export function buildInvoiceDraft(order: DraftOrder, options: BuildDraftOptions): InvoiceDraft {
-  const pointsDiscount = sum(order.lines.map((l) => l.loyaltyDiscountMinor ?? 0));
-  if (order.discountMinor !== pointsDiscount) {
-    // singura reducere de comandă cunoscută e cea din puncte, repartizată pe linii; alta (cupon) nu se ghicește
+  const lineDiscounts = sum(
+    order.lines.map((l) => (l.loyaltyDiscountMinor ?? 0) + (l.couponDiscountMinor ?? 0)),
+  );
+  if (order.discountMinor !== lineDiscounts) {
+    // singurele reduceri cunoscute sunt cuponul și punctele, repartizate pe linii; altceva nu se ghicește
     throw new InvoiceDraftError(
       "INVOICE_UNSUPPORTED_ORDER",
       "Comanda are o reducere la nivel de comandă, pe care factura nu o poate reprezenta încă",
@@ -297,16 +305,25 @@ export function buildInvoiceDraft(order: DraftOrder, options: BuildDraftOptions)
         dischargeStock: false,
       });
     }
-    if (line.loyaltyDiscountMinor) {
+    // un singur rând de reducere pe produs (cupon și puncte), numit după ce conține; TVA-ul e suma celor salvate pe linie
+    const points = line.loyaltyDiscountMinor ?? 0;
+    const coupon = line.couponDiscountMinor ?? 0;
+    if (points + coupon > 0) {
       const name = line.variantTitle ? `${line.title} (${line.variantTitle})` : line.title;
+      const label =
+        coupon === 0
+          ? options.labels.pointsDiscount
+          : points === 0
+            ? options.labels.couponDiscount
+            : options.labels.couponAndPoints;
       lines.push(
         deductionLine({
           kind: "discount",
           orderLineId: line.id,
-          title: `${options.labels.pointsDiscount ?? "Reducere"}: ${name}`,
+          title: `${label ?? "Reducere"}: ${name}`,
           unitName: options.labels.serviceUnit,
-          amountMinor: line.loyaltyDiscountMinor,
-          taxMinor: line.loyaltyDiscountTaxMinor ?? 0,
+          amountMinor: points + coupon,
+          taxMinor: (line.loyaltyDiscountTaxMinor ?? 0) + (line.couponDiscountTaxMinor ?? 0),
           taxRateBps: line.taxRateBps,
         }),
       );
@@ -501,15 +518,31 @@ export function buildPartialStorno(
         unitName: original.voucherUnitName,
       },
     ];
+    // ce a rămas din linie după reducere, înaintea și acum: voucherul e o plată peste acest rest (Faza 17a). Fără reducere,
+    // restul e chiar brutul, ca înainte.
+    let base = original.lineTotalMinor;
+    let before = done.lineTotalMinor;
+    let now = total;
     for (const deduction of deductions) {
       if (!deduction.amount) continue;
       // partea bucăților stornate: aceeași regulă ca la rambursare (cumulat, ultima bucată ia restul)
       const share = discountShareForReturn({
         lineDiscountMinor: deduction.amount,
-        lineGrossMinor: original.lineTotalMinor,
-        grossBeforeMinor: done.lineTotalMinor,
-        grossNowMinor: total,
+        lineGrossMinor: base,
+        grossBeforeMinor: before,
+        grossNowMinor: now,
       });
+      if (deduction.kind === "discount") {
+        const taken = discountShareForReturn({
+          lineDiscountMinor: deduction.amount,
+          lineGrossMinor: base,
+          grossBeforeMinor: 0,
+          grossNowMinor: before,
+        });
+        base -= deduction.amount;
+        before -= taken;
+        now -= share;
+      }
       if (share > 0) {
         lines.push(
           deductionLine({

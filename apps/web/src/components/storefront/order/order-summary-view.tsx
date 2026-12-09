@@ -186,13 +186,31 @@ export function OrderSummaryView({
             <dt className="text-ink-secondary">{getMessages().storefront.checkout.products}</dt>
             <dd className="tabular-nums">{money(order.totals.subtotalMinor)}</dd>
           </div>
-          {order.totals.discountMinor ? (
+          {order.coupon && order.coupon.discountMinor > 0 ? (
+            <div className="flex justify-between gap-4" data-order-coupon>
+              <dt className="min-w-0 break-words text-ink-secondary">
+                {getMessages().storefront.coupon.discountLine(order.coupon.code)}
+              </dt>
+              <dd className="shrink-0 tabular-nums">−{money(order.coupon.discountMinor)}</dd>
+            </div>
+          ) : null}
+          {(order.totals.discountMinor ?? 0) - (order.coupon?.discountMinor ?? 0) > 0 ? (
             <div className="flex justify-between gap-4" data-order-points-discount>
               <dt className="text-ink-secondary">
                 {getMessages().storefront.checkout.loyalty.discount}
               </dt>
-              <dd className="tabular-nums">−{money(order.totals.discountMinor)}</dd>
+              <dd className="tabular-nums">
+                −{money((order.totals.discountMinor ?? 0) - (order.coupon?.discountMinor ?? 0))}
+              </dd>
             </div>
+          ) : null}
+          {order.coupon && order.coupon.shippingDiscountMinor > 0 ? (
+            <p className="break-words text-ink-secondary" data-order-coupon-shipping>
+              {getMessages().storefront.coupon.shippingCoveredBy(
+                order.coupon.code,
+                money(order.coupon.shippingDiscountMinor),
+              )}
+            </p>
           ) : null}
           {digitalOnly ? null : (
             <div className="flex justify-between gap-4">

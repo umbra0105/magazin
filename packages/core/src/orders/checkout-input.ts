@@ -53,6 +53,8 @@ export const placeOrderInputSchema = z.object({
   idempotencyKey: z.string().uuid(),
   /** Totalul văzut de client, în bani; dacă serverul calculează altul, comanda nu se plasează. */
   expectedTotalMinor: z.number().int().min(1),
+  /** Faza 17a: cât a văzut clientul că îi aduce codul de reducere (produse și transport); fără cod, lipsește. */
+  expectedCouponMinor: z.number().int().min(0).optional(),
   contact: z.object({
     email: z.string().trim().toLowerCase().email("Adresa de email nu este validă").max(254),
     phone,

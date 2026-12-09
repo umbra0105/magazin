@@ -14,6 +14,8 @@ export const LEGACY_ADMIN_ROUTES: readonly { from: string; to: string }[] = [
   { from: "/admin/plati", to: "/admin/comenzi/plati" },
   // mini-faza utilizatori-roluri: conturile intră în grupul «Setări»
   { from: "/admin/utilizatori", to: "/admin/setari/utilizatori" },
+  // Faza 17a: reducerile intră în grupul «Marketing»
+  { from: "/admin/reduceri", to: "/admin/marketing/reduceri" },
 ];
 
 export function legacyAdminRedirects(): { source: string; destination: string; permanent: true }[] {

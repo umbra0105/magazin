@@ -3364,6 +3364,7 @@ export async function removeE2eDemoInvoicing(): Promise<void> {
 }
 
 export interface E2eInvoiceRow {
+  id: string;
   kind: string;
   docKey: string;
   status: string;
@@ -3380,7 +3381,7 @@ export interface E2eInvoiceRow {
 export async function readE2eInvoices(orderNumber: string): Promise<E2eInvoiceRow[]> {
   return withClient(async (db) => {
     const found = await db.query(
-      `select i.kind, i."docKey", i.status, i.attempts, i.series, i.number, i.simulated, i."lastErrorCode",
+      `select i.id, i.kind, i."docKey", i.status, i.attempts, i.series, i.number, i.simulated, i."lastErrorCode",
               i."totalMinor", i."taxMinor"
          from invoice i join customer_order o on o.id = i."orderId" where o.number = $1 order by i."createdAt", i.id`,
       [orderNumber],
@@ -3390,7 +3391,7 @@ export async function readE2eInvoices(orderNumber: string): Promise<E2eInvoiceRo
 }
 
 /**
- * Trece un document din coadă în starea dorită, ca și cum lucrătorul l-ar fi procesat (în E2E nu rulează niciun lucrător):
+ * Trece un document din coadă în starea dorită, ca și cum lucrătorul l-ar fi procesat (cine îl folosește ține coada de facturi pe loc):
  * `issued` (document DEMO emis, SIMULAT) sau `failed` (cu cod de rezultat nesigur sau de refuz). Doar pentru documente create de
  * aplicație la plasarea comenzii; nu emite nimic real.
  */
@@ -4545,5 +4546,112 @@ export async function removeE2eCustomRoles(tag: string): Promise<void> {
     await db.query(`delete from user_role where "roleId" in (${mine})`, [tag]);
     await db.query(`delete from role_permission where "roleId" in (${mine})`, [tag]);
     await db.query(`delete from role where "isSystem" = false and position($1 in name) > 0`, [tag]);
+  });
+}
+
+// ---------------------------------------------------------------- cupoane (Faza 17a)
+
+export interface E2eDiscount {
+  id: string;
+  code: string;
+}
+
+/** Un cupon pus direct în baza de test; numele poartă tag-ul fișierului, ca să fie șters doar de el. */
+export async function seedE2eDiscount(
+  tag: string,
+  key: string,
+  data: {
+    type?: "percent" | "fixed" | "free_shipping";
+    percentBps?: number;
+    amountMinor?: number;
+    usageLimit?: number;
+    notForDiscountedGroups?: boolean;
+    /** Zile față de acum; negativ = încheiat. */
+    endsInDays?: number;
+  } = {},
+): Promise<E2eDiscount> {
+  assertE2eTag(tag);
+  const code = `E2E${key}${tag}`.toUpperCase();
+  const type = data.type ?? "percent";
+  return withClient(async (db) => {
+    const row = await db.query(
+      `insert into discount (id, code, name, type, "percentBps", "amountMinor", "usageLimit", "notForDiscountedGroups", "endsAt")
+       values (gen_random_uuid()::text, $1, $2, $3, $4, $5, $6, $7,
+         case when $8::int is null then null else (now() at time zone 'utc') + ($8::int * interval '1 day') end)
+       returning id`,
+      [
+        code,
+        `E2E cupon ${key} ${tag}`,
+        type,
+        type === "percent" ? (data.percentBps ?? 1000) : null,
+        type === "fixed" ? (data.amountMinor ?? 1000) : null,
+        data.usageLimit ?? null,
+        data.notForDiscountedGroups ?? false,
+        data.endsInDays ?? null,
+      ],
+    );
+    return { id: row.rows[0]?.id as string, code };
+  });
+}
+
+/**
+ * Șterge cupoanele unui fișier (după tag), inclusiv cele create din interfață cu tag-ul în nume. Se apelează DUPĂ
+ * `removeE2eOrders`: utilizările pleacă odată cu comenzile, iar un cupon folosit nu se poate șterge.
+ */
+export async function removeE2eDiscounts(options: { tag: string }): Promise<number> {
+  assertE2eTag(options.tag);
+  return deleteE2eDiscounts(`%${options.tag}%`);
+}
+
+/** Curățarea GLOBALĂ a cupoanelor de test: doar pentru `global-setup` și `global-teardown`, după comenzi. */
+export async function removeAllE2eDiscounts(): Promise<number> {
+  return deleteE2eDiscounts("E2E %");
+}
+
+function deleteE2eDiscounts(namePattern: string): Promise<number> {
+  return withClient(async (db) => {
+    const result = await db.query(
+      `delete from discount d where d.name like $1
+         and not exists (select 1 from discount_usage u where u."discountId" = d.id)`,
+      [namePattern],
+    );
+    return result.rowCount ?? 0;
+  });
+}
+
+export async function readE2eDiscountUsage(
+  orderNumber: string,
+): Promise<{ status: string; discountMinor: number; shippingDiscountMinor: number } | null> {
+  return withClient(async (db) => {
+    const row = await db.query(
+      `select u.status, u."discountMinor", u."shippingDiscountMinor" from discount_usage u
+       join customer_order o on o.id = u."orderId" where o.number = $1`,
+      [orderNumber],
+    );
+    return (row.rows[0] as never) ?? null;
+  });
+}
+
+/** O comandă plasată din interfață devine plătită și livrată, legată de contul dat, ca să se poată cere returul. */
+export async function deliverE2eOrder(orderNumber: string, customerEmail: string): Promise<string> {
+  return withClient(async (db) => {
+    const user = await db.query(`select id from "user" where email = $1`, [customerEmail]);
+    const order = await db.query(
+      `update customer_order set "customerId" = $2, status = 'confirmed', "paymentStatus" = 'paid',
+         "fulfillmentStatus" = 'delivered', "updatedAt" = now() where number = $1 returning id`,
+      [orderNumber, user.rows[0]?.id as string],
+    );
+    const orderId = order.rows[0]?.id as string;
+    await db.query(
+      `update payment set status = 'paid', "capturedAt" = now(), "capturedAmountMinor" = "amountMinor",
+         "capturedCurrency" = 'RON', "updatedAt" = now() where "orderId" = $1`,
+      [orderId],
+    );
+    await db.query(
+      `insert into order_event (id, "orderId", type, message, "createdAt")
+       values (gen_random_uuid()::text, $1, 'order.delivered', 'Livrată', now() - interval '1 day')`,
+      [orderId],
+    );
+    return orderId;
   });
 }
