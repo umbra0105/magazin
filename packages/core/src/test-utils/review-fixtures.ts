@@ -1,4 +1,8 @@
 import { randomUUID } from "node:crypto";
+import type { Db } from "../db-tx";
+import { ReviewService, lockSummary, transitionReviewInTx } from "../reviews";
+import type { ReviewServiceDeps, ReviewSettings } from "../reviews/review-service";
+import { settingGroups } from "../settings/registry";
 import type { TestTx } from "./rollback";
 
 /**
@@ -98,6 +102,7 @@ export async function createOrder(tx: TestTx, shape: OrderShape): Promise<{ id: 
       termsConsentText: "Sunt de acord",
       termsConsentVersion: "t",
       idempotencyKey: randomUUID(),
+      ...(shape.status === "cancelled" && { cancelledAt: new Date() }),
       ...(shape.placedAt && { placedAt: shape.placedAt }),
     },
   });
@@ -140,3 +145,53 @@ export async function createOrder(tx: TestTx, shape: OrderShape): Promise<{ id: 
 
 export const daysAgo = (days: number, now: number = Date.now()): Date =>
   new Date(now - days * 86_400_000);
+
+/** Setările recenziilor cu valorile implicite din registru, cu ce vrea testul schimbat. */
+export function reviewSettings(over: Partial<ReviewSettings> = {}): ReviewSettings {
+  const base = Object.fromEntries(
+    Object.entries(settingGroups.reviews).map(([key, schema]) => [key, schema.parse(undefined)]),
+  ) as ReviewSettings;
+  return { ...base, ...over };
+}
+
+/** Serviciul recenziilor peste baza (sau tranzacția) dată, cu ceasul și setările injectate. */
+export function makeReviewService(
+  db: Db,
+  options: {
+    settings?: Partial<ReviewSettings>;
+    now?: () => Date;
+    onPublicChange?: ReviewServiceDeps["onPublicChange"];
+  } = {},
+): ReviewService {
+  return new ReviewService({
+    db,
+    getSettings: async () => reviewSettings(options.settings),
+    anonymousLabel: "Anonim",
+    ...(options.now && { now: options.now }),
+    ...(options.onPublicChange && { onPublicChange: options.onPublicChange }),
+  });
+}
+
+/** O recenzie aprobată direct (pentru teste de sumar, vitrină, editare), prin mașina de stări. */
+export async function createApprovedReview(
+  tx: TestTx,
+  input: { productId: string; customerId: string; rating: number; body?: string },
+): Promise<{ id: string }> {
+  const review = await tx.review.create({
+    select: { id: true },
+    data: {
+      productId: input.productId,
+      customerId: input.customerId,
+      rating: input.rating,
+      body: input.body ?? "Recenzie de probă, suficient de lungă.",
+      displayName: "Maria P.",
+    },
+  });
+  await lockSummary(tx, input.productId);
+  await transitionReviewInTx(tx, {
+    reviewId: review.id,
+    to: "approved",
+    actor: { kind: "staff", userId: `staff_${uid()}` },
+  });
+  return review;
+}
