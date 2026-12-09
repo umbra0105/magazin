@@ -59,6 +59,8 @@ describe("FeatureFlagService", () => {
       "faq",
       "newsletter",
       "abandonedCart",
+      "merchantFeed",
+      "analytics",
     ]);
     expect((await service.list()).every((flag) => !flag.enabled)).toBe(true);
   });

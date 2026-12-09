@@ -707,6 +707,29 @@ export const settingGroups = {
     /** Cel mult o serie de mementouri pe client la atâtea zile. */
     minDaysBetweenSeries: z.number().int().min(1).max(365).default(7),
   },
+  /**
+   * Feed-ul de produse Google Merchant (Faza 17d, flag `merchantFeed`). Prețurile din feed sunt cele publice ale paginii produsului;
+   * nu există setări de preț. Costul transportului NU se pune în feed (se setează în contul Merchant Center).
+   */
+  feed: {
+    /** Plafonul de plauzibilitate al prețului (bani, cu TVA inclus): un produs peste el iese din feed și apare cu alertă în raport. */
+    maxPriceMinor: z.number().int().min(100).max(1_000_000_000).default(5_000_000),
+    /** Cât timp se păstrează răspunsul feed-ului în cache (minute): după expirare feed-ul reflectă prețurile noi. */
+    cacheMinutes: z.number().int().min(1).max(1_440).default(15),
+    /** Produsele digitale intră în feed? Implicit nu. */
+    includeDigital: z.boolean().default(false),
+  },
+  /**
+   * Analytics (Faza 17d, flag `analytics`): doar Google Analytics 4, încărcat DOAR după acordul pentru categoria «analitice».
+   * ID-ul nu e secret, dar intră într-o adresă de script: forma e strictă și nimic altceva nu trece.
+   */
+  analytics: {
+    measurementId: z
+      .string()
+      .regex(/^G-[A-Z0-9]{8,12}$/, "ID-ul de măsurare GA4 are forma G-XXXXXXXXXX")
+      .nullable()
+      .default(null),
+  },
   /** Formularul de contact (Faza 16c): păstrarea mesajelor și apărarea internă contra spamului. */
   contact: {
     /** După atâtea zile mesajele se șterg definitiv; textul de informare din formular spune durata. */

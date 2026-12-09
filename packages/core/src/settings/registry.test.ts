@@ -243,4 +243,49 @@ describe("registrul de setări", () => {
       expect(settingGroups.abandonedCart.minDaysBetweenSeries.safeParse(366).success).toBe(false);
     });
   });
+
+  describe("feed Merchant și analytics (Faza 17d)", () => {
+    it("valorile implicite ale feed-ului: plafon prudent, cache scurt, fără produse digitale", () => {
+      expect(settingGroups.feed.maxPriceMinor.parse(undefined)).toBe(5_000_000);
+      expect(settingGroups.feed.cacheMinutes.parse(undefined)).toBe(15);
+      expect(settingGroups.feed.includeDigital.parse(undefined)).toBe(false);
+    });
+
+    it("plafonul și cache-ul au margini; sumele sunt numere întregi în bani", () => {
+      const cap = settingGroups.feed.maxPriceMinor;
+      expect(cap.safeParse(0).success).toBe(false);
+      expect(cap.safeParse(-1).success).toBe(false);
+      expect(cap.safeParse(100.5).success).toBe(false);
+      expect(cap.safeParse(1_000_000_001).success).toBe(false);
+      expect(cap.safeParse(100).success).toBe(true);
+      expect(cap.safeParse(1_000_000_000).success).toBe(true);
+      const ttl = settingGroups.feed.cacheMinutes;
+      expect(ttl.safeParse(0).success).toBe(false);
+      expect(ttl.safeParse(1_441).success).toBe(false);
+      expect(ttl.safeParse(1.5).success).toBe(false);
+      expect(ttl.safeParse(1).success).toBe(true);
+      expect(ttl.safeParse(1_440).success).toBe(true);
+    });
+
+    it("ID-ul de măsurare GA4: gol implicit; doar forma G-XXXXXXXXXX (intră într-un script, deci nimic altceva)", () => {
+      const id = settingGroups.analytics.measurementId;
+      expect(id.parse(undefined)).toBeNull();
+      expect(id.safeParse("G-ABC123DEF4").success).toBe(true);
+      expect(id.safeParse(null).success).toBe(true);
+      for (const bad of [
+        "",
+        "G-",
+        "g-abc123def4",
+        "UA-12345-1",
+        "G-ABC 123",
+        'G-ABC123DEF4"><script>',
+        "G-ABC123DEF4&x=1",
+        " G-ABC123DEF4",
+        "G-ABCDEFGHIJKLMNOPQ",
+        "GTM-ABC123",
+      ]) {
+        expect(id.safeParse(bad).success, bad).toBe(false);
+      }
+    });
+  });
 });
