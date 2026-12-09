@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { MARKETING_CONSENT_TEXT } from "@ecom/shared/marketing-constants";
 import { afterAll, describe, expect, it } from "vitest";
 import { getDb } from "@ecom/db";
 import { adjustPoints } from "../loyalty/ledger";
@@ -423,7 +424,8 @@ describe("profil și preferințe", () => {
       const row = await h.tx.customerPreference.findUniqueOrThrow({ where: { userId: a.id } });
       expect(row.marketingOptIn).toBe(true);
       expect(row.marketingDecisionAt?.getTime()).toBe(NOW.getTime());
-      expect(row.marketingDecisionText).toContain("oferte și noutăți");
+      // textul acordului (Faza 17c) acoperă și mementourile de coș; ce se salvează e exact ce vede clientul
+      expect(row.marketingDecisionText).toBe(MARKETING_CONSENT_TEXT);
       await setMarketingConsent(h.tx, a.id, false, new Date(NOW.getTime() + 1000));
       expect((await getProfile(h.tx, a.id)).marketingOptIn).toBe(false);
     });

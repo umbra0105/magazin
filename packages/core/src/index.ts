@@ -36,4 +36,5 @@ export * from "./digital";
 export * from "./vouchers";
 export * from "./customers";
 export * from "./loyalty";
+export * from "./marketing";
 export * from "./reviews";

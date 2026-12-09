@@ -111,6 +111,7 @@ export const adminRolesRo = {
     customers: "Clienți",
     discounts: "Reduceri",
     reviews: "Recenzii",
+    marketing: "Newsletter și coș abandonat",
     loyalty: "Puncte de loialitate",
     vouchers: "Vouchere cadou",
     content: "Conținut",
