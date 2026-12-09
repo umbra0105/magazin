@@ -8,3 +8,5 @@ export * from "./newsletter-prepare";
 export * from "./checkout-optin";
 export * from "./abandoned-cart-settings";
 export * from "./abandoned-cart";
+export * from "./marketing-privacy";
+export * from "./marketing-admin";

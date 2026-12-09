@@ -4,6 +4,7 @@ import { MARKETING_CONSENT_TEXT } from "@ecom/shared/marketing-constants";
 import type { CounterStore } from "../auth/counter-store";
 import { inTx, type Db } from "../db-tx";
 import { enqueueConfirmation, normalizeSubscriberEmail } from "./newsletter-email";
+import { unsubscribeRow } from "./subscriber-state";
 import { issueWelcomeCoupon } from "./welcome-coupon";
 import type { NewsletterSettings } from "./newsletter-settings";
 import { verifyConfirmToken, verifyNewsletterUnsubscribeToken } from "./newsletter-tokens";
@@ -242,25 +243,7 @@ export class NewsletterService {
     await inTx(this.deps.db, async (tx) => {
       const row = await tx.newsletterSubscriber.findUnique({ where: { id: checked.subscriberId } });
       if (!row) return;
-      if (row.status !== "unsubscribed") {
-        await tx.newsletterSubscriber.updateMany({
-          where: { id: row.id, status: { not: "unsubscribed" } },
-          // după o dezabonare, fereastra de retrimitere a confirmării se resetează: o reînscriere (făcută de titular) nu rămâne
-          // blocată o zi fără niciun link valid
-          data: { status: "unsubscribed", unsubscribedAt: now, lastConfirmationSentAt: null },
-        });
-      }
-      if (row.userId) {
-        // doar dacă decizia din cont mai e «da»: o decizie deja retrasă își păstrează momentul
-        await tx.customerPreference.updateMany({
-          where: { userId: row.userId, marketingOptIn: true },
-          data: {
-            marketingOptIn: false,
-            marketingDecisionAt: now,
-            marketingDecisionText: MARKETING_CONSENT_TEXT,
-          },
-        });
-      }
+      await unsubscribeRow(tx, row, now);
     });
     return "done";
   }
