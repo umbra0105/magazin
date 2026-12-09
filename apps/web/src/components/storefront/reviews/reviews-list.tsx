@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Rating, StoreButton, StorePill, cn } from "@ecom/ui";
-import { REVIEW_SORTS, type ReviewSort } from "@ecom/core";
+import { REVIEW_SORTS, type ReviewSort } from "@ecom/shared/review-constants";
 import { loadProductReviews } from "@/app/(storefront)/produs/[slug]/recenzii-actions";
 import type { PublicReviewsView } from "@/lib/review-ratings";
 import { getMessages } from "@/messages";

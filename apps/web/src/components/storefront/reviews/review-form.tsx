@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { StoreButton, cn } from "@ecom/ui";
-import { REVIEW_TITLE_MAX } from "@ecom/core";
+import { REVIEW_TITLE_MAX } from "@ecom/shared/review-constants";
 import { editReviewAction, submitReviewAction } from "@/app/(storefront)/cont/recenzii/actions";
 import { FIELD, Field, TEXTAREA } from "@/components/storefront/checkout/fields";
 import { getMessages } from "@/messages";

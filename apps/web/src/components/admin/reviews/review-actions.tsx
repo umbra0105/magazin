@@ -2,7 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { REVIEW_REJECTION_REASONS, REVIEW_REPLY_MAX, type ReviewStatus } from "@ecom/core";
+import {
+  REVIEW_REJECTION_REASONS,
+  REVIEW_REPLY_MAX,
+  type ReviewStatus,
+} from "@ecom/shared/review-constants";
 import { Button, Dialog, Label, Select, Textarea } from "@ecom/ui";
 import {
   approveReview,

@@ -1,4 +1,4 @@
-import { pluralRo } from "@ecom/shared";
+import { pluralRo } from "@ecom/shared/plural";
 
 /**
  * Textele recenziilor în vitrină și în contul clientului (Faza 17b). Motivele respingerii (lista fixă) le vede și clientul, în

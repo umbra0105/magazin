@@ -4752,3 +4752,65 @@ export async function removeE2eReviewsOfProducts(slugs: readonly string[]): Prom
     );
   });
 }
+
+/** O recenzie scrisă direct în bază (pentru capturi): starea, insigna și răspunsul se aleg de test; moderatorul e un id de probă. */
+export async function seedE2eReview(input: {
+  productSlug: string;
+  customerEmail: string;
+  rating: number;
+  title?: string;
+  body: string;
+  status?: "pending" | "approved" | "rejected";
+  verified?: boolean;
+  reply?: string;
+  displayName?: string;
+  rejectionReason?: string;
+}): Promise<string> {
+  const status = input.status ?? "approved";
+  return withClient(async (db) => {
+    const row = await db.query(
+      `insert into review (id, "productId", "customerId", rating, title, body, "displayName", status, "rejectionReason", "isVerified",
+         "moderatedAt", "moderatedById", reply, "repliedAt", "repliedById", "updatedAt")
+       select gen_random_uuid()::text, p.id, u.id, $3, $4, $5, $6, $7, $8, $9,
+         case when $7 = 'pending' then null else now() end, case when $7 = 'pending' then null else 'e2e-moderator' end,
+         $10, case when $10::text is null then null else now() end, case when $10::text is null then null else 'e2e-moderator' end, now()
+       from product p, "user" u where p.slug = $1 and u.email = $2
+       returning id`,
+      [
+        input.productSlug,
+        input.customerEmail,
+        input.rating,
+        input.title ?? null,
+        input.body,
+        input.displayName ?? "Maria P.",
+        status,
+        status === "rejected" ? (input.rejectionReason ?? "spam") : null,
+        input.verified ?? false,
+        input.reply ?? null,
+      ],
+    );
+    const id = row.rows[0]?.id as string | undefined;
+    if (!id) throw new Error("Recenzia de probă nu s-a creat (produs sau client inexistent)");
+    if (status === "approved") {
+      await db.query(
+        `insert into product_review_summary ("productId", "updatedAt")
+           select "productId", now() from review where id = $1 on conflict ("productId") do nothing`,
+        [id],
+      );
+      await db.query(
+        `update product_review_summary s set
+           "approvedCount" = c.n, "ratingSum" = c.sum,
+           count1 = c.c1, count2 = c.c2, count3 = c.c3, count4 = c.c4, count5 = c.c5, "updatedAt" = now()
+         from (select r."productId", count(*)::int n, coalesce(sum(r.rating),0)::int sum,
+                 count(*) filter (where rating=1)::int c1, count(*) filter (where rating=2)::int c2,
+                 count(*) filter (where rating=3)::int c3, count(*) filter (where rating=4)::int c4,
+                 count(*) filter (where rating=5)::int c5
+               from review r where r."productId" = (select "productId" from review where id = $1) and r.status = 'approved'
+               group by r."productId") c
+         where s."productId" = c."productId"`,
+        [id],
+      );
+    }
+    return id;
+  });
+}

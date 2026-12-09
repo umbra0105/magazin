@@ -1,4 +1,4 @@
-import { pluralRo } from "@ecom/shared";
+import { pluralRo } from "@ecom/shared/plural";
 
 /**
  * Textele ecranelor «Marketing» → «Recenzii» (Faza 17b): moderarea, detaliul, răspunsul public și setările. Motivele respingerii
