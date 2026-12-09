@@ -18,7 +18,6 @@ export type AdminNavSectionId =
   | "catalog"
   | "customers"
   | "marketing"
-  | "reviews"
   | "content"
   | "media"
   | "reports"
@@ -28,6 +27,7 @@ export type AdminNavSectionId =
 /** Sub-elementele grupului «Catalog» (fără pictogramă; etichetele vin din traduceri). */
 export type AdminNavItemId =
   | "discounts"
+  | "reviews"
   | "allProducts"
   | "categories"
   | "collections"
@@ -204,9 +204,15 @@ export const CUSTOMERS_ITEMS: readonly AdminNavItem[] = [
   },
 ];
 
-/** Ecranele grupului «Marketing»: deocamdată cupoanele (Faza 17a). */
+/** Ecranele grupului «Marketing»: cupoanele (Faza 17a) și recenziile (Faza 17b, în spatele flag-ului `reviews`). */
 export const MARKETING_ITEMS: readonly AdminNavItem[] = [
   { id: "discounts", href: "/admin/marketing/reduceri", permission: "discounts.read" },
+  {
+    id: "reviews",
+    href: "/admin/marketing/recenzii",
+    permission: "reviews.read",
+    feature: "reviews",
+  },
 ];
 
 /** Destinația unui element, cu parametrii păstrați din ecranul curent (vezi `keepParams`). */
@@ -292,7 +298,6 @@ export const ADMIN_NAV: readonly AdminNavEntry[] = [
   { id: "catalog", href: "/admin/produse", children: CATALOG_ITEMS },
   { id: "customers", href: "/admin/clienti", children: CUSTOMERS_ITEMS },
   { id: "marketing", href: "/admin/marketing", children: MARKETING_ITEMS },
-  { id: "reviews", href: "/admin/recenzii", permission: "content.read", feature: "reviews" },
   { id: "content", href: "/admin/continut", children: CONTENT_ITEMS },
   { id: "media", href: "/admin/media", permission: "media.read" },
   { id: "reports", href: "/admin/rapoarte", permission: "reports.read" },

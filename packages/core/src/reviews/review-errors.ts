@@ -11,6 +11,7 @@ export const REVIEW_ERROR_CODES = [
   "REVIEW_INVALID_TRANSITION",
   "REVIEW_REASON_REQUIRED",
   "REVIEW_NO_REPLY",
+  "REVIEW_NOT_APPROVED",
 ] as const;
 export type ReviewErrorCode = (typeof REVIEW_ERROR_CODES)[number];
 

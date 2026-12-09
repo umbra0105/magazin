@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { averageTenths, starFillPercent } from "./review-average";
+import { averageTenths } from "./review-average";
 
 describe("averageTenths: media întreagă, half-up la o zecimală", () => {
   it.each([
@@ -37,15 +37,5 @@ describe("averageTenths: media întreagă, half-up la o zecimală", () => {
     expect(averageTenths(5, -1)).toBeNull();
     expect(averageTenths(Number.NaN, 3)).toBeNull();
     expect(averageTenths(5.5, 3)).toBeNull();
-  });
-});
-
-describe("starFillPercent", () => {
-  it("4,5 = patru stele pline și jumătate", () => {
-    expect([1, 2, 3, 4, 5].map((s) => starFillPercent(45, s))).toEqual([100, 100, 100, 100, 50]);
-  });
-  it("5,0 = toate pline; 1,0 = una plină", () => {
-    expect([1, 2, 3, 4, 5].map((s) => starFillPercent(50, s))).toEqual([100, 100, 100, 100, 100]);
-    expect([1, 2, 3, 4, 5].map((s) => starFillPercent(10, s))).toEqual([100, 0, 0, 0, 0]);
   });
 });

@@ -82,3 +82,10 @@ export function initialDisplayName(fullName: string): string | null {
   const initial = last ? Array.from(last)[0] : undefined;
   return initial ? `${firstName} ${initial.toLocaleUpperCase("ro-RO")}.` : firstName;
 }
+
+/**
+ * Același criteriu ca `containsLink`, pentru Postgres (expresie regulată ARE: `\m`…`\M` sunt marginile de cuvânt, ca `\b` în JS).
+ * Filtrul «conține link» din admin îl folosește; un test de integrare verifică echivalența pe un set de exemple.
+ */
+export const LINK_SQL_PATTERN =
+  "(https?://|www\\.|\\m[a-z0-9-]+\\.(ro|com|net|org|eu|info|biz|shop|store|xyz|top)\\M)";

@@ -110,6 +110,7 @@ export const adminRolesRo = {
     inventory: "Stoc",
     customers: "Clienți",
     discounts: "Reduceri",
+    reviews: "Recenzii",
     loyalty: "Puncte de loialitate",
     vouchers: "Vouchere cadou",
     content: "Conținut",

@@ -13,7 +13,7 @@ describe("redirecturile adreselor vechi de admin", () => {
     );
   });
 
-  it("acoperă exact cele nouă adrese mutate (șase sub «Produse», plățile sub «Comenzi», conturile sub «Setări», reducerile sub «Marketing»)", () => {
+  it("acoperă exact cele zece adrese mutate (șase sub «Produse», plățile sub «Comenzi», conturile sub «Setări», reducerile și recenziile sub «Marketing»)", () => {
     expect(LEGACY_ADMIN_ROUTES).toEqual([
       { from: "/admin/categorii", to: "/admin/produse/categorii" },
       { from: "/admin/branduri", to: "/admin/produse/branduri" },
@@ -24,6 +24,7 @@ describe("redirecturile adreselor vechi de admin", () => {
       { from: "/admin/plati", to: "/admin/comenzi/plati" },
       { from: "/admin/utilizatori", to: "/admin/setari/utilizatori" },
       { from: "/admin/reduceri", to: "/admin/marketing/reduceri" },
+      { from: "/admin/recenzii", to: "/admin/marketing/recenzii" },
     ]);
   });
 

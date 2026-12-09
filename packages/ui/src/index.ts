@@ -13,6 +13,7 @@ export {
 export { PasswordInput, type PasswordInputProps } from "./components/password-input";
 export { Badge, badgeVariants, type BadgeProps } from "./components/badge";
 export { Counter } from "./components/counter";
+export { Rating, ratingStarFill, type RatingProps } from "./components/rating";
 export { Progress, type ProgressProps } from "./components/progress";
 export { Select, type SelectProps } from "./components/select";
 export { Textarea, type TextareaProps } from "./components/textarea";

@@ -639,7 +639,6 @@ Vezi `09-preturi-si-parteneri.md` §5.
 Generată din `packages/core/src/rbac/catalog.ts`; un test pică dacă tabelul de mai jos diferă de catalog (`pnpm test`). Pentru a-l regenera după o modificare în catalog, copiază rezultatul din testul `rbac/matrix.test.ts`.
 
 <!-- rbac-matrix:start -->
-
 | Permisiune | Owner | Admin | Manager | Editor conținut | Suport clienți | Depozit | Contabil |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | `admin.access` — Intră în zona de administrare (/admin) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -669,6 +668,8 @@ Generată din `packages/core/src/rbac/catalog.ts`; un test pică dacă tabelul d
 | `customers.groups.manage` — Gestionează grupurile de clienți | ✓ | ✓ |  |  |  |  |  |
 | `discounts.read` — Vede reducerile și cupoanele | ✓ | ✓ | ✓ |  |  |  |  |
 | `discounts.write` — Creează și modifică reduceri și cupoane | ✓ | ✓ | ✓ |  |  |  |  |
+| `reviews.read` — Vede recenziile produselor (cele în așteptare, aprobate și respinse) și setările lor | ✓ | ✓ | ✓ |  | ✓ |  |  |
+| `reviews.moderate` — Aprobă, respinge (cu motiv din lista fixă), răspunde public și șterge recenziile produselor | ✓ | ✓ | ✓ |  | ✓ |  |  |
 | `loyalty.view` — Vede punctele de loialitate ale clienților și raportul «datorie în puncte» | ✓ | ✓ | ✓ |  | ✓ |  | ✓ |
 | `loyalty.adjust` — Ajustează manual punctele unui client (cu motiv obligatoriu) | ✓ | ✓ | ✓ |  |  |  |  |
 | `loyalty.configure` — Modifică setările programului «Puncte de loialitate» (doar Owner și Admin) | ✓ | ✓ |  |  |  |  |  |
@@ -708,7 +709,6 @@ Generată din `packages/core/src/rbac/catalog.ts`; un test pică dacă tabelul d
 | `users.manage` — Gestionează utilizatorii și rolurile | ✓ | ✓ |  |  |  |  |  |
 | `audit.read` — Vede jurnalul de audit | ✓ | ✓ |  |  |  |  |  |
 | `system.update` — Actualizează sistemul și rulează mentenanță | ✓ |  |  |  |  |  |  |
-
 <!-- rbac-matrix:end -->
 
 **Conturi și roluri din administrare** (`packages/core/src/staff/`, permisiunea `users.manage`: Owner și Admin). Regulile se verifică în nucleu, pe drepturile recitite din bază: nimeni nu acordă un rol cu permisiuni pe care nu le are; doar un Owner acordă rolul Owner sau modifică un Owner; nimeni nu își modifică propriile roluri; ultimul Owner nu se poate retrage. Un rol personalizat include mereu `admin.access` și nu poate avea `users.manage` sau permisiunile doar-Owner. Retragerea accesului scoate toate rolurile și închide sesiunile. Un cont nou se creează doar prin invitație pe email (link de unică folosință, `auth.adminInviteHours`), niciodată peste un cont existent.
