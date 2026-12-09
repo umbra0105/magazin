@@ -39,3 +39,4 @@ export * from "./loyalty";
 export * from "./marketing";
 export * from "./reviews";
 export * from "./feed";
+export * from "./analytics";
