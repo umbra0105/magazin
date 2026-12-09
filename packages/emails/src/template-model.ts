@@ -149,6 +149,8 @@ export const TEMPLATE_KEYS = [
   "marketing.abandoned_cart_2",
   "marketing.abandoned_cart_3",
   "marketing.review_request",
+  "marketing.newsletter_confirm",
+  "marketing.newsletter_welcome",
   "marketing.newsletter",
 ] as const;
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];

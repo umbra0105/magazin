@@ -1137,12 +1137,98 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     ],
   },
   {
+    key: "marketing.newsletter_confirm",
+    label: "Newsletter: confirmarea abonării",
+    description:
+      "Trimis o singură dată pe zi pe adresă, după ce cineva cere abonarea (dublu opt-in): abonarea devine activă abia după apăsarea butonului. Nu conține link de dezabonare și nu e mesaj de marketing; dacă destinatarul nu a cerut nimic, ignoră mesajul și nu primește nimic.",
+    audience: "customer",
+    wired: true,
+    phaseNote: null,
+    variables: [
+      COMMON.magazin,
+      v(
+        "link",
+        "Linkul de confirmare (semnat, cu termen)",
+        "https://magazin.exemplu/confirmare-newsletter/exemplu",
+      ),
+      v("zile", "Câte zile mai e valabil linkul", "7"),
+    ],
+    defaultSubject: "Confirmă abonarea la newsletter – {{magazin}}",
+    heading: "Confirmă-ți abonarea",
+    preview: "Mai e un singur pas: confirmă abonarea.",
+    defaultIntro:
+      "Ai cerut să primești oferte și noutăți de la {{magazin}}. Apasă butonul de mai jos ca să confirmi. Dacă nu ai cerut tu acest lucru, ignoră mesajul: nu vei primi nimic.",
+    build: (context) => [
+      ...trackButton(context, "Confirmă abonarea"),
+      para(
+        `Linkul e valabil ${context.vars["zile"] ?? ""} zile. După confirmare te poți dezabona oricând, dintr-un singur click, din fiecare mesaj.`,
+        "muted",
+      ),
+    ],
+  },
+  {
+    key: "marketing.newsletter_welcome",
+    label: "Newsletter: bun venit, cu cupon",
+    description:
+      "Trimis o singură dată pe abonat, după PRIMA confirmare, dacă cuponul de bun venit e pornit în setări. Codul stă doar în corpul fix al emailului (nu se poate pune în subiect sau în textul rescris din admin) și conține mereu linkul de dezabonare.",
+    audience: "customer",
+    wired: true,
+    phaseNote: null,
+    variables: [
+      COMMON.magazin,
+      v("reducere", "Reducerea cuponului", "10%"),
+      v("dataExpirare", "Până când e valabil cuponul", "24 decembrie 2026"),
+      v("minim", "Valoarea minimă a produselor, dacă există (gol = fără minim)", "300,00 RON"),
+      v("link", "Linkul către magazin", "https://magazin.exemplu/"),
+      v(
+        "dezabonare",
+        "Linkul de dezabonare de la newsletter (semnat, fără termen)",
+        "https://magazin.exemplu/dezabonare-newsletter/exemplu",
+      ),
+    ],
+    defaultSubject: "Bine ai venit! Ai o reducere de {{reducere}} – {{magazin}}",
+    heading: "Bine ai venit",
+    preview: "Un cod de reducere de {{reducere}}, doar pentru tine.",
+    defaultIntro:
+      "Îți mulțumim că te-ai abonat! Ca să începem bine, ai un cod de reducere de {{reducere}} la prima ta comandă din {{magazin}}.",
+    build: (context) => [
+      {
+        type: "keyvalue",
+        title: "Codul tău de reducere",
+        rows: [
+          { label: "Cod", value: context.vars["cod"] || "BV-XXXXXXXXXXXX" },
+          { label: "Reducere", value: context.vars["reducere"] ?? "" },
+          { label: "Valabil până la", value: context.vars["dataExpirare"] ?? "" },
+        ],
+      },
+      para(
+        `Codul se poate folosi o singură dată, doar la prima comandă${
+          context.vars["minim"] ? `, pentru produse de minimum ${context.vars["minim"]}` : ""
+        }. Scrie-l la finalizarea comenzii, la «Ai un cupon?». Nu îl da mai departe.`,
+        "muted",
+      ),
+      ...trackButton(context, "Mergi la magazin"),
+      ...(context.vars["dezabonare"]
+        ? ([
+            {
+              type: "link",
+              text: "Nu mai vrei astfel de mesaje?",
+              label: "Dezabonează-te",
+              link: context.vars["dezabonare"],
+            },
+          ] as EmailBlock[])
+        : []),
+    ],
+  },
+  {
     key: "marketing.newsletter",
     label: "Newsletter",
-    description: "Șablon înregistrat; trimiterea și dezabonarea vin în Faza 17 (newsletter).",
+    description:
+      "Șablon înregistrat și NELEGAT, intenționat: campaniile de newsletter nu se trimit din magazin, ci din unealta externă de email marketing a proprietarului, din lista de abonați exportată (Faza 17c).",
     audience: "customer",
     wired: false,
-    phaseNote: "Declanșatorul se leagă în Faza 17 (newsletter, cu dublu opt-in și dezabonare).",
+    phaseNote:
+      "Nu se trimite din magazin: campaniile se trimit din unealta externă, din exportul listei de abonați (Faza 17c).",
     variables: [COMMON.magazin, COMMON.client],
     defaultSubject: "Noutăți de la {{magazin}}",
     heading: "Noutăți",

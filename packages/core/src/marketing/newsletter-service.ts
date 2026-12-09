@@ -4,6 +4,7 @@ import { MARKETING_CONSENT_TEXT } from "@ecom/shared/marketing-constants";
 import type { CounterStore } from "../auth/counter-store";
 import { inTx, type Db } from "../db-tx";
 import { enqueueConfirmation, normalizeSubscriberEmail } from "./newsletter-email";
+import { issueWelcomeCoupon } from "./welcome-coupon";
 import type { NewsletterSettings } from "./newsletter-settings";
 import { verifyConfirmToken, verifyNewsletterUnsubscribeToken } from "./newsletter-tokens";
 import { createHash } from "node:crypto";
@@ -35,8 +36,6 @@ export interface NewsletterDeps {
   /** Așteaptă până se împlinește durata minimă (implicit: somn real). Injectabil în teste. */
   pad?: (startedAtMs: number, minMs: number) => Promise<void>;
   minResponseMs?: number;
-  /** Rulează în tranzacție la PRIMA confirmare (cuponul de bun venit). */
-  afterFirstConfirmation?: (tx: Db, subscriber: { id: string; email: string }) => Promise<void>;
 }
 
 const defaultPad = async (startedAtMs: number, minMs: number): Promise<void> => {
@@ -226,9 +225,8 @@ export class NewsletterService {
         });
       }
       const first = row.confirmedAt === null;
-      if (first && settings.welcomeEnabled && this.deps.afterFirstConfirmation) {
-        await this.deps.afterFirstConfirmation(tx, { id: row.id, email: row.email });
-      }
+      // prima confirmare (și doar ea) aduce cuponul de bun venit, în aceeași tranzacție
+      if (first) await issueWelcomeCoupon(tx, { id: row.id, email: row.email }, settings, now);
       return { outcome: "confirmed", firstConfirmation: first };
     });
   }

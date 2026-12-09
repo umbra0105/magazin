@@ -16,8 +16,18 @@ const created: string[] = [];
 
 afterAll(async () => {
   if (created.length > 0) {
+    const subscribers = await db.newsletterSubscriber.findMany({
+      where: { email: { in: created } },
+      select: { id: true },
+    });
+    const links = await db.newsletterWelcomeCoupon.findMany({
+      where: { subscriberId: { in: subscribers.map((s) => s.id) } },
+      select: { discountId: true },
+    });
     await db.emailDispatch.deleteMany({ where: { recipient: { in: created } } });
     await db.newsletterSubscriber.deleteMany({ where: { email: { in: created } } });
+    // legătura se șterge odată cu abonatul; cuponul de bun venit creat în test se șterge separat
+    await db.discount.deleteMany({ where: { id: { in: links.map((l) => l.discountId) } } });
   }
   await db.$disconnect();
 });
@@ -34,7 +44,6 @@ function service(over: Parameters<typeof newsletterSettingsFrom>[0] = new Map())
     signupPerEmailPerDay: 100,
     signupPerIpPerHour: 1_000,
   };
-  const hooks: string[] = [];
   const svc = new NewsletterService({
     db,
     counter: new MemoryCounterStore(),
@@ -42,11 +51,8 @@ function service(over: Parameters<typeof newsletterSettingsFrom>[0] = new Map())
     now: () => new Date(),
     readSettings: async () => settings,
     pad: async () => undefined,
-    afterFirstConfirmation: async (_tx, subscriber) => {
-      hooks.push(subscriber.id);
-    },
   });
-  return { svc, hooks };
+  return { svc };
 }
 
 describe("newsletter sub cereri simultane", () => {
@@ -69,7 +75,7 @@ describe("newsletter sub cereri simultane", () => {
 
   it("6 confirmări deodată cu același jeton: o singură «prima confirmare», o singură rulare a cuponului", async () => {
     const email = address("confirm");
-    const { svc, hooks } = service();
+    const { svc } = service();
     await svc.subscribe({ email, source: "footer" }, { ip: null });
     const row = await db.newsletterSubscriber.findUniqueOrThrow({ where: { email } });
     const token = issueConfirmToken(
@@ -87,7 +93,7 @@ describe("newsletter sub cereri simultane", () => {
     expect(
       results.every((result) => result.outcome === "confirmed" || result.outcome === "already"),
     ).toBe(true);
-    expect(hooks).toEqual([row.id]);
+    expect(await db.newsletterWelcomeCoupon.count({ where: { subscriberId: row.id } })).toBe(1);
     expect((await db.newsletterSubscriber.findUniqueOrThrow({ where: { email } })).status).toBe(
       "confirmed",
     );
@@ -116,5 +122,27 @@ describe("newsletter sub cereri simultane", () => {
     expect((await db.newsletterSubscriber.findUniqueOrThrow({ where: { email } })).status).toBe(
       "unsubscribed",
     );
+  });
+});
+
+describe("cuponul de bun venit sub cereri simultane", () => {
+  it("6 confirmări deodată: exact un cupon de bun venit și exact un email de bun venit", async () => {
+    const email = address("welcome");
+    const { svc } = service();
+    await svc.subscribe({ email, source: "footer" }, { ip: null });
+    const row = await db.newsletterSubscriber.findUniqueOrThrow({ where: { email } });
+    const token = issueConfirmToken(
+      APP_KEY,
+      { subscriberId: row.id, consentAt: row.consentAt },
+      new Date(Date.now() + 86_400_000),
+    );
+    await Promise.all(Array.from({ length: 6 }, () => svc.confirmSubscription(token)));
+    const links = await db.newsletterWelcomeCoupon.findMany({ where: { subscriberId: row.id } });
+    expect(links).toHaveLength(1);
+    expect(
+      await db.emailDispatch.count({
+        where: { template: "marketing.newsletter_welcome", recipient: email },
+      }),
+    ).toBe(1);
   });
 });

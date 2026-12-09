@@ -2,6 +2,7 @@ import { MARKETING_CONSENT_TEXT, type NewsletterStatus } from "@ecom/shared/mark
 import type { Db } from "../db-tx";
 import { enqueueConfirmation, normalizeSubscriberEmail } from "./newsletter-email";
 import type { NewsletterSettings } from "./newsletter-settings";
+import { issueWelcomeCoupon } from "./welcome-coupon";
 
 /**
  * Contul și abonatul au O SINGURĂ sursă de adevăr (Faza 17c): pentru un client cu cont, `CustomerPreference.marketingOptIn` rămâne
@@ -13,7 +14,6 @@ import type { NewsletterSettings } from "./newsletter-settings";
  *  - retragerea acordului = dezabonare;
  *  - rândul unui oaspete cu aceeași adresă (deja confirmat de el) se leagă de cont, nu se dublează.
  *
- * `afterFirstConfirmation` rulează în tranzacție la PRIMA confirmare a abonatului (cuponul de bun venit).
  */
 const HOUR = 3_600_000;
 
@@ -22,7 +22,6 @@ export interface AccountConsentInput {
   optIn: boolean;
   now: Date;
   settings: NewsletterSettings;
-  afterFirstConfirmation?: (tx: Db, subscriber: { id: string; email: string }) => Promise<void>;
 }
 
 export interface AccountConsentResult {
@@ -87,9 +86,8 @@ export async function syncAccountConsent(
       ? await tx.newsletterSubscriber.update({ where: { id: existing.id }, data })
       : await tx.newsletterSubscriber.create({ data: { ...data, email } });
     const first = existing?.confirmedAt == null;
-    if (first && settings.featureOn && settings.welcomeEnabled && input.afterFirstConfirmation) {
-      await input.afterFirstConfirmation(tx, { id: saved.id, email });
-    }
+    // prima confirmare (și doar ea) aduce cuponul de bun venit, în aceeași tranzacție
+    if (first) await issueWelcomeCoupon(tx, { id: saved.id, email }, settings, now);
     return { status: "confirmed", subscriberId: saved.id, firstConfirmation: first };
   }
 
