@@ -124,6 +124,18 @@ const marketingFor = (roleKey: string, enabled: FeatureKey[] = []) =>
     .find((e) => e.id === "marketing")
     ?.children?.map((item) => item.id) ?? [];
 
+describe("«Analytics» în grupul «Marketing» (Faza 17d)", () => {
+  it("apare doar cu flag-ul analytics pornit ȘI cu marketing.read; ceilalți nu-l văd", () => {
+    for (const role of ["owner", "admin", "manager"]) {
+      expect(marketingFor(role), role).not.toContain("analytics");
+      expect(marketingFor(role, ["analytics"]), role).toContain("analytics");
+    }
+    for (const role of ["support", "warehouse", "editor", "accountant"]) {
+      expect(marketingFor(role, ["analytics"]), role).not.toContain("analytics");
+    }
+  });
+});
+
 describe("«Feed Merchant» în grupul «Marketing» (Faza 17d)", () => {
   it("apare doar cu flag-ul merchantFeed pornit ȘI cu marketing.read (Owner, Admin, Manager)", () => {
     for (const role of ["owner", "admin", "manager"]) {

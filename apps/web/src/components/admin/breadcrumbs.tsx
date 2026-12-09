@@ -84,6 +84,7 @@ export function Breadcrumbs() {
       }
       if (section === "abandonedCart")
         return previous === null ? m.marketing.abandonedCart.crumb : null;
+      if (section === "analytics") return previous === null ? m.analytics.crumb : null;
       // /admin/marketing/feed-merchant/{excluse,categorii,setari}: etichetă pe vedere
       if (section === "merchantFeed") {
         if (previous !== null) return null;

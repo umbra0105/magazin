@@ -31,6 +31,7 @@ export type AdminNavItemId =
   | "subscribers"
   | "abandonedCart"
   | "merchantFeed"
+  | "analytics"
   | "allProducts"
   | "categories"
   | "collections"
@@ -235,6 +236,13 @@ export const MARKETING_ITEMS: readonly AdminNavItem[] = [
     href: "/admin/marketing/feed-merchant",
     permission: "marketing.read",
     feature: "merchantFeed",
+  },
+  // Google Analytics 4 (Faza 17d), în spatele flag-ului `analytics`
+  {
+    id: "analytics",
+    href: "/admin/marketing/analytics",
+    permission: "marketing.read",
+    feature: "analytics",
   },
 ];
 

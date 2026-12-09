@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { can } from "@ecom/core";
 import { requireAdmin } from "@/lib/admin-page";
 import { abandonedCartEnabled, newsletterAdminEnabled } from "@/lib/marketing";
+import { analyticsAdminEnabled } from "@/lib/analytics-admin";
 import { merchantFeedEnabled } from "@/lib/feed";
 import { reviewsEnabled } from "@/lib/reviews";
 
@@ -19,5 +20,7 @@ export default async function MarketingPage() {
     redirect("/admin/marketing/cos-abandonat");
   if (can(subject, "marketing.read") && (await merchantFeedEnabled()))
     redirect("/admin/marketing/feed-merchant");
+  if (can(subject, "marketing.read") && (await analyticsAdminEnabled()))
+    redirect("/admin/marketing/analytics");
   redirect("/admin/acces-interzis");
 }

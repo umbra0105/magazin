@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from "@ecom/db";
-import { ga4Event, ga4LineItem, type Ga4Event } from "./ga4";
+import { ga4Event, ga4LineItem, type Ga4Event } from "@ecom/shared";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 

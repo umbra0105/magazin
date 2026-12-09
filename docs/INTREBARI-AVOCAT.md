@@ -523,3 +523,7 @@ Răspuns:
 **19.7. Politica de retur și de livrare cerute de Merchant Center.** Google Merchant Center cere ca magazinul să aibă pagini publice cu politica de retur și de livrare și datele firmei. Ce trebuie să conțină, minim, politica de retur (termenul de 14 zile, cine suportă costul, condițiile) și cea de livrare (zone, termene, costuri) ca să corespundă și legii, și cerințelor Google? Costul transportului NU se pune în feed (depinde de greutate și dimensiuni), ci se configurează în contul Merchant Center: se poate afirma acolo un cost care diferă de cel din pagina de livrare a magazinului?
 
 Răspuns:
+
+**19.8. Memoria locală a browserului pentru dedublarea comenzii.** Ca evenimentul «comandă plasată» să plece o singură dată, după acordul pentru cookie-uri analitice păstrăm în memoria locală a browserului (nu în cookie) numerele ultimelor 50 de comenzi trimise (cheia «ecom:ga4:purchases», fără date personale). Intră sub aceeași regulă de acord ca cookie-urile analitice? Trebuie menționată în politica de cookie-uri, la «Date păstrate în browser, în afara cookie-urilor»?
+
+Răspuns:

@@ -16,7 +16,9 @@ import { SpecsTable } from "@/components/storefront/catalog/specs-table";
 import { DownloadsList, PartsTab } from "@/components/storefront/catalog/product-extras";
 import { DigitalProductSection } from "@/components/storefront/digital/digital-product-section";
 import { ProductRatingLink, ProductReviews } from "@/components/storefront/reviews/product-reviews";
+import { AnalyticsEvent } from "@/components/storefront/analytics/analytics-event";
 import { JsonLdScript } from "@/components/storefront/json-ld";
+import { productEventFor } from "@/lib/analytics-events";
 import { readProductReviews } from "@/lib/review-ratings";
 import { getFeatureFlags } from "@/lib/services";
 import { breadcrumbList, productLd } from "@/lib/structured-data";
@@ -155,6 +157,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   ];
 
   const appUrl = loadEnv().APP_URL;
+  // măsurare (Faza 17d): doar cu Analytics pornit; prețul e cel afișat pe pagină
+  const analytics = chrome.analytics ? productEventFor(product, chrome.analytics.currency) : null;
   const trail = [
     { name: m.breadcrumbs.home, href: "/" },
     { name: m.breadcrumbs.shop, href: SHOP_PATH },
@@ -186,6 +190,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           }),
         ]}
       />
+      {analytics?.event ? <AnalyticsEvent event={analytics.event} known={analytics.known} /> : null}
       <Breadcrumbs
         items={[
           { name: m.breadcrumbs.home, href: "/" },

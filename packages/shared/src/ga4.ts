@@ -1,5 +1,7 @@
-import { QUANTITY_FACTOR, isMultipleOf, quantityFromTicks, stepsIn } from "@ecom/shared";
-import { DEFAULT_MEASURE_UNIT_CODE } from "../inventory/constants";
+import { QUANTITY_FACTOR, isMultipleOf, quantityFromTicks, stepsIn } from "./quantity";
+
+/** Simbolul unității implicite («buc»); aceeași valoare ca `DEFAULT_MEASURE_UNIT_CODE` din nucleu (un test o verifică). */
+export const GA4_PIECE_UNIT = "buc";
 
 /**
  * Evenimentele de comerț GA4 (Faza 17d): structura lor, construită din date DEJA calculate pe server (prețuri publice din
@@ -74,7 +76,7 @@ export function ga4LineItem(input: LineItemInput): Ga4Item {
   const amount = quantityFromTicks(BigInt(input.quantityTicks));
   const wholePieces =
     input.basis === "unit" &&
-    input.unitSymbol === DEFAULT_MEASURE_UNIT_CODE &&
+    input.unitSymbol === GA4_PIECE_UNIT &&
     input.unitDecimals === 0 &&
     isMultipleOf(amount, ONE_UNIT);
   const pieces = wholePieces ? Number.parseInt(stepsIn(amount, ONE_UNIT).toString(), 10) : 1;
