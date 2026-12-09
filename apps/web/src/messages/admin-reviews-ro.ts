@@ -151,6 +151,7 @@ export const adminReviewsRo = {
       requestsEnabled: "Trimite automat cererea de recenzie după livrare",
       requestDelayDays: "Trimite cererea la cel puțin atâtea zile după livrare",
       requestMaxAgeDays: "Nu trimite pentru comenzi livrate cu mai mult de atâtea zile în urmă",
+      unsubscribeValidDays: "Linkul de dezabonare din email e valabil (zile)",
       infoText: "Text de informare",
     },
     help: {
@@ -158,6 +159,8 @@ export const adminReviewsRo = {
       requestDelayDays: "0 = chiar în ziua livrării (util la verificări).",
       requestMaxAgeDays:
         "Frâna care împiedică trimiterea către comenzile vechi când pornești funcția pentru prima dată.",
+      unsubscribeValidDays:
+        "Linkul e semnat și expiră după acest număr de zile de la trimiterea emailului.",
       infoText:
         "Gol = textul implicit. ⚠️ Textul implicit e o CIORNĂ: îl revizuiește un avocat înainte de lansare (Directiva Omnibus).",
     },

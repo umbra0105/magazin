@@ -7,6 +7,8 @@ import {
   isStockAlertRecipient,
   INVOICE_ALERT_TEMPLATE,
   LOYALTY_WARNING_TEMPLATE,
+  REVIEW_REQUEST_TEMPLATE,
+  prepareReviewRequestEmail,
   formatVoucherCode,
   readLoyaltySettings,
   voucherLastFour,
@@ -57,6 +59,8 @@ export interface StoreEmailSettings {
 export interface OrderEmailContextEnv {
   db: Db;
   appUrl: string;
+  /** `APP_KEY`: semnează linkul de dezabonare din cererea de recenzie. Fără ea, acel email se omite. */
+  appKey?: string;
   now: () => Date;
   store: StoreEmailSettings;
 }
@@ -382,6 +386,31 @@ export async function buildOrderEmailContext(
           }).format(lot.expiresAt),
           link: `${base}/cont/puncte`,
         },
+        merchant,
+        legal,
+        order: null,
+      },
+    };
+  }
+
+  // cererea de recenzie (Faza 17b): totul se reverifică la trimitere (funcția, dezabonarea, contul, comanda, produsele evaluate)
+  if (dispatch.template === REVIEW_REQUEST_TEMPLATE) {
+    if (!env.appKey) return { kind: "skip", reason: "cheia aplicației lipsește" };
+    const orderId = typeof data["orderId"] === "string" ? data["orderId"] : "";
+    const prepared = await prepareReviewRequestEmail(env.db, {
+      orderId,
+      recipient: dispatch.recipient,
+      appKey: env.appKey,
+      appUrl: env.appUrl,
+      now: env.now(),
+    });
+    if (prepared.kind === "skip") return prepared;
+    return {
+      kind: "ready",
+      definition,
+      to: prepared.to,
+      context: {
+        vars: { magazin: store.storeName, ...prepared.vars },
         merchant,
         legal,
         order: null,

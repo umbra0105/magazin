@@ -651,6 +651,8 @@ export const settingGroups = {
     requestDelayDays: z.number().int().min(0).max(60).default(5),
     /** ...și cel mult atâtea zile după (frâna: comenzile mai vechi nu primesc cerere când se pornește funcția). */
     requestMaxAgeDays: z.number().int().min(1).max(120).default(10),
+    /** Cât timp e valabil linkul de dezabonare din emailul cu cererea de recenzie (zile de la trimitere). */
+    unsubscribeValidDays: z.number().int().min(30).max(1_095).default(180),
     /** Media și numărul apar pe carduri și în liste doar de la atâtea recenzii aprobate. */
     minCountToShow: z.number().int().min(1).max(50).default(1),
     /** Recenzii pe pagină în lista de pe pagina produsului. */

@@ -82,6 +82,7 @@ const FIELDS = [
   "requestsEnabled",
   "requestDelayDays",
   "requestMaxAgeDays",
+  "unsubscribeValidDays",
   "infoText",
 ] as const;
 
@@ -96,6 +97,7 @@ const settingsInput = z.strictObject({
   requestsEnabled: z.boolean(),
   requestDelayDays: z.number(),
   requestMaxAgeDays: z.number(),
+  unsubscribeValidDays: z.number(),
   infoText: z.string().max(5_000),
 });
 

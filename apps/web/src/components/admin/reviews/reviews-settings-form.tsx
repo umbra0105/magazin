@@ -17,6 +17,7 @@ const NUMBER_FIELDS = [
   "maxPerIpPerHour",
   "requestDelayDays",
   "requestMaxAgeDays",
+  "unsubscribeValidDays",
 ] as const;
 type NumberField = (typeof NUMBER_FIELDS)[number];
 
@@ -31,6 +32,7 @@ export interface ReviewSettingsValues {
   requestsEnabled: boolean;
   requestDelayDays: string;
   requestMaxAgeDays: string;
+  unsubscribeValidDays: string;
   infoText: string;
 }
 
@@ -44,6 +46,7 @@ const LIMITS: Record<NumberField, [number, number]> = {
   maxPerIpPerHour: [1, 1_000],
   requestDelayDays: [0, 60],
   requestMaxAgeDays: [1, 120],
+  unsubscribeValidDays: [30, 1_095],
 };
 
 export function ReviewsSettingsForm(props: { initial: ReviewSettingsValues; canSave: boolean }) {
@@ -213,6 +216,7 @@ function Form({ initial, canSave }: { initial: ReviewSettingsValues; canSave: bo
         </label>
         {numberField("requestDelayDays", m.help.requestDelayDays)}
         {numberField("requestMaxAgeDays", m.help.requestMaxAgeDays)}
+        {numberField("unsubscribeValidDays", m.help.unsubscribeValidDays)}
       </Section>
       <Section id="reviews-info" title={m.sections.info}>
         <div className="flex flex-col gap-1">

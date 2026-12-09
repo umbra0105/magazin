@@ -6,6 +6,7 @@
 export type EmailBlock =
   | { type: "paragraph"; text: string; tone?: "muted" | "strong" }
   | { type: "button"; label: string; link: string }
+  | { type: "link"; text: string; label: string; link: string }
   | { type: "section"; title: string; paragraphs: readonly string[] }
   | { type: "keyvalue"; title?: string; rows: readonly { label: string; value: string }[] }
   | {

@@ -39,6 +39,7 @@ export default async function ReviewSettingsPage() {
           requestsEnabled: s.requestsEnabled,
           requestDelayDays: String(s.requestDelayDays),
           requestMaxAgeDays: String(s.requestMaxAgeDays),
+          unsubscribeValidDays: String(s.unsubscribeValidDays),
           infoText: s.infoText,
         }}
       />

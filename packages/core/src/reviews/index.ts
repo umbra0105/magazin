@@ -9,3 +9,6 @@ export * from "./review-service";
 export * from "./review-public";
 export * from "./review-admin";
 export * from "./review-privacy";
+export * from "./review-settings";
+export * from "./review-unsubscribe";
+export * from "./review-requests";
