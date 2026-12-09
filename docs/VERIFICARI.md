@@ -39,6 +39,10 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 17c — Newsletter cu dublu opt-in și coș abandonat
+
+_Schelet: pașii se completează la finalul fazei, înainte de `verify:full` (docs/20 §8). Esențiali: înscrierea din subsol și confirmarea prin email, cuponul de bun venit (o singură folosire), dezabonarea cu un click, mementoul de coș abandonat doar pentru clienții cu bifă._
+
 ## Faza 17b — Recenzii de produs
 
 **Pornire:** oprește serverul de dezvoltare (Ctrl+C); `npm.cmd run db:backup`; `cd X:\360\magazin\packages\db`; `npm.cmd run db:deploy` (migrația nouă `20261209120000_product_reviews`: patru tabele noi, fără să atingă date); `cd X:\360\magazin`; `npm.cmd run db:seed` (adaugă permisiunile «Recenzii» rolurilor Manager, Suport, Admin și Owner); `npm.cmd run dev:flag -- reviews on` (pornește funcția); `npm.cmd run dev:web`. Adresa: `http://localhost:3000`. Emailurile de probă: `http://localhost:8025`. Funcția e oprită implicit într-un magazin nou.
