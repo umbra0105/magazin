@@ -453,3 +453,39 @@ Răspuns:
 **17.8. Dreptul la replică al magazinului.** Magazinul poate răspunde public (răspunsul apare etichetat cu numele magazinului, doar cât timp recenzia e publicată). Există restricții despre ce poate conține răspunsul (de exemplu date despre comanda clientului)? Poate magazinul retrage o recenzie publicată pentru că e neadevărată (motivul «suspectat fals»), și ce dovadă trebuie păstrată?
 
 Răspuns:
+
+## 18. Newsletter și coș abandonat (adăugată în Faza 17c)
+
+Două funcții opționale, oprite implicit (flag-urile `newsletter` și `abandonedCart`). **Newsletter:** înscriere din subsolul magazinului, dintr-o bifă neprebifată la comandă sau din contul clientului; după înscriere se trimite un email de confirmare (dublu opt-in), iar abonarea devine activă abia după ce adresa e confirmată; fiecare email de marketing are link de dezabonare cu un click, valabil oricând; după confirmare abonatul primește un cupon de bun venit (cod unic, o singură folosire, doar la prima comandă, cu valabilitate limitată). Campaniile NU se trimit din aplicație (se trimit dintr-o unealtă externă, din lista exportată de aici). **Coș abandonat:** până la trei emailuri de reamintire (implicit după 1 oră, 24 de ore și 72 de ore), doar către clienți cu cont care au bifat în cont «oferte și noutăți»; nu se trimit oaspeților și nu se mai trimit după ce clientul plasează o comandă; emailul nu conține prețuri sau cupon. Textul acordului din cont se extinde în aplicație la: «Vreau să primesc pe email oferte, noutăți și mementouri despre produsele rămase în coș. Mă pot dezabona oricând.» (propunere, de validat). Decizia fiecărui client se salvează cu textul EXACT arătat atunci.
+
+**18.1. Textul acordului pentru mementourile de coș.** Acordul existent din cont spune «oferte și noutăți». Acoperă și mementourile despre produsele rămase în coș, sau trebuie un acord separat? Este suficient textul nou propus mai sus («Vreau să primesc pe email oferte, noutăți și mementouri despre produsele rămase în coș. Mă pot dezabona oricând.»)? Cum se tratează un client care a dat acordul cu textul vechi (nu avem încă date reale de producție, dar trebuie hotărât înainte de lansare): rămâne valabil doar pentru ce spunea textul vechi, sau trebuie reconfirmat?
+
+Răspuns:
+
+**18.2. Dublu opt-in.** Emailul de confirmare e un mesaj de serviciu sau unul comercial? Ce trebuie să conțină (identitatea magazinului, scopul, cum ignori mesajul)? Cât timp e valabil linkul de confirmare (propunem 7 zile, setabil)? Ce se întâmplă cu o adresă rămasă neconfirmată: se păstrează cât timp, se șterge când?
+
+Răspuns:
+
+**18.3. Cuponul de bun venit ca stimulent pentru acord.** Este permis să oferim un cupon (reducere procentuală, o singură folosire, doar la prima comandă, valabilitate limitată) pentru înscrierea la newsletter? Ce informare trebuie făcută la înscriere (condițiile cuponului, faptul că reducerea e condiționată de confirmarea abonării)? Se acordă și celor care se dezabonează imediat după ce au folosit cuponul?
+
+Răspuns:
+
+**18.4. Înregistrare minimă după dezabonare (lista de suprimare).** După dezabonare păstrăm rândul abonatului, cu starea «Dezabonat» și momentul, ca să nu mai trimitem mesaje și să putem dovedi că am respectat cererea. Este permis și suficient? Cât timp putem păstra această înregistrare? La cererea de ștergere a datelor, ștergem complet abonatul (decizia propusă: ștergere completă la cerere, fără listă de suprimare; o reînscriere cere un nou dublu opt-in); este acceptabil, sau trebuie păstrat un minim (de exemplu o amprentă a adresei) ca adresa să nu fie reînscrisă fără acordul ei?
+
+Răspuns:
+
+**18.5. Antet și link de dezabonare în fiecare email.** Fiecare email de marketing (bun venit, mementouri de coș) are în subsol linkul de dezabonare cu un click, valabil oricând, și, dacă sistemul de emailuri o permite, antetul tehnic `List-Unsubscribe`. Ce alte mențiuni trebuie să conțină (identificarea expeditorului: denumire, sediu, CUI; motivul pentru care primește mesajul)? Dezabonarea de la marketing trebuie să oprească și cererile de recenzie (17.5), sau pot rămâne separate (cum sunt acum, cu explicație în pagina de dezabonare)?
+
+Răspuns:
+
+**18.6. Bifa de la comandă.** La finalizarea comenzii, o bifă separată, neprebifată: «Vreau să primesc pe email oferte și noutăți» (sau textul propus la 18.1). Poate fi folosită pentru abonare, separat de acceptarea Termenilor? Pentru un oaspete, bifa duce tot la dublu opt-in (nu devine abonat până nu confirmă). Pentru un client cu cont și email verificat, bifa din comandă ține loc de confirmare, pentru că emailul e deja verificat; este acceptabil?
+
+Răspuns:
+
+**18.7. Coșul abandonat ca mesaj comercial.** Reamintirea despre produsele din coș, către un client cu cont, este un mesaj comercial care cere acord (cum presupunem), sau poate fi considerată comunicare legată de o relație existentă? Câte mementouri sunt rezonabile (propunem 3 pe episod și cel mult o serie la 7 zile)? Putem pomeni numele produselor din coș în email (da, dar fără prețuri)?
+
+Răspuns:
+
+**18.8. Ce se întâmplă cu datele la ștergerea contului.** La ștergerea contului ștergem și abonarea la newsletter și mementourile de coș ale clientului, în aceeași operație cu anonimizarea (fără să rămână adresa de email într-un rând). Exportul datelor include abonarea (starea, sursa, momentele, textul acordului) și mementourile trimise. E suficient?
+
+Răspuns:
