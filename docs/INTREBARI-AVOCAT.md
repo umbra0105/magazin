@@ -417,3 +417,39 @@ Răspuns:
 | Crearea contului | niciun text de acord, nicio bifă | nimic | — | neschimbat |
 | «Oferte și noutăți» (din cont) | «Vreau să primesc oferte și noutăți pe email», cu «Implicit oprit. Te poți răzgândi oricând.» | decizia, momentul și textul «Vreau să primesc pe email oferte și noutăți de la magazin. Mă pot dezabona oricând din cont.» (**altă formulare decât cea arătată**) | preferințele contului (`customer_preference`) | neschimbat |
 | Cookie-uri | bannerul cu «Refuz», «Acceptă tot», «Preferințe» | alegerea și versiunea ei, doar în cookie-ul din browser; nimic pe server | dispozitivul vizitatorului | legătura spre politica de cookie-uri doar când e publicată |
+
+## 17. Recenzii (adăugată în Faza 17b)
+
+Recenziile de produs sunt o funcție opțională (flag-ul `reviews`, oprit implicit). Orice client cu cont și cu emailul verificat poate scrie o recenzie (stele de la 1 la 5, titlu opțional, text simplu, fără fotografii). Insigna «Achiziție verificată» o primesc doar cei care au cumpărat produsul din magazin (comandă livrată și neanulată; la produse digitale, un drept de acces acordat); calculul se face pe server, clientul nu o poate cere. Fiecare recenzie apare public abia după aprobarea magazinului (pre-moderare). Se publică și recenziile negative: o recenzie se respinge doar pentru unul dintre motivele dintr-o listă fixă (abuziv, date personale, spam, în afara subiectului, duplicat, suspectat fals), niciodată după numărul de stele. Autorul vede motivul respingerii în contul lui. Numele afișat e «Prenume și inițială» sau «Anonim», la alegerea clientului; emailul și comanda nu se arată. Magazinul poate răspunde public. După livrare, magazinul trimite o singură cerere de recenzie pe email, clienților cu cont, cu link de dezabonare. Textul de informare din vitrină («Cum verificăm recenziile») e o setare cu un implicit PROVIZORIU, marcat ca ciornă pentru avocat.
+
+**17.1. Textul de informare despre recenzii (Directiva Omnibus).** Ce trebuie să spună exact magazinul despre cum sunt verificate și moderate recenziile, inclusiv dacă provin de la cumpărători reali și cum se verifică acest lucru (în aplicație: legătura cu o comandă livrată)? Textul provizoriu spune că recenziile se publică după moderare, că se publică și cele negative, că insigna înseamnă că autorul a cumpărat produsul din acest magazin și că magazinul nu oferă stimulente pentru recenzii. Unde trebuie afișat (lângă rezumatul de stele, lângă listă, în pagina legală)? Este suficient un text scurt cu trimitere la o pagină legală?
+
+Răspuns:
+
+**17.2. Recenzii false și stimulente.** Ce interdicții trebuie spuse clientului și ce obligații are magazinul (să nu publice sau să nu comande recenzii false, să nu ofere stimulente pentru recenzii pozitive)? Se poate oferi un stimulent (de exemplu puncte de loialitate) pentru o recenzie, cu condiția să nu depindă de conținutul ei, sau trebuie evitat cu totul? În aplicație NU oferim niciun stimulent.
+
+Răspuns:
+
+**17.3. Numele afișat.** Afișăm «Prenume și inițială» (de exemplu «Maria P.») sau «Anonim», la alegerea clientului, salvat ca instantaneu la scriere. E suficient, sau trebuie un temei sau o informare separată pentru publicarea prenumelui? Ce se întâmplă dacă un client cere ascunderea numelui după publicare?
+
+Răspuns:
+
+**17.4. Ștergerea contului și recenziile.** Ștergerea contului anonimizează contul (comenzile rămân neschimbate, vezi 3). Ce se face cu recenziile publicate: (a) se șterg împreună cu contul și se reface media, sau (b) se păstrează textul, cu autorul anonimizat? Recenzia poate rămâne publică fără consimțământul autorului după ștergerea contului? (Decizia tehnică se ia în aplicație doar după răspuns sau după o decizie a proprietarului.)
+
+Răspuns:
+
+**17.5. Cererea de recenzie pe email.** După livrare trimitem o singură cerere de recenzie, doar clienților cu cont și cu emailul verificat, cu link de dezabonare în fiecare mesaj. Pe ce temei se poate trimite (Legea 506/2004, art. 12 alin. 2, clientul existent și produse similare, sau doar cu acord)? Este un mesaj comercial sau unul de serviciu? Ce text trebuie să conțină (identitatea expeditorului, dreptul de opoziție, link de dezabonare)? Se poate trimite clienților care nu au bifat «oferte și noutăți» (vezi 3)? Dezabonarea de la cererile de recenzie trebuie să oprească și alte mesaje?
+
+Răspuns:
+
+**17.6. Durata păstrării.** Cât păstrăm o recenzie publicată, una respinsă și starea cererii de recenzie (cine a primit cererea, cine s-a dezabonat)? Există un termen maxim?
+
+Răspuns:
+
+**17.7. Recenzii de la minori.** Un cont poate fi creat de un minor; recenziile lui se publică? Trebuie o verificare a vârstei sau o regulă în termeni?
+
+Răspuns:
+
+**17.8. Dreptul la replică al magazinului.** Magazinul poate răspunde public (răspunsul apare etichetat cu numele magazinului, doar cât timp recenzia e publicată). Există restricții despre ce poate conține răspunsul (de exemplu date despre comanda clientului)? Poate magazinul retrage o recenzie publicată pentru că e neadevărată (motivul «suspectat fals»), și ce dovadă trebuie păstrată?
+
+Răspuns:
