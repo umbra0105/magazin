@@ -489,3 +489,37 @@ Răspuns:
 **18.8. Ce se întâmplă cu datele la ștergerea contului.** La ștergerea contului ștergem și abonarea la newsletter și mementourile de coș ale clientului, în aceeași operație cu anonimizarea (fără să rămână adresa de email într-un rând). Exportul datelor include abonarea (starea, sursa, momentele, textul acordului) și mementourile trimise. E suficient?
 
 Răspuns:
+
+---
+
+## 19. Analytics și feed (adăugată în Faza 17d)
+
+Două funcții opționale, oprite implicit (flag-urile `analytics` și `merchantFeed`). **Analytics:** Google Analytics 4 (GA4), încărcat DOAR după ce vizitatorul acceptă categoria «analitice» din bannerul de cookie-uri; înainte de acord nu se încarcă niciun script, nu se setează niciun cookie și nu pleacă nicio cerere către Google; după retragerea acordului scriptul se oprește. Se trimit evenimente de comerț (vizualizare produs, adăugare în coș, început de comandă, comandă plasată) cu produsele, prețurile publice și numărul comenzii, FĂRĂ email, nume, telefon, adresă, identificator de client sau cod de cupon. Nu se trimite nimic din zona de administrare. **Feed:** un fișier public cu produsele magazinului (identificator, titlu, descriere, preț public, disponibilitate, imagini, marcă, cod EAN), pe care Google Merchant Center îl citește periodic; conține doar date despre produse, fără date despre clienți.
+
+**19.1. Acordul pentru GA4 și formularea din banner.** Categoria «analitice» din bannerul de cookie-uri acoperă GA4? Cum trebuie formulată descrierea categoriei (ce se măsoară, de către cine, cât timp) ca acordul să fie informat? Cookie-urile `_ga` și `_ga_*` apar în lista afișată vizitatorilor, cu scopul și durata (propunem 2 ani, durata implicită Google, sau mai puțin dacă se poate seta): sunt suficiente aceste mențiuni?
+
+Răspuns:
+
+**19.2. Acordul de prelucrare a datelor cu Google.** Folosirea GA4 face din Google un împuternicit al magazinului. Ce trebuie semnat sau acceptat (termenii de prelucrare a datelor din contul Google Analytics)? Cine îl acceptă: proprietarul magazinului, în contul lui? Trebuie menționat în politica de confidențialitate (destinatari, scop, temei)?
+
+Răspuns:
+
+**19.3. Transferul de date în afara UE.** Datele de măsurare pot ajunge la Google în afara Uniunii Europene. Ce temei se menționează (clauze contractuale standard, cadrul de confidențialitate UE–SUA) și ce trebuie spus vizitatorului? Este nevoie de o evaluare a impactului transferului?
+
+Răspuns:
+
+**19.4. Durata de păstrare a datelor în GA4.** GA4 permite 2 sau 14 luni pentru datele la nivel de eveniment. Propunem 2 luni (minimul). Este rezonabil, iar ce durată trebuie scrisă în politica de confidențialitate?
+
+Răspuns:
+
+**19.5. Google Signals și personalizarea reclamelor.** Propunem dezactivarea Google Signals și a personalizării reclamelor în contul GA4 (nu folosim reclame în această fază), iar semnalele Consent Mode pentru reclame rămân «refuzat» mereu. E suficient, sau trebuie o mențiune separată?
+
+Răspuns:
+
+**19.6. Numele afișat al autorilor de recenzii în datele structurate.** Paginile de produs pot conține, pentru crawlere (Google), recenziile aprobate afișate pe pagină, cu numele afișat ales de client (nu emailul) și data. Trebuie informat clientul, la scrierea recenziei, că numele afișat apare și în datele citite de motoarele de căutare? Ce formulare propuneți pentru formularul de recenzie?
+
+Răspuns:
+
+**19.7. Politica de retur și de livrare cerute de Merchant Center.** Google Merchant Center cere ca magazinul să aibă pagini publice cu politica de retur și de livrare și datele firmei. Ce trebuie să conțină, minim, politica de retur (termenul de 14 zile, cine suportă costul, condițiile) și cea de livrare (zone, termene, costuri) ca să corespundă și legii, și cerințelor Google? Costul transportului NU se pune în feed (depinde de greutate și dimensiuni), ci se configurează în contul Merchant Center: se poate afirma acolo un cost care diferă de cel din pagina de livrare a magazinului?
+
+Răspuns:
