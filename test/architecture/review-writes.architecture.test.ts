@@ -28,6 +28,8 @@ const REVIEW_WRITERS: readonly string[] = [
   TRANSITION,
   "packages/core/src/reviews/review-service.ts",
   "packages/core/src/reviews/review-admin.ts",
+  // ștergerea contului șterge recenziile clientului (varianta A, 2026-12-09); nu scrie niciodată `status`
+  "packages/core/src/account/account-delete.ts",
 ];
 
 const REVIEW_WRITE =

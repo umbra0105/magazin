@@ -1,6 +1,7 @@
 import { inTx, type Db } from "../db-tx";
 import { anonymizeAccessLogs } from "../digital/digital-privacy";
 import { OPEN_RETURN_STATUSES } from "../returns/return-constants";
+import { lockSummary, recomputeSummaryInTx } from "../reviews/review-summary";
 import { anonymizeVoucherData } from "../vouchers/voucher-privacy";
 import { AccountError } from "./account-errors";
 import { ownedOrdersWhere, type AccountUser } from "./order-ownership";
@@ -15,6 +16,11 @@ import { ownedOrdersWhere, type AccountUser } from "./order-ownership";
  * `processing`) sau un retur deschis. Parola o verifică apelantul (acțiunea de server), înaintea acestui apel.
  *
  * Emailul clientului NU se scrie în jurnalul de audit (imuabil): apelantul folosește doar identificatorul intern.
+ *
+ * Recenziile (Faza 17b, decizia utilizatorului din 2026-12-09, varianta A): se șterg TOATE recenziile clientului (în așteptare,
+ * aprobate, respinse), cu răspunsurile magazinului, în aceeași tranzacție; sumarul fiecărui produs afectat se reface tot acolo
+ * (sub blocarea rândului de sumar, în ordinea id-urilor). Apelantul primește produsele afectate ca să invalideze cache-ul și să
+ * scrie în audit DOAR numărul și produsele, niciodată textul.
  */
 export const UNFINISHED_ORDER_STATUSES = ["pending", "confirmed", "processing"] as const;
 
@@ -38,8 +44,18 @@ export async function accountDeleteBlockers(db: Db, user: AccountUser): Promise<
 /** Adresa de înlocuire: nu aparține nimănui (domeniul rezervat `.invalid`). */
 export const anonymizedEmail = (userId: string): string => `sters-${userId}@anonimizat.invalid`;
 
-export async function anonymizeAccount(db: Db, user: AccountUser, now: Date): Promise<void> {
-  await inTx(db, async (tx) => {
+export interface AnonymizeResult {
+  deletedReviews: number;
+  /** Produsele ale căror recenzii s-au șters (sumarul lor s-a refăcut). */
+  productIds: string[];
+}
+
+export async function anonymizeAccount(
+  db: Db,
+  user: AccountUser,
+  now: Date,
+): Promise<AnonymizeResult> {
+  return inTx(db, async (tx) => {
     // blocarea contului: două cereri simultane de ștergere se serializează
     await tx.$queryRaw`SELECT id FROM "user" WHERE id = ${user.id} FOR UPDATE`;
     const fresh = await tx.user.findUnique({
@@ -47,7 +63,7 @@ export async function anonymizeAccount(db: Db, user: AccountUser, now: Date): Pr
       select: { anonymizedAt: true, email: true, emailVerified: true },
     });
     if (!fresh) throw new AccountError("ACCOUNT_PROFILE_INVALID", "Contul nu există");
-    if (fresh.anonymizedAt) return; // idempotent
+    if (fresh.anonymizedAt) return { deletedReviews: 0, productIds: [] }; // idempotent
     const current: AccountUser = {
       ...user,
       email: fresh.email,
@@ -73,6 +89,15 @@ export async function anonymizeAccount(db: Db, user: AccountUser, now: Date): Pr
     await anonymizeAccessLogs(tx, user.id);
     // destinatarul și mesajul voucherelor cadou (Faza 15c), cât emailul contului e încă cel real
     await anonymizeVoucherData(tx, current);
+    // recenziile clientului: șterse, apoi sumarul produselor afectate refăcut (aceeași tranzacție ca anonimizarea)
+    const owned = await tx.review.findMany({
+      where: { customerId: user.id },
+      select: { productId: true },
+    });
+    const productIds = [...new Set(owned.map((review) => review.productId))].sort();
+    for (const productId of productIds) await lockSummary(tx, productId);
+    const deleted = await tx.review.deleteMany({ where: { customerId: user.id } });
+    for (const productId of productIds) await recomputeSummaryInTx(tx, productId);
     await tx.session.deleteMany({ where: { userId: user.id } });
     await tx.account.deleteMany({ where: { userId: user.id } });
     await tx.customerAddress.deleteMany({ where: { userId: user.id } });
@@ -88,5 +113,6 @@ export async function anonymizeAccount(db: Db, user: AccountUser, now: Date): Pr
         anonymizedAt: now,
       },
     });
+    return { deletedReviews: deleted.count, productIds };
   });
 }

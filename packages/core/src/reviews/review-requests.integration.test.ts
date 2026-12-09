@@ -147,6 +147,30 @@ describe("cine primește cererea", () => {
     });
   });
 
+  it.each([
+    ["a bifat marketingul", true],
+    ["nu l-a bifat", false],
+    ["nu are preferințe salvate", null],
+  ])(
+    "bifa de marketing nu contează (clientul existent, cu dezabonare în fiecare mesaj): clientul care %s primește cererea",
+    async (_name, optIn) => {
+      await inRolledBackTransaction(db, async (tx) => {
+        const { customer, order } = await sale(tx);
+        if (optIn !== null)
+          await tx.customerPreference.create({
+            data: {
+              userId: customer.id,
+              marketingOptIn: optIn,
+              marketingDecisionAt: new Date(),
+              marketingDecisionText: "Vreau oferte și noutăți",
+            },
+          });
+        await run(tx);
+        expect(await dispatchesOf(tx, order.id)).toHaveLength(1);
+      });
+    },
+  );
+
   it("oaspete fără cont (comandă fără client): nu primește", async () => {
     await inRolledBackTransaction(db, async (tx) => {
       const { order } = await sale(tx, { guest: true });
@@ -396,6 +420,23 @@ describe("dezabonarea", () => {
       await tx.order.update({ where: { id: next.order.id }, data: { customerId: customer.id } });
       await run(tx);
       expect(await requestOf(tx, next.order.id)).toBeNull();
+    });
+  });
+
+  it("dezabonarea funcționează ÎNTOTDEAUNA, și cu funcția `reviews` oprită (decizia 2026-12-09)", async () => {
+    await inRolledBackTransaction(db, async (tx) => {
+      const { customer, order } = await sale(tx);
+      await run(tx);
+      await tx.featureFlag.upsert({
+        where: { key: "reviews" },
+        create: { key: "reviews", enabled: false, description: "Recenzii" },
+        update: { enabled: false },
+      });
+      const request = await requestOf(tx, order.id);
+      const { issueUnsubscribeToken } = await import("./review-unsubscribe");
+      const token = issueUnsubscribeToken(KEY, request!.id, new Date(NOW.getTime() + 86_400_000));
+      expect(await applyUnsubscribe(tx, KEY, token, NOW)).toBe("done");
+      expect(await isReviewRequestOptedOut(tx, customer.id)).toBe(true);
     });
   });
 

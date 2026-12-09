@@ -4,7 +4,6 @@ import { loadEnv } from "@ecom/config";
 import { applyUnsubscribe } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { Container } from "@ecom/ui";
-import { requireFlag } from "@/lib/account";
 import { getMessages } from "@/messages";
 
 const m = getMessages().reviews.unsubscribe;
@@ -20,14 +19,14 @@ export const dynamic = "force-dynamic";
 /**
  * Dezabonarea de la cererile de recenzie (Faza 17b): linkul semnat din email, fără autentificare. Deschiderea linkului ÎNSĂȘI face
  * dezabonarea (o singură apăsare) și pagina o confirmă; efectul e idempotent. Un jeton alterat, expirat sau pentru o cerere
- * inexistentă dă același mesaj: pagina nu spune nimic despre vreun client. Cu funcția `reviews` oprită pagina nu există.
+ * inexistentă dă același mesaj: pagina nu spune nimic despre vreun client. Dezabonarea rămâne ÎNTOTDEAUNA funcțională, indiferent de
+ * flag-ul `reviews` (decizia utilizatorului, 2026-12-09): doar cererile în sine nu pleacă cu funcția oprită.
  */
 export default async function UnsubscribeReviewsPage({
   params,
 }: {
   params: Promise<{ token: string }>;
 }) {
-  await requireFlag("reviews");
   const { token } = await params;
   const outcome = await applyUnsubscribe(
     getDb(),
