@@ -608,7 +608,7 @@ Utilizatori și roluri (`users.manage`) cu regulile anti-escaladare și testul e
 
 ## FAZA 17 — Promoții, recenzii, marketing, SEO
 
-Spartă în patru (decizia utilizatorului, 2026-12-07); magazinul e un pachet white-label, deci nimic nu pornește de la un magazin vechi. 17b e înregistrată în `PHASE_MODES` (modul A, 2026-12-09); 17c–17d se înregistrează la pregătirea lor.
+Spartă în patru (decizia utilizatorului, 2026-12-07); magazinul e un pachet white-label, deci nimic nu pornește de la un magazin vechi. 17b și 17c sunt înregistrate în `PHASE_MODES` (modul A, 2026-12-09; 17c: ID `17c`, ramura `faza-17c`); 17d se înregistrează la pregătirea ei.
 
 ## FAZA 17a — Cupoane de reducere (ID `17a`, mod B, ramura `faza-17a`)
 
