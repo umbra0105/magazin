@@ -23,7 +23,7 @@ async function placed(
     products?: number;
   } = {},
 ) {
-  const customer = await createCustomer(tx, { email: "client-santinela@exemplu.test" });
+  const customer = await createCustomer(tx, { name: "Santinela Client" });
   const channel = await tx.salesChannel.create({ data: { code: `t_${uid()}`, name: "Canal" } });
   const count = over.products ?? 1;
   const method = over.paymentMethod ?? "cod";
@@ -46,7 +46,7 @@ async function placed(
       number: `T-${uid()}`,
       channelId: channel.id,
       customerId: customer.id,
-      email: "client-santinela@exemplu.test",
+      email: customer.email,
       phone: "0712345678",
       status: over.status ?? "confirmed",
       paymentStatus: over.paymentStatus ?? "pending",
@@ -156,8 +156,8 @@ describe("purchase din comanda confirmată", () => {
       const { order, customer } = await placed(tx);
       const text = JSON.stringify(await readPurchaseEvent(tx, order.id));
       for (const forbidden of [
-        "santinela",
-        "exemplu.test",
+        "Santinela",
+        customer.email,
         "0712345678",
         customer.id,
         order.id,
