@@ -39,6 +39,14 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 17b — Recenzii de produs
+
+**Schelet (2026-12-09):** pașii se completează la finalul fazei, înainte de `verify:full`, din raportul 🏁. Esențiali (cel mult 5): clientul cu o comandă livrată scrie o recenzie (apare «În așteptare», nu se vede pe pagina produsului); aprobarea din «Marketing» → «Recenzii» (apare cu «Achiziție verificată», cu media și numărul, iar pe card stelele); o recenzie de 1 stea corectă se aprobă la fel, una cu insultă se respinge cu motiv văzut de client; un client care nu a cumpărat apare FĂRĂ insignă; cu flag-ul `reviews` oprit dispare tot.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| — | De completat la finalul fazei. | — | — |
+
 ## Faza 17a — Cupoane de reducere
 
 **Pornire:** oprește serverul de dezvoltare (Ctrl+C); `npm.cmd run db:backup`; `cd X:\360\magazin\packages\db`; `npm.cmd run db:deploy` (migrația nouă `20261208120000_discounts`: trei tabele noi și două coloane pe liniile comenzilor, fără să atingă date); `cd X:\360\magazin`; `npm.cmd run db:seed`; `npm.cmd run dev:web`. Adresa: `http://localhost:3000`. Conturi: proprietarul magazinului (administrare) și un cont de client cu emailul verificat (pentru retur).
