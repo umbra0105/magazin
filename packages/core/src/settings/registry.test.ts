@@ -197,4 +197,50 @@ describe("registrul de setări", () => {
       expect(ok("company.address", { street: "x" })).toBe(false);
     });
   });
+
+  describe("newsletter și coș abandonat (Faza 17c)", () => {
+    it("valorile implicite ale newsletterului", () => {
+      expect(settingGroups.newsletter.confirmationDays.parse(undefined)).toBe(7);
+      expect(settingGroups.newsletter.confirmationResendHours.parse(undefined)).toBe(24);
+      expect(settingGroups.newsletter.welcomeEnabled.parse(undefined)).toBe(true);
+      expect(settingGroups.newsletter.welcomePercentBps.parse(undefined)).toBe(1000);
+      expect(settingGroups.newsletter.welcomeValidityDays.parse(undefined)).toBe(30);
+      expect(settingGroups.newsletter.welcomeMinSubtotalMinor.parse(undefined)).toBeNull();
+    });
+
+    it("limitele newsletterului au margini", () => {
+      const days = settingGroups.newsletter.confirmationDays;
+      expect(days.safeParse(0).success).toBe(false);
+      expect(days.safeParse(31).success).toBe(false);
+      expect(days.safeParse(1.5).success).toBe(false);
+      const percent = settingGroups.newsletter.welcomePercentBps;
+      expect(percent.safeParse(0).success).toBe(false);
+      expect(percent.safeParse(10_001).success).toBe(false);
+      expect(percent.safeParse(500).success).toBe(true);
+      expect(settingGroups.newsletter.welcomeMinSubtotalMinor.safeParse(-1).success).toBe(false);
+      expect(settingGroups.newsletter.welcomeMinSubtotalMinor.safeParse(25_000).success).toBe(true);
+      expect(settingGroups.newsletter.signupPerIpPerHour.safeParse(0).success).toBe(false);
+      expect(settingGroups.newsletter.signupPerEmailPerDay.safeParse(0).success).toBe(false);
+    });
+
+    it("coșul abandonat: pașii implicit 60, 1440 și 4320 de minute; exact trei, strict crescători", () => {
+      const steps = settingGroups.abandonedCart.stepsMinutes;
+      expect(steps.parse(undefined)).toEqual([60, 1440, 4320]);
+      expect(steps.safeParse([1, 2, 3]).success).toBe(true);
+      expect(steps.safeParse([60, 1440]).success).toBe(false);
+      expect(steps.safeParse([60, 1440, 4320, 9000]).success).toBe(false);
+      expect(steps.safeParse([60, 60, 4320]).success).toBe(false);
+      expect(steps.safeParse([1440, 60, 4320]).success).toBe(false);
+      expect(steps.safeParse([0, 60, 120]).success).toBe(false);
+      expect(steps.safeParse([60.5, 120, 180]).success).toBe(false);
+    });
+
+    it("coșul abandonat: vechimea maximă și pauza dintre serii au margini", () => {
+      expect(settingGroups.abandonedCart.maxCartAgeDays.parse(undefined)).toBe(14);
+      expect(settingGroups.abandonedCart.minDaysBetweenSeries.parse(undefined)).toBe(7);
+      expect(settingGroups.abandonedCart.maxCartAgeDays.safeParse(0).success).toBe(false);
+      expect(settingGroups.abandonedCart.minDaysBetweenSeries.safeParse(0).success).toBe(false);
+      expect(settingGroups.abandonedCart.minDaysBetweenSeries.safeParse(366).success).toBe(false);
+    });
+  });
 });

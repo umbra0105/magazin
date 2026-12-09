@@ -668,6 +668,45 @@ export const settingGroups = {
     /** Alegerea implicită a numelui afișat în formular. */
     defaultDisplayName: z.enum(["initial", "anonymous"]).default("initial"),
   },
+  /**
+   * Newsletterul cu dublu opt-in (Faza 17c, flag `newsletter`). Nu există setări de campanii: campaniile se trimit din afara aplicației.
+   * Linkul de dezabonare nu are termen și nu depinde de nicio setare de aici.
+   */
+  newsletter: {
+    /** Cât timp e valabil linkul din emailul de confirmare a abonării (zile). */
+    confirmationDays: z.number().int().min(1).max(30).default(7),
+    /** Emailul de confirmare se retrimite pe aceeași adresă cel mult o dată în atâtea ore. */
+    confirmationResendHours: z.number().int().min(1).max(168).default(24),
+    /** Cuponul de bun venit trimis după PRIMA confirmare (unic, o singură folosire, doar la prima comandă). */
+    welcomeEnabled: z.boolean().default(true),
+    /** Reducerea cuponului de bun venit, în puncte de bază (1000 = 10%). */
+    welcomePercentBps: z.number().int().min(1).max(10_000).default(1000),
+    welcomeValidityDays: z.number().int().min(1).max(365).default(30),
+    /** Valoarea minimă a produselor pentru cupon, în bani cu TVA inclus; nul = fără minim. */
+    welcomeMinSubtotalMinor: z.number().int().min(0).max(100_000_000).nullable().default(null),
+    /** Limite de înscriere: pe adresă IP pe oră, pe adresă de email pe zi, și limita comună când nu există un IP de încredere. */
+    signupPerIpPerHour: z.number().int().min(1).max(1_000).default(10),
+    signupPerEmailPerDay: z.number().int().min(1).max(100).default(3),
+    signupUnknownIpPerHour: z.number().int().min(1).max(10_000).default(100),
+  },
+  /**
+   * Coșul abandonat (Faza 17c, flag `abandonedCart`): trei mementouri către clienții cu cont și acord de marketing. Pașii sunt în
+   * minute de la ultima modificare a coșului, ca să se poată verifica repede.
+   */
+  abandonedCart: {
+    stepsMinutes: z
+      .array(z.number().int().min(1).max(43_200))
+      .length(3)
+      .refine(
+        (steps) => steps.every((value, index) => index === 0 || value > (steps[index - 1] ?? 0)),
+        "Pașii trebuie să fie în ordine strict crescătoare",
+      )
+      .default([60, 1440, 4320]),
+    /** Un coș nemodificat de mai mult de atâtea zile nu mai primește mementouri. */
+    maxCartAgeDays: z.number().int().min(1).max(60).default(14),
+    /** Cel mult o serie de mementouri pe client la atâtea zile. */
+    minDaysBetweenSeries: z.number().int().min(1).max(365).default(7),
+  },
   /** Formularul de contact (Faza 16c): păstrarea mesajelor și apărarea internă contra spamului. */
   contact: {
     /** După atâtea zile mesajele se șterg definitiv; textul de informare din formular spune durata. */

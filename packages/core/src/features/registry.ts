@@ -12,6 +12,8 @@ export const FEATURE_FLAGS = {
   partsDiagrams: "Fișe explodate (piese de schimb)",
   installationRequests: "Cereri de instalare (ofertă pentru instalare la comandă)",
   faq: "Întrebări frecvente",
+  newsletter: "Newsletter (abonați cu dublu opt-in)",
+  abandonedCart: "Coș abandonat (mementouri pe email)",
 } as const;
 
 export type FeatureKey = keyof typeof FEATURE_FLAGS;

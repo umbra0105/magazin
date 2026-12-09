@@ -217,4 +217,22 @@ describe("permisiunile punctelor de loialitate (Faza 15b)", () => {
         expect(role.permissions, role.key).toContain("loyalty.view");
     }
   });
+
+  it("marketing (Faza 17c): marketing.read și marketing.manage le au Owner, Admin și Manager; nimeni altcineva", () => {
+    expect([...rolesWith("marketing.read")].sort()).toEqual(["admin", "manager", "owner"]);
+    expect([...rolesWith("marketing.manage")].sort()).toEqual(["admin", "manager", "owner"]);
+    for (const key of ["editor", "support", "warehouse", "accountant"]) {
+      const role = DEFAULT_ROLES.find((r) => r.key === key);
+      expect(role?.permissions, key).not.toContain("marketing.read");
+      expect(role?.permissions, key).not.toContain("marketing.manage");
+    }
+  });
+
+  it("marketing.manage implică marketing.read (cine dezabonează sau exportă lista o și vede)", () => {
+    for (const role of DEFAULT_ROLES) {
+      if (role.permissions.includes("marketing.manage")) {
+        expect(role.permissions, role.key).toContain("marketing.read");
+      }
+    }
+  });
 });
