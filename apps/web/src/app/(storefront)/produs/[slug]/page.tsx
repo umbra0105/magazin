@@ -20,7 +20,7 @@ import { AnalyticsEvent } from "@/components/storefront/analytics/analytics-even
 import { JsonLdScript } from "@/components/storefront/json-ld";
 import { productEventFor } from "@/lib/analytics-events";
 import { readProductReviews } from "@/lib/review-ratings";
-import { getFeatureFlags } from "@/lib/services";
+import { getFeatureFlags, getSettings } from "@/lib/services";
 import { breadcrumbList, productLd } from "@/lib/structured-data";
 import { renderDescriptionHtml } from "@/lib/rich-text";
 import {
@@ -98,7 +98,14 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const product = await getProductCached(resolved.canonical, format, includeDiagram);
   if (!product) notFound();
   // recenziile (Faza 17b): `null` cu funcția oprită, deci nimic nu apare; cu ea pornită, doar recenziile aprobate
-  const reviewData = await readProductReviews(product.id, "newest", 1);
+  const reviewsRead = await readProductReviews(product.id, "newest", 1);
+  // spre componentele de browser pleacă doar sumarul și lista; datele pentru structured data rămân pe server
+  const reviewData = reviewsRead ? { summary: reviewsRead.summary, view: reviewsRead.view } : null;
+  // politica de retur din setări, doar pentru produsele fizice (cele digitale nu se returnează după acces)
+  const [returns, regional] = await Promise.all([
+    getSettings().getGroup("returns"),
+    getSettings().getGroup("regional"),
+  ]);
 
   const descriptionHtml = product.descriptionHtml
     ? await renderDescriptionHtml(product.descriptionHtml)
@@ -186,7 +193,18 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               ean: v.ean,
               amount: v.price.amount,
               availability: v.availability,
+              priceValidUntil: v.priceValidUntil,
             })),
+            rating: reviewsRead
+              ? {
+                  averageTenths: reviewsRead.summary.averageTenths,
+                  count: reviewsRead.summary.count,
+                }
+              : null,
+            reviews: reviewsRead?.ld.reviews ?? [],
+            returnPolicy: product.isDigital
+              ? null
+              : { country: regional.defaultCountry, days: returns.windowDays },
           }),
         ]}
       />

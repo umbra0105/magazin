@@ -3,6 +3,7 @@ import {
   breadcrumbList,
   itemList,
   jsonLdText,
+  localBusinessLd,
   organizationLd,
   priceDecimal,
   productLd,
@@ -168,5 +169,192 @@ describe("organizationLd / websiteLd", () => {
         target: { urlTemplate: "https://magazin.test/cautare?q={search_term_string}" },
       },
     });
+  });
+});
+
+describe("Product: recenzii, politica de retur și valabilitatea promoției (Faza 17d)", () => {
+  const av = (state: "in_stock") => ({
+    state,
+    purchasable: true,
+    leadTimeDays: null,
+    remainingSteps: null,
+  });
+  const base = {
+    base: "https://magazin.test",
+    href: "/produs/pompa",
+    name: "Pompă",
+    description: "Descriere",
+    images: [],
+    brand: null,
+    currency: "RON",
+    variants: [{ sku: "S1", ean: null, amount: 15000, availability: av("in_stock") }],
+  };
+  const review = (over: Record<string, unknown> = {}) => ({
+    rating: 4,
+    title: "Foarte bună",
+    body: "Merge excelent.",
+    displayName: "Ion P.",
+    publishedAt: "2031-02-03T10:20:30.000Z",
+    ...over,
+  });
+
+  it("fără recenzii: nici AggregateRating, nici Review (fără date de rating inventate)", () => {
+    for (const rating of [
+      undefined,
+      null,
+      { averageTenths: null, count: 0 },
+      { averageTenths: 45, count: 0 },
+    ]) {
+      const ld = productLd({ ...base, rating, reviews: [] } as never) as Record<string, unknown>;
+      expect(ld, JSON.stringify(rating)).not.toHaveProperty("aggregateRating");
+      expect(ld).not.toHaveProperty("review");
+    }
+  });
+
+  it("AggregateRating din sumar: media din zecimi de stea (45 → 4.5), numărul de recenzii, scala 1–5", () => {
+    const ld = productLd({
+      ...base,
+      rating: { averageTenths: 45, count: 12 },
+      reviews: [],
+    }) as Record<string, unknown>;
+    expect(ld["aggregateRating"]).toEqual({
+      "@type": "AggregateRating",
+      ratingValue: 4.5,
+      reviewCount: 12,
+      bestRating: 5,
+      worstRating: 1,
+    });
+    const whole = productLd({ ...base, rating: { averageTenths: 40, count: 3 }, reviews: [] }) as {
+      aggregateRating: { ratingValue: number };
+    };
+    expect(whole.aggregateRating.ratingValue).toBe(4);
+  });
+
+  it("Review: autorul = numele afișat, nota, data publicării (zi), titlul și textul; nimic altceva", () => {
+    const ld = productLd({
+      ...base,
+      rating: { averageTenths: 40, count: 1 },
+      reviews: [review()],
+    }) as {
+      review: Record<string, unknown>[];
+    };
+    expect(ld.review).toEqual([
+      {
+        "@type": "Review",
+        author: { "@type": "Person", name: "Ion P." },
+        datePublished: "2031-02-03",
+        name: "Foarte bună",
+        reviewBody: "Merge excelent.",
+        reviewRating: { "@type": "Rating", ratingValue: 4, bestRating: 5, worstRating: 1 },
+      },
+    ]);
+  });
+
+  it("o recenzie fără titlu nu are câmpul `name`; textul cu < rămâne sigur în script", () => {
+    const ld = productLd({
+      ...base,
+      rating: { averageTenths: 40, count: 1 },
+      reviews: [review({ title: null, body: "</script><b>x</b>" })],
+    });
+    expect((ld as { review: Record<string, unknown>[] }).review[0]).not.toHaveProperty("name");
+    expect(jsonLdText(ld)).not.toContain("</script>");
+  });
+
+  it("niciun câmp personal: nici emailul, nici identificatori (intrarea nu le are)", () => {
+    const text = jsonLdText(
+      productLd({ ...base, rating: { averageTenths: 40, count: 1 }, reviews: [review()] }),
+    );
+    expect(text).not.toMatch(/email|customer|order|@exemplu/i);
+  });
+
+  it("politica de retur din setare: MerchantReturnPolicy pe fiecare ofertă, doar când există", () => {
+    const without = productLd(base) as { offers: Record<string, unknown> };
+    expect(without.offers).not.toHaveProperty("hasMerchantReturnPolicy");
+    const withPolicy = productLd({ ...base, returnPolicy: { country: "RO", days: 14 } }) as {
+      offers: Record<string, unknown>;
+    };
+    expect(withPolicy.offers["hasMerchantReturnPolicy"]).toEqual({
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: "RO",
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+      merchantReturnDays: 14,
+    });
+  });
+
+  it("priceValidUntil: doar când promoția e activă și are capăt de fereastră; ca zi", () => {
+    const ld = productLd({
+      ...base,
+      variants: [
+        {
+          sku: "A",
+          ean: null,
+          amount: 15000,
+          availability: av("in_stock"),
+          priceValidUntil: "2031-03-31T20:59:59.000Z",
+        },
+        { sku: "B", ean: null, amount: 20000, availability: av("in_stock"), priceValidUntil: null },
+        { sku: "C", ean: null, amount: 20000, availability: av("in_stock") },
+      ],
+    }) as { offers: Record<string, unknown>[] };
+    expect(ld.offers[0]?.["priceValidUntil"]).toBe("2031-03-31");
+    expect(ld.offers[1]).not.toHaveProperty("priceValidUntil");
+    expect(ld.offers[2]).not.toHaveProperty("priceValidUntil");
+  });
+});
+
+describe("localBusinessLd (pagina de contact)", () => {
+  const input = {
+    base: "https://magazin.test",
+    name: "Magazinul meu",
+    legalName: "Firma SRL",
+    logo: "https://magazin.test/logo.png",
+    address: {
+      street: "Str. Mare 1",
+      city: "București",
+      county: "București",
+      postalCode: "010101",
+      country: "RO",
+    },
+    phone: "0212345678",
+    email: "contact@magazin.test",
+  };
+
+  it("LocalBusiness cu adresa, telefonul și emailul din setări", () => {
+    expect(localBusinessLd(input)).toEqual({
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      name: "Magazinul meu",
+      url: "https://magazin.test/",
+      legalName: "Firma SRL",
+      image: "https://magazin.test/logo.png",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Str. Mare 1",
+        addressLocality: "București",
+        addressRegion: "București",
+        postalCode: "010101",
+        addressCountry: "RO",
+      },
+      telephone: "0212345678",
+      email: "contact@magazin.test",
+    });
+  });
+
+  it("fără adresă (nici stradă, nici oraș): niciun LocalBusiness", () => {
+    expect(
+      localBusinessLd({ ...input, address: { ...input.address, street: "", city: "" } }),
+    ).toBeNull();
+  });
+
+  it("câmpurile goale lipsesc, nu apar ca șiruri goale", () => {
+    const ld = localBusinessLd({
+      ...input,
+      legalName: "",
+      logo: null,
+      phone: "",
+      email: "",
+    }) as Record<string, unknown>;
+    for (const key of ["legalName", "image", "telephone", "email"])
+      expect(ld).not.toHaveProperty(key);
   });
 });

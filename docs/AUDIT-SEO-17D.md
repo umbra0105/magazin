@@ -49,3 +49,18 @@ Legenda dovezilor: **U** = test unitar, **I** = test de integrare, **E** = test 
 - **Nu se atinge:** rândurile marcate «există» (1–6, 7b, 7d, 8a, 9a, 11–16, 21–24, 26–28, 30). **Nu se creează tabelă de istoric de slug-uri:** `SlugRedirect` există și e testată.
 - **Nu se face:** `shippingDetails` (19), Facebook/Meta, redirecționări din adrese vechi.
 - **Nicio constatare cere schimbarea unor rute sau tabele de bază:** nu e nevoie de 🛑 din audit.
+
+## Ce s-a închis în Faza 17d (pasul 7)
+
+| Rând | Rezultat | Dovada |
+|---|---|---|
+| 7a, `lastmod` | Rămâne doar unde există o dată reală; paginile fixe (start, magazin, contact, FAQ, indexul blogului) nu au și nu primesc una inventată. Titlurile cu caractere de control nu mai strică fișierul (`escapeXml` comun). | `apps/web/src/lib/seo-files.test.ts` |
+| 7c, sitemap împărțit | Peste 50.000 de adrese, `/sitemap.xml` devine index, iar paginile stau la `/sitemap/<n>.xml`; sub limită, un singur fișier. Slug-ul «sitemap» e rezervat paginilor. | `seo-files.test.ts`; `test/architecture/cms-reserved-slugs` |
+| 7d, excluderi | Produs șters, arhivat și ciornă lipsesc din sursă, la fel categoria și marca lor. | `packages/core/src/storefront/catalog-sitemap-source.integration.test.ts` |
+| 8b, robots | `Disallow` pe `/dezabonare-newsletter`, `/dezabonare-recenzii`, `/confirmare-newsletter`; `/feed` nu e blocat. | `seo-files.test.ts` |
+| 10, `priceValidUntil` | Doar la promoție activă și afișată, cu capăt de fereastră. | `catalog-price-valid-until.integration.test.ts`; `structured-data.test.ts` |
+| 17, `AggregateRating` și `Review` | Din sumarul aprobat și din recenziile primei pagini a listei, doar cu flag-ul `reviews` pornit; fără recenzii, nimic. | `structured-data.test.ts`; E2E la pasul 9 |
+| 18, `hasMerchantReturnPolicy` | Din `returns.windowDays` și țara implicită, doar pentru produse fizice. | `structured-data.test.ts` |
+| 20, `LocalBusiness` | Pe `/contact`, doar când adresa e completată în setări. | `structured-data.test.ts` |
+| 21, microdata | Gardă de arhitectură: fără `itemscope`/`itemprop`, JSON-LD doar prin `JsonLdScript`. | `test/architecture/structured-data.architecture.test.ts` |
+| 19, `shippingDetails` | NU se face (costul variază cu greutatea și dimensiunile); S3 în `docs/FINISAJE.md`. | - |
