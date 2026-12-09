@@ -25,7 +25,8 @@ afterAll(async () => {
   await db.newsletterSubscriber.deleteMany({ where: { userId: { in: ids.users } } });
   await db.user.deleteMany({ where: { id: { in: ids.users } } });
   await db.product.deleteMany({ where: { id: { in: ids.products } } });
-  if (warehouseId) await db.warehouse.delete({ where: { id: warehouseId } });
+  // depozitul creat aici (doar pe o bază fără depozit implicit) se șterge dacă alt test nu l-a folosit între timp
+  if (warehouseId) await db.warehouse.delete({ where: { id: warehouseId } }).catch(() => undefined);
   await db.$disconnect();
 });
 
