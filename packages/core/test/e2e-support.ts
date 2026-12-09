@@ -4726,7 +4726,7 @@ export async function seedE2eReviewRequest(
     const order = await db.query(`select id from customer_order where number = $1`, [orderNumber]);
     const user = await db.query(`select id from "user" where email = $1`, [customerEmail]);
     const request = await db.query(
-      `insert into review_request (id, "orderId", "customerId", status) values (gen_random_uuid()::text, $1, $2, queued) returning id`,
+      `insert into review_request (id, "orderId", "customerId", status) values (gen_random_uuid()::text, $1, $2, 'queued') returning id`,
       [order.rows[0]?.id, user.rows[0]?.id],
     );
     return request.rows[0]?.id as string;
