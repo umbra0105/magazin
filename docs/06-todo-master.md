@@ -639,6 +639,7 @@ Funcție OPȚIONALĂ, în spatele flag-ului `reviews` (oprit implicit): cu flag-
 - [ ] Permisiunile `reviews.read` și `reviews.moderate`; intrarea «Recenzii» în grupul «Marketing» (`/admin/marketing/recenzii`, vechiul `/admin/recenzii` redirecționează 308); moderare: listă, detaliu, aprobare, respingere cu motiv, răspuns public, ștergere, audit fără text
 - [ ] Componenta `Rating` în `packages/ui`, blocul de recenzii pe pagina produsului, stelele pe carduri și în liste, cache și flag
 - [ ] Formularul de recenzie, contul clientului («De evaluat», «Recenziile mele», comutatorul de cereri), exportul datelor, ștergerea contului
+- [!] **🛑 Ștergerea contului și recenziile clientului** (Faza 17b, 2026-12-09): mecanismul existent (anonimizare, Faza 14 D4) nu are un tipar pentru conținut public; decizia o ia utilizatorul (vezi PROGRESS, «🛑 Faza 17b»). Fără ea, ștergerea contului NU atinge recenziile.
 - [ ] Cererea automată după livrare: șablonul `marketing.review_request` legat, job periodic, dezabonare semnată, setările «Setări recenzii»
 - [ ] E2E pe build de producție, mutanți (cel puțin 22), capturi la 390 și 1440 px în ambele teme, `docs/VERIFICARI.md`
 - [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
