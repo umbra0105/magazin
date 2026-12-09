@@ -39,6 +39,10 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 17d — SEO și marketing: feed Google Merchant, GA4, date structurate și audit SEO
+
+_Schelet: pașii se completează la finalul fazei, înainte de `verify:full` (docs/20 §8). Esențiali: feed-ul `/feed/google.xml` cu prețul identic cu pagina produsului, produsul cu preț absurd care iese din feed și apare în raportul de excluse, GA4 fără niciun script înainte de acordul pentru cookie-uri analitice, `AggregateRating` doar cu flag-ul recenziilor pornit, «Audit SEO» care arată un produs fără descriere SEO._
+
 ## Faza 17c — Newsletter cu dublu opt-in și coș abandonat
 
 **Pornire:** oprește serverul de dezvoltare (Ctrl+C); `npm.cmd run db:backup`; `cd X:\360\magazin\packages\db`; `npm.cmd run db:deploy` (migrația nouă `20261209180000_newsletter_abandoned_cart`: trei tabele noi, fără să atingă date); `cd X:\360\magazin`; `npm.cmd run db:seed` (adaugă permisiunile «Marketing» rolurilor Owner, Admin și Manager); `npm.cmd run dev:flag -- newsletter on` și `npm.cmd run dev:flag -- abandonedCart on` (pornesc funcțiile); `npm.cmd run dev:web`. Adresa: `http://localhost:3000`. Emailurile de probă: `http://localhost:8025`. Emailurile pleacă prin lucrător: într-o a doua fereastră PowerShell, `npm.cmd run worker`. Funcțiile sunt oprite implicit într-un magazin nou; le oprești cu `npm.cmd run dev:flag -- newsletter off` și `npm.cmd run dev:flag -- abandonedCart off`.
