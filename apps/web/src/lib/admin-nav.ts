@@ -32,6 +32,7 @@ export type AdminNavItemId =
   | "abandonedCart"
   | "merchantFeed"
   | "analytics"
+  | "seoAudit"
   | "allProducts"
   | "categories"
   | "collections"
@@ -244,6 +245,8 @@ export const MARKETING_ITEMS: readonly AdminNavItem[] = [
     permission: "marketing.read",
     feature: "analytics",
   },
+  // auditul SEO intern (Faza 17d): doar citire, fără flag (nu trimite și nu încarcă nimic)
+  { id: "seoAudit", href: "/admin/marketing/audit-seo", permission: "marketing.read" },
 ];
 
 /** Destinația unui element, cu parametrii păstrați din ecranul curent (vezi `keepParams`). */

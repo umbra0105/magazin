@@ -22,5 +22,6 @@ export default async function MarketingPage() {
     redirect("/admin/marketing/feed-merchant");
   if (can(subject, "marketing.read") && (await analyticsAdminEnabled()))
     redirect("/admin/marketing/analytics");
+  if (can(subject, "marketing.read")) redirect("/admin/marketing/audit-seo");
   redirect("/admin/acces-interzis");
 }
