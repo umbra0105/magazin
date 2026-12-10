@@ -7,6 +7,8 @@ export const cookiePurposesRo: Readonly<Record<CookiePurpose, string>> = {
   orderAccess: "permite vederea paginii de confirmare imediat după plasarea comenzii",
   consent: "reține alegerea despre cookie-uri",
   session: "ține clientul sau personalul magazinului autentificat",
+  analytics:
+    "măsoară cum este folosit magazinul (Google Analytics), doar dacă ai acceptat cookie-urile de statistici",
 };
 
 /** Titlul secțiunii cu formularul-model din politica de retur (de la el se imprimă formularul). */

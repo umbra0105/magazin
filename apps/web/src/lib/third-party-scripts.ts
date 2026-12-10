@@ -62,3 +62,31 @@ export function planScripts<T extends ThirdPartyScript>(
     start: scripts.filter((script) => allowed.has(script.id) && !started.has(script.id)),
   };
 }
+
+/** ID-ul de măsurare GA4: aceeași formă strictă ca în setare (intră într-o adresă de script, deci nimic altceva nu trece). */
+export const GA4_MEASUREMENT_ID = /^G-[A-Z0-9]{8,12}$/;
+
+/**
+ * Cele două scripturi Google Analytics 4 (Faza 17d), în ordinea în care le pornește poarta consimțământului: biblioteca, apoi
+ * configurarea. Categoria «analytics»: nu pornesc fără acordul pentru ea și se opresc la retragere (pagina se reîncarcă fără ele).
+ * Configurarea oprește tot ce identifică persoana sau face reclame: fără `page_view` automat (paginile se trimit din aplicație,
+ * fără parametri de adresă și fără jetoane), fără Google Signals, fără personalizarea reclamelor, fără `user_id`. ID invalid:
+ * niciun script.
+ */
+export function googleAnalyticsScripts(measurementId: string | null): ThirdPartyScript[] {
+  if (measurementId === null || !GA4_MEASUREMENT_ID.test(measurementId)) return [];
+  return [
+    {
+      id: "ga4-library",
+      category: "analytics",
+      src: `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`,
+      google: true,
+    },
+    {
+      id: "ga4-config",
+      category: "analytics",
+      code: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config",${JSON.stringify(measurementId)},{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});`,
+      google: true,
+    },
+  ];
+}

@@ -164,6 +164,24 @@ describe("datele din setări ajung în text", () => {
     expect(html).toContain("31 de zile");
   });
 
+  it("politica de cookie-uri: cele ale Google Analytics apar la «Statistici și marketing», nu printre cele strict necesare", () => {
+    const { html } = full("cookies");
+    const necessary = html.slice(
+      html.indexOf("Cookie-urile strict necesare"),
+      html.indexOf("Date păstrate în browser"),
+    );
+    const analytics = html.slice(
+      html.indexOf("Statistici și marketing"),
+      html.indexOf("Cum îți schimbi alegerea"),
+    );
+    expect(necessary).toContain("ecom_cart");
+    expect(necessary).not.toContain("_ga");
+    expect(analytics).toContain("<strong>_ga</strong>");
+    expect(analytics).toContain("<strong>_ga_*</strong>");
+    expect(analytics).not.toContain("ecom_cart");
+    expect(analytics).toContain("730 de zile");
+  });
+
   it("politica de retur are la sfârșit formularul-model, cu datele firmei", () => {
     const { html } = full("returns");
     const at = html.indexOf(`<h2>${WITHDRAWAL_FORM_HEADING_RO}</h2>`);

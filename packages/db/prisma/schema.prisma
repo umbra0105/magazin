@@ -408,6 +408,8 @@ model Category {
   imageMedia               Media?                   @relation(fields: [imageMediaId], references: [id], onDelete: Restrict)
   products                 ProductCategory[]
   channelMaps              ChannelCategoryMapping[]
+  /// Faza 17d: corespondența cu categoria Google a feed-ului (doar relație, fără coloană pe `category`).
+  feedMapping              FeedCategoryMapping?
   createdAt                DateTime                 @default(now())
   updatedAt                DateTime                 @updatedAt
 
@@ -3140,6 +3142,19 @@ model NewsletterSubscriber {
 
 /// Cuponul de bun venit al unui abonat: garantează UN singur cupon pe abonat, chiar și la reabonare (unic pe `subscriberId`) și un
 /// cupon aparține unui singur abonat (unic pe `discountId`). Cuponul însuși e un `Discount` creat prin serviciile din Faza 17a.
+/// Faza 17d: corespondența categorie → categorie Google pentru feed-ul Merchant. O categorie fără rând moștenește de la părinte.
+/// `googleCategory`: cod numeric din taxonomia Google sau calea în text (CHECK în migrație: 1–250 de caractere, fără spații la capete, fără caractere de control).
+model FeedCategoryMapping {
+  id             String   @id @default(cuid())
+  categoryId     String   @unique
+  category       Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  googleCategory String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("feed_category_mapping")
+}
+
 model NewsletterWelcomeCoupon {
   id           String               @id @default(cuid())
   subscriberId String               @unique

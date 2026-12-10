@@ -8,7 +8,7 @@ import { JsonLdScript } from "@/components/storefront/json-ld";
 import { getSettings } from "@/lib/services";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
 import { telHref } from "@/lib/storefront-chrome-rules";
-import { breadcrumbList } from "@/lib/structured-data";
+import { breadcrumbList, localBusinessLd } from "@/lib/structured-data";
 import { CONTACT_PATH, mapsSearchHref } from "@/lib/storefront-urls";
 import { getMessages } from "@/messages";
 
@@ -47,6 +47,17 @@ export default async function ContactPage() {
   const tel = telHref(phone);
   const email = company.email.trim();
   const hours = company.contactHours.trim();
+  // LocalBusiness (Faza 17d): doar când adresa magazinului e completată în setări
+  const origin = new URL(env.APP_URL).origin;
+  const business = localBusinessLd({
+    base: env.APP_URL,
+    name: chrome.storeName,
+    legalName: company.legalName,
+    logo: chrome.logoUrl?.startsWith("/") ? `${origin}${chrome.logoUrl}` : (chrome.logoUrl ?? null),
+    address,
+    phone,
+    email,
+  });
   const details = [
     phone && {
       key: "phone",
@@ -92,7 +103,10 @@ export default async function ContactPage() {
   return (
     <Container className="flex flex-col gap-8 py-8 sm:py-12">
       <JsonLdScript
-        data={[breadcrumbList(env.APP_URL, [...trail, { name: m.title, href: CONTACT_PATH }])]}
+        data={[
+          breadcrumbList(env.APP_URL, [...trail, { name: m.title, href: CONTACT_PATH }]),
+          ...(business ? [business] : []),
+        ]}
       />
       <Breadcrumbs items={trail} current={m.title} />
       <h1 className="heading-display text-headline text-balance">{m.title}</h1>

@@ -80,8 +80,10 @@ export function findCookieWrites(files: readonly SourceFile[]): CookieWrite[] {
       const written = m[1] as string;
       writes.push({ path: file.path, written, name: resolve(written) });
     }
-    for (const m of code.matchAll(/\bdocument\.cookie\s*=(?!=)\s*([^;\n]+)/g)) {
+    for (const m of code.matchAll(/\bdocument\.cookie\s*=(?!=)\s*([^;\n]+)([^\n]*)/g)) {
       const written = (m[1] as string).trim();
+      // ștergerea unui cookie (expirat pe loc) nu e o scriere: nu pune nimic în browser (Faza 17d: curățarea cookie-urilor _ga la retragere)
+      if (/Max-Age=0\b|Expires=Thu,\s*01 Jan 1970/i.test(`${m[1]}${m[2]}`)) continue;
       const builder = /^(\w+)\(/.exec(written)?.[1];
       const template = /^`\$\{(\w+)\}=/.exec(written)?.[1];
       const literal = /^["'`]([^=$"'`]+)=/.exec(written)?.[1];
@@ -212,6 +214,20 @@ describe("registrul cookie-urilor (cazuri sintetice)", () => {
       expect.stringContaining("în afara registrului"),
     ]);
     expect(check('// cookies().set("nou", 1)\n/* document.cookie = "nou=1" */')).toEqual([]);
+  });
+
+  it("ștergerea unui cookie (Max-Age=0 sau expirat în 1970) nu e o scriere; o scriere obișnuită rămâne prinsă", () => {
+    for (const deletion of [
+      "document.cookie = `${name}=; Max-Age=0; Path=/`;",
+      "document.cookie = `${name}=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/`;",
+      'document.cookie = "vechi=; max-age=0";',
+    ]) {
+      expect(check(deletion), deletion).toEqual([]);
+      expect(findCookieWrites([{ path: "a.ts", content: deletion }]), deletion).toEqual([]);
+    }
+    expect(check("document.cookie = `${name}=1; Max-Age=60`;")).toEqual([
+      expect.stringContaining("nu e în registru"),
+    ]);
   });
 
   it("nu confundă citirile și alte `.set`", () => {

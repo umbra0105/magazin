@@ -17,6 +17,9 @@ import { adminVouchersRo } from "./admin-vouchers-ro";
 import { adminBannersRo } from "./admin-banners-ro";
 import { adminDiscountsRo } from "./admin-discounts-ro";
 import { adminReviewsRo } from "./admin-reviews-ro";
+import { adminAnalyticsRo } from "./admin-analytics-ro";
+import { adminFeedRo } from "./admin-feed-ro";
+import { adminSeoAuditRo } from "./admin-seo-audit-ro";
 import { adminMarketingRo } from "./admin-marketing-ro";
 import { reviewsRo } from "./reviews-ro";
 import { newsletterRo } from "./newsletter-ro";
@@ -177,6 +180,9 @@ export const ro = {
     discounts: adminDiscountsRo,
     reviews: adminReviewsRo,
     marketing: adminMarketingRo,
+    feed: adminFeedRo,
+    analytics: adminAnalyticsRo,
+    seoAudit: adminSeoAuditRo,
     blog: adminBlogRo,
     faq: adminFaqRo,
     legal: adminLegalRo,
@@ -261,6 +267,9 @@ export const ro = {
       reviews: "Recenzii",
       subscribers: "Abonați",
       abandonedCart: "Coș abandonat",
+      merchantFeed: "Feed Merchant",
+      analytics: "Analytics",
+      seoAudit: "Audit SEO",
       loyaltyPoints: "Puncte",
       loyaltyDebt: "Datorie în puncte",
       loyaltySettings: "Puncte de loialitate",

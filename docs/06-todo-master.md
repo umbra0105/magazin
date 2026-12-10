@@ -608,7 +608,7 @@ Utilizatori și roluri (`users.manage`) cu regulile anti-escaladare și testul e
 
 ## FAZA 17 — Promoții, recenzii, marketing, SEO
 
-Spartă în patru (decizia utilizatorului, 2026-12-07); magazinul e un pachet white-label, deci nimic nu pornește de la un magazin vechi. 17b și 17c sunt înregistrate în `PHASE_MODES` (modul A, 2026-12-09; 17c: ID `17c`, ramura `faza-17c`); 17d se înregistrează la pregătirea ei.
+Spartă în patru (decizia utilizatorului, 2026-12-07); magazinul e un pachet white-label, deci nimic nu pornește de la un magazin vechi. 17b, 17c și 17d sunt înregistrate în `PHASE_MODES` (modul A; 17b și 17c la 2026-12-09, 17c: ID `17c`, ramura `faza-17c`; 17d la 2026-12-10: ID `17d`, ramura `faza-17d`).
 
 ## FAZA 17a — Cupoane de reducere (ID `17a`, mod B, ramura `faza-17a`)
 
@@ -664,18 +664,33 @@ Marketing prin email OPȚIONAL (pachet white-label): două flag-uri noi, oprite 
 - [x] Admin «Marketing»: «Abonați» (listă, filtre, «Dezabonează», «Șterge», export CSV prin `toCsv`) și «Coș abandonat» (setări, contoare); audit fără email și fără cod de cupon _(`f06de3f`; machete în `docs/17` §12)_
 - [x] Exportul și ștergerea datelor unui cont includ abonarea și mementourile _(`f06de3f`)_
 - [x] E2E pe build de producție, mutanți (cel puțin 22), capturi la 390 și 1440 px în ambele teme, `docs/VERIFICARI.md` _(E2E: `newsletter.spec` 10 teste, `abandoned-cart.spec` 5, capturi 5; 30 de mutanți manuali, toți uciși după întărirea a trei teste; capturi în `local-data/capturi-17c/`)_
-- [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
+- [x] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde» _(dovedit: `verify:full` pe `f968093` (`verificare.json`): unitare 5686, integrare 4424 + 4424, E2E 759, 0 picate, 0 sărite, 0 nerulate, 0 intermitente; PR #54, CI verde; îmbinată PRIN POARTĂ la `0ea2ae1`, 2026-12-09, etichetele `pre-faza-17c` și `faza-17c-completa`; vezi PROGRESS, «Închiderea Fazei 17c»)_
 - [ ] **AMÂNAT: dacă și când le vrea proprietarul** — pop-up de înscriere, campanii de newsletter, editor de campanii și trimitere în masă, import de abonați, adăugare manuală de abonați, segmente, mementouri de coș pentru oaspeți, cupon în emailul de coș abandonat
 
-## FAZA 17d — SEO și marketing (se înregistrează la pregătirea ei)
+## FAZA 17d — SEO și marketing: feed Google Merchant, GA4, date structurate și audit SEO (ID `17d`, mod A, ramura `faza-17d`)
 
-- [ ] Feed Google Merchant + Facebook
-  - [ ] ⚠️ **Generatorul de feed Merchant** (cerință din `19-seo-si-migrare-merchant.md` §2, 2026-11-13): feed-ul se generează DOAR din prețurile noastre verificate, niciodată din exportul vechi; **plafon de plauzibilitate la preț**, configurabil din setări (peste valoare: alertă și excludere din feed) plus un raport de produse excluse; **test automat «preț în feed = preț pe pagina de produs»** (un preț greșit într-un feed poate duce la suspendarea întregului cont, nu doar a produsului); `g:id` = SKU, fără id-uri noi; include produsele active și pe cele fără stoc; criteriile de trecere din §2 (0 id-uri lipsă, 0 prețuri suspecte, 0 duplicate, adrese vechi 200/301, linkuri din feed 200) înainte de comutarea DNS
-- [ ] GA4 + Meta Pixel + CAPI server-side, cu consimțământ (pe mecanismul de scripturi cu consimțământ din Faza 16d)
-- [ ] Sitemap dinamic, robots, structured data complet
-  - [ ] structured data `AggregateRating`/`Review` pe sumarul din 17b (`ProductReviewSummary`: doar recenzii aprobate, doar cu flag-ul `reviews` pornit)
-- [ ] Audit SEO intern în admin
-- [ ] **OPȚIONAL, la sfârșit, doar pentru un client care are deja un magazin** (`19-seo-si-migrare-merchant.md` §2): ⚠️ **redirecționări 301 din adresele vechi** (din `legacyUrl` păstrat pe produse, categorii și branduri din Faza 4): tabel de redirecționări, test pe fiecare tip, raport de adrese vechi fără corespondent
+Funcții OPȚIONALE, în spatele flag-urilor noi `merchantFeed` și `analytics` (oprite implicit). Sursa: `local-data/prompt-faza-17d.md`. Faza se îmbină prin poartă DOAR după «am verificat, continuă» și «CI e verde». Cerințele SEO de referință: `docs/19` §1 (§2, migrarea de la un magazin vechi, e opțională și NU se face).
+
+**Deciziile utilizatorului (2026-12-09; nu se rediscută, orice abatere = 🛑):**
+1. **Feed DOAR pentru Google Merchant** (`/feed/google.xml`); Facebook/Meta mai târziu.
+2. **Analytics DOAR GA4**, doar după acordul pentru categoria «analitice» din 16d; fără Meta Pixel și fără CAPI acum.
+3. **Fără redirecționări din adrese vechi** (rămân opționale, pentru un client cu magazin existent).
+4. **Costul transportului NU se pune în feed** (se setează în contul Merchant Center, fiindcă depinde de greutate și dimensiuni).
+5. **Produsele digitale NU intră în feed implicit** (setarea `feed.includeDigital`).
+6. **Prețul din feed și din evenimentele GA4 = prețul public de pe pagina produsului**, din aceeași funcție publică; niciodată prețul de partener sau de grup, `costPrice` sau stoc exact.
+
+- [x] Înregistrarea fazei, documentația și auditul stării actuale al SEO-ului față de `docs/19` §1 (tabel «există / parțial / lipsă», cu dovezi) _(d95bc8e, 3a4122f, cd74ec2)_
+- [x] Flag-urile `merchantFeed` și `analytics`, setările `feed.*` și `analytics.*` cu validare Zod, migrația aditivă cu `FeedCategoryMapping` (singura tabelă nouă) și testele ei _(9bf2eb8, 2478d76)_
+- [x] ⚠️ **Feed Google Merchant** (`/feed/google.xml`, RSS 2.0 cu `g:`): un rând pe variantă, `g:id` = SKU, prețul DOAR din funcția publică a paginii produsului, **plafon de plauzibilitate** `feed.maxPriceMinor`, excluderi cu motiv, cache cu TTL, XML valid cu orice text; **test automat «preț în feed = preț pe pagina de produs»** (produs simplu, cu variante, promoție activă, programată, expirată, preț mare) _(5840a84)_
+- [x] Admin «Marketing» → «Feed Merchant»: adresa, starea, raportul de produse excluse, alerta de plafon, previzualizare, setări, corespondența categorie → categorie Google _(8a27930, 9c04bce)_
+- [x] ⚠️ **GA4** (flag `analytics`): ID de măsurare validat, încărcare DOAR după acordul «analitice» (nimic înainte: nici script, nici cookie, nici cerere), nu în admin, cookie-urile `_ga` și `_ga_*` în registrul de cookie-uri, evenimentele de comerț (`view_item`, `view_item_list`, `add_to_cart`, `remove_from_cart`, `view_cart`, `begin_checkout`, `purchase`) cu valori de la server, fără date personale și fără coduri de cupon, `purchase` o singură dată pe comandă confirmată _(9950012, 2878709)_
+- [x] Date structurate, sitemap și robots: completări DOAR după audit (`AggregateRating`/`Review` pe sumarul din 17b: doar recenzii aprobate și doar cu flag-ul `reviews` pornit; `hasMerchantReturnPolicy`; `LocalBusiness` pe contact; sitemap și robots), cu teste de paritate cu pagina _(020b8fe)_
+- [x] Audit SEO intern în admin («Marketing» → «Audit SEO»): produse fără titlu sau descriere SEO, duplicate, imagini fără text alternativ, descrieri lipsă sau scurte, pagini `noindex`, linkuri interne rupte, adrese lungi; calculat la cerere, fără apeluri externe _(e4ba629)_
+- [x] E2E pe build de producție, mutanți (cel puțin 22), capturi la 390 și 1440 px în ambele teme, `docs/VERIFICARI.md` _(7154f41; 26 de mutanți uciși; capturi în local-data/capturi-17d)_
+- [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
+- [ ] **AMÂNAT: dacă și când le vrea proprietarul** — feed Facebook/Meta, Meta Pixel, CAPI, Google Tag Manager, Bing
+- [ ] **AMÂNAT: dacă și când le vrea proprietarul** — ⚠️ redirecționări 301 din adresele vechi (din `legacyUrl` păstrat pe produse, categorii și branduri din Faza 4), doar pentru un client care are deja un magazin (`19` §2): tabel de redirecționări, test pe fiecare tip, raport de adrese vechi fără corespondent
+- [ ] **AMÂNAT** — `shippingDetails` în date structurate (costul variază cu greutatea și dimensiunile)
 
 ## FAZA KITURI — Template kits (kituri de temă pe tematici; se înregistrează la pregătirea ei)
 

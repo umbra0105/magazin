@@ -3,9 +3,11 @@ import {
   ROBOTS_DISALLOWED,
   SITEMAP_MAX_URLS,
   escapeXml,
+  paginateSitemap,
   renderLlmsTxt,
   renderRobots,
   renderSitemap,
+  renderSitemapIndex,
 } from "./seo-files";
 
 describe("escapeXml", () => {
@@ -85,5 +87,64 @@ describe("renderLlmsTxt", () => {
     });
     expect(text).not.toContain(">");
     expect(text).not.toContain("## Mărci");
+  });
+});
+
+describe("sitemap: XML valid cu orice text din baza de date (Faza 17d)", () => {
+  it("caracterele de control și surogații singuri dintr-un titlu nu ajung în fișier", () => {
+    const xml = renderSitemap([
+      {
+        loc: "https://m.test/produs/x",
+        image: { loc: "https://m.test/a.jpg", title: "Pompă \u0000\u0008 \uD800 & «ghilimele» 😀" },
+      },
+    ]);
+    // eslint-disable-next-line no-control-regex
+    expect(xml).not.toMatch(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]|\uD800(?![\uDC00-\uDFFF])/);
+    expect(xml).toContain("Pompă   &amp; «ghilimele» 😀");
+  });
+});
+
+describe("sitemap împărțit peste limită (Faza 17d)", () => {
+  const entries = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ loc: `https://m.test/p/${i}` }));
+
+  it("sub limită: o singură pagină, fără index", () => {
+    expect(paginateSitemap(entries(3), 10)).toHaveLength(1);
+    expect(paginateSitemap([], 10)).toHaveLength(1);
+  });
+
+  it("peste limită: pagini de cel mult `limit` adrese, fără adrese pierdute sau repetate", () => {
+    const pages = paginateSitemap(entries(25), 10);
+    expect(pages.map((page) => page.length)).toEqual([10, 10, 5]);
+    expect(pages.flat().map((entry) => entry.loc)).toEqual(entries(25).map((entry) => entry.loc));
+  });
+
+  it("indexul trimite la fiecare pagină, cu adresă absolută", () => {
+    const xml = renderSitemapIndex("https://m.test/", 3);
+    expect(xml).toContain('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+    for (const n of [1, 2, 3]) expect(xml).toContain(`<loc>https://m.test/sitemap/${n}.xml</loc>`);
+    expect(xml).not.toContain("/sitemap/4.xml");
+  });
+
+  it("limita unui fișier e cea din protocol: 50.000 de adrese", () => {
+    expect(SITEMAP_MAX_URLS).toBe(50_000);
+  });
+});
+
+describe("robots.txt: adresele cu jeton și feed-ul (Faza 17d)", () => {
+  it("dezabonările și confirmarea abonării nu se indexează", () => {
+    const text = renderRobots("https://m.test");
+    for (const path of [
+      "/dezabonare-newsletter",
+      "/dezabonare-recenzii",
+      "/confirmare-newsletter",
+    ]) {
+      expect(text, path).toContain(`Disallow: ${path}`);
+    }
+  });
+
+  it("feed-ul Merchant NU e blocat (Google trebuie să-l poată citi)", () => {
+    expect(renderRobots("https://m.test")).not.toMatch(/Disallow: \/feed/);
+    expect(ROBOTS_DISALLOWED.some((path) => path.startsWith("/feed"))).toBe(false);
   });
 });

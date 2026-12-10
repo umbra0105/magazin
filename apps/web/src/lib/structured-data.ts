@@ -102,6 +102,17 @@ export function itemList(
   };
 }
 
+/** O recenzie afișată pe prima pagină a listei de recenzii a produsului (Faza 17d): doar ce vede și vizitatorul. */
+export interface ReviewLdInput {
+  rating: number;
+  title: string | null;
+  body: string;
+  /** Numele afișat ales de client (niciodată emailul). */
+  displayName: string;
+  /** ISO 8601. */
+  publishedAt: string;
+}
+
 export interface ProductLdInput {
   base: string;
   href: string;
@@ -115,8 +126,26 @@ export interface ProductLdInput {
     ean: string | null;
     amount: number;
     availability: PublicAvailability;
+    /** ISO 8601: capătul ferestrei promoției ACTIVE (doar când promoția e activă și afișată). */
+    priceValidUntil?: string | null;
   }[];
+  /** Sumarul din recenziile aprobate (Faza 17b), doar cu funcția `reviews` pornită; fără recenzii, nu apare. */
+  rating?: { averageTenths: number | null; count: number } | null;
+  reviews?: readonly ReviewLdInput[];
+  /** Politica de retur din setări (`returns.windowDays`), doar când există și produsul se poate returna. */
+  returnPolicy?: { country: string; days: number } | null;
 }
+
+/** Zecimi de stea → număr (45 → 4.5), din întregi. */
+const tenthsToRating = (tenths: number): number =>
+  Number(`${(tenths - (tenths % 10)) / 10}.${tenths % 10}`);
+
+const ratingLd = (value: number) => ({
+  "@type": "Rating",
+  ratingValue: value,
+  bestRating: 5,
+  worstRating: 1,
+});
 
 /** `Product` cu o `Offer` pe variantă (prețul afișat și disponibilitatea vizibilă); fără costuri și fără cantități de stoc. */
 export function productLd(input: ProductLdInput): JsonLd {
@@ -128,7 +157,19 @@ export function productLd(input: ProductLdInput): JsonLd {
     priceCurrency: input.currency,
     availability: schemaAvailability(variant.availability),
     itemCondition: "https://schema.org/NewCondition",
+    ...(variant.priceValidUntil ? { priceValidUntil: variant.priceValidUntil.slice(0, 10) } : {}),
+    ...(input.returnPolicy
+      ? {
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: input.returnPolicy.country,
+            returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+            merchantReturnDays: input.returnPolicy.days,
+          },
+        }
+      : {}),
   }));
+  const rated = input.rating && input.rating.count > 0 && input.rating.averageTenths !== null;
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -139,6 +180,29 @@ export function productLd(input: ProductLdInput): JsonLd {
     ...(input.variants[0]?.ean ? { gtin: input.variants[0].ean } : {}),
     ...(input.brand ? { brand: { "@type": "Brand", name: input.brand } } : {}),
     ...(offers.length === 1 ? { offers: offers[0] } : offers.length > 1 ? { offers } : {}),
+    ...(rated && input.rating
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: tenthsToRating(input.rating.averageTenths as number),
+            reviewCount: input.rating.count,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
+    ...(rated && input.reviews && input.reviews.length > 0
+      ? {
+          review: input.reviews.map((review) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: review.displayName },
+            datePublished: review.publishedAt.slice(0, 10),
+            ...(review.title ? { name: review.title } : {}),
+            reviewBody: review.body,
+            reviewRating: ratingLd(review.rating),
+          })),
+        }
+      : {}),
   };
 }
 
@@ -196,5 +260,40 @@ export function websiteLd(base: string, name: string): JsonLd {
       target: { "@type": "EntryPoint", urlTemplate: abs(base, "/cautare?q={search_term_string}") },
       "query-input": "required name=search_term_string",
     },
+  };
+}
+
+/**
+ * `LocalBusiness` pe pagina de contact (Faza 17d): numele, adresa, telefonul și emailul din setări. Fără adresă (nici stradă, nici
+ * oraș), nu există: n-ar avea ce spune. Câmpurile goale lipsesc.
+ */
+export function localBusinessLd(input: {
+  base: string;
+  name: string;
+  legalName: string;
+  logo: string | null;
+  address: { street: string; city: string; county: string; postalCode: string; country: string };
+  phone: string;
+  email: string;
+}): JsonLd | null {
+  const a = input.address;
+  if (a.street.trim() === "" && a.city.trim() === "") return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: input.name,
+    url: abs(input.base, "/"),
+    ...(input.legalName ? { legalName: input.legalName } : {}),
+    ...(input.logo ? { image: input.logo } : {}),
+    address: {
+      "@type": "PostalAddress",
+      ...(a.street ? { streetAddress: a.street } : {}),
+      ...(a.city ? { addressLocality: a.city } : {}),
+      ...(a.county ? { addressRegion: a.county } : {}),
+      ...(a.postalCode ? { postalCode: a.postalCode } : {}),
+      ...(a.country ? { addressCountry: a.country } : {}),
+    },
+    ...(input.phone ? { telephone: input.phone } : {}),
+    ...(input.email ? { email: input.email } : {}),
   };
 }

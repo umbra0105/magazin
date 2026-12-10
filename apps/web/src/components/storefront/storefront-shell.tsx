@@ -4,6 +4,7 @@ import type { StorefrontChrome } from "@/lib/storefront-chrome";
 import { AnnouncementSlot } from "./announcement-slot";
 import { CheckoutHeader } from "./checkout-header";
 import { ConsentBanner } from "./consent-banner";
+import { AnalyticsBridge } from "./analytics/analytics-bridge";
 import { ConsentGate } from "./consent-gate";
 import { NewsletterForm } from "./newsletter/newsletter-form";
 import { StoreFooter } from "./store-footer";
@@ -86,6 +87,7 @@ export function StorefrontShell({
         <>
           <ConsentBanner policyHref={chrome.cookiePolicyHref} />
           <ConsentGate scripts={chrome.thirdPartyScripts} />
+          {chrome.analytics ? <AnalyticsBridge currency={chrome.analytics.currency} /> : null}
         </>
       ) : null}
     </div>
