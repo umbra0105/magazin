@@ -165,6 +165,17 @@ describe("purchase o singură dată", () => {
     purchase: { transactionId: "T-1042", taxMinor: 3_731, shippingMinor: 1_500 },
   });
 
+  it("evenimentul pleacă cu valoarea pregătită pe server, neschimbată de browser", () => {
+    const env = stubBrowser("/comanda/confirmare");
+    env.setConsent("v1.a1.m0");
+    expect(sendPurchaseOnce(purchase)).toBe(true);
+    const params = lastEvent(env)[2] as Record<string, unknown>;
+    expect(params["value"]).toBe(215);
+    expect(params["tax"]).toBe(37.31);
+    expect(params["shipping"]).toBe(15);
+    expect(params["transaction_id"]).toBe("T-1042");
+  });
+
   it("a doua trimitere (reîncărcarea paginii, altă filă) nu mai pleacă", () => {
     const env = stubBrowser("/comanda/confirmare");
     env.setConsent("v1.a1.m0");

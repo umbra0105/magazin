@@ -40,7 +40,7 @@ export const adminFeedRo = {
   },
   overCap: {
     text: (n: number) =>
-      `${n} ${pluralRo(n, "produs are", "produse au", "de produse au")} un preț peste plafonul de plauzibilitate și nu ${pluralRo(n, "este", "sunt", "sunt")} în feed. Verifică prețul înainte să le adaugi înapoi.`,
+      `${pluralRo(n, "produs are", "produse au", "de produse au")} un preț peste plafonul de plauzibilitate și ${n === 1 ? "nu este" : "nu sunt"} în feed. Verifică prețul înainte să le adaugi înapoi.`,
     link: "Vezi produsele",
   },
   preview: {

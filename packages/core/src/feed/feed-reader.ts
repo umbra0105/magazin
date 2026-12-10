@@ -263,7 +263,7 @@ export class FeedReader {
     const path = row.categories[0]?.category.path ?? null;
     const googleCategory = path === null ? null : categories.googleCategory(path);
     const productType = path === null ? null : categories.productType(path);
-    if (googleCategory === null) warnings.push({ ...base, code: "no_google_category" });
+    const itemsBefore = items.length;
 
     const optionValueText = new Map(
       row.options.flatMap((o) => o.values.map((v) => [v.id, v.value] as const)),
@@ -372,6 +372,10 @@ export class FeedReader {
             ? `${variant.weightGrams} g`
             : null,
       });
+    }
+    // avertizarea privește doar produsele care chiar sunt în feed (unul exclus nu «rămâne» nicăieri)
+    if (googleCategory === null && items.length > itemsBefore) {
+      warnings.push({ ...base, code: "no_google_category" });
     }
   }
 

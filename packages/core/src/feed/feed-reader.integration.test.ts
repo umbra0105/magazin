@@ -716,6 +716,19 @@ describe("feed: corespondența cu categoria Google", () => {
   });
 });
 
+describe("feed: avertizarea «fără categorie Google» doar pentru produsele care chiar sunt în feed", () => {
+  it("un produs fără categorie și fără niciun rând în feed (de exemplu fără EAN) nu primește avertizare", async () => {
+    await withFeed(async ({ tx: t, build }) => {
+      const out = await product(t, { variants: [{ sku: "W-OUT", ean: null }] });
+      const inFeed = await product(t, { variants: [{ sku: "W-IN" }] });
+      const result = await build();
+      const warned = new Set(result.warnings.map((w) => w.productId));
+      expect(warned.has(inFeed.id)).toBe(true);
+      expect(warned.has(out.id)).toBe(false);
+    });
+  });
+});
+
 describe("feed: nimic intern nu iese", () => {
   it("costul de achiziție, prețul de partener și stocul exact (santinele cu valori recunoscute) lipsesc din XML", async () => {
     await withFeed(async ({ tx: t, build }) => {

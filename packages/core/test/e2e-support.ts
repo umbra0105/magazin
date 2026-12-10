@@ -5025,3 +5025,98 @@ export async function seedE2eReminder(
     );
   });
 }
+
+// ------------------------------------------------------------------------------------------------ feed, analytics și audit SEO (17d)
+
+/** Un GTIN-13 valid (cifra de control calculată), distinct pe `seed`. */
+export function e2eGtin(seed: number): string {
+  const body = String(400_000_000_0000 + seed).slice(0, 12);
+  let sum = 0;
+  for (let i = 0; i < body.length; i += 1) sum += Number(body[i]) * (i % 2 === 0 ? 1 : 3);
+  return `${body}${(10 - (sum % 10)) % 10}`;
+}
+
+const E2E_FEED_MEDIA_PREFIX = "e2e-feed-";
+
+/**
+ * Face un produs de test eligibil pentru feed: EAN valid pe variantă și o imagine «gata» (rând media cu variantă «large», fără fișier
+ * real: feed-ul doar compune adresa). Rândul media poartă numele `e2e-feed-<tag>-…`, șters cu `removeE2eFeedMedia`.
+ */
+export async function makeE2eFeedEligible(
+  product: { productId: string; variantId: string },
+  tag: string,
+  gtin: string,
+): Promise<void> {
+  assertE2eTag(tag);
+  await withClient(async (db) => {
+    await db.query(`update product_variant set ean = $2, "updatedAt" = now() where id = $1`, [
+      product.variantId,
+      gtin,
+    ]);
+    const key = `${tag}-${product.productId}`;
+    const media = await db.query(
+      `insert into media (id, status, mime, "sizeBytes", width, height, checksum, "originalName", "storageKey", variants, alt, tags, "createdAt", "updatedAt")
+       values (gen_random_uuid()::text, 'ready', 'image/png', 100, 1600, 900, $1, $2, $3,
+         jsonb_build_array(jsonb_build_object('name','large','format','webp','mime','image/webp','key',$4::text,'width',1600,'height',900,'sizeBytes',10)),
+         'Imagine de test', '{}', now(), now()) returning id`,
+      [
+        "f".repeat(64),
+        `${E2E_FEED_MEDIA_PREFIX}${key}.png`,
+        `public/media/e2e-feed-${key}/original.png`,
+        `public/media/e2e-feed-${key}/large.webp`,
+      ],
+    );
+    await db.query(
+      `insert into product_media (id, "productId", "mediaId", position) values (gen_random_uuid()::text, $1, $2, 0)`,
+      [product.productId, media.rows[0]?.id as string],
+    );
+  });
+}
+
+/** Șterge rândurile media create de `makeE2eFeedEligible` pentru acest tag (după ștergerea produselor). */
+export async function removeE2eFeedMedia(tag: string): Promise<void> {
+  assertE2eTag(tag);
+  await withClient(async (db) => {
+    await db.query(`delete from media where "originalName" like $1`, [
+      `${E2E_FEED_MEDIA_PREFIX}${tag}-%`,
+    ]);
+  });
+}
+
+/** Câmpurile SEO și descrierea unui produs de test (pentru auditul SEO și datele structurate). `null` = golește câmpul. */
+export async function setE2eProductSeo(
+  slug: string,
+  fields: {
+    title?: string;
+    seoTitle?: string | null;
+    seoDescription?: string | null;
+    description?: string | null;
+  },
+): Promise<void> {
+  await withClient(async (db) => {
+    if (fields.title !== undefined) {
+      await db.query(`update product set title = $2, "updatedAt" = now() where slug = $1`, [
+        slug,
+        fields.title,
+      ]);
+    }
+    if (fields.seoTitle !== undefined) {
+      await db.query(`update product set "seoTitle" = $2, "updatedAt" = now() where slug = $1`, [
+        slug,
+        fields.seoTitle,
+      ]);
+    }
+    if (fields.seoDescription !== undefined) {
+      await db.query(
+        `update product set "seoDescription" = $2, "updatedAt" = now() where slug = $1`,
+        [slug, fields.seoDescription],
+      );
+    }
+    if (fields.description !== undefined) {
+      await db.query(`update product set description = $2, "updatedAt" = now() where slug = $1`, [
+        slug,
+        fields.description,
+      ]);
+    }
+  });
+}
