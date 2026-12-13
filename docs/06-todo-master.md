@@ -693,13 +693,6 @@ Funcții OPȚIONALE, în spatele flag-urilor noi `merchantFeed` și `analytics` 
 - [ ] **AMÂNAT: dacă și când le vrea proprietarul** — ⚠️ redirecționări 301 din adresele vechi (din `legacyUrl` păstrat pe produse, categorii și branduri din Faza 4), doar pentru un client care are deja un magazin (`19` §2): tabel de redirecționări, test pe fiecare tip, raport de adrese vechi fără corespondent
 - [ ] **AMÂNAT** — `shippingDetails` în date structurate (costul variază cu greutatea și dimensiunile)
 
-## FAZA KITURI — Template kits (kituri de temă pe tematici; se înregistrează la pregătirea ei)
-
-Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest, care schimbă tot aspectul: culori, butoane, fonturi, grafică, structura paginilor; tematici de exemplu piscine, construcții, medical, marketplace. Dependențe: șabloanele de pagină din Faza 16b, presetele din Faza 6, editorul de temă din Faza 18. Faza nu e încă înregistrată în `PHASE_MODES`.
-
-- [ ] **Treapta 1:** un kit = un pachet de setări (preset, paletă, fonturi, variante de header, footer și card, șablon de pagină de start din 16b, meniuri și texte implicite); «Aplică kitul» din admin, cu confirmare; kituri noi adăugate ca date; alegerea unui kit în instalator (Faza 18)
-- [ ] **Treapta 2:** design cu adevărat diferit pe kit: variante noi de componente, grafică și iconițe cu licență clară, teste vizuale pe kit; fiecare kit e un proiect de design, nu se face dintr-o dată
-
 ## FAZA 18 — Instalator și neutralitate white-label 🔑
 - [ ] **(C-02) Instalatorul setează `auth.trustedProxyHops`** (1 în spatele Caddy) și **avertisment în Setări** când pagina de setări există și valoarea e 0 în producție. Aplicația avertizează deja la pornire (log) și are limită globală de rezervă, dar în modul fără IP de încredere pragul de blocare e ×3 și blocarea e plafonată la 1 minut, deci rămâne un DoS limitat rezidual (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
 - [ ] **(C-02/C-40) Setările de autentificare din registru nu au UI de administrare** (`auth.registerMaxAttempts`, `auth.loginRatePerMinutePerIp`, `passwordResetMax*`, `verificationResend*`, `unverifiedAccountRetentionDays`, `import.stepMaxAttempts`…): se editează acum doar prin registru/seed; câmpurile apar în pagina de Setări când se construiește. Valoarea implicită `loginRatePerMinutePerIp = 120` poate limita un NAT mare (birou/CGNAT): de reevaluat la instalare.
@@ -804,6 +797,16 @@ Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest,
 - [ ] Search Console + sitemap + Merchant Center
 - [ ] Instruirea clientului + video de onboarding
 - [ ] Plan de rollback
+
+## FAZA KITURI — Template kits (kituri de temă pe tematici; se înregistrează la pregătirea ei)
+
+**Ordinea (decizia utilizatorului, 2026-12-13): kiturile se fac la final, după lansare; infrastructura pentru kituri se pregătește atunci.** Ordinea fazelor: mini-faza `ci-memorie` → mini-faza «curieri» → 18 → 19 → 20 → 21 → 22 → Kituri.
+
+Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest, care schimbă tot aspectul: culori, butoane, fonturi, grafică, structura paginilor; tematici de exemplu piscine, construcții, medical, marketplace. Dependențe: șabloanele de pagină din Faza 16b, presetele din Faza 6, editorul de temă din Faza 18; faza vine după lansare (Faza 22). Faza nu e încă înregistrată în `PHASE_MODES`.
+
+- [ ] **Treapta 1:** un kit = un pachet de setări (preset, paletă, fonturi, variante de header, footer și card, șablon de pagină de start din 16b, meniuri și texte implicite); «Aplică kitul» din admin, cu confirmare; kituri noi adăugate ca date
+- [ ] Alegerea unui kit în instalator (instalatorul se face în Faza 18, fără kituri; punctul aparține acestei faze)
+- [ ] **Treapta 2:** design cu adevărat diferit pe kit: variante noi de componente, grafică și iconițe cu licență clară, teste vizuale pe kit; fiecare kit e un proiect de design, nu se face dintr-o dată
 
 ## FAZA 22b — eMAG Marketplace (după lansarea magazinului propriu)
 - [ ] ⚠️ **Unitatea în care se trimite stocul către eMAG** (din Faza 5, punctul 2): `ChannelListing.stock` este `Int?`, iar stocul propriu e `Quantity` în zecimi de miime, cu pas de vânzare. De decis: se trimite numărul de pași vandabili (disponibil în pași, fără rest), sau bucăți întregi; conversie cu rotunjire în jos, tampon de siguranță și produsele vândute la ml/mp/kg (probabil nu se listează pe eMAG); ce coloană/tip se schimbă, cu migrație și teste
