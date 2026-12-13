@@ -33,6 +33,7 @@ const MODE_A = [
   "ridicare-incasare",
   "card-adauga-in-cos",
   "ci-instalare-browser",
+  "ci-memorie",
 ];
 const MODE_B = [
   "8",
@@ -364,6 +365,31 @@ describe("faza ci-instalare-browser (mini-fază, modul A)", () => {
 
   it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
     const branch = branchOf("ci-instalare-browser");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("faza ci-memorie (mini-fază, modul A)", () => {
+  it("modul A; ramura faza-ci-memorie, etichetele pre-faza-ci-memorie și faza-ci-memorie-completa", () => {
+    expect(modeOf("ci-memorie")).toBe("A");
+    expect(branchOf("ci-memorie")).toBe("faza-ci-memorie");
+    expect(tagsOf("ci-memorie")).toEqual({
+      pre: "pre-faza-ci-memorie",
+      done: "faza-ci-memorie-completa",
+    });
+    expect(isValidPhaseId("ci-memorie")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("ci-memorie");
     expect(isPhaseBranch(branch)).toBe(true);
     const problems = approvalsGuardProblems({
       branch,
