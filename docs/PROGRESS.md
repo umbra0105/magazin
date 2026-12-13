@@ -8,7 +8,19 @@
 
 **Deciziile utilizatorului (2026-12-14, din prompt), fixe:** (1) transportul complet (refuz, întrerupător, AWB în masă) se repară prin recunoaștere după cod stabil; restul locurilor cu `instanceof` doar se inventariază în `docs/FINISAJE.md`; (2) mod A; (3) costul transportului nu se schimbă în afara reparației; (4) `CarrierRuntime` rămâne unul pe proces, serviciile se creează ca acum; (5) niciun curier real nu se activează.
 
-**De unde reiau:** documentația de pornire (FINISAJE, `PHASE_MODES`), apoi testul din 17c, apoi transportul (test întâi).
+**Documentația de pornire, încheiată:** închiderea `ci-memorie` (`b6dce28`), finisajele S3 ale testelor intermitente (`619fa3d`; `admin-navigation.spec.ts:271`, căderea din memorie și textul «Strategie de ordonare» erau deja notate), `"curieri": "A"` în `PHASE_MODES` cu testele scrise întâi (3 picate fără intrare, apoi verzi; `79b2c21`).
+
+**Testul din 17c (`029f3b8`):** garda «fără prețuri» din emailul de coș caută în toate câmpurile, fără adrese; forma linkului de dezabonare se verifică separat. Cazul cu codul fix `3.03` a picat pe logica veche și trece pe cea nouă; mutanți manuali: «199,00 lei» în produse și «199,00» în numele clientului, amândoi uciși. Celelalte teste «fără prețuri» din emailuri cer «lei»/«RON» după sumă sau au intrări fixe (nu au aceeași capcană). Alte trei teste caută șiruri scurte de cifre în obiecte cu id-uri aleatorii: notate ca S3, nemodificate.
+
+**Transportul (`d6a9253`, gardă `cc54ed0`):** `isErrorWithCode` în `packages/shared/src/errors.ts` (un `Error` cu `code` și `details` proprii, cod cu «_»); `RateRefusedError` are codul `SHIPPING_RATE_REFUSED` (clasa neschimbată altfel); `ShippingService`, `carrier-guard.ts` (întrerupător și `SHIPPING_REFUSED`), AWB în masă și mesajele de test al conexiunii din adaptoarele wootPRO și Sameday recunosc după cod. Codurile existente, tarifele, `CarrierRuntime` și `lib/shipping.ts` neschimbate; nicio migrație. **Teste care au picat întâi pe codul vechi:** 2 pe refuz (ofertau «curier» 30,00 lei în loc de «pallet» 350,00 lei), 4 pe întrerupător, 1 pe AWB în masă (`SHIPMENT_FAILED` în loc de codul real), 3 pe recunoscător, garda de arhitectură (7 verificări de clasă în zonă). **Mutanți manuali: 7 din 7 uciși** (refuzul, întrerupătorul, transformarea `SHIPPING_REFUSED` și AWB în masă puse înapoi după clasă; `RateRefusedError` fără `details`; recunoscător fără codul exact; recunoscător care acceptă orice `code`).
+
+**Refuzul nu e dovedit într-un browser:** curierul DEMO nu are niciun punct prin care să refuze un colet și nu s-a construit infrastructură nouă (§4.4). Dovada sunt testele cu două copii ale claselor. **Niciun curier real nu a fost testat.**
+
+**Proba pe build de producție (spec temporar, șters; serverul E2E pe portul 3100, `.next-e2e`):** produse `standard`, `standard` de 100 kg, `oversized` și `pallet`, fără curier activ și cu curierul DEMO: ofertele de transport sunt IDENTICE între codul de producție de pe `main` și cel al ramurii; «Setări» → «Curieri» se deschide.
+
+**Inventarul restului (`b762ed3`, `docs/FINISAJE.md`):** 120 de verificări de clasă rămase: 12 cu risc real (coș 3, plata ofertei 3, acces digital 1, puncte și vouchere în admin 4, motivul din jurnalul notificărilor de plată 1; niciuna nu schimbă bani sau stoc), 3 cu risc teoretic (facturare 2, setări de feed 1), 105 fără risc. Nimic modificat.
+
+**De unde reiau:** `verify:full` o singură dată pe codul final, push pe `faza-curieri`, PR draft, CI verde la push și la cerere, `gate:merge --faza curieri --dry-run`, 🏁; apoi aștept «am verificat, continuă» și «CI e verde».
 
 ## 2026-12-13 · Sesiunea 55 · mini-faza `ci-memorie` (mod A, ramura faza-ci-memorie) — build-ul din CI nu mai rămâne fără memorie; închiderea Fazei 17d
 
