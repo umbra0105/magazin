@@ -937,10 +937,10 @@ Motiv (dovedit, 2026-12-01): de trei ori în aceeași zi, la încercarea 1 a une
 
 ### Mini-fază `ci-memorie` (modul A, ramura `faza-ci-memorie`; cerută de utilizator, 2026-12-13, după Faza 17d)
 Motiv (dovedit): la 2026-12-13, jobul `e2e-isolated` al PR-ului #55 a picat în `next build` cu «heap out of memory» (limita implicită a heap-ului Node, circa 4 GB), înainte de primul test, deși pe același commit jobul a trecut în cealaltă rulare (detalii în `docs/FINISAJE.md`). **Scopul (deciziile utilizatorului; orice abatere = 🛑):** build-ul din CI primește o limită de memorie mai mare, explicită, definită o singură dată și dovedită în jurnalul jobului, fără să slăbească nicio verificare.
-- [ ] `ci-memorie` → «A» în `PHASE_MODES` (ramura `faza-ci-memorie`, etichetele `pre-faza-ci-memorie` și `faza-ci-memorie-completa`, garda de aprobări), cu teste scrise întâi; această secțiune; lista modului A din `docs/20` §3
-- [ ] Diagnosticul: comanda de build din CI, limita efectivă a heap-ului și memoria runner-ului, în `docs/PROGRESS.md`
-- [ ] Limita de heap în `ci.yml`, definită o singură dată, pentru pașii care fac build, și un pas în fiecare job E2E care afișează limita efectivă și memoria liberă; testul `ci-workflow` extins întâi (roșu pe fișierul vechi)
-- [ ] Reluarea build-ului la cădere din resurse: DOAR dacă e simplă, sigură și nu atinge testele; altfel S3, cu motivul
+- [x] `ci-memorie` → «A» în `PHASE_MODES` (ramura `faza-ci-memorie`, etichetele `pre-faza-ci-memorie` și `faza-ci-memorie-completa`, garda de aprobări), cu teste scrise întâi; această secțiune; lista modului A din `docs/20` §3 _(`f14687d`: 3 teste roșii înainte, apoi 193 din 193)_
+- [x] Diagnosticul: comanda de build din CI, limita efectivă a heap-ului și memoria runner-ului, în `docs/PROGRESS.md`
+- [x] Limita de heap în `ci.yml`, definită o singură dată, pentru pașii care fac build, și un pas în fiecare job E2E care afișează limita efectivă și memoria liberă; testul `ci-workflow` extins întâi (roșu pe fișierul vechi) _(`6939e8f`: 8192 MB; 9 teste roșii înainte, apoi 45 din 45; 8 mutanți uciși)_
+- [x] Reluarea build-ului la cădere din resurse: DOAR dacă e simplă, sigură și nu atinge testele; altfel S3, cu motivul _(nu s-a făcut: cere schimbarea harness-ului; S3 în `docs/FINISAJE.md`)_
 - [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, cu linia limitei în jurnalul joburilor E2E, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
 
 ## Documentație: puncte de reconciliat între `18` / `19` și documentele existente (2026-11-13)

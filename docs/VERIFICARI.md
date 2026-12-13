@@ -41,10 +41,13 @@ sesiunea fazei din `docs/PROGRESS.md`).
 
 ## Mini-faza `ci-memorie` — build-ul din CI nu mai rămâne fără memorie
 
-**Pornire:** nimic de pornit pe PC și nicio migrație; verificările se fac pe GitHub. Pașii se completează la finalul mini-fazei.
+**Pornire:** nimic de pornit pe PC și nicio migrație; toate verificările se fac în browser, pe GitHub, în depozitul magazinului.
 
 | Nr. | Pas | Importanță | Stare |
 | --- | --- | --- | --- |
+| 1 | **Toate verificările sunt verzi.** Deschide tabul «Pull requests», apoi cererea «ci-memorie». Jos, la verificări, toate au bifă verde: `lint-unit`, `integration`, `e2e-chromium (1)`, `(2)`, `(3)`, `e2e-isolated`, `e2e-s3` și `check` (fiecare apare de două ori: o dată pentru trimiterea ramurii și o dată pentru cerere). | Esențial | de verificat în luna de probă |
+| 2 | **Limita nouă se vede în jurnal.** La verificarea `e2e-isolated` din cerere apasă «Details», apoi deschide pasul «Memorie pentru build (limita heap-ului Node și RAM)». Rezultat: rândul «Limita efectivă a heap-ului Node (MB):» urmat de un număr de peste 8000 (înainte era circa 4096), iar dedesubt tabelul cu memoria runner-ului (rândul «Mem:», în jur de 16000). | Esențial | de verificat în luna de probă |
+| 3 | **După îmbinare.** Deschide tabul «Actions»: cea mai nouă rulare de pe `main` ajunge verde. | Esențial | de verificat în luna de probă |
 
 ## Faza 17d — SEO și marketing: feed Google Merchant, GA4, date structurate și audit SEO
 
