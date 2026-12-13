@@ -39,6 +39,10 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `curieri` — refuzul curierului se recunoaște după cod, nu după clasă
+
+Schelet; pașii se completează la finalul mini-fazei.
+
 ## Mini-faza `ci-memorie` — build-ul din CI nu mai rămâne fără memorie
 
 **Pornire:** nimic de pornit pe PC și nicio migrație; toate verificările se fac în browser, pe GitHub, în depozitul magazinului.
