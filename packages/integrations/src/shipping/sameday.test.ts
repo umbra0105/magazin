@@ -129,6 +129,28 @@ describe("Sameday: autentificare", () => {
     const error = await carrier.testConnection();
     expect(error.ok).toBe(false);
     expect(error.message).not.toContain("PAROLA-SECRETA");
+    expect(error.message).toBe(
+      "Sameday a refuzat datele de acces (verifică utilizatorul și parola)",
+    );
+  });
+
+  it("testConnection la o eroare neașteptată (fără cod stabil): mesaj general, nu textul ei", async () => {
+    const carrier = new SamedayCarrier({
+      credentials: {
+        get username(): string {
+          throw new TypeError("detaliu intern");
+        },
+        password: "p",
+        pickupPointId: "1",
+        defaultServiceId: "1",
+      },
+      mode: "test",
+      fetch: fakeFetch(AUTH).fetchImpl,
+    });
+    expect(await carrier.testConnection()).toEqual({
+      ok: false,
+      message: "Sameday nu poate fi contactat",
+    });
   });
 });
 

@@ -1,5 +1,6 @@
 import {
   IntegrationError,
+  isErrorWithCode,
   type CarrierAwbRequest,
   type CarrierAwbResult,
   type CarrierLabel,
@@ -442,8 +443,7 @@ export class SamedayCarrier implements ShippingCarrier {
     } catch (error) {
       return {
         ok: false,
-        message:
-          error instanceof IntegrationError ? error.message : "Sameday nu poate fi contactat",
+        message: isErrorWithCode(error) ? error.message : "Sameday nu poate fi contactat",
       };
     }
   }

@@ -1,5 +1,6 @@
 import {
   IntegrationError,
+  isErrorWithCode,
   type CarrierAwbRequest,
   type CarrierAwbResult,
   type CarrierLabel,
@@ -416,8 +417,7 @@ export class WootproCarrier implements ShippingCarrier {
     } catch (error) {
       return {
         ok: false,
-        message:
-          error instanceof IntegrationError ? error.message : "wootPRO nu poate fi contactat",
+        message: isErrorWithCode(error) ? error.message : "wootPRO nu poate fi contactat",
       };
     }
   }

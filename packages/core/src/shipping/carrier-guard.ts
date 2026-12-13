@@ -1,5 +1,6 @@
 import {
   IntegrationError,
+  isErrorWithCode,
   type CarrierAwbRequest,
   type CarrierAwbResult,
   type CarrierLabel,
@@ -74,8 +75,8 @@ export class CircuitBreaker {
       this.openedAt = null;
       return result;
     } catch (error) {
-      const infrastructure =
-        error instanceof IntegrationError && INFRASTRUCTURE_FAILURES.has(error.code);
+      // după cod, nu după clasă: curierul (ținut pe proces) poate arunca erorile altei copii a modulelor
+      const infrastructure = isErrorWithCode(error) && INFRASTRUCTURE_FAILURES.has(error.code);
       if (infrastructure) {
         this.failures += 1;
         if (this.openedAt !== null || this.failures >= this.options.threshold) {
@@ -213,7 +214,7 @@ export class CarrierRateProvider implements ShippingRateProvider {
       }
       return quotes;
     } catch (error) {
-      if (error instanceof IntegrationError && error.code === "SHIPPING_REFUSED") {
+      if (isErrorWithCode(error, "SHIPPING_REFUSED")) {
         throw new RateRefusedError();
       }
       throw error;

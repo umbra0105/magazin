@@ -71,8 +71,14 @@ export interface ShippingRateProvider {
   quote(request: RateRequest, signal: AbortSignal): Promise<RateOffer[]>;
 }
 
+/** Codul stabil al refuzului de tarif; după el îl recunoaște `ShippingService` (vezi `isErrorWithCode`), nu după clasă. */
+export const RATE_REFUSED_CODE = "SHIPPING_RATE_REFUSED";
+
 /** Furnizorul REFUZĂ tariful (greutate sau dimensiuni peste limita lui): spre deosebire de o cădere, cere paletizat sau rezervă. */
 export class RateRefusedError extends Error {
+  readonly code: string = RATE_REFUSED_CODE;
+  readonly details: unknown = undefined;
+
   constructor(message = "Furnizorul a refuzat tariful") {
     super(message);
     this.name = "RateRefusedError";

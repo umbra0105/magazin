@@ -1,7 +1,7 @@
 import type { Prisma } from "@ecom/db";
 import {
   DomainError,
-  IntegrationError,
+  isErrorWithCode,
   quantityFromTicks,
   type CarrierAwbRequest,
   type CarrierLabel,
@@ -559,10 +559,8 @@ export async function createCarrierShipmentsBulk(
       const result = await createCarrierShipment(db, orderId, input);
       outcomes.push({ orderId, ok: true, code: null, awb: result.awb });
     } catch (error) {
-      const code =
-        error instanceof DomainError || error instanceof IntegrationError
-          ? error.code
-          : "SHIPMENT_FAILED";
+      // după cod, nu după clasă: erorile curierului pot veni din altă copie a modulelor
+      const code = isErrorWithCode(error) ? error.code : "SHIPMENT_FAILED";
       outcomes.push({ orderId, ok: false, code, awb: null });
     }
   }
