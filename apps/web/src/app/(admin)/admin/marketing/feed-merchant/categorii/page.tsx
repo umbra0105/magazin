@@ -31,6 +31,7 @@ export default async function FeedCategoriesPage() {
       <FeedHeader
         active="categories"
         excludedCount={overview.excludedCount}
+        warningsCount={overview.barcodeWarningCount}
         canManage={canManage}
       />
       <p className="max-w-3xl text-body text-ink-secondary">{m.categories.help}</p>

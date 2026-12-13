@@ -160,6 +160,7 @@ describe("permisiuni, verificate în serviciu", () => {
       for (const subject of [owner, manager, reader]) {
         await expect(service.overview(subject)).resolves.toBeDefined();
         await expect(service.listExcluded(subject, {})).resolves.toBeDefined();
+        await expect(service.listWarnings(subject, {})).resolves.toBeDefined();
         await expect(service.preview(subject)).resolves.toBeDefined();
         await expect(service.listCategoryMappings(subject)).resolves.toBeDefined();
       }
@@ -191,6 +192,7 @@ describe("permisiuni, verificate în serviciu", () => {
       const cat = await category(tx, `c-${uid()}`);
       await expect(service.overview(subject)).rejects.toBeInstanceOf(ForbiddenError);
       await expect(service.listExcluded(subject, {})).rejects.toBeInstanceOf(ForbiddenError);
+      await expect(service.listWarnings(subject, {})).rejects.toBeInstanceOf(ForbiddenError);
       await expect(service.preview(subject)).rejects.toBeInstanceOf(ForbiddenError);
       await expect(service.listCategoryMappings(subject)).rejects.toBeInstanceOf(ForbiddenError);
       await expect(
@@ -342,10 +344,12 @@ describe("raportul: numere, motive, paginare, alertă de plafon, previzualizare"
       const draft = await product(tx, { status: "draft" });
       void draft;
       const overview = await service.overview(reader);
-      expect(overview.includedCount).toBe(2);
-      expect(overview.excludedCount).toBe(3);
+      expect(overview.includedCount).toBe(3);
+      expect(overview.excludedCount).toBe(2);
       expect(overview.overCapCount).toBe(1);
-      expect(overview.byReason).toMatchObject({ over_cap: 1, no_gtin: 1, draft: 1 });
+      expect(overview.byReason).toEqual({ over_cap: 1, draft: 1 });
+      expect(overview.noGtinCount).toBe(1);
+      expect(overview.invalidGtinCount).toBe(0);
       expect(overview.generatedAt).toEqual(NOW);
       expect(overview.maxPriceMinor).toBe(1_000_000);
       expect(overview.cacheMinutes).toBe(15);
@@ -357,8 +361,8 @@ describe("raportul: numere, motive, paginare, alertă de plafon, previzualizare"
       await runBaseSeed(tx);
       const { service } = world(tx, { maxPriceMinor: 1_000_000 });
       const over = await product(tx, { price: 2_000_000, title: "Prea scump" });
-      await product(tx, { ean: null });
-      await product(tx, { ean: null });
+      await product(tx, { status: "draft" });
+      await product(tx, { status: "draft" });
       const all = await service.listExcluded(reader, {});
       expect(all.total).toBe(3);
       const filtered = await service.listExcluded(reader, { reason: "over_cap" });
@@ -373,6 +377,41 @@ describe("raportul: numere, motive, paginare, alertă de plafon, previzualizare"
       expect((await service.listExcluded(reader, { reason: "inventat" })).total).toBe(3);
       expect(FEED_EXCLUDED_PAGE_SIZE).toBeGreaterThan(0);
       expect((await service.listExcluded(reader, { page: 99 })).page).toBe(1);
+    });
+  });
+
+  it("avertizările de cod de bare: numere pe produs, listă filtrată pe tip, legătură spre produs; categoria nu intră în ele", async () => {
+    await inRolledBackTransaction(db, async (tx) => {
+      await runBaseSeed(tx);
+      const { service } = world(tx);
+      const missing = await product(tx, { ean: null, title: "Fără cod" });
+      const bad = await product(tx, { ean: "4006381333932" });
+      await product(tx);
+      const overview = await service.overview(reader);
+      expect(overview.includedCount).toBe(3);
+      expect(overview.excludedCount).toBe(0);
+      expect(overview.noGtinCount).toBe(1);
+      expect(overview.invalidGtinCount).toBe(1);
+      // cele trei produse n-au categorie Google: cifra ei rămâne separată
+      expect(overview.warningCount).toBe(3);
+      const all = await service.listWarnings(reader, {});
+      expect(all.total).toBe(2);
+      expect(all.code).toBeNull();
+      const onlyMissing = await service.listWarnings(reader, { code: "no_gtin" });
+      expect(onlyMissing.total).toBe(1);
+      expect(onlyMissing.items[0]).toMatchObject({
+        productId: missing.id,
+        productTitle: "Fără cod",
+        code: "no_gtin",
+      });
+      expect(onlyMissing.items[0]?.sku).toBeTruthy();
+      expect((await service.listWarnings(reader, { code: "invalid_gtin" })).items[0]).toMatchObject(
+        {
+          productId: bad.id,
+          code: "invalid_gtin",
+        },
+      );
+      expect((await service.listWarnings(reader, { code: "no_google_category" })).code).toBeNull();
     });
   });
 

@@ -36,8 +36,6 @@ const TONE = {
   over_cap: "danger",
   no_price: "warning",
   price_per_measure: "warning",
-  no_gtin: "warning",
-  invalid_gtin: "warning",
   no_image: "warning",
 } as const;
 
@@ -71,7 +69,12 @@ export default async function FeedExcludedPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <FeedHeader active="excluded" excludedCount={overview.excludedCount} canManage={canManage} />
+      <FeedHeader
+        active="excluded"
+        excludedCount={overview.excludedCount}
+        warningsCount={overview.barcodeWarningCount}
+        canManage={canManage}
+      />
       <form
         action={`${FEED_BASE}/excluse`}
         className="flex flex-col gap-3 sm:flex-row sm:items-end"

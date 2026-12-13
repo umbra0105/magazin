@@ -4,9 +4,12 @@ import { inTx, type Db } from "../db-tx";
 import { assertCan, type PermissionSubject } from "../rbac/can";
 import { getSettingSchema, type SettingKey } from "../settings/registry";
 import {
+  FEED_BARCODE_WARNING_CODES,
   FEED_EXCLUSION_REASONS,
+  type FeedBarcodeWarningCode,
   type FeedExclusion,
   type FeedExclusionReason,
+  type FeedWarning,
 } from "./feed-reader";
 import { googleCategorySchema } from "./feed-schemas";
 import type { FeedService, FeedSnapshot } from "./feed-service";
@@ -51,6 +54,12 @@ export interface FeedOverview {
   overCapCount: number;
   /** Produse care rămân în feed, dar nu au categorie Google. */
   warningCount: number;
+  /** Produse cu variante trimise fără cod de bare (EAN necompletat). */
+  noGtinCount: number;
+  /** Produse cu un EAN invalid, care nu s-a trimis. */
+  invalidGtinCount: number;
+  /** Rândurile din lista de avertizări de cod de bare. */
+  barcodeWarningCount: number;
   byReason: Partial<Record<FeedExclusionReason, number>>;
   maxPriceMinor: number;
   cacheMinutes: number;
@@ -65,6 +74,15 @@ export interface FeedExcludedList {
   pageCount: number;
   /** Motivul filtrului aplicat (`null` = toate). */
   reason: FeedExclusionReason | null;
+}
+
+export interface FeedWarningList {
+  items: FeedWarning[];
+  total: number;
+  page: number;
+  pageCount: number;
+  /** Tipul filtrat (`null` = amândouă). */
+  code: FeedBarcodeWarningCode | null;
 }
 
 export interface CategoryMappingRow {
@@ -85,6 +103,25 @@ const SETTING_FIELDS = ["maxPriceMinor", "cacheMinutes", "includeDigital"] as co
 const isReason = (value: unknown): value is FeedExclusionReason =>
   typeof value === "string" && (FEED_EXCLUSION_REASONS as readonly string[]).includes(value);
 
+const isBarcodeCode = (value: unknown): value is FeedBarcodeWarningCode =>
+  typeof value === "string" && (FEED_BARCODE_WARNING_CODES as readonly string[]).includes(value);
+
+const barcodeWarnings = (snapshot: FeedSnapshot): FeedWarning[] =>
+  snapshot.build.warnings.filter((row) => isBarcodeCode(row.code));
+
+/** Pagina cerută dintr-o listă deja în memorie; o pagină în afara listei cade pe prima sau pe ultima. */
+function pageOf<T>(rows: readonly T[], requested: number | undefined) {
+  const pageCount = Math.max(1, Math.ceil(rows.length / FEED_EXCLUDED_PAGE_SIZE));
+  const wanted = Number.isInteger(requested) && (requested ?? 0) >= 1 ? requested! : 1;
+  const page = Math.min(wanted, pageCount);
+  return {
+    items: rows.slice((page - 1) * FEED_EXCLUDED_PAGE_SIZE, page * FEED_EXCLUDED_PAGE_SIZE),
+    total: rows.length,
+    page,
+    pageCount,
+  };
+}
+
 export class FeedAdminService {
   constructor(private readonly deps: FeedAdminDeps) {}
 
@@ -104,12 +141,19 @@ export class FeedAdminService {
     for (const row of snapshot.build.excluded) {
       byReason[row.reason] = (byReason[row.reason] ?? 0) + 1;
     }
+    const barcode = barcodeWarnings(snapshot);
+    const productsWith = (code: FeedBarcodeWarningCode): number =>
+      new Set(barcode.filter((row) => row.code === code).map((row) => row.productId)).size;
     return {
       generatedAt: snapshot.generatedAt,
       includedCount: snapshot.includedCount,
       excludedCount: snapshot.excludedCount,
       overCapCount: byReason.over_cap ?? 0,
-      warningCount: snapshot.build.warnings.length,
+      warningCount: snapshot.build.warnings.filter((row) => row.code === "no_google_category")
+        .length,
+      noGtinCount: productsWith("no_gtin"),
+      invalidGtinCount: productsWith("invalid_gtin"),
+      barcodeWarningCount: barcode.length,
       byReason,
       maxPriceMinor: snapshot.config.maxPriceMinor,
       cacheMinutes,
@@ -126,17 +170,19 @@ export class FeedAdminService {
     const snapshot = await this.deps.feed.getFeed();
     const reason = isReason(filters.reason) ? filters.reason : null;
     const rows = snapshot.build.excluded.filter((row) => reason === null || row.reason === reason);
-    const pageCount = Math.max(1, Math.ceil(rows.length / FEED_EXCLUDED_PAGE_SIZE));
-    const requested =
-      Number.isInteger(filters.page) && (filters.page ?? 0) >= 1 ? filters.page! : 1;
-    const page = Math.min(requested, pageCount);
-    return {
-      items: rows.slice((page - 1) * FEED_EXCLUDED_PAGE_SIZE, page * FEED_EXCLUDED_PAGE_SIZE),
-      total: rows.length,
-      page,
-      pageCount,
-      reason,
-    };
+    return { ...pageOf(rows, filters.page), reason };
+  }
+
+  /** Variantele din feed trimise fără cod de bare (EAN lipsă sau invalid), cu produsul lor. */
+  async listWarnings(
+    subject: PermissionSubject | null,
+    filters: { code?: string | undefined; page?: number | undefined },
+  ): Promise<FeedWarningList> {
+    assertCan(subject, "marketing.read");
+    const snapshot = await this.deps.feed.getFeed();
+    const code = isBarcodeCode(filters.code) ? filters.code : null;
+    const rows = barcodeWarnings(snapshot).filter((row) => code === null || row.code === code);
+    return { ...pageOf(rows, filters.page), code };
   }
 
   /** Primele rânduri ale feed-ului, ca text simplu (SKU, titlu, preț, disponibilitate), fără XML. */

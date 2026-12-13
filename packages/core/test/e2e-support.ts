@@ -5039,13 +5039,13 @@ export function e2eGtin(seed: number): string {
 const E2E_FEED_MEDIA_PREFIX = "e2e-feed-";
 
 /**
- * Face un produs de test eligibil pentru feed: EAN valid pe variantă și o imagine «gata» (rând media cu variantă «large», fără fișier
+ * Face un produs de test eligibil pentru feed: EAN valid pe variantă (sau `null`: fără cod de bare) și o imagine «gata» (rând media cu variantă «large», fără fișier
  * real: feed-ul doar compune adresa). Rândul media poartă numele `e2e-feed-<tag>-…`, șters cu `removeE2eFeedMedia`.
  */
 export async function makeE2eFeedEligible(
   product: { productId: string; variantId: string },
   tag: string,
-  gtin: string,
+  gtin: string | null,
 ): Promise<void> {
   assertE2eTag(tag);
   await withClient(async (db) => {

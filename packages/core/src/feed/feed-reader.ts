@@ -51,8 +51,6 @@ export const FEED_EXCLUSION_REASONS = [
   "no_price",
   "over_cap",
   "price_per_measure",
-  "no_gtin",
-  "invalid_gtin",
   "no_image",
 ] as const;
 export type FeedExclusionReason = (typeof FEED_EXCLUSION_REASONS)[number];
@@ -69,11 +67,18 @@ export interface FeedExclusion {
   priceMinor: number | null;
 }
 
+/** Variante care sunt în feed, dar fără cod de bare: EAN lipsă sau cu cifra de control greșită (nu se trimite). */
+export const FEED_BARCODE_WARNING_CODES = ["no_gtin", "invalid_gtin"] as const;
+export type FeedBarcodeWarningCode = (typeof FEED_BARCODE_WARNING_CODES)[number];
+
 export interface FeedWarning {
   productId: string;
   productSlug: string;
   productTitle: string;
-  code: "no_google_category";
+  /** `null` când avertizarea privește tot produsul. */
+  variantId: string | null;
+  sku: string | null;
+  code: "no_google_category" | FeedBarcodeWarningCode;
 }
 
 export interface FeedBuild {
@@ -301,16 +306,6 @@ export class FeedReader {
         continue;
       }
 
-      const ean = (variant.ean ?? "").trim();
-      if (ean === "") {
-        dropVariant("no_gtin");
-        continue;
-      }
-      if (!isValidGtin(ean)) {
-        dropVariant("invalid_gtin");
-        continue;
-      }
-
       const images = [...new Set([...this.imagesOf(row, variant.id), ...sharedImages])];
       const [mainImage, ...otherImages] = images;
       if (mainImage === undefined) {
@@ -339,6 +334,18 @@ export class FeedReader {
             .join(" · ")
         : "";
       const onSale = shown.compareAt !== null;
+      // fără cod de bare valid produsul rămâne în feed, cu «identifier_exists = no» și o avertizare în administrare
+      const ean = (variant.ean ?? "").trim();
+      const gtin = ean !== "" && isValidGtin(ean) ? ean : null;
+      const manufacturerCode = variant.manufacturerPartNumber?.trim() || null;
+      if (gtin === null) {
+        warnings.push({
+          ...base,
+          variantId: variant.id,
+          sku: variant.sku,
+          code: ean === "" ? "no_gtin" : "invalid_gtin",
+        });
+      }
 
       items.push({
         id: variant.sku,
@@ -362,8 +369,9 @@ export class FeedReader {
           ? salePriceWindow(variant.saleStartsAt, variant.saleEndsAt)
           : null,
         brand: row.brand?.name ?? null,
-        gtin: ean,
-        mpn: variant.manufacturerPartNumber?.trim() || variant.sku,
+        gtin,
+        // SKU-ul ține loc de MPN doar lângă un GTIN; fără GTIN se trimite numai un cod real al producătorului
+        mpn: manufacturerCode ?? (gtin === null ? null : variant.sku),
         condition: "new",
         googleProductCategory: googleCategory,
         productType,
@@ -375,7 +383,7 @@ export class FeedReader {
     }
     // avertizarea privește doar produsele care chiar sunt în feed (unul exclus nu «rămâne» nicăieri)
     if (googleCategory === null && items.length > itemsBefore) {
-      warnings.push({ ...base, code: "no_google_category" });
+      warnings.push({ ...base, variantId: null, sku: null, code: "no_google_category" });
     }
   }
 

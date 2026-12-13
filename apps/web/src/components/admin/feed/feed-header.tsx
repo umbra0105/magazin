@@ -10,16 +10,20 @@ export const FEED_BASE = "/admin/marketing/feed-merchant";
 export function FeedHeader({
   active,
   excludedCount,
+  warningsCount,
   canManage,
 }: {
-  active: "status" | "excluded" | "categories";
+  active: "status" | "excluded" | "categories" | "warnings";
   excludedCount: number;
+  /** Rândurile din lista de avertizări de cod de bare. */
+  warningsCount: number;
   canManage: boolean;
 }) {
   const views = [
     { id: "status", href: FEED_BASE, label: m.views.status },
     { id: "excluded", href: `${FEED_BASE}/excluse`, label: m.views.excluded(excludedCount) },
     { id: "categories", href: `${FEED_BASE}/categorii`, label: m.views.categories },
+    { id: "warnings", href: `${FEED_BASE}/avertizari`, label: m.views.warnings(warningsCount) },
   ] as const;
   return (
     <>

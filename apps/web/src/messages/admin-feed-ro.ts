@@ -16,8 +16,9 @@ export const adminFeedRo = {
     status: "Stare",
     excluded: (n: number) => `Excluse (${n})`,
     categories: "Categorii Google",
+    warnings: (n: number) => `Avertizări (${n})`,
   },
-  crumbs: { excluded: "Excluse", categories: "Categorii Google" },
+  crumbs: { excluded: "Excluse", categories: "Categorii Google", warnings: "Avertizări" },
   settingsLink: "Setări feed",
   cards: {
     label: "Cifre",
@@ -42,6 +43,29 @@ export const adminFeedRo = {
     text: (n: number) =>
       `${pluralRo(n, "produs are", "produse au", "de produse au")} un preț peste plafonul de plauzibilitate și ${n === 1 ? "nu este" : "nu sunt"} în feed. Verifică prețul înainte să le adaugi înapoi.`,
     link: "Vezi produsele",
+  },
+  barcode: {
+    missing: (n: number) =>
+      `${pluralRo(n, "produs se trimite", "produse se trimit", "de produse se trimit")} fără cod de bare.`,
+    invalid: (n: number) =>
+      `EAN invalid, nu s-a trimis: ${pluralRo(n, "produs", "produse", "de produse")}.`,
+    link: "Vezi produsele",
+  },
+  warnings: {
+    help: "Aceste produse sunt în feed, fără cod de bare. Google poate afișa avertismente pentru produsele de marcă fără GTIN. Un EAN valid completat în produs se trimite automat.",
+    listLabel: "Produsele trimise fără cod de bare",
+    filter: "Tipul",
+    all: "Toate",
+    columns: { product: "Produs", warning: "Avertizare" },
+    empty: {
+      title: "Nicio avertizare",
+      description: "Toate produsele din feed au un cod de bare valid.",
+    },
+    filtered: "Niciun produs nu are această avertizare.",
+    codes: {
+      no_gtin: "Fără cod de bare",
+      invalid_gtin: "EAN invalid, nu s-a trimis",
+    } as Readonly<Record<string, string>>,
   },
   preview: {
     title: "Primele 50 de rânduri",
@@ -74,8 +98,6 @@ export const adminFeedRo = {
     no_price: "Fără preț",
     over_cap: "Peste plafon",
     price_per_measure: "Preț pe unitate de măsură",
-    no_gtin: "Fără EAN",
-    invalid_gtin: "EAN invalid",
     no_image: "Fără imagine",
   } as Readonly<Record<string, string>>,
   categories: {

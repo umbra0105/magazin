@@ -45,6 +45,18 @@ describe("renderGoogleFeed: structura RSS 2.0 cu spațiul de nume Google", () =>
     expect(xml).not.toContain("<g:shipping>");
   });
 
+  it("fără GTIN: identifier_exists=no, fără g:gtin; fără MPN: fără g:mpn; cu GTIN: fără identifier_exists", () => {
+    const bare = renderGoogleFeed(channel, [item({ gtin: null, mpn: null })]);
+    expect(xmlProblems(bare)).toEqual([]);
+    expect(bare).toContain("<g:identifier_exists>no</g:identifier_exists>");
+    expect(bare).not.toContain("<g:gtin");
+    expect(bare).not.toContain("<g:mpn");
+    const withMpn = renderGoogleFeed(channel, [item({ gtin: null })]);
+    expect(withMpn).toContain("<g:mpn>MPN-1</g:mpn>");
+    expect(withMpn).toContain("<g:identifier_exists>no</g:identifier_exists>");
+    expect(renderGoogleFeed(channel, [item()])).not.toContain("identifier_exists");
+  });
+
   it("fără elemente: un canal valid, fără niciun <item>", () => {
     const xml = renderGoogleFeed(channel, []);
     expect(xmlProblems(xml)).toEqual([]);

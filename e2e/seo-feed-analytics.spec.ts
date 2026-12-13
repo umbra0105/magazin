@@ -233,6 +233,27 @@ test("admin: «Feed Merchant» arată adresa, cifrele și previzualizarea", asyn
   await expect(page.locator("[data-feed-preview]")).toContainText(main.sku);
 });
 
+test("fără EAN produsul rămâne în feed cu identifier_exists=no, iar «Avertizări» îl arată cu legătură", async ({
+  page,
+  request,
+}) => {
+  const noEan = await seedE2eCartProduct(tag, "fara-ean", { price: 15_000 });
+  await makeE2eFeedEligible(noEan, tag, null);
+  await login(page, manager, "/admin/marketing/feed-merchant");
+  await page.locator("[data-feed-refresh]").click();
+  await expect(page.getByText("Feed-ul a fost regenerat.")).toBeVisible();
+  const note = page.locator('[data-feed-barcode="no_gtin"]');
+  await expect(note).toContainText("fără cod de bare");
+  await note.getByRole("link", { name: "Vezi produsele" }).click();
+  const row = page.locator('[data-feed-warning="no_gtin"]').filter({ hasText: `fara-ean ${tag}` });
+  await expect(row.getByRole("link")).toHaveAttribute("href", `/admin/produse/${noEan.productId}`);
+
+  const xml = await (await request.get("/feed/google.xml")).text();
+  const item = xml.split("<item>").find((part) => part.includes(`/produs/${noEan.slug}<`)) ?? "";
+  expect(item).toContain("<g:identifier_exists>no</g:identifier_exists>");
+  expect(item).not.toContain("<g:gtin");
+});
+
 test("un produs cu preț peste plafon iese din feed și apare în «Excluse», cu alertă", async ({
   page,
   request,

@@ -52,6 +52,8 @@ if (captureDir) {
     for (const product of [main, pricey, bare]) {
       await makeE2eFeedEligible(product, tag, e2eGtin(gtin++));
     }
+    const noEan = await seedE2eCartProduct(tag, "fara-ean", { price: 31_000 });
+    await makeE2eFeedEligible(noEan, tag, null);
     await setE2eProductSeo(main.slug, {
       seoTitle: `Titlu SEO ${tag}`,
       seoDescription: `Descriere SEO ${tag}`,
@@ -145,6 +147,9 @@ if (captureDir) {
       await page.goto("/admin/marketing/feed-merchant/excluse");
       await expect(page.locator("[data-feed-excluded]").first()).toBeVisible();
       await shot(page, `admin-feed-excluse-${suffix}`, { touch: "main" });
+      await page.goto("/admin/marketing/feed-merchant/avertizari");
+      await expect(page.locator("[data-feed-warning]").first()).toBeVisible();
+      await shot(page, `admin-feed-avertizari-${suffix}`, { touch: "main" });
       await page.goto("/admin/marketing/feed-merchant/categorii");
       await expect(page.locator("[data-feed-category]").first()).toBeVisible();
       await shot(page, `admin-feed-categorii-${suffix}`, { touch: "main" });

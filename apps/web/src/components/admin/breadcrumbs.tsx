@@ -86,12 +86,13 @@ export function Breadcrumbs() {
         return previous === null ? m.marketing.abandonedCart.crumb : null;
       if (section === "analytics") return previous === null ? m.analytics.crumb : null;
       if (section === "seoAudit") return previous === null ? m.seoAudit.crumb : null;
-      // /admin/marketing/feed-merchant/{excluse,categorii,setari}: etichetă pe vedere
+      // /admin/marketing/feed-merchant/{excluse,categorii,avertizari,setari}: etichetă pe vedere
       if (section === "merchantFeed") {
         if (previous !== null) return null;
         if (raw === "setari") return m.feed.settings.crumb;
         if (raw === "excluse") return m.feed.crumbs.excluded;
         if (raw === "categorii") return m.feed.crumbs.categories;
+        if (raw === "avertizari") return m.feed.crumbs.warnings;
         return m.feed.crumb;
       }
       if (section !== "allProducts") return null;

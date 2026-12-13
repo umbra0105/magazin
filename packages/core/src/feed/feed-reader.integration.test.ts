@@ -558,19 +558,15 @@ describe("feed: excluderi, fiecare cu motivul ei", () => {
     });
   });
 
-  it("fără preț (zero), fără EAN, EAN invalid, fără imagine: fiecare iese, cu motivul lui", async () => {
+  it("fără preț (zero) sau fără imagine: fiecare iese, cu motivul lui", async () => {
     await withFeed(async ({ tx: t, build }) => {
       const free = await product(t, { variants: [{ sku: "X-ZERO", price: 0 }] });
-      const noEan = await product(t, { variants: [{ sku: "X-NOEAN", ean: null }] });
-      const badEan = await product(t, { variants: [{ sku: "X-BADEAN", ean: "4006381333932" }] });
       const noImage = await product(t, { image: false, variants: [{ sku: "X-NOIMG" }] });
       const result = await build();
-      for (const sku of ["X-ZERO", "X-NOEAN", "X-BADEAN", "X-NOIMG"]) {
+      for (const sku of ["X-ZERO", "X-NOIMG"]) {
         expect(bySku(result).has(sku), sku).toBe(false);
       }
       expect(reasonsOf(result, free.id)).toEqual(["no_price"]);
-      expect(reasonsOf(result, noEan.id)).toEqual(["no_gtin"]);
-      expect(reasonsOf(result, badEan.id)).toEqual(["invalid_gtin"]);
       expect(reasonsOf(result, noImage.id)).toEqual(["no_image"]);
     });
   });
@@ -633,14 +629,14 @@ describe("feed: excluderi, fiecare cu motivul ei", () => {
       });
       const result = await build();
       expect(bySku(result).has("V-OK")).toBe(true);
-      expect(bySku(result).has("V-NOEAN")).toBe(false);
+      expect(bySku(result).has("V-NOEAN")).toBe(true);
       expect(bySku(result).has("V-ZERO")).toBe(false);
       expect(
         result.excluded
           .filter((e) => e.productId === p.id)
           .map((e) => e.sku)
           .sort(),
-      ).toEqual(["V-NOEAN", "V-ZERO"]);
+      ).toEqual(["V-ZERO"]);
     });
   });
 });
@@ -707,7 +703,9 @@ describe("feed: corespondența cu categoria Google", () => {
         expect(items.get(sku)?.googleProductCategory).toBeNull();
       }
       expect(onlyRoot.id).toBeTruthy();
-      const warned = new Set(result.warnings.map((w) => w.productId));
+      const warned = new Set(
+        result.warnings.filter((w) => w.code === "no_google_category").map((w) => w.productId),
+      );
       expect(warned.has(none.id)).toBe(true);
       expect(warned.has(noCategory.id)).toBe(true);
       expect(warned.has(onlyRoot.id)).toBe(false);
@@ -717,14 +715,83 @@ describe("feed: corespondența cu categoria Google", () => {
 });
 
 describe("feed: avertizarea «fără categorie Google» doar pentru produsele care chiar sunt în feed", () => {
-  it("un produs fără categorie și fără niciun rând în feed (de exemplu fără EAN) nu primește avertizare", async () => {
+  it("un produs fără categorie și fără niciun rând în feed (de exemplu fără preț) nu primește avertizare", async () => {
     await withFeed(async ({ tx: t, build }) => {
-      const out = await product(t, { variants: [{ sku: "W-OUT", ean: null }] });
+      const out = await product(t, { variants: [{ sku: "W-OUT", price: 0 }] });
       const inFeed = await product(t, { variants: [{ sku: "W-IN" }] });
       const result = await build();
       const warned = new Set(result.warnings.map((w) => w.productId));
       expect(warned.has(inFeed.id)).toBe(true);
       expect(warned.has(out.id)).toBe(false);
+    });
+  });
+});
+
+describe("feed: cod de bare (EAN) lipsă sau invalid: produsul rămâne în feed, fără g:gtin", () => {
+  const gtinCodes = (result: FeedBuild, productId: string) =>
+    result.warnings
+      .filter((w) => w.productId === productId && w.code !== "no_google_category")
+      .map((w) => [w.code, w.sku]);
+  const itemXml = (xml: string, sku: string): string =>
+    xml.split("<item>").find((part) => part.includes(`<g:id>${sku}</g:id>`)) ?? "";
+
+  it("fără EAN: în feed, identifier_exists=no, fără gtin și fără SKU pe post de MPN; avertizare", async () => {
+    await withFeed(async ({ tx: t, build }) => {
+      const p = await product(t, { variants: [{ sku: "G-NONE", ean: null }] });
+      const result = await build();
+      const xml = xmlOf(result);
+      expect(bySku(result).get("G-NONE")).toMatchObject({ gtin: null, mpn: null });
+      expect(itemXml(xml, "G-NONE")).toContain("<g:identifier_exists>no</g:identifier_exists>");
+      expect(itemXml(xml, "G-NONE")).not.toContain("<g:gtin");
+      expect(itemXml(xml, "G-NONE")).not.toContain("<g:mpn");
+      expect(reasonsOf(result, p.id)).toEqual([]);
+      expect(gtinCodes(result, p.id)).toEqual([["no_gtin", "G-NONE"]]);
+      expect(xmlProblems(xml)).toEqual([]);
+    });
+  });
+
+  it("fără EAN, dar cu cod de producător: MPN-ul real se trimite", async () => {
+    await withFeed(async ({ tx: t, build }) => {
+      await product(t, { variants: [{ sku: "G-MPN", ean: null, mpn: "FAB-77" }] });
+      const result = await build();
+      expect(bySku(result).get("G-MPN")).toMatchObject({ gtin: null, mpn: "FAB-77" });
+      expect(itemXml(xmlOf(result), "G-MPN")).toContain("<g:mpn>FAB-77</g:mpn>");
+    });
+  });
+
+  it("EAN cu cifra de control greșită: în feed fără gtin, cu avertizarea «invalid_gtin»", async () => {
+    await withFeed(async ({ tx: t, build }) => {
+      const p = await product(t, { variants: [{ sku: "G-BAD", ean: "4006381333932" }] });
+      const result = await build();
+      const xml = xmlOf(result);
+      expect(bySku(result).get("G-BAD")).toMatchObject({ gtin: null, mpn: null });
+      expect(itemXml(xml, "G-BAD")).toContain("<g:identifier_exists>no</g:identifier_exists>");
+      expect(xml).not.toContain("4006381333932");
+      expect(reasonsOf(result, p.id)).toEqual([]);
+      expect(gtinCodes(result, p.id)).toEqual([["invalid_gtin", "G-BAD"]]);
+    });
+  });
+
+  it("EAN valid: se trimite, fără identifier_exists și fără avertizare; niciun tag gol în tot feed-ul", async () => {
+    await withFeed(async ({ tx: t, build }) => {
+      const p = await product(t, { variants: [{ sku: "G-OK", ean: "4006381333931" }] });
+      await product(t, { variants: [{ sku: "G-EMPTY", ean: null }] });
+      const result = await build();
+      const xml = xmlOf(result);
+      expect(bySku(result).get("G-OK")).toMatchObject({ gtin: "4006381333931", mpn: "G-OK" });
+      expect(itemXml(xml, "G-OK")).toContain("<g:gtin>4006381333931</g:gtin>");
+      expect(itemXml(xml, "G-OK")).not.toContain("identifier_exists");
+      expect(gtinCodes(result, p.id)).toEqual([]);
+      expect(xml).not.toMatch(/<g:[a-z_]+\s*\/>|<g:([a-z_]+)>\s*<\/g:\1>/);
+    });
+  });
+
+  it("variantă fără EAN și fără imagine: iese pentru imagine, fără avertizare de cod de bare", async () => {
+    await withFeed(async ({ tx: t, build }) => {
+      const p = await product(t, { image: false, variants: [{ sku: "G-NOIMG", ean: null }] });
+      const result = await build();
+      expect(reasonsOf(result, p.id)).toEqual(["no_image"]);
+      expect(gtinCodes(result, p.id)).toEqual([]);
     });
   });
 });

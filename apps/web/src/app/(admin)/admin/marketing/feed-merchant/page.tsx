@@ -35,7 +35,12 @@ export default async function FeedStatusPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <FeedHeader active="status" excludedCount={overview.excludedCount} canManage={canManage} />
+      <FeedHeader
+        active="status"
+        excludedCount={overview.excludedCount}
+        warningsCount={overview.barcodeWarningCount}
+        canManage={canManage}
+      />
       <section aria-label={m.cards.label}>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3" data-feed-figures>
           <KpiCard
@@ -70,6 +75,23 @@ export default async function FeedStatusPage() {
           </Link>
         </p>
       ) : null}
+      {[
+        { code: "no_gtin", count: overview.noGtinCount, text: m.barcode.missing },
+        { code: "invalid_gtin", count: overview.invalidGtinCount, text: m.barcode.invalid },
+      ].map(({ code, count, text }) =>
+        count > 0 ? (
+          <p
+            key={code}
+            className="rounded-lg bg-tone-info-bg p-3 text-body text-tone-info-fg"
+            data-feed-barcode={code}
+          >
+            {text(count)}{" "}
+            <Link href={`${FEED_BASE}/avertizari?tip=${code}`} className="underline">
+              {m.barcode.link}
+            </Link>
+          </p>
+        ) : null,
+      )}
       <FeedAddress url={url} />
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-body text-ink-secondary" data-feed-generated>

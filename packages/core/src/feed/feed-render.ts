@@ -27,8 +27,9 @@ export interface FeedItem {
   salePrice: string | null;
   salePriceEffectiveDate: string | null;
   brand: string | null;
-  gtin: string;
-  mpn: string;
+  /** `null` fără EAN valid: nu se scrie `g:gtin`, iar rândul primește `g:identifier_exists` = no. */
+  gtin: string | null;
+  mpn: string | null;
   condition: "new";
   googleProductCategory: string | null;
   productType: string | null;
@@ -66,8 +67,9 @@ function renderItem(item: FeedItem): string {
       ? []
       : [tag("sale_price_effective_date", item.salePriceEffectiveDate)]),
     ...(item.brand === null ? [] : [tag("brand", item.brand)]),
-    tag("gtin", item.gtin),
-    tag("mpn", item.mpn),
+    ...(item.gtin === null ? [] : [tag("gtin", item.gtin)]),
+    ...(item.mpn === null ? [] : [tag("mpn", item.mpn)]),
+    ...(item.gtin === null ? [tag("identifier_exists", "no")] : []),
     tag("condition", item.condition),
     ...(item.googleProductCategory === null
       ? []
