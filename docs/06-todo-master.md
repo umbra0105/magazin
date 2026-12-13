@@ -693,13 +693,6 @@ Funcții OPȚIONALE, în spatele flag-urilor noi `merchantFeed` și `analytics` 
 - [ ] **AMÂNAT: dacă și când le vrea proprietarul** — ⚠️ redirecționări 301 din adresele vechi (din `legacyUrl` păstrat pe produse, categorii și branduri din Faza 4), doar pentru un client care are deja un magazin (`19` §2): tabel de redirecționări, test pe fiecare tip, raport de adrese vechi fără corespondent
 - [ ] **AMÂNAT** — `shippingDetails` în date structurate (costul variază cu greutatea și dimensiunile)
 
-## FAZA KITURI — Template kits (kituri de temă pe tematici; se înregistrează la pregătirea ei)
-
-Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest, care schimbă tot aspectul: culori, butoane, fonturi, grafică, structura paginilor; tematici de exemplu piscine, construcții, medical, marketplace. Dependențe: șabloanele de pagină din Faza 16b, presetele din Faza 6, editorul de temă din Faza 18. Faza nu e încă înregistrată în `PHASE_MODES`.
-
-- [ ] **Treapta 1:** un kit = un pachet de setări (preset, paletă, fonturi, variante de header, footer și card, șablon de pagină de start din 16b, meniuri și texte implicite); «Aplică kitul» din admin, cu confirmare; kituri noi adăugate ca date; alegerea unui kit în instalator (Faza 18)
-- [ ] **Treapta 2:** design cu adevărat diferit pe kit: variante noi de componente, grafică și iconițe cu licență clară, teste vizuale pe kit; fiecare kit e un proiect de design, nu se face dintr-o dată
-
 ## FAZA 18 — Instalator și neutralitate white-label 🔑
 - [ ] **(C-02) Instalatorul setează `auth.trustedProxyHops`** (1 în spatele Caddy) și **avertisment în Setări** când pagina de setări există și valoarea e 0 în producție. Aplicația avertizează deja la pornire (log) și are limită globală de rezervă, dar în modul fără IP de încredere pragul de blocare e ×3 și blocarea e plafonată la 1 minut, deci rămâne un DoS limitat rezidual (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
 - [ ] **(C-02/C-40) Setările de autentificare din registru nu au UI de administrare** (`auth.registerMaxAttempts`, `auth.loginRatePerMinutePerIp`, `passwordResetMax*`, `verificationResend*`, `unverifiedAccountRetentionDays`, `import.stepMaxAttempts`…): se editează acum doar prin registru/seed; câmpurile apar în pagina de Setări când se construiește. Valoarea implicită `loginRatePerMinutePerIp = 120` poate limita un NAT mare (birou/CGNAT): de reevaluat la instalare.
@@ -804,6 +797,16 @@ Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest,
 - [ ] Search Console + sitemap + Merchant Center
 - [ ] Instruirea clientului + video de onboarding
 - [ ] Plan de rollback
+
+## FAZA KITURI — Template kits (kituri de temă pe tematici; se înregistrează la pregătirea ei)
+
+**Ordinea (decizia utilizatorului, 2026-12-13): kiturile se fac la final, după lansare; infrastructura pentru kituri se pregătește atunci.** Ordinea fazelor: mini-faza `ci-memorie` → mini-faza «curieri» → 18 → 19 → 20 → 21 → 22 → Kituri.
+
+Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest, care schimbă tot aspectul: culori, butoane, fonturi, grafică, structura paginilor; tematici de exemplu piscine, construcții, medical, marketplace. Dependențe: șabloanele de pagină din Faza 16b, presetele din Faza 6, editorul de temă din Faza 18; faza vine după lansare (Faza 22). Faza nu e încă înregistrată în `PHASE_MODES`.
+
+- [ ] **Treapta 1:** un kit = un pachet de setări (preset, paletă, fonturi, variante de header, footer și card, șablon de pagină de start din 16b, meniuri și texte implicite); «Aplică kitul» din admin, cu confirmare; kituri noi adăugate ca date
+- [ ] Alegerea unui kit în instalator (instalatorul se face în Faza 18, fără kituri; punctul aparține acestei faze)
+- [ ] **Treapta 2:** design cu adevărat diferit pe kit: variante noi de componente, grafică și iconițe cu licență clară, teste vizuale pe kit; fiecare kit e un proiect de design, nu se face dintr-o dată
 
 ## FAZA 22b — eMAG Marketplace (după lansarea magazinului propriu)
 - [ ] ⚠️ **Unitatea în care se trimite stocul către eMAG** (din Faza 5, punctul 2): `ChannelListing.stock` este `Int?`, iar stocul propriu e `Quantity` în zecimi de miime, cu pas de vânzare. De decis: se trimite numărul de pași vandabili (disponibil în pași, fără rest), sau bucăți întregi; conversie cu rotunjire în jos, tampon de siguranță și produsele vândute la ml/mp/kg (probabil nu se listează pe eMAG); ce coloană/tip se schimbă, cu migrație și teste
@@ -931,6 +934,14 @@ Motiv (dovedit, 2026-12-01): de trei ori în aceeași zi, la încercarea 1 a une
 - [x] Garda `ci-workflow` (`test/architecture/ci-workflow.architecture.test.ts`), scrisă ÎNTÂI și văzută picând pe `ci.yml` vechi: fiecare `playwright install` trece prin scriptul de reîncercare, nicio comandă de test nu trece prin el, scriptul există; gardele vechi rămân întregi; mutanți pe regulile noi, toți uciși _(`e2ac6ea`, reformulată în `cf311b9`: bugetul se judecă pe cazul realist, cu cifre măsurate, și `timeout-minutes` al joburilor E2E e fixat la 25; 2 reguli picate pe `ci.yml` vechi; 11 mutanți uciși; nicio regulă veche modificată)_
 - [x] `docs/FINISAJE.md`: S3 «CI: instalarea browserului Playwright pică intermitent din cauza serverului Ubuntu (2026-12-01)», marcat rezolvat la final, cu referința la commit _(intrarea e din `30e900a`; rezolvată cu referința la `f52ddcb`, `e2ac6ea` și corecția `cf311b9`; lecția despre procesele root, tot în FINISAJE)_
 - [x] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push ȘI la cerere (cu pasul de instalare vizibil în jurnal prin script), `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde» _(dovedit: `verify:full` pe `d5dca0c`: unitare 5100, integrare 3467 + 3467, E2E 680, 0 picate; PR #40, CI 16/16; utilizatorul a confirmat «am verificat, continuă» la 2026-12-02; îmbinat PRIN POARTĂ la `72b2ead`; etichetele `pre-faza-ci-instalare-browser` și `faza-ci-instalare-browser-completa`; vezi PROGRESS, «Închiderea mini-fazei ci-instalare-browser»)_
+
+### Mini-fază `ci-memorie` (modul A, ramura `faza-ci-memorie`; cerută de utilizator, 2026-12-13, după Faza 17d)
+Motiv (dovedit): la 2026-12-13, jobul `e2e-isolated` al PR-ului #55 a picat în `next build` cu «heap out of memory» (limita implicită a heap-ului Node, circa 4 GB), înainte de primul test, deși pe același commit jobul a trecut în cealaltă rulare (detalii în `docs/FINISAJE.md`). **Scopul (deciziile utilizatorului; orice abatere = 🛑):** build-ul din CI primește o limită de memorie mai mare, explicită, definită o singură dată și dovedită în jurnalul jobului, fără să slăbească nicio verificare.
+- [x] `ci-memorie` → «A» în `PHASE_MODES` (ramura `faza-ci-memorie`, etichetele `pre-faza-ci-memorie` și `faza-ci-memorie-completa`, garda de aprobări), cu teste scrise întâi; această secțiune; lista modului A din `docs/20` §3 _(`f14687d`: 3 teste roșii înainte, apoi 193 din 193)_
+- [x] Diagnosticul: comanda de build din CI, limita efectivă a heap-ului și memoria runner-ului, în `docs/PROGRESS.md`
+- [x] Limita de heap în `ci.yml`, definită o singură dată, pentru pașii care fac build, și un pas în fiecare job E2E care afișează limita efectivă și memoria liberă; testul `ci-workflow` extins întâi (roșu pe fișierul vechi) _(`6939e8f`: 8192 MB; 9 teste roșii înainte, apoi 45 din 45; 8 mutanți uciși)_
+- [x] Reluarea build-ului la cădere din resurse: DOAR dacă e simplă, sigură și nu atinge testele; altfel S3, cu motivul _(nu s-a făcut: cere schimbarea harness-ului; S3 în `docs/FINISAJE.md`)_
+- [ ] Verificarea finală: `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, cu linia limitei în jurnalul joburilor E2E, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
 
 ## Documentație: puncte de reconciliat între `18` / `19` și documentele existente (2026-11-13)
 Verificare făcută la intrarea documentelor 18 și 19: fără credențiale sau date personale în ele, iar linkurile dintre ele sunt corecte. **Regula: documentul existent câștigă până decide utilizatorul.** Fiecare punct se reia la începutul fazei care folosește regula, iar 18 și 19 se ajustează atunci (nu înainte).

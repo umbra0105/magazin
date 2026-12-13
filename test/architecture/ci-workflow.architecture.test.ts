@@ -22,6 +22,8 @@ import { describe, expect, it } from "vitest";
  *    fără test pierdut sau dublat;
  *  - INSTALAREA BROWSERULUI (mini-faza `ci-instalare-browser`): cei trei pași «Instalează browserul Playwright» trec prin scriptul de
  *    reîncercare, cu încercări limitate și buget de timp mărginit; NICIUN alt pas (în special niciun test) nu trece prin el;
+ *  - MEMORIA BUILD-ULUI (mini-faza `ci-memorie`): fiecare pas care rulează `next build` primește limita de heap definită o
+ *    singură dată la nivel de workflow, iar fiecare job E2E o afișează în jurnal înaintea primului build;
  *  - triggerele, concurența, versiunile fixate și valorile de mediu «doar CI» sunt neschimbate.
  */
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -183,6 +185,8 @@ const PREPARE_TEST_DB = "Pregătește baza de test E2E (ecom_test, creată și m
 /** Numărul de shard-uri ale proiectului principal `chromium` (matricea din `e2e-chromium` și numitorul din `--shard`). */
 const SHARDS = 3;
 const E2E_JOBS = ["e2e-chromium", "e2e-isolated", "e2e-s3"];
+/** Limita de heap (MB) a lui `next build` în CI; vezi «memoria build-ului» mai jos. */
+const BUILD_HEAP_MB = 8192;
 const REPORT_STEP = "Raport Playwright (la eșec)";
 const CHROMIUM_RUN = "Teste E2E (proiectul principal, shard)";
 const ISOLATED_RUN = "Teste E2E (proiecte izolate, stare globală și comenzi)";
@@ -190,6 +194,9 @@ const S3_RUN = "Test E2E pe S3 (MinIO)";
 const CHROMIUM_CMD = `pnpm test:e2e --project=chromium --shard=\${{ matrix.shard }}/${SHARDS}`;
 const ISOLATED_CMD =
   "pnpm test:e2e --project=chromium-global-state --project=chromium-orders --no-deps";
+
+/** Afișează limita efectivă a heap-ului și memoria liberă, înaintea primului pas care face build. */
+const MEMORY_STEP = "Memorie pentru build (limita heap-ului Node și RAM)";
 
 /**
  * Pașii de pregătire comuni ai joburilor E2E: fiecare job are propriile servicii și PROPRIA bază de test (`prepareTestDatabase`:
@@ -222,18 +229,21 @@ const WORK: Readonly<Record<string, ReadonlyArray<readonly [string, string]>>> =
   "e2e-chromium": [
     ...E2E_PREPARE,
     PLAYWRIGHT_INSTALL,
+    [MEMORY_STEP, "heap_size_limit"],
     [CHROMIUM_RUN, CHROMIUM_CMD],
     [REPORT_STEP, "actions/upload-artifact@v7"],
   ],
   "e2e-isolated": [
     ...E2E_PREPARE,
     PLAYWRIGHT_INSTALL,
+    [MEMORY_STEP, "heap_size_limit"],
     [ISOLATED_RUN, ISOLATED_CMD],
     [REPORT_STEP, "actions/upload-artifact@v7"],
   ],
   // `pnpm build` (verificarea build-ului de producție, fără harness) rămâne într-un singur job, cel mai scurt.
   "e2e-s3": [
     ...E2E_PREPARE,
+    [MEMORY_STEP, "heap_size_limit"],
     ["Build", "pnpm build"],
     PLAYWRIGHT_INSTALL,
     [S3_RUN, "pnpm test:e2e:s3"],
@@ -295,7 +305,12 @@ describe("pașii vechiului `check`: fiecare apare exact o dată, nimic în plus"
     const times = (name: string) => all.filter((candidate) => candidate === name).length;
     // MinIO: integration + cele trei joburi E2E; pregătirea E2E și instalarea browserului: în fiecare job E2E.
     expect(times(MINIO)).toBe(1 + E2E_JOBS.length);
-    for (const [name] of [...E2E_PREPARE.slice(0, 2), PLAYWRIGHT_INSTALL, [REPORT_STEP]]) {
+    for (const [name] of [
+      ...E2E_PREPARE.slice(0, 2),
+      PLAYWRIGHT_INSTALL,
+      [MEMORY_STEP],
+      [REPORT_STEP],
+    ]) {
       expect(times(name ?? ""), name).toBe(E2E_JOBS.length);
     }
     // Build-ul de producție, E2E-ul pe S3 și fiecare rulare Playwright: exact o dată.
@@ -700,6 +715,76 @@ describe("instalarea browserului Playwright: reîncercare automată, doar a ei",
   });
 });
 
+/**
+ * Limita de heap a lui `next build` în CI (mini-faza `ci-memorie`): jobul `e2e-isolated` al PR-ului #55 a picat cu «heap out of
+ * memory» la limita implicită a lui Node (circa 4096 MB). Runner-ul standard al unui depozit public are 16 GB.
+ */
+const DEFAULT_HEAP_MB = 4096;
+const RUNNER_RAM_MB = 16 * 1024;
+/** Comenzile care rulează `next build`: E2E (serverul web al lui Playwright îl face) și verificarea build-ului de producție. */
+const BUILDS = /^pnpm (test:e2e|build)\b/;
+const HEAP_ENV = /^ {10}NODE_OPTIONS: \$\{\{ env\.E2E_BUILD_NODE_OPTIONS \}\}$/m;
+
+describe("memoria build-ului: limită explicită de heap, dovedită în jurnal", () => {
+  const steps = jobs.flatMap((candidate) =>
+    candidate.steps.map((step) => ({ job: candidate.id, step })),
+  );
+
+  it("valoarea stă într-un singur loc, peste limita implicită și cel mult trei sferturi din memoria runner-ului", () => {
+    expect(count(text, "max-old-space-size")).toBe(1);
+    const value = Number(
+      /^ {2}E2E_BUILD_NODE_OPTIONS: --max-old-space-size=(\d+)$/m.exec(text)?.[1] ?? NaN,
+    );
+    expect(value).toBe(BUILD_HEAP_MB);
+    expect(value).toBeGreaterThan(DEFAULT_HEAP_MB);
+    expect(value).toBeLessThanOrEqual((RUNNER_RAM_MB * 3) / 4);
+  });
+
+  it("fiecare pas care face build primește limita (și doar el și pasul de afișare): nu `lint-unit`, nu `integration`", () => {
+    const building = steps.filter(({ step }) => BUILDS.test(commandOf(step)));
+    expect(building.map(({ job, step }) => `${job}: ${step.id}`)).toEqual([
+      `e2e-chromium: ${CHROMIUM_RUN}`,
+      `e2e-isolated: ${ISOLATED_RUN}`,
+      "e2e-s3: Build",
+      `e2e-s3: ${S3_RUN}`,
+    ]);
+    for (const { job, step } of building) {
+      expect(step.body, `${job}: ${step.id}`).toMatch(HEAP_ENV);
+    }
+    const withOptions = steps.filter(({ step }) => /^\s+NODE_OPTIONS:/m.test(step.body));
+    expect(withOptions.map(({ step }) => step.name).sort()).toEqual(
+      [...building.map(({ step }) => step.name), ...E2E_JOBS.map(() => MEMORY_STEP)].sort(),
+    );
+    expect(count(text, "NODE_OPTIONS: ${{ env.E2E_BUILD_NODE_OPTIONS }}")).toBe(withOptions.length);
+  });
+
+  it("fiecare job E2E afișează, chiar înaintea primului build, limita efectivă și memoria liberă, fără să poată pica", () => {
+    for (const id of E2E_JOBS) {
+      const jobSteps = job(id).steps;
+      const first = jobSteps.findIndex((step) => BUILDS.test(commandOf(step)));
+      const info = jobSteps[first - 1];
+      expect(info?.name, id).toBe(MEMORY_STEP);
+      expect(info?.body, id).toMatch(HEAP_ENV);
+      expect(info?.condition, id).toBeNull();
+      const commands = (info?.body.split("\n") ?? [])
+        .filter((line) => /^ {10}(node|free|echo)\b/.test(line))
+        .map((line) => line.trim());
+      expect(
+        commands.some((line) => line.includes("heap_size_limit")),
+        id,
+      ).toBe(true);
+      expect(
+        commands.some((line) => line.startsWith("free -m")),
+        id,
+      ).toBe(true);
+      // doar afișează: nicio comandă nu poate opri jobul (`bash -e`)
+      for (const line of commands) {
+        if (!line.startsWith("echo ")) expect(line, id).toMatch(/\|\| echo "[^"]+"$/);
+      }
+    }
+  });
+});
+
 describe("neschimbat: triggere, concurență, mediu «doar CI»", () => {
   it("triggere: push pe main, faza-*, redesign-* și orice pull_request", () => {
     expect(text).toMatch(
@@ -729,6 +814,8 @@ describe("neschimbat: triggere, concurență, mediu «doar CI»", () => {
       S3_SECRET_ACCESS_KEY: "ecom_minio_ci",
       S3_FORCE_PATH_STYLE: '"true"',
       TEST_S3_BUCKET: "ecom-test",
+      // mini-faza `ci-memorie`: singurul loc în care stă valoarea limitei; o folosesc pașii care fac build
+      E2E_BUILD_NODE_OPTIONS: `--max-old-space-size=${BUILD_HEAP_MB}`,
     };
     const start = lines.findIndex((line) => /^env:\s*$/.test(line));
     expect(start, "lipsește `env:` la nivel de workflow").toBeGreaterThanOrEqual(0);

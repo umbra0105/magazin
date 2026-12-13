@@ -32,6 +32,11 @@ env:
   S3_SECRET_ACCESS_KEY: ecom_minio_ci
   S3_FORCE_PATH_STYLE: "true"
   TEST_S3_BUCKET: ecom-test
+  # Limita heap-ului Node pentru `next build` în CI (mini-faza `ci-memorie`), definită DOAR aici. Build-ul de producție a rămas
+  # fără memorie la limita implicită, circa 4096 MB («JavaScript heap out of memory», jobul `e2e-isolated` al PR-ului #55).
+  # 8192 = dublul ei și jumătate din cei 16 GB ai runner-ului standard al unui depozit public, cu loc pentru servicii și
+  # Playwright. O primesc ca NODE_OPTIONS doar pașii care fac build (mai jos); `lint-unit` și `integration` nu o folosesc.
+  E2E_BUILD_NODE_OPTIONS: --max-old-space-size=8192
 
 # Cinci joburi paralele (fiecare cu serviciile lui; E2E e împărțit în shard-uri ale proiectului principal, proiectele izolate și S3) și un job final, `check`, care le agregă. Numele `check` e verificarea de stare
 # cerută de rulesetul de pe main și de poarta de îmbinare: nu se redenumește. Niciun job nu are `if`/`paths` care să-l sară
@@ -229,7 +234,19 @@ jobs:
           node scripts/ci/retry-command.mjs --attempts 2 --delay-seconds 30
           -- pnpm exec playwright install --with-deps chromium
 
+      # Dovada în jurnal că limita de build ajunge în procesele Node și câtă memorie are runner-ul. Doar afișează.
+      - name: Memorie pentru build (limita heap-ului Node și RAM)
+        env:
+          NODE_OPTIONS: ${{ env.E2E_BUILD_NODE_OPTIONS }}
+        run: |
+          echo "NODE_OPTIONS=$NODE_OPTIONS"
+          node -p "'Limita efectivă a heap-ului Node (MB): ' + Math.round(require('node:v8').getHeapStatistics().heap_size_limit / 1048576)" || echo "limita heap-ului: indisponibilă"
+          free -m || echo "free: indisponibil"
+
+      # NODE_OPTIONS: serverul web al lui Playwright pornește `next build`, care altfel rămâne la limita implicită.
       - name: Teste E2E (proiectul principal, shard)
+        env:
+          NODE_OPTIONS: ${{ env.E2E_BUILD_NODE_OPTIONS }}
         run: pnpm test:e2e --project=chromium --shard=${{ matrix.shard }}/3
 
       - name: Raport Playwright (la eșec)
@@ -333,7 +350,19 @@ jobs:
           node scripts/ci/retry-command.mjs --attempts 2 --delay-seconds 30
           -- pnpm exec playwright install --with-deps chromium
 
+      # Dovada în jurnal că limita de build ajunge în procesele Node și câtă memorie are runner-ul. Doar afișează.
+      - name: Memorie pentru build (limita heap-ului Node și RAM)
+        env:
+          NODE_OPTIONS: ${{ env.E2E_BUILD_NODE_OPTIONS }}
+        run: |
+          echo "NODE_OPTIONS=$NODE_OPTIONS"
+          node -p "'Limita efectivă a heap-ului Node (MB): ' + Math.round(require('node:v8').getHeapStatistics().heap_size_limit / 1048576)" || echo "limita heap-ului: indisponibilă"
+          free -m || echo "free: indisponibil"
+
+      # NODE_OPTIONS: serverul web al lui Playwright pornește `next build`, care altfel rămâne la limita implicită.
       - name: Teste E2E (proiecte izolate, stare globală și comenzi)
+        env:
+          NODE_OPTIONS: ${{ env.E2E_BUILD_NODE_OPTIONS }}
         run: pnpm test:e2e --project=chromium-global-state --project=chromium-orders --no-deps
 
       - name: Raport Playwright (la eșec)
@@ -428,7 +457,18 @@ jobs:
           docker logs minio
           exit 1
 
+      # Dovada în jurnal că limita de build ajunge în procesele Node și câtă memorie are runner-ul. Doar afișează.
+      - name: Memorie pentru build (limita heap-ului Node și RAM)
+        env:
+          NODE_OPTIONS: ${{ env.E2E_BUILD_NODE_OPTIONS }}
+        run: |
+          echo "NODE_OPTIONS=$NODE_OPTIONS"
+          node -p "'Limita efectivă a heap-ului Node (MB): ' + Math.round(require('node:v8').getHeapStatistics().heap_size_limit / 1048576)" || echo "limita heap-ului: indisponibilă"
+          free -m || echo "free: indisponibil"
+
       - name: Build
+        env:
+          NODE_OPTIONS: ${{ env.E2E_BUILD_NODE_OPTIONS }}
         run: pnpm build
 
       # Se reîncearcă DOAR instalarea (apt descarcă fonturi de la serverul Ubuntu, care uneori expiră), de cel mult 2 ori, după ce apt a
@@ -442,6 +482,8 @@ jobs:
       # Upload pe driverul S3 (MinIO de mai sus): server E2E cu STORAGE_DRIVER=s3, bucketul de test
       # (TEST_S3_BUCKET, cu "test" în nume) creat de `storage:init`.
       - name: Test E2E pe S3 (MinIO)
+        env:
+          NODE_OPTIONS: ${{ env.E2E_BUILD_NODE_OPTIONS }}
         run: pnpm test:e2e:s3
 
       - name: Raport Playwright (la eșec)
