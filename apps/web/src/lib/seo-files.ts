@@ -4,6 +4,8 @@
  * baza de date trece prin `escapeXml`.
  */
 
+import { escapeXml } from "@ecom/shared";
+
 export interface SitemapEntry {
   loc: string;
   lastmod?: Date;
@@ -13,16 +15,30 @@ export interface SitemapEntry {
 /** Limita unui fișier sitemap (protocolul): 50.000 de adrese. */
 export const SITEMAP_MAX_URLS = 50_000;
 
-export function escapeXml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
+/** Din modulul comun: scapă caracterele speciale ȘI scoate caracterele nepermise de XML 1.0 (un titlu cu un caracter de control nu strică fișierul). */
+export { escapeXml };
 
 const absolute = (base: string, path: string): string => `${base.replace(/\/+$/, "")}${path}`;
+
+/** Adresele unui sitemap, în pagini de cel mult `limit` (protocolul: 50.000 pe fișier); mereu cel puțin o pagină. */
+export function paginateSitemap(
+  entries: readonly SitemapEntry[],
+  limit: number = SITEMAP_MAX_URLS,
+): SitemapEntry[][] {
+  const pages: SitemapEntry[][] = [];
+  for (let i = 0; i < entries.length; i += limit) pages.push(entries.slice(i, i + limit));
+  return pages.length === 0 ? [[]] : pages;
+}
+
+/** Indexul de sitemap-uri (când sunt mai multe pagini): fiecare pagină la `/sitemap/<n>.xml`. */
+export function renderSitemapIndex(base: string, pageCount: number): string {
+  const items = Array.from(
+    { length: pageCount },
+    (_v, i) =>
+      `  <sitemap>\n    <loc>${escapeXml(absolute(base, `/sitemap/${i + 1}.xml`))}</loc>\n  </sitemap>`,
+  );
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items.join("\n")}\n</sitemapindex>\n`;
+}
 
 export function renderSitemap(entries: readonly SitemapEntry[]): string {
   const urls = entries.slice(0, SITEMAP_MAX_URLS).map((entry) => {
@@ -58,6 +74,10 @@ export const ROBOTS_DISALLOWED = [
   "/verificare-email",
   "/cautare",
   "/descarca",
+  // adresele cu jeton din emailuri (Faza 17d): dezabonare, confirmarea abonării
+  "/dezabonare-newsletter",
+  "/dezabonare-recenzii",
+  "/confirmare-newsletter",
 ] as const;
 
 export function renderRobots(base: string): string {

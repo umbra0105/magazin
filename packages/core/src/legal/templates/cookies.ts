@@ -3,7 +3,7 @@ import { commonNotes } from "./notes";
 
 /** Politica de cookie-uri: ciorna. Lista cookie-urilor vine din registrul din cod, nu e scrisă de mână. */
 export const cookiesTemplate: LegalTemplate = {
-  version: 1,
+  version: 2,
   notes: (facts) => [
     ...commonNotes(facts),
     "Lista cookie-urilor e generată din registrul din cod; un cookie nou apare la următoarea generare.",
@@ -23,7 +23,7 @@ export const cookiesTemplate: LegalTemplate = {
       title: "Cookie-urile strict necesare",
       blocks: [
         { p: "Fără ele magazinul nu funcționează, de aceea nu cer acord. Sunt ale magazinului." },
-        { cookieList: true },
+        { cookieList: "necessary" },
       ],
     },
     {
@@ -43,6 +43,8 @@ export const cookiesTemplate: LegalTemplate = {
         {
           p: "Sunt oprite până când le accepți. Un instrument de statistici sau de marketing pornește doar cu acordul tău și se oprește când îl retragi.",
         },
+        { p: "Dacă magazinul folosește statistici (Google Analytics), cookie-urile lor sunt:" },
+        { cookieList: "analytics" },
         { p: "Alegerea ta se păstrează {{zileConsimtamant}}." },
       ],
     },

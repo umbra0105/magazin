@@ -176,6 +176,8 @@ export interface PageVariant {
   /** `optionId → valueId`, pentru selectorul de variante. */
   optionValues: Record<string, string>;
   price: DisplayedPrice;
+  /** Capătul ferestrei promoției ACTIVE și afișate (ISO), pentru `priceValidUntil` din datele structurate; altfel `null`. */
+  priceValidUntil: string | null;
   availability: PublicAvailability;
   /** Cum se vinde: baza prețului, pasul și unitatea (pentru selectorul de cantitate în pași). */
   sale: PageSaleInfo;
@@ -1089,6 +1091,11 @@ export class CatalogReader {
         variant.optionValues.map((ov) => [ov.optionId, ov.optionValueId]),
       ),
       price: displayedPrice(variant, at, settings.showSalePricing),
+      priceValidUntil:
+        displayedPrice(variant, at, settings.showSalePricing).compareAt !== null &&
+        variant.saleEndsAt
+          ? variant.saleEndsAt.toISOString()
+          : null,
       availability: availabilityByVariant.get(variant.id) ?? unavailable,
       sale: saleByVariant.get(variant.id) ?? {
         basis: "unit",

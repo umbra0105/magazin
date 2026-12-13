@@ -3,8 +3,10 @@ import { redeemHint } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { pluralRo } from "@ecom/shared";
 import { Container, SectionHeading } from "@ecom/ui";
+import { AnalyticsEvent } from "@/components/storefront/analytics/analytics-event";
 import { CartPanel } from "@/components/storefront/cart/cart-panel";
 import { ProductGrid } from "@/components/storefront/catalog/product-grid";
+import { cartEventFor } from "@/lib/analytics-events";
 import { getCartService, resolveCartOwner } from "@/lib/cart";
 import { formatMoney } from "@/lib/money-input";
 import {
@@ -41,6 +43,11 @@ export default async function CartPage() {
   ]);
   const cart = getCartService();
   const hasLines = (await cart.lineCount(owner)) > 0;
+  // măsurare (Faza 17d): doar cu Analytics pornit; valorile vin din motorul de prețuri, fără preț de grup
+  const analytics =
+    hasLines && chrome.analytics
+      ? cartEventFor("view_cart", await cart.view(owner), chrome.analytics.currency)
+      : null;
   const points =
     hasLines && owner.kind === "user" ? await redeemHint(getDb(), owner.userId, new Date()) : null;
   const suggested = hasLines
@@ -52,6 +59,7 @@ export default async function CartPage() {
 
   return (
     <Container className="flex flex-col gap-10 py-8 sm:py-12">
+      {analytics ? <AnalyticsEvent event={analytics} /> : null}
       <h1 className="heading-display text-4xl sm:text-5xl">{m.title}</h1>
       {points ? (
         <p className="rounded-card bg-card p-4 font-medium" data-cart-points>

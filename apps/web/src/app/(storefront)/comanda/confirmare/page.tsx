@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getOrderSummary } from "@ecom/core";
+import { getOrderSummary, readPurchaseEvent } from "@ecom/core";
 import { redirect } from "next/navigation";
 import { Container, storeButtonVariants } from "@ecom/ui";
 import { getDb } from "@ecom/db";
+import { AnalyticsEvent } from "@/components/storefront/analytics/analytics-event";
 import { OrderSummaryView } from "@/components/storefront/order/order-summary-view";
 import { readBankDetails, readOrderAccess } from "@/lib/checkout";
 import { getCardPayments } from "@/lib/payments";
@@ -11,6 +12,7 @@ import { formatDateTime } from "@/lib/format-date";
 import { getSettings } from "@/lib/services";
 import { formatMoney } from "@/lib/money-input";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
+import { getStorefrontChrome } from "@/lib/storefront-chrome";
 import { getMessages } from "@/messages";
 
 const m = getMessages().storefront.order;
@@ -54,6 +56,9 @@ export default async function OrderConfirmationPage() {
     getSettings().getGroup("regional"),
     readBankDetails(),
   ]);
+  // măsurare (Faza 17d): doar cu Analytics pornit și doar pentru o comandă confirmată (cardul, după plata confirmată); o singură dată
+  const analyticsOn = (await getStorefrontChrome()).analytics !== null;
+  const purchase = analyticsOn && orderId ? await readPurchaseEvent(getDb(), orderId) : null;
   const checkout = getMessages().storefront.checkout;
   const deadline =
     summary.reservationExpiresAt && summary.paymentMethod === "bank_transfer"
@@ -64,6 +69,7 @@ export default async function OrderConfirmationPage() {
       : null;
   return (
     <Container className="flex flex-col gap-8 py-8 sm:py-12">
+      {purchase ? <AnalyticsEvent event={purchase} purchase /> : null}
       <header className="flex flex-col gap-2">
         <h1 className="heading-display text-3xl sm:text-4xl" data-order-confirmation>
           {m.confirmationTitle}

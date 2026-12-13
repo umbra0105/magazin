@@ -119,6 +119,52 @@ describe("visibleNav", () => {
   });
 });
 
+const marketingFor = (roleKey: string, enabled: FeatureKey[] = []) =>
+  visibleNav(ADMIN_NAV, visibilityFor(roleKey, enabled))
+    .find((e) => e.id === "marketing")
+    ?.children?.map((item) => item.id) ?? [];
+
+describe("«Audit SEO» în grupul «Marketing» (Faza 17d)", () => {
+  it("apare fără flag, doar cu marketing.read (Owner, Admin, Manager); ceilalți nu-l văd", () => {
+    for (const role of ["owner", "admin", "manager"]) {
+      expect(marketingFor(role), role).toContain("seoAudit");
+    }
+    for (const role of ["support", "warehouse", "editor", "accountant"]) {
+      expect(marketingFor(role), role).not.toContain("seoAudit");
+    }
+  });
+});
+
+describe("«Analytics» în grupul «Marketing» (Faza 17d)", () => {
+  it("apare doar cu flag-ul analytics pornit ȘI cu marketing.read; ceilalți nu-l văd", () => {
+    for (const role of ["owner", "admin", "manager"]) {
+      expect(marketingFor(role), role).not.toContain("analytics");
+      expect(marketingFor(role, ["analytics"]), role).toContain("analytics");
+    }
+    for (const role of ["support", "warehouse", "editor", "accountant"]) {
+      expect(marketingFor(role, ["analytics"]), role).not.toContain("analytics");
+    }
+  });
+});
+
+describe("«Feed Merchant» în grupul «Marketing» (Faza 17d)", () => {
+  it("apare doar cu flag-ul merchantFeed pornit ȘI cu marketing.read (Owner, Admin, Manager)", () => {
+    for (const role of ["owner", "admin", "manager"]) {
+      expect(marketingFor(role), role).not.toContain("merchantFeed");
+      expect(marketingFor(role, ["merchantFeed"]), role).toContain("merchantFeed");
+    }
+    for (const role of ["support", "warehouse", "editor", "accountant"]) {
+      expect(marketingFor(role, ["merchantFeed"]), role).not.toContain("merchantFeed");
+    }
+  });
+
+  it("e un element al grupului (nu o intrare nouă de meniu): același grup «Marketing», fără bară de taburi", () => {
+    const ids = idsFor("owner", ["merchantFeed"]);
+    expect(ids).not.toContain("merchantFeed");
+    expect(ids.filter((id) => id === "marketing")).toHaveLength(1);
+  });
+});
+
 describe("navEntryForPath", () => {
   it("alege intrarea cu prefixul cel mai lung", () => {
     expect(navEntryForPath("/admin/comenzi/123")?.id).toBe("orders");

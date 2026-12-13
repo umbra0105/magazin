@@ -30,6 +30,9 @@ export type AdminNavItemId =
   | "reviews"
   | "subscribers"
   | "abandonedCart"
+  | "merchantFeed"
+  | "analytics"
+  | "seoAudit"
   | "allProducts"
   | "categories"
   | "collections"
@@ -206,7 +209,7 @@ export const CUSTOMERS_ITEMS: readonly AdminNavItem[] = [
   },
 ];
 
-/** Ecranele grupului «Marketing»: cupoanele (Faza 17a), recenziile (Faza 17b), abonații și coșul abandonat (Faza 17c), fiecare în spatele flag-ului lui. */
+/** Ecranele grupului «Marketing»: cupoanele (Faza 17a), recenziile (Faza 17b), abonații și coșul abandonat (Faza 17c), feed-ul Merchant (Faza 17d), fiecare în spatele flag-ului lui. */
 export const MARKETING_ITEMS: readonly AdminNavItem[] = [
   { id: "discounts", href: "/admin/marketing/reduceri", permission: "discounts.read" },
   {
@@ -228,6 +231,22 @@ export const MARKETING_ITEMS: readonly AdminNavItem[] = [
     permission: "marketing.read",
     feature: "abandonedCart",
   },
+  // feed-ul Google Merchant (Faza 17d), în spatele flag-ului `merchantFeed`
+  {
+    id: "merchantFeed",
+    href: "/admin/marketing/feed-merchant",
+    permission: "marketing.read",
+    feature: "merchantFeed",
+  },
+  // Google Analytics 4 (Faza 17d), în spatele flag-ului `analytics`
+  {
+    id: "analytics",
+    href: "/admin/marketing/analytics",
+    permission: "marketing.read",
+    feature: "analytics",
+  },
+  // auditul SEO intern (Faza 17d): doar citire, fără flag (nu trimite și nu încarcă nimic)
+  { id: "seoAudit", href: "/admin/marketing/audit-seo", permission: "marketing.read" },
 ];
 
 /** Destinația unui element, cu parametrii păstrați din ecranul curent (vezi `keepParams`). */

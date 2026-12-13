@@ -4,7 +4,7 @@
  */
 export type CookieCategory = "necessary" | "analytics" | "marketing";
 
-export type CookiePurpose = "cart" | "orderAccess" | "consent" | "session";
+export type CookiePurpose = "cart" | "orderAccess" | "consent" | "session" | "analytics";
 
 /** Cât trăiește: fix (în secunde) sau după o setare a magazinului (în zile). */
 export type CookieDuration =
@@ -18,8 +18,8 @@ export interface CookieEntry {
   purpose: CookiePurpose;
   duration: CookieDuration;
   httpOnly: boolean;
-  /** Toate sunt proprii; un cookie al altei firme ar veni doar cu un script terț (Faza 17), cu consimțământ. */
-  provider: "own";
+  /** Cele strict necesare sunt ale magazinului; un cookie al altei firme vine doar cu un script terț, după consimțământ. */
+  provider: "own" | "google";
 }
 
 export const CART_COOKIE_NAME = "ecom_cart";
@@ -29,6 +29,9 @@ export const SESSION_COOKIE_NAME = "better-auth.session_token";
 
 export const ORDER_ACCESS_COOKIE_SECONDS = 2 * 60 * 60;
 export const CONSENT_COOKIE_SECONDS = 60 * 60 * 24 * 365;
+
+/** Cât trăiesc cookie-urile Google Analytics: 2 ani (valoarea implicită a Google). */
+export const GA_COOKIE_SECONDS = 2 * 365 * 24 * 60 * 60;
 
 export const COOKIE_REGISTRY: readonly CookieEntry[] = [
   {
@@ -63,5 +66,23 @@ export const COOKIE_REGISTRY: readonly CookieEntry[] = [
     duration: { daysFromSetting: "auth.customerSessionDays" },
     httpOnly: true,
     provider: "own",
+  },
+  // Google Analytics 4 (Faza 17d): le pune scriptul Google, DOAR după acordul pentru «analitice»; numele din registru e cel din
+  // lista afișată vizitatorilor (`_ga_*` = unul pe proprietatea de măsurare). Aplicația nu le scrie.
+  {
+    name: "_ga",
+    category: "analytics",
+    purpose: "analytics",
+    duration: { seconds: GA_COOKIE_SECONDS },
+    httpOnly: false,
+    provider: "google",
+  },
+  {
+    name: "_ga_*",
+    category: "analytics",
+    purpose: "analytics",
+    duration: { seconds: GA_COOKIE_SECONDS },
+    httpOnly: false,
+    provider: "google",
   },
 ];

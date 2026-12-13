@@ -27,7 +27,12 @@ import { getActiveBanner } from "./banners";
 import { defaultMenus, getStorefrontMenus, type StorefrontMenus } from "./cms";
 import { getPublishedLegalLinks } from "./legal-public";
 import { getStorage } from "./media";
-import { THIRD_PARTY_SCRIPTS, activeScripts, type ThirdPartyScript } from "./third-party-scripts";
+import {
+  THIRD_PARTY_SCRIPTS,
+  activeScripts,
+  googleAnalyticsScripts,
+  type ThirdPartyScript,
+} from "./third-party-scripts";
 import { getBranding, getFeatureFlags, getSettings } from "./services";
 import {
   STOREFRONT_READINESS,
@@ -72,11 +77,13 @@ export interface StorefrontChrome {
   privacyPolicyHref: string | null;
   /** Scripturile altor firme pornite din setări; le pune în pagină doar poarta consimțământului. */
   thirdPartyScripts: ThirdPartyScript[];
+  /** Analytics (Faza 17d): prezent DOAR cu funcția pornită și cu un ID de măsurare valid; moneda pentru evenimente. Fără el, nimic nu se trimite. */
+  analytics: { currency: string } | null;
 }
 
 type ChromeBase = Omit<
   StorefrontChrome,
-  "menus" | "cookiePolicyHref" | "privacyPolicyHref" | "thirdPartyScripts"
+  "menus" | "cookiePolicyHref" | "privacyPolicyHref" | "thirdPartyScripts" | "analytics"
 >;
 
 const defaults = (): ChromeBase => ({
@@ -100,12 +107,13 @@ const defaults = (): ChromeBase => ({
  * rămâne afișabilă, cu valorile implicite din registru (la fel ca tema).
  */
 export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
-  const [base, menus, banner, legalPages, thirdPartyScripts] = await Promise.all([
+  const [base, menus, banner, legalPages, scripts, analytics] = await Promise.all([
     loadChromeBase(),
     getStorefrontMenus(),
     getActiveBanner("announcement"),
     getPublishedLegalLinks(),
     loadThirdPartyScripts(),
+    loadAnalytics(),
   ]);
   return {
     ...base,
@@ -113,7 +121,8 @@ export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
     menus: { ...menus, "footer-legal": withLegalLinks(menus["footer-legal"], legalPages) },
     cookiePolicyHref: publishedLegalHref(legalPages, "cookies"),
     privacyPolicyHref: publishedLegalHref(legalPages, "privacy"),
-    thirdPartyScripts,
+    thirdPartyScripts: [...scripts, ...analytics.scripts],
+    analytics: analytics.config,
   };
 }
 
@@ -124,6 +133,7 @@ export const fallbackStorefrontChrome = (): StorefrontChrome => ({
   cookiePolicyHref: null,
   privacyPolicyHref: null,
   thirdPartyScripts: [],
+  analytics: null,
 });
 
 /** La o eroare de citire nu pornește niciun script. */
@@ -133,6 +143,31 @@ async function loadThirdPartyScripts(): Promise<ThirdPartyScript[]> {
   } catch (error) {
     getLogger().warn({ err: error }, "nu pot citi scripturile active, nu pornește niciunul");
     return [];
+  }
+}
+
+/**
+ * Google Analytics 4 (Faza 17d): pornit DOAR cu flag-ul `analytics` și un ID de măsurare valid din setări; altfel nimic. La o eroare
+ * de citire nu pornește nimic. Scripturile intră tot prin poarta consimțământului (`ConsentGate`), nu direct în pagină.
+ */
+async function loadAnalytics(): Promise<{
+  scripts: ThirdPartyScript[];
+  config: { currency: string } | null;
+}> {
+  try {
+    if (!(await getFeatureFlags().isEnabled("analytics"))) return { scripts: [], config: null };
+    const settings = getSettings();
+    const [analytics, regional] = await Promise.all([
+      settings.getGroup("analytics"),
+      settings.getGroup("regional"),
+    ]);
+    const scripts = googleAnalyticsScripts(analytics.measurementId);
+    return scripts.length === 0
+      ? { scripts: [], config: null }
+      : { scripts, config: { currency: regional.currency } };
+  } catch (error) {
+    getLogger().warn({ err: error }, "nu pot citi setările de analytics, nu pornește nimic");
+    return { scripts: [], config: null };
   }
 }
 

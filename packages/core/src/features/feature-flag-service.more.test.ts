@@ -31,11 +31,11 @@ describe("FeatureFlagService: detalii", () => {
     expect(FEATURE_FLAGS_CACHE_TTL_SECONDS).toBe(300);
   });
 
-  it("list() întoarce toate cele 11 flag-uri cu etichete în română și starea corectă", async () => {
+  it("list() întoarce toate cele 13 flag-uri cu etichete în română și starea corectă", async () => {
     const { service, rows } = setup();
     rows.set("wishlist", true);
     const list = await service.list();
-    expect(list).toHaveLength(11);
+    expect(list).toHaveLength(13);
     expect(list.find((flag) => flag.key === "wishlist")).toEqual({
       key: "wishlist",
       label: "Listă de dorințe",
@@ -72,6 +72,8 @@ describe("FeatureFlagService: detalii", () => {
       faq: false,
       newsletter: false,
       abandonedCart: false,
+      merchantFeed: false,
+      analytics: false,
     });
   });
 });

@@ -4,9 +4,11 @@ import { redirect } from "next/navigation";
 import { consentSnapshot, readCheckoutConsent, readDigitalSettings } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { Container, storeButtonVariants } from "@ecom/ui";
+import { AnalyticsEvent } from "@/components/storefront/analytics/analytics-event";
 import { CheckoutFlow } from "@/components/storefront/checkout/checkout-flow";
 import { VerifyEmailNotice } from "@/components/storefront/checkout/verify-email-notice";
 import { getCustomer } from "@/lib/account";
+import { cartEventFor } from "@/lib/analytics-events";
 import { getCartService, resolveCartOwner } from "@/lib/cart";
 import { toCartDto } from "@/lib/cart-dto";
 import {
@@ -19,6 +21,7 @@ import { pointsNote } from "@/lib/checkout-dto";
 import { offerNewsletterAtCheckout } from "@/lib/newsletter";
 import { getSettings } from "@/lib/services";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
+import { getStorefrontChrome } from "@/lib/storefront-chrome";
 import { getMessages } from "@/messages";
 
 const m = getMessages().storefront.checkout;
@@ -85,7 +88,7 @@ export default async function CheckoutPage() {
     ? consentSnapshot((await readDigitalSettings(getDb())).consentText)
     : null;
 
-  const [counties, bank, transferDeadline, shipping, initial, consent, newsletterOffer] =
+  const [counties, bank, transferDeadline, shipping, initial, consent, newsletterOffer, chrome] =
     await Promise.all([
       getGeoService().counties(),
       readBankDetails(),
@@ -97,10 +100,16 @@ export default async function CheckoutPage() {
       readCheckoutConsent(getDb()),
       // bifa de newsletter: doar cu funcția pornită, și doar cine nu e deja abonat
       offerNewsletterAtCheckout(customer?.user.id ?? null),
+      getStorefrontChrome(),
     ]);
+  // măsurare (Faza 17d): doar cu Analytics pornit; valorile vin din motorul de prețuri, fără preț de grup
+  const analytics = chrome.analytics
+    ? cartEventFor("begin_checkout", view, chrome.analytics.currency)
+    : null;
 
   return (
     <Container className="flex flex-col gap-8 py-8 sm:py-12">
+      {analytics ? <AnalyticsEvent event={analytics} /> : null}
       <h1 className="heading-display text-3xl sm:text-4xl">{m.title}</h1>
       <CheckoutFlow
         counties={counties.map((county) => ({ code: county.code, label: county.name }))}

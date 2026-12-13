@@ -6,13 +6,17 @@ import {
   parseListingFilters,
   parseListingPage,
   parseListingSort,
+  readDefaultSkus,
 } from "@ecom/core";
 import { loadEnv } from "@ecom/config";
+import { getDb } from "@ecom/db";
 import { Container } from "@ecom/ui";
 import { Breadcrumbs } from "@/components/storefront/catalog/breadcrumbs";
 import { CatalogListing } from "@/components/storefront/catalog/catalog-listing";
 import { campaignView } from "@/components/storefront/campaign-slot";
+import { AnalyticsEvent } from "@/components/storefront/analytics/analytics-event";
 import { JsonLdScript } from "@/components/storefront/json-ld";
+import { listEventFor } from "@/lib/analytics-events";
 import { getCatalogReader, getCategoryCached, listProductsCached } from "@/lib/storefront-catalog";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
@@ -109,8 +113,23 @@ export default async function CategoryPage({
     format,
   );
 
+  // măsurare (Faza 17d): doar cu Analytics pornit; prețurile sunt cele din listă, cel mult 20 de articole
+  const analytics = chrome.analytics
+    ? listEventFor(
+        first.items,
+        await readDefaultSkus(
+          getDb(),
+          first.items.map((item) => item.id),
+        ),
+        category.name,
+        category.name,
+        chrome.analytics.currency,
+      )
+    : null;
+
   return (
     <Container className="flex flex-col gap-8 py-8 sm:py-12">
+      {analytics ? <AnalyticsEvent event={analytics} /> : null}
       <JsonLdScript
         data={[
           breadcrumbList(appUrl, [...trail, { name: category.name, href: base }]),

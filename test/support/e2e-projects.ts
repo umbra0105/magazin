@@ -41,6 +41,9 @@ export const globalStateSpecPattern = new RegExp(
  * pagina produsului, cardurile din liste), și îl opresc la final.
  * Și `newsletter.spec.ts`, `abandoned-cart.spec.ts` și `faza17c-capturi.spec.ts` (Faza 17c): pornesc flag-urile `newsletter` și
  * `abandonedCart` (subsolul vitrinei, checkout-ul, meniul adminului) și le opresc la final.
+ * Și `seo-feed-analytics.spec.ts` și `faza17d-capturi.spec.ts` (Faza 17d): pornesc flag-urile `merchantFeed`, `analytics` și `reviews`
+ * (feed-ul, meniul adminului, scripturile și datele structurate ale vitrinei), pun ID-ul de măsurare GA4 în setări și plasează comenzi;
+ * le opresc la final.
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "orders-offers.spec.ts",
@@ -63,6 +66,8 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "newsletter.spec.ts",
   "abandoned-cart.spec.ts",
   "faza17c-capturi.spec.ts",
+  "seo-feed-analytics.spec.ts",
+  "faza17d-capturi.spec.ts",
 ];
 
 export const orderFlowSpecPattern = new RegExp(

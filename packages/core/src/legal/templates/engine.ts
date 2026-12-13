@@ -21,7 +21,8 @@ export type ListItem = string | { text: string; when: Condition };
 export type TemplateBlock =
   | { p: string; when?: Condition }
   | { list: readonly ListItem[]; when?: Condition }
-  | { cookieList: true };
+  /** Lista cookie-urilor dintr-o categorie a registrului. */
+  | { cookieList: "necessary" | "analytics" };
 
 export interface TemplateSection {
   title: string;
@@ -197,8 +198,12 @@ function marker(token: string, facts: LegalFacts, used: Record<string, string>):
 const fill = (text: string, facts: LegalFacts, used: Record<string, string>): string =>
   escape(text).replace(/\{\{([^}]+)\}\}/g, (_match, token: string) => marker(token, facts, used));
 
-function cookieList(facts: LegalFacts, used: Record<string, string>): string {
-  const items = COOKIE_REGISTRY.map((cookie) => {
+function cookieList(
+  category: "necessary" | "analytics",
+  facts: LegalFacts,
+  used: Record<string, string>,
+): string {
+  const items = COOKIE_REGISTRY.filter((cookie) => cookie.category === category).map((cookie) => {
     const secure = cookie.secureName ? ` (pe HTTPS: ${escape(cookie.secureName)})` : "";
     const life = cookieDuration(cookie, facts);
     used[`cookie:${cookie.name}`] = life;
@@ -214,7 +219,7 @@ function renderBlock(
   facts: LegalFacts,
   used: Record<string, string>,
 ): string {
-  if ("cookieList" in block) return cookieList(facts, used);
+  if ("cookieList" in block) return cookieList(block.cookieList, facts, used);
   if (!applies(block, facts)) return "";
   if ("p" in block) return `<p>${fill(block.p, facts, used)}</p>`;
   const items = block.list

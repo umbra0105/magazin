@@ -10,6 +10,7 @@ import {
 import { getDb } from "@ecom/db";
 import { reviewsEnabled } from "./reviews";
 import { getSettings } from "./services";
+import type { ReviewLdInput } from "./structured-data";
 
 /**
  * Cititoarele PUBLICE ale recenziilor (Faza 17b), pentru vitrină. Cu flag-ul `reviews` oprit nu citesc nimic. Doar recenziile
@@ -74,6 +75,15 @@ export interface PublicReviewsView {
 export interface ProductReviewsData {
   summary: ReviewSummary;
   view: PublicReviewsView;
+}
+
+/**
+ * Recenziile de pe prima pagină a listei, pentru datele structurate (Faza 17d): EXACT cele afișate acolo (aprobate, cu flag-ul
+ * `reviews` pornit), cu data ISO și numele afișat; fără client, comandă sau email. Separat de `ProductReviewsData`, ca să nu ajungă
+ * în componentele de browser.
+ */
+export interface ProductReviewsLd {
+  reviews: ReviewLdInput[];
 }
 
 /** Ziua în fusul și limba magazinului. */
@@ -155,12 +165,25 @@ export function toReviewsView(
   };
 }
 
+/** Din pagina citită, recenziile pentru datele structurate: aceleași ca în pagină, în aceeași ordine. */
+export function toReviewsLd(raw: RawPage): ProductReviewsLd {
+  return {
+    reviews: raw.items.map((item) => ({
+      rating: item.rating,
+      title: item.title,
+      body: item.body,
+      displayName: item.displayName,
+      publishedAt: item.createdAt,
+    })),
+  };
+}
+
 /** Pagina de recenzii a unui produs (sau `null` cu funcția oprită), gata pentru vitrină. */
 export async function readProductReviews(
   productId: string,
   sort: ReviewSort,
   page: number,
-): Promise<ProductReviewsData | null> {
+): Promise<(ProductReviewsData & { ld: ProductReviewsLd }) | null> {
   if (!(await reviewsEnabled())) return null;
   const settings = getSettings();
   const [{ pageSize }, regional] = await Promise.all([
@@ -171,5 +194,6 @@ export async function readProductReviews(
   return {
     summary: raw.summary,
     view: toReviewsView(raw, sort, regional.locale, regional.timezone),
+    ld: toReviewsLd(raw),
   };
 }

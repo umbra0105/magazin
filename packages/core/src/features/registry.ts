@@ -14,6 +14,8 @@ export const FEATURE_FLAGS = {
   faq: "Întrebări frecvente",
   newsletter: "Newsletter (abonați cu dublu opt-in)",
   abandonedCart: "Coș abandonat (mementouri pe email)",
+  merchantFeed: "Feed de produse Google Merchant",
+  analytics: "Analytics (Google Analytics 4, cu acord de cookie-uri)",
 } as const;
 
 export type FeatureKey = keyof typeof FEATURE_FLAGS;

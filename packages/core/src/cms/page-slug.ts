@@ -61,6 +61,8 @@ export const RESERVED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   "newsletter-rezultat",
   // formularul de contact (Faza 16c)
   "contact",
+  // sitemap-ul împărțit (Faza 17d): `/sitemap/<n>.xml`
+  "sitemap",
   // planificate (`docs/03` §1): fluxuri, pagini de stare
   "feed",
   "404",
