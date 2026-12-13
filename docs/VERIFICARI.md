@@ -39,6 +39,13 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `ci-memorie` — build-ul din CI nu mai rămâne fără memorie
+
+**Pornire:** nimic de pornit pe PC și nicio migrație; verificările se fac pe GitHub. Pașii se completează la finalul mini-fazei.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+
 ## Faza 17d — SEO și marketing: feed Google Merchant, GA4, date structurate și audit SEO
 
 **Pornire:** oprește serverul de dezvoltare (Ctrl+C); `npm.cmd run db:backup`; `cd X:\360\magazin\packages\db`; `npm.cmd run db:deploy` (migrația nouă `20261210120000_feed_category_mapping`: o tabelă nouă, fără să atingă date); `cd X:\360\magazin`; `npm.cmd run db:seed` (idempotent); `npm.cmd run dev:flag -- merchantFeed on`, `npm.cmd run dev:flag -- analytics on` și `npm.cmd run dev:flag -- reviews on` (pornesc funcțiile); `npm.cmd run dev:web`. Adresa: `http://localhost:3000`. Funcțiile sunt oprite implicit într-un magazin nou; le oprești cu `npm.cmd run dev:flag -- merchantFeed off`, `npm.cmd run dev:flag -- analytics off` și `npm.cmd run dev:flag -- reviews off`. **Nu se trimite nimic către Google în aceste verificări**: ID-ul de măsurare e unul de probă, iar feed-ul nu e înscris nicăieri.
