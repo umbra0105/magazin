@@ -305,6 +305,54 @@ describe("cine primește și cine nu", () => {
   });
 });
 
+/** O sumă scrisă (cu două zecimale sau cu moneda) ori un cupon. */
+const PRICE_OR_COUPON = /\bRON\b|\blei\b|cupon|coupon|\d+[.,]\d{2}/i;
+
+/**
+ * Textul din datele emailului în care se caută sume și cupoane: toate câmpurile, FĂRĂ adresele (linkul de dezabonare și antetul
+ * `List-Unsubscribe` poartă un cod aleatoriu, care poate arăta ca un preț). Forma adreselor se verifică separat.
+ */
+const priceOrCouponText = (prepared: object) =>
+  JSON.stringify(prepared).replace(/https?:\/\/[^\s"<>\\]+/g, "");
+
+describe("garda «fără prețuri și fără cupon» din emailul de coș", () => {
+  // Codul de dezabonare e aleatoriu: o dată a ieșit «…prxs3.03I5a…», iar «3.03» a fost citit drept preț. Aici e fix.
+  const link =
+    "https://magazin.exemplu/dezabonare-newsletter/cmxmdkpd3003pl60jw47prxs3.03I5aXp-EZkb";
+  const oneClick = "https://magazin.exemplu/api/dezabonare-newsletter/cmx3.03I5aXp-lei.19,90";
+  const email = {
+    kind: "ready",
+    to: "client-fc5f02c13a1a@exemplu.test",
+    step: 1,
+    vars: {
+      client: "Maria Popescu",
+      produse: "Pompă A, Filtru B",
+      link: "https://magazin.exemplu/cos",
+      dezabonare: link,
+    },
+    headers: {
+      "List-Unsubscribe": `<${oneClick}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
+  };
+
+  it("linkurile și antetele nu sunt prețuri, oricât ar arăta codul de dezabonare a sumă", () => {
+    expect(priceOrCouponText(email)).not.toMatch(PRICE_OR_COUPON);
+  });
+
+  it("o sumă sau un cupon în orice alt câmp, inclusiv unul nou, tot se prinde", () => {
+    const leaks = [
+      { ...email, vars: { ...email.vars, produse: "Pompă A 199,00 lei" } },
+      { ...email, vars: { ...email.vars, produse: "Pompă A, 199.00" } },
+      { ...email, vars: { ...email.vars, client: "Maria, ai un cupon" } },
+      { ...email, subject: "Coșul tău: 1.250 RON" },
+      { ...email, html: `<p>Total 89,90</p><a href="${link}">Dezabonare</a>` },
+      { ...email, text: `Renunță: ${link} (199,00 lei)` },
+    ];
+    for (const leak of leaks) expect(priceOrCouponText(leak)).toMatch(PRICE_OR_COUPON);
+  });
+});
+
 describe("produsele din coș", () => {
   it("niciun produs disponibil (ciornă): nimic; se consemnează «nothing_purchasable»", async () => {
     await inRolledBackTransaction(db, async (tx) => {
@@ -358,7 +406,10 @@ describe("produsele din coș", () => {
       for (const title of listed) expect(names).toContain(title);
       expect(prepared.vars.produse).not.toContain("retras");
       // nicio sumă și niciun cod în datele emailului
-      expect(JSON.stringify(prepared)).not.toMatch(/\bRON\b|\blei\b|cupon|coupon|\d+[.,]\d{2}/i);
+      expect(priceOrCouponText(prepared)).not.toMatch(PRICE_OR_COUPON);
+      expect(prepared.vars.dezabonare).toMatch(
+        /^https:\/\/magazin\.exemplu\/dezabonare-newsletter\/[\w.-]+$/,
+      );
       expect(prepared.vars.link).toBe("https://magazin.exemplu/cos");
       expect(prepared.step).toBe(1);
     });
