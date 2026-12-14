@@ -28,6 +28,7 @@ export const PHASE_MODES: Readonly<Record<string, Mode>> = {
   "card-adauga-in-cos": "A",
   "ci-instalare-browser": "A",
   "ci-memorie": "A",
+  curieri: "A",
   "8": "B",
   "9": "B",
   "10": "B",

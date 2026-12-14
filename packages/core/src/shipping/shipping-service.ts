@@ -1,3 +1,4 @@
+import { isErrorWithCode } from "@ecom/shared";
 import type { Db } from "../db-tx";
 import { lastResortOffer } from "./demo-rates";
 import { filterOffersForParcels } from "./easybox";
@@ -11,7 +12,7 @@ import { chargeableGramsTotal } from "./parcels";
 import { decidePalletTransport, type PalletMode, type PalletSettings } from "./pallet";
 import { normalizePickupAddress, type PickupAddress } from "./pickup-address";
 import {
-  RateRefusedError,
+  RATE_REFUSED_CODE,
   type Parcel,
   type RateOffer,
   type RateRequest,
@@ -130,7 +131,8 @@ export class ShippingService {
       ]);
       return { offers, problem: offers.length === 0 ? "empty" : null };
     } catch (error) {
-      if (error instanceof RateRefusedError) return { offers: [], problem: "refused" };
+      // după cod, nu după clasă: furnizorul (ținut pe proces) poate fi creat de altă copie a modulelor
+      if (isErrorWithCode(error, RATE_REFUSED_CODE)) return { offers: [], problem: "refused" };
       return { offers: [], problem: error instanceof Error ? error.message : "unknown" };
     } finally {
       if (timer) clearTimeout(timer);

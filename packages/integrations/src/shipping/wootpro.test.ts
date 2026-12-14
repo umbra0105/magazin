@@ -133,7 +133,25 @@ describe("wootPRO: autentificare", () => {
       mode: "test",
       fetch: f.fetchImpl,
     });
-    expect((await bad.testConnection()).ok).toBe(false);
+    expect(await bad.testConnection()).toEqual({
+      ok: false,
+      message: "wootPRO a refuzat cheile (verifică cheia publică și cea secretă)",
+    });
+  });
+
+  it("testConnection la o eroare neașteptată (fără cod stabil): mesaj general, nu textul ei", async () => {
+    const carrier = new WootproCarrier({
+      credentials: { publicKey: "a", secretKey: "b", senderAddressId: "1" },
+      mode: "test",
+      fetch: fakeFetch(AUTH).fetchImpl,
+      now: () => {
+        throw new TypeError("detaliu intern");
+      },
+    });
+    expect(await carrier.testConnection()).toEqual({
+      ok: false,
+      message: "wootPRO nu poate fi contactat",
+    });
   });
 });
 

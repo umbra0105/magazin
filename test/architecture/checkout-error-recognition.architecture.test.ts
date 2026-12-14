@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { findClassChecks, type SourceFile } from "../support/class-checks";
 
 /**
  * Acțiunile de la finalizarea comenzii și de la plata unei oferte NU recunosc erorile după clasă. În build-ul de producție
@@ -14,21 +15,6 @@ const FOLDERS = [
   "apps/web/src/app/(checkout)/checkout",
   "apps/web/src/app/(oferta)/oferta/[jeton]",
 ];
-
-export interface SourceFile {
-  path: string;
-  content: string;
-}
-
-/** `instanceof` pe orice clasă de eroare, în afară de `Error` (clasa limbajului, aceeași în toate copiile). */
-const CLASS_CHECK = /\binstanceof\s+(?!Error\b)[A-Z]\w*Error\b/g;
-
-export function findClassChecks(files: readonly SourceFile[]): string[] {
-  return files.flatMap((file) => {
-    const code = file.content.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
-    return [...code.matchAll(CLASS_CHECK)].map((match) => `${file.path}: ${match[0]}`);
-  });
-}
 
 describe("recunoașterea erorilor în acțiunile de comandă și de ofertă (cazuri sintetice)", () => {
   const file = (content: string): SourceFile => ({ path: "actions.ts", content });

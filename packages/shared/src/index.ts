@@ -5,6 +5,7 @@ export {
   DomainError,
   ForbiddenError,
   IntegrationError,
+  isErrorWithCode,
   UnauthenticatedError,
   ValidationError,
 } from "./errors";

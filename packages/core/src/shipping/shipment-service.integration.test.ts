@@ -1,7 +1,7 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@ecom/db";
 import { DemoCarrier } from "@ecom/integrations";
-import type { CarrierTracking, ShippingCarrier } from "@ecom/shared";
+import { IntegrationError, type CarrierTracking, type ShippingCarrier } from "@ecom/shared";
 import { cancelOrder } from "../orders/order-actions";
 import { NOW, codeOf, harness, orderOf, type Harness } from "../test-utils/checkout-fixtures";
 import { listOrdersReadyToShip } from "./ready-to-ship";
@@ -273,6 +273,41 @@ describe("AWB prin curier (DEMO simulat)", () => {
       expect(await h.tx.shipment.count({ where: { orderId, status: { not: "cancelled" } } })).toBe(
         1,
       );
+    });
+  });
+
+  it("în masă: codul real al erorii și când curierul aruncă cu clasele altei copii a modulelor", async () => {
+    // în build-ul de producție curierul (ținut pe proces) poate fi creat de altă copie decât acțiunea care cere AWB-urile
+    vi.resetModules();
+    const foreign = await import("@ecom/shared");
+    expect(foreign.IntegrationError).not.toBe(IntegrationError);
+    await harness(async (h) => {
+      const orders = [await place(h), await place(h), await place(h)];
+      const failures = [
+        new foreign.IntegrationError("SHIPPING_REJECTED", "respins de curier"),
+        new foreign.DomainError("SHIPPING_UNSUPPORTED", "nesuportat"),
+        // o eroare neașteptată (de sistem) rămâne pe codul generic
+        Object.assign(new Error("rețea"), { code: "ECONNRESET" }),
+      ];
+      let call = 0;
+      const failing = {
+        code: "demo",
+        label: "DEMO",
+        quote: async () => [],
+        createAwb: async () => {
+          throw failures[call++];
+        },
+      } as unknown as ShippingCarrier;
+      const outcomes = await createCarrierShipmentsBulk(h.tx, orders, {
+        ...ACTOR,
+        carrier: failing,
+      });
+      expect(outcomes.map((outcome) => outcome.code)).toEqual([
+        "SHIPPING_REJECTED",
+        "SHIPPING_UNSUPPORTED",
+        "SHIPMENT_FAILED",
+      ]);
+      expect(await h.tx.shipment.count({ where: { orderId: { in: orders } } })).toBe(0);
     });
   });
 

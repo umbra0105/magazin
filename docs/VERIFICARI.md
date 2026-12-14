@@ -39,6 +39,19 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `curieri` — refuzul curierului se recunoaște după cod, nu după clasă
+
+**Pornire:** nicio migrație. Pornești magazinul ca de obicei (`npm.cmd run dev:web`; dacă era deja pornit, repornește-l, ca să ia codul nou) și intri în administrare cu contul tău. Nu se vede nimic nou pe ecran: pașii verifică faptul că transportul costă exact ca înainte. Refuzul unui colet de către un curier NU se poate provoca din browser (dovedit doar prin teste).
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | **Toate verificările sunt verzi.** Pe GitHub, în depozitul magazinului: tabul «Pull requests», cererea «curieri». Jos, la verificări, toate au bifă verde (`lint-unit`, `integration`, `e2e-chromium (1)`, `(2)`, `(3)`, `e2e-isolated`, `e2e-s3`, `check`; fiecare de două ori). | Esențial | de verificat în luna de probă |
+| 2 | **Produs obișnuit, preț neschimbat.** Deschide http://localhost:3000, pune în coș un produs mic cu clasa de livrare «Standard», apasă «Finalizează comanda», completează contactul și o adresă din România. La pasul de livrare apar aceeași ofertă de curier, cu același preț ca înainte, și «Ridicare personală» (dacă o ai pornită). Nu plasa comanda. | Esențial | de verificat în luna de probă |
+| 3 | **Produs paletizat.** În administrare: «Catalog» → «Produse» → un produs de probă → câmpul «Clasă de livrare» → «Paletizat» → salvează. Pune-l în coș și mergi până la livrare: apare «Transport paletizat (marfă grea sau voluminoasă)», «Estimare: 1 palet.», cu prețul din «Setări» → «Transport paletizat» (implicit 350,00 lei), și niciun curier obișnuit. La final, pune clasa produsului cum era. | Esențial | de verificat în luna de probă |
+| 4 | **Ecranul curierilor.** «Setări» → «Curieri»: pagina se deschide, iar la wootPRO și Sameday scrie «Încă netestat cu un cont real». Nu introduce chei și nu trece nimic în LIVE. | Esențial | de verificat în luna de probă |
+| 5 | **Produs supradimensionat.** Ca la pasul 3, cu «Supradimensionat»: la livrare nu apare easybox, iar prețul e cel obișnuit pentru curierul tău (sau transportul de marfă DEMO, dacă niciun curier nu e ales). Pune clasa la loc. | Dacă ai timp | de verificat în luna de probă |
+| 6 | **Ridicare personală.** La pasul de livrare alege «Ridicare personală»: costul e «Gratuit», ca înainte. | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `ci-memorie` — build-ul din CI nu mai rămâne fără memorie
 
 **Pornire:** nimic de pornit pe PC și nicio migrație; toate verificările se fac în browser, pe GitHub, în depozitul magazinului.
