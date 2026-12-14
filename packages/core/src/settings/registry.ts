@@ -803,6 +803,23 @@ export function getSettingSchema(key: string): z.ZodType | undefined {
   return Object.hasOwn(fields, name) ? fields[name] : undefined;
 }
 
+/**
+ * Grupurile ale căror chei sunt apărări (autentificare și limite, importuri, gazde permise, monitorizare): se scriu doar cu
+ * `settings.security.write`, nu cu `settings.write` (Faza 18a, C-41). Un grup nou de apărare se adaugă aici.
+ */
+export const SECURITY_SETTING_GROUPS: ReadonlySet<string> = new Set<SettingGroupName>([
+  "auth",
+  "import",
+  "imageImport",
+  "monitoring",
+]);
+
+/** Cheia e una de securitate? (și una inexistentă dintr-un grup de securitate: mai întâi permisiunea). */
+export function isSecuritySettingKey(key: string): boolean {
+  const [group, name] = key.split(".");
+  return !!group && !!name && SECURITY_SETTING_GROUPS.has(group);
+}
+
 /** Toate cheile din registru, cu grupul lor. */
 export function listSettingKeys(): { key: SettingKey; group: SettingGroupName }[] {
   return (Object.keys(settingGroups) as SettingGroupName[]).flatMap((group) =>

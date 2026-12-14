@@ -95,6 +95,8 @@ export const PERMISSIONS = {
   "reports.financial": "Vede rapoartele financiare",
   "settings.read": "Vede setările",
   "settings.write": "Modifică setările",
+  "settings.security.write":
+    "Modifică setările de securitate (autentificare, limite de încercări, proxy, importuri, monitorizare); implicit doar Owner",
   "integrations.write": "Modifică integrările și cheile lor",
   "users.manage": "Gestionează utilizatorii și rolurile",
   "audit.read": "Vede jurnalul de audit",
@@ -124,11 +126,12 @@ export const DEFAULT_ROLES: readonly RoleDefinition[] = [
     key: "admin",
     name: "Admin",
     description:
-      "Tot, mai puțin actualizări de sistem, chei de integrare, chei de plăți, serverul SMTP și publicarea paginilor legale",
+      "Tot, mai puțin actualizări de sistem, setări de securitate, chei de integrare, chei de plăți, serverul SMTP și publicarea paginilor legale",
     permissions: ALL.filter(
       (p) =>
         p !== "legal.publish" &&
         p !== "system.update" &&
+        p !== "settings.security.write" &&
         p !== "integrations.write" &&
         p !== "payments.configure" &&
         p !== "invoices.configure" &&
