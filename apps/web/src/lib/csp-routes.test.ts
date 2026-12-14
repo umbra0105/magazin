@@ -32,6 +32,8 @@ const handlers = all.filter((file) => /[\\/]route\.ts$/.test(file)).map(patternO
 
 /** Singurele pagini servite din cache (decizia utilizatorului, 2026-12-14). */
 const CACHED = ["/", "/produs/[slug]", "/[slug]"];
+/** Pagină de probă statică, doar în dezvoltare și E2E; în producție adresa ei e un 404, adică tot din cache. */
+const HARNESS_AS_404 = "/harness-vitrina/consimtamant";
 
 describe("clasa de politică a fiecărei rute din aplicație", () => {
   it("găsește rutele (testul nu trece pe un folder gol)", () => {
@@ -43,7 +45,10 @@ describe("clasa de politică a fiecărei rute din aplicație", () => {
   it("orice pagină are politica strictă, în afară de acasă, produs și paginile CMS", () => {
     const wrong = pages
       .map((pattern) => ({ pattern, got: cspClassOf(sample(pattern)) }))
-      .filter(({ pattern, got }) => got !== (CACHED.includes(pattern) ? "cached" : "strict"));
+      .filter(
+        ({ pattern, got }) =>
+          got !== (CACHED.includes(pattern) || pattern === HARNESS_AS_404 ? "cached" : "strict"),
+      );
     expect(wrong).toEqual([]);
   });
 

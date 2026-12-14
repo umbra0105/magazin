@@ -62,11 +62,11 @@ export const STRICT_PAGE_PATTERNS: readonly string[] = [
   "/politica-de-confidentialitate",
   "/politica-de-retur",
   "/termeni-si-conditii",
-  // pagini de probă, doar în dezvoltare și în build-ul E2E (`*.e2e.tsx`); nu există în producție
+  // pagini de probă, doar în dezvoltare și în build-ul E2E (`*.e2e.tsx`); nu există în producție. Proba de consimțământ
+  // lipsește intenționat: e statică și pune scripturi inventate, iar în producție adresa ei e un 404 (clasa «din cache»)
   "/galerie-vitrina",
   "/galerie-vitrina/cos",
   "/harness-vitrina/carduri",
-  "/harness-vitrina/consimtamant",
   "/harness-vitrina/eroare",
   "/harness-vitrina/incarcare",
 ];

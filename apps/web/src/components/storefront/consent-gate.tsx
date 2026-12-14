@@ -59,6 +59,10 @@ function start(script: ThirdPartyScript): void {
   } else {
     element.text = script.code ?? "";
   }
+  // Pe paginile cu politică strictă un script inline rulează doar cu nonce-ul documentului; browserul îl ascunde din
+  // atribut, dar îl dă prin proprietate. Paginile din cache n-au nonce și nu au nevoie de el.
+  const nonce = document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce;
+  if (nonce) element.nonce = nonce;
   started.add(script.id);
   document.head.appendChild(element);
 }
