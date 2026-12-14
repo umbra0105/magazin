@@ -39,6 +39,12 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 18a — Securitate: antete, ecranul «Securitate», permisiune separată
+
+_(Schelet; pașii se scriu de la zero la sfârșitul fazei, înainte de `verify:full`.)_
+
+Zonele de verificat: antetele de securitate și politica de conținut (CSP), ecranul «Setări» → «Securitate», permisiunea separată «Modifică setările de securitate», avertismentul despre proxy.
+
 ## Mini-faza `curieri` — refuzul curierului se recunoaște după cod, nu după clasă
 
 **Pornire:** nicio migrație. Pornești magazinul ca de obicei (`npm.cmd run dev:web`; dacă era deja pornit, repornește-l, ca să ia codul nou) și intri în administrare cu contul tău. Nu se vede nimic nou pe ecran: pașii verifică faptul că transportul costă exact ca înainte. Refuzul unui colet de către un curier NU se poate provoca din browser (dovedit doar prin teste).
