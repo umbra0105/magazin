@@ -49,8 +49,9 @@ const MODE_B = [
   "16d",
   "utilizatori-roluri",
   "17a",
+  "18a",
 ];
-const MODE_C = ["6", "7", "18", "22"];
+const MODE_C = ["6", "7", "22"];
 
 describe("modurile fazelor (docs/20 §3)", () => {
   it("fiecare fază din tabel are modul ei", () => {
@@ -629,6 +630,34 @@ describe("faza 17d (SEO și marketing, modul A)", () => {
 
   it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
     const branch = branchOf("17d");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("faza 18 întreagă nu se mai execută (spartă în 18a–18d, 2026-12-14)", () => {
+  it("nu are mod: poarta o refuză", () => {
+    expect(modeOf("18")).toBeNull();
+  });
+});
+
+describe("faza 18a (securitate: antete, proxy de încredere, ecran și permisiune, modul B)", () => {
+  it("modul B (aprobarea utilizatorului); ramura faza-18a, etichetele pre-faza-18a și faza-18a-completa", () => {
+    expect(modeOf("18a")).toBe("B");
+    expect(branchOf("18a")).toBe("faza-18a");
+    expect(tagsOf("18a")).toEqual({ pre: "pre-faza-18a", done: "faza-18a-completa" });
+    expect(isValidPhaseId("18a")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("18a");
     expect(isPhaseBranch(branch)).toBe(true);
     const problems = approvalsGuardProblems({
       branch,
