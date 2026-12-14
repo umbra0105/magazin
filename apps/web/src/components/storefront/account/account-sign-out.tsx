@@ -6,6 +6,7 @@ import { StoreButton } from "@ecom/ui";
 import { authPost } from "@/lib/auth-client";
 import { getMessages } from "@/messages";
 import { navigateTo } from "@/lib/sensitive-path";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().account.nav;
 
@@ -23,8 +24,10 @@ export function AccountSignOut() {
     setPending(false);
   }
   return (
-    <StoreButton type="button" variant="secondary" onClick={signOut} disabled={pending}>
-      {m.signOut}
-    </StoreButton>
+    <UntilActive>
+      <StoreButton type="button" variant="secondary" onClick={signOut} disabled={pending}>
+        {m.signOut}
+      </StoreButton>
+    </UntilActive>
   );
 }

@@ -14,6 +14,7 @@ import { getMessages } from "@/messages";
 import { AuthField, describedBy } from "./auth-field";
 import { FormAlert } from "./form-alert";
 import { navigateTo } from "@/lib/sensitive-path";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().auth;
 const MAX_PASSWORD = 128;
@@ -100,62 +101,64 @@ export function RegisterForm({
       aria-busy={isSubmitting}
       className="flex flex-col gap-4"
     >
-      {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
+      <UntilActive>
+        {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
 
-      <AuthField id="register-name" label={m.common.name} error={errors.name?.message}>
-        <Input
-          id="register-name"
-          autoComplete="name"
-          aria-invalid={errors.name ? true : undefined}
-          aria-describedby={describedBy("register-name", { error: !!errors.name })}
-          {...register("name")}
-        />
-      </AuthField>
+        <AuthField id="register-name" label={m.common.name} error={errors.name?.message}>
+          <Input
+            id="register-name"
+            autoComplete="name"
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={describedBy("register-name", { error: !!errors.name })}
+            {...register("name")}
+          />
+        </AuthField>
 
-      <AuthField id="register-email" label={m.common.email} error={errors.email?.message}>
-        <Input
-          id="register-email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          autoCapitalize="none"
-          spellCheck={false}
-          aria-invalid={errors.email ? true : undefined}
-          aria-describedby={describedBy("register-email", { error: !!errors.email })}
-          {...register("email")}
-        />
-      </AuthField>
+        <AuthField id="register-email" label={m.common.email} error={errors.email?.message}>
+          <Input
+            id="register-email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={describedBy("register-email", { error: !!errors.email })}
+            {...register("email")}
+          />
+        </AuthField>
 
-      <AuthField
-        id="register-password"
-        label={m.common.password}
-        hint={m.register.passwordHint(minPasswordLength)}
-        error={errors.password?.message}
-      >
-        <PasswordInput
+        <AuthField
           id="register-password"
-          autoComplete="new-password"
-          showLabel={m.common.showPassword}
-          hideLabel={m.common.hidePassword}
-          aria-invalid={errors.password ? true : undefined}
-          aria-describedby={describedBy("register-password", {
-            hint: true,
-            error: !!errors.password,
-          })}
-          {...register("password")}
-        />
-      </AuthField>
+          label={m.common.password}
+          hint={m.register.passwordHint(minPasswordLength)}
+          error={errors.password?.message}
+        >
+          <PasswordInput
+            id="register-password"
+            autoComplete="new-password"
+            showLabel={m.common.showPassword}
+            hideLabel={m.common.hidePassword}
+            aria-invalid={errors.password ? true : undefined}
+            aria-describedby={describedBy("register-password", {
+              hint: true,
+              error: !!errors.password,
+            })}
+            {...register("password")}
+          />
+        </AuthField>
 
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? m.common.submitting : m.register.submit}
-      </Button>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? m.common.submitting : m.register.submit}
+        </Button>
 
-      <p className="text-body text-ink-secondary">
-        {m.register.haveAccount}{" "}
-        <Link href={loginHref} className="text-link underline-offset-4 hover:underline">
-          {m.register.login}
-        </Link>
-      </p>
+        <p className="text-body text-ink-secondary">
+          {m.register.haveAccount}{" "}
+          <Link href={loginHref} className="text-link underline-offset-4 hover:underline">
+            {m.register.login}
+          </Link>
+        </p>
+      </UntilActive>
     </form>
   );
 }

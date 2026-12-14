@@ -16,6 +16,7 @@ import {
 } from "@/lib/storefront-catalog";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().storefront.cart;
 
@@ -73,12 +74,14 @@ export default async function CartPage() {
       {suggested.length > 0 ? (
         <section className="flex flex-col gap-6">
           <SectionHeading compact title={m.suggestionsTitle} />
-          <ProductGrid
-            products={suggested}
-            format={format}
-            layout={chrome.cardLayout}
-            label={m.suggestionsTitle}
-          />
+          <UntilActive>
+            <ProductGrid
+              products={suggested}
+              format={format}
+              layout={chrome.cardLayout}
+              label={m.suggestionsTitle}
+            />
+          </UntilActive>
         </section>
       ) : null}
     </Container>

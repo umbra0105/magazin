@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { storeButtonVariants } from "@ecom/ui";
 import { payByLinkAction } from "@/app/(storefront)/comanda/plata/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().storefront.cardPayment;
 
@@ -33,21 +34,23 @@ export function PayByLinkButton({ token }: { token: string }) {
   };
 
   return (
-    <div className="flex flex-col items-start gap-3">
-      <button
-        type="button"
-        className={storeButtonVariants({ variant: "primary" })}
-        onClick={pay}
-        disabled={pending}
-        data-pay-by-link
-      >
-        {pending ? m.retry.starting : m.link.pay}
-      </button>
-      {problem && (
-        <p role="alert" className="max-w-prose text-tone-problem-fg">
-          {problem}
-        </p>
-      )}
-    </div>
+    <UntilActive>
+      <div className="flex flex-col items-start gap-3">
+        <button
+          type="button"
+          className={storeButtonVariants({ variant: "primary" })}
+          onClick={pay}
+          disabled={pending}
+          data-pay-by-link
+        >
+          {pending ? m.retry.starting : m.link.pay}
+        </button>
+        {problem && (
+          <p role="alert" className="max-w-prose text-tone-problem-fg">
+            {problem}
+          </p>
+        )}
+      </div>
+    </UntilActive>
   );
 }

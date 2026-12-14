@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { storeButtonVariants } from "@ecom/ui";
 import { continueOfferPaymentAction } from "@/app/(oferta)/oferta/[jeton]/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().storefront.offer;
 
@@ -29,21 +30,23 @@ export function OfferContinue({ token }: { token: string }) {
   };
 
   return (
-    <div className="flex flex-col items-start gap-3">
-      <button
-        type="button"
-        className={storeButtonVariants({ variant: "primary" })}
-        onClick={go}
-        disabled={pending}
-        data-offer-continue
-      >
-        {pending ? m.converted.continuing : m.converted.continue}
-      </button>
-      {problem ? (
-        <p role="alert" className="max-w-prose text-tone-problem-fg">
-          {problem}
-        </p>
-      ) : null}
-    </div>
+    <UntilActive>
+      <div className="flex flex-col items-start gap-3">
+        <button
+          type="button"
+          className={storeButtonVariants({ variant: "primary" })}
+          onClick={go}
+          disabled={pending}
+          data-offer-continue
+        >
+          {pending ? m.converted.continuing : m.converted.continue}
+        </button>
+        {problem ? (
+          <p role="alert" className="max-w-prose text-tone-problem-fg">
+            {problem}
+          </p>
+        ) : null}
+      </div>
+    </UntilActive>
   );
 }

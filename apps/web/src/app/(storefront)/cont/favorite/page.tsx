@@ -7,6 +7,7 @@ import { requireCustomer, requireFlag } from "@/lib/account";
 import { getCatalogReader, getStorefrontFormat } from "@/lib/storefront-catalog";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().account;
 
@@ -43,30 +44,32 @@ export default async function FavoritesPage() {
           {m.favorites.empty}
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" data-favorites>
-          {items.map((item) => (
-            <li key={item.variantId} className="flex flex-col gap-2" data-favorite>
-              {item.product ? (
-                <ProductCardView
-                  product={item.product}
-                  format={format}
-                  layout={chrome.cardLayout}
-                  headingLevel={2}
-                  wishlist
-                  purchaseButton={false}
-                />
-              ) : (
-                <div className="flex items-center justify-between gap-3 rounded-card bg-card p-4">
-                  <div>
-                    <p className="font-medium">{item.title}</p>
-                    <p className="text-sm text-ink-secondary">{m.favorites.disabled}</p>
+        <UntilActive>
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" data-favorites>
+            {items.map((item) => (
+              <li key={item.variantId} className="flex flex-col gap-2" data-favorite>
+                {item.product ? (
+                  <ProductCardView
+                    product={item.product}
+                    format={format}
+                    layout={chrome.cardLayout}
+                    headingLevel={2}
+                    wishlist
+                    purchaseButton={false}
+                  />
+                ) : (
+                  <div className="flex items-center justify-between gap-3 rounded-card bg-card p-4">
+                    <div>
+                      <p className="font-medium">{item.title}</p>
+                      <p className="text-sm text-ink-secondary">{m.favorites.disabled}</p>
+                    </div>
+                    <WishlistButton variantId={item.variantId} name={item.title} />
                   </div>
-                  <WishlistButton variantId={item.variantId} name={item.title} />
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </UntilActive>
       )}
     </div>
   );

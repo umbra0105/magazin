@@ -10,6 +10,7 @@ import { editReviewAction, submitReviewAction } from "@/app/(storefront)/cont/re
 import { FIELD, Field, TEXTAREA } from "@/components/storefront/checkout/fields";
 import { getMessages } from "@/messages";
 import { navigateTo } from "@/lib/sensitive-path";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().reviews.form;
 
@@ -101,130 +102,132 @@ export function ReviewForm({ mode, productTitle, initial, limits, namePreview }:
 
   return (
     <form noValidate onSubmit={submit} className="flex max-w-2xl flex-col gap-6" data-review-form>
-      <p className="text-ink-secondary">{m.forProduct(productTitle)}</p>
-      {editing ? (
-        <p role="note" className="rounded-card bg-card p-3 text-sm">
-          {m.editNote}
-        </p>
-      ) : (
-        <p className="text-sm text-ink-secondary">{m.howItWorks}</p>
-      )}
-      <fieldset
-        className="flex flex-col gap-2"
-        aria-describedby={errors.rating ? id("rating-error") : undefined}
-      >
-        <legend className="text-sm font-medium">{m.ratingGroup}</legend>
-        <div className="flex items-center gap-1">
-          {[1, 2, 3, 4, 5].map((value) => (
-            <label
-              key={value}
-              className="relative inline-flex size-11 cursor-pointer items-center justify-center"
-            >
+      <UntilActive>
+        <p className="text-ink-secondary">{m.forProduct(productTitle)}</p>
+        {editing ? (
+          <p role="note" className="rounded-card bg-card p-3 text-sm">
+            {m.editNote}
+          </p>
+        ) : (
+          <p className="text-sm text-ink-secondary">{m.howItWorks}</p>
+        )}
+        <fieldset
+          className="flex flex-col gap-2"
+          aria-describedby={errors.rating ? id("rating-error") : undefined}
+        >
+          <legend className="text-sm font-medium">{m.ratingGroup}</legend>
+          <div className="flex items-center gap-1">
+            {[1, 2, 3, 4, 5].map((value) => (
+              <label
+                key={value}
+                className="relative inline-flex size-11 cursor-pointer items-center justify-center"
+              >
+                <input
+                  type="radio"
+                  name={id("rating")}
+                  value={value}
+                  checked={rating === value}
+                  onChange={() => setRating(value)}
+                  aria-label={m.star(value)}
+                  className="peer absolute inset-0 size-full cursor-pointer opacity-0"
+                />
+                <Star
+                  aria-hidden="true"
+                  className={cn(
+                    "size-8 rounded peer-focus-visible:ring-2 peer-focus-visible:ring-brand",
+                    value <= rating ? "fill-current text-brand" : "text-line-control",
+                  )}
+                />
+              </label>
+            ))}
+            <span aria-live="polite" className="ml-2 text-sm tabular-nums text-ink-secondary">
+              {rating > 0 ? m.star(rating) : ""}
+            </span>
+          </div>
+          {errors.rating ? (
+            <p id={id("rating-error")} role="alert" className="text-sm text-tone-problem-fg">
+              {errors.rating}
+            </p>
+          ) : null}
+        </fieldset>
+        <Field id={id("title")} label={m.titleLabel} error={errors.title}>
+          {(props) => (
+            <input
+              {...props}
+              className={FIELD}
+              value={title}
+              maxLength={REVIEW_TITLE_MAX}
+              autoComplete="off"
+              onChange={(event) => setTitle(event.target.value)}
+            />
+          )}
+        </Field>
+        <Field
+          id={id("body")}
+          label={m.bodyLabel}
+          help={m.bodyHelp(limits.bodyMin, limits.bodyMax)}
+          error={errors.body}
+        >
+          {(props) => (
+            <>
+              <textarea
+                {...props}
+                className={TEXTAREA}
+                rows={7}
+                value={body}
+                maxLength={limits.bodyMax + 200}
+                onChange={(event) => setBody(event.target.value)}
+              />
+              <p
+                aria-live="polite"
+                className={cn(
+                  "text-sm tabular-nums",
+                  bodyLength > limits.bodyMax ? "text-tone-problem-fg" : "text-ink-secondary",
+                )}
+              >
+                {m.counter(bodyLength, limits.bodyMax)}
+              </p>
+            </>
+          )}
+        </Field>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm font-medium">{m.displayName}</legend>
+          {(["initial", "anonymous"] as const).map((value) => (
+            <label key={value} className="flex min-h-11 items-center gap-3">
               <input
                 type="radio"
-                name={id("rating")}
-                value={value}
-                checked={rating === value}
-                onChange={() => setRating(value)}
-                aria-label={m.star(value)}
-                className="peer absolute inset-0 size-full cursor-pointer opacity-0"
+                name={id("display")}
+                checked={choice === value}
+                onChange={() => setChoice(value)}
+                className="size-5 accent-brand"
               />
-              <Star
-                aria-hidden="true"
-                className={cn(
-                  "size-8 rounded peer-focus-visible:ring-2 peer-focus-visible:ring-brand",
-                  value <= rating ? "fill-current text-brand" : "text-line-control",
-                )}
-              />
+              {value === "initial"
+                ? m.displayChoices.initial(namePreview)
+                : m.displayChoices.anonymous}
             </label>
           ))}
-          <span aria-live="polite" className="ml-2 text-sm tabular-nums text-ink-secondary">
-            {rating > 0 ? m.star(rating) : ""}
-          </span>
-        </div>
-        {errors.rating ? (
-          <p id={id("rating-error")} role="alert" className="text-sm text-tone-problem-fg">
-            {errors.rating}
+        </fieldset>
+        {problem ? (
+          <p
+            role="alert"
+            data-problem
+            className="rounded-card bg-tone-problem-bg p-3 text-tone-problem-fg"
+          >
+            {problem}
           </p>
         ) : null}
-      </fieldset>
-      <Field id={id("title")} label={m.titleLabel} error={errors.title}>
-        {(props) => (
-          <input
-            {...props}
-            className={FIELD}
-            value={title}
-            maxLength={REVIEW_TITLE_MAX}
-            autoComplete="off"
-            onChange={(event) => setTitle(event.target.value)}
-          />
-        )}
-      </Field>
-      <Field
-        id={id("body")}
-        label={m.bodyLabel}
-        help={m.bodyHelp(limits.bodyMin, limits.bodyMax)}
-        error={errors.body}
-      >
-        {(props) => (
-          <>
-            <textarea
-              {...props}
-              className={TEXTAREA}
-              rows={7}
-              value={body}
-              maxLength={limits.bodyMax + 200}
-              onChange={(event) => setBody(event.target.value)}
-            />
-            <p
-              aria-live="polite"
-              className={cn(
-                "text-sm tabular-nums",
-                bodyLength > limits.bodyMax ? "text-tone-problem-fg" : "text-ink-secondary",
-              )}
-            >
-              {m.counter(bodyLength, limits.bodyMax)}
-            </p>
-          </>
-        )}
-      </Field>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium">{m.displayName}</legend>
-        {(["initial", "anonymous"] as const).map((value) => (
-          <label key={value} className="flex min-h-11 items-center gap-3">
-            <input
-              type="radio"
-              name={id("display")}
-              checked={choice === value}
-              onChange={() => setChoice(value)}
-              className="size-5 accent-brand"
-            />
-            {value === "initial"
-              ? m.displayChoices.initial(namePreview)
-              : m.displayChoices.anonymous}
-          </label>
-        ))}
-      </fieldset>
-      {problem ? (
-        <p
-          role="alert"
-          data-problem
-          className="rounded-card bg-tone-problem-bg p-3 text-tone-problem-fg"
-        >
-          {problem}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap items-center gap-3">
-        <StoreButton type="submit" disabled={sending} data-submit-review>
-          {sending ? m.sending : editing ? m.save : m.submit}
-        </StoreButton>
-        <Link
-          href="/cont/recenzii"
-          className="rounded text-ink-secondary underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-        >
-          {m.cancel}
-        </Link>
-      </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <StoreButton type="submit" disabled={sending} data-submit-review>
+            {sending ? m.sending : editing ? m.save : m.submit}
+          </StoreButton>
+          <Link
+            href="/cont/recenzii"
+            className="rounded text-ink-secondary underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            {m.cancel}
+          </Link>
+        </div>
+      </UntilActive>
     </form>
   );
 }

@@ -8,6 +8,7 @@ import {
 } from "@/app/(storefront)/comanda/urmarire/actions";
 import { EMAIL_PATTERN } from "@/lib/checkout-validation";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 import { FIELD, Field } from "../checkout/fields";
 import { OrderSummaryView } from "./order-summary-view";
 
@@ -52,41 +53,43 @@ export function TrackForm({
   return (
     <div className="flex flex-col gap-8">
       <form noValidate onSubmit={submit} className="grid max-w-xl gap-4" data-track-form>
-        <Field id={`${base}-number`} label={m.trackNumber}>
-          {(a) => (
-            <input
-              {...a}
-              name="number"
-              type="text"
-              autoComplete="off"
-              value={number}
-              onChange={(e) => setNumber(e.target.value)}
-              className={FIELD}
-            />
-          )}
-        </Field>
-        <Field id={`${base}-email`} label={m.trackEmail}>
-          {(a) => (
-            <input
-              {...a}
-              name="email"
-              type="text"
-              inputMode="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={FIELD}
-            />
-          )}
-        </Field>
-        <div>
-          <StoreButton type="submit" disabled={pending}>
-            {pending ? m.trackSearching : m.trackSubmit}
-          </StoreButton>
-        </div>
-        <p role="status" className="min-h-6 text-tone-problem-fg" data-track-message>
-          {message}
-        </p>
+        <UntilActive>
+          <Field id={`${base}-number`} label={m.trackNumber}>
+            {(a) => (
+              <input
+                {...a}
+                name="number"
+                type="text"
+                autoComplete="off"
+                value={number}
+                onChange={(e) => setNumber(e.target.value)}
+                className={FIELD}
+              />
+            )}
+          </Field>
+          <Field id={`${base}-email`} label={m.trackEmail}>
+            {(a) => (
+              <input
+                {...a}
+                name="email"
+                type="text"
+                inputMode="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={FIELD}
+              />
+            )}
+          </Field>
+          <div>
+            <StoreButton type="submit" disabled={pending}>
+              {pending ? m.trackSearching : m.trackSubmit}
+            </StoreButton>
+          </div>
+          <p role="status" className="min-h-6 text-tone-problem-fg" data-track-message>
+            {message}
+          </p>
+        </UntilActive>
       </form>
       {order ? (
         <section aria-label={m.trackTitle} data-track-result className="flex flex-col gap-2">

@@ -9,6 +9,7 @@ import {
 } from "@/app/(storefront)/comanda/plata/actions";
 import type { PaymentStateDto } from "@/lib/card-payment-view";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().storefront.cardPayment;
 
@@ -108,15 +109,17 @@ export function CardPaymentStatus({
       </p>
       {view.canRetry && (
         <div className="flex flex-col items-start gap-2">
-          <button
-            type="button"
-            className={storeButtonVariants({ variant: "primary" })}
-            onClick={retry}
-            disabled={pending}
-            data-retry-payment
-          >
-            {pending ? m.retry.starting : m.retry.button}
-          </button>
+          <UntilActive>
+            <button
+              type="button"
+              className={storeButtonVariants({ variant: "primary" })}
+              onClick={retry}
+              disabled={pending}
+              data-retry-payment
+            >
+              {pending ? m.retry.starting : m.retry.button}
+            </button>
+          </UntilActive>
           {view.retryUntilText && (
             <span className="text-sm text-ink-secondary">{m.retry.until(view.retryUntilText)}</span>
           )}
