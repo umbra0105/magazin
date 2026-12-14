@@ -36,10 +36,10 @@ Modul B:
 - Faza 16d: aprobat, 2026-12-06, pagini legale verificate
 - Faza utilizatori-roluri: aprobat, 2026-12-07, utilizatori și roluri verificate
 - Faza 17a: aprobat, 2026-12-08, cupoane verificate
+- Faza 18a: în așteptare
 
 Modul C:
 
 - Faza 6: aprobat, 2026-11-16, vitrina verificată
 - Faza 7: aprobat, 2026-11-17, vitrina verificată
-- Faza 18: în așteptare
 - Faza 22: în așteptare
