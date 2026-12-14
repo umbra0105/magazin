@@ -421,3 +421,7 @@ La final de pas: verificarea completă, citită integral (`npm.cmd run verify:fu
 - 2026-12-14 · 18a · documentația de pornire: închiderea `curieri`, scheletul VERIFICARI, `docs/06` (18a–18d), `docs/10` (hosting, storage) | 77aa222 și următorul | `test/autonom` + `autonom-setup` 198/198, prettier | -
 - 2026-12-14 · 18a · 🛑 §3.1: CSP cu nonce ar face dinamice paginile de vitrină din cache (`/`, `/produs/[slug]`, `/[slug]`, 404); scanare pe build de probă pe portul 3200, curățată; aștept alegerea între A și B | - | niciun cod modificat | -
 - 2026-12-14 · 18a · decizia la 🛑: varianta A (CSP strict cu nonce peste tot, mai puțin restricția de scripturi pe acasă, produs, CMS și 404; încărcare completă spre paginile sensibile); linia S3 în FINISAJE | - | - | S3: 1
+- 2026-12-14 · 18a · §3.1 antete și CSP (varianta A), `/api/auth/error`, încărcare completă, verificare în browser | 3630c8a, b92e4d9, 3fcd371, 8c67b87, 3798c4f, 8c1fd81, df37f6e | unitare verzi înaintea fiecărui commit; E2E de politică 11/11 și S3 1/1, zero încălcări | S3: 1
+- 2026-12-14 · 18a · §3.3 permisiunea `settings.security.write` | 278a9d1 | teste roșii înainte; unitare 5977, integrare admin, staff, seed verzi | -
+- 2026-12-14 · 18a · §3.2 ecranul «Securitate», capturi | 9ebc3b1, 44add51 | E2E 4/4, capturi 16 | S3: 4
+- 2026-12-14 · 18a · §3.4 mutanți manuali: 23 din 23 uciși (2 refăcuți: prima mutație nu compila) | - | arborele restaurat după fiecare | -

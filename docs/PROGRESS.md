@@ -16,7 +16,21 @@
 
 **Decizia utilizatorului la 🛑 (2026-12-14): varianta A, cu condițiile:** (1) excepția de la S1 (c) e DOAR pentru acasă, produs, CMS și 404 (cele din cache); orice altă pagină are CSP strict cu nonce; pe cele patru rămân celelalte directive (`form-action`, `connect-src`, `img-src`, `object-src`, `base-uri`, `frame-ancestors`), fără restricție doar pe `script-src`; (2) spre coș, finalizare, cont, autentificare, admin și API, orice link sau buton de pe vitrină face încărcare completă, cu test care pică întâi și un mutant cu Link de client care îl pică; (3) în 🏁 se spune limitarea: un document păstrează politica cu care a fost încărcat; (4) linia S3 în `docs/FINISAJE.md` (făcută). `/api/auth/error` se dezactivează în orice mod.
 
-**De unde reiau:** §3.1 (politica și antetele), apoi încărcarea completă, apoi E2E de CSP pe build de producție, apoi §3.3 și §3.2.
+**§3.1, antete și politica de conținut (C-20), gata:** `3630c8a` (antete, CSP pe tip de pagină, HSTS), `b92e4d9` (`/api/auth/error` dezactivat), `3fcd371` (Zod fără `eval` în browser: proba lui `new Function` era raportată ca încălcare), `8c67b87` (încărcare completă din vitrină spre paginile sensibile), `3798c4f` (nonce pe scriptul inline GA4), `8c1fd81` și `df37f6e` (verificarea în browser). CSP strict cu nonce pe toate paginile dinamice; pe acasă, produs, CMS și 404 fără `default-src` și `script-src`, cu `script-src-attr 'none'` și restul directivelor. Sursele permise se citesc la rulare prin `/api/internal/security-policy` (middleware, cache 1 s). Proba de consimțământ (pagină statică de test) e tratată ca 404.
+
+**§3.3, permisiunea separată (C-41), gata:** `278a9d1`. `settings.security.write` pentru cheile `auth.*`, `import.*`, `imageImport.*`, `monitoring.*`, verificată în serviciul de scrieri și în acțiunea generică; implicit doar Owner, delegabilă unui rol personalizat (excepție explicită în regula «doar Owner»). La aceste chei jurnalul păstrează valoarea sub `value`, ca «password» și «verification» din nume să nu mascheze și vechea, și noua valoare.
+
+**§3.2, ecranul «Securitate» (C-02, C-40), gata:** `9ebc3b1`, `44add51`. Toate cheile `auth.*` și `import.*`; avertisment când `trustedProxyHops` = 0 în producție (doar pe ecran: panoul nu are un element general de avertizări).
+
+**Deciziile mele (spune dacă vrei altfel):** (1) plafoane la scriere mai strânse decât registrul: conectări pe minut pe adresă ≤ 6000, parole greșite pe adresă ≤ 1000 (registrul permite 100.000 și 10.000, adică practic oprire); (2) `import.*` e tratat ca grup de securitate; (3) navigarea dintre paginile de cont face acum încărcare completă (legăturile din vitrină spre «cont»), iar cea din interiorul finalizării rămâne ca înainte unde nu trece prin legături; (4) `requireEmailVerification` se poate opri din ecran, ca în registru.
+
+**Mutanți manuali (§3.4): 23 din 23 uciși** (19 rapizi: antet scos, `unsafe-inline`, HSTS pe `http`, `/api/auth/error` deschis, GA4 fără configurare, verificarea scoasă din acțiune și din serviciu, `auth.*` scriibil cu `settings.write`, Admin cu permisiunea, 0 la o limită, plafon scos, jurnal scos și mascat, avertisment mereu și niciodată, finalizare tratată ca din cache, antete de la client, nonce fix, coșul scos din lista sensibilă; în browser: `next/link` în coș, pagina cu `settings.read`, avertisment mereu și niciodată pe ecran). La primii doi mutanți de ecran «ucis» era fals (mutația nu compila); refăcuți cu mutații valide.
+
+**Capturi (§3.5):** `local-data/capturi-18a/` (16: ecranul «Securitate» la 390 și 1440 px, temă deschisă și închisă, cu și fără avertisment, câmp greșit și focus). În ele s-a văzut câmpul greșit rămas sub bara de salvare, reparat (`44add51`).
+
+**Nedovedit:** un browser real al clientului în toate combinațiile; furnizorii de plată reali (Netopia nici în browser: adresa o cere serverul); GA4, Sentry și Bunny reale; HSTS pe `https` real (doar teste). **Fără migrații.**
+
+**De unde reiau:** `verify:full` o singură dată pe codul final, push pe `faza-18a`, PR draft, CI verde la push și la cerere, `gate:merge --faza 18a --dry-run`, 🏁.
 
 ## 2026-12-14 · Sesiunea 56 · mini-faza `curieri` (mod A, ramura faza-curieri) — refuzul curierului se recunoaște după cod; închiderea mini-fazei `ci-memorie`
 

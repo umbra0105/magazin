@@ -41,9 +41,23 @@ sesiunea fazei din `docs/PROGRESS.md`).
 
 ## Faza 18a — Securitate: antete, ecranul «Securitate», permisiune separată
 
-_(Schelet; pașii se scriu de la zero la sfârșitul fazei, înainte de `verify:full`.)_
+**Pornire (o singură dată, din `X:\360\magazin`; nicio migrație):** oprește serverul de dezvoltare (Ctrl+C); `npm.cmd run db:backup`; `npm.cmd run db:seed` (adaugă permisiunea nouă la Owner; idempotent).
 
-Zonele de verificat: antetele de securitate și politica de conținut (CSP), ecranul «Setări» → «Securitate», permisiunea separată «Modifică setările de securitate», avertismentul despre proxy.
+**Build de producție (pașii de mai jos se fac pe el):** în prima fereastră PowerShell, pe rând: `cd X:\360\magazin`, `$env:NEXT_DIST_DIR=".next-verificare"`, `npm.cmd run build:web`, `node scripts/in.mjs apps/web node_modules/next/dist/bin/next start --port 3000` (rămâne pornită; apare «Ready»). În a doua fereastră: `cd X:\360\magazin`, `npm.cmd run worker`. Adresa: `http://localhost:3000`. La final: Ctrl+C în ambele, `Remove-Item -Recurse -Force apps\web\.next-verificare`, apoi `git restore apps/web/tsconfig.json apps/web/next-env.d.ts`.
+
+**Consola browserului:** tasta F12, fila «Console». O problemă de politică de conținut apare cu roșu și conține textul «Content Security Policy». Extensiile de browser pot produce asemenea mesaje; la îndoială, verifică într-o fereastră privată.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | **Totul arată și merge ca înainte.** Cu consola deschisă (F12), mergi prin magazin: pagina de start, o categorie, un produs, căutare, «Adaugă în coș», coșul, «Finalizează comanda», «Contul meu». Apoi în administrare: Panou, un produs (cu descrierea), «Media», «Setări» → «Aspect» (schimbă o culoare și vezi previzualizarea, FĂRĂ să salvezi). Repetă în tema întunecată (din meniul contului de administrare). Rezultat: paginile arată ca înainte și în consolă NU apare niciun mesaj roșu cu «Content Security Policy». | Esențial | de verificat în luna de probă |
+| 2 | **Comanda cu plata DEMO se termină.** În «Setări» → «Plăți cu card», furnizorul «DEMO» e activ și ales. Pune un produs în coș, mergi până la plată, alege «Card online», bifează acordul și plasează. Pe pagina DEMO apasă butonul de plată reușită. Rezultat: ajungi la confirmare cu plata «reușită», fără mesaje roșii în consolă. | Esențial | de verificat în luna de probă |
+| 3 | **Ecranul «Securitate» (ca Owner).** «Setări» → «Securitate». Schimbă «Invitațiile expirate se șterg după (zile)» din 30 în 45 și apasă «Salvează» («Setările de securitate au fost salvate.»). În «Jurnal de audit», rândul `settings.update` pentru `auth.adminInviteRetentionDays` arată valoarea veche (30) și cea nouă (45). Scrie 0 la «Parole greșite până la blocare»: mesajul «Scrie un număr întreg între 1 și 100.», cu cursorul pe câmp, și nimic nu se salvează. Pune valorile la loc. | Esențial | de verificat în luna de probă |
+| 4 | **Un Admin nu intră.** Cu un cont cu rolul «Admin» (dacă nu ai unul: «Setări» → «Utilizatori» → invită, iar linkul îl găsești în http://localhost:8025): în meniul «Setări» NU apare «Securitate», iar adresa http://localhost:3000/admin/setari/securitate duce la «Acces interzis». (Că valorile nu se pot scrie fără permisiune e dovedit prin teste; din browser nu există alt drum.) | Esențial | de verificat în luna de probă |
+| 5 | **Avertismentul despre proxy.** Pe PC-ul tău valoarea «Proxy-uri de încredere» e 0, deci sus pe ecranul «Securitate» apare «Aplicația nu vede adresa vizitatorilor». Scrie 1, salvează: avertismentul dispare. Pune la loc 0 (pe PC nu ai proxy) și salvează: apare din nou. | Esențial | de verificat în luna de probă |
+| 6 | **Paginile sensibile se încarcă din nou.** Pe pagina de start, F12 → «Network» (Rețea), bifează «Doc». Intră pe un produs, apoi deschide coșul din sertar, apoi «Finalizează comanda». Rezultat: la coș și la finalizare apare câte o cerere de document nouă; în antetele ei (Headers) rândul `content-security-policy` conține `script-src 'self' 'nonce-…`. Pe pagina de start și pe produs, același rând NU are `script-src` (sunt servite din cache: decizia din 2026-12-14). | Dacă ai timp | de verificat în luna de probă |
+| 7 | **Pagina de eroare veche.** Deschide http://localhost:3000/api/auth/error?error_description=text-de-proba. Rezultat: «Not Found», fără textul din adresă. | Dacă ai timp | de verificat în luna de probă |
+| 8 | **Permisiunea se poate da.** «Setări» → «Roluri» → «Rol nou»: la zona setărilor, «Modifică setările de securitate…» se poate bifa (ca Owner). Nu salva rolul. | Dacă ai timp | de verificat în luna de probă |
+| 9 | **Video și imagini.** Dacă ai un produs digital cu lecție de probă, «Vizionează»/previzualizarea de pe pagina produsului pornește fără mesaje de politică în consolă; imaginile produselor, bannerele și logo-ul se văd. | Dacă ai timp | de verificat în luna de probă |
 
 ## Mini-faza `curieri` — refuzul curierului se recunoaște după cod, nu după clasă
 
