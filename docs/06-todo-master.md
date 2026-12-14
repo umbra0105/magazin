@@ -694,6 +694,9 @@ Funcții OPȚIONALE, în spatele flag-urilor noi `merchantFeed` și `analytics` 
 - [ ] **AMÂNAT** — `shippingDetails` în date structurate (costul variază cu greutatea și dimensiunile)
 
 ## FAZA 18 — Instalator și neutralitate white-label 🔑
+
+> Împărțită în 18a–18d (decizia utilizatorului, 2026-12-14). Înregistrată deocamdată doar `18a` (Securitate): modul B, ramura `faza-18a`. Punctele se distribuie pe sub-faze în documentația de pornire a `18a`.
+
 - [ ] **(C-02) Instalatorul setează `auth.trustedProxyHops`** (1 în spatele Caddy) și **avertisment în Setări** când pagina de setări există și valoarea e 0 în producție. Aplicația avertizează deja la pornire (log) și are limită globală de rezervă, dar în modul fără IP de încredere pragul de blocare e ×3 și blocarea e plafonată la 1 minut, deci rămâne un DoS limitat rezidual (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
 - [ ] **(C-02/C-40) Setările de autentificare din registru nu au UI de administrare** (`auth.registerMaxAttempts`, `auth.loginRatePerMinutePerIp`, `passwordResetMax*`, `verificationResend*`, `unverifiedAccountRetentionDays`, `import.stepMaxAttempts`…): se editează acum doar prin registru/seed; câmpurile apar în pagina de Setări când se construiește. Valoarea implicită `loginRatePerMinutePerIp = 120` poate limita un NAT mare (birou/CGNAT): de reevaluat la instalare.
 - [ ] (C-20) Antete de securitate: CSP (cu nonce pentru scriptul de temă), `frame-ancestors`/`X-Frame-Options`, HSTS, `nosniff` global, Referrer-Policy; `GET /api/auth/error?...` afișează text controlat de atacator pe originea magazinului (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
