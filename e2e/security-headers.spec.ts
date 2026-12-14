@@ -224,6 +224,26 @@ test("paginile dinamice de vitrină (categorie, căutare, contact, magazin) merg
   expect(watch.violations).toEqual([]);
 });
 
+test("contul unui client autentificat: panoul contului, comenzile și datele personale, fără încălcări", async ({
+  context,
+  page,
+  request,
+  baseURL,
+}) => {
+  const watch = await watchCsp(context);
+  const client = await createAccount(request, baseURL as string, "");
+  await login(page, client, "/cont");
+  await page.waitForLoadState("load");
+  // după autentificare contul e un document nou, cu politica lui (încărcare completă)
+  expect(currentDocument(watch).path).toBe("/cont");
+  expectStrictPolicy(currentDocument(watch).csp, "/cont");
+  for (const path of ["/cont/comenzi", "/cont/adrese", "/cont/date-personale"]) {
+    await openStrict(page, watch, path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
+  expect(watch.violations).toEqual([]);
+});
+
 test("adminul: panou, editor de produs cu descriere, aspect cu previzualizare, Media și Setări", async ({
   context,
   page,
