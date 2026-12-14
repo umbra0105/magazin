@@ -56,6 +56,7 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "card-add-to-cart.spec.ts",
   "security-headers.spec.ts",
   "security-settings.spec.ts",
+  "faza18a-capturi.spec.ts",
   "checkout-refusals.spec.ts",
   "content.spec.ts",
   "content16c.spec.ts",

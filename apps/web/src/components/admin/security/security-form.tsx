@@ -57,7 +57,10 @@ function Form({ sections }: { sections: SectionData[] }) {
   useEffect(() => {
     if (focusTick === 0) return;
     const first = Object.keys(saved).find((key) => errors[key]);
-    if (first) inputs.current.get(first)?.focus();
+    const element = first ? inputs.current.get(first) : undefined;
+    element?.focus({ preventScroll: true });
+    // la mijlocul ecranului: bara de salvare fixă de jos ar acoperi un câmp adus doar cât să se vadă
+    element?.scrollIntoView({ block: "center" });
   }, [focusTick]);
 
   const change = (key: string, value: string | boolean) => {
