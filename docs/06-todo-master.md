@@ -695,7 +695,7 @@ Funcții OPȚIONALE, în spatele flag-urilor noi `merchantFeed` și `analytics` 
 
 ## FAZA 18 — Instalator și neutralitate white-label 🔑
 
-> Împărțită în patru sub-faze (decizia utilizatorului, 2026-12-14): **18a Securitate** (mod B), **18b Pachet de producție** (mod C), **18c Wizard `/install`** (mod B), **18d Checklist, neutralitate și CSV** (mod A). Deocamdată e înregistrată doar `18a`; celelalte se înregistrează la pregătirea lor. Cele 23 de puncte dinaintea împărțirii sunt distribuite mai jos.
+> Împărțită în patru sub-faze (decizia utilizatorului, 2026-12-14): **18a Securitate** (mod B), **18b Pachet de producție** (mod C), **18c Wizard `/install`** (mod B), **18d Checklist, neutralitate și CSV** (mod A). Sunt înregistrate `18a` și `18b`; celelalte se înregistrează la pregătirea lor. Cele 23 de puncte dinaintea împărțirii sunt distribuite mai jos.
 
 ### FAZA 18a — Securitate (ID `18a`, mod B, ramura `faza-18a`)
 
@@ -706,7 +706,7 @@ Antete de securitate (CSP, HSTS), proxy de încredere în interfață, ecranul �
 - [x] (C-20) Antete de securitate: CSP (cu nonce pentru scriptul de temă), `frame-ancestors`/`X-Frame-Options`, HSTS, `nosniff` global, Referrer-Policy; `GET /api/auth/error?...` afișează text controlat de atacator pe originea magazinului (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`). _(gata în 18a, `3630c8a`…`8c1fd81`: CSP cu nonce pe paginile dinamice, fără restricție de scripturi pe cele din cache (varianta A), HSTS, `nosniff`, `Referrer-Policy`, `/api/auth/error` dezactivat, încărcare completă spre paginile sensibile; confirmat de utilizator, 2026-12-14)_
 - [x] (C-41) `settings.write` poate schimba orice cheie (inclusiv `auth.*`, `imageImport.allowedHosts`, `monitoring.sentryDsn`): permisiune separată `settings.security.write` când apare UI-ul de setări (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`). _(gata în 18a, `278a9d1`: `settings.security.write`, implicit doar Owner; confirmat de utilizator, 2026-12-14)_
 
-### FAZA 18b — Pachet de producție (Docker, proxy, Redis, scripturi; mod C, de înregistrat)
+### FAZA 18b — Pachet de producție (Docker, proxy, Redis, scripturi; ID `18b`, mod C, ramura `faza-18b`)
 
 **Decizii ale utilizatorului, 2026-12-14 (hotărâte):** hosting = **un VPS administrat printr-un panou grafic de tip Coolify** (cPanel sau hosting partajat NU poate rula platforma: lipsesc procesul permanent de fundal, Redis, Docker); VPS-ul nu e ales încă (punctul «VPS cu IP fix» din `10-decizii-deschise.md` rămâne deschis, înainte de Faza 21). Storage = **fișiere pe discul serverului** (`STORAGE_DRIVER=local`, volum Docker; linkurile semnate merg în driverul local), cu S3-compatibil opțional mai târziu, prin copierea fișierelor.
 
