@@ -512,6 +512,7 @@ describe("specurile E2E reale", () => {
     "loyalty.spec.ts",
     "orders-offers.spec.ts",
     "payments-admin.spec.ts",
+    "security-headers.spec.ts",
     "vouchers.spec.ts",
   ];
 
