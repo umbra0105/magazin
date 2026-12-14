@@ -42,4 +42,5 @@ Modul C:
 
 - Faza 6: aprobat, 2026-11-16, vitrina verificată
 - Faza 7: aprobat, 2026-11-17, vitrina verificată
+- Faza 18b: în așteptare
 - Faza 22: în așteptare
