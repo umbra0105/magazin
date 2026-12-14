@@ -3,6 +3,8 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import { adminPrivateHeaders } from "./src/lib/admin-headers";
 import { legacyAdminRedirects } from "./src/lib/admin-redirects";
 import { pageExtensionsFor } from "./src/lib/page-extensions";
+// cale relativă: configurația nu rezolvă pachetele workspace livrate ca TypeScript
+import { STATIC_SECURITY_HEADERS } from "../../packages/shared/src/security-headers";
 
 // Next citește .env doar din folderul aplicației; .env-ul proiectului e în rădăcina repo-ului.
 try {
@@ -40,10 +42,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return legacyAdminRedirects();
   },
-  // Zona de admin: niciodată în cache partajat sau de browser și niciodată indexată (`/admin`, `/admin/:path*`,
-  // `/api/admin/:path*`; lista în `src/lib/admin-headers.ts`).
+  // Antetele de securitate fixe pe orice răspuns (Faza 18a; CSP și HSTS, care depind de configurație, le pune
+  // middleware-ul). Zona de admin: niciodată în cache partajat sau de browser și niciodată indexată (`/admin`,
+  // `/admin/:path*`, `/api/admin/:path*`; lista în `src/lib/admin-headers.ts`).
   async headers() {
-    return adminPrivateHeaders();
+    return [{ source: "/:path*", headers: [...STATIC_SECURITY_HEADERS] }, ...adminPrivateHeaders()];
   },
   experimental: {
     // Cu middleware, Next păstrează în memorie corpul cererii și îl TRUNCHIAZĂ la limită în tăcere, ÎNAINTE de orice

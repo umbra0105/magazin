@@ -41,3 +41,4 @@ export * from "./reviews";
 export * from "./feed";
 export * from "./analytics";
 export * from "./seo";
+export * from "./security";

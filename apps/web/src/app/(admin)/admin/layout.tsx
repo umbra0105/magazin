@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import {
@@ -53,6 +54,8 @@ export const metadata: Metadata = {
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const decision = await getAdminAccess();
   if (decision.kind === "redirect") redirect(decision.location);
+  // pus de middleware pe fiecare cerere a unei pagini dinamice; fără el scriptul de temă e blocat de politică
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   // Brandul magazinului (doar `accent`, cu garda de contrast) și sigla vin din Branding; cache-ul serviciului îl face ieftin.
   const branding = await getBranding().getConfig();
@@ -121,7 +124,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   return (
     <AdminSurface brandStyle={brandStyle}>
       {/* Aplică tema și starea barei laterale salvate înainte de primul paint (fără flash); vezi lib/theme-choice.ts. */}
-      <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      {/* nonce-ul politicii de conținut; browserul îl ascunde din DOM, de aceea fără avertisment la hidratare */}
+      <script
+        nonce={nonce}
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+      />
       {/* Același lucru la navigarea pe client (după autentificare), când scriptul de mai sus nu rulează. */}
       <ThemeSync />
       <AdminShell

@@ -1,6 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { REQUEST_ID_HEADER, resolveRequestId } from "@ecom/shared/request-id";
+import { buildContentSecurityPolicy } from "@ecom/shared/security-headers";
+import { cspClassOf } from "@/lib/csp-routes";
 import { PATHNAME_HEADER, guardDecision } from "@/lib/route-guard";
+import {
+  SECURITY_POLICY_PATH,
+  createSecurityPolicyProbe,
+  fallbackPolicyConfig,
+  type SecurityPolicyConfig,
+} from "@/lib/security-policy-probe";
 import {
   MAINTENANCE_FLAG_PATH,
   MAINTENANCE_PATH,
@@ -18,12 +26,62 @@ function pathWithoutInternalParams(url: URL): string {
   return query ? `${url.pathname}?${query}` : url.pathname;
 }
 
+/** Antetele pe care Next le citește ca să pună nonce-ul în scripturi: nu vin niciodată de la client. */
+const CLIENT_SECURITY_HEADERS = [
+  "content-security-policy",
+  "content-security-policy-report-only",
+  "x-nonce",
+];
+
+/** 128 de biți aleatorii, altul la fiecare cerere. */
+function createNonce(): string {
+  return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+}
+
+export interface MiddlewareDeps {
+  isInMaintenance: (origin: string) => Promise<boolean>;
+  /** Sursele politicii de conținut și HSTS; fără ea, politica cea mai strânsă (teste). */
+  securityPolicy?: (origin: string) => Promise<SecurityPolicyConfig>;
+}
+
+/**
+ * Antetele de securitate ale unei pagini (Faza 18a): pune în cererea spre randare nonce-ul (sau scoate ce a trimis
+ * clientul) și întoarce ce trebuie scris pe răspuns. `null` pentru rutele care nu sunt pagini.
+ */
+async function pageSecurity(
+  deps: MiddlewareDeps,
+  renderedPath: string,
+  origin: string,
+  requestHeaders: Headers,
+): Promise<((response: NextResponse) => void) | null> {
+  for (const name of CLIENT_SECURITY_HEADERS) requestHeaders.delete(name);
+  const kind = cspClassOf(renderedPath);
+  if (kind === "none") return null;
+
+  const config = await (deps.securityPolicy?.(origin) ?? Promise.resolve(fallbackPolicyConfig()));
+  const nonce = kind === "strict" ? createNonce() : null;
+  const policy = buildContentSecurityPolicy({
+    sources: config.sources,
+    nonce,
+    development: process.env.NODE_ENV === "development",
+  });
+  if (nonce) {
+    requestHeaders.set("content-security-policy", policy);
+    requestHeaders.set("x-nonce", nonce);
+  }
+  return (response) => {
+    response.headers.set("Content-Security-Policy", policy);
+    if (config.hsts) response.headers.set("Strict-Transport-Security", config.hsts);
+  };
+}
+
 /**
  * Fiecărei cereri îi atribuie un requestId (sau îl păstrează pe cel primit) și îl întoarce în
  * răspuns. În plus, protejează `/admin/*`, `/cont/*` și `/api/admin/*` de vizitatorii fără cookie
- * de sesiune. Verificarea reală a sesiunii și a permisiunilor se face pe server (layout, actions).
+ * de sesiune și pune antetele de securitate pe pagini. Verificarea reală a sesiunii și a
+ * permisiunilor se face pe server (layout, actions).
  */
-export function createMiddleware(deps: { isInMaintenance: (origin: string) => Promise<boolean> }) {
+export function createMiddleware(deps: MiddlewareDeps) {
   return async function middleware(request: NextRequest): Promise<NextResponse> {
     const requestId = resolveRequestId(request.headers.get(REQUEST_ID_HEADER));
 
@@ -39,10 +97,19 @@ export function createMiddleware(deps: { isInMaintenance: (origin: string) => Pr
         const target = request.nextUrl.clone();
         target.pathname = MAINTENANCE_PATH;
         target.search = "";
+        const forwarded = new Headers(request.headers);
+        const secure = await pageSecurity(
+          deps,
+          MAINTENANCE_PATH,
+          request.nextUrl.origin,
+          forwarded,
+        );
         const blocked = NextResponse.rewrite(target, {
           status: 503,
           headers: { "Retry-After": String(MAINTENANCE_RETRY_AFTER_SECONDS) },
+          request: { headers: forwarded },
         });
+        secure?.(blocked);
         blocked.headers.set(REQUEST_ID_HEADER, requestId);
         blocked.headers.set("Cache-Control", "no-store");
         return blocked;
@@ -67,7 +134,14 @@ export function createMiddleware(deps: { isInMaintenance: (origin: string) => Pr
       // Calea cererii pentru layout-uri/pagini (ex. `?next=` la redirectul de autentificare). Antetul
       // vine mereu din middleware: orice valoare trimisă de client e suprascrisă.
       requestHeaders.set(PATHNAME_HEADER, pathWithoutInternalParams(request.nextUrl));
+      const secure = await pageSecurity(
+        deps,
+        request.nextUrl.pathname,
+        request.nextUrl.origin,
+        requestHeaders,
+      );
       response = NextResponse.next({ request: { headers: requestHeaders } });
+      secure?.(response);
     }
     response.headers.set(REQUEST_ID_HEADER, requestId);
     // Paginile protejate depind de cookie: nu se pun în cache partajat.
@@ -87,7 +161,20 @@ const defaultProbe = createMaintenanceProbe({
   now: () => Date.now(),
 });
 
-export const middleware = createMiddleware({ isInMaintenance: defaultProbe });
+/** La fel pentru sursele politicii de conținut (setări și integrări). */
+const defaultSecurityProbe = createSecurityPolicyProbe({
+  read: async (origin) => {
+    const response = await fetch(`${origin}${SECURITY_POLICY_PATH}`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`security-policy ${response.status}`);
+    return (await response.json()) as SecurityPolicyConfig;
+  },
+  now: () => Date.now(),
+});
+
+export const middleware = createMiddleware({
+  isInMaintenance: defaultProbe,
+  securityPolicy: defaultSecurityProbe,
+});
 
 /**
  * Rutele de ÎNCĂRCARE (media, documente de produs, fișiere de import) sunt scoase din middleware: cu middleware, Next

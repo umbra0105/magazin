@@ -1,4 +1,9 @@
-export { BunnyDeliveryProvider, type BunnyCredentials, type BunnyOptions } from "./bunny";
+export {
+  BUNNY_EMBED_BASE,
+  BunnyDeliveryProvider,
+  type BunnyCredentials,
+  type BunnyOptions,
+} from "./bunny";
 export { buildMediaDelivery, type BuildMediaDeliveryInput } from "./registry";
 export {
   DIGITAL_KEY_PREFIX,

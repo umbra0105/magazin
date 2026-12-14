@@ -38,7 +38,8 @@ export interface BunnyOptions {
 }
 
 const API_BASE = "https://video.bunnycdn.com";
-const EMBED_BASE = "https://iframe.mediadelivery.net/embed";
+/** Adresa playerului încorporat: intră și în `frame-src` al politicii de conținut. */
+export const BUNNY_EMBED_BASE = "https://iframe.mediadelivery.net/embed";
 const MAX_RESPONSE_CHARS = 200_000;
 
 /** Starea transcodării la Bunny: 0–3 în lucru, 4 terminat, 5 eroare, 6 încărcare eșuată. */
@@ -53,7 +54,7 @@ export class BunnyDeliveryProvider implements MediaDeliveryProvider {
 
   constructor(private readonly options: BunnyOptions) {
     this.apiBase = (options.apiBase ?? API_BASE).replace(/\/+$/, "");
-    this.embedBase = (options.embedBase ?? EMBED_BASE).replace(/\/+$/, "");
+    this.embedBase = (options.embedBase ?? BUNNY_EMBED_BASE).replace(/\/+$/, "");
   }
 
   private get library(): string {
