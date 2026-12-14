@@ -710,7 +710,7 @@ Antete de securitate (CSP, HSTS), proxy de încredere în interfață, ecranul �
 
 **Decizii ale utilizatorului, 2026-12-14 (hotărâte):** hosting = **un VPS administrat printr-un panou grafic de tip Coolify** (cPanel sau hosting partajat NU poate rula platforma: lipsesc procesul permanent de fundal, Redis, Docker); VPS-ul nu e ales încă (punctul «VPS cu IP fix» din `10-decizii-deschise.md` rămâne deschis, înainte de Faza 21). Storage = **fișiere pe discul serverului** (`STORAGE_DRIVER=local`, volum Docker; linkurile semnate merg în driverul local), cu S3-compatibil opțional mai târziu, prin copierea fișierelor.
 
-- [ ] Pachetul Docker de producție (aplicația, worker-ul, Postgres, Redis, Caddy cu SSL automat), după `08-instalare-si-distributie.md` §1
+- [~] Pachetul Docker de producție (aplicația, worker-ul, Postgres, Redis, Caddy cu SSL automat), după `08-instalare-si-distributie.md` §1
 - [ ] ⚠️ **Profil fără Caddy**, pentru un panou care are propriul proxy (Coolify): pachetul merge și în spatele lui, cu `auth.trustedProxyHops=1`, iar fișierele stau pe un volum persistent
 - [ ] `install.sh` și `backup.sh`; `backup.sh` include **volumul de fișiere**, nu doar baza de date
 - [ ] Generare `APP_KEY` + avertisment de păstrare _(în 18b: cheia se generează la instalarea pachetului; wizard-ul din 18c arată avertismentul de păstrare)_
@@ -719,6 +719,15 @@ Antete de securitate (CSP, HSTS), proxy de încredere în interfață, ecranul �
 - [ ] ⚠️ **`APP_URL` se setează la URL-ul public REAL** (cu `https://`, fără slash final): Better Auth acceptă doar originea din `APP_URL`, altfel autentificarea dă `INVALID_ORIGIN`. Wizard-ul îl cere și îl validează (și îl pune în `.env`)
 - [ ] ⚠️ **Pachetul cu Caddy setează `auth.trustedProxyHops=1` în configurația implicită** (seed/instalator). Fără asta, IP-ul clientului nu e citit și limita de login/înregistrare rămâne doar pe email
 - [ ] ⚠️ **Redis din pachetul de producție cu persistență (AOF)** (`appendonly yes`): blocările de cont și limitele stau în Redis și nu trebuie să se piardă la repornire
+- [ ] Dockerfile multi-stage cu `output: 'standalone'` (app + worker separat) _(mutat din Faza 21 în 18b, 2026-12-14)_
+- [ ] ⚠️ **Codul de test nu intră în pachetul distribuit și nici în imaginea Docker** (Faza 5, punctul 5: fixture-urile din `**/test-utils/**` șterg date, inclusiv registre imuabile): `.dockerignore` și lista de împachetare exclud `**/test-utils/**`, `**/*.test.ts`, `**/*.integration.test.ts`, `packages/*/scripts/dev-*.ts`, `packages/*/test/` (acolo stă `e2e-support.ts`, care oprește temporar triggerul registrului de mișcări), `e2e/` și `test/`; verifică în imaginea finală că niciunul nu există. Garanția de azi: testul de arhitectură `test-utils-isolation` (nicio sursă în afara testelor și a scripturilor `dev-*.ts` nu importă `test-utils`, iar `index.ts`-urile nu îl reexportă; Next `standalone` copiază doar ce se importă) _(mutat din Faza 21 în 18b, 2026-12-14)_
+- [ ] `docker-compose.prod.yml`: app, worker, postgres, redis, caddy _(mutat din Faza 21 în 18b, 2026-12-14)_
+- [ ] Caddyfile cu SSL automat, HTTP/2, compresie, headers _(mutat din Faza 21 în 18b, 2026-12-14)_
+- [ ] ⚠️ **Jurnalul de acces al proxy-ului nu păstrează adresele cu jeton** (mini-faza utilizatori-roluri): `/admin/invitatie/<jeton>` creează un cont de administrare, iar `/oferta/<jeton>` deschide o ofertă; în Caddy se maschează segmentul sau se scot din jurnal _(mutat din Faza 21 în 18b, 2026-12-14)_
+- [ ] ⚠️ **`packages/core/scripts/seed-store.ts` (seed specific magazinului) și `dev-apply-preset.ts` NU intră în pachetul distribuit**: se mută în instalarea magazinului (sau în `/extensions`) înainte de împachetare _(mutat din Faza 21 în 18b, 2026-12-14)_
+- [ ] ⚠️ **Runbook: `auth.trustedProxyHops=1` când aplicația stă în spatele Caddy** (verifică în Setări; `0` = limita de IP e oprită) și **Redis cu AOF activ** (`appendonly yes`, volum persistent), pentru blocările de cont și limite _(mutat din Faza 21 în 18b, 2026-12-14; în 18b devine implementare și documentație)_
+- [ ] **Restaurare dovedită** pe o instalare de probă: `restore.sh` pe un proiect Compose nou aduce înapoi produsul, fișierul de pe volum și comanda, iar `APP_KEY` păstrat separat citește o credențială criptată
+- [ ] **Memoria și timpul build-ului imaginii, măsurate** pe Docker Desktop, cu recomandarea pentru un VPS de 4 GB (swap sau build în altă parte)
 
 ### FAZA 18c — Wizard `/install` (mod B, de înregistrat)
 
@@ -779,16 +788,9 @@ Fără alegerea unui kit: kiturile sunt la final, după Faza 22.
 - [ ] (C-38) Audit pentru resetarea/schimbarea parolei și conectare; mascarea `auth.*Password*` păstrează diferența (nu «[ascuns]» la ambele valori); `documents.reorder`, încărcarea/anularea importului și scripturile CLI nu lasă urmă — rezolvat odată cu auditul în aceeași tranzacție (outbox) de mai jos (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
 - [ ] ⚠️ **Licențe ale dependențelor, înainte de vânzare** (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`): produsul se distribuie către clienți, deci `THIRD-PARTY-NOTICES.md` (generat cu `node scripts/generate-third-party-notices.mjs`) se livrează cu pachetul și se arată unui avocat înainte de prima vânzare: LGPL (libvips / `@img/sharp-*`), CC-BY-4.0 (`caniuse-lite`), FSL-1.1-Apache-2.0 (`sentry` = Sentry CLI, doar la build; se exclude din instalarea de producție dacă nu se încarcă source maps). Dependențe cu avize `pnpm audit` (postcss din `next@15.5.28` nereparat, reparat doar în `next@16`): reevaluate la saltul de versiune major.
 - [ ] ⚠️ **Audit în aceeași tranzacție cu modificarea**, acolo unde datele sunt în Postgres: acum auditul și scrierea sunt stores separate (la eșecul auditului, modificarea rămâne, iar apelantul primește `AUDIT_WRITE_FAILED`). Servicii cu `tx` comun sau outbox; integrări cu stare externă rămân best-effort, cu alertă
-- [ ] Dockerfile multi-stage cu `output: 'standalone'` (app + worker separat)
-- [ ] ⚠️ **Codul de test nu intră în pachetul distribuit și nici în imaginea Docker** (Faza 5, punctul 5: fixture-urile din `**/test-utils/**` șterg date, inclusiv registre imuabile): `.dockerignore` și lista de împachetare exclud `**/test-utils/**`, `**/*.test.ts`, `**/*.integration.test.ts`, `packages/*/scripts/dev-*.ts`, `packages/*/test/` (acolo stă `e2e-support.ts`, care oprește temporar triggerul registrului de mișcări), `e2e/` și `test/`; verifică în imaginea finală că niciunul nu există. Garanția de azi: testul de arhitectură `test-utils-isolation` (nicio sursă în afara testelor și a scripturilor `dev-*.ts` nu importă `test-utils`, iar `index.ts`-urile nu îl reexportă; Next `standalone` copiază doar ce se importă)
-- [ ] `docker-compose.prod.yml`: app, worker, postgres, redis, caddy
-- [ ] Caddyfile cu SSL automat, HTTP/2, compresie, headers
-- [ ] ⚠️ **Jurnalul de acces al proxy-ului nu păstrează adresele cu jeton** (mini-faza utilizatori-roluri): `/admin/invitatie/<jeton>` creează un cont de administrare, iar `/oferta/<jeton>` deschide o ofertă; în Caddy se maschează segmentul sau se scot din jurnal
-- [ ] `install.sh`, `update.sh`, `backup.sh` testate pe un VPS curat
-- [ ] ⚠️ **`packages/core/scripts/seed-store.ts` (seed specific magazinului) și `dev-apply-preset.ts` NU intră în pachetul distribuit**: se mută în instalarea magazinului (sau în `/extensions`) înainte de împachetare
+- [ ] `update.sh`; `install.sh`, `update.sh` și `backup.sh` testate pe un VPS curat _(scrierea și proba locală a `install.sh` și `backup.sh` sunt în 18b, mutate la 2026-12-14)_
 - [ ] ⚠️ **Runbook: utilizator de DB al aplicației FĂRĂ drept de `UPDATE`/`DELETE`/`TRUNCATE` pe `audit_log`** (nu owner al tabelei). Triggerul din migrație nu oprește owner-ul/superuserul; migrațiile rulează cu alt utilizator decât aplicația
 - [ ] ⚠️ **Autentificare în doi pași (TOTP) pentru conturile admin** (nu e în Promptul 3; decizie utilizator)
-- [ ] ⚠️ **Runbook: `auth.trustedProxyHops=1` când aplicația stă în spatele Caddy** (verifică în Setări; `0` = limita de IP e oprită) și **Redis cu AOF activ** (`appendonly yes`, volum persistent), pentru blocările de cont și limite
 - [ ] Backup zilnic off-site + **restore testat**
 - [ ] Uptime monitoring + alerte
 - [ ] Documentația de livrat: README, MANUAL-ADMIN, CHANGELOG, RUNBOOK, EXTENSIONS, LEGAL
