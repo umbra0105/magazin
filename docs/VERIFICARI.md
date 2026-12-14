@@ -39,6 +39,22 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 18b — Pachetul de producție (Docker, proxy, scripturi)
+
+Scheletul: pașii exacți se scriu la punctul de control și la finalul fazei.
+
+### Punctul de control (imaginea și stiva de probă, fără Caddy)
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | De completat la punctul de control. | Esențial | de verificat în luna de probă |
+
+### Verificarea finală
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | De completat la finalul fazei. | Esențial | de verificat în luna de probă |
+
 ## Faza 18a — Securitate: antete, ecranul «Securitate», permisiune separată
 
 **Pornire (o singură dată, din `X:\360\magazin`; nicio migrație):** oprește serverul de dezvoltare (Ctrl+C); `npm.cmd run db:backup`; `npm.cmd run db:seed` (adaugă permisiunea nouă la Owner; idempotent).
