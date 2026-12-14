@@ -10,7 +10,11 @@
 
 **Deciziile utilizatorului (2026-12-14, din prompt), fixe:** (1) Faza 18 se împarte în 18a (Securitate, mod B), 18b (Pachet de producție, mod C), 18c (Wizard `/install`, mod B), 18d (Checklist, neutralitate, CSV, mod A); (2) în 18a: CSP fără `unsafe-inline`/`unsafe-eval` pentru scripturi în producție, HSTS doar pe `https` în producție, 180 de zile, fără `includeSubDomains`/`preload`, `frame-ancestors 'self'`, niciun prag de limitare nu se schimbă (doar devine editabil), permisiunea nouă implicit doar la Owner, fără migrații de schemă; (3) hosting: un VPS administrat printr-un panou grafic de tip Coolify (fără VPS ales); storage: fișiere pe discul serverului (`STORAGE_DRIVER=local`), S3-compatibil opțional mai târziu; (4) scripturile custom din Setări sunt amânate.
 
-**De unde reiau:** documentația din §2 (distribuirea punctelor în `docs/06`, deciziile în `docs/10`), apoi §3.1 (antete și CSP, cu test care pică întâi).
+**Documentația de pornire, încheiată:** `77aa222`, `9d86cd8` (Faza 18 în 18a–18d, `docs/10`), `3755628`.
+
+**🛑 §3.1, înaintea oricărui cod (decizia utilizatorului în așteptare):** un CSP cu nonce ar face dinamice paginile de vitrină servite azi din cache (S1 (c)). Scanare pe build de probă (`.next-verificare`, port 3200, ambele curățate): `/`, `/_not-found` sunt statice cu `revalidate` 1 min, iar `/produs/[slug]` și `/[slug]` sunt SSG/ISR (`x-nextjs-cache: HIT`, `s-maxage=60`); HTML-ul lor are 33–39 de `<script>` inline fără nonce (datele React ale Next, diferite de la o pagină și de la o regenerare la alta, deci hash-urile nu se pot scrie dinainte; `experimental.sri` acoperă doar scripturile externe). Categorie, brand, blog, coș, finalizare, cont, autentificare și admin sunt deja dinamice. Separat: `GET /api/auth/error` în producție redirecționează (302) la `/?error=…` fără să afișeze textul; în dezvoltare îl afișează; `disabledPaths: ["/error"]` rezolvă ambele (nu cere decizie). **Variantele:** A (recomandată) = politică strictă cu nonce pe paginile dinamice, iar pe cele din cache aceeași politică fără restricție pe scripturi (fără `default-src`, cu `script-src-attr 'none'`); B = nonce peste tot, iar paginile din cache devin dinamice.
+
+**De unde reiau:** după răspunsul la 🛑, §3.1 (test care pică întâi, apoi antetele), apoi §3.2 și §3.3.
 
 ## 2026-12-14 · Sesiunea 56 · mini-faza `curieri` (mod A, ramura faza-curieri) — refuzul curierului se recunoaște după cod; închiderea mini-fazei `ci-memorie`
 
