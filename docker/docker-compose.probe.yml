@@ -1,0 +1,24 @@
+# DOAR pentru proba locală a pachetului (Faza 18b): aplicația pe un port al calculatorului și un Mailpit propriu.
+# Se adaugă peste docker-compose.prod.yml, în proiectul `ecom-prod-probe`. Nu se folosește în producție.
+services:
+  app:
+    ports:
+      - "127.0.0.1:8080:3000"
+    environment:
+      # Plata și curierul DEMO sunt interzise în producție; marcajul le permite DOAR în această probă locală.
+      # Paginile de test nu există în imagine (se compilează doar dacă marcajul e pus la build).
+      E2E_HARNESS: "1"
+
+  worker:
+    environment:
+      E2E_HARNESS: "1"
+
+  mailpit:
+    # Fixat: Mailpit v1.31.4 (tag + digest), ca în dezvoltare
+    image: axllent/mailpit:v1.31.4@sha256:b68349e3a014b90c5610bfb26b2ae36f3892d7b8cf25ee140c6c71c98d2fcf48
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8026:8025"
+    networks:
+      - backend
+      - frontend

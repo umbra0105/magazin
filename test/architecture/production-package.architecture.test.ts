@@ -1,0 +1,409 @@
+/**
+ * Pachetul de producție (Faza 18b): imaginea, `.dockerignore`, compose-ul și scripturile. Testele citesc fișierele din
+ * depozit, fără Docker și fără rețea; dovada pe imaginea construită e în `docs/PROGRESS.md`.
+ */
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { parseComposeYaml, type Yaml } from "../support/compose-yaml";
+import { isIgnored, parseDockerignore } from "../support/dockerignore";
+import { shellScriptProblems } from "../support/shell-rules";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const read = (path: string): string => readFileSync(join(root, path), "utf8");
+
+const PROD = "docker/docker-compose.prod.yml";
+
+/** Toate fișierele din depozit, fără directoarele generate sau locale. */
+function repoFiles(dir = ""): string[] {
+  const skipped =
+    /^(node_modules|\.git|\.turbo|\.next.*|local-data|test-results|playwright-report|generated)$/;
+  return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
+    if (skipped.test(entry.name)) return [];
+    const path = dir ? `${dir}/${entry.name}` : entry.name;
+    return entry.isDirectory() ? repoFiles(path) : [path];
+  });
+}
+
+/** Ce nu are voie în imagine: cod de test, fixture-uri, scripturi de dezvoltare și seed-ul unui magazin anume. */
+const FORBIDDEN_IN_IMAGE: readonly RegExp[] = [
+  /(^|\/)(test|test-utils|e2e|__tests__)\//,
+  /\.(test|spec|e2e)\.tsx?$/,
+  /^packages\/[^/]+\/scripts\/_?dev-[^/]+$/,
+  /(^|\/)(seed-store|dev-apply-preset|tty-test)\.ts$/,
+  /^(vitest\.config\.mts|playwright\.config\.ts)$/,
+  /^scripts\/(autonom|ci|facturare)\//,
+  /^scripts\/e2e-/,
+];
+const forbidden = (path: string): boolean => FORBIDDEN_IN_IMAGE.some((rule) => rule.test(path));
+
+describe("ajutoarele testului", () => {
+  const rules = parseDockerignore("# c\n**/.env*\n!**/.env*.example\nlocal-data\n**/test\n*.log\n");
+
+  it("potrivirea .dockerignore: `**`, `*` pe un segment, readmitere, director cu tot conținutul", () => {
+    expect(isIgnored(".env", rules)).toBe(true);
+    expect(isIgnored("docker/.env", rules)).toBe(true);
+    expect(isIgnored(".env.example", rules)).toBe(false);
+    expect(isIgnored("local-data/x/y.sql", rules)).toBe(true);
+    expect(isIgnored("packages/db/test/global-setup.ts", rules)).toBe(true);
+    expect(isIgnored("packages/db/testing.ts", rules)).toBe(false);
+    expect(isIgnored("a.log", rules)).toBe(true);
+    expect(isIgnored("packages/a.log", rules)).toBe(false);
+  });
+
+  it("cititorul de compose: dicționare, liste, ghilimele, comentarii; refuză ce nu cunoaște", () => {
+    const parsed = parseComposeYaml(
+      'a:\n  b: "x # y" # c\n  c:\n    - ["p", "q r"]\n    - k: v\n      l: ${Z:-1}\nd: 5432:5432\n',
+    );
+    expect(parsed).toEqual({
+      a: { b: "x # y", c: [["p", "q r"], { k: "v", l: "${Z:-1}" }] },
+      d: "5432:5432",
+    });
+    expect(parseComposeYaml('t: ["CMD", "a, b", \'c, d\', e]\n')).toEqual({
+      t: ["CMD", "a, b", "c, d", "e"],
+    });
+    // forma în care Prettier desface o listă lungă
+    expect(parseComposeYaml('t:\n  [\n    "CMD",\n    "a, ] b",\n  ]\nu: 1\n')).toEqual({
+      t: ["CMD", "a, ] b"],
+      u: "1",
+    });
+    for (const bad of [
+      't:\n  [\n    "a",\n',
+      "a: &x\n  b: 1\n",
+      "a: |\n  b\n",
+      "a:\n\tb: 1\n",
+      "a: 1\na: 2\n",
+    ]) {
+      expect(() => parseComposeYaml(bad), bad).toThrow();
+    }
+  });
+
+  it("regulile de script prind `set +e`, parola în argumente și secretul afișat", () => {
+    const head = "#!/usr/bin/env bash\nset -euo pipefail\n";
+    const good = `${head}APP_KEY="$(openssl rand -base64 32)"\nprintf 'APP_KEY=%s\\n' "$APP_KEY" >>"$ENV_FILE"\n[[ -n "$APP_KEY" ]]\ncat >"$F" <<EOF\nPOSTGRES_PASSWORD=$DB_PASSWORD\nEOF\n`;
+    expect(shellScriptProblems(good)).toEqual([]);
+    for (const bad of [
+      "set +e",
+      "set -x",
+      'echo "parola: $DB_PASSWORD"',
+      'echo "$APP_KEY"',
+      'redis-cli -a "$REDIS_PASSWORD" ping',
+      'docker compose exec redis redis-server --requirepass "$X"',
+      'psql "postgresql://ecom:$DB_PASSWORD@db/ecom"',
+      'printf "%s" "$APP_KEY"',
+    ]) {
+      expect(shellScriptProblems(`${head}${bad}\n`), bad).not.toEqual([]);
+    }
+    expect(shellScriptProblems("#!/bin/sh\nls\n")).toHaveLength(2);
+  });
+});
+
+describe("fișierele pachetului există", () => {
+  it.each(["Dockerfile", ".dockerignore", PROD, ".env.production.example"])("%s", (file) => {
+    expect(existsSync(join(root, file)), file).toBe(true);
+  });
+});
+
+describe(".dockerignore", () => {
+  const rules = () => parseDockerignore(read(".dockerignore"));
+
+  it("ține în afara contextului secretele, datele locale și directoarele generate", () => {
+    for (const path of [
+      ".env",
+      ".env.local",
+      "docker/.env",
+      "apps/web/.env.production",
+      "local-data/export.csv",
+      "local-data/backups/ecom.sql",
+      ".git/config",
+      ".claude/launch.json",
+      "node_modules/x/index.js",
+      "packages/db/node_modules/x.js",
+      "packages/db/generated/prisma/client.ts",
+      "apps/web/.next/server/app.js",
+      "apps/web/.next-probe/server.js",
+      "test-results/x",
+      "playwright-report/index.html",
+      "storage/public/media/a.webp",
+      "docs/PROGRESS.md",
+      "backup.dump",
+    ]) {
+      expect(isIgnored(path, rules()), path).toBe(true);
+    }
+  });
+
+  it("niciun fișier de test, fixture sau script de dezvoltare din depozit nu intră în context", () => {
+    const testFiles = repoFiles().filter(forbidden);
+    expect(testFiles.length).toBeGreaterThan(300);
+    expect(testFiles).toContain("packages/core/test/e2e-support.ts");
+    expect(testFiles).toContain("packages/core/scripts/seed-store.ts");
+    expect(testFiles).toContain("packages/core/scripts/dev-apply-preset.ts");
+    expect(testFiles.filter((path) => !isIgnored(path, rules()))).toEqual([]);
+  });
+
+  it("dar codul aplicației, migrațiile și fișierele de care are nevoie build-ul rămân", () => {
+    const sources = repoFiles().filter(
+      (path) => /^(apps\/web|packages\/[^/]+)\/(src|prisma|data)\//.test(path) && !forbidden(path),
+    );
+    expect(sources.length).toBeGreaterThan(500);
+    expect(
+      [
+        ...sources,
+        "package.json",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        ".npmrc",
+        "tsconfig.base.json",
+        "vendor/xlsx-0.20.3.tgz",
+        "apps/web/next.config.ts",
+        "apps/web/postcss.config.mjs",
+        "packages/db/prisma.config.ts",
+        "packages/jobs/tsconfig.run.json",
+        "packages/core/scripts/seed.ts",
+        "packages/core/scripts/admin-create.ts",
+        "packages/core/scripts/_runtime.ts",
+      ].filter((path) => isIgnored(path, rules())),
+    ).toEqual([]);
+  });
+});
+
+interface Stage {
+  name: string;
+  from: string;
+  lines: string[];
+}
+
+function stages(dockerfile: string): { args: Record<string, string>; stages: Stage[] } {
+  const logical = dockerfile
+    .split(/\r?\n/)
+    .filter((line) => !line.trimStart().startsWith("#"))
+    .join("\n")
+    .replace(/\\\n/g, " ")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const args: Record<string, string> = {};
+  const out: Stage[] = [];
+  for (const line of logical) {
+    const from = /^FROM\s+(\S+)(?:\s+AS\s+(\S+))?$/i.exec(line);
+    if (from) {
+      const image = (from[1] ?? "").replace(
+        /^\$\{?(\w+)\}?$/,
+        (_, name: string) => args[name] ?? "",
+      );
+      out.push({ name: from[2] ?? "", from: image, lines: [] });
+    } else if (out.length === 0) {
+      const arg = /^ARG\s+(\w+)=(\S+)$/i.exec(line);
+      if (arg) args[arg[1] ?? ""] = arg[2] ?? "";
+    } else out[out.length - 1]?.lines.push(line);
+  }
+  return { args, stages: out };
+}
+
+describe("Dockerfile", () => {
+  const parsed = () => stages(read("Dockerfile"));
+  /** Instrucțiunile unei etape, cu cele ale etapelor din care pornește. */
+  const chain = (name: string): string[] => {
+    const stage = parsed().stages.find((s) => s.name === name);
+    if (!stage) return [];
+    const parent = parsed().stages.some((s) => s.name === stage.from) ? chain(stage.from) : [];
+    return [...parent, ...stage.lines];
+  };
+
+  it("are etapele finale `app` și `worker`, pornite din imagini fixate prin tag și digest, pe Node 24 (≥ 24.7)", () => {
+    const { stages: list } = parsed();
+    const names = list.map((s) => s.name);
+    expect(names).toEqual(expect.arrayContaining(["app", "worker"]));
+    const external = list.filter((s, i) => !names.slice(0, i).includes(s.from));
+    expect(external.length).toBeGreaterThan(0);
+    for (const stage of external) {
+      expect(stage.from, stage.name).toMatch(/^node:24\.\d+\.\d+-[a-z-]+@sha256:[0-9a-f]{64}$/);
+      expect(Number(/^node:24\.(\d+)/.exec(stage.from)?.[1])).toBeGreaterThanOrEqual(7);
+    }
+  });
+
+  it.each(["app", "worker"])(
+    "etapa `%s`: non-root, producție, fără secrete și fără NODE_OPTIONS",
+    (name) => {
+      const lines = chain(name);
+      const users = lines.filter((l) => /^USER\s/i.test(l));
+      expect(users.at(-1), "USER").toMatch(/^USER\s+(node|1000)(:\S+)?$/i);
+      expect(lines.some((l) => /^ENV\s.*\bNODE_ENV=production\b/i.test(l))).toBe(true);
+      for (const line of lines.filter((l) => /^(ENV|ARG)\s/i.test(l))) {
+        expect(line).not.toMatch(
+          /NODE_OPTIONS|PASSWORD|SECRET|APP_KEY|TOKEN|DATABASE_URL|REDIS_URL/,
+        );
+      }
+    },
+  );
+
+  it("aplicația are HEALTHCHECK pe /api/health", () => {
+    expect(
+      chain("app")
+        .filter((l) => /^HEALTHCHECK\s/i.test(l))
+        .join(" "),
+    ).toContain("/api/health");
+  });
+
+  it("build-ul e `standalone`, cu limită de heap explicită, iar niciun .env nu e copiat", () => {
+    const text = parsed()
+      .stages.flatMap((s) => s.lines)
+      .join("\n");
+    expect(text).toContain("NEXT_OUTPUT=standalone");
+    expect(text).toMatch(/--max-old-space-size=/);
+    expect(text).not.toMatch(/^(COPY|ADD)\s.*\.env/im);
+  });
+});
+
+type Service = { [key: string]: Yaml };
+
+function compose(file: string): { services: Record<string, Service>; [key: string]: unknown } {
+  return parseComposeYaml(read(file)) as unknown as {
+    services: Record<string, Service>;
+  };
+}
+
+const list = (value: Yaml | undefined): string[] =>
+  value === undefined ? [] : Array.isArray(value) ? value.map(String) : [String(value)];
+const flat = (value: Yaml | undefined): string => JSON.stringify(value ?? "");
+/** `${X}` sau `${X:?mesaj}`: fără valoare implicită, care ar fi un secret scris în fișier. */
+const PURE_VARIABLE = /^\$\{[A-Z0-9_]+(:?\?[^}]*)?\}$/;
+
+describe("docker-compose.prod.yml", () => {
+  const services = () => compose(PROD).services;
+  const service = (name: string): Service => services()[name] ?? {};
+  const LONG_RUNNING = ["app", "worker", "postgres", "redis"];
+
+  it("are aplicația, worker-ul, Postgres, Redis și serviciul de migrare", () => {
+    expect(Object.keys(services())).toEqual(expect.arrayContaining([...LONG_RUNNING, "migrate"]));
+  });
+
+  it("nu publică niciun port în afară de proxy (baza și Redis nu ies niciodată pe gazdă)", () => {
+    for (const [name, value] of Object.entries(services())) {
+      if (name === "caddy") continue;
+      expect(value["ports"], name).toBeUndefined();
+      expect(value["network_mode"], name).toBeUndefined();
+      expect(value["privileged"], name).toBeUndefined();
+    }
+  });
+
+  it("nu permite plata, curierul și facturarea DEMO (marcajele de probă nu apar în pachet)", () => {
+    for (const file of [PROD, "Dockerfile", ".env.production.example"]) {
+      expect(read(file), file).not.toMatch(/E2E_HARNESS\s*[:=]|ECOM_DEMO_PAYMENTS/);
+    }
+  });
+
+  it("Postgres și Redis stau doar pe rețeaua internă", () => {
+    const networks = compose(PROD)["networks"] as Record<string, Service>;
+    for (const name of ["postgres", "redis"]) {
+      const used = list(service(name)["networks"]);
+      expect(used.length, name).toBeGreaterThan(0);
+      for (const network of used) expect(networks[network]?.["internal"], network).toBe("true");
+    }
+  });
+
+  it("imaginile străine sunt fixate prin tag și digest, aceleași Postgres și Redis ca în dezvoltare", () => {
+    const dev = compose("docker/docker-compose.dev.yml").services;
+    for (const name of ["postgres", "redis"]) {
+      expect(service(name)["image"], name).toBe(dev[name]?.["image"]);
+    }
+    for (const [name, value] of Object.entries(services())) {
+      if (value["build"] !== undefined) continue;
+      expect(value["image"], name).toMatch(/^[^@\s]+:[^@\s]+@sha256:[0-9a-f]{64}$/);
+    }
+  });
+
+  it("aplicația, worker-ul și migrarea se construiesc din Dockerfile-ul depozitului", () => {
+    for (const [name, target] of [
+      ["app", "app"],
+      ["worker", "worker"],
+      ["migrate", "worker"],
+    ] as const) {
+      expect(service(name)["build"], name).toEqual({
+        context: "..",
+        dockerfile: "Dockerfile",
+        target,
+      });
+    }
+  });
+
+  it("serviciile de durată au restart și healthcheck; migrarea rulează o dată, înaintea lor", () => {
+    for (const name of LONG_RUNNING) {
+      expect(service(name)["restart"], name).toBe("unless-stopped");
+      expect((service(name)["healthcheck"] as Service)?.["test"], name).toBeDefined();
+    }
+    expect(service("migrate")["restart"]).toBe("no");
+    expect(flat(service("migrate")["command"])).toMatch(/migrate deploy/);
+    expect(flat(service("migrate")["command"])).toMatch(/scripts\/seed\.ts/);
+    expect((service("migrate")["depends_on"] as Record<string, Service>)["postgres"]).toEqual({
+      condition: "service_healthy",
+    });
+    for (const name of ["app", "worker"]) {
+      const depends = service(name)["depends_on"] as Record<string, Service>;
+      expect(depends["migrate"], name).toEqual({ condition: "service_completed_successfully" });
+    }
+  });
+
+  it("Redis păstrează datele (AOF pe volum), iar baza și fișierele stau pe volume", () => {
+    expect(flat(service("redis")["command"])).toMatch(/appendonly yes/);
+    const volumes = Object.keys(compose(PROD)["volumes"] as object);
+    const mounted = (name: string, path: string): string | undefined =>
+      list(service(name)["volumes"])
+        .find((v) => v.endsWith(`:${path}`))
+        ?.split(":")[0];
+    expect(volumes).toContain(mounted("redis", "/data"));
+    expect(volumes).toContain(mounted("postgres", "/var/lib/postgresql/data"));
+    const shared = new Set<string | undefined>();
+    for (const name of ["app", "worker"]) {
+      const env = service(name)["environment"] as Record<string, string>;
+      expect(env["STORAGE_DRIVER"], name).toBe("local");
+      const volume = mounted(name, env["STORAGE_LOCAL_PATH"] ?? "lipsă");
+      expect(volumes, name).toContain(volume);
+      shared.add(volume);
+    }
+    expect(shared.size).toBe(1);
+  });
+
+  it("nu conține nicio parolă sau cheie scrisă în fișier și nu pune secrete în argumente", () => {
+    for (const [name, value] of Object.entries(services())) {
+      expect(value["env_file"], name).toBeUndefined();
+      const env = (value["environment"] ?? {}) as Record<string, string>;
+      for (const [key, text] of Object.entries(env)) {
+        if (/PASSWORD|SECRET|APP_KEY|TOKEN|DSN|AUTH$/.test(key)) {
+          expect(text, `${name}.${key}`).toMatch(PURE_VARIABLE);
+        }
+      }
+      const argv = [value["command"], value["entrypoint"], value["healthcheck"]]
+        .map(flat)
+        .join(" ");
+      expect(argv, name).not.toMatch(/(?<!\$)\$\{[A-Z0-9_]*(PASSWORD|SECRET|KEY|TOKEN)/);
+      expect(argv, name).not.toMatch(/--requirepass|--password| -a /);
+    }
+    // în orice adresă, parola e o variabilă
+    for (const match of read(PROD).matchAll(/:\/\/[^\s"/@]*:([^\s"@]+)@/g)) {
+      expect(match[1]).toMatch(PURE_VARIABLE);
+    }
+  });
+
+  it("fiecare variabilă folosită e descrisă în .env.production.example, fără valori secrete", () => {
+    const example = read(".env.production.example");
+    const used = new Set(
+      [...read(PROD).matchAll(/(?<!\$)\$\{([A-Z0-9_]+)/g)].map((match) => match[1] ?? ""),
+    );
+    expect(used.size).toBeGreaterThan(3);
+    for (const name of used) expect(example, name).toMatch(new RegExp(`^#? ?${name}=`, "m"));
+    for (const match of example.matchAll(
+      /^([A-Z0-9_]*(PASSWORD|SECRET|APP_KEY|TOKEN)[A-Z0-9_]*)=(.*)$/gm,
+    )) {
+      expect(match[3], match[1]).toBe("");
+    }
+  });
+});
+
+describe("scripturile shell ale pachetului", () => {
+  it("fără `set +e`, fără parole în argumente, fără secrete afișate", () => {
+    const scripts = repoFiles().filter((path) => /^(scripts|docker)\/.*\.sh$/.test(path));
+    for (const file of scripts) expect(shellScriptProblems(read(file)), file).toEqual([]);
+  });
+});
