@@ -12,7 +12,19 @@
 
 **Abatere de ordine față de prompt, ca la 18a:** scheletul din `docs/VERIFICARI.md` intră în același commit cu aceste note, fiindcă testul `autonom-setup` cere ca faza din prima sesiune din PROGRESS să aibă secțiune acolo. În `docs/06` nu mai era niciun punct 18a cu `[~]`.
 
-**De unde reiau:** §3.1 (testele de arhitectură ale pachetului, roșii pe depozitul de azi).
+**§3.1–§3.3, comise în `0236dc5`:** testele de pachet au fost roșii întâi (21 picate, 4 ale ajutoarelor verzi), apoi verzi (26); `Dockerfile` (ținte `app` și `worker`, Node 24.21.0 slim fixat prin digest), `.dockerignore`, `scripts/image-build.sh`, `docker/docker-compose.prod.yml`, `docker/docker-compose.probe.yml`, `.env.production.example`.
+
+**Decizii luate de mine, de spus la punctul de control:** (1) `next build` pre-randează `/` și 404, care citesc baza: etapa de build pornește un Postgres de unică folosință (pachet Debian, nu ajunge în imaginile finale), apoi aruncă paginile pre-randate, ca serverul să le facă din baza reală; alternativa era o schimbare în codul vitrinei. (2) Plata DEMO e interzisă în producție de gardă, deci `E2E_HARNESS=1` stă doar în override-ul de probă, iar un test îl interzice în pachet. (3) Worker-ul rulează direct (`node --import tsx src/main.ts`, nu prin `worker.mjs`), ca semnalul de oprire să ajungă la el.
+
+**§3.4, dovada pe imagine, parțial:** pe stiva `ecom-prod-probe` (înainte de ultima corecție) migrarea și seed-ul au rulat, serviciile au fost `healthy`, `/api/health` a răspuns `ok`, aplicația rulează ca `node` (uid 1000), paginile de test nu sunt în imagine, iar Owner-ul de probă a fost creat cu `admin-create` într-un terminal din container, cu parola tastată la prompt și nescrisă în ieșire. Măsurat: imaginea `app` 911 MB, `worker` 1,71 GB. **Nefăcute:** `find` pentru fișierele interzise, parcursul în browser, repornirea Redis, emailul din coadă.
+
+**Corecția neverificată:** paginile pre-randate rămâneau în imagine (ștergerea atingea `.next`, nu copia `standalone`); scriptul e reparat, dar build-ul de după nu s-a încheiat.
+
+**🛑 2026-12-15, Docker nu mai răspunde.** În timpul build-ului (`up -d --build` construiește cele trei imagini în paralel, peste stiva de probă și `ecom-dev`) API-ul Docker a început să dea 500, apoi nimic (20 de încercări). Scanare: `vmmemWSL` 7,7 GB, PC-ul cu 0,9 GB liberi din 16, `C:` cu 10 GB liberi; porturile `ecom-dev` acceptă conexiuni și Redis dă `PONG`. Build-ul meu e oprit; Docker Desktop nu a fost repornit și nimic al utilizatorului nu a fost oprit. Proiectul `ecom-prod-probe` (containere, volume, imagini) există încă.
+
+**De verificat, găsit în cod și nereprodus:** în spatele unui proxy HTTPS, middleware-ul își citește politica de securitate și mentenanța de la `https://0.0.0.0:3000` (Next compune adresa din `x-forwarded-proto`), pe care serverul nu o servește; ar cădea pe politica de rezervă și mentenanța nu ar mai apărea. De probat pe imagine înainte de Caddy.
+
+**De unde reiau:** după ce Docker răspunde: opresc stiva de probă (`docker compose -p ecom-prod-probe stop`), construiesc ținta cu ținta (`app`, apoi `worker`), apoi restul §3.4, mutanții (§3.5) și punctul de control.
 
 ## 2026-12-14 · Sesiunea 57 · Faza 18a (mod B, ramura faza-18a) — securitate: antete, ecran «Securitate», permisiune separată; închiderea mini-fazei `curieri`
 

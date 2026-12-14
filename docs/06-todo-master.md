@@ -710,7 +710,7 @@ Antete de securitate (CSP, HSTS), proxy de încredere în interfață, ecranul �
 
 **Decizii ale utilizatorului, 2026-12-14 (hotărâte):** hosting = **un VPS administrat printr-un panou grafic de tip Coolify** (cPanel sau hosting partajat NU poate rula platforma: lipsesc procesul permanent de fundal, Redis, Docker); VPS-ul nu e ales încă (punctul «VPS cu IP fix» din `10-decizii-deschise.md` rămâne deschis, înainte de Faza 21). Storage = **fișiere pe discul serverului** (`STORAGE_DRIVER=local`, volum Docker; linkurile semnate merg în driverul local), cu S3-compatibil opțional mai târziu, prin copierea fișierelor.
 
-- [~] Pachetul Docker de producție (aplicația, worker-ul, Postgres, Redis, Caddy cu SSL automat), după `08-instalare-si-distributie.md` §1
+- [!] Pachetul Docker de producție (aplicația, worker-ul, Postgres, Redis, Caddy cu SSL automat), după `08-instalare-si-distributie.md` §1
 - [ ] ⚠️ **Profil fără Caddy**, pentru un panou care are propriul proxy (Coolify): pachetul merge și în spatele lui, cu `auth.trustedProxyHops=1`, iar fișierele stau pe un volum persistent
 - [ ] `install.sh` și `backup.sh`; `backup.sh` include **volumul de fișiere**, nu doar baza de date
 - [ ] Generare `APP_KEY` + avertisment de păstrare _(în 18b: cheia se generează la instalarea pachetului; wizard-ul din 18c arată avertismentul de păstrare)_
