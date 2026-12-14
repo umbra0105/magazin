@@ -814,6 +814,15 @@ export const SECURITY_SETTING_GROUPS: ReadonlySet<string> = new Set<SettingGroup
   "monitoring",
 ]);
 
+/**
+ * Plafoane la SCRIERE, mai strânse decât schema, unde limita din registru ar permite practic oprirea unei apărări
+ * (100.000 de autentificări pe minut pe adresă). Schema rămâne cum e, ca o valoare deja păstrată să se poată citi.
+ */
+export const SECURITY_WRITE_MAX: Partial<Record<string, number>> = {
+  "auth.loginRatePerMinutePerIp": 6000,
+  "auth.loginIpMaxAttempts": 1000,
+};
+
 /** Cheia e una de securitate? (și una inexistentă dintr-un grup de securitate: mai întâi permisiunea). */
 export function isSecuritySettingKey(key: string): boolean {
   const [group, name] = key.split(".");

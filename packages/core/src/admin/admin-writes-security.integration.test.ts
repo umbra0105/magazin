@@ -125,6 +125,9 @@ describe("scrierea cheilor de securitate", () => {
         ["auth.lockoutMinutes", 0],
         ["auth.trustedProxyHops", -1],
         ["import.stepMaxAttempts", 0],
+        // plafonul de scriere: peste el, apărarea e practic oprită
+        ["auth.loginRatePerMinutePerIp", 6001],
+        ["auth.loginIpMaxAttempts", 1001],
       ] as const) {
         await expect(
           writes.updateSetting({ key, value }, role("owner")),

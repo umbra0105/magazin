@@ -10,7 +10,12 @@ import type {
 } from "../integrations/integration-service";
 import type { DeniedAttempt } from "../rbac/can";
 import type { PermissionKey } from "../rbac/catalog";
-import { getSettingSchema, isSecuritySettingKey, type SettingKey } from "../settings/registry";
+import {
+  SECURITY_WRITE_MAX,
+  getSettingSchema,
+  isSecuritySettingKey,
+  type SettingKey,
+} from "../settings/registry";
 import type { SettingsService } from "../settings/settings-service";
 import { CATALOG_TAG } from "../catalog/catalog-support";
 import { STOREFRONT_CHROME_TAG } from "../storefront/revalidation";
@@ -120,6 +125,10 @@ export function createAdminWrites(deps: AdminWriteDeps) {
   ): Promise<unknown> => {
     if (isSecuritySettingKey(input.key) && !actor.can?.("settings.security.write")) {
       throw new ForbiddenError("settings.security.write");
+    }
+    const max = SECURITY_WRITE_MAX[input.key];
+    if (max !== undefined && typeof input.value === "number" && input.value > max) {
+      throw new ValidationError(`Valoare invalidă pentru setarea ${input.key}: cel mult ${max}`);
     }
     return writeSetting(input, { id: actor.id, label: actor.label });
   };

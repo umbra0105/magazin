@@ -1,0 +1,36 @@
+"use server";
+
+import { z } from "zod";
+import { can, saveSecuritySettings, type PermissionKey, type SaveSecurityResult } from "@ecom/core";
+import { getAdminWrites } from "@/lib/admin-writes";
+import { getSettings } from "@/lib/services";
+import { withPermission } from "@/lib/session";
+
+/**
+ * Salvarea ecranului «Securitate», cu `settings.security.write`. Validarea și regulile sunt în `@ecom/core`; scrierea trece
+ * prin `AdminWrites` (verifică din nou permisiunea și scrie în jurnal valoarea veche și pe cea nouă).
+ */
+const input = z.record(z.string().max(80), z.union([z.string().max(20), z.boolean()]));
+
+export const saveSecurity = withPermission(
+  "settings.security.write",
+  async (raw: unknown, subject): Promise<SaveSecurityResult> => {
+    const parsed = input.safeParse(raw);
+    if (!parsed.success) return { ok: false, errors: {} };
+    const actor = {
+      id: subject.userId,
+      label: subject.email,
+      can: (permission: PermissionKey) => can(subject, permission),
+    };
+    return saveSecuritySettings(
+      {
+        read: (key) => getSettings().get(key),
+        write: async (key, value) => {
+          await getAdminWrites().updateSetting({ key, value }, actor);
+        },
+      },
+      parsed.data,
+    );
+  },
+  { action: "security-settings.update", entity: "setting" },
+);

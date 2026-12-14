@@ -12,6 +12,7 @@ import { digitalRo } from "./digital-ro";
 import { adminInvoicingRo } from "./admin-invoicing-ro";
 import { adminReturnsRo } from "./admin-returns-ro";
 import { adminLoyaltyRo } from "./admin-loyalty-ro";
+import { adminSecurityRo } from "./admin-security-ro";
 import { adminShippingRo } from "./admin-shipping-ro";
 import { adminVouchersRo } from "./admin-vouchers-ro";
 import { adminBannersRo } from "./admin-banners-ro";
@@ -190,6 +191,7 @@ export const ro = {
     /** Comenzile și emailurile lor (Faza 11): textele stau în `admin-orders-ro.ts`. */
     orders: adminOrdersRo,
     /** Livrare și AWB (Faza 12): textele stau în `admin-shipping-ro.ts`. */
+    security: adminSecurityRo,
     shipping: adminShippingRo,
     /** Facturare (Faza 13): textele stau în `admin-invoicing-ro.ts`. */
     invoicing: adminInvoicingRo,
@@ -299,6 +301,7 @@ export const ro = {
       warehouses: "Depozite",
       appearance: "Aspect",
       maintenance: "Mentenanță",
+      securitySettings: "Securitate",
       cartSettings: "Coș și transport",
       shippingZones: "Zone de livrare",
       paymentSettings: "Plăți cu card",
