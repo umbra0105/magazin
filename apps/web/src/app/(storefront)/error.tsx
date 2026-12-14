@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { StoreButton, StorefrontState, storeButtonVariants } from "@ecom/ui";
 import { getMessages } from "@/messages";
 

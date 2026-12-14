@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { legalPath } from "@ecom/shared/legal";
@@ -25,6 +25,7 @@ import { PointsChoice } from "./points-choice";
 import { applyCoupon, removeCoupon } from "../cart/cart-store";
 import { CouponField } from "../cart/coupon-field";
 import { VoucherChoice } from "./voucher-choice";
+import { navigateTo } from "@/lib/sensitive-path";
 
 const m = getMessages().storefront.checkout;
 const md = getMessages().digital.checkout;
@@ -527,7 +528,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
           window.location.assign(result.redirect);
           return;
         }
-        router.push("/comanda/confirmare");
+        navigateTo(router, "/comanda/confirmare");
         return;
       }
       setProblem(result.message);

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { StorefrontState, storeButtonVariants } from "@ecom/ui";
 import { StorefrontShell } from "@/components/storefront/storefront-shell";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";

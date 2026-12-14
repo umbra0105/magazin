@@ -1,7 +1,7 @@
 "use client";
 
 import { Star } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { StoreButton, cn } from "@ecom/ui";
@@ -9,6 +9,7 @@ import { REVIEW_TITLE_MAX } from "@ecom/shared/review-constants";
 import { editReviewAction, submitReviewAction } from "@/app/(storefront)/cont/recenzii/actions";
 import { FIELD, Field, TEXTAREA } from "@/components/storefront/checkout/fields";
 import { getMessages } from "@/messages";
+import { navigateTo } from "@/lib/sensitive-path";
 
 const m = getMessages().reviews.form;
 
@@ -80,7 +81,7 @@ export function ReviewForm({ mode, productTitle, initial, limits, namePreview }:
           ? await submitReviewAction({ productId: mode.productId, ...payload })
           : await editReviewAction({ id: mode.id, ...payload });
       if (result.ok) {
-        router.push(`/cont/recenzii?rezultat=${editing ? "editata" : "noua"}`);
+        navigateTo(router, `/cont/recenzii?rezultat=${editing ? "editata" : "noua"}`);
         return;
       }
       setSending(false);

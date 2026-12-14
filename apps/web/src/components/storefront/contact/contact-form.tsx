@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { StoreButton } from "@ecom/ui";
 import { FIELD, Field, TEXTAREA } from "@/components/storefront/checkout/fields";

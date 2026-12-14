@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { listBrandsCached } from "@/lib/storefront-catalog";
 import { brandHref } from "@/lib/storefront-urls";
 import type { BlockProps } from "./block-context";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { notFound } from "next/navigation";
 import { initialDisplayName } from "@ecom/core";
 import { ReviewForm } from "@/components/storefront/reviews/review-form";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { LISTING_SORTS, type ListingFilters, type ListingSort } from "@ecom/core";
 import { listingHref } from "@/lib/storefront-urls";
 import { getMessages } from "@/messages";

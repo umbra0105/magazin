@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { notFound, redirect } from "next/navigation";
 import { compareQuantity, formatQuantity, quantityFromTicks } from "@ecom/shared";
 import { AccountError, getAccountOrder } from "@ecom/core";

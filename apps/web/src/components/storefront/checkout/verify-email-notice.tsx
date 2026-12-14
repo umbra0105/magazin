@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useState } from "react";
 import { StoreButton, storeButtonVariants } from "@ecom/ui";
 import { authPost } from "@/lib/auth-client";

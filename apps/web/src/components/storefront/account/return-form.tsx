@@ -6,6 +6,7 @@ import { Dialog, StoreButton } from "@ecom/ui";
 import { initiateReturnAction } from "@/app/(storefront)/cont/actions";
 import { getMessages } from "@/messages";
 import { FIELD, Field, TEXTAREA } from "../checkout/fields";
+import { navigateTo } from "@/lib/sensitive-path";
 
 const m = getMessages().account.returns;
 const REASONS = Object.keys(getMessages().account.returnReason);
@@ -110,8 +111,7 @@ export function ReturnForm({ orderId, lines }: { orderId: string; lines: ReturnF
           }),
       });
       if (result.ok) {
-        router.push(`/cont/retururi/${result.returnId}`);
-        router.refresh();
+        if (!navigateTo(router, `/cont/retururi/${result.returnId}`)) router.refresh();
         return;
       }
       setConfirming(false);

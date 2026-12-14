@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { loadEnv } from "@ecom/config";
 import { verifyNewsletterUnsubscribeToken } from "@ecom/core";
 import { Container, StoreButton } from "@ecom/ui";

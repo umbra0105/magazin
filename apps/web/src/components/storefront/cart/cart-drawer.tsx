@@ -1,7 +1,7 @@
 "use client";
 
 import { ShoppingBag, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef } from "react";
 import { cn, storeButtonVariants } from "@ecom/ui";

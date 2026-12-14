@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/store-link";
 import type { FooterVariant, MenuNode, PublicMenuItem } from "@ecom/core";
 import { Container, cn } from "@ecom/ui";
 import { getMessages } from "@/messages";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { getOrderSummary, readPurchaseEvent } from "@ecom/core";
 import { redirect } from "next/navigation";
 import { Container, storeButtonVariants } from "@ecom/ui";

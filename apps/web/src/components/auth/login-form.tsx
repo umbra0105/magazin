@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -13,6 +13,7 @@ import { authErrorMessage, authPost } from "@/lib/auth-client";
 import { getMessages } from "@/messages";
 import { AuthField, describedBy } from "./auth-field";
 import { FormAlert } from "./form-alert";
+import { navigateTo } from "@/lib/sensitive-path";
 
 const m = getMessages().auth;
 
@@ -65,8 +66,7 @@ export function LoginForm({
         // se reia la prima operație pe coș (rețea de siguranță în server actions)
       }
       resetCart();
-      router.replace(nextPath ?? "/cont");
-      router.refresh();
+      if (!navigateTo(router, nextPath ?? "/cont", { replace: true })) router.refresh();
       return;
     }
     setNotVerified(result.code === "EMAIL_NOT_VERIFIED");

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { loadEnv } from "@ecom/config";
 import { legalPath, type LegalKind } from "@ecom/shared";
 import { legalTitlesRo } from "@ecom/shared/legal-texts-ro";

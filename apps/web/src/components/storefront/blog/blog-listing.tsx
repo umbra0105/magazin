@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/store-link";
 import type { PublicBlogCard, PublicBlogCategory } from "@ecom/core";
 import { blogCategoryHref, blogPageHref, BLOG_PATH } from "@/lib/storefront-urls";
 import { getMessages } from "@/messages";

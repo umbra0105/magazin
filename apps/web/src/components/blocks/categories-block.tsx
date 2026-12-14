@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/store-link";
 import type { MenuNode } from "@ecom/core";
 import { SectionHeading, StoreImage } from "@ecom/ui";
 import { tileSpan } from "@/lib/storefront-layout";

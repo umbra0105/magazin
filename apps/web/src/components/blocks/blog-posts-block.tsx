@@ -1,5 +1,5 @@
 import { SectionHeading, storeButtonVariants } from "@ecom/ui";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { BlogCards } from "@/components/storefront/blog/blog-cards";
 import { blogDateFormatter, blogEnabled, latestBlogPosts } from "@/lib/blog";
 import { BLOG_PATH } from "@/lib/storefront-urls";

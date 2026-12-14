@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { notFound, redirect } from "next/navigation";
 import { X } from "lucide-react";
 import {

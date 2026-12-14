@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/store-link";
 import type { PublicBlogCard } from "@ecom/core";
 import { StoreImage } from "@ecom/ui";
 import { blogPostHref } from "@/lib/storefront-urls";

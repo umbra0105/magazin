@@ -5,6 +5,7 @@ import { useState } from "react";
 import { StoreButton } from "@ecom/ui";
 import { authPost } from "@/lib/auth-client";
 import { getMessages } from "@/messages";
+import { navigateTo } from "@/lib/sensitive-path";
 
 const m = getMessages().account.nav;
 
@@ -16,8 +17,7 @@ export function AccountSignOut() {
     setPending(true);
     const result = await authPost("/api/auth/sign-out", {});
     if (result.ok) {
-      router.replace("/");
-      router.refresh();
+      if (!navigateTo(router, "/", { replace: true })) router.refresh();
       return;
     }
     setPending(false);
