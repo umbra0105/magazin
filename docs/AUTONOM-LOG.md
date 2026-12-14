@@ -420,3 +420,4 @@ La final de pas: verificarea completă, citită integral (`npm.cmd run verify:fu
 - 2026-12-14 · 18a · început de fază: înregistrarea în `main` (PR #58, `aa7d1d0`, CI 8/8), ramura `faza-18a`; copie bază: local-data/backups/ecom-20261214-090004.sql | - | CI pe `main` verde | -
 - 2026-12-14 · 18a · documentația de pornire: închiderea `curieri`, scheletul VERIFICARI, `docs/06` (18a–18d), `docs/10` (hosting, storage) | 77aa222 și următorul | `test/autonom` + `autonom-setup` 198/198, prettier | -
 - 2026-12-14 · 18a · 🛑 §3.1: CSP cu nonce ar face dinamice paginile de vitrină din cache (`/`, `/produs/[slug]`, `/[slug]`, 404); scanare pe build de probă pe portul 3200, curățată; aștept alegerea între A și B | - | niciun cod modificat | -
+- 2026-12-14 · 18a · decizia la 🛑: varianta A (CSP strict cu nonce peste tot, mai puțin restricția de scripturi pe acasă, produs, CMS și 404; încărcare completă spre paginile sensibile); linia S3 în FINISAJE | - | - | S3: 1
