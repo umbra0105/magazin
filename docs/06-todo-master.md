@@ -695,31 +695,53 @@ Funcții OPȚIONALE, în spatele flag-urilor noi `merchantFeed` și `analytics` 
 
 ## FAZA 18 — Instalator și neutralitate white-label 🔑
 
-> Împărțită în 18a–18d (decizia utilizatorului, 2026-12-14). Înregistrată deocamdată doar `18a` (Securitate): modul B, ramura `faza-18a`. Punctele se distribuie pe sub-faze în documentația de pornire a `18a`.
+> Împărțită în patru sub-faze (decizia utilizatorului, 2026-12-14): **18a Securitate** (mod B), **18b Pachet de producție** (mod C), **18c Wizard `/install`** (mod B), **18d Checklist, neutralitate și CSV** (mod A). Deocamdată e înregistrată doar `18a`; celelalte se înregistrează la pregătirea lor. Cele 23 de puncte dinaintea împărțirii sunt distribuite mai jos.
 
-- [ ] **(C-02) Instalatorul setează `auth.trustedProxyHops`** (1 în spatele Caddy) și **avertisment în Setări** când pagina de setări există și valoarea e 0 în producție. Aplicația avertizează deja la pornire (log) și are limită globală de rezervă, dar în modul fără IP de încredere pragul de blocare e ×3 și blocarea e plafonată la 1 minut, deci rămâne un DoS limitat rezidual (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
+### FAZA 18a — Securitate (ID `18a`, mod B, ramura `faza-18a`)
+
+Antete de securitate (CSP, HSTS), proxy de încredere în interfață, ecranul «Securitate» și permisiunea separată (Blocul C: C-02, C-20, C-40, C-41). **Nu se construiesc aici:** instalator, Docker, Caddy, storage, hosting, scripturi custom. Fără migrații de schemă. Niciun prag implicit de limitare nu se schimbă.
+
+- [ ] **(C-02) Instalatorul setează `auth.trustedProxyHops`** (1 în spatele Caddy) și **avertisment în Setări** când pagina de setări există și valoarea e 0 în producție. Aplicația avertizează deja la pornire (log) și are limită globală de rezervă, dar în modul fără IP de încredere pragul de blocare e ×3 și blocarea e plafonată la 1 minut, deci rămâne un DoS limitat rezidual (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`). _(în 18a doar partea din aplicație: avertismentul în Setări și textul explicativ în ambele direcții; valoarea o setează instalatorul (18b și 18c, punctele lor de mai jos))_
 - [ ] **(C-02/C-40) Setările de autentificare din registru nu au UI de administrare** (`auth.registerMaxAttempts`, `auth.loginRatePerMinutePerIp`, `passwordResetMax*`, `verificationResend*`, `unverifiedAccountRetentionDays`, `import.stepMaxAttempts`…): se editează acum doar prin registru/seed; câmpurile apar în pagina de Setări când se construiește. Valoarea implicită `loginRatePerMinutePerIp = 120` poate limita un NAT mare (birou/CGNAT): de reevaluat la instalare.
-- [ ] (C-20) Antete de securitate: CSP (cu nonce pentru scriptul de temă), `frame-ancestors`/`X-Frame-Options`, HSTS, `nosniff` global, Referrer-Policy; `GET /api/auth/error?...` afișează text controlat de atacator pe originea magazinului (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
+- [~] (C-20) Antete de securitate: CSP (cu nonce pentru scriptul de temă), `frame-ancestors`/`X-Frame-Options`, HSTS, `nosniff` global, Referrer-Policy; `GET /api/auth/error?...` afișează text controlat de atacator pe originea magazinului (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
 - [ ] (C-41) `settings.write` poate schimba orice cheie (inclusiv `auth.*`, `imageImport.allowedHosts`, `monitoring.sentryDsn`): permisiune separată `settings.security.write` când apare UI-ul de setări (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
-- [ ] Wizard `/install` complet (`08-instalare-si-distributie.md` §2)
-- [ ] Notă: **tu faci instalările**, deci wizard-ul poate presupune un utilizator tehnic. Fără „prost-rezistență" extremă.
-- [ ] Verificare cerințe, test conexiune DB, rulare migrații cu progres
-- [ ] ⚠️ **Extensiile Postgres `pg_trgm` și `unaccent` (căutarea din vitrină, migrarea `20261116120000_catalog_search`):** verificarea de cerințe a instalatorului le cere pe Postgres-ul țintă (sunt extensii «de încredere» din PostgreSQL 13+: le creează orice utilizator cu dreptul CREATE pe baza de date, fără superutilizator; pe un Postgres gestionat verifică lista de extensii permise). Fără ele, migrările pică, deci instalatorul oprește cu mesaj clar, înainte de a rula migrațiile
-- [ ] Generare `APP_KEY` + avertisment de păstrare
-- [ ] Setare date firmă → propagate automat în footer, facturi, emailuri, pagini legale
-- [ ] Creare cont administrator, alegere temă, upload logo
-- [ ] Generare pagini legale + meniuri + date demo opționale
-- [ ] ⚠️ **Storage de producție (decizie utilizator, de luat aici):** alege furnizorul (S3 la un furnizor, R2, MinIO propriu) și rulează `storage:init` pe bucketul real. Cerințe: politica de citire anonimă DOAR pe `public/*` (`storage:init` o aplică; dacă furnizorul are alt mecanism, se configurează acolo), `S3_PUBLIC_URL` = domeniul CDN/bucketului, antetul `X-Content-Type-Options: nosniff` setat la CDN (pe obiectele S3 nu se pot stoca antete arbitrare), `private/` fără acces anonim, test cu un fișier `private/` care nu se poate citi fără link semnat
-- [ ] Blocare permanentă `/install` după instalare
+
+### FAZA 18b — Pachet de producție (Docker, proxy, Redis, scripturi; mod C, de înregistrat)
+
+**Decizii ale utilizatorului, 2026-12-14 (hotărâte):** hosting = **un VPS administrat printr-un panou grafic de tip Coolify** (cPanel sau hosting partajat NU poate rula platforma: lipsesc procesul permanent de fundal, Redis, Docker); VPS-ul nu e ales încă (punctul «VPS cu IP fix» din `10-decizii-deschise.md` rămâne deschis, înainte de Faza 21). Storage = **fișiere pe discul serverului** (`STORAGE_DRIVER=local`, volum Docker; linkurile semnate merg în driverul local), cu S3-compatibil opțional mai târziu, prin copierea fișierelor.
+
+- [ ] Pachetul Docker de producție (aplicația, worker-ul, Postgres, Redis, Caddy cu SSL automat), după `08-instalare-si-distributie.md` §1
+- [ ] ⚠️ **Profil fără Caddy**, pentru un panou care are propriul proxy (Coolify): pachetul merge și în spatele lui, cu `auth.trustedProxyHops=1`, iar fișierele stau pe un volum persistent
+- [ ] `install.sh` și `backup.sh`; `backup.sh` include **volumul de fișiere**, nu doar baza de date
+- [ ] Generare `APP_KEY` + avertisment de păstrare _(în 18b: cheia se generează la instalarea pachetului; wizard-ul din 18c arată avertismentul de păstrare)_
+- [x] ⚠️ **Storage de producție: DECIS (utilizator, 2026-12-14):** fișiere pe discul serverului (`STORAGE_DRIVER=local`, volum Docker), fără bucket de inițializat. Cerințele vechi pentru un furnizor S3 (politica de citire anonimă doar pe `public/*`, `S3_PUBLIC_URL`, `nosniff` la CDN, `private/` fără acces anonim, `storage:init` pe bucketul real) se reiau doar dacă un client trece pe S3
 - [ ] ⚠️ **Restricție de ieșire (egress) la nivel de infrastructură** (de la 15b, import de imagini din adrese): pe lângă verificările SSRF din aplicație (listă de domenii, IP public, conexiune fixată, redirecturi revalidate), serverul de producție trebuie să aibă firewall / grup de securitate / proxy de ieșire care permite doar traficul necesar (DNS, domeniile magazinului, furnizorii de plăți, curieri, SmartBill). Fără el, o eroare viitoare de cod ar putea deschide servicii interne. Documentat în pachetul de instalare
 - [ ] ⚠️ **`APP_URL` se setează la URL-ul public REAL** (cu `https://`, fără slash final): Better Auth acceptă doar originea din `APP_URL`, altfel autentificarea dă `INVALID_ORIGIN`. Wizard-ul îl cere și îl validează (și îl pune în `.env`)
 - [ ] ⚠️ **Pachetul cu Caddy setează `auth.trustedProxyHops=1` în configurația implicită** (seed/instalator). Fără asta, IP-ul clientului nu e citit și limita de login/înregistrare rămâne doar pe email
 - [ ] ⚠️ **Redis din pachetul de producție cu persistență (AOF)** (`appendonly yes`): blocările de cont și limitele stau în Redis și nu trebuie să se piardă la repornire
-- [ ] ⚠️ **Verifică CSV-urile din aplicație (UTF-16LE cu BOM, TAB) pe un PC cu separatorul de listă «;»** (Windows în română): nu s-a putut încerca, mașina de dezvoltare are «,». Rulează `scripts/excel-csv-probe.ps1` și deschide cu dublu-click un export și un șablon: coloanele separate ȘI diacriticele corecte (necercetat).
+
+### FAZA 18c — Wizard `/install` (mod B, de înregistrat)
+
+Fără alegerea unui kit: kiturile sunt la final, după Faza 22.
+
+- [ ] Wizard `/install` complet (`08-instalare-si-distributie.md` §2)
+- [ ] Verificare cerințe, test conexiune DB, rulare migrații cu progres
+- [ ] ⚠️ **Extensiile Postgres `pg_trgm` și `unaccent` (căutarea din vitrină, migrarea `20261116120000_catalog_search`):** verificarea de cerințe a instalatorului le cere pe Postgres-ul țintă (sunt extensii «de încredere» din PostgreSQL 13+: le creează orice utilizator cu dreptul CREATE pe baza de date, fără superutilizator; pe un Postgres gestionat verifică lista de extensii permise). Fără ele, migrările pică, deci instalatorul oprește cu mesaj clar, înainte de a rula migrațiile
+- [ ] Setare date firmă → propagate automat în footer, facturi, emailuri, pagini legale
+- [ ] Creare cont administrator, alegere temă, upload logo
+- [ ] Generare pagini legale + meniuri + date demo opționale
+- [ ] Blocare permanentă `/install` după instalare
+- [ ] ⚠️ **Instalatorul setează `auth.trustedProxyHops`** după pachetul instalat (1 în spatele Caddy sau al proxy-ului panoului)
+
+### FAZA 18d — Checklist de primi pași, audit de neutralitate, CSV (mod A, de înregistrat)
+
+- [ ] Notă: **tu faci instalările**, deci wizard-ul poate presupune un utilizator tehnic. Fără „prost-rezistență" extremă.
 - [ ] Checklist de onboarding în dashboard
-- [ ] Editor de temă în admin cu preview live
-- [ ] CSS custom + scripturi custom din setări
 - [ ] **Audit de neutralitate**: parcurge checklist-ul din `08` §6, linie cu linie
+- [ ] ⚠️ **Verifică CSV-urile din aplicație (UTF-16LE cu BOM, TAB) pe un PC cu separatorul de listă «;»** (Windows în română): nu s-a putut încerca, mașina de dezvoltare are «,». Rulează `scripts/excel-csv-probe.ps1` și deschide cu dublu-click un export și un șablon: coloanele separate ȘI diacriticele corecte (necercetat). _(verificarea pe PC-ul cu separatorul «;» o face utilizatorul)_
+- [x] Editor de temă în admin cu preview live _(există din Faza 6, `Setări` → `Aspect`: `apps/web/src/app/(admin)/admin/setari/aspect/page.tsx` și `actions.ts`, `apps/web/src/components/admin/appearance/appearance-editor.tsx` și `appearance-preview.tsx` (preset, culori, fonturi, rază, logo, favicon, OG, antet, subsol, card, lățime, bară de anunț, CSS custom, previzualizare live))_
+- [x] CSS custom din setări _(există din Faza 6, secțiunea «CSS custom» din același editor)_
+- [ ] **AMÂNAT** — scripturi custom din setări (decizia utilizatorului, 2026-12-14): la cererea unui client, cu regulă de consimțământ; până atunci rămân CSS custom, GA4 cu acord și extensiile din Faza 19
 
 ## FAZA 19 — Extensii și actualizări 🔑
 - [ ] Registry de hooks (`on`, `filter`) în `packages/extensions`
@@ -775,7 +797,8 @@ Funcții OPȚIONALE, în spatele flag-urilor noi `merchantFeed` și `analytics` 
 
 ## FAZA 22 — Testare finală și lansare
 - [ ] ⚠️ **Retragerea accesului în timpul unei cereri, ÎNAINTE de lansare** (mini-faza utilizatori-roluri; atinge criteriul S1 (c) «cerere în curs»; amânat prin decizia utilizatorului, 2026-12-07): o acțiune de admin trecută deja de verificarea permisiunii se poate termina după «Retrage accesul» (următoarele sunt refuzate; scrierile pe conturi și roluri recitesc drepturile sub blocare). Dedus din cod, nereprodus cu test. De făcut într-o mini-fază proprie: drepturile recitite din bază, în tranzacție, la scrierile sensibile (bani, plăți, prețuri), cu test care pică întâi
-- [~] ⚠️ **Mini-fază dedicată pentru curieri, ÎNAINTE de activarea oricărui curier real** (risc S3 deschis din Faza 16d, `docs/FINISAJE.md`; vezi «Mini-fază `curieri`»): refuzul unui colet se recunoaște după clasa erorii, iar copiile separate ale claselor din build-ul de producție l-ar putea pierde și ar oferi transport mai ieftin (probat în test: 30,00 lei în loc de 350,00 lei). Decizia utilizatorului, 2026-12-14: transportul se repară complet (refuz, întrerupător, AWB în masă), iar restul locurilor din proiect care recunosc erorile după clasă doar se inventariază
+- [x] ⚠️ **Mini-fază dedicată pentru curieri, ÎNAINTE de activarea oricărui curier real** (risc S3 deschis din Faza 16d, `docs/FINISAJE.md`; vezi «Mini-fază `curieri`»): refuzul unui colet se recunoaște după clasa erorii, iar copiile separate ale claselor din build-ul de producție l-ar putea pierde și ar oferi transport mai ieftin (probat în test: 30,00 lei în loc de 350,00 lei). Decizia utilizatorului, 2026-12-14: transportul se repară complet (refuz, întrerupător, AWB în masă), iar restul locurilor din proiect care recunosc erorile după clasă doar se inventariază _(gata: PR #57, `f612cb0`; confirmat de utilizator la 2026-12-14)_
+- [ ] ⚠️ **Repararea celor 12 locuri cu risc real din inventarul `instanceof`** (mini-faza `curieri`, `docs/FINISAJE.md`, rândurile «Inventar 1»–«Inventar 5»), într-o mini-fază proprie înainte de lansare: coș (3), plata ofertei (3), acces digital (1), puncte și vouchere în admin (4), motivul din jurnalul notificărilor de plată (1). Tot atunci se reexaminează cele 3 cu risc teoretic și defectul adaptorului Sameday (token fără `expire_at`)
 - [ ] ⚠️ **Stoc — «înainte de lansare» (D1.5, din Faza 5, punctul 14).** Fără acestea stocul se îndepărtează de realitate:
   - [ ] **Sincronizare regulată:** minim zilnică (la o oră fixă) până apare API-ul; **cineva anume e responsabil** (tu / contabilul) și există o listă de verificare
   - [ ] **Indicatorul de prospețime** funcționează: bannerul «Sincronizare SmartBill» și cardul din Panou, avertisment după X ore (setarea `inventory.snapshotStaleHours`, implicit 24), alertă pe email când e «Neactualizat» (Faza 11)
@@ -805,10 +828,10 @@ Funcții OPȚIONALE, în spatele flag-urilor noi `merchantFeed` și `analytics` 
 
 **Ordinea (decizia utilizatorului, 2026-12-13): kiturile se fac la final, după lansare; infrastructura pentru kituri se pregătește atunci.** Ordinea fazelor: mini-faza `ci-memorie` → mini-faza «curieri» → 18 → 19 → 20 → 21 → 22 → Kituri.
 
-Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest, care schimbă tot aspectul: culori, butoane, fonturi, grafică, structura paginilor; tematici de exemplu piscine, construcții, medical, marketplace. Dependențe: șabloanele de pagină din Faza 16b, presetele din Faza 6, editorul de temă din Faza 18; faza vine după lansare (Faza 22). Faza nu e încă înregistrată în `PHASE_MODES`.
+Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest, care schimbă tot aspectul: culori, butoane, fonturi, grafică, structura paginilor; tematici de exemplu piscine, construcții, medical, marketplace. Dependențe: șabloanele de pagină din Faza 16b, presetele din Faza 6, editorul de temă din Faza 6; faza vine după lansare (Faza 22). Faza nu e încă înregistrată în `PHASE_MODES`.
 
 - [ ] **Treapta 1:** un kit = un pachet de setări (preset, paletă, fonturi, variante de header, footer și card, șablon de pagină de start din 16b, meniuri și texte implicite); «Aplică kitul» din admin, cu confirmare; kituri noi adăugate ca date
-- [ ] Alegerea unui kit în instalator (instalatorul se face în Faza 18, fără kituri; punctul aparține acestei faze)
+- [ ] Alegerea unui kit în instalator (instalatorul se face în Faza 18c, fără kituri; punctul aparține acestei faze)
 - [ ] **Treapta 2:** design cu adevărat diferit pe kit: variante noi de componente, grafică și iconițe cu licență clară, teste vizuale pe kit; fiecare kit e un proiect de design, nu se face dintr-o dată
 
 ## FAZA 22b — eMAG Marketplace (după lansarea magazinului propriu)
@@ -951,8 +974,8 @@ Motiv (dovedit în test, `docs/FINISAJE.md`): `ShippingService` recunoaște refu
 - [x] `curieri` → «A» în `PHASE_MODES` (ramura `faza-curieri`, etichetele `pre-faza-curieri` și `faza-curieri-completa`, garda de aprobări), cu teste scrise întâi; această secțiune; lista modului A din `docs/20` §3 _(3 teste roșii înainte, apoi verzi)_
 - [x] Testul intermitent din Faza 17c (`abandoned-cart.integration.test.ts`): caută prețuri doar în câmpurile care pot purta un preț, nu în linkuri și antete _(`029f3b8`: cazul cu codul fix `3.03` roșu înainte; 2 mutanți uciși)_
 - [x] Refuzul curierului, întrerupătorul și AWB în masă recunosc erorile după cod stabil, cu teste pe două copii ale claselor care pică întâi; test de arhitectură _(`d6a9253`, `cc54ed0`; 7 mutanți uciși; ofertele de transport identice cu `main` pe build de producție; refuzul dovedit doar prin teste, nu într-un browser)_
-- [x] Inventarul celorlalte locuri cu `instanceof` pe clase de eroare ale proiectului, în `docs/FINISAJE.md`, fără modificări de cod _(`b762ed3`: 120 de verificări; 12 risc real, 3 teoretic, 105 fără risc)_
-- [ ] Verificarea finală: proba pe build de producție, `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
+- [x] Inventarul celorlalte locuri cu `instanceof` pe clase de eroare ale proiectului, în `docs/FINISAJE.md`, fără modificări de cod _(`b762ed3`: 120 de verificări; 12 risc real, 3 teoretic, 105 fără risc; reparațiile celor 12 locuri sunt un punct nou în Faza 22)_
+- [x] Verificarea finală: proba pe build de producție, `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde» _(confirmat de utilizator la 2026-12-14; PR #57 îmbinat prin poartă la `f612cb0`)_
 
 ## Documentație: puncte de reconciliat între `18` / `19` și documentele existente (2026-11-13)
 Verificare făcută la intrarea documentelor 18 și 19: fără credențiale sau date personale în ele, iar linkurile dintre ele sunt corecte. **Regula: documentul existent câștigă până decide utilizatorul.** Fiecare punct se reia la începutul fazei care folosește regula, iar 18 și 19 se ajustează atunci (nu înainte).
