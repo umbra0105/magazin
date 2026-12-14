@@ -44,6 +44,10 @@ export const globalStateSpecPattern = new RegExp(
  * Și `seo-feed-analytics.spec.ts` și `faza17d-capturi.spec.ts` (Faza 17d): pornesc flag-urile `merchantFeed`, `analytics` și `reviews`
  * (feed-ul, meniul adminului, scripturile și datele structurate ale vitrinei), pun ID-ul de măsurare GA4 în setări și plasează comenzi;
  * le opresc la final.
+ * Și `security-headers.spec.ts` (Faza 18a): își pune un produs primul pe pagina de start, scrie setările de checkout și, pentru
+ * sursele politicii de conținut, flag-ul `analytics`, ID-ul GA4 și furnizorul de card, pe care le readuce la final.
+ * La fel `security-settings.spec.ts` (Faza 18a): schimbă setări de autentificare (inclusiv proxy-urile de încredere).
+ * Și `forms-activation.spec.ts` (Faza 18a): pornește flag-urile `reviews`, `wishlist` și `newsletter` și plasează comenzi.
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "orders-offers.spec.ts",
@@ -51,6 +55,10 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "pickup-collect.spec.ts",
   "vouchers.spec.ts",
   "card-add-to-cart.spec.ts",
+  "security-headers.spec.ts",
+  "security-settings.spec.ts",
+  "forms-activation.spec.ts",
+  "faza18a-capturi.spec.ts",
   "checkout-refusals.spec.ts",
   "content.spec.ts",
   "content16c.spec.ts",

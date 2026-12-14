@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -13,6 +13,8 @@ import { authErrorMessage, authPost } from "@/lib/auth-client";
 import { getMessages } from "@/messages";
 import { AuthField, describedBy } from "./auth-field";
 import { FormAlert } from "./form-alert";
+import { navigateTo } from "@/lib/sensitive-path";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().auth;
 
@@ -65,8 +67,7 @@ export function LoginForm({
         // se reia la prima operație pe coș (rețea de siguranță în server actions)
       }
       resetCart();
-      router.replace(nextPath ?? "/cont");
-      router.refresh();
+      if (!navigateTo(router, nextPath ?? "/cont", { replace: true })) router.refresh();
       return;
     }
     setNotVerified(result.code === "EMAIL_NOT_VERIFIED");
@@ -96,61 +97,63 @@ export function LoginForm({
       aria-busy={isSubmitting}
       className="flex flex-col gap-4"
     >
-      {sessionExpired && !formError ? (
-        <FormAlert tone="error" focusOnShow={false}>
-          {getMessages().admin.session.expired}
-        </FormAlert>
-      ) : null}
-      {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
-      {info ? <FormAlert tone="success">{info}</FormAlert> : null}
+      <UntilActive>
+        {sessionExpired && !formError ? (
+          <FormAlert tone="error" focusOnShow={false}>
+            {getMessages().admin.session.expired}
+          </FormAlert>
+        ) : null}
+        {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
+        {info ? <FormAlert tone="success">{info}</FormAlert> : null}
 
-      <AuthField id="login-email" label={m.common.email} error={errors.email?.message}>
-        <Input
-          id="login-email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          autoCapitalize="none"
-          spellCheck={false}
-          aria-invalid={errors.email ? true : undefined}
-          aria-describedby={describedBy("login-email", { error: !!errors.email })}
-          {...register("email")}
-        />
-      </AuthField>
+        <AuthField id="login-email" label={m.common.email} error={errors.email?.message}>
+          <Input
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={describedBy("login-email", { error: !!errors.email })}
+            {...register("email")}
+          />
+        </AuthField>
 
-      <AuthField id="login-password" label={m.common.password} error={errors.password?.message}>
-        <PasswordInput
-          id="login-password"
-          autoComplete="current-password"
-          showLabel={m.common.showPassword}
-          hideLabel={m.common.hidePassword}
-          aria-invalid={errors.password ? true : undefined}
-          aria-describedby={describedBy("login-password", { error: !!errors.password })}
-          {...register("password")}
-        />
-      </AuthField>
+        <AuthField id="login-password" label={m.common.password} error={errors.password?.message}>
+          <PasswordInput
+            id="login-password"
+            autoComplete="current-password"
+            showLabel={m.common.showPassword}
+            hideLabel={m.common.hidePassword}
+            aria-invalid={errors.password ? true : undefined}
+            aria-describedby={describedBy("login-password", { error: !!errors.password })}
+            {...register("password")}
+          />
+        </AuthField>
 
-      {notVerified ? (
-        <Button type="button" variant="outline" onClick={resend}>
-          {m.login.resend}
+        {notVerified ? (
+          <Button type="button" variant="outline" onClick={resend}>
+            {m.login.resend}
+          </Button>
+        ) : null}
+
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? m.common.submitting : m.login.submit}
         </Button>
-      ) : null}
 
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? m.common.submitting : m.login.submit}
-      </Button>
-
-      <div className="flex flex-col gap-2 text-body">
-        <Link href="/recuperare-parola" className="text-link underline-offset-4 hover:underline">
-          {m.login.forgot}
-        </Link>
-        <p className="text-ink-secondary">
-          {m.login.noAccount}{" "}
-          <Link href={registerHref} className="text-link underline-offset-4 hover:underline">
-            {m.login.register}
+        <div className="flex flex-col gap-2 text-body">
+          <Link href="/recuperare-parola" className="text-link underline-offset-4 hover:underline">
+            {m.login.forgot}
           </Link>
-        </p>
-      </div>
+          <p className="text-ink-secondary">
+            {m.login.noAccount}{" "}
+            <Link href={registerHref} className="text-link underline-offset-4 hover:underline">
+              {m.login.register}
+            </Link>
+          </p>
+        </div>
+      </UntilActive>
     </form>
   );
 }

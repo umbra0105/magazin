@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { WishlistButton } from "../account/wishlist-button";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { StoreButton, StorePill, type StorePillTone } from "@ecom/ui";

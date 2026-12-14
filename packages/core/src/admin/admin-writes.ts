@@ -1,4 +1,4 @@
-import { ValidationError } from "@ecom/shared";
+import { ForbiddenError, ValidationError } from "@ecom/shared";
 import { createWithAudit, type AuditActor, type AuditedActionSpec } from "../audit/with-audit";
 import type { AuditService } from "../audit/audit-service";
 import type { BrandingService, SaveBrandingResult } from "../branding/branding-service";
@@ -9,7 +9,13 @@ import type {
   IntegrationService,
 } from "../integrations/integration-service";
 import type { DeniedAttempt } from "../rbac/can";
-import { getSettingSchema, type SettingKey } from "../settings/registry";
+import type { PermissionKey } from "../rbac/catalog";
+import {
+  SECURITY_WRITE_MAX,
+  getSettingSchema,
+  isSecuritySettingKey,
+  type SettingKey,
+} from "../settings/registry";
 import type { SettingsService } from "../settings/settings-service";
 import { CATALOG_TAG } from "../catalog/catalog-support";
 import { STOREFRONT_CHROME_TAG } from "../storefront/revalidation";
@@ -25,6 +31,11 @@ export interface AdminWriteDeps {
    * footer, meniu) și în paginile de catalog, deci o scriere reușită invalidează ambele; un eșec al invalidării nu anulează scrierea.
    */
   invalidate?: (tags: readonly string[]) => Promise<void> | void;
+}
+
+/** Cine scrie o setare. Pentru cheile de securitate trebuie să poată dovedi permisiunea (`can`); fără ea, refuz. */
+export interface SettingActor extends AuditActor {
+  can?: (permission: PermissionKey) => boolean;
 }
 
 export interface SaveIntegrationCommand {
@@ -83,13 +94,21 @@ export function createAdminWrites(deps: AdminWriteDeps) {
     return key as SettingKey;
   };
 
-  const updateSetting = audited<{ key: string; value: unknown }, unknown>(
+  /**
+   * Forma valorii în jurnal. Jurnalul maschează după NUMELE câmpului («password», «verification»…), deci la cheile de
+   * securitate (niciuna secretă) valoarea stă sub `value`, ca să se vadă ce a fost și ce e; cheia e în `entityId`.
+   */
+  const auditView = (key: string, value: unknown) =>
+    isSecuritySettingKey(key) ? { value } : { [key]: value };
+
+  const writeSetting = audited<{ key: string; value: unknown }, unknown>(
     {
       action: "settings.update",
       entity: "setting",
       entityId: (input) => input.key,
-      before: async (input) => ({ [input.key]: await settings.get(requireSettingKey(input.key)) }),
-      after: (stored, input) => ({ [input.key]: stored }),
+      before: async (input) =>
+        auditView(input.key, await settings.get(requireSettingKey(input.key))),
+      after: (stored, input) => auditView(input.key, stored),
     },
     // `set` validează cu schema din registru și întoarce valoarea stocată (normalizată).
     async (input) => {
@@ -98,6 +117,21 @@ export function createAdminWrites(deps: AdminWriteDeps) {
       return stored;
     },
   );
+
+  /** Singura cale de scriere din admin: cheile de securitate cer `settings.security.write`, oricine ar apela. */
+  const updateSetting = async (
+    input: { key: string; value: unknown },
+    actor: SettingActor,
+  ): Promise<unknown> => {
+    if (isSecuritySettingKey(input.key) && !actor.can?.("settings.security.write")) {
+      throw new ForbiddenError("settings.security.write");
+    }
+    const max = SECURITY_WRITE_MAX[input.key];
+    if (max !== undefined && typeof input.value === "number" && input.value > max) {
+      throw new ValidationError(`Valoare invalidă pentru setarea ${input.key}: cel mult ${max}`);
+    }
+    return writeSetting(input, { id: actor.id, label: actor.label });
+  };
 
   const setFeatureFlag = audited<{ key: FeatureKey; enabled: boolean }, { enabled: boolean }>(
     {

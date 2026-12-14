@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { getMessages } from "@/messages";
 
 const m = getMessages().storefront.catalog.breadcrumbs;

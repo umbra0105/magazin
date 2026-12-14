@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/store-link";
 import type { PageDiagram, PageDocument, ListedProduct } from "@ecom/core";
 import { StoreImage } from "@ecom/ui";
 import { formatPrice, type StorefrontFormat } from "@/lib/storefront-catalog";

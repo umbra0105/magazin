@@ -1,7 +1,13 @@
 "use server";
 
 import { z } from "zod";
-import { FEATURE_KEYS } from "@ecom/core";
+import {
+  FEATURE_KEYS,
+  can,
+  isSecuritySettingKey,
+  type PermissionKey,
+  type PermissionSubject,
+} from "@ecom/core";
 import { getAdminWrites } from "@/lib/admin-writes";
 import { withPermission } from "@/lib/session";
 
@@ -13,17 +19,30 @@ import { withPermission } from "@/lib/session";
  * Rezultatul nu conține date sensibile.
  */
 
-const actor = (subject: { userId: string; email: string }) => ({
+const actor = (subject: PermissionSubject) => ({
   id: subject.userId,
   label: subject.email,
+  can: (permission: PermissionKey) => can(subject, permission),
 });
 
 const settingInput = z.object({ key: z.string().min(1).max(100), value: z.unknown() });
 
+/** Cheile de securitate (autentificare, importuri, gazde permise, monitorizare) cer în plus permisiunea lor (C-41). */
+const writeSecuritySetting = withPermission(
+  "settings.security.write",
+  async (input: z.infer<typeof settingInput>, subject) => {
+    await getAdminWrites().updateSetting(input, actor(subject));
+    return { ok: true as const };
+  },
+  { action: "settings.update", entity: "setting" },
+);
+
 export const updateSetting = withPermission(
   "settings.write",
   async (input: unknown, subject) => {
-    await getAdminWrites().updateSetting(settingInput.parse(input), actor(subject));
+    const parsed = settingInput.parse(input);
+    if (isSecuritySettingKey(parsed.key)) return writeSecuritySetting(parsed);
+    await getAdminWrites().updateSetting(parsed, actor(subject));
     return { ok: true as const };
   },
   { action: "settings.update", entity: "setting" },

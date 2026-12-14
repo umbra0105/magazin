@@ -1,5 +1,5 @@
 import { Lock } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { Container } from "@ecom/ui";
 import { getMessages } from "@/messages";
 

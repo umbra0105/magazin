@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Dialog, StoreButton } from "@ecom/ui";
 import { cancelReturnAction } from "@/app/(storefront)/cont/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().account.returns;
 
@@ -32,31 +33,33 @@ export function CancelReturnButton({ returnId }: { returnId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <div>
-        <StoreButton type="button" variant="secondary" onClick={() => setOpen(true)}>
-          {m.cancel}
-        </StoreButton>
-      </div>
-      <p role="alert" className="min-h-6 text-tone-problem-fg">
-        {error}
-      </p>
-      <Dialog
-        open={open}
-        onClose={() => setOpen(false)}
-        title={m.cancelTitle}
-        description={m.cancelText}
-        closeLabel={getMessages().account.common.close}
-      >
-        <div className="flex flex-wrap justify-end gap-3">
-          <StoreButton type="button" variant="secondary" onClick={() => setOpen(false)}>
-            {m.cancelNo}
-          </StoreButton>
-          <StoreButton type="button" onClick={run} disabled={pending} data-cancel-confirm>
-            {m.cancelYes}
+    <UntilActive>
+      <div className="flex flex-col gap-2">
+        <div>
+          <StoreButton type="button" variant="secondary" onClick={() => setOpen(true)}>
+            {m.cancel}
           </StoreButton>
         </div>
-      </Dialog>
-    </div>
+        <p role="alert" className="min-h-6 text-tone-problem-fg">
+          {error}
+        </p>
+        <Dialog
+          open={open}
+          onClose={() => setOpen(false)}
+          title={m.cancelTitle}
+          description={m.cancelText}
+          closeLabel={getMessages().account.common.close}
+        >
+          <div className="flex flex-wrap justify-end gap-3">
+            <StoreButton type="button" variant="secondary" onClick={() => setOpen(false)}>
+              {m.cancelNo}
+            </StoreButton>
+            <StoreButton type="button" onClick={run} disabled={pending} data-cancel-confirm>
+              {m.cancelYes}
+            </StoreButton>
+          </div>
+        </Dialog>
+      </div>
+    </UntilActive>
   );
 }

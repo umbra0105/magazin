@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/store-link";
 import type { ReactNode } from "react";
 
 /** O legătură scrisă de administrator (meniu sau buton de bloc), cu adresa deja verificată pe server. */

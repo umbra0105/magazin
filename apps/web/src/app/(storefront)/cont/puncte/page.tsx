@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { customerLoyaltyOverview, type LoyaltyHistoryRow } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { pluralRo } from "@ecom/shared";

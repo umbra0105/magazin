@@ -1,5 +1,5 @@
 import { Heart, Phone, ShoppingBag, User } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import type { ReactNode } from "react";
 import { Container, StoreSearch, cn, storeButtonVariants } from "@ecom/ui";
 import { HeaderSearch } from "./header-search";

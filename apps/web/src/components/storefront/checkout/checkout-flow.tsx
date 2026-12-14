@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { legalPath } from "@ecom/shared/legal";
@@ -25,6 +25,8 @@ import { PointsChoice } from "./points-choice";
 import { applyCoupon, removeCoupon } from "../cart/cart-store";
 import { CouponField } from "../cart/coupon-field";
 import { VoucherChoice } from "./voucher-choice";
+import { navigateTo } from "@/lib/sensitive-path";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().storefront.checkout;
 const md = getMessages().digital.checkout;
@@ -527,7 +529,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
           window.location.assign(result.redirect);
           return;
         }
-        router.push("/comanda/confirmare");
+        navigateTo(router, "/comanda/confirmare");
         return;
       }
       setProblem(result.message);
@@ -801,767 +803,773 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
       className="grid gap-8 lg:grid-cols-12 lg:items-start"
       data-checkout-form
     >
-      <div className="flex min-w-0 flex-col gap-4 lg:col-span-7 xl:col-span-8">
-        {stepShell(
-          "contact",
-          <>
-            <p className="text-ink-secondary">{m.contactLede}</p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field id={`${base}-email`} label={m.fields.email} error={errors["email"]}>
-                {(a) => (
-                  <input
-                    {...a}
-                    name="email"
-                    type="text"
-                    inputMode="email"
-                    autoComplete="email"
-                    value={values.email}
-                    onChange={(e) => set({ email: e.target.value })}
-                    className={FIELD}
-                  />
-                )}
-              </Field>
-              <Field id={`${base}-phone`} label={m.fields.phone} error={errors["phone"]}>
-                {(a) => (
-                  <input
-                    {...a}
-                    name="phone"
-                    type="text"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    value={values.phone}
-                    onChange={(e) => set({ phone: e.target.value })}
-                    className={FIELD}
-                  />
-                )}
-              </Field>
-            </div>
-            <p
-              className="text-sm text-ink-secondary"
-              data-account-note={props.accountEmail ? "" : undefined}
-            >
-              {props.digital.present && props.accountEmail
-                ? md.accountNote(props.accountEmail)
-                : m.guestNote}
-            </p>
-            {props.digital.only ? (
-              <p className="text-sm text-ink-secondary" data-digital-only-note>
-                {md.onlyDigitalNote}
-              </p>
-            ) : null}
-            {continueButton("contact")}
-          </>,
-        )}
-        {props.digital.only
-          ? null
-          : stepShell(
-              "delivery",
-              <>
-                {addressFields(values, (patch) => set(patch), "delivery", "")}
-                {continueButton("delivery")}
-              </>,
-            )}
-        {props.digital.only
-          ? null
-          : stepShell(
-              "shipping",
-              <>
-                <p className="text-ink-secondary">{m.shippingLede}</p>
-                {previewing && !preview ? <p role="status">{m.shippingLoading}</p> : null}
-                {previewProblem ? (
-                  <p role="alert" className="text-tone-problem-fg">
-                    {previewProblem}
-                  </p>
-                ) : null}
-                {preview?.fallbackUsed ? (
-                  <p
-                    className="rounded-card bg-tone-info-bg px-4 py-3 text-sm text-tone-info-fg"
-                    data-shipping-fallback
-                  >
-                    {m.shippingFallback}
-                  </p>
-                ) : null}
-                {preview?.incomplete ? (
-                  <p className="text-sm text-ink-secondary">{m.shippingIncomplete}</p>
-                ) : null}
-                <fieldset
-                  className="flex flex-col gap-3"
-                  aria-describedby={errors["offerCode"] ? `${base}-offerCode-error` : undefined}
-                >
-                  <legend className="sr-only">{m.steps.shipping}</legend>
-                  {preview?.offers.map((offer, index) => (
-                    <label
-                      key={offer.code}
-                      data-offer={offer.code}
-                      className={cn(
-                        "flex min-h-14 cursor-pointer items-start gap-4 rounded-card border px-4 py-3",
-                        values.offerCode === offer.code
-                          ? "border-brand bg-card"
-                          : "border-line-control",
-                      )}
-                    >
-                      <input
-                        id={index === 0 ? `${base}-offerCode` : undefined}
-                        type="radio"
-                        name="shippingOffer"
-                        value={offer.code}
-                        checked={values.offerCode === offer.code}
-                        onChange={() => {
-                          set({ offerCode: offer.code });
-                          void refresh({ offerCode: offer.code });
-                        }}
-                        className="mt-1 size-5 shrink-0 accent-brand"
-                      />
-                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="flex flex-wrap items-center gap-2 font-semibold">
-                          {offer.label}
-                          {offer.demo ? <StorePill tone="warning">{m.demoBadge}</StorePill> : null}
-                        </span>
-                        {offer.daysText ? (
-                          <span className="text-sm text-ink-secondary">{offer.daysText}</span>
-                        ) : null}
-                        {offer.addressLine ? (
-                          <span className="text-sm" data-offer-address>
-                            {offer.addressLine}
-                          </span>
-                        ) : null}
-                        {offer.hoursLine ? (
-                          <span className="text-sm" data-offer-hours>
-                            {offer.hoursLine}
-                          </span>
-                        ) : null}
-                        {offer.demo ? (
-                          <span className="text-sm text-ink-secondary">{m.demoNote}</span>
-                        ) : null}
-                      </span>
-                      <span
-                        className={cn(
-                          "shrink-0 font-semibold tabular-nums",
-                          offer.free && "text-tone-success-fg",
-                        )}
-                      >
-                        {offer.priceText}
-                      </span>
-                    </label>
-                  ))}
-                </fieldset>
-                {errors["offerCode"] ? (
-                  <p
-                    id={`${base}-offerCode-error`}
-                    role="alert"
-                    className="text-sm text-tone-problem-fg"
-                  >
-                    {errors["offerCode"]}
-                  </p>
-                ) : null}
-                {preview?.leadTimeText ? (
-                  <p className="text-sm font-medium">{preview.leadTimeText}</p>
-                ) : null}
-                {isPickup ? null : (
-                  // «la nivelul solului» e un mesaj despre livrare: nu se arată la ridicarea personală
-                  <p className="text-sm text-ink-secondary" data-ground-notice>
-                    {chosenOffer?.kind === "pallet" ? m.palletNotice : props.groundNotice}
-                  </p>
-                )}
-                {continueButton("shipping")}
-              </>,
-            )}
-        {stepShell(
-          "billing",
-          <>
-            {props.digital.only ? (
-              <p className="text-ink-secondary" data-digital-billing-lede>
-                {md.billingLede}
-              </p>
-            ) : (
-              <fieldset className="flex min-w-0 flex-col gap-3">
-                <legend className="sr-only">{m.steps.billing}</legend>
-                <label className="flex min-h-11 items-center gap-3">
-                  <input
-                    type="radio"
-                    name="billing"
-                    checked={values.billingSame}
-                    onChange={() => set({ billingSame: true })}
-                    className="size-5 accent-brand"
-                  />
-                  {isPickup ? m.billingSamePickup : m.billingSame}
-                </label>
-                <label className="flex min-h-11 items-center gap-3">
-                  <input
-                    type="radio"
-                    name="billing"
-                    checked={!values.billingSame}
-                    onChange={() => set({ billingSame: false })}
-                    className="size-5 accent-brand"
-                  />
-                  {m.billingOther}
-                </label>
-              </fieldset>
-            )}
-            {values.billingSame && !props.digital.only
-              ? null
-              : addressFields(values.billing, setBilling, "billing", "billing")}
-            <label className="flex min-h-11 items-center gap-3">
-              <input
-                type="checkbox"
-                checked={values.isCompany}
-                onChange={(e) => {
-                  set({ isCompany: e.target.checked });
-                  setCui({ kind: "idle" });
-                  void refresh({ isCompany: e.target.checked });
-                }}
-                className="size-5 accent-brand"
-              />
-              {m.companyToggle}
-            </label>
-            {values.isCompany ? (
+      <UntilActive>
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-7 xl:col-span-8">
+          {stepShell(
+            "contact",
+            <>
+              <p className="text-ink-secondary">{m.contactLede}</p>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field
-                  id={`${base}-vatId`}
-                  label={m.fields.vatId}
-                  help={m.fields.vatHelp}
-                  error={errors["vatId"]}
-                >
+                <Field id={`${base}-email`} label={m.fields.email} error={errors["email"]}>
                   {(a) => (
                     <input
                       {...a}
-                      name="vatId"
+                      name="email"
                       type="text"
-                      autoComplete="off"
-                      value={values.vatId}
-                      onChange={(e) => {
-                        set({ vatId: e.target.value });
-                        setCui({ kind: "idle" });
-                      }}
+                      inputMode="email"
+                      autoComplete="email"
+                      value={values.email}
+                      onChange={(e) => set({ email: e.target.value })}
                       className={FIELD}
                     />
                   )}
                 </Field>
-                <div className="flex items-end">
-                  <StoreButton
-                    type="button"
-                    variant="secondary"
-                    disabled={cui.kind === "checking"}
-                    onClick={() => void checkCui()}
-                    data-cui-check
-                  >
-                    {cui.kind === "checking" ? m.cuiChecking : m.cuiCheck}
-                  </StoreButton>
-                </div>
-                <Field
-                  id={`${base}-companyName`}
-                  label={m.fields.company}
-                  error={errors["companyName"]}
-                  className="sm:col-span-2"
-                >
+                <Field id={`${base}-phone`} label={m.fields.phone} error={errors["phone"]}>
                   {(a) => (
                     <input
                       {...a}
-                      name="companyName"
+                      name="phone"
                       type="text"
-                      autoComplete="organization"
-                      value={values.companyName}
-                      onChange={(e) => set({ companyName: e.target.value })}
+                      inputMode="tel"
+                      autoComplete="tel"
+                      value={values.phone}
+                      onChange={(e) => set({ phone: e.target.value })}
                       className={FIELD}
                     />
                   )}
                 </Field>
-                <Field
-                  id={`${base}-tradeRegisterNo`}
-                  label={m.fields.tradeRegisterNo}
-                  className="sm:col-span-2"
-                >
-                  {(a) => (
-                    <input
-                      {...a}
-                      name="tradeRegisterNo"
-                      type="text"
-                      autoComplete="off"
-                      value={values.tradeRegisterNo}
-                      onChange={(e) => set({ tradeRegisterNo: e.target.value })}
-                      className={FIELD}
-                    />
-                  )}
-                </Field>
-                <div className="text-sm sm:col-span-2" role="status" data-cui-state={cui.kind}>
-                  {cui.kind === "verified" ? (
-                    <p>
-                      {m.cuiVerified(cui.name)}{" "}
-                      <button
-                        type="button"
-                        className="underline underline-offset-4"
-                        onClick={() => set({ companyName: cui.name })}
-                      >
-                        {m.useCompanyName}
-                      </button>
-                    </p>
-                  ) : null}
-                  {cui.kind === "unverified" ? <p>{m.cuiUnverified}</p> : null}
-                  {cui.kind === "error" ? (
-                    <p className="text-tone-problem-fg">{cui.message}</p>
-                  ) : null}
-                </div>
               </div>
-            ) : null}
-            {continueButton("billing")}
-          </>,
-        )}
-        {stepShell(
-          "payment",
-          <>
-            <p className="text-ink-secondary">{m.paymentLede}</p>
-            {preview?.loyalty?.blockedText ? (
-              <div className="flex flex-col items-start gap-2" data-points-blocked>
-                <p className="text-sm">{preview.loyalty.blockedText}</p>
-                <StoreButton type="button" variant="secondary" onClick={removeVoucher}>
-                  {m.voucher.dropVoucher}
-                </StoreButton>
-              </div>
-            ) : null}
-            {preview?.loyalty?.redeem ? (
-              <PointsChoice
-                id={`${base}-loyaltyPoints`}
-                redeem={preview.loyalty.redeem}
-                value={values.loyaltyPoints}
-                appliedText={preview.loyalty.appliedText}
-                pending={pointsPending}
-                onChange={choosePoints}
-              />
-            ) : null}
-            {preview?.voucher?.offered ? (
-              <VoucherChoice
-                id={`${base}-voucherCode`}
-                appliedText={preview.voucher.appliedText}
-                errorText={voucherProblem ?? preview.voucher.errorText}
-                pointsChosen={values.loyaltyPoints > 0}
-                pending={previewing}
-                onApply={applyVoucher}
-                onRemove={removeVoucher}
-                onDropPoints={() => choosePoints(0)}
-              />
-            ) : null}
-            <fieldset className="flex min-w-0 flex-col gap-3">
-              <legend className="sr-only">{m.steps.payment}</legend>
-              {preview?.methods?.map((entry, index) => (
-                <label
-                  key={entry.method}
-                  data-method={entry.method}
-                  data-available={entry.available}
-                  className={cn(
-                    "flex min-h-14 items-start gap-4 rounded-card border px-4 py-3",
-                    entry.available ? "cursor-pointer" : "cursor-not-allowed opacity-80",
-                    values.paymentMethod === entry.method
-                      ? "border-brand bg-card"
-                      : "border-line-control",
-                  )}
-                >
-                  <input
-                    id={index === 0 ? `${base}-paymentMethod` : undefined}
-                    type="radio"
-                    name="paymentMethod"
-                    value={entry.method}
-                    disabled={!entry.available}
-                    checked={values.paymentMethod === entry.method}
-                    onChange={() => {
-                      set({ paymentMethod: entry.method });
-                      void refresh({ paymentMethod: entry.method });
-                    }}
-                    className="mt-1 size-5 shrink-0 accent-brand"
-                  />
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="flex flex-wrap items-center gap-2 font-semibold">
-                      {entry.label}
-                      {entry.available ? null : (
-                        <StorePill tone="problem">{m.unavailable}</StorePill>
-                      )}
-                    </span>
-                    <span className="text-sm text-ink-secondary">
-                      {entry.available ? entry.helpText : entry.reasonText}
-                    </span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-            {errors["paymentMethod"] ? (
-              <p role="alert" className="text-sm text-tone-problem-fg">
-                {errors["paymentMethod"]}
-              </p>
-            ) : null}
-            {props.giftVoucher ? (
-              <p className="text-sm text-ink-secondary" data-gift-voucher-note>
-                {m.voucher.accessNote}
-              </p>
-            ) : null}
-            {props.digital.present && !props.giftVoucher?.only && values.paymentMethod ? (
               <p
                 className="text-sm text-ink-secondary"
-                data-digital-access-note={values.paymentMethod}
+                data-account-note={props.accountEmail ? "" : undefined}
               >
-                {values.paymentMethod === "cod"
-                  ? md.accessCod
-                  : values.paymentMethod === "bank_transfer"
-                    ? md.accessTransfer
-                    : md.accessCard}
+                {props.digital.present && props.accountEmail
+                  ? md.accountNote(props.accountEmail)
+                  : m.guestNote}
               </p>
-            ) : null}
-            {values.paymentMethod === "bank_transfer" ? (
-              <div className="rounded-card bg-card p-4 text-sm" data-bank-details>
-                <p className="font-semibold">{m.bankTitle}</p>
-                {props.bank ? (
-                  <dl className="mt-2 grid gap-1">
-                    <div className="flex gap-2">
-                      <dt className="text-ink-secondary">{m.bankHolder}:</dt>
-                      <dd>{props.bank.holder}</dd>
-                    </div>
-                    <div className="flex gap-2">
-                      <dt className="text-ink-secondary">{m.bankName}:</dt>
-                      <dd>{props.bank.bankName}</dd>
-                    </div>
-                    <div className="flex gap-2">
-                      <dt className="text-ink-secondary">{m.bankIban}:</dt>
-                      <dd className="font-mono">{props.bank.iban}</dd>
-                    </div>
-                  </dl>
-                ) : (
-                  <p className="mt-2">{m.bankMissing}</p>
-                )}
-                <p className="mt-3 text-ink-secondary">{m.bankReference}</p>
-                <p className="mt-1 text-ink-secondary">{m.bankDeadline(props.transferDeadline)}</p>
-              </div>
-            ) : null}
-            {continueButton("payment")}
-          </>,
-        )}
-        {stepShell(
-          "review",
-          <>
-            <p className="text-ink-secondary">{m.reviewLede}</p>
-            {totals?.voucher ? (
-              <p className="font-medium" data-review-voucher>
-                {totals.voucher.label}: {totals.voucher.amountText}. {m.voucher.payable}:{" "}
-                {totals.voucher.payableText}
-              </p>
-            ) : null}
-            {preview?.loyalty?.appliedText ? (
-              <p className="font-medium" data-review-points>
-                {preview.loyalty.appliedText}
-              </p>
-            ) : null}
-            {pickupFrom ? (
-              <p className="font-medium" data-review-pickup>
-                {pickupFrom}
-              </p>
-            ) : null}
-            <Field id={`${base}-note`} label={m.fields.note}>
-              {(a) => (
-                <textarea
-                  {...a}
-                  name="note"
-                  maxLength={1000}
-                  value={values.note}
-                  onChange={(e) => set({ note: e.target.value })}
-                  className={TEXTAREA}
-                />
+              {props.digital.only ? (
+                <p className="text-sm text-ink-secondary" data-digital-only-note>
+                  {md.onlyDigitalNote}
+                </p>
+              ) : null}
+              {continueButton("contact")}
+            </>,
+          )}
+          {props.digital.only
+            ? null
+            : stepShell(
+                "delivery",
+                <>
+                  {addressFields(values, (patch) => set(patch), "delivery", "")}
+                  {continueButton("delivery")}
+                </>,
               )}
-            </Field>
-            {props.digital.only ? null : (
-              <div className="flex flex-col gap-2">
-                <label className="flex min-h-11 items-start gap-3">
-                  <input
-                    type="checkbox"
-                    name="installRequested"
-                    checked={values.installRequested}
-                    onChange={(e) => set({ installRequested: e.target.checked })}
-                    className="mt-1 size-5 shrink-0 accent-brand"
-                  />
-                  <span>
-                    <span className="block font-medium">{m.installLabel}</span>
-                    <span className="block text-sm text-ink-secondary">{m.installHelp}</span>
-                  </span>
-                </label>
-                {values.installRequested ? (
-                  <Field id={`${base}-installNote`} label={m.fields.installNote}>
+          {props.digital.only
+            ? null
+            : stepShell(
+                "shipping",
+                <>
+                  <p className="text-ink-secondary">{m.shippingLede}</p>
+                  {previewing && !preview ? <p role="status">{m.shippingLoading}</p> : null}
+                  {previewProblem ? (
+                    <p role="alert" className="text-tone-problem-fg">
+                      {previewProblem}
+                    </p>
+                  ) : null}
+                  {preview?.fallbackUsed ? (
+                    <p
+                      className="rounded-card bg-tone-info-bg px-4 py-3 text-sm text-tone-info-fg"
+                      data-shipping-fallback
+                    >
+                      {m.shippingFallback}
+                    </p>
+                  ) : null}
+                  {preview?.incomplete ? (
+                    <p className="text-sm text-ink-secondary">{m.shippingIncomplete}</p>
+                  ) : null}
+                  <fieldset
+                    className="flex flex-col gap-3"
+                    aria-describedby={errors["offerCode"] ? `${base}-offerCode-error` : undefined}
+                  >
+                    <legend className="sr-only">{m.steps.shipping}</legend>
+                    {preview?.offers.map((offer, index) => (
+                      <label
+                        key={offer.code}
+                        data-offer={offer.code}
+                        className={cn(
+                          "flex min-h-14 cursor-pointer items-start gap-4 rounded-card border px-4 py-3",
+                          values.offerCode === offer.code
+                            ? "border-brand bg-card"
+                            : "border-line-control",
+                        )}
+                      >
+                        <input
+                          id={index === 0 ? `${base}-offerCode` : undefined}
+                          type="radio"
+                          name="shippingOffer"
+                          value={offer.code}
+                          checked={values.offerCode === offer.code}
+                          onChange={() => {
+                            set({ offerCode: offer.code });
+                            void refresh({ offerCode: offer.code });
+                          }}
+                          className="mt-1 size-5 shrink-0 accent-brand"
+                        />
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span className="flex flex-wrap items-center gap-2 font-semibold">
+                            {offer.label}
+                            {offer.demo ? (
+                              <StorePill tone="warning">{m.demoBadge}</StorePill>
+                            ) : null}
+                          </span>
+                          {offer.daysText ? (
+                            <span className="text-sm text-ink-secondary">{offer.daysText}</span>
+                          ) : null}
+                          {offer.addressLine ? (
+                            <span className="text-sm" data-offer-address>
+                              {offer.addressLine}
+                            </span>
+                          ) : null}
+                          {offer.hoursLine ? (
+                            <span className="text-sm" data-offer-hours>
+                              {offer.hoursLine}
+                            </span>
+                          ) : null}
+                          {offer.demo ? (
+                            <span className="text-sm text-ink-secondary">{m.demoNote}</span>
+                          ) : null}
+                        </span>
+                        <span
+                          className={cn(
+                            "shrink-0 font-semibold tabular-nums",
+                            offer.free && "text-tone-success-fg",
+                          )}
+                        >
+                          {offer.priceText}
+                        </span>
+                      </label>
+                    ))}
+                  </fieldset>
+                  {errors["offerCode"] ? (
+                    <p
+                      id={`${base}-offerCode-error`}
+                      role="alert"
+                      className="text-sm text-tone-problem-fg"
+                    >
+                      {errors["offerCode"]}
+                    </p>
+                  ) : null}
+                  {preview?.leadTimeText ? (
+                    <p className="text-sm font-medium">{preview.leadTimeText}</p>
+                  ) : null}
+                  {isPickup ? null : (
+                    // «la nivelul solului» e un mesaj despre livrare: nu se arată la ridicarea personală
+                    <p className="text-sm text-ink-secondary" data-ground-notice>
+                      {chosenOffer?.kind === "pallet" ? m.palletNotice : props.groundNotice}
+                    </p>
+                  )}
+                  {continueButton("shipping")}
+                </>,
+              )}
+          {stepShell(
+            "billing",
+            <>
+              {props.digital.only ? (
+                <p className="text-ink-secondary" data-digital-billing-lede>
+                  {md.billingLede}
+                </p>
+              ) : (
+                <fieldset className="flex min-w-0 flex-col gap-3">
+                  <legend className="sr-only">{m.steps.billing}</legend>
+                  <label className="flex min-h-11 items-center gap-3">
+                    <input
+                      type="radio"
+                      name="billing"
+                      checked={values.billingSame}
+                      onChange={() => set({ billingSame: true })}
+                      className="size-5 accent-brand"
+                    />
+                    {isPickup ? m.billingSamePickup : m.billingSame}
+                  </label>
+                  <label className="flex min-h-11 items-center gap-3">
+                    <input
+                      type="radio"
+                      name="billing"
+                      checked={!values.billingSame}
+                      onChange={() => set({ billingSame: false })}
+                      className="size-5 accent-brand"
+                    />
+                    {m.billingOther}
+                  </label>
+                </fieldset>
+              )}
+              {values.billingSame && !props.digital.only
+                ? null
+                : addressFields(values.billing, setBilling, "billing", "billing")}
+              <label className="flex min-h-11 items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={values.isCompany}
+                  onChange={(e) => {
+                    set({ isCompany: e.target.checked });
+                    setCui({ kind: "idle" });
+                    void refresh({ isCompany: e.target.checked });
+                  }}
+                  className="size-5 accent-brand"
+                />
+                {m.companyToggle}
+              </label>
+              {values.isCompany ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field
+                    id={`${base}-vatId`}
+                    label={m.fields.vatId}
+                    help={m.fields.vatHelp}
+                    error={errors["vatId"]}
+                  >
                     {(a) => (
-                      <textarea
+                      <input
                         {...a}
-                        name="installNote"
-                        maxLength={1000}
-                        value={values.installNote}
-                        onChange={(e) => set({ installNote: e.target.value })}
-                        className={TEXTAREA}
+                        name="vatId"
+                        type="text"
+                        autoComplete="off"
+                        value={values.vatId}
+                        onChange={(e) => {
+                          set({ vatId: e.target.value });
+                          setCui({ kind: "idle" });
+                        }}
+                        className={FIELD}
                       />
                     )}
                   </Field>
-                ) : null}
-              </div>
-            )}
-            {props.digital.present && props.digitalConsent ? (
-              <div className="flex flex-col gap-2" data-digital-consent>
-                <p className="font-medium">{md.consentTitle}</p>
-                <label className="flex min-h-11 items-start gap-3">
-                  <input
-                    id={`${base}-digitalConsent`}
-                    type="checkbox"
-                    name="digitalConsent"
-                    checked={values.digitalConsent}
-                    aria-invalid={errors["digitalConsent"] ? true : undefined}
-                    aria-describedby={
-                      errors["digitalConsent"] ? `${base}-digitalConsent-error` : undefined
-                    }
-                    onChange={(e) => set({ digitalConsent: e.target.checked })}
-                    className="mt-1 size-5 shrink-0 accent-brand"
-                  />
-                  <span data-digital-consent-text>{props.digitalConsent.text}</span>
-                </label>
-                {errors["digitalConsent"] ? (
-                  <p
-                    id={`${base}-digitalConsent-error`}
-                    role="alert"
-                    className="text-sm text-tone-problem-fg"
+                  <div className="flex items-end">
+                    <StoreButton
+                      type="button"
+                      variant="secondary"
+                      disabled={cui.kind === "checking"}
+                      onClick={() => void checkCui()}
+                      data-cui-check
+                    >
+                      {cui.kind === "checking" ? m.cuiChecking : m.cuiCheck}
+                    </StoreButton>
+                  </div>
+                  <Field
+                    id={`${base}-companyName`}
+                    label={m.fields.company}
+                    error={errors["companyName"]}
+                    className="sm:col-span-2"
                   >
-                    {errors["digitalConsent"]}
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-            {giftConsent ? (
-              <div className="flex flex-col gap-2" data-voucher-consent>
-                <p className="font-medium">{m.voucher.consentTitle}</p>
-                <label className="flex min-h-11 items-start gap-3">
-                  <input
-                    id={`${base}-voucherConsent`}
-                    type="checkbox"
-                    name="voucherConsent"
-                    checked={values.voucherConsent}
-                    aria-invalid={errors["voucherConsent"] ? true : undefined}
-                    aria-describedby={
-                      errors["voucherConsent"] ? `${base}-voucherConsent-error` : undefined
-                    }
-                    onChange={(e) => set({ voucherConsent: e.target.checked })}
-                    className="mt-1 size-5 shrink-0 accent-brand"
-                  />
-                  <span data-voucher-consent-text>{giftConsent.text}</span>
-                </label>
-                {errors["voucherConsent"] ? (
-                  <p
-                    id={`${base}-voucherConsent-error`}
-                    role="alert"
-                    className="text-sm text-tone-problem-fg"
+                    {(a) => (
+                      <input
+                        {...a}
+                        name="companyName"
+                        type="text"
+                        autoComplete="organization"
+                        value={values.companyName}
+                        onChange={(e) => set({ companyName: e.target.value })}
+                        className={FIELD}
+                      />
+                    )}
+                  </Field>
+                  <Field
+                    id={`${base}-tradeRegisterNo`}
+                    label={m.fields.tradeRegisterNo}
+                    className="sm:col-span-2"
                   >
-                    {errors["voucherConsent"]}
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-            {props.newsletterOffer ? (
-              <div className="flex flex-col gap-2" data-newsletter-optin>
-                <label className="flex min-h-11 items-start gap-3">
-                  <input
-                    id={`${base}-newsletter`}
-                    type="checkbox"
-                    name="newsletter"
-                    checked={values.newsletter}
-                    aria-describedby={`${base}-newsletter-help`}
-                    onChange={(e) => set({ newsletter: e.target.checked })}
-                    className="mt-1 size-5 shrink-0 accent-brand"
-                  />
-                  <span data-newsletter-optin-text>{mn.label}</span>
-                </label>
-                <p id={`${base}-newsletter-help`} className="text-sm text-ink-secondary">
-                  {mn.help}
-                </p>
-              </div>
-            ) : null}
-            <div className="flex flex-col gap-2">
-              <label className="flex min-h-11 items-start gap-3">
-                <input
-                  id={`${base}-consent`}
-                  type="checkbox"
-                  name="consent"
-                  checked={values.consent}
-                  aria-invalid={errors["consent"] ? true : undefined}
-                  aria-describedby={`${base}-consent-links${errors["consent"] ? ` ${base}-consent-error` : ""}`}
-                  onChange={(e) => set({ consent: e.target.checked })}
-                  className="mt-1 size-5 shrink-0 accent-brand"
+                    {(a) => (
+                      <input
+                        {...a}
+                        name="tradeRegisterNo"
+                        type="text"
+                        autoComplete="off"
+                        value={values.tradeRegisterNo}
+                        onChange={(e) => set({ tradeRegisterNo: e.target.value })}
+                        className={FIELD}
+                      />
+                    )}
+                  </Field>
+                  <div className="text-sm sm:col-span-2" role="status" data-cui-state={cui.kind}>
+                    {cui.kind === "verified" ? (
+                      <p>
+                        {m.cuiVerified(cui.name)}{" "}
+                        <button
+                          type="button"
+                          className="underline underline-offset-4"
+                          onClick={() => set({ companyName: cui.name })}
+                        >
+                          {m.useCompanyName}
+                        </button>
+                      </p>
+                    ) : null}
+                    {cui.kind === "unverified" ? <p>{m.cuiUnverified}</p> : null}
+                    {cui.kind === "error" ? (
+                      <p className="text-tone-problem-fg">{cui.message}</p>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
+              {continueButton("billing")}
+            </>,
+          )}
+          {stepShell(
+            "payment",
+            <>
+              <p className="text-ink-secondary">{m.paymentLede}</p>
+              {preview?.loyalty?.blockedText ? (
+                <div className="flex flex-col items-start gap-2" data-points-blocked>
+                  <p className="text-sm">{preview.loyalty.blockedText}</p>
+                  <StoreButton type="button" variant="secondary" onClick={removeVoucher}>
+                    {m.voucher.dropVoucher}
+                  </StoreButton>
+                </div>
+              ) : null}
+              {preview?.loyalty?.redeem ? (
+                <PointsChoice
+                  id={`${base}-loyaltyPoints`}
+                  redeem={preview.loyalty.redeem}
+                  value={values.loyaltyPoints}
+                  appliedText={preview.loyalty.appliedText}
+                  pending={pointsPending}
+                  onChange={choosePoints}
                 />
-                <span>{props.consent.text}</span>
-              </label>
-              <p id={`${base}-consent-links`} className="text-sm text-ink-secondary">
-                <Link
-                  href={legalPath("terms")}
-                  target="_blank"
-                  rel="noopener"
-                  className="underline underline-offset-4"
-                >
-                  {m.consentLinks.terms}
-                </Link>{" "}
-                ·{" "}
-                <Link
-                  href={legalPath("privacy")}
-                  target="_blank"
-                  rel="noopener"
-                  className="underline underline-offset-4"
-                >
-                  {m.consentLinks.privacy}
-                </Link>
-                {props.consent.versioned ? null : ` (${m.draftNotice})`}
-              </p>
-              {errors["consent"] ? (
-                <p
-                  id={`${base}-consent-error`}
-                  role="alert"
-                  className="text-sm text-tone-problem-fg"
-                >
-                  {errors["consent"]}
+              ) : null}
+              {preview?.voucher?.offered ? (
+                <VoucherChoice
+                  id={`${base}-voucherCode`}
+                  appliedText={preview.voucher.appliedText}
+                  errorText={voucherProblem ?? preview.voucher.errorText}
+                  pointsChosen={values.loyaltyPoints > 0}
+                  pending={previewing}
+                  onApply={applyVoucher}
+                  onRemove={removeVoucher}
+                  onDropPoints={() => choosePoints(0)}
+                />
+              ) : null}
+              <fieldset className="flex min-w-0 flex-col gap-3">
+                <legend className="sr-only">{m.steps.payment}</legend>
+                {preview?.methods?.map((entry, index) => (
+                  <label
+                    key={entry.method}
+                    data-method={entry.method}
+                    data-available={entry.available}
+                    className={cn(
+                      "flex min-h-14 items-start gap-4 rounded-card border px-4 py-3",
+                      entry.available ? "cursor-pointer" : "cursor-not-allowed opacity-80",
+                      values.paymentMethod === entry.method
+                        ? "border-brand bg-card"
+                        : "border-line-control",
+                    )}
+                  >
+                    <input
+                      id={index === 0 ? `${base}-paymentMethod` : undefined}
+                      type="radio"
+                      name="paymentMethod"
+                      value={entry.method}
+                      disabled={!entry.available}
+                      checked={values.paymentMethod === entry.method}
+                      onChange={() => {
+                        set({ paymentMethod: entry.method });
+                        void refresh({ paymentMethod: entry.method });
+                      }}
+                      className="mt-1 size-5 shrink-0 accent-brand"
+                    />
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="flex flex-wrap items-center gap-2 font-semibold">
+                        {entry.label}
+                        {entry.available ? null : (
+                          <StorePill tone="problem">{m.unavailable}</StorePill>
+                        )}
+                      </span>
+                      <span className="text-sm text-ink-secondary">
+                        {entry.available ? entry.helpText : entry.reasonText}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+              {errors["paymentMethod"] ? (
+                <p role="alert" className="text-sm text-tone-problem-fg">
+                  {errors["paymentMethod"]}
                 </p>
               ) : null}
-            </div>
-            {problem ? (
-              <p
-                role="alert"
-                className="rounded-card bg-tone-problem-bg px-4 py-3 text-tone-problem-fg"
-                data-checkout-problem
+              {props.giftVoucher ? (
+                <p className="text-sm text-ink-secondary" data-gift-voucher-note>
+                  {m.voucher.accessNote}
+                </p>
+              ) : null}
+              {props.digital.present && !props.giftVoucher?.only && values.paymentMethod ? (
+                <p
+                  className="text-sm text-ink-secondary"
+                  data-digital-access-note={values.paymentMethod}
+                >
+                  {values.paymentMethod === "cod"
+                    ? md.accessCod
+                    : values.paymentMethod === "bank_transfer"
+                      ? md.accessTransfer
+                      : md.accessCard}
+                </p>
+              ) : null}
+              {values.paymentMethod === "bank_transfer" ? (
+                <div className="rounded-card bg-card p-4 text-sm" data-bank-details>
+                  <p className="font-semibold">{m.bankTitle}</p>
+                  {props.bank ? (
+                    <dl className="mt-2 grid gap-1">
+                      <div className="flex gap-2">
+                        <dt className="text-ink-secondary">{m.bankHolder}:</dt>
+                        <dd>{props.bank.holder}</dd>
+                      </div>
+                      <div className="flex gap-2">
+                        <dt className="text-ink-secondary">{m.bankName}:</dt>
+                        <dd>{props.bank.bankName}</dd>
+                      </div>
+                      <div className="flex gap-2">
+                        <dt className="text-ink-secondary">{m.bankIban}:</dt>
+                        <dd className="font-mono">{props.bank.iban}</dd>
+                      </div>
+                    </dl>
+                  ) : (
+                    <p className="mt-2">{m.bankMissing}</p>
+                  )}
+                  <p className="mt-3 text-ink-secondary">{m.bankReference}</p>
+                  <p className="mt-1 text-ink-secondary">
+                    {m.bankDeadline(props.transferDeadline)}
+                  </p>
+                </div>
+              ) : null}
+              {continueButton("payment")}
+            </>,
+          )}
+          {stepShell(
+            "review",
+            <>
+              <p className="text-ink-secondary">{m.reviewLede}</p>
+              {totals?.voucher ? (
+                <p className="font-medium" data-review-voucher>
+                  {totals.voucher.label}: {totals.voucher.amountText}. {m.voucher.payable}:{" "}
+                  {totals.voucher.payableText}
+                </p>
+              ) : null}
+              {preview?.loyalty?.appliedText ? (
+                <p className="font-medium" data-review-points>
+                  {preview.loyalty.appliedText}
+                </p>
+              ) : null}
+              {pickupFrom ? (
+                <p className="font-medium" data-review-pickup>
+                  {pickupFrom}
+                </p>
+              ) : null}
+              <Field id={`${base}-note`} label={m.fields.note}>
+                {(a) => (
+                  <textarea
+                    {...a}
+                    name="note"
+                    maxLength={1000}
+                    value={values.note}
+                    onChange={(e) => set({ note: e.target.value })}
+                    className={TEXTAREA}
+                  />
+                )}
+              </Field>
+              {props.digital.only ? null : (
+                <div className="flex flex-col gap-2">
+                  <label className="flex min-h-11 items-start gap-3">
+                    <input
+                      type="checkbox"
+                      name="installRequested"
+                      checked={values.installRequested}
+                      onChange={(e) => set({ installRequested: e.target.checked })}
+                      className="mt-1 size-5 shrink-0 accent-brand"
+                    />
+                    <span>
+                      <span className="block font-medium">{m.installLabel}</span>
+                      <span className="block text-sm text-ink-secondary">{m.installHelp}</span>
+                    </span>
+                  </label>
+                  {values.installRequested ? (
+                    <Field id={`${base}-installNote`} label={m.fields.installNote}>
+                      {(a) => (
+                        <textarea
+                          {...a}
+                          name="installNote"
+                          maxLength={1000}
+                          value={values.installNote}
+                          onChange={(e) => set({ installNote: e.target.value })}
+                          className={TEXTAREA}
+                        />
+                      )}
+                    </Field>
+                  ) : null}
+                </div>
+              )}
+              {props.digital.present && props.digitalConsent ? (
+                <div className="flex flex-col gap-2" data-digital-consent>
+                  <p className="font-medium">{md.consentTitle}</p>
+                  <label className="flex min-h-11 items-start gap-3">
+                    <input
+                      id={`${base}-digitalConsent`}
+                      type="checkbox"
+                      name="digitalConsent"
+                      checked={values.digitalConsent}
+                      aria-invalid={errors["digitalConsent"] ? true : undefined}
+                      aria-describedby={
+                        errors["digitalConsent"] ? `${base}-digitalConsent-error` : undefined
+                      }
+                      onChange={(e) => set({ digitalConsent: e.target.checked })}
+                      className="mt-1 size-5 shrink-0 accent-brand"
+                    />
+                    <span data-digital-consent-text>{props.digitalConsent.text}</span>
+                  </label>
+                  {errors["digitalConsent"] ? (
+                    <p
+                      id={`${base}-digitalConsent-error`}
+                      role="alert"
+                      className="text-sm text-tone-problem-fg"
+                    >
+                      {errors["digitalConsent"]}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+              {giftConsent ? (
+                <div className="flex flex-col gap-2" data-voucher-consent>
+                  <p className="font-medium">{m.voucher.consentTitle}</p>
+                  <label className="flex min-h-11 items-start gap-3">
+                    <input
+                      id={`${base}-voucherConsent`}
+                      type="checkbox"
+                      name="voucherConsent"
+                      checked={values.voucherConsent}
+                      aria-invalid={errors["voucherConsent"] ? true : undefined}
+                      aria-describedby={
+                        errors["voucherConsent"] ? `${base}-voucherConsent-error` : undefined
+                      }
+                      onChange={(e) => set({ voucherConsent: e.target.checked })}
+                      className="mt-1 size-5 shrink-0 accent-brand"
+                    />
+                    <span data-voucher-consent-text>{giftConsent.text}</span>
+                  </label>
+                  {errors["voucherConsent"] ? (
+                    <p
+                      id={`${base}-voucherConsent-error`}
+                      role="alert"
+                      className="text-sm text-tone-problem-fg"
+                    >
+                      {errors["voucherConsent"]}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+              {props.newsletterOffer ? (
+                <div className="flex flex-col gap-2" data-newsletter-optin>
+                  <label className="flex min-h-11 items-start gap-3">
+                    <input
+                      id={`${base}-newsletter`}
+                      type="checkbox"
+                      name="newsletter"
+                      checked={values.newsletter}
+                      aria-describedby={`${base}-newsletter-help`}
+                      onChange={(e) => set({ newsletter: e.target.checked })}
+                      className="mt-1 size-5 shrink-0 accent-brand"
+                    />
+                    <span data-newsletter-optin-text>{mn.label}</span>
+                  </label>
+                  <p id={`${base}-newsletter-help`} className="text-sm text-ink-secondary">
+                    {mn.help}
+                  </p>
+                </div>
+              ) : null}
+              <div className="flex flex-col gap-2">
+                <label className="flex min-h-11 items-start gap-3">
+                  <input
+                    id={`${base}-consent`}
+                    type="checkbox"
+                    name="consent"
+                    checked={values.consent}
+                    aria-invalid={errors["consent"] ? true : undefined}
+                    aria-describedby={`${base}-consent-links${errors["consent"] ? ` ${base}-consent-error` : ""}`}
+                    onChange={(e) => set({ consent: e.target.checked })}
+                    className="mt-1 size-5 shrink-0 accent-brand"
+                  />
+                  <span>{props.consent.text}</span>
+                </label>
+                <p id={`${base}-consent-links`} className="text-sm text-ink-secondary">
+                  <Link
+                    href={legalPath("terms")}
+                    target="_blank"
+                    rel="noopener"
+                    className="underline underline-offset-4"
+                  >
+                    {m.consentLinks.terms}
+                  </Link>{" "}
+                  ·{" "}
+                  <Link
+                    href={legalPath("privacy")}
+                    target="_blank"
+                    rel="noopener"
+                    className="underline underline-offset-4"
+                  >
+                    {m.consentLinks.privacy}
+                  </Link>
+                  {props.consent.versioned ? null : ` (${m.draftNotice})`}
+                </p>
+                {errors["consent"] ? (
+                  <p
+                    id={`${base}-consent-error`}
+                    role="alert"
+                    className="text-sm text-tone-problem-fg"
+                  >
+                    {errors["consent"]}
+                  </p>
+                ) : null}
+              </div>
+              {problem ? (
+                <p
+                  role="alert"
+                  className="rounded-card bg-tone-problem-bg px-4 py-3 text-tone-problem-fg"
+                  data-checkout-problem
+                >
+                  {problem}
+                </p>
+              ) : null}
+              <StoreButton
+                type="submit"
+                size="lg"
+                disabled={placing || previewing || pointsPending}
+                data-checkout-submit
+                className="w-full sm:w-auto"
               >
-                {problem}
-              </p>
-            ) : null}
-            <StoreButton
-              type="submit"
-              size="lg"
-              disabled={placing || previewing || pointsPending}
-              data-checkout-submit
-              className="w-full sm:w-auto"
-            >
-              {placing ? m.placing : m.placeOrder}
-            </StoreButton>
-          </>,
-        )}
-      </div>
+                {placing ? m.placing : m.placeOrder}
+              </StoreButton>
+            </>,
+          )}
+        </div>
 
-      <aside
-        aria-label={m.summary}
-        className="flex min-w-0 flex-col gap-4 rounded-card bg-card p-6 lg:sticky lg:top-6 lg:col-span-5 xl:col-span-4"
-        data-checkout-summary
-      >
-        <h2 className="text-lg font-semibold">{m.summary}</h2>
-        <ul className="flex flex-col divide-y divide-line-subtle">
-          {props.cart.lines.map((line) => (
-            <li
-              key={line.variantId}
-              className="flex items-start justify-between gap-3 py-3 text-sm"
-            >
-              <span className="min-w-0">
-                <span className="block font-medium">{line.title}</span>
-                <span className="block text-ink-secondary">{line.quantityText}</span>
-              </span>
-              <span className="shrink-0 tabular-nums">{line.totalText}</span>
-            </li>
-          ))}
-        </ul>
-        <dl className="flex flex-col gap-1.5 text-sm">
-          <div className="flex justify-between gap-4">
-            <dt className="text-ink-secondary">{m.products}</dt>
-            <dd className="tabular-nums">
-              {totals?.productsText ?? props.cart.totals?.productsText}
-            </dd>
-          </div>
-          {props.cart.groupLineText ? (
-            <p className="text-ink-secondary" data-group-line>
-              {props.cart.groupLineText}
-            </p>
-          ) : null}
-          {totals?.coupon ? (
-            <div className="flex justify-between gap-4" data-summary-coupon>
-              <dt className="min-w-0 break-words text-ink-secondary">{totals.coupon.label}</dt>
-              <dd className="shrink-0 tabular-nums">{totals.coupon.amountText}</dd>
-            </div>
-          ) : !totals && props.cart.coupon?.line ? (
-            <div className="flex justify-between gap-4" data-summary-coupon>
-              <dt className="min-w-0 break-words text-ink-secondary">
-                {props.cart.coupon.line.label}
-              </dt>
-              <dd className="shrink-0 tabular-nums">{props.cart.coupon.line.amountText}</dd>
-            </div>
-          ) : null}
-          {totals?.discountText ? (
-            <div className="flex justify-between gap-4" data-summary-points>
-              <dt className="text-ink-secondary">{m.loyalty.discount}</dt>
-              <dd className="tabular-nums">{totals.discountText}</dd>
-            </div>
-          ) : null}
-          {props.digital.only ? null : (
+        <aside
+          aria-label={m.summary}
+          className="flex min-w-0 flex-col gap-4 rounded-card bg-card p-6 lg:sticky lg:top-6 lg:col-span-5 xl:col-span-4"
+          data-checkout-summary
+        >
+          <h2 className="text-lg font-semibold">{m.summary}</h2>
+          <ul className="flex flex-col divide-y divide-line-subtle">
+            {props.cart.lines.map((line) => (
+              <li
+                key={line.variantId}
+                className="flex items-start justify-between gap-3 py-3 text-sm"
+              >
+                <span className="min-w-0">
+                  <span className="block font-medium">{line.title}</span>
+                  <span className="block text-ink-secondary">{line.quantityText}</span>
+                </span>
+                <span className="shrink-0 tabular-nums">{line.totalText}</span>
+              </li>
+            ))}
+          </ul>
+          <dl className="flex flex-col gap-1.5 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-ink-secondary">{m.shipping}</dt>
-              <dd className="tabular-nums" data-summary-shipping>
-                {totals ? totals.shippingText : "—"}
+              <dt className="text-ink-secondary">{m.products}</dt>
+              <dd className="tabular-nums">
+                {totals?.productsText ?? props.cart.totals?.productsText}
               </dd>
             </div>
-          )}
-          {totals?.codFeeText ? (
-            <div className="flex justify-between gap-4">
-              <dt className="text-ink-secondary">{m.codFee}</dt>
-              <dd className="tabular-nums">{totals.codFeeText}</dd>
-            </div>
-          ) : null}
-          <div className="flex justify-between gap-4 border-t border-line-subtle pt-3 text-base font-semibold">
-            <dt>{m.total}</dt>
-            <dd className="tabular-nums" data-summary-total>
-              {totals ? totals.totalText : props.cart.totals?.totalText}
-            </dd>
-          </div>
-          {totals?.voucher ? (
-            <>
-              <div className="flex justify-between gap-4" data-summary-voucher>
-                <dt className="text-ink-secondary">{totals.voucher.label}</dt>
-                <dd className="tabular-nums">{totals.voucher.amountText}</dd>
+            {props.cart.groupLineText ? (
+              <p className="text-ink-secondary" data-group-line>
+                {props.cart.groupLineText}
+              </p>
+            ) : null}
+            {totals?.coupon ? (
+              <div className="flex justify-between gap-4" data-summary-coupon>
+                <dt className="min-w-0 break-words text-ink-secondary">{totals.coupon.label}</dt>
+                <dd className="shrink-0 tabular-nums">{totals.coupon.amountText}</dd>
               </div>
-              <div className="flex justify-between gap-4 text-base font-semibold">
-                <dt>{m.voucher.payable}</dt>
-                <dd className="tabular-nums" data-summary-payable>
-                  {totals.voucher.payableText}
+            ) : !totals && props.cart.coupon?.line ? (
+              <div className="flex justify-between gap-4" data-summary-coupon>
+                <dt className="min-w-0 break-words text-ink-secondary">
+                  {props.cart.coupon.line.label}
+                </dt>
+                <dd className="shrink-0 tabular-nums">{props.cart.coupon.line.amountText}</dd>
+              </div>
+            ) : null}
+            {totals?.discountText ? (
+              <div className="flex justify-between gap-4" data-summary-points>
+                <dt className="text-ink-secondary">{m.loyalty.discount}</dt>
+                <dd className="tabular-nums">{totals.discountText}</dd>
+              </div>
+            ) : null}
+            {props.digital.only ? null : (
+              <div className="flex justify-between gap-4">
+                <dt className="text-ink-secondary">{m.shipping}</dt>
+                <dd className="tabular-nums" data-summary-shipping>
+                  {totals ? totals.shippingText : "—"}
                 </dd>
               </div>
-            </>
-          ) : null}
-          {pointsNote ? (
-            <div className="text-right text-ink-secondary" data-summary-points-note>
-              {pointsNote}
+            )}
+            {totals?.codFeeText ? (
+              <div className="flex justify-between gap-4">
+                <dt className="text-ink-secondary">{m.codFee}</dt>
+                <dd className="tabular-nums">{totals.codFeeText}</dd>
+              </div>
+            ) : null}
+            <div className="flex justify-between gap-4 border-t border-line-subtle pt-3 text-base font-semibold">
+              <dt>{m.total}</dt>
+              <dd className="tabular-nums" data-summary-total>
+                {totals ? totals.totalText : props.cart.totals?.totalText}
+              </dd>
             </div>
+            {totals?.voucher ? (
+              <>
+                <div className="flex justify-between gap-4" data-summary-voucher>
+                  <dt className="text-ink-secondary">{totals.voucher.label}</dt>
+                  <dd className="tabular-nums">{totals.voucher.amountText}</dd>
+                </div>
+                <div className="flex justify-between gap-4 text-base font-semibold">
+                  <dt>{m.voucher.payable}</dt>
+                  <dd className="tabular-nums" data-summary-payable>
+                    {totals.voucher.payableText}
+                  </dd>
+                </div>
+              </>
+            ) : null}
+            {pointsNote ? (
+              <div className="text-right text-ink-secondary" data-summary-points-note>
+                {pointsNote}
+              </div>
+            ) : null}
+            {totals ? (
+              <div className="text-right text-ink-secondary tabular-nums">
+                {m.vatIncluded(totals.vatText)}
+              </div>
+            ) : null}
+          </dl>
+          <CouponField
+            coupon={preview ? (preview.coupon ?? null) : (props.cart.coupon ?? null)}
+            onApply={async (code) => {
+              const result = await applyCoupon(code);
+              if (!result.ok) return result.message;
+              setProblem(null);
+              await refresh();
+              router.refresh();
+              return null;
+            }}
+            onRemove={async () => {
+              await removeCoupon();
+              await refresh();
+              router.refresh();
+            }}
+          />
+          {pickupFrom ? (
+            <p className="text-sm" data-summary-pickup>
+              {pickupFrom}
+            </p>
           ) : null}
-          {totals ? (
-            <div className="text-right text-ink-secondary tabular-nums">
-              {m.vatIncluded(totals.vatText)}
-            </div>
+          {method?.method === "cod" ? (
+            <p className="text-sm text-ink-secondary">{method.helpText}</p>
           ) : null}
-        </dl>
-        <CouponField
-          coupon={preview ? (preview.coupon ?? null) : (props.cart.coupon ?? null)}
-          onApply={async (code) => {
-            const result = await applyCoupon(code);
-            if (!result.ok) return result.message;
-            setProblem(null);
-            await refresh();
-            router.refresh();
-            return null;
-          }}
-          onRemove={async () => {
-            await removeCoupon();
-            await refresh();
-            router.refresh();
-          }}
-        />
-        {pickupFrom ? (
-          <p className="text-sm" data-summary-pickup>
-            {pickupFrom}
-          </p>
-        ) : null}
-        {method?.method === "cod" ? (
-          <p className="text-sm text-ink-secondary">{method.helpText}</p>
-        ) : null}
-        <Link href="/cos" className={cn(storeButtonVariants({ variant: "secondary" }), "w-full")}>
-          {m.backToCart}
-        </Link>
-      </aside>
+          <Link href="/cos" className={cn(storeButtonVariants({ variant: "secondary" }), "w-full")}>
+            {m.backToCart}
+          </Link>
+        </aside>
+      </UntilActive>
     </form>
   );
 }

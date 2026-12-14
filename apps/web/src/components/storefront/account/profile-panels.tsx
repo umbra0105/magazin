@@ -10,6 +10,7 @@ import {
 } from "@/app/(storefront)/cont/actions";
 import { authPost } from "@/lib/auth-client";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 import { FIELD, Field } from "../checkout/fields";
 
 const m = getMessages().account.profile;
@@ -18,7 +19,7 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
   return (
     <section className="flex flex-col gap-4 rounded-card bg-card p-5 sm:p-6" aria-label={title}>
       <h2 className="text-xl font-semibold">{title}</h2>
-      {children}
+      <UntilActive>{children}</UntilActive>
     </section>
   );
 }

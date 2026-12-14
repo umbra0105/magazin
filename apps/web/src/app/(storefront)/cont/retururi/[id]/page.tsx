@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { notFound } from "next/navigation";
 import { getCustomerReturn, ReturnError, formatCompanyAddress } from "@ecom/core";
 import { StoreCard, StorePill } from "@ecom/ui";

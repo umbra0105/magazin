@@ -1,13 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button, Input } from "@ecom/ui";
 import { authErrorMessage, authPost, type AuthContext } from "@/lib/auth-client";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 import { AuthField, describedBy } from "./auth-field";
 import { FormAlert } from "./form-alert";
 
@@ -83,29 +84,31 @@ export function EmailRequestForm({
       aria-busy={isSubmitting}
       className="flex flex-col gap-4"
     >
-      {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
-      <AuthField id={id} label={m.common.email} error={errors.email?.message}>
-        <Input
-          id={id}
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          autoCapitalize="none"
-          spellCheck={false}
-          aria-invalid={errors.email ? true : undefined}
-          aria-describedby={describedBy(id, { error: !!errors.email })}
-          {...register("email")}
-        />
-      </AuthField>
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? m.common.submitting : submitLabel}
-      </Button>
-      <Link
-        href="/autentificare"
-        className="text-body text-link underline-offset-4 hover:underline"
-      >
-        {m.common.backToLogin}
-      </Link>
+      <UntilActive>
+        {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
+        <AuthField id={id} label={m.common.email} error={errors.email?.message}>
+          <Input
+            id={id}
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={describedBy(id, { error: !!errors.email })}
+            {...register("email")}
+          />
+        </AuthField>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? m.common.submitting : submitLabel}
+        </Button>
+        <Link
+          href="/autentificare"
+          className="text-body text-link underline-offset-4 hover:underline"
+        >
+          {m.common.backToLogin}
+        </Link>
+      </UntilActive>
     </form>
   );
 }

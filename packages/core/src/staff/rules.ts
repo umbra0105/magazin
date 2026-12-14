@@ -13,7 +13,16 @@ export interface RoleGrant {
 export type RoleChangeRefusal =
   "STAFF_SELF_CHANGE" | "STAFF_OWNER_PROTECTED" | "STAFF_ROLE_NOT_GRANTABLE";
 
-/** Permisiunile pe care niciun rol de sistem în afară de Owner nu le are. Se derivă din catalog, nu se scriu de mână. */
+/**
+ * Permisiuni pe care, dintre rolurile de sistem, le are doar Owner, dar pe care Owner le poate da unui rol personalizat
+ * (Faza 18a, decizia utilizatorului). Cine nu le are tot nu le poate acorda (`canGrantRole`).
+ */
+const OWNER_MAY_DELEGATE: ReadonlySet<string> = new Set(["settings.security.write"]);
+
+/**
+ * Permisiunile «doar Owner»: niciun alt rol de sistem nu le are și nu pot intra într-un rol personalizat. Se derivă din
+ * catalog (mai puțin cele delegabile), nu se scriu de mână.
+ */
 export function ownerOnlyPermissions(
   roles: readonly RoleGrant[] = DEFAULT_ROLES,
   catalog: readonly string[] = PERMISSION_KEYS,
@@ -21,7 +30,9 @@ export function ownerOnlyPermissions(
   const others = new Set(
     roles.filter((role) => role.key !== OWNER_ROLE_KEY).flatMap((role) => role.permissions),
   );
-  return new Set(catalog.filter((permission) => !others.has(permission)));
+  return new Set(
+    catalog.filter((permission) => !others.has(permission) && !OWNER_MAY_DELEGATE.has(permission)),
+  );
 }
 
 /** Ce poate conține un rol personalizat: din catalog, fără `users.manage` și fără permisiunile doar-Owner. */

@@ -468,6 +468,7 @@ describe("specurile E2E reale", () => {
         "e2e/faza17a-capturi.spec.ts",
         "e2e/faza17b-capturi.spec.ts",
         "e2e/faza9-capturi.spec.ts",
+        "e2e/forms-activation.spec.ts",
         "e2e/invoicing.spec.ts",
         "e2e/legal.spec.ts",
         "e2e/loyalty.spec.ts",
@@ -477,6 +478,7 @@ describe("specurile E2E reale", () => {
         "e2e/pickup-collect.spec.ts",
         "e2e/reviews.spec.ts",
         "e2e/ridicare-capturi.spec.ts",
+        "e2e/security-headers.spec.ts",
         "e2e/seo-feed-analytics.spec.ts",
         "e2e/shipping.spec.ts",
         "e2e/vouchers.spec.ts",
@@ -508,9 +510,11 @@ describe("specurile E2E reale", () => {
     "checkout-refusals.spec.ts",
     "faza10-capturi.spec.ts",
     "faza11-capturi.spec.ts",
+    "forms-activation.spec.ts",
     "loyalty.spec.ts",
     "orders-offers.spec.ts",
     "payments-admin.spec.ts",
+    "security-headers.spec.ts",
     "vouchers.spec.ts",
   ];
 

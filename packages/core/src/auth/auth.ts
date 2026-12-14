@@ -93,6 +93,9 @@ export function createAuth(deps: CreateAuthDeps) {
     // Tokenurile (resetarea parolei) se păstrează hash-uite: cine citește Redis sau fișierul AOF nu poate folosi un token
     // în viață (C-11). Fără asta cheia era `verification:reset-password:<token>`, adică tokenul în clar.
     verification: { storeIdentifier: "hashed" },
+    // Pagina de eroare a Better Auth afișează (în dezvoltare) sau pune în adresă (în producție) text din cerere, pe
+    // originea magazinului (C-20). Nu o folosim: erorile se afișează în formularele proprii.
+    disabledPaths: ["/error"],
     emailAndPassword: {
       enabled: true,
       minPasswordLength: settings.minPasswordLength,

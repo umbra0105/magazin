@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { isSearchable, normalizeSearchText } from "@ecom/core";
 import { Container, StorefrontState } from "@ecom/ui";
 import { Breadcrumbs } from "@/components/storefront/catalog/breadcrumbs";

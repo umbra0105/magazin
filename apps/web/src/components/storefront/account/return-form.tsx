@@ -6,6 +6,8 @@ import { Dialog, StoreButton } from "@ecom/ui";
 import { initiateReturnAction } from "@/app/(storefront)/cont/actions";
 import { getMessages } from "@/messages";
 import { FIELD, Field, TEXTAREA } from "../checkout/fields";
+import { navigateTo } from "@/lib/sensitive-path";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().account.returns;
 const REASONS = Object.keys(getMessages().account.returnReason);
@@ -110,8 +112,7 @@ export function ReturnForm({ orderId, lines }: { orderId: string; lines: ReturnF
           }),
       });
       if (result.ok) {
-        router.push(`/cont/retururi/${result.returnId}`);
-        router.refresh();
+        if (!navigateTo(router, `/cont/retururi/${result.returnId}`)) router.refresh();
         return;
       }
       setConfirming(false);
@@ -131,151 +132,153 @@ export function ReturnForm({ orderId, lines }: { orderId: string; lines: ReturnF
         if (validate()) setConfirming(true);
       }}
     >
-      <ul className="flex flex-col gap-4">
-        {lines.map((l) => {
-          const r = rows[l.orderLineId] as Row;
-          return (
-            <li key={l.orderLineId} className="rounded-card bg-card p-4" data-return-line>
-              <label className="flex items-start gap-3">
-                <input
-                  id={`${base}-check-${l.orderLineId}`}
-                  type="checkbox"
-                  checked={r.checked}
-                  onChange={(e) => set(l.orderLineId, { checked: e.target.checked })}
-                  className="mt-1 size-5 accent-[var(--brand)]"
-                />
-                <span>
-                  <span className="block font-medium">{l.title}</span>
-                  {l.variantTitle ? (
-                    <span className="block text-sm text-ink-secondary">{l.variantTitle}</span>
-                  ) : null}
-                  <span className="block text-sm text-ink-secondary">
-                    {m.returnable(l.returnableText, l.unitSymbol)}
+      <UntilActive>
+        <ul className="flex flex-col gap-4">
+          {lines.map((l) => {
+            const r = rows[l.orderLineId] as Row;
+            return (
+              <li key={l.orderLineId} className="rounded-card bg-card p-4" data-return-line>
+                <label className="flex items-start gap-3">
+                  <input
+                    id={`${base}-check-${l.orderLineId}`}
+                    type="checkbox"
+                    checked={r.checked}
+                    onChange={(e) => set(l.orderLineId, { checked: e.target.checked })}
+                    className="mt-1 size-5 accent-[var(--brand)]"
+                  />
+                  <span>
+                    <span className="block font-medium">{l.title}</span>
+                    {l.variantTitle ? (
+                      <span className="block text-sm text-ink-secondary">{l.variantTitle}</span>
+                    ) : null}
+                    <span className="block text-sm text-ink-secondary">
+                      {m.returnable(l.returnableText, l.unitSymbol)}
+                    </span>
                   </span>
-                </span>
-              </label>
-              {r.checked ? (
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <Field
-                    id={`${base}-qty-${l.orderLineId}`}
-                    label={`${m.quantity} (${l.unitSymbol})`}
-                    error={errors[`${l.orderLineId}:quantity`]}
-                  >
-                    {(a) => (
-                      <input
-                        {...a}
-                        type="text"
-                        inputMode="decimal"
-                        value={r.quantity}
-                        onChange={(e) => set(l.orderLineId, { quantity: e.target.value })}
-                        className={FIELD}
-                      />
-                    )}
-                  </Field>
-                  <Field
-                    id={`${base}-reason-${l.orderLineId}`}
-                    label={m.reason}
-                    error={errors[`${l.orderLineId}:reason`]}
-                  >
-                    {(a) => (
-                      <select
-                        {...a}
-                        value={r.reasonCode}
-                        onChange={(e) => set(l.orderLineId, { reasonCode: e.target.value })}
-                        className={FIELD}
-                      >
-                        <option value="">{m.chooseReason}</option>
-                        {REASONS.map((code) => (
-                          <option key={code} value={code}>
-                            {getMessages().account.returnReason[code]}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </Field>
-                  <Field
-                    id={`${base}-text-${l.orderLineId}`}
-                    label={m.reasonText}
-                    error={errors[`${l.orderLineId}:reasonText`]}
-                    className="sm:col-span-2"
-                  >
-                    {(a) => (
-                      <input
-                        {...a}
-                        type="text"
-                        maxLength={500}
-                        value={r.reasonText}
-                        onChange={(e) => set(l.orderLineId, { reasonText: e.target.value })}
-                        className={FIELD}
-                      />
-                    )}
-                  </Field>
-                </div>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+                </label>
+                {r.checked ? (
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <Field
+                      id={`${base}-qty-${l.orderLineId}`}
+                      label={`${m.quantity} (${l.unitSymbol})`}
+                      error={errors[`${l.orderLineId}:quantity`]}
+                    >
+                      {(a) => (
+                        <input
+                          {...a}
+                          type="text"
+                          inputMode="decimal"
+                          value={r.quantity}
+                          onChange={(e) => set(l.orderLineId, { quantity: e.target.value })}
+                          className={FIELD}
+                        />
+                      )}
+                    </Field>
+                    <Field
+                      id={`${base}-reason-${l.orderLineId}`}
+                      label={m.reason}
+                      error={errors[`${l.orderLineId}:reason`]}
+                    >
+                      {(a) => (
+                        <select
+                          {...a}
+                          value={r.reasonCode}
+                          onChange={(e) => set(l.orderLineId, { reasonCode: e.target.value })}
+                          className={FIELD}
+                        >
+                          <option value="">{m.chooseReason}</option>
+                          {REASONS.map((code) => (
+                            <option key={code} value={code}>
+                              {getMessages().account.returnReason[code]}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </Field>
+                    <Field
+                      id={`${base}-text-${l.orderLineId}`}
+                      label={m.reasonText}
+                      error={errors[`${l.orderLineId}:reasonText`]}
+                      className="sm:col-span-2"
+                    >
+                      {(a) => (
+                        <input
+                          {...a}
+                          type="text"
+                          maxLength={500}
+                          value={r.reasonText}
+                          onChange={(e) => set(l.orderLineId, { reasonText: e.target.value })}
+                          className={FIELD}
+                        />
+                      )}
+                    </Field>
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
 
-      <Field id={`${base}-note`} label={m.note} help={m.noteHelp}>
-        {(a) => (
-          <textarea
-            {...a}
-            maxLength={1000}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className={TEXTAREA}
-          />
-        )}
-      </Field>
-
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">{m.sendMode}</legend>
-        {(
-          [
-            ["courier", m.sendModeCourier],
-            ["drop_off", m.sendModeDropOff],
-          ] as const
-        ).map(([value, label]) => (
-          <label key={value} className="flex items-center gap-3">
-            <input
-              type="radio"
-              name="sendMode"
-              value={value}
-              checked={sendMode === value}
-              onChange={() => setSendMode(value)}
-              className="size-5 accent-[var(--brand)]"
+        <Field id={`${base}-note`} label={m.note} help={m.noteHelp}>
+          {(a) => (
+            <textarea
+              {...a}
+              maxLength={1000}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              className={TEXTAREA}
             />
-            {label}
-          </label>
-        ))}
-      </fieldset>
+          )}
+        </Field>
 
-      <p role="alert" className="min-h-6 text-tone-problem-fg" data-return-error>
-        {formError}
-      </p>
-      <div>
-        <StoreButton type="submit" disabled={pending}>
-          {pending ? m.submitting : m.submit}
-        </StoreButton>
-      </div>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 text-sm font-medium">{m.sendMode}</legend>
+          {(
+            [
+              ["courier", m.sendModeCourier],
+              ["drop_off", m.sendModeDropOff],
+            ] as const
+          ).map(([value, label]) => (
+            <label key={value} className="flex items-center gap-3">
+              <input
+                type="radio"
+                name="sendMode"
+                value={value}
+                checked={sendMode === value}
+                onChange={() => setSendMode(value)}
+                className="size-5 accent-[var(--brand)]"
+              />
+              {label}
+            </label>
+          ))}
+        </fieldset>
 
-      <Dialog
-        open={confirming}
-        onClose={() => setConfirming(false)}
-        title={m.confirmTitle}
-        description={m.confirmText}
-        closeLabel={getMessages().account.common.close}
-      >
-        <div className="flex flex-wrap justify-end gap-3">
-          <StoreButton type="button" variant="secondary" onClick={() => setConfirming(false)}>
-            {m.confirmNo}
-          </StoreButton>
-          <StoreButton type="button" onClick={submit} disabled={pending} data-return-confirm>
-            {m.confirmYes}
+        <p role="alert" className="min-h-6 text-tone-problem-fg" data-return-error>
+          {formError}
+        </p>
+        <div>
+          <StoreButton type="submit" disabled={pending}>
+            {pending ? m.submitting : m.submit}
           </StoreButton>
         </div>
-      </Dialog>
+
+        <Dialog
+          open={confirming}
+          onClose={() => setConfirming(false)}
+          title={m.confirmTitle}
+          description={m.confirmText}
+          closeLabel={getMessages().account.common.close}
+        >
+          <div className="flex flex-wrap justify-end gap-3">
+            <StoreButton type="button" variant="secondary" onClick={() => setConfirming(false)}>
+              {m.confirmNo}
+            </StoreButton>
+            <StoreButton type="button" onClick={submit} disabled={pending} data-return-confirm>
+              {m.confirmYes}
+            </StoreButton>
+          </div>
+        </Dialog>
+      </UntilActive>
     </form>
   );
 }

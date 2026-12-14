@@ -1,7 +1,7 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useEffect } from "react";
 import { EnergyLabel, StoreButton, StoreImage, StorePill, cn, storeButtonVariants } from "@ecom/ui";
 import type { CartDto, CartIssueDto, CartLineDto } from "@/lib/cart-dto";

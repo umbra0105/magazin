@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { HeroSplit, StoreImage, storeButtonVariants } from "@ecom/ui";
 import { formatPrice, listProductsCached } from "@/lib/storefront-catalog";
 import { productHref } from "@/lib/storefront-urls";

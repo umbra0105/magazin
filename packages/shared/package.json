@@ -32,6 +32,7 @@
     "./legal": "./src/legal.ts",
     "./cookies": "./src/cookies.ts",
     "./ga4": "./src/ga4.ts",
-    "./legal-texts-ro": "./src/legal-texts-ro.ts"
+    "./legal-texts-ro": "./src/legal-texts-ro.ts",
+    "./security-headers": "./src/security-headers.ts"
   }
 }

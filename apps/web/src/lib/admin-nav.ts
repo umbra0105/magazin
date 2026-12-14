@@ -46,6 +46,7 @@ export type AdminNavItemId =
   | "roles"
   | "appearance"
   | "maintenance"
+  | "securitySettings"
   | "cartSettings"
   | "shippingZones"
   | "paymentSettings"
@@ -298,6 +299,12 @@ export const SETTINGS_ITEMS: readonly AdminNavItem[] = [
   { id: "paymentSettings", href: "/admin/setari/plati", permission: "payments.configure" },
   // serverul SMTP (parola criptată): doar cu `email.configure` (Owner), ca la integrări
   { id: "emailSettings", href: "/admin/setari/email", permission: "email.configure" },
+  // autentificare, limite, proxy și importuri: doar cu `settings.security.write` (implicit Owner)
+  {
+    id: "securitySettings",
+    href: "/admin/setari/securitate",
+    permission: "settings.security.write",
+  },
   // conturile cu acces la administrare și rolurile lor (mini-faza utilizatori-roluri)
   { id: "users", href: "/admin/setari/utilizatori", permission: "users.manage" },
   { id: "roles", href: "/admin/setari/roluri", permission: "users.manage" },

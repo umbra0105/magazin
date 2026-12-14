@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/store-link";
 import type { ListingFacets } from "@ecom/core";
 import { StoreButton } from "@ecom/ui";
 import { getMessages } from "@/messages";

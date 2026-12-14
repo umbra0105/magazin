@@ -6,6 +6,7 @@ import { Button } from "@ecom/ui";
 import { authErrorMessage, authPost } from "@/lib/auth-client";
 import { getMessages } from "@/messages";
 import { FormAlert } from "./form-alert";
+import { navigateTo } from "@/lib/sensitive-path";
 
 const m = getMessages().auth;
 
@@ -19,8 +20,7 @@ export function SignOutButton() {
     setError(null);
     const result = await authPost("/api/auth/sign-out", {});
     if (result.ok) {
-      router.replace("/autentificare");
-      router.refresh();
+      if (!navigateTo(router, "/autentificare", { replace: true })) router.refresh();
       return;
     }
     setPending(false);

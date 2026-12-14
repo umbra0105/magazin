@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { legalPath } from "@ecom/shared/legal";
 import { storeButtonVariants } from "@ecom/ui";
 import { payOfferAction } from "@/app/(oferta)/oferta/[jeton]/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().storefront.offer;
 const checkout = getMessages().storefront.checkout;
@@ -58,66 +59,68 @@ export function OfferPay({
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4" data-offer-pay>
-      <div className="flex flex-col gap-2">
-        <label className="flex min-h-11 items-start gap-3">
-          <input
-            ref={box}
-            id={`${base}-consent`}
-            type="checkbox"
-            name="consent"
-            checked={accepted}
-            aria-invalid={consentError ? true : undefined}
-            aria-describedby={`${base}-links${consentError ? ` ${base}-error` : ""}`}
-            onChange={(e) => {
-              setAccepted(e.target.checked);
-              if (e.target.checked) setConsentError(false);
-            }}
-            className="mt-1 size-5 shrink-0 accent-brand"
-          />
-          <span>{consent.text}</span>
-        </label>
-        <p id={`${base}-links`} className="text-sm text-ink-secondary">
-          <Link
-            href={legalPath("terms")}
-            target="_blank"
-            rel="noopener"
-            className="underline underline-offset-4"
-          >
-            {checkout.consentLinks.terms}
-          </Link>{" "}
-          ·{" "}
-          <Link
-            href={legalPath("privacy")}
-            target="_blank"
-            rel="noopener"
-            className="underline underline-offset-4"
-          >
-            {checkout.consentLinks.privacy}
-          </Link>
-          {consent.versioned ? null : ` (${m.draftNotice})`}
-        </p>
-        {consentError ? (
-          <p id={`${base}-error`} role="alert" className="text-sm text-tone-problem-fg">
-            {m.consentError}
+      <UntilActive>
+        <div className="flex flex-col gap-2">
+          <label className="flex min-h-11 items-start gap-3">
+            <input
+              ref={box}
+              id={`${base}-consent`}
+              type="checkbox"
+              name="consent"
+              checked={accepted}
+              aria-invalid={consentError ? true : undefined}
+              aria-describedby={`${base}-links${consentError ? ` ${base}-error` : ""}`}
+              onChange={(e) => {
+                setAccepted(e.target.checked);
+                if (e.target.checked) setConsentError(false);
+              }}
+              className="mt-1 size-5 shrink-0 accent-brand"
+            />
+            <span>{consent.text}</span>
+          </label>
+          <p id={`${base}-links`} className="text-sm text-ink-secondary">
+            <Link
+              href={legalPath("terms")}
+              target="_blank"
+              rel="noopener"
+              className="underline underline-offset-4"
+            >
+              {checkout.consentLinks.terms}
+            </Link>{" "}
+            ·{" "}
+            <Link
+              href={legalPath("privacy")}
+              target="_blank"
+              rel="noopener"
+              className="underline underline-offset-4"
+            >
+              {checkout.consentLinks.privacy}
+            </Link>
+            {consent.versioned ? null : ` (${m.draftNotice})`}
+          </p>
+          {consentError ? (
+            <p id={`${base}-error`} role="alert" className="text-sm text-tone-problem-fg">
+              {m.consentError}
+            </p>
+          ) : null}
+        </div>
+        {problem ? (
+          <p role="alert" className="max-w-prose text-tone-problem-fg">
+            {problem}
           </p>
         ) : null}
-      </div>
-      {problem ? (
-        <p role="alert" className="max-w-prose text-tone-problem-fg">
-          {problem}
-        </p>
-      ) : null}
-      <div className="flex flex-col items-start gap-2">
-        <button
-          type="submit"
-          className={storeButtonVariants({ variant: "primary" })}
-          disabled={pending}
-          data-offer-pay-button
-        >
-          {pending ? m.paying : m.pay}
-        </button>
-        <p className="max-w-prose text-sm text-ink-secondary">{m.paymentNote}</p>
-      </div>
+        <div className="flex flex-col items-start gap-2">
+          <button
+            type="submit"
+            className={storeButtonVariants({ variant: "primary" })}
+            disabled={pending}
+            data-offer-pay-button
+          >
+            {pending ? m.paying : m.pay}
+          </button>
+          <p className="max-w-prose text-sm text-ink-secondary">{m.paymentNote}</p>
+        </div>
+      </UntilActive>
     </form>
   );
 }

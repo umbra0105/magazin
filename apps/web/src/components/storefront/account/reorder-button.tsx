@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useState } from "react";
 import { StoreButton, storeButtonVariants } from "@ecom/ui";
 import { reorderAction } from "@/app/(storefront)/cont/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().account.detail;
 
@@ -31,25 +32,27 @@ export function ReorderButton({ orderId }: { orderId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-3">
-        <StoreButton type="button" variant="secondary" onClick={run} disabled={pending}>
-          {m.reorder}
-        </StoreButton>
-        {done ? (
-          <Link href="/cos" className={storeButtonVariants({ variant: "primary" })}>
-            {m.goToCart}
-          </Link>
-        ) : null}
+    <UntilActive>
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <StoreButton type="button" variant="secondary" onClick={run} disabled={pending}>
+            {m.reorder}
+          </StoreButton>
+          {done ? (
+            <Link href="/cos" className={storeButtonVariants({ variant: "primary" })}>
+              {m.goToCart}
+            </Link>
+          ) : null}
+        </div>
+        <p
+          role="status"
+          aria-live="polite"
+          className="min-h-6 text-sm text-ink-secondary"
+          data-reorder-message
+        >
+          {message}
+        </p>
       </div>
-      <p
-        role="status"
-        aria-live="polite"
-        className="min-h-6 text-sm text-ink-secondary"
-        data-reorder-message
-      >
-        {message}
-      </p>
-    </div>
+    </UntilActive>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Dialog, StoreButton } from "@ecom/ui";
 import {

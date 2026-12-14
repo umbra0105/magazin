@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/store-link";
 import type { CSSProperties, ReactNode } from "react";
 import { adminBrandStyle, resolveAdminBrand } from "@ecom/core";
 import { AdminSurface } from "@/components/admin/admin-surface";

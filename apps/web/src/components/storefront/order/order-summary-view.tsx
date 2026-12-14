@@ -1,7 +1,7 @@
 import { pluralRo } from "@ecom/shared/plural";
 import { formatQuantityWithUnit, quantityFromTicks } from "@ecom/shared/quantity";
 import type { OrderSummary } from "@ecom/core";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { StorePill, storeButtonVariants } from "@ecom/ui";
 import { formatDateTime } from "@/lib/format-date";
 import { formatMoney } from "@/lib/money-input";

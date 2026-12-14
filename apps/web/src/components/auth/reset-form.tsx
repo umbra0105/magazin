@@ -1,13 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button, PasswordInput } from "@ecom/ui";
 import { authErrorMessage, authPost } from "@/lib/auth-client";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 import { AuthField, describedBy } from "./auth-field";
 import { FormAlert } from "./form-alert";
 
@@ -78,39 +79,41 @@ export function ResetForm({
       aria-busy={isSubmitting}
       className="flex flex-col gap-4"
     >
-      {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
-      {tokenInvalid ? (
-        <Link
-          href="/recuperare-parola"
-          className="text-body text-link underline-offset-4 hover:underline"
-        >
-          {m.reset.requestNew}
-        </Link>
-      ) : null}
+      <UntilActive>
+        {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
+        {tokenInvalid ? (
+          <Link
+            href="/recuperare-parola"
+            className="text-body text-link underline-offset-4 hover:underline"
+          >
+            {m.reset.requestNew}
+          </Link>
+        ) : null}
 
-      <AuthField
-        id="reset-password"
-        label={m.reset.newPassword}
-        hint={m.register.passwordHint(minPasswordLength)}
-        error={errors.newPassword?.message}
-      >
-        <PasswordInput
+        <AuthField
           id="reset-password"
-          autoComplete="new-password"
-          showLabel={m.common.showPassword}
-          hideLabel={m.common.hidePassword}
-          aria-invalid={errors.newPassword ? true : undefined}
-          aria-describedby={describedBy("reset-password", {
-            hint: true,
-            error: !!errors.newPassword,
-          })}
-          {...register("newPassword")}
-        />
-      </AuthField>
+          label={m.reset.newPassword}
+          hint={m.register.passwordHint(minPasswordLength)}
+          error={errors.newPassword?.message}
+        >
+          <PasswordInput
+            id="reset-password"
+            autoComplete="new-password"
+            showLabel={m.common.showPassword}
+            hideLabel={m.common.hidePassword}
+            aria-invalid={errors.newPassword ? true : undefined}
+            aria-describedby={describedBy("reset-password", {
+              hint: true,
+              error: !!errors.newPassword,
+            })}
+            {...register("newPassword")}
+          />
+        </AuthField>
 
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? m.common.submitting : m.reset.submit}
-      </Button>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? m.common.submitting : m.reset.submit}
+        </Button>
+      </UntilActive>
     </form>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Rating, StoreButton, StorePill, Dialog } from "@ecom/ui";
@@ -10,6 +10,7 @@ import {
   setReviewRequestsAction,
 } from "@/app/(storefront)/cont/recenzii/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().reviews.account;
 const reasons = getMessages().reviews.reasons;
@@ -118,14 +119,16 @@ export function OwnReviewList({
               >
                 {m.mine.edit}
               </Link>
-              <StoreButton
-                variant="ghost"
-                disabled={pending}
-                onClick={() => setDeleting(review.id)}
-                className="h-11 text-sm"
-              >
-                {m.mine.delete}
-              </StoreButton>
+              <UntilActive>
+                <StoreButton
+                  variant="ghost"
+                  disabled={pending}
+                  onClick={() => setDeleting(review.id)}
+                  className="h-11 text-sm"
+                >
+                  {m.mine.delete}
+                </StoreButton>
+              </UntilActive>
             </div>
           </li>
         ))}
@@ -180,14 +183,16 @@ export function ReviewRequestToggle({ optedOut }: { optedOut: boolean }) {
         {optedOut ? m.optOut.off : m.optOut.on}
       </p>
       <div>
-        <StoreButton
-          variant="secondary"
-          disabled={pending}
-          onClick={toggle}
-          data-toggle-review-requests
-        >
-          {optedOut ? m.optOut.resume : m.optOut.stop}
-        </StoreButton>
+        <UntilActive>
+          <StoreButton
+            variant="secondary"
+            disabled={pending}
+            onClick={toggle}
+            data-toggle-review-requests
+          >
+            {optedOut ? m.optOut.resume : m.optOut.stop}
+          </StoreButton>
+        </UntilActive>
       </div>
       {problem ? (
         <p role="alert" className="text-tone-problem-fg">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { listAccountOrders, listCustomerReturns } from "@ecom/core";
 import { StoreCard, StorePill, storeButtonVariants } from "@ecom/ui";
 import { getDb } from "@ecom/db";

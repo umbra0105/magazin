@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useState } from "react";
 import { StoreButton, storeButtonVariants } from "@ecom/ui";
 import { authPost } from "@/lib/auth-client";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().digital.checkout;
 const common = getMessages().storefront.checkout;
@@ -26,22 +27,24 @@ export function VerifyEmailNotice({ email }: { email: string }) {
   }
 
   return (
-    <div className="flex max-w-prose flex-col gap-4" data-verify-email-notice>
-      <p className="text-ink-secondary">{m.verifyLede}</p>
-      <p role="status" className="text-sm" data-verify-email-status={state}>
-        {state === "sent" ? m.verifyResent : state === "failed" ? m.verifyFailed : null}
-      </p>
-      <div className="flex flex-wrap gap-3">
-        <StoreButton type="button" disabled={state === "sending"} onClick={() => void resend()}>
-          {m.verifyResend}
-        </StoreButton>
-        <Link href="/checkout" className={storeButtonVariants({ variant: "secondary" })}>
-          {m.verifyReload}
-        </Link>
-        <Link href="/cos" className={storeButtonVariants({ variant: "secondary" })}>
-          {common.backToCart}
-        </Link>
+    <UntilActive>
+      <div className="flex max-w-prose flex-col gap-4" data-verify-email-notice>
+        <p className="text-ink-secondary">{m.verifyLede}</p>
+        <p role="status" className="text-sm" data-verify-email-status={state}>
+          {state === "sent" ? m.verifyResent : state === "failed" ? m.verifyFailed : null}
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <StoreButton type="button" disabled={state === "sending"} onClick={() => void resend()}>
+            {m.verifyResend}
+          </StoreButton>
+          <Link href="/checkout" className={storeButtonVariants({ variant: "secondary" })}>
+            {m.verifyReload}
+          </Link>
+          <Link href="/cos" className={storeButtonVariants({ variant: "secondary" })}>
+            {common.backToCart}
+          </Link>
+        </div>
       </div>
-    </div>
+    </UntilActive>
   );
 }

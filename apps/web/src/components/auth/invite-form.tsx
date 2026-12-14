@@ -1,13 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button, Input, PasswordInput } from "@ecom/ui";
 import { acceptInvitationAction } from "@/app/(auth)/admin/invitatie/[token]/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 import { AuthField, describedBy } from "./auth-field";
 import { FormAlert } from "./form-alert";
 
@@ -79,42 +80,44 @@ export function InviteForm({
       aria-busy={isSubmitting}
       className="flex flex-col gap-4"
     >
-      {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
-      <p className="text-body">
-        {m.emailLabel} <strong className="break-all">{email}</strong>
-      </p>
-      <AuthField id="invite-name" label={m.name} error={errors.name?.message}>
-        <Input
-          id="invite-name"
-          autoComplete="name"
-          maxLength={100}
-          aria-invalid={errors.name ? true : undefined}
-          aria-describedby={describedBy("invite-name", { error: !!errors.name })}
-          {...register("name")}
-        />
-      </AuthField>
-      <AuthField
-        id="invite-password"
-        label={m.password}
-        hint={m.passwordHint(minPasswordLength)}
-        error={errors.password?.message}
-      >
-        <PasswordInput
+      <UntilActive>
+        {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}
+        <p className="text-body">
+          {m.emailLabel} <strong className="break-all">{email}</strong>
+        </p>
+        <AuthField id="invite-name" label={m.name} error={errors.name?.message}>
+          <Input
+            id="invite-name"
+            autoComplete="name"
+            maxLength={100}
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={describedBy("invite-name", { error: !!errors.name })}
+            {...register("name")}
+          />
+        </AuthField>
+        <AuthField
           id="invite-password"
-          autoComplete="new-password"
-          showLabel={common.showPassword}
-          hideLabel={common.hidePassword}
-          aria-invalid={errors.password ? true : undefined}
-          aria-describedby={describedBy("invite-password", {
-            hint: true,
-            error: !!errors.password,
-          })}
-          {...register("password")}
-        />
-      </AuthField>
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? m.submitting : m.submit}
-      </Button>
+          label={m.password}
+          hint={m.passwordHint(minPasswordLength)}
+          error={errors.password?.message}
+        >
+          <PasswordInput
+            id="invite-password"
+            autoComplete="new-password"
+            showLabel={common.showPassword}
+            hideLabel={common.hidePassword}
+            aria-invalid={errors.password ? true : undefined}
+            aria-describedby={describedBy("invite-password", {
+              hint: true,
+              error: !!errors.password,
+            })}
+            {...register("password")}
+          />
+        </AuthField>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? m.submitting : m.submit}
+        </Button>
+      </UntilActive>
     </form>
   );
 }
