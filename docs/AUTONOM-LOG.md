@@ -426,3 +426,5 @@ La final de pas: verificarea completă, citită integral (`npm.cmd run verify:fu
 - 2026-12-14 · 18a · §3.2 ecranul «Securitate», capturi | 9ebc3b1, 44add51 | E2E 4/4, capturi 16 | S3: 4
 - 2026-12-14 · 18a · §3.4 mutanți manuali: 23 din 23 uciși (2 refăcuți: prima mutație nu compila) | - | arborele restaurat după fiecare | -
 - 2026-12-14 · 18a · `verify:full` 1 pe `12179f2`: 1 unitar picat din 5992 (testul meu al politicii depindea de `NODE_ENV` din .env); integrare 4540 + 4540 și E2E 792 verzi; testul reparat, se reia `verify:full` | - | unitare 5993/5993 cu mediul din .env | -
+- 2026-12-14 · 18a · `verify:full` 2 pe `b2a91f2`: unitare 5993, integrare 4540 + 4540, E2E 792, 0 picate; S3 3/3; PR draft #59, CI 16/16; poarta în mod de probă cere doar aprobarea | - | `verificare.json` | -
+- 2026-12-14 · 18a · utilizatorul: «am verificat, continuă», «CI e verde», aprobare în `main` (`048a99e`, PR #60); `main` adus pe ramură (doar fișierul de aprobări); punctele 18a bifate în `docs/06` | de9663f | diferența față de `main` în scop | -

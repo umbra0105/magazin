@@ -30,7 +30,11 @@
 
 **Nedovedit:** un browser real al clientului în toate combinațiile; furnizorii de plată reali (Netopia nici în browser: adresa o cere serverul); GA4, Sentry și Bunny reale; HSTS pe `https` real (doar teste). **Fără migrații.**
 
-**De unde reiau:** `verify:full` o singură dată pe codul final, push pe `faza-18a`, PR draft, CI verde la push și la cerere, `gate:merge --faza 18a --dry-run`, 🏁.
+**Verificarea finală dinaintea 🏁:** `verify:full` 2 pe `b2a91f2`: unitare 5993, integrare 4540 pe `ecom_test` + 4540 pe baza doar migrată, E2E 792, 0 picate; suita S3 3/3. PR draft #59, CI 16 din 16 `SUCCESS` (push `49307346414`, cerere `49307362226`); `gate:merge --faza 18a --dry-run` cerea doar aprobarea.
+
+**Confirmarea utilizatorului (2026-12-14):** «am verificat, continuă» și «CI e verde»; a scris «Faza 18a: aprobat» în `docs/AUTONOM-APROBARI.md` pe `main` (`048a99e`, PR #60, `7692cfa`). `main` adus pe ramură (`de9663f`): a intrat doar fișierul de aprobări, iar diferența față de `main` nu conține nimic din afara scopului. Cele patru puncte 18a din `docs/06` sunt bifate.
+
+**De unde reiau:** `verify:full` pe arborele cu aprobarea, push pe `faza-18a`, CI verde, poarta în mod de probă, apoi `npm.cmd run gate:merge -- --faza 18a`. După îmbinare urmează pregătirea 18b (mod C, de înregistrat).
 
 ## 2026-12-14 · Sesiunea 56 · mini-faza `curieri` (mod A, ramura faza-curieri) — refuzul curierului se recunoaște după cod; închiderea mini-fazei `ci-memorie`
 
