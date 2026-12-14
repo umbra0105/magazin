@@ -1,5 +1,5 @@
 import { NextRequest, type NextResponse } from "next/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { emptyCspSources } from "@ecom/shared/security-headers";
 import type { SecurityPolicyConfig } from "./lib/security-policy-probe";
 import { createMiddleware } from "./middleware";
@@ -33,6 +33,17 @@ const forwarded = (response: NextResponse, name: string): string | null =>
 const nonceOf = (policy: string): string | null => /'nonce-([^']+)'/.exec(policy)?.[1] ?? null;
 
 describe("middleware: politica de conținut", () => {
+  // mediul se fixează: verificarea locală rulează testele cu `NODE_ENV=development` din .env, CI fără el
+  beforeEach(() => vi.stubEnv("NODE_ENV", "production"));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("doar `next dev` admite unsafe-eval; nici atunci unsafe-inline pentru scripturi", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const policy = csp(await setup().middleware(req("/checkout")));
+    expect(policy).toMatch(/script-src[^;]*'unsafe-eval'/);
+    expect(policy).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+  });
+
   it("pagină dinamică: politică strictă cu nonce, același în răspuns și în cererea spre randare", async () => {
     for (const path of ["/checkout", "/cos", "/autentificare", "/categorie/pompe", "/blog"]) {
       const response = await setup().middleware(req(path));
