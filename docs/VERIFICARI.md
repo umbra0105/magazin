@@ -58,6 +58,7 @@ sesiunea fazei din `docs/PROGRESS.md`).
 | 7 | **Pagina de eroare veche.** Deschide http://localhost:3000/api/auth/error?error_description=text-de-proba. Rezultat: «Not Found», fără textul din adresă. | Dacă ai timp | de verificat în luna de probă |
 | 8 | **Permisiunea se poate da.** «Setări» → «Roluri» → «Rol nou»: la zona setărilor, «Modifică setările de securitate…» se poate bifa (ca Owner). Nu salva rolul. | Dacă ai timp | de verificat în luna de probă |
 | 9 | **Video și imagini.** Dacă ai un produs digital cu lecție de probă, «Vizionează»/previzualizarea de pe pagina produsului pornește fără mesaje de politică în consolă; imaginile produselor, bannerele și logo-ul se văd. | Dacă ai timp | de verificat în luna de probă |
+| 10 | **Finalizarea cu internet lent (după reparația din 2026-12-14).** Pe build de producție, cu `http://localhost:3000`: pune un produs în coș și deschide `http://localhost:3000/cos`. F12 → «Network»: bifează «Disable cache», iar în lista de viteze (scrie «No throttling») alege «Slow 3G» (în Chrome-ul nou se numește «3G»). Apasă butonul de finalizare din coș. Cât pagina e apărută, dar estompată, încearcă să scrii în «Adresa de email» și să apeși «Continuă»: nu se întâmplă nimic. Când câmpurile devin normale, scrie emailul și telefonul și apasă «Continuă»: treci la pasul următor și nimic din ce ai scris nu dispare. La final pune viteza înapoi pe «No throttling» și debifează «Disable cache». | Esențial | de verificat în luna de probă |
 
 ## Mini-faza `curieri` — refuzul curierului se recunoaște după cod, nu după clasă
 
