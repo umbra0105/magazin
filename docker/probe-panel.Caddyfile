@@ -1,0 +1,11 @@
+# DOAR pentru proba locală a profilului fără Caddy (Faza 18b): un Caddy care joacă rolul proxy-ului unui panou (Coolify):
+# termină TLS-ul în amonte și trimite aplicației X-Forwarded-Proto: https și adresa clientului.
+{
+	auto_https off
+}
+
+:8080 {
+	reverse_proxy app:3000 {
+		header_up X-Forwarded-Proto https
+	}
+}

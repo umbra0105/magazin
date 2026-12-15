@@ -81,6 +81,9 @@ services:
       dockerfile: Dockerfile
       target: app
     restart: unless-stopped
+    # doar în rețea, pentru Caddy sau pentru proxy-ul panoului; niciodată publicat pe gazdă
+    expose:
+      - "3000"
     environment:
       APP_URL: ${APP_URL:?lipsește APP_URL din .env}
       APP_KEY: ${APP_KEY:?lipsește APP_KEY din .env}
@@ -155,6 +158,58 @@ services:
       start_period: 20s
       retries: 3
 
+  # Profilul `caddy` (implicit în pachet, prin COMPOSE_PROFILES=caddy din .env): proxy cu SSL automat. Fără profil,
+  # aplicația nu e publicată și o preia proxy-ul unui panou (vezi docs/package/COOLIFY.md).
+  caddy-init:
+    profiles: [caddy]
+    # Fixat: Caddy 2.11.9 (tag + digest)
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: "no"
+    # singurul pas ca root: dă volumelor de certificate proprietar utilizatorul cu care rulează Caddy
+    user: "0:0"
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    command: ["chown", "-R", "1000:1000", "/data", "/config"]
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+  caddy:
+    profiles: [caddy]
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    # fără root și fără capabilități: porturile 80 și 443 se deschid prin sysctl, nu prin drepturi
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "0"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-}
+      CADDY_GLOBAL_OPTIONS: ${CADDY_GLOBAL_OPTIONS:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      caddy-init:
+        condition: service_completed_successfully
+      app:
+        condition: service_healthy
+    networks:
+      - frontend
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 4
+
 networks:
   # fără ieșire și fără porturi: baza și Redis
   backend:
@@ -166,3 +221,5 @@ volumes:
   postgres_data:
   redis_data:
   storage_data:
+  caddy_data:
+  caddy_config:

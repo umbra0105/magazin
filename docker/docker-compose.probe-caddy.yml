@@ -1,0 +1,19 @@
+# DOAR pentru proba locală cu Caddy (Faza 18b): Caddy cu certificat intern pe portul 8443, fără porturile 80 și 443 ale gazdei.
+# Se adaugă peste docker-compose.prod.yml, în proiectul `ecom-prod-probe`, cu `scripts/install.sh --local-certs`. Nu se
+# folosește în producție.
+services:
+  app:
+    environment:
+      # aplicația și worker-ul își apelează propriul APP_URL prin Caddy, al cărui certificat intern nu are cum să fie de încredere
+      NODE_TLS_REJECT_UNAUTHORIZED: "0"
+  worker:
+    environment:
+      NODE_TLS_REJECT_UNAUTHORIZED: "0"
+  caddy:
+    ports: !override
+      - "127.0.0.1:8443:8443"
+      - "127.0.0.1:8443:8443/udp"
+    networks:
+      frontend:
+        aliases:
+          - magazin.localhost
