@@ -1,0 +1,94 @@
+# Instalarea pachetului de producție pe un VPS curat
+
+Pachetul pornește un magazin pe un server Linux cu Docker: aplicația, worker-ul, Postgres, Redis și Caddy (SSL automat). O instalare = un magazin.
+Acest ghid acoperă pregătirea serverului și `scripts/install.sh`. Pentru un panou de tip Coolify vezi `COOLIFY.md`; pentru copii de siguranță,
+`BACKUP-RESTORE.md`; pentru memoria necesară build-ului, `BUILD-MEMORIE.md`.
+
+**Ce nu e dovedit încă** (se dovedește la prima instalare reală, Faza 21–22): certificatul Let's Encrypt real (în probă: certificat intern),
+instalarea pe un VPS real și pe Coolify real, build-ul pe un VPS mic, copia de siguranță în afara serverului.
+
+## 1. Pregătirea serverului
+
+1. Un VPS cu Ubuntu LTS sau Debian, minim 2 vCPU, 4 GB RAM și 40 GB disc pentru RULARE (imaginile se construiesc în altă parte sau pe un server de 8 GB: `BUILD-MEMORIE.md`).
+2. Un utilizator fără drepturi de root, cu `sudo`, și autentificare SSH doar cu chei:
+   ```bash
+   adduser deploy && usermod -aG sudo deploy
+   # pune cheia ta publică în /home/deploy/.ssh/authorized_keys, apoi în /etc/ssh/sshd_config:
+   #   PasswordAuthentication no
+   #   PermitRootLogin no
+   systemctl reload ssh
+   ```
+3. Firewall: doar SSH, HTTP și HTTPS (portul 443 și pe UDP, pentru HTTP/3).
+   ```bash
+   ufw default deny incoming && ufw default allow outgoing
+   ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw allow 443/udp
+   ufw enable
+   ```
+   Postgres și Redis nu publică niciun port pe gazdă; nu le deschide.
+4. Docker Engine cu pluginul Compose v2 (https://docs.docker.com/engine/install/), apoi `usermod -aG docker deploy`. Rotația jurnalelor, ca discul să nu se umple:
+   ```json
+   { "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "5" } }
+   ```
+   în `/etc/docker/daemon.json`, apoi `systemctl restart docker`.
+5. **Memorie:** build-ul imaginii NU se termină pe 4 GB de RAM (măsurat). Construiește imaginile în altă parte și încarcă-le, sau folosește un server de cel puțin 8 GB pentru build (vezi `BUILD-MEMORIE.md`).
+6. `git`, `openssl` și `curl` instalate.
+
+## 2. Domeniul
+
+Înregistrarea DNS de tip A (și AAAA, dacă ai IPv6) a domeniului magazinului trebuie să arate spre IP-ul serverului ÎNAINTE de instalare:
+Caddy cere certificatul la prima pornire și are nevoie de porturile 80 și 443 deschise către internet. Folosește domeniul exact așa cum îl vor scrie clienții.
+
+## 3. Restricția de ieșire (egress)
+
+Aplicația nu are voie să ajungă oriunde: după verificările din cod (listă de domenii pentru importul de imagini, adrese publice, redirecturi revalidate),
+serverul are nevoie de un firewall de ieșire care să permită DOAR traficul de mai jos. Fără el, o eroare viitoare de cod ar putea deschide servicii interne.
+
+**La instalare și la actualizare (build):**
+`registry-1.docker.io` și `production.cloudflare.docker.com` (imaginile de bază), `deb.debian.org` și `security.debian.org` (pachetele sistemului din imagine),
+`registry.npmjs.org` (pnpm și dependențele), `fonts.googleapis.com` și `fonts.gstatic.com` (fontul Inter se descarcă la build), `github.com` (codul, dacă îl tragi de acolo).
+
+**La rulare:**
+- DNS (UDP/TCP 53) către resolverul serverului;
+- **domeniul magazinului însuși**, pe 443: aplicația și worker-ul își apelează propriul `APP_URL` (invalidarea cache-ului vitrinei, linkurile semnate), deci ieșirea spre propriul IP public trebuie să meargă (fără ocolire NAT blocată);
+- Let's Encrypt: `acme-v02.api.letsencrypt.org` și `acme-staging-v02.api.letsencrypt.org`, pe 443 (Caddy);
+- plăți: `secure.mobilpay.ro` și `secure.sandbox.netopia-payments.com` (Netopia), `secure.euplatesc.ro` și `manager.euplatesc.ro` (EuPlătesc), doar ale furnizorului folosit;
+- curieri: `api.sameday.ro` (Sameday; `sameday-api.demo.zitec.com` doar în probe), `ws.woot.ro` (agregatorul wootPRO), doar ai celui folosit;
+- facturare: `ws.smartbill.ro` și `api.smartbill.ro` (SmartBill);
+- verificarea CUI: `webservicesp.anaf.ro` (ANAF);
+- email: serverul SMTP ales în «Setări» → «Email», pe portul lui (587 sau 465);
+- opțional: DSN-ul Sentry (gazda din DSN), `video.bunnycdn.com` și `iframe.mediadelivery.net` (video), gazdele puse în «Setări» pentru importul de imagini din adrese.
+
+Lista se verifică la prima instalare reală (adrese ale furnizorilor se pot schimba).
+
+## 4. Instalarea
+
+```bash
+git clone <depozitul pachetului> magazin && cd magazin
+./scripts/install.sh --domain magazin.exemplu.ro --email admin@exemplu.ro
+```
+
+Scriptul:
+- verifică Docker, Compose și `openssl`;
+- **validează domeniul** (litere mici, fără `https://`, fără `/`; `APP_URL` rezultat e `https://<domeniu>`, URL-ul public real: altfel autentificarea dă `INVALID_ORIGIN`);
+- **generează local** `APP_KEY` și parolele Postgres și Redis (nu se afișează, nu pleacă nicăieri) și le scrie în `docker/.env`, cu permisiuni `600`; nu suprascrie niciodată un `.env` existent;
+- construiește imaginile (una câte una, ca să ceară mai puțină memorie), pornește stiva, rulează migrările și seed-ul de bază;
+- setează `auth.trustedProxyHops = 1` (în ambele profiluri: adresa clientului se citește din antetul pus de proxy);
+- cere în terminal contul Owner (emailul, numele și parola; parola nu apare în comandă sau în jurnale).
+
+Opțiuni utile: `--no-caddy` (panou cu proxy propriu), `--skip-build` (folosește imagini construite în altă parte; obligatoriu pe 4 GB de RAM, vezi `BUILD-MEMORIE.md`), `--skip-owner`, `--write-env-only` (doar scrie `.env`, pentru un panou), `--check-only` (doar validează domeniul).
+
+### ⚠️ APP_KEY
+
+`APP_KEY` cripteaza credențialele din bază (plăți, curieri, facturare, SMTP). **Dacă o pierzi, acele credențiale devin ilizibile**, chiar dacă ai arhiva bazei.
+Copiaz-o acum din `docker/.env` într-un manager de parole, SEPARAT de copiile de siguranță. `backup.sh` o scrie într-un fișier separat de arhivă.
+
+## 5. După instalare
+
+- `https://<domeniu>/autentificare`: intri cu Owner-ul creat.
+- `docker compose -f docker/docker-compose.prod.yml ps`: `app`, `worker`, `postgres`, `redis` și `caddy` trebuie să fie «healthy»; `migrate` arată «Exited (0)» (rulează o dată la fiecare pornire).
+- «Setări» → «Securitate» arată `Proxy-uri de încredere = 1`, fără avertisment.
+- Fișierele încărcate (imagini, documente) stau pe volumul `storage_data`, nu într-un bucket; trec și prin `backup.sh`.
+
+## 6. Ce NU face acest pachet
+
+`update.sh` (actualizarea cu rollback), instalarea cronometrată pe un VPS gol, copia zilnică în afara serverului și monitorizarea de uptime sunt în Faza 21.

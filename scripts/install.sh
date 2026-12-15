@@ -17,6 +17,7 @@ Folosire: scripts/install.sh [opțiuni]
   --project NUME           numele proiectului Compose (implicit «ecom»)
   --env-file CALE          fișierul .env (implicit docker/.env)
   --compose-file CALE      un fișier Compose în plus (probe locale); se poate repeta
+  --skip-build             nu construiește imaginile: le folosește pe cele deja construite sau încărcate (docker load)
   --skip-owner             nu cere acum contul Owner
   --write-env-only         doar scrie fișierul .env cu secretele generate și iese (de exemplu pentru un panou)
   --check-only             doar validează domeniul și arată APP_URL, apoi iese
@@ -32,6 +33,7 @@ EMAIL=""
 CADDY=1
 LOCAL_CERTS=0
 SKIP_OWNER=0
+SKIP_BUILD=0
 WRITE_ENV_ONLY=0
 CHECK_ONLY=0
 
@@ -54,6 +56,7 @@ while [ $# -gt 0 ]; do
     --no-caddy) CADDY=0; shift ;;
     --local-certs) LOCAL_CERTS=1; shift ;;
     --skip-owner) SKIP_OWNER=1; shift ;;
+    --skip-build) SKIP_BUILD=1; shift ;;
     --write-env-only) WRITE_ENV_ONLY=1; shift ;;
     --check-only) CHECK_ONLY=1; shift ;;
     --help | -h)
@@ -127,9 +130,11 @@ if [ "$WRITE_ENV_ONLY" -eq 1 ]; then
 fi
 
 require_docker
-info "Construiesc imaginile (pe un server mic poate dura; vezi docs/package/BUILD-MEMORIE.md)..."
-compose build app
-compose build worker
+if [ "$SKIP_BUILD" -eq 0 ]; then
+  info "Construiesc imaginile (pe un server mic poate dura și poate cere swap; vezi docs/package/BUILD-MEMORIE.md)..."
+  compose build app
+  compose build worker
+fi
 info "Pornesc stiva..."
 compose up -d
 wait_healthy app worker postgres redis || fail "Serviciile nu au devenit «healthy». Vezi jurnalele: docker compose -p $PROJECT logs app"

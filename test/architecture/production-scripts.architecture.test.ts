@@ -153,6 +153,16 @@ describe("install.sh: secretele și fișierul .env", () => {
     rmSync(temp, { recursive: true, force: true });
   });
 
+  it("--skip-build: folosește imaginile deja construite sau încărcate (pentru servere cu puțină memorie)", () => {
+    const source = read("scripts/install.sh");
+    expect(source).toMatch(/--skip-build\s+nu construiește/);
+    expect(source).toMatch(
+      /if \[ "\$SKIP_BUILD" -eq 0 \]; then\s+info "Construiesc imaginile[\s\S]*?compose build app\s+compose build worker\s+fi/,
+    );
+    // fără --skip-build, construirea rămâne una câte una (memorie)
+    expect(source).toMatch(/SKIP_BUILD=0/);
+  });
+
   it("instalarea setează auth.trustedProxyHops = 1 (în ambele profiluri) și cere contul Owner interactiv", () => {
     const source = read("scripts/install.sh");
     expect(source).toMatch(/values \('auth\.trustedProxyHops', 'auth', '1'::jsonb/);
