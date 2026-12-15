@@ -11,6 +11,7 @@ services:
       - "127.0.0.1:8080:8080"
     environment:
       PORT: "8080"
+      INTERNAL_APP_ORIGIN: http://127.0.0.1:8080
       # Plata și curierul DEMO sunt interzise în producție; marcajul le permite DOAR în această probă locală.
       # Paginile de test nu există în imagine (se compilează doar dacă marcajul e pus la build).
       E2E_HARNESS: "1"

@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { parseComposeYaml, type Yaml } from "../support/compose-yaml";
 import { isIgnored, parseDockerignore } from "../support/dockerignore";
 import { shellScriptProblems } from "../support/shell-rules";
+import { parseInternalOrigin } from "../../apps/web/src/lib/internal-origin";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = (path: string): string => readFileSync(join(root, path), "utf8");
@@ -490,6 +491,45 @@ describe("docker-compose.prod.yml", () => {
     )) {
       expect(match[3], match[1]).toBe("");
     }
+  });
+});
+
+describe("adresa internă a aplicației (INTERNAL_APP_ORIGIN, Faza 18b)", () => {
+  const appEnv = (file: string): Record<string, string> =>
+    (compose(file).services["app"]?.["environment"] ?? {}) as Record<string, string>;
+
+  it("compose-ul de producție o setează pe aplicație, validă și pe portul pe care ascultă aplicația", () => {
+    const env = appEnv(PROD);
+    expect(parseInternalOrigin(env["INTERNAL_APP_ORIGIN"])).toBe(env["INTERNAL_APP_ORIGIN"]);
+    expect(env["INTERNAL_APP_ORIGIN"]).toBe(`http://127.0.0.1:${env["PORT"] ?? "3000"}`);
+  });
+
+  it("override-ul de probă (alt port) și-o ține la zi", () => {
+    const env = appEnv("docker/docker-compose.probe.yml");
+    expect(env["INTERNAL_APP_ORIGIN"]).toBe(`http://127.0.0.1:${env["PORT"]}`);
+  });
+
+  it("serverele E2E (local și S3) o primesc, ca testele din spatele unui proxy cu TLS să nu fie goale", () => {
+    const config = read("playwright.config.ts");
+    expect(config).toContain("INTERNAL_APP_ORIGIN: `http://127.0.0.1:${port}`");
+    expect(config).toContain("INTERNAL_APP_ORIGIN: `http://127.0.0.1:${s3Port}`");
+  });
+
+  it("middleware-ul își cheamă sondele doar pe adresa rezolvată de funcția validată, nu pe una din cerere", () => {
+    const source = read("apps/web/src/middleware.ts");
+    expect(source.match(/nextUrl\.origin/g)).toHaveLength(1);
+    expect(source).toMatch(/resolveSelfOrigin\(request\.nextUrl\.origin, process\.env\)/);
+    expect(source.match(/isInMaintenance\(selfOrigin\)/g)).toHaveLength(1);
+    // declarația + sonda de mentenanță + cele două apeluri ale politicii de securitate
+    expect(source.match(/\bselfOrigin\b/g)).toHaveLength(4);
+    expect(source).not.toMatch(/x-forwarded|x-internal|headers\.get\("host"\)/i);
+  });
+
+  it("adresa internă nu se citește nicăieri altundeva din aplicație decât în funcția validată", () => {
+    const readers = repoFiles()
+      .filter((path) => /^apps\/web\/src\/.*\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path))
+      .filter((path) => read(path).includes("INTERNAL_APP_ORIGIN"));
+    expect(readers).toEqual(["apps/web/src/lib/internal-origin.ts"]);
   });
 });
 

@@ -85,6 +85,8 @@ const localServer = {
     REDIS_URL: e2eRedisUrl,
     // Better Auth acceptă doar originea din APP_URL: serverul de test trebuie să o știe pe a lui.
     APP_URL: `http://localhost:${port}`,
+    // Adresa internă a sondelor din middleware, ca testele din spatele unui proxy cu TLS (X-Forwarded-Proto: https) să meargă.
+    INTERNAL_APP_ORIGIN: `http://127.0.0.1:${port}`,
     // Director de build propriu: serverul E2E nu scrie peste `.next` al unui server de dev pornit.
     NEXT_DIST_DIR: ".next-e2e",
     // Activează harness-urile `*.e2e.tsx` (vezi next.config.ts); niciodată în producție.
@@ -104,6 +106,7 @@ const s3Server = {
     DATABASE_URL: testDatabaseUrl,
     REDIS_URL: s3RedisUrl,
     APP_URL: `http://localhost:${s3Port}`,
+    INTERNAL_APP_ORIGIN: `http://127.0.0.1:${s3Port}`,
     NEXT_DIST_DIR: ".next-e2e-s3",
     E2E_HARNESS: "1",
     STORAGE_DRIVER: "s3",

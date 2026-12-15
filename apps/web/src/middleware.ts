@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { REQUEST_ID_HEADER, resolveRequestId } from "@ecom/shared/request-id";
 import { buildContentSecurityPolicy } from "@ecom/shared/security-headers";
 import { cspClassOf } from "@/lib/csp-routes";
+import { resolveSelfOrigin } from "@/lib/internal-origin";
 import { PATHNAME_HEADER, guardDecision } from "@/lib/route-guard";
 import {
   SECURITY_POLICY_PATH,
@@ -84,6 +85,8 @@ async function pageSecurity(
 export function createMiddleware(deps: MiddlewareDeps) {
   return async function middleware(request: NextRequest): Promise<NextResponse> {
     const requestId = resolveRequestId(request.headers.get(REQUEST_ID_HEADER));
+    // Adresa pe care aplicația se cheamă singură (sondele de mai jos): din mediu, nu din cerere (vezi lib/internal-origin.ts).
+    const selfOrigin = resolveSelfOrigin(request.nextUrl.origin, process.env);
 
     const decision = guardDecision({
       pathname: request.nextUrl.pathname,
@@ -93,17 +96,12 @@ export function createMiddleware(deps: MiddlewareDeps) {
 
     // Mentenanță: vizitatorii vitrinei primesc pagina de mentenanță cu 503; adminul, API-ul și fișierele statice rămân accesibile.
     if (decision.action === "next" && !isMaintenanceExempt(request.nextUrl.pathname)) {
-      if (await deps.isInMaintenance(request.nextUrl.origin)) {
+      if (await deps.isInMaintenance(selfOrigin)) {
         const target = request.nextUrl.clone();
         target.pathname = MAINTENANCE_PATH;
         target.search = "";
         const forwarded = new Headers(request.headers);
-        const secure = await pageSecurity(
-          deps,
-          MAINTENANCE_PATH,
-          request.nextUrl.origin,
-          forwarded,
-        );
+        const secure = await pageSecurity(deps, MAINTENANCE_PATH, selfOrigin, forwarded);
         const blocked = NextResponse.rewrite(target, {
           status: 503,
           headers: { "Retry-After": String(MAINTENANCE_RETRY_AFTER_SECONDS) },
@@ -134,12 +132,7 @@ export function createMiddleware(deps: MiddlewareDeps) {
       // Calea cererii pentru layout-uri/pagini (ex. `?next=` la redirectul de autentificare). Antetul
       // vine mereu din middleware: orice valoare trimisă de client e suprascrisă.
       requestHeaders.set(PATHNAME_HEADER, pathWithoutInternalParams(request.nextUrl));
-      const secure = await pageSecurity(
-        deps,
-        request.nextUrl.pathname,
-        request.nextUrl.origin,
-        requestHeaders,
-      );
+      const secure = await pageSecurity(deps, request.nextUrl.pathname, selfOrigin, requestHeaders);
       response = NextResponse.next({ request: { headers: requestHeaders } });
       secure?.(response);
     }
