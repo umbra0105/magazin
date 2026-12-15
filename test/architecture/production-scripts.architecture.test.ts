@@ -194,7 +194,8 @@ describe("backup.sh și restore.sh", () => {
     expect(source).not.toMatch(/disable trigger|session_replication_role|--disable-triggers/i);
   });
 
-  it("fără --yes și fără terminal, restore.sh refuză înainte să atingă Docker (docker fals în PATH: orice apel ar fi vizibil)", () => {
+  /** O arhivă validă de probă și un docker FALS în PATH: orice apel către Docker ar fi vizibil și s-ar opri cu 99. */
+  function restoreFixture() {
     const dir = mkdtempSync(join(tmpdir(), "ecom-restore-"));
     const bin = join(dir, "bin");
     mkdirSync(bin);
@@ -210,10 +211,14 @@ describe("backup.sh și restore.sh", () => {
         .digest("hex");
     writeFileSync(
       join(parts, "MANIFEST.txt"),
-      `copie=ecom\ndb.dump.sha256=${sum("db.dump")}\nstorage.tar.sha256=${sum("storage.tar")}\n`,
+      "copie=ecom\ndb.dump.sha256=" +
+        sum("db.dump") +
+        "\nstorage.tar.sha256=" +
+        sum("storage.tar") +
+        "\n",
     );
     const archive = join(dir, "ecom-backup-test.tar.gz");
-    const posix = (path: string): string => path.replaceAll("\\", "/");
+    const posix = (value: string): string => value.replaceAll("\\", "/");
     const packed = spawnSync(
       BASE_BASH,
       [
@@ -226,36 +231,68 @@ describe("backup.sh și restore.sh", () => {
       { encoding: "utf8" },
     );
     expect(packed.status, packed.stderr).toBe(0);
-    writeFileSync(join(dir, "key.txt"), `${Buffer.alloc(32, 7).toString("base64")}\n`);
-    writeFileSync(join(dir, "probe.env"), "APP_KEY=veche\n");
-    const result = spawnSync(
-      BASE_BASH,
-      [
-        join(root, "scripts/restore.sh"),
-        "--archive",
-        archive,
-        "--app-key-file",
-        join(dir, "key.txt"),
-        "--env-file",
-        join(dir, "probe.env"),
-        "--project",
-        "ecom-test-fara-docker",
-      ],
-      {
-        encoding: "utf8",
-        cwd: root,
-        env: {
-          ...process.env,
-          PATH: `${bin}${process.platform === "win32" ? ";" : ":"}${process.env["PATH"] ?? ""}`,
+    const keyFile = join(dir, "key.txt");
+    writeFileSync(keyFile, Buffer.alloc(32, 7).toString("base64") + "\n");
+    const envFile = join(dir, "probe.env");
+    writeFileSync(envFile, "APP_KEY=veche\n");
+    const restore = (args: string[]) =>
+      spawnSync(
+        BASE_BASH,
+        [
+          join(root, "scripts/restore.sh"),
+          "--env-file",
+          envFile,
+          "--project",
+          "ecom-test-fara-docker",
+          ...args,
+        ],
+        {
+          encoding: "utf8",
+          cwd: root,
+          env: {
+            ...process.env,
+            PATH: bin + (process.platform === "win32" ? ";" : ":") + (process.env["PATH"] ?? ""),
+          },
+          input: "",
         },
-        input: "",
-      },
-    );
+      );
+    const untouched = () => expect(readFileSync(envFile, "utf8")).toBe("APP_KEY=veche\n");
+    return { dir, archive, keyFile, restore, untouched };
+  }
+
+  it("fără --yes și fără terminal, restore.sh refuză înainte să atingă Docker", () => {
+    const f = restoreFixture();
+    const result = f.restore(["--archive", f.archive, "--app-key-file", f.keyFile]);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("--yes");
     expect(result.stderr).not.toContain("DOCKER-APELAT");
-    expect(readFileSync(join(dir, "probe.env"), "utf8")).toBe("APP_KEY=veche\n");
-    rmSync(dir, { recursive: true, force: true });
+    f.untouched();
+    rmSync(f.dir, { recursive: true, force: true });
+  });
+
+  it("o arhivă alterată (suma de control nu se potrivește) e refuzată înainte de orice modificare", () => {
+    const f = restoreFixture();
+    writeFileSync(f.archive + ".sha256", "0".repeat(64) + "  ecom-backup-test.tar.gz\n");
+    const result = f.restore(["--archive", f.archive, "--app-key-file", f.keyFile, "--yes"]);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("Suma de control");
+    expect(result.stderr).not.toContain("DOCKER-APELAT");
+    f.untouched();
+    rmSync(f.dir, { recursive: true, force: true });
+  });
+
+  it("fără cheia APP_KEY (sau cu o cheie nevalidă), restaurarea nu pornește", () => {
+    const f = restoreFixture();
+    const missing = f.restore(["--archive", f.archive, "--yes"]);
+    expect(missing.status).toBe(1);
+    expect(missing.stderr).toContain("--app-key-file");
+    writeFileSync(f.keyFile, "nu-e-o-cheie\n");
+    const invalid = f.restore(["--archive", f.archive, "--app-key-file", f.keyFile, "--yes"]);
+    expect(invalid.status).toBe(1);
+    expect(invalid.stderr).toContain("cheie APP_KEY validă");
+    expect(invalid.stderr).not.toContain("DOCKER-APELAT");
+    f.untouched();
+    rmSync(f.dir, { recursive: true, force: true });
   });
 
   it("fără arhivă sau fără cheie, restore.sh refuză înainte de orice modificare", () => {
