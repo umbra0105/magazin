@@ -24,7 +24,13 @@
 
 **De verificat, găsit în cod și nereprodus:** în spatele unui proxy HTTPS, middleware-ul își citește politica de securitate și mentenanța de la `https://0.0.0.0:3000` (Next compune adresa din `x-forwarded-proto`), pe care serverul nu o servește; ar cădea pe politica de rezervă și mentenanța nu ar mai apărea. De probat pe imagine înainte de Caddy.
 
-**De unde reiau:** după ce Docker răspunde: opresc stiva de probă (`docker compose -p ecom-prod-probe stop`), construiesc ținta cu ținta (`app`, apoi `worker`), apoi restul §3.4, mutanții (§3.5) și punctul de control.
+**Docker repornit de utilizator (2026-12-15):** `ecom-dev` `healthy`; cache-ul build-ului meu a ajuns la 17 GB (de la 0,7 GB), cu `C:` la 10 GB liberi, de curățat la final DOAR cu ce am creat. Build-ul `app` singur, cu `--no-lint`: 329 s, **vârf de memorie proprie 6,8 GB** (pe 12 nuclee; de refăcut cu mai puține nuclee la §4.4), paginile pre-randate dispar din copia `standalone`. Stiva `ecom-prod-probe` repornită de la zero (volume noi), `healthy`, Owner de probă creat.
+
+**🛑 2026-12-15, S1 (b), o singură scanare:** în imaginile `worker` și `migrate` (nu în `app`) apare `/app/packages/core/src/features/dev-flag.ts`, adică logica scriptului `dev:flag` (pornește sau oprește steaguri de funcționalitate; refuză să ruleze în producție sau pe o bază nelocală). E în `src`, nu în `scripts`, deci `.dockerignore` nu l-a prins; îl importă doar `scripts/dev-flag.ts` și `scripts/dev-voucher.ts` (amândouă excluse) și testele. Nimic alt din lista S1 (b) nu e în imagini; fără secrete în variabile sau în istoric. Nimic reparat.
+
+**De unde reiau:** după decizia pentru `dev-flag.ts`: opresc stiva de probă doar dacă reconstruiesc; altfel continui §3.4 (parcursul în browser, repornirea Redis, emailul din coadă, probele X-Forwarded-Proto), apoi §3.5 și punctul de control.
+
+**De unde reiau (vechi, depășit):** după ce Docker răspunde: opresc stiva de probă (`docker compose -p ecom-prod-probe stop`), construiesc ținta cu ținta (`app`, apoi `worker`), apoi restul §3.4, mutanții (§3.5) și punctul de control.
 
 ## 2026-12-14 · Sesiunea 57 · Faza 18a (mod B, ramura faza-18a) — securitate: antete, ecran «Securitate», permisiune separată; închiderea mini-fazei `curieri`
 

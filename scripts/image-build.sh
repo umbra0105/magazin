@@ -26,7 +26,8 @@ SAMPLER=$!
 
 (cd packages/db && node node_modules/prisma/build/index.js migrate deploy >/dev/null)
 node --import tsx packages/core/scripts/seed.ts >/dev/null
-(cd apps/web && node node_modules/next/dist/bin/next build)
+# fără lint (îl face CI-ul): build-ul cere mai puțină memorie pe server
+(cd apps/web && node node_modules/next/dist/bin/next build --no-lint)
 
 # Paginile pre-randate cu baza de unică folosință (nume de magazin și meniuri implicite, adresa de build) se aruncă,
 # din copia `standalone`, pe care o primește imaginea (directorul trebuie să existe: altfel find se oprește cu eroare).
