@@ -2,6 +2,7 @@
  * Pachetul de producție (Faza 18b): imaginea, `.dockerignore`, compose-ul și scripturile. Testele citesc fișierele din
  * depozit, fără Docker și fără rețea; dovada pe imaginea construită e în `docs/PROGRESS.md`.
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -38,6 +39,8 @@ const ALLOWED_SCRIPTS: readonly string[] = [
   "packages/core/scripts/admin-set-password.ts", // recuperarea parolei unui administrator
   "packages/core/scripts/admin-unlock.ts", // deblocarea unui cont blocat
   "packages/core/scripts/storage-init.ts", // bucketul S3, dacă o instalare trece de pe discul local pe S3
+  "packages/core/scripts/rbac-revoke.ts", // scoate o permisiune dintr-un rol: simulare implicită, `--apply` pentru modificare
+  "packages/jobs/scripts/media-regenerate.ts", // regenerează variantele media (după restaurare sau schimbarea lățimilor)
 ];
 /** Scripturile existente care NU intră în imagine (dezvoltare, diagnostic, generatoare). */
 const EXCLUDED_SCRIPTS: readonly string[] = [
@@ -58,13 +61,11 @@ const EXCLUDED_SCRIPTS: readonly string[] = [
   "packages/core/scripts/dev-voucher.ts",
   "packages/core/scripts/docs-sweep-orphans.ts",
   "packages/core/scripts/media-recent.ts",
-  "packages/core/scripts/rbac-revoke.ts",
   "packages/core/scripts/seed-store.ts",
   "packages/core/scripts/siruta-build.ts",
   "packages/core/scripts/tty-test.ts",
   "packages/jobs/scripts/dev-back-in-stock.ts",
   "packages/jobs/scripts/dev-stock-jobs.ts",
-  "packages/jobs/scripts/media-regenerate.ts",
   "packages/jobs/scripts/stock-jobs.ts",
 ];
 const isPackageScript = (path: string): boolean => /^packages\/[^/]+\/scripts\//.test(path);
@@ -492,6 +493,42 @@ describe("docker-compose.prod.yml", () => {
       expect(match[3], match[1]).toBe("");
     }
   });
+});
+
+describe("scripturile de administrare din pachet își păstrează gardurile", () => {
+  const run = (script: string, args: string[]) =>
+    spawnSync(process.execPath, ["--import", "tsx", script, ...args], {
+      cwd: root,
+      encoding: "utf8",
+      // fără bază de date: gardurile trebuie să oprească scriptul înainte de orice conexiune
+      env: {
+        ...process.env,
+        DATABASE_URL: "postgresql://x:x@db.invalid:5432/x",
+        REDIS_URL: "redis://redis.invalid:6379",
+      },
+    });
+
+  it("rbac-revoke: simulare implicită (modifică doar cu --apply), cere rolul și permisiunea, scrie în audit", () => {
+    const source = read("packages/core/scripts/rbac-revoke.ts");
+    expect(source).toMatch(/const apply = args\.includes\("--apply"\);/);
+    expect(source).toMatch(/revokeRolePermission\(db, roleKey, permissionKey, apply\)/);
+    expect(source).toMatch(/action: "rbac\.permission_revoked"/);
+    const result = run("packages/core/scripts/rbac-revoke.ts", []);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("Folosire: pnpm rbac:revoke <rol> <permisiune> [--apply]");
+  }, 60_000);
+
+  it("media-regenerate: nimic fără un selector explicit, nu șterge nimic, scrie în audit", () => {
+    const source = read("packages/jobs/scripts/media-regenerate.ts");
+    expect(source).not.toMatch(/\.delete\(|deleteMany|\brm\(|unlink|\.remove\(/);
+    expect(source).toMatch(/action: "media\.regenerate"/);
+    const none = run("packages/jobs/scripts/media-regenerate.ts", []);
+    expect(none.status).toBe(1);
+    expect(none.stderr).toContain("Folosire: pnpm media:regenerate");
+    const unknown = run("packages/jobs/scripts/media-regenerate.ts", ["--nimic"]);
+    expect(unknown.status).toBe(1);
+    expect(unknown.stderr).toContain("Folosire: pnpm media:regenerate");
+  }, 60_000);
 });
 
 describe("adresa internă a aplicației (INTERNAL_APP_ORIGIN, Faza 18b)", () => {
