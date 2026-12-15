@@ -159,7 +159,7 @@ describe("serviciul Caddy din compose (profilul `caddy`)", () => {
     for (const name of ["app", "worker", "postgres", "redis", "migrate"]) {
       expect(services()[name]?.["profiles"], name).toBeUndefined();
     }
-    expect(read(".env.production.example")).toMatch(/^COMPOSE_PROFILES=caddy$/m);
+    expect(read("docker/env.production.example")).toMatch(/^COMPOSE_PROFILES=caddy$/m);
   });
 
   it("singurul serviciu cu porturi publicate: 80, 443 și 443/udp (HTTP/3)", () => {
@@ -202,7 +202,7 @@ describe("serviciul Caddy din compose (profilul `caddy`)", () => {
     const env = (caddy()["environment"] ?? {}) as Record<string, string>;
     expect(env["SITE_ADDRESS"]).toMatch(/^\$\{SITE_ADDRESS/);
     expect(env["CADDY_GLOBAL_OPTIONS"]).toMatch(/^\$\{CADDY_GLOBAL_OPTIONS/);
-    const example = read(".env.production.example");
+    const example = read("docker/env.production.example");
     expect(example).toMatch(/^#? ?SITE_ADDRESS=/m);
     expect(example).toMatch(/^#? ?CADDY_GLOBAL_OPTIONS=/m);
     const caddyfile = read(CADDYFILE);

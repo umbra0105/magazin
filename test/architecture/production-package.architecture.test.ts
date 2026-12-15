@@ -83,7 +83,7 @@ const FORBIDDEN_IN_IMAGE: readonly RegExp[] = [
   // scripturile de instalare, copiere și restaurare rulează pe gazdă, nu în imagine
   /^scripts\/(install|backup|restore)\.sh$/,
   /^scripts\/lib\//,
-  /^\.env\.production\.example$/,
+  /^docker\/env\.production\.example$/,
 ];
 const forbidden = (path: string): boolean =>
   FORBIDDEN_IN_IMAGE.some((rule) => rule.test(path)) ||
@@ -172,7 +172,7 @@ describe("ajutoarele testului", () => {
 });
 
 describe("fișierele pachetului există", () => {
-  it.each(["Dockerfile", ".dockerignore", PROD, ".env.production.example"])("%s", (file) => {
+  it.each(["Dockerfile", ".dockerignore", PROD, "docker/env.production.example"])("%s", (file) => {
     expect(existsSync(join(root, file)), file).toBe(true);
   });
 });
@@ -387,7 +387,7 @@ describe("docker-compose.prod.yml", () => {
   });
 
   it("nu permite plata, curierul și facturarea DEMO (marcajele de probă nu apar în pachet)", () => {
-    for (const file of [PROD, "Dockerfile", ".env.production.example"]) {
+    for (const file of [PROD, "Dockerfile", "docker/env.production.example"]) {
       expect(read(file), file).not.toMatch(/E2E_HARNESS\s*[:=]|ECOM_DEMO_PAYMENTS/);
     }
   });
@@ -484,8 +484,8 @@ describe("docker-compose.prod.yml", () => {
     }
   });
 
-  it("fiecare variabilă folosită e descrisă în .env.production.example, fără valori secrete", () => {
-    const example = read(".env.production.example");
+  it("fiecare variabilă folosită e descrisă în docker/env.production.example, fără valori secrete", () => {
+    const example = read("docker/env.production.example");
     const used = new Set(
       [...read(PROD).matchAll(/(?<!\$)\$\{([A-Z0-9_]+)/g)].map((match) => match[1] ?? ""),
     );

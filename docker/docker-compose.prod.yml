@@ -1,5 +1,5 @@
 # Pachetul de producție (Faza 18b): o instalare = un magazin. Toate valorile vin din `.env`
-# (model: ../.env.production.example). Baza de date și Redis nu au niciun port publicat pe gazdă.
+# (model: env.production.example, în acest folder). Baza de date și Redis nu au niciun port publicat pe gazdă.
 name: ecom
 
 services:
