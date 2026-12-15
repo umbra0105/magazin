@@ -323,6 +323,13 @@ describe("Dockerfile", () => {
     },
   );
 
+  it("aplicația poate scrie în .next (cache-ul de regenerare) și în volumul de fișiere ca utilizatorul node", () => {
+    const text = chain("app").join("\n");
+    expect(text).toMatch(/mkdir -p [^\n]*\/app\/apps\/web\/\.next\/cache/);
+    expect(text).toMatch(/chown [^\n]*node:node [^\n]*\/app\/apps\/web\/\.next(\s|$)/);
+    expect(text).toMatch(/chown [^\n]*node:node [^\n]*\/app\/storage/);
+  });
+
   it("aplicația are HEALTHCHECK pe /api/health", () => {
     expect(
       chain("app")

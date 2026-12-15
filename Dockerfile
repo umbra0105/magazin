@@ -64,7 +64,8 @@ COPY --from=build /app/apps/web/.next/standalone ./
 # Next scrie în `.next` paginile regenerate și cache-ul de imagini
 COPY --from=build --chown=node:node /app/apps/web/.next/standalone/apps/web/.next ./apps/web/.next
 COPY --from=build --chown=node:node /app/apps/web/.next/static ./apps/web/.next/static
-RUN mkdir -p /app/storage && chown node:node /app/storage
+RUN mkdir -p /app/storage /app/apps/web/.next/cache \
+  && chown node:node /app/storage /app/apps/web/.next /app/apps/web/.next/cache
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=10s --start-period=30s --retries=4 \
