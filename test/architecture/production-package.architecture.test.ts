@@ -26,17 +26,83 @@ function repoFiles(dir = ""): string[] {
   });
 }
 
-/** Ce nu are voie în imagine: cod de test, fixture-uri, scripturi de dezvoltare și seed-ul unui magazin anume. */
+/**
+ * LISTA DE PERMISE a scripturilor din `packages/*\/scripts/`: doar ce folosește pachetul (instalare, migrare, administrare).
+ * Orice alt script e exclus din imagine. Un script nou pică testul de mai jos până e trecut într-una dintre liste.
+ */
+const ALLOWED_SCRIPTS: readonly string[] = [
+  "packages/core/scripts/_runtime.ts", // ajutorul comun al scripturilor de mai jos
+  "packages/core/scripts/seed.ts", // seed-ul de bază, la fiecare pornire (serviciul `migrate`)
+  "packages/core/scripts/admin-create.ts", // contul Owner (`install.sh`)
+  "packages/core/scripts/admin-set-password.ts", // recuperarea parolei unui administrator
+  "packages/core/scripts/admin-unlock.ts", // deblocarea unui cont blocat
+  "packages/core/scripts/storage-init.ts", // bucketul S3, dacă o instalare trece de pe discul local pe S3
+];
+/** Scripturile existente care NU intră în imagine (dezvoltare, diagnostic, generatoare). */
+const EXCLUDED_SCRIPTS: readonly string[] = [
+  "packages/core/scripts/_dev-age-session-args.test.ts",
+  "packages/core/scripts/_dev-age-session-args.ts",
+  "packages/core/scripts/dev-age-session.ts",
+  "packages/core/scripts/dev-apply-preset.ts",
+  "packages/core/scripts/dev-availability.ts",
+  "packages/core/scripts/dev-digital-demo.ts",
+  "packages/core/scripts/dev-flag.ts",
+  "packages/core/scripts/dev-loyalty.ts",
+  "packages/core/scripts/dev-mail.ts",
+  "packages/core/scripts/dev-perf-catalog.ts",
+  "packages/core/scripts/dev-seed-products.ts",
+  "packages/core/scripts/dev-seed-stock.ts",
+  "packages/core/scripts/dev-stock-adjust.ts",
+  "packages/core/scripts/dev-stock-race.ts",
+  "packages/core/scripts/dev-voucher.ts",
+  "packages/core/scripts/docs-sweep-orphans.ts",
+  "packages/core/scripts/media-recent.ts",
+  "packages/core/scripts/rbac-revoke.ts",
+  "packages/core/scripts/seed-store.ts",
+  "packages/core/scripts/siruta-build.ts",
+  "packages/core/scripts/tty-test.ts",
+  "packages/jobs/scripts/dev-back-in-stock.ts",
+  "packages/jobs/scripts/dev-stock-jobs.ts",
+  "packages/jobs/scripts/media-regenerate.ts",
+  "packages/jobs/scripts/stock-jobs.ts",
+];
+const isPackageScript = (path: string): boolean => /^packages\/[^/]+\/scripts\//.test(path);
+
+/** Ce nu are voie în imagine: cod de test, fixture-uri, scripturi în afara listei de permise, logica scripturilor `dev:*`. */
 const FORBIDDEN_IN_IMAGE: readonly RegExp[] = [
   /(^|\/)(test|test-utils|e2e|__tests__)\//,
   /\.(test|spec|e2e)\.tsx?$/,
-  /^packages\/[^/]+\/scripts\/_?dev-[^/]+$/,
+  /\.fixtures?\.(ts|json)$/,
+  /^packages\/core\/src\/features\/dev-flag\.ts$/, // logica scriptului `dev:flag`: îl importă doar scripturile și testele
   /(^|\/)(seed-store|dev-apply-preset|tty-test)\.ts$/,
   /^(vitest\.config\.mts|playwright\.config\.ts)$/,
   /^scripts\/(autonom|ci|facturare)\//,
   /^scripts\/e2e-/,
 ];
-const forbidden = (path: string): boolean => FORBIDDEN_IN_IMAGE.some((rule) => rule.test(path));
+const forbidden = (path: string): boolean =>
+  FORBIDDEN_IN_IMAGE.some((rule) => rule.test(path)) ||
+  (isPackageScript(path) && !ALLOWED_SCRIPTS.includes(path));
+
+/**
+ * Orice cale cu «dev», «test», «e2e», «fixture», «mock», «seed-store» sau «preset» ca cuvânt (și în camelCase). Cele care
+ * rămân în imagine sunt DOAR cele de mai jos, fiecare cu motivul ei; o cale nouă pică testul până e exclusă sau justificată.
+ */
+const RISKY_NAME =
+  /(^|[^a-z0-9])(dev|tests?|e2e|fixtures?|mocks?|seed-store|presets?)([^a-z0-9]|$)/i;
+const riskyName = (path: string): boolean =>
+  RISKY_NAME.test(path.replace(/([a-z0-9])([A-Z])/g, "$1-$2"));
+const RUNTIME_RISKY_NAMES: readonly string[] = [
+  // presetările de blocuri CMS, funcție a aplicației (ecranele din admin și serviciul lor)
+  "apps/web/src/components/admin/content/insert-preset-dialog.tsx",
+  "apps/web/src/components/admin/content/preset-list.tsx",
+  "apps/web/src/components/admin/content/preset-name-dialog.tsx",
+  "packages/core/src/cms/preset-service.ts",
+  "packages/db/prisma/migrations/20261202150000_cms_block_presets/migration.sql",
+  // presetările de temă (culorile magazinului), citite la rulare
+  "packages/core/src/branding/presets.ts",
+  // importat de `instrumentation.ts` (necesar la build); pornește doar cu NODE_ENV=development
+  "apps/web/src/lib/dev-worker.ts",
+];
 
 describe("ajutoarele testului", () => {
   const rules = parseDockerignore("# c\n**/.env*\n!**/.env*.example\nlocal-data\n**/test\n*.log\n");
@@ -140,6 +206,25 @@ describe(".dockerignore", () => {
     expect(testFiles).toContain("packages/core/scripts/seed-store.ts");
     expect(testFiles).toContain("packages/core/scripts/dev-apply-preset.ts");
     expect(testFiles.filter((path) => !isIgnored(path, rules()))).toEqual([]);
+  });
+
+  it("scripturile din packages/*/scripts: în imagine rămân doar cele de pe lista de permise; unul nou pică testul", () => {
+    const present = repoFiles().filter(isPackageScript).sort();
+    expect(
+      present,
+      "script nou: trece-l în ALLOWED_SCRIPTS (dacă îl folosește pachetul) sau în EXCLUDED_SCRIPTS",
+    ).toEqual([...ALLOWED_SCRIPTS, ...EXCLUDED_SCRIPTS].sort());
+    expect(ALLOWED_SCRIPTS.filter((path) => isIgnored(path, rules()))).toEqual([]);
+    expect(EXCLUDED_SCRIPTS.filter((path) => !isIgnored(path, rules()))).toEqual([]);
+    // chiar și un script necunoscut, apărut mâine, e exclus implicit
+    expect(isIgnored("packages/core/scripts/ceva-nou.ts", rules())).toBe(true);
+  });
+
+  it("nicio cale cu dev, test, e2e, fixture, mock, seed-store sau preset în nume nu rămâne în imagine în afara listei de excepții", () => {
+    const staying = repoFiles()
+      .filter((path) => riskyName(path) && !isIgnored(path, rules()))
+      .sort();
+    expect(staying).toEqual([...RUNTIME_RISKY_NAMES].sort());
   });
 
   it("dar codul aplicației, migrațiile și fișierele de care are nevoie build-ul rămân", () => {

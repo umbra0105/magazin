@@ -46,10 +46,18 @@ test
 **/*.spec.ts
 **/*.e2e.ts
 **/*.e2e.tsx
-packages/*/scripts/dev-*
-packages/*/scripts/_dev-*
-packages/core/scripts/seed-store.ts
-packages/core/scripts/tty-test.ts
+# scripturile din pachete: LISTĂ DE PERMISE (doar ce folosește pachetul; același set ca în testul de arhitectură)
+packages/*/scripts/*
+!packages/core/scripts/_runtime.ts
+!packages/core/scripts/seed.ts
+!packages/core/scripts/admin-create.ts
+!packages/core/scripts/admin-set-password.ts
+!packages/core/scripts/admin-unlock.ts
+!packages/core/scripts/storage-init.ts
+# logica scripturilor `dev:*` și fixture-urile testelor
+packages/core/src/features/dev-flag.ts
+**/*.fixture.json
+**/*.fixtures.ts
 scripts/autonom
 scripts/ci
 scripts/facturare
