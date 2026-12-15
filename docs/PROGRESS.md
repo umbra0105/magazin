@@ -76,7 +76,7 @@
 
 **Greșeli ale mele, reparate:** (1) un script de note a scris `docs/PROGRESS.md` trunchiat (sesiunile vechi), refăcut din `main` înainte de publicare; (2) un mutant a restaurat `.dockerignore` din git și a pierdut două linii necomise (le-am pus la loc, comise, și am repetat cei doi mutanți).
 
-**Verificarea finală (§6) încă nerulată:** `verify:full` o singură dată pe codul final, push, PR draft, CI, `gate:merge --dry-run`, ștergerea imaginilor de probă cu `docker system df`, apoi 🏁.
+**`verify:full` pe codul final `5091fd7` (2026-12-15, 11:36–12:38; `verificare.json`):** verde; Prettier, lint, `lint:root`, typecheck și typecheck-ul scripturilor autonome cod 0; unitare **6096**, integrare **4540** pe `ecom_test` și **4540** pe baza doar migrată, E2E **808**; 0 picate, 0 sărite, 0 nerulate, 0 intermitente. Raportat ca valid (decizia utilizatorului: un vârf de memorie poate face un test să pice, nu să treacă). **Lacună de monitorizare:** paznicul de memorie al PC-ului a acoperit 11:35–12:05 (fără nicio coborâre sub 0,12 GB) și apoi din nou de la 12:26; intervalul 12:05–12:26, cu pornirea build-ului E2E, n-a fost monitorizat, deci nu se poate dovedi că memoria n-a coborât atunci. Nicio urmă de memorie în jurnale (OOM, heap, `Killed`, `ENOMEM`, crash de worker). Următorul pas: push, PR draft, CI, `gate:merge --dry-run` (va cere o nouă rulare, fiindcă notele de după au schimbat arborele; rularea de după aprobare o acoperă).
 
 ## 2026-12-14 · Sesiunea 57 · Faza 18a (mod B, ramura faza-18a) — securitate: antete, ecran «Securitate», permisiune separată; închiderea mini-fazei `curieri`
 
