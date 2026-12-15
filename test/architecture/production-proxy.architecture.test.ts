@@ -19,10 +19,12 @@ const list = (value: Yaml | undefined): string[] =>
 /** Regulile `regexp` din jurnalul de acces (modelul, înlocuirea), în ordinea din fișier, cu `${1}` scris ca `$1` pentru JS. */
 function maskingRules(): Array<{ field: string; pattern: RegExp; replacement: string }> {
   return [
-    ...read(CADDYFILE).matchAll(/^\s*(request>[A-Za-z>]+)\s+regexp\s+`([^`]*)`\s+`([^`]*)`\s*$/gm),
+    ...read(CADDYFILE).matchAll(
+      /^\s*((?:request|resp_headers)>[A-Za-z_>-]+)\s+regexp\s+`([^`]*)`\s+`([^`]*)`\s*$/gm,
+    ),
   ].map((match) => ({
     field: match[1] ?? "",
-    pattern: new RegExp(match[2] ?? ""),
+    pattern: new RegExp(match[2] ?? "", "g"),
     replacement: (match[3] ?? "").replace(/\$\{(\d)\}/g, "$$$1"),
   }));
 }
@@ -104,20 +106,47 @@ describe("Caddyfile", () => {
     expect(urls).toContain(`/admin/invitatie/${SECRET}`);
     expect(urls).toContain(`/oferta/${SECRET}`);
     for (const url of urls) {
-      for (const field of ["request>uri", "request>headers>Referer"] as const) {
+      for (const field of [
+        "request>uri",
+        "request>headers>Referer",
+        "resp_headers>Location",
+      ] as const) {
         const logged = masked(
           field,
-          field === "request>uri" ? url : `https://magazin.exemplu.ro${url}`,
+          field === "request>headers>Referer" ? `https://magazin.exemplu.ro${url}` : url,
         );
         expect(logged, `${field}: ${url}`).not.toContain(SECRET);
       }
     }
+    // redirectul spre /autentificare poartă adresa cerută (cu jetonul) în `next`: în adresă, în Referer și în Location
+    for (const next of [`/cont/produsele-mele/${SECRET}`, `/oferta/${SECRET}`]) {
+      const url = `/autentificare?next=${encodeURIComponent(next)}`;
+      expect(masked("request>uri", url)).not.toContain(SECRET);
+      expect(masked("resp_headers>Location", url)).not.toContain(SECRET);
+      expect(masked("request>headers>Referer", `https://magazin.exemplu.ro${url}`)).not.toContain(
+        SECRET,
+      );
+    }
+  });
+
+  it("jurnalul: o singură regulă pe câmp (un filtru imbricat nu se aplică în Caddy), cu câmpurile care pot purta adresa", () => {
+    const caddy = read(CADDYFILE);
+    expect(caddy).not.toMatch(/wrap filter/);
+    expect(
+      maskingRules()
+        .map((rule) => rule.field)
+        .sort(),
+    ).toEqual(["request>headers>Referer", "request>uri", "resp_headers>Location"]);
+    // navigările din browser trimit adresa paginii și arborele de rute (cu jetonul) în aceste antete
+    expect(caddy).toMatch(/request>headers>Next-Url delete/);
+    expect(caddy).toMatch(/request>headers>Next-Router-State-Tree delete/);
   });
 
   it("mascarea nu strică restul adresei (căile obișnuite rămân citibile)", () => {
     expect(masked("request>uri", "/produs/pompa-de-caldura")).toBe("/produs/pompa-de-caldura");
     expect(masked("request>uri", "/oferta/ABC123")).toBe("/oferta/…");
     expect(masked("request>uri", "/cautare?q=pompa")).toBe("/cautare?…");
+    expect(masked("request>uri", "/oferta/ABC123?x=1")).toBe("/oferta/…?…");
   });
 });
 

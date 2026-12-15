@@ -80,6 +80,10 @@ const FORBIDDEN_IN_IMAGE: readonly RegExp[] = [
   /^(vitest\.config\.mts|playwright\.config\.ts)$/,
   /^scripts\/(autonom|ci|facturare)\//,
   /^scripts\/e2e-/,
+  // scripturile de instalare, copiere și restaurare rulează pe gazdă, nu în imagine
+  /^scripts\/(install|backup|restore)\.sh$/,
+  /^scripts\/lib\//,
+  /^\.env\.production\.example$/,
 ];
 const forbidden = (path: string): boolean =>
   FORBIDDEN_IN_IMAGE.some((rule) => rule.test(path)) ||

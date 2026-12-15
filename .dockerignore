@@ -2,7 +2,6 @@
 
 # secrete și date locale
 **/.env*
-!**/.env*.example
 local-data
 storage
 *.sql
@@ -65,6 +64,10 @@ scripts/ci
 scripts/facturare
 scripts/e2e-*
 scripts/measure-rss.mjs
+scripts/install.sh
+scripts/backup.sh
+scripts/restore.sh
+scripts/lib
 scripts/excel-csv-probe.ps1
 vitest.config.mts
 playwright.config.ts

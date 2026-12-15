@@ -26,13 +26,14 @@
 			request>headers>Cookie delete
 			request>headers>Authorization delete
 			resp_headers>Set-Cookie delete
-			request>uri regexp `(/(?:admin/invitatie|oferta|comanda/plateste|comanda/plata|confirmare-newsletter|cont/produsele-mele|dezabonare-newsletter|dezabonare-recenzii|api/dezabonare-newsletter|api/auth/reset-password|plata-demo)/)[^/?#]+|(/storage/signed/)[^?#]*` `${1}${2}…`
-			request>headers>Referer regexp `(/(?:admin/invitatie|oferta|comanda/plateste|comanda/plata|confirmare-newsletter|cont/produsele-mele|dezabonare-newsletter|dezabonare-recenzii|api/dezabonare-newsletter|api/auth/reset-password|plata-demo)/)[^/?#]+|(/storage/signed/)[^?#]*` `${1}${2}…`
-			wrap filter {
-				request>uri regexp `\?.*$` `?…`
-				request>headers>Referer regexp `\?.*$` `?…`
-				wrap json
-			}
+			# navigările din browser trimit adresa paginii și arborele de rute (cu jetonul) în aceste antete
+			request>headers>Next-Url delete
+			request>headers>Next-Router-State-Tree delete
+			# o singură regulă pe câmp (un filtru imbricat nu se aplică în Caddy): segmentul cu jeton, linkul semnat și orice interogare
+			request>uri regexp `(/(?:admin/invitatie|oferta|comanda/plateste|comanda/plata|confirmare-newsletter|cont/produsele-mele|dezabonare-newsletter|dezabonare-recenzii|api/dezabonare-newsletter|api/auth/reset-password|plata-demo)/)[^/?#]+|(/storage/signed/)[^?#]*|(\?).*$` `${1}${2}${3}…`
+			request>headers>Referer regexp `(/(?:admin/invitatie|oferta|comanda/plateste|comanda/plata|confirmare-newsletter|cont/produsele-mele|dezabonare-newsletter|dezabonare-recenzii|api/dezabonare-newsletter|api/auth/reset-password|plata-demo)/)[^/?#]+|(/storage/signed/)[^?#]*|(\?).*$` `${1}${2}${3}…`
+			resp_headers>Location regexp `(/(?:admin/invitatie|oferta|comanda/plateste|comanda/plata|confirmare-newsletter|cont/produsele-mele|dezabonare-newsletter|dezabonare-recenzii|api/dezabonare-newsletter|api/auth/reset-password|plata-demo)/)[^/?#]+|(/storage/signed/)[^?#]*|(\?).*$` `${1}${2}${3}…`
+			wrap json
 		}
 	}
 
