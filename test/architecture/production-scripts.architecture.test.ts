@@ -67,6 +67,15 @@ describe("install.sh: domeniul și APP_URL", () => {
     expect(result.stdout).toContain(`APP_URL=https://${domain}`);
   });
 
+  it.each(["https://magazin.exemplu.ro", "http://magazin.exemplu.ro", "magazin.exemplu.ro/cale"])(
+    "pentru «%s» spune explicit să scrii fără https:// și fără /",
+    (domain) => {
+      const result = check(domain);
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("fără https:// și fără /");
+    },
+  );
+
   it.each([
     "https://magazin.exemplu.ro",
     "http://magazin.exemplu.ro",

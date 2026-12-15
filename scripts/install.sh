@@ -72,6 +72,9 @@ validate_domain() {
   local domain="$1" port=""
   local hint="Scrie doar domeniul, cu litere mici, fără https:// și fără / (de exemplu magazin.exemplu.ro sau magazin.exemplu.ro:8443)."
   [ -n "$domain" ] || fail "Lipsește domeniul. $hint"
+  if [[ "$domain" == *://* || "$domain" == */* ]]; then
+    fail "«$domain» nu e doar un domeniu. $hint"
+  fi
   if [[ "$domain" == *:* ]]; then
     port="${domain##*:}"
     [[ "$port" =~ ^[0-9]{1,5}$ ]] && [ "$port" -ge 1 ] && [ "$port" -le 65535 ] || fail "Portul din domeniu nu e valid («$domain»). $hint"
