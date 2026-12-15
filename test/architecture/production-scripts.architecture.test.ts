@@ -5,7 +5,9 @@
  * probează pe o stivă de probă (vezi docs/PROGRESS.md).
  */
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -19,6 +21,7 @@ const BASH =
       )
     : "bash";
 
+const BASE_BASH = BASH as string;
 const run = (script: string, args: string[]) =>
   spawnSync(BASH as string, [join(root, script), ...args], {
     encoding: "utf8",
@@ -152,7 +155,7 @@ describe("install.sh: secretele și fișierul .env", () => {
 
   it("instalarea setează auth.trustedProxyHops = 1 (în ambele profiluri) și cere contul Owner interactiv", () => {
     const source = read("scripts/install.sh");
-    expect(source).toMatch(/auth\.trustedProxyHops/);
+    expect(source).toMatch(/values \('auth\.trustedProxyHops', 'auth', '1'::jsonb/);
     expect(source).toMatch(/admin-create\.ts/);
     expect(source).toMatch(/\[ -t 0 \]/);
     expect(source).toMatch(/openssl rand/);
@@ -168,7 +171,7 @@ describe("backup.sh și restore.sh", () => {
   it("backup.sh: baza și volumul de fișiere, arhiva verificată, APP_KEY păstrat SEPARAT de arhivă, cu avertisment", () => {
     const source = read("scripts/backup.sh");
     expect(source).toMatch(/pg_dump/);
-    expect(source).toMatch(/pg_restore --list/);
+    expect(source).toMatch(/pg_restore --list <"\$WORK\/db\.dump"/);
     expect(source).toMatch(/\/app\/storage/);
     expect(source).toMatch(/sha256_of/);
     expect(source).toMatch(/tar -tzf/);
@@ -189,6 +192,70 @@ describe("backup.sh și restore.sh", () => {
     expect(source).toMatch(/tar -C \/app\/storage -xf/);
     // nu atinge triggerele sau constrângerile bazei: restaurarea creează baza din dump
     expect(source).not.toMatch(/disable trigger|session_replication_role|--disable-triggers/i);
+  });
+
+  it("fără --yes și fără terminal, restore.sh refuză înainte să atingă Docker (docker fals în PATH: orice apel ar fi vizibil)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ecom-restore-"));
+    const bin = join(dir, "bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "docker"), "#!/usr/bin/env bash\necho DOCKER-APELAT >&2\nexit 99\n");
+    chmodSync(join(bin, "docker"), 0o755);
+    const parts = join(dir, "parts");
+    mkdirSync(parts);
+    writeFileSync(join(parts, "db.dump"), "x");
+    writeFileSync(join(parts, "storage.tar"), "y");
+    const sum = (file: string) =>
+      createHash("sha256")
+        .update(readFileSync(join(parts, file)))
+        .digest("hex");
+    writeFileSync(
+      join(parts, "MANIFEST.txt"),
+      `copie=ecom\ndb.dump.sha256=${sum("db.dump")}\nstorage.tar.sha256=${sum("storage.tar")}\n`,
+    );
+    const archive = join(dir, "ecom-backup-test.tar.gz");
+    const posix = (path: string): string => path.replaceAll("\\", "/");
+    const packed = spawnSync(
+      BASE_BASH,
+      [
+        "-c",
+        'tar --force-local -C "$1" -czf "$2" db.dump storage.tar MANIFEST.txt',
+        "_",
+        posix(parts),
+        posix(archive),
+      ],
+      { encoding: "utf8" },
+    );
+    expect(packed.status, packed.stderr).toBe(0);
+    writeFileSync(join(dir, "key.txt"), `${Buffer.alloc(32, 7).toString("base64")}\n`);
+    writeFileSync(join(dir, "probe.env"), "APP_KEY=veche\n");
+    const result = spawnSync(
+      BASE_BASH,
+      [
+        join(root, "scripts/restore.sh"),
+        "--archive",
+        archive,
+        "--app-key-file",
+        join(dir, "key.txt"),
+        "--env-file",
+        join(dir, "probe.env"),
+        "--project",
+        "ecom-test-fara-docker",
+      ],
+      {
+        encoding: "utf8",
+        cwd: root,
+        env: {
+          ...process.env,
+          PATH: `${bin}${process.platform === "win32" ? ";" : ":"}${process.env["PATH"] ?? ""}`,
+        },
+        input: "",
+      },
+    );
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("--yes");
+    expect(result.stderr).not.toContain("DOCKER-APELAT");
+    expect(readFileSync(join(dir, "probe.env"), "utf8")).toBe("APP_KEY=veche\n");
+    rmSync(dir, { recursive: true, force: true });
   });
 
   it("fără arhivă sau fără cheie, restore.sh refuză înainte de orice modificare", () => {

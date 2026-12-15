@@ -69,7 +69,7 @@ compose exec -T postgres pg_restore --list <"$WORK/db.dump" >/dev/null || fail "
 
 info "Copiez fișierele (volumul /app/storage)..."
 compose exec -T app tar -C /app/storage -cf - . >"$WORK/storage.tar"
-tar -tf "$WORK/storage.tar" >/dev/null || fail "Copia fișierelor nu se poate citi."
+host_tar -tf "$WORK/storage.tar" >/dev/null || fail "Copia fișierelor nu se poate citi."
 
 {
   printf 'copie=ecom\n'
@@ -80,8 +80,8 @@ tar -tf "$WORK/storage.tar" >/dev/null || fail "Copia fișierelor nu se poate ci
 } >"$WORK/MANIFEST.txt"
 
 ARCHIVE="$OUT/ecom-backup-$STAMP.tar.gz"
-tar -C "$WORK" -czf "$ARCHIVE" db.dump storage.tar MANIFEST.txt
-tar -tzf "$ARCHIVE" | sort | tr '\n' ' ' | grep -qx 'MANIFEST.txt db.dump storage.tar ' || fail "Arhiva $ARCHIVE nu conține exact cele trei fișiere așteptate."
+host_tar -C "$WORK" -czf "$ARCHIVE" db.dump storage.tar MANIFEST.txt
+host_tar -tzf "$ARCHIVE" | sort | tr '\n' ' ' | grep -qx 'MANIFEST.txt db.dump storage.tar ' || fail "Arhiva $ARCHIVE nu conține exact cele trei fișiere așteptate."
 printf '%s  %s\n' "$(sha256_of "$ARCHIVE")" "$(basename "$ARCHIVE")" >"$ARCHIVE.sha256"
 
 KEY_FILE="$KEY_OUT/app-key-$STAMP.txt"

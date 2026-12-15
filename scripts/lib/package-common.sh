@@ -56,6 +56,15 @@ require_docker() {
   docker info >/dev/null 2>&1 || fail "Docker nu răspunde. Pornește serviciul Docker și verifică dacă utilizatorul tău are acces la el."
 }
 
+# tar pe gazdă: pe Windows (Git Bash) tar GNU ia «C:» din cale drept nume de gazdă fără --force-local
+host_tar() {
+  if tar --force-local --version >/dev/null 2>&1; then
+    tar --force-local "$@"
+  else
+    tar "$@"
+  fi
+}
+
 sha256_of() {
   if command -v sha256sum >/dev/null 2>&1; then
     sha256sum "$1" | cut -d ' ' -f 1

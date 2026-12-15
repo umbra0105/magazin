@@ -62,7 +62,7 @@ if [ -f "$ARCHIVE.sha256" ]; then
 else
   info "Atenție: nu există $ARCHIVE.sha256; sar peste verificarea sumei de control."
 fi
-tar -tzf "$ARCHIVE" | sort | tr '\n' ' ' | grep -qx 'MANIFEST.txt db.dump storage.tar ' || fail "Arhiva nu conține exact db.dump, storage.tar și MANIFEST.txt."
+host_tar -tzf "$ARCHIVE" | sort | tr '\n' ' ' | grep -qx 'MANIFEST.txt db.dump storage.tar ' || fail "Arhiva nu conține exact db.dump, storage.tar și MANIFEST.txt."
 
 [ "$(head -n 1 "$KEY_FILE" | tr -d '\r\n' | base64 -d 2>/dev/null | wc -c | tr -d ' ')" = "32" ] || fail "Fișierul cu cheie nu conține o cheie APP_KEY validă (32 de octeți, base64)."
 APP_KEY="$(head -n 1 "$KEY_FILE" | tr -d '\r\n')"
@@ -78,7 +78,7 @@ fi
 require_docker
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-tar -C "$WORK" -xzf "$ARCHIVE"
+host_tar -C "$WORK" -xzf "$ARCHIVE"
 for part in db.dump storage.tar; do
   grep -q "^$part.sha256=$(sha256_of "$WORK/$part")$" "$WORK/MANIFEST.txt" || fail "$part din arhivă nu se potrivește cu MANIFEST."
 done
