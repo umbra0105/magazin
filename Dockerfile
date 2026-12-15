@@ -21,13 +21,29 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY vendor ./vendor
 RUN corepack enable && pnpm config set store-dir /pnpm/store && pnpm fetch
 
-FROM store AS build
+# Manifestele pachetelor, schema Prisma și configurația ei: instalarea (și `prisma generate`) se refac doar când ele se schimbă,
+# nu la fiecare modificare de sursă
+FROM store AS manifests
+COPY apps/web/package.json ./apps/web/package.json
+COPY packages/config/package.json ./packages/config/package.json
+COPY packages/core/package.json ./packages/core/package.json
+COPY packages/db/package.json ./packages/db/package.json
+COPY packages/emails/package.json ./packages/emails/package.json
+COPY packages/extensions/package.json ./packages/extensions/package.json
+COPY packages/integrations/package.json ./packages/integrations/package.json
+COPY packages/jobs/package.json ./packages/jobs/package.json
+COPY packages/shared/package.json ./packages/shared/package.json
+COPY packages/ui/package.json ./packages/ui/package.json
+COPY packages/db/prisma/schema.prisma ./packages/db/prisma/schema.prisma
+COPY packages/db/prisma.config.ts ./packages/db/prisma.config.ts
+
+FROM manifests AS build
 # Postgres doar pentru pre-randarea de la build (vezi scripts/image-build.sh); nu ajunge în imaginile finale
 RUN apt-get update \
   && apt-get install -y --no-install-recommends postgresql \
   && rm -rf /var/lib/apt/lists/*
-COPY . .
 RUN pnpm config set store-dir /pnpm/store && pnpm install --frozen-lockfile --offline
+COPY . .
 # Limita de heap a lui `next build`, măsurată (vezi documentația pachetului). Nu rămâne în imaginea finală.
 ARG BUILD_HEAP_MB=4096
 RUN NEXT_OUTPUT=standalone NODE_OPTIONS=--max-old-space-size=${BUILD_HEAP_MB} bash scripts/image-build.sh
@@ -35,16 +51,17 @@ RUN NEXT_OUTPUT=standalone NODE_OPTIONS=--max-old-space-size=${BUILD_HEAP_MB} ba
 # Dependențele worker-ului: doar pachetele de care depinde. `pnpm` instalează mereu și rădăcina, cu uneltele de teste
 # și de lint; le ștergem după instalare (în imagine nu au ce căuta). `tsx` rămâne, și `prettier` (îl cere la rulare
 # `@react-email/render`).
-FROM store AS worker-deps
-COPY tsconfig.base.json ./
-COPY apps/web/package.json ./apps/web/package.json
-COPY packages ./packages
+FROM manifests AS worker-deps
 RUN pnpm config set store-dir /pnpm/store \
   && pnpm install --frozen-lockfile --offline --filter "@ecom/jobs..." \
   && cd node_modules \
   && rm -rf @commitlint @eslint @playwright eslint eslint-config-next husky lint-staged turbo typescript-eslint vitest \
   && cd .pnpm \
   && rm -rf @commitlint* @eslint* @playwright* @turbo* @typescript-eslint* @vitest* eslint* husky* lint-staged* playwright* turbo@* typescript-eslint* vitest*
+# sursele vin după instalare: o schimbare de cod nu reinstalează dependențele
+WORKDIR /app
+COPY tsconfig.base.json ./
+COPY packages ./packages
 
 FROM base AS worker
 ENV NODE_ENV=production
