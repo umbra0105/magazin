@@ -89,6 +89,7 @@ describe("un singur Owner sub concurență (Postgres real)", () => {
       code: { status: "absent" },
       production: false,
       requirements: async () => [],
+      appUrl: "http://localhost:3100",
       media: {} as InstallWizardDeps["media"],
       audit: {} as InstallWizardDeps["audit"],
       content: {} as InstallWizardDeps["content"],

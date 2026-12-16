@@ -83,6 +83,8 @@ export interface InstallWizardDeps {
   branding: BrandingService;
   counters: CounterStore;
   appKey: string;
+  /** `APP_URL`: adresele fișierelor proprii se păstrează în temă ca simple căi. */
+  appUrl: string;
   code: InstallCodeConfig;
   production: boolean;
   now?: () => number;
@@ -312,7 +314,12 @@ export function createInstallWizard(deps: InstallWizardDeps) {
         entity: "media",
         entityId: uploaded.id,
       });
-      return { url: uploaded.url };
+      // cale locală pentru fișierele proprii: merge și pe http, și după o schimbare de domeniu; altă gazdă (S3) rămâne întreagă
+      const own = deps.appUrl.replace(/\/+$/, "");
+      const url = uploaded.url.startsWith(`${own}/`)
+        ? uploaded.url.slice(own.length)
+        : uploaded.url;
+      return { url };
     },
 
     saveContent(token: string | undefined, raw: unknown): Promise<StepResult> {

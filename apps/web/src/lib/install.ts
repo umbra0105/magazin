@@ -58,6 +58,7 @@ export function getInstallWizard(): InstallWizard {
     branding: getBranding(),
     counters: getCounterStore(),
     appKey: process.env.APP_KEY ?? "",
+    appUrl: process.env.APP_URL ?? "",
     code: readInstallCode(process.env["INSTALL_CODE"]),
     production,
     requirements: () =>

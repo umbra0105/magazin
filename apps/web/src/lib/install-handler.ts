@@ -17,7 +17,7 @@ import {
   readBodyWithLimit,
   type InstallWizard,
 } from "@ecom/core";
-import { getLogger } from "@ecom/shared";
+import { ValidationError, getLogger } from "@ecom/shared";
 import { INSTALL_COOKIE_NAME } from "@ecom/shared/cookies";
 import { NextResponse } from "next/server";
 
@@ -167,7 +167,9 @@ function failure(error: unknown, action: string): Response {
   if (error instanceof MediaError) {
     return json({ error: error.code }, MEDIA_ERROR_STATUS[error.code]);
   }
-  if (error instanceof SyntaxError) return json({ error: "invalid" }, 400);
+  if (error instanceof SyntaxError || error instanceof ValidationError) {
+    return json({ error: "invalid" }, 400);
+  }
   // doar tipul erorii: mesajul poate repeta ce a trimis omul
   const { name, code } = (error ?? {}) as { name?: unknown; code?: unknown };
   getLogger().error({ action, errorName: name, errorCode: code }, "asistentul de instalare: eșec");

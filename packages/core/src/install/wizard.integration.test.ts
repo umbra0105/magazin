@@ -34,6 +34,7 @@ import {
 const db = getDb();
 const APP_KEY = randomBytes(32).toString("base64");
 const CODE = "cod-de-instalare-de-proba-0123456789";
+const APP_URL = "http://localhost:3100";
 const PASSWORD = randomBytes(18).toString("base64url");
 
 interface Options {
@@ -64,7 +65,8 @@ function wizardOn(tx: TestTx, options: Options = {}) {
     media: {
       upload: async (command) => {
         uploads.push(command.originalName);
-        return { id: "m1", url: "/media/public/media/x/original.png" } as never;
+        // stocarea locală dă adresa completă: pe http (probe, dezvoltare) tema o acceptă doar ca o cale
+        return { id: "m1", url: `${APP_URL}/storage/public/media/x/original.png` } as never;
       },
     },
     content: {
@@ -79,6 +81,7 @@ function wizardOn(tx: TestTx, options: Options = {}) {
     branding,
     counters: new MemoryCounterStore(() => clock.now),
     appKey: APP_KEY,
+    appUrl: APP_URL,
     code: options.code ?? { status: "ok", code: CODE },
     production: options.production ?? true,
     now: () => clock.now,
@@ -423,9 +426,18 @@ describe("conținutul de pornire și imaginile", () => {
       expect(preview.ok && preview.css).toContain("#112233");
       expect(await branding.getConfig()).toEqual(before);
 
-      expect(await wizard.uploadImage(token, Buffer.from("png"), "../logo.png")).toEqual({
-        url: "/media/public/media/x/original.png",
-      });
+      const uploaded = await wizard.uploadImage(token, Buffer.from("png"), "../logo.png");
+      expect(uploaded).toEqual({ url: "/storage/public/media/x/original.png" });
+      // ce se încarcă se poate și salva în temă
+      expect(
+        await wizard.saveAppearance(token, {
+          preset: "bold",
+          accent: "#112233",
+          logoUrl: uploaded.url,
+          faviconUrl: uploaded.url,
+        }),
+      ).toEqual({ ok: true });
+      expect((await branding.getConfig()).logoUrl).toBe(uploaded.url);
       expect(uploads).toEqual(["logo.png"]);
       await expect(
         wizard.uploadImage(token, Buffer.alloc(5 * 1024 * 1024 + 1), "mare.png"),
