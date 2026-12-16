@@ -695,7 +695,7 @@ Funcții OPȚIONALE, în spatele flag-urilor noi `merchantFeed` și `analytics` 
 
 ## FAZA 18 — Instalator și neutralitate white-label 🔑
 
-> Împărțită în patru sub-faze (decizia utilizatorului, 2026-12-14): **18a Securitate** (mod B), **18b Pachet de producție** (mod C), **18c Wizard `/install`** (mod B), **18d Checklist, neutralitate și CSV** (mod A). Sunt înregistrate `18a` și `18b`; celelalte se înregistrează la pregătirea lor. Cele 23 de puncte dinaintea împărțirii sunt distribuite mai jos.
+> Împărțită în patru sub-faze (decizia utilizatorului, 2026-12-14): **18a Securitate** (mod B), **18b Pachet de producție** (mod C), **18c Wizard `/install`** (mod B), **18d Checklist, neutralitate și CSV** (mod A). Sunt înregistrate `18a`, `18b` și `18c`; `18d` se înregistrează la pregătirea ei. Cele 23 de puncte dinaintea împărțirii sunt distribuite mai jos.
 
 ### FAZA 18a — Securitate (ID `18a`, mod B, ramura `faza-18a`)
 
@@ -729,7 +729,7 @@ Antete de securitate (CSP, HSTS), proxy de încredere în interfață, ecranul �
 - [ ] **Restaurare dovedită** pe o instalare de probă: `restore.sh` pe un proiect Compose nou aduce înapoi produsul, fișierul de pe volum și comanda, iar `APP_KEY` păstrat separat citește o credențială criptată _(făcut în 18b, partea a doua; așteaptă verificarea utilizatorului: `docs/package/BACKUP-RESTORE.md`)_
 - [ ] **Memoria și timpul build-ului imaginii, măsurate** pe Docker Desktop, cu recomandarea pentru un VPS de 4 GB (swap sau build în altă parte) _(făcut în 18b, partea a doua; așteaptă verificarea utilizatorului: 4 GB NU poate construi; `docs/package/BUILD-MEMORIE.md`)_
 
-### FAZA 18c — Wizard `/install` (mod B, de înregistrat)
+### FAZA 18c — Wizard `/install` (ID `18c`, mod B, ramura `faza-18c`)
 
 Fără alegerea unui kit: kiturile sunt la final, după Faza 22.
 
