@@ -152,6 +152,14 @@ async function expectClosed(page: Page): Promise<void> {
   }
 }
 
+/** Pe ecran îngust pagina nu se derulează lateral. */
+async function fitsScreen(page: Page, where: string): Promise<void> {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow, where).toBeLessThanOrEqual(0);
+}
+
 let watch: CspWatch;
 
 test.beforeEach(async ({ context }) => {
@@ -263,7 +271,7 @@ test("parcurgere completă cu pașii opționali, reluare după reîncărcare, ap
   await expect(page.getByRole("link", { name: "Date demo" })).toHaveCount(0);
 });
 
-test("fără pașii opționali: email sărit, fără siglă, fără conținut și fără date demo", async ({
+test("fără pașii opționali, pe ecran îngust: email sărit, fără siglă, fără conținut și fără date demo", async ({
   page,
 }) => {
   test.setTimeout(150_000);
@@ -272,17 +280,25 @@ test("fără pașii opționali: email sărit, fără siglă, fără conținut ș
   await installSql("DELETE FROM setting WHERE key LIKE 'install.%'");
   await clearInstallRedis();
 
+  await page.setViewportSize({ width: 390, height: 844 });
   await enterCode(page);
+  await fitsScreen(page, "cerințe");
   await next(page).click();
+  await expect(step(page, "store")).toBeVisible();
+  await fitsScreen(page, "magazin");
   await storeAndCompany(page);
+  await fitsScreen(page, "aspect");
   await next(page).click();
   await expect(step(page, "email")).toBeVisible();
+  await fitsScreen(page, "email");
   await page.getByRole("button", { name: "Sari peste / Continuă" }).click();
   await expect(step(page, "content")).toBeVisible();
   await page.getByRole("checkbox", { name: /ciornele paginilor legale/ }).uncheck();
   await page.getByRole("checkbox", { name: /meniurile implicite/ }).uncheck();
   await next(page).click();
+  await fitsScreen(page, "conținut");
   await finalize(page, `second-${OWNER_EMAIL}`);
+  await fitsScreen(page, "încheiere");
 
   const [left] = await installSql<{ count: string }>(
     "SELECT count(*) FROM setting WHERE key = 'install.demoData'",
