@@ -55,6 +55,8 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "pickup-collect.spec.ts",
   "vouchers.spec.ts",
   "card-add-to-cart.spec.ts",
+  // asistentul de instalare (Faza 18c): bază, server și port proprii; aici ca să ruleze singur (un server în plus cere memorie)
+  "install.spec.ts",
   "security-headers.spec.ts",
   "security-settings.spec.ts",
   "forms-activation.spec.ts",
