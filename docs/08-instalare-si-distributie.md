@@ -218,3 +218,5 @@ Documentația nu e opțională la un produs instalabil. E jumătate din valoare.
 
 Servicii pe VPS: `app` (Next.js), `worker` (BullMQ), `postgres`, `redis`, `caddy`.
 Hardening obligatoriu: user non-root, SSH keys only, UFW, fail2ban, unattended-upgrades, swap, backup off-site.
+
+> **Notă (Faza 18b, măsurat):** dimensiunile de mai sus sunt pentru RULARE. Build-ul imaginii `app` nu se termină pe 4 GB de RAM (oprit de OOM la 3,5 GB); construiește imaginile în altă parte și încarcă-le (`install.sh --skip-build`) sau folosește un server de 8 GB pentru build. Detalii: `docs/package/BUILD-MEMORIE.md`.

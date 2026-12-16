@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# Instalarea pachetului de producție pe un server cu Docker: generează secretele LOCAL, scrie docker/.env, construiește
+# imaginile, pornește stiva (baza de date, Redis, aplicația, worker-ul și, implicit, Caddy), rulează migrările și seed-ul,
+# setează `auth.trustedProxyHops = 1` și creează contul Owner (parola o tastezi tu, nu apare în comandă sau în jurnale).
+set -euo pipefail
+# shellcheck source=lib/package-common.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/package-common.sh"
+
+usage() {
+  cat <<'TEXT'
+Folosire: scripts/install.sh [opțiuni]
+
+  --domain DOMENIU[:PORT]  domeniul magazinului, fără https:// și fără / (de exemplu magazin.exemplu.ro)
+  --email ADRESA           adresa pentru avizele Let's Encrypt (opțional)
+  --no-caddy               fără Caddy din pachet: aplicația o preia proxy-ul unui panou (de exemplu Coolify)
+  --local-certs            certificate interne Caddy, doar pentru probe locale (nu Let's Encrypt)
+  --project NUME           numele proiectului Compose (implicit «ecom»)
+  --env-file CALE          fișierul .env (implicit docker/.env)
+  --compose-file CALE      un fișier Compose în plus (probe locale); se poate repeta
+  --skip-build             nu construiește imaginile: le folosește pe cele deja construite sau încărcate (docker load)
+  --skip-owner             nu cere acum contul Owner
+  --write-env-only         doar scrie fișierul .env cu secretele generate și iese (de exemplu pentru un panou)
+  --check-only             doar validează domeniul și arată APP_URL, apoi iese
+  --help                   acest mesaj
+
+Secretele (APP_KEY, parolele bazei de date și ale Redis) se generează pe acest server, nu se afișează și nu pleacă nicăieri.
+APP_KEY NU se pierde: fără ea, credențialele criptate din bază devin ilizibile. Copiaz-o din .env într-un manager de parole.
+TEXT
+}
+
+DOMAIN=""
+EMAIL=""
+CADDY=1
+LOCAL_CERTS=0
+SKIP_OWNER=0
+SKIP_BUILD=0
+WRITE_ENV_ONLY=0
+CHECK_ONLY=0
+
+while [ $# -gt 0 ]; do
+  if common_option "$@"; then
+    shift "$SHIFT_BY"
+    continue
+  fi
+  case "$1" in
+    --domain)
+      [ $# -ge 2 ] || fail "--domain cere o valoare"
+      DOMAIN="$2"
+      shift 2
+      ;;
+    --email)
+      [ $# -ge 2 ] || fail "--email cere o valoare"
+      EMAIL="$2"
+      shift 2
+      ;;
+    --no-caddy) CADDY=0; shift ;;
+    --local-certs) LOCAL_CERTS=1; shift ;;
+    --skip-owner) SKIP_OWNER=1; shift ;;
+    --skip-build) SKIP_BUILD=1; shift ;;
+    --write-env-only) WRITE_ENV_ONLY=1; shift ;;
+    --check-only) CHECK_ONLY=1; shift ;;
+    --help | -h)
+      usage
+      exit 0
+      ;;
+    *) unknown_option "$1" ;;
+  esac
+done
+
+# APP_URL trebuie să fie URL-ul public real, cu https:// și fără slash final; altfel autentificarea dă INVALID_ORIGIN.
+validate_domain() {
+  local domain="$1" port=""
+  local hint="Scrie doar domeniul, cu litere mici, fără https:// și fără / (de exemplu magazin.exemplu.ro sau magazin.exemplu.ro:8443)."
+  [ -n "$domain" ] || fail "Lipsește domeniul. $hint"
+  if [[ "$domain" == *://* || "$domain" == */* ]]; then
+    fail "«$domain» nu e doar un domeniu. $hint"
+  fi
+  if [[ "$domain" == *:* ]]; then
+    port="${domain##*:}"
+    [[ "$port" =~ ^[0-9]{1,5}$ ]] && [ "$port" -ge 1 ] && [ "$port" -le 65535 ] || fail "Portul din domeniu nu e valid («$domain»). $hint"
+    domain="${domain%:*}"
+  fi
+  if [[ "$domain" =~ ^[0-9.]+$ ]]; then
+    fail "Folosește un domeniu, nu o adresă IP («$domain»): certificatul și autentificarea au nevoie de un nume. $hint"
+  fi
+  [[ "$domain" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]] || fail "Domeniul «$1» nu e valid. $hint"
+}
+
+validate_domain "$DOMAIN"
+APP_URL="https://$DOMAIN"
+if [ -n "$EMAIL" ] && ! [[ "$EMAIL" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]]; then
+  fail "Adresa de email pentru Let's Encrypt nu e validă («$EMAIL»)."
+fi
+if [ "$CHECK_ONLY" -eq 1 ]; then
+  info "APP_URL=$APP_URL"
+  exit 0
+fi
+
+write_env() {
+  [ ! -e "$ENV_FILE" ] || fail "Fișierul $ENV_FILE există deja; nu îl suprascriu (APP_KEY din el nu are voie să se piardă). Șterge-l tu doar dacă ești sigur că instalarea e goală."
+  command -v openssl >/dev/null 2>&1 || fail "Lipsește openssl, necesar pentru generarea secretelor."
+  local global="" profiles=""
+  [ "$CADDY" -eq 1 ] && profiles="caddy"
+  if [ "$LOCAL_CERTS" -eq 1 ]; then
+    global="local_certs"
+  elif [ -n "$EMAIL" ]; then
+    global="email $EMAIL"
+  fi
+  local APP_KEY POSTGRES_PASSWORD REDIS_PASSWORD
+  APP_KEY="$(openssl rand -base64 32)"
+  POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+  REDIS_PASSWORD="$(openssl rand -hex 24)"
+  umask 077
+  : >"$ENV_FILE"
+  printf '# Generat de scripts/install.sh. Conține secrete: nu îl comite și nu îl trimite nimănui.\n' >>"$ENV_FILE"
+  printf '# APP_KEY: fără ea, credențialele criptate din bază devin ilizibile. Păstreaz-o și într-un manager de parole.\n' >>"$ENV_FILE"
+  printf 'APP_URL=%s\n' "$APP_URL" >>"$ENV_FILE"
+  printf 'APP_KEY=%s\n' "$APP_KEY" >>"$ENV_FILE"
+  printf 'POSTGRES_PASSWORD=%s\n' "$POSTGRES_PASSWORD" >>"$ENV_FILE"
+  printf 'REDIS_PASSWORD=%s\n' "$REDIS_PASSWORD" >>"$ENV_FILE"
+  printf 'SENTRY_DSN=\n' >>"$ENV_FILE"
+  printf 'COMPOSE_PROFILES=%s\n' "$profiles" >>"$ENV_FILE"
+  printf 'SITE_ADDRESS=%s\n' "$DOMAIN" >>"$ENV_FILE"
+  printf 'CADDY_GLOBAL_OPTIONS=%s\n' "$global" >>"$ENV_FILE"
+  chmod 600 "$ENV_FILE" 2>/dev/null || true
+  info "Am scris $ENV_FILE (doar tu îl poți citi; secretele nu se afișează)."
+}
+
+write_env
+if [ "$WRITE_ENV_ONLY" -eq 1 ]; then
+  info "Copiază APP_KEY din acest fișier într-un manager de parole, separat de copiile de siguranță."
+  exit 0
+fi
+
+require_docker
+if [ "$SKIP_BUILD" -eq 0 ]; then
+  info "Construiesc imaginile (pe un server mic poate dura și poate cere swap; vezi docs/package/BUILD-MEMORIE.md)..."
+  compose build app
+  compose build worker
+fi
+info "Pornesc stiva..."
+compose up -d
+wait_healthy app worker postgres redis || fail "Serviciile nu au devenit «healthy». Vezi jurnalele: docker compose -p $PROJECT logs app"
+
+# Fără proxy de încredere, limitele pe adresă nu văd IP-ul clientului: în ambele profiluri (Caddy sau panou) e 1 proxy.
+compose exec -T postgres psql -U ecom -d ecom -v ON_ERROR_STOP=1 -q -c "insert into setting (key, \"group\", value, \"updatedAt\") values ('auth.trustedProxyHops', 'auth', '1'::jsonb, now()) on conflict (key) do update set value = excluded.value, \"updatedAt\" = now()"
+compose exec -T redis redis-cli del ecom:settings:v1 >/dev/null
+info "Am setat auth.trustedProxyHops = 1 (adresa clientului se citește din antetul pus de proxy)."
+
+if [ "$SKIP_OWNER" -eq 0 ]; then
+  if [ -t 0 ]; then
+    info "Creez contul Owner. Scrie emailul, numele și parola când ți se cer (parola nu se vede)."
+    compose run --rm migrate node --import tsx /app/packages/core/scripts/admin-create.ts || info "Contul Owner nu s-a creat (există deja unul?). Îl poți crea oricând cu aceeași comandă."
+  else
+    info "Nu e un terminal interactiv: creează contul Owner cu comanda de mai jos, într-un terminal:"
+    info "  docker compose -p $PROJECT -f docker/docker-compose.prod.yml --env-file $ENV_FILE run --rm migrate node --import tsx /app/packages/core/scripts/admin-create.ts"
+  fi
+fi
+
+info ""
+info "Gata. Magazinul: $APP_URL   Administrare: $APP_URL/autentificare"
+info "IMPORTANT: copiază APP_KEY din $ENV_FILE într-un manager de parole. Fără ea, credențialele de plăți, curieri și facturare"
+info "salvate în bază nu mai pot fi citite nici dintr-o copie de siguranță."

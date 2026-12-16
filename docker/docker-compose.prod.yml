@@ -1,0 +1,225 @@
+# Pachetul de producție (Faza 18b): o instalare = un magazin. Toate valorile vin din `.env`
+# (model: env.production.example, în acest folder). Baza de date și Redis nu au niciun port publicat pe gazdă.
+name: ecom
+
+services:
+  postgres:
+    # Fixat: PostgreSQL 16.15 (tag + digest), ca în dezvoltare
+    image: postgres:16.15@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ecom
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?lipsește POSTGRES_PASSWORD din .env}
+      POSTGRES_DB: ecom
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecom -d ecom"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    # Fixat: Redis 7.4.11 (tag + digest), ca în dezvoltare
+    image: redis:7.4.11@sha256:4fa24486b8bcca8eec45ee0eb166edc674795e53a2b53d1a9ef263eecebaac85
+    restart: unless-stopped
+    user: redis
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?lipsește REDIS_PASSWORD din .env}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?lipsește REDIS_PASSWORD din .env}
+    # AOF: blocările de cont, limitele și cozile supraviețuiesc unei reporniri. Parola nu apare în argumente
+    # (nici în `ps`): Redis o citește dintr-un fișier scris la pornire.
+    command:
+      [
+        "sh",
+        "-c",
+        "umask 077 && printf 'requirepass %s\nappendonly yes\nappendfsync everysec\ndir /data\n' \"$$REDIS_PASSWORD\" > /tmp/redis.conf && exec redis-server /tmp/redis.conf",
+      ]
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Rulează o dată la fiecare pornire a stivei: migrările, apoi seed-ul de bază (idempotent).
+  migrate:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: worker
+    restart: "no"
+    command:
+      [
+        "sh",
+        "-c",
+        "cd /app/packages/db && node node_modules/prisma/build/index.js migrate deploy && cd /app && node --import tsx packages/core/scripts/seed.ts",
+      ]
+    environment:
+      APP_URL: ${APP_URL:?lipsește APP_URL din .env}
+      APP_KEY: ${APP_KEY:?lipsește APP_KEY din .env}
+      DATABASE_URL: postgresql://ecom:${POSTGRES_PASSWORD}@postgres:5432/ecom
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_PATH: /app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - backend
+
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: app
+    restart: unless-stopped
+    # doar în rețea, pentru Caddy sau pentru proxy-ul panoului; niciodată publicat pe gazdă
+    expose:
+      - "3000"
+    environment:
+      APP_URL: ${APP_URL:?lipsește APP_URL din .env}
+      APP_KEY: ${APP_KEY:?lipsește APP_KEY din .env}
+      DATABASE_URL: postgresql://ecom:${POSTGRES_PASSWORD}@postgres:5432/ecom
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_PATH: /app/storage
+      # Adresa pe care middleware-ul își cheamă rutele interne (mentenanță, politica de securitate): în spatele unui
+      # proxy cu TLS, adresa din cerere ar fi https://, pe care serverul HTTP nu o servește (apps/web/src/lib/internal-origin.ts).
+      INTERNAL_APP_ORIGIN: http://127.0.0.1:3000
+      SENTRY_DSN: ${SENTRY_DSN}
+    volumes:
+      - storage_data:/app/storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    networks:
+      - backend
+      - frontend
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 10s
+      start_period: 30s
+      retries: 4
+
+  worker:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: worker
+    restart: unless-stopped
+    # joburile în curs se termină înainte de oprire
+    stop_grace_period: 30s
+    environment:
+      APP_URL: ${APP_URL:?lipsește APP_URL din .env}
+      APP_KEY: ${APP_KEY:?lipsește APP_KEY din .env}
+      DATABASE_URL: postgresql://ecom:${POSTGRES_PASSWORD}@postgres:5432/ecom
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_PATH: /app/storage
+      SENTRY_DSN: ${SENTRY_DSN}
+    volumes:
+      - storage_data:/app/storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    networks:
+      - backend
+      - frontend
+    # fără server HTTP: verificăm că baza și Redis răspund din container (un proces mort repornește singur)
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "const net = require('node:net'); let left = 2; for (const [host, port] of [['postgres', 5432], ['redis', 6379]]) net.connect(port, host, () => { if (--left === 0) process.exit(0); }).on('error', () => process.exit(1));",
+        ]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+
+  # Profilul `caddy` (implicit în pachet, prin COMPOSE_PROFILES=caddy din .env): proxy cu SSL automat. Fără profil,
+  # aplicația nu e publicată și o preia proxy-ul unui panou (vezi docs/package/COOLIFY.md).
+  caddy-init:
+    profiles: [caddy]
+    # Fixat: Caddy 2.11.9 (tag + digest)
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: "no"
+    # singurul pas ca root: dă volumelor de certificate proprietar utilizatorul cu care rulează Caddy
+    user: "0:0"
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    command: ["chown", "-R", "1000:1000", "/data", "/config"]
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+  caddy:
+    profiles: [caddy]
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    # fără root și fără capabilități: porturile 80 și 443 se deschid prin sysctl, nu prin drepturi
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "0"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-}
+      CADDY_GLOBAL_OPTIONS: ${CADDY_GLOBAL_OPTIONS:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      caddy-init:
+        condition: service_completed_successfully
+      app:
+        condition: service_healthy
+    networks:
+      - frontend
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 4
+
+networks:
+  # fără ieșire și fără porturi: baza și Redis
+  backend:
+    internal: true
+  # aplicația și worker-ul au nevoie de ieșire (plăți, curieri, facturare, email)
+  frontend:
+
+volumes:
+  postgres_data:
+  redis_data:
+  storage_data:
+  caddy_data:
+  caddy_config:

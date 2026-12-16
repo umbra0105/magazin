@@ -194,6 +194,40 @@ test("antetele de pe răspunsuri reale, pe fiecare fel de pagină și pe rute ca
   expect(await error.text()).not.toContain("TEXT-STRAIN");
 });
 
+test("în spatele unui proxy cu TLS (X-Forwarded-Proto: https): mentenanța funcționează, iar politica primește sursele din configurație", async ({
+  page,
+}) => {
+  // Fără adresa internă a sondelor din middleware (INTERNAL_APP_ORIGIN), Next le-ar chema pe https://<HOSTNAME>:<PORT>, pe
+  // care serverul nu o servește: mentenanța ar fi ignorată, iar sursele din configurație n-ar mai intra în politică.
+  const proxied = { "x-forwarded-proto": "https" };
+  const statusOf = async (headers: Record<string, string>) =>
+    (await page.request.get("/", { headers, maxRedirects: 0 })).status();
+  const policyOf = async (path: string) =>
+    (await page.request.get(path, { headers: proxied })).headers()["content-security-policy"] ?? "";
+
+  try {
+    await setE2eSettings({ "maintenance.enabled": true });
+    // sonda are un cache de 5 secunde: cererea cu antet și cea fără trebuie să dea același răspuns
+    await expect.poll(() => statusOf(proxied), { timeout: 20_000 }).toBe(503);
+    expect(await statusOf({})).toBe(503);
+  } finally {
+    await setE2eSettings({ "maintenance.enabled": false });
+  }
+  await expect.poll(() => statusOf(proxied), { timeout: 20_000 }).toBe(200);
+
+  try {
+    await setE2eSettings({ "monitoring.sentryDsn": "https://cheie@sentry.e2e.invalid/1" });
+    await expect
+      .poll(async () => directive(await policyOf("/cos"), "connect-src"), { timeout: 20_000 })
+      .toContain(SENTRY_ORIGIN);
+  } finally {
+    await clearE2eSettings(["monitoring.sentryDsn"]);
+  }
+  await expect
+    .poll(async () => directive(await policyOf("/cos"), "connect-src"), { timeout: 20_000 })
+    .not.toContain(SENTRY_ORIGIN);
+});
+
 test("paginile pre-randate la build sunt doar cele din cache (una statică cu politică strictă ar fi blocată)", async () => {
   const manifest = JSON.parse(
     readFileSync(

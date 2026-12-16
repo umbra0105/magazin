@@ -1,0 +1,73 @@
+# Ce NU intră în contextul de build al imaginii (test/architecture/production-package.architecture.test.ts).
+
+# secrete și date locale
+**/.env*
+local-data
+storage
+*.sql
+**/*.dump
+**/*.bak
+**/*.log
+STOP.txt
+
+# git, unelte și rezultate
+.git
+.github
+.husky
+.claude
+**/.turbo
+**/node_modules
+**/.next*
+**/generated
+**/dist
+**/coverage
+**/*.tsbuildinfo
+test-results
+playwright-report
+
+# documentație și fișierele de container (nu rulează în imagine)
+docs
+docker
+Dockerfile
+.dockerignore
+CLAUDE.md
+AGENTS.md
+README.md
+
+# cod de test, fixture-uri și scripturi de dezvoltare: niciodată în imagine
+e2e
+test
+**/test
+**/test-utils
+**/__tests__
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.e2e.ts
+**/*.e2e.tsx
+# scripturile din pachete: LISTĂ DE PERMISE (doar ce folosește pachetul; același set ca în testul de arhitectură)
+packages/*/scripts/*
+!packages/core/scripts/_runtime.ts
+!packages/core/scripts/seed.ts
+!packages/core/scripts/admin-create.ts
+!packages/core/scripts/admin-set-password.ts
+!packages/core/scripts/admin-unlock.ts
+!packages/core/scripts/storage-init.ts
+!packages/core/scripts/rbac-revoke.ts
+!packages/jobs/scripts/media-regenerate.ts
+# logica scripturilor `dev:*` și fixture-urile testelor
+packages/core/src/features/dev-flag.ts
+**/*.fixture.json
+**/*.fixtures.ts
+scripts/autonom
+scripts/ci
+scripts/facturare
+scripts/e2e-*
+scripts/measure-rss.mjs
+scripts/install.sh
+scripts/backup.sh
+scripts/restore.sh
+scripts/lib
+scripts/excel-csv-probe.ps1
+vitest.config.mts
+playwright.config.ts
