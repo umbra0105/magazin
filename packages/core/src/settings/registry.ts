@@ -8,6 +8,7 @@ import {
   isSafeAnnouncementHref,
 } from "../storefront/appearance";
 import { z } from "zod";
+import { INSTALL_STEPS } from "../install/steps";
 import { normalizeHostname } from "../media/host";
 import { isValidCalendarDate } from "../inventory/workdays";
 import { PAYMENT_RULE_DEFAULTS } from "../orders/payment-rules";
@@ -767,6 +768,22 @@ export const settingGroups = {
       .default(""),
     announcementTone: z.enum(ANNOUNCEMENT_TONES).default("brand"),
   },
+  /**
+   * Chei de SISTEM ale asistentului de instalare (Faza 18c): le scrie doar modulul `install`. Nu apar în ecrane, nu se pot
+   * scrie prin `AdminWrites` (nici cu `settings.write`) și nu se seamănă: rândul lipsă înseamnă «nimic făcut».
+   */
+  install: {
+    /** Momentul finalizării (ISO); gol = neîncheiată. */
+    completedAt: z.string().default(""),
+    /** Sesiunile asistentului emise până la acest moment (ms) nu mai sunt valabile. */
+    sessionsRevokedAt: z.number().int().min(0).default(0),
+    steps: z.array(z.enum(INSTALL_STEPS)).default([]),
+    /** Datele demo create de asistent; `null` = nu există. */
+    demoData: z
+      .object({ categoryIds: z.array(z.string()), productIds: z.array(z.string()) })
+      .nullable()
+      .default(null),
+  },
 } as const;
 
 export type SettingGroups = typeof settingGroups;
@@ -822,6 +839,11 @@ export const SECURITY_WRITE_MAX: Partial<Record<string, number>> = {
   "auth.loginRatePerMinutePerIp": 6000,
   "auth.loginIpMaxAttempts": 1000,
 };
+
+/** Cheie de sistem (scrisă doar de instalator): nu se editează din Setări și nu primește rând din seed. */
+export function isSystemSettingKey(key: string): boolean {
+  return key.startsWith("install.");
+}
 
 /** Cheia e una de securitate? (și una inexistentă dintr-un grup de securitate: mai întâi permisiunea). */
 export function isSecuritySettingKey(key: string): boolean {

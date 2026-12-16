@@ -10,7 +10,10 @@ import { hashPassword } from "./password";
 
 const MAX_PASSWORD_LENGTH = 128;
 
-type Db = Pick<PrismaClient, "user" | "account" | "role" | "userRole" | "auditLog" | "setting">;
+type Db = Pick<
+  PrismaClient,
+  "user" | "account" | "role" | "userRole" | "auditLog" | "setting" | "$executeRaw"
+>;
 
 export const createOwnerSchema = (minPasswordLength: number) =>
   z.object({
@@ -34,6 +37,8 @@ export interface CreateOwnerOptions {
   allowAnotherOwner?: boolean;
   /** Etichetă pentru jurnalul de audit (cine a făcut acțiunea). */
   actorLabel?: string;
+  /** Actorul din jurnal; implicit «cli» (scriptul de administrare). */
+  actorId?: string | null;
 }
 
 /** Lungimea minimă a parolei din setări (sau valoarea implicită din registru dacă setarea lipsește). */
@@ -73,6 +78,9 @@ export async function createOwnerAccount(
       "Rolul Owner nu există în baza de date. Rulează întâi `pnpm db:seed`.",
     );
   }
+  // o singură creare de Owner o dată (asistentul /install și scriptul admin:create): fără ea, cereri simultane trec toate de
+  // verificarea de mai jos. Blocarea ține până la sfârșitul tranzacției apelantului.
+  await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('ecom:owner'))`;
   if (!options.allowAnotherOwner && (await ownerExists(db))) {
     throw new DomainError(
       "ADMIN_OWNER_EXISTS",
@@ -98,7 +106,7 @@ export async function createOwnerAccount(
   await db.userRole.create({ data: { userId, roleId: ownerRole.id } });
 
   await new AuditService(createPrismaAuditStore(db)).record({
-    actorId: "cli",
+    actorId: options.actorId === undefined ? "cli" : options.actorId,
     actorLabel: options.actorLabel ?? "cli:admin:create",
     action: "admin.account_created",
     entity: "user",

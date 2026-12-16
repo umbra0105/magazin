@@ -26,6 +26,8 @@ const OTHER_WRITERS = [
   "packages/core/src/loyalty/store-loyalty.ts",
   "packages/core/src/vouchers/store-vouchers.ts",
   "apps/web/src/lib/stock-imports.ts",
+  // starea asistentului /install (Faza 18c): scrie doar chei de sistem `install.*` (tipul nu permite altele)
+  "packages/core/src/install/state.ts",
 ];
 
 const WRITE =
