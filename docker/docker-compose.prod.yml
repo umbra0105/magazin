@@ -91,6 +91,8 @@ services:
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
       STORAGE_DRIVER: local
       STORAGE_LOCAL_PATH: /app/storage
+      # doar aplicația îl primește: protejează asistentul /install; gol după instalare
+      INSTALL_CODE: ${INSTALL_CODE:-}
       # Adresa pe care middleware-ul își cheamă rutele interne (mentenanță, politica de securitate): în spatele unui
       # proxy cu TLS, adresa din cerere ar fi https://, pe care serverul HTTP nu o servește (apps/web/src/lib/internal-origin.ts).
       INTERNAL_APP_ORIGIN: http://127.0.0.1:3000

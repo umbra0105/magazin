@@ -137,6 +137,36 @@ describe("install.sh: secretele și fișierul .env", () => {
     if (process.platform !== "win32") expect(statSync(envFile).mode & 0o077).toBe(0);
   });
 
+  it("generează codul de instalare (Faza 18c): în .env și afișat o singură dată", () => {
+    const file = join(temp, "cod.env");
+    const result = run("scripts/install.sh", [
+      "--write-env-only",
+      "--domain",
+      "magazin.exemplu.ro",
+      "--env-file",
+      file,
+    ]);
+    expect(result.status, result.stderr).toBe(0);
+    const code = /^INSTALL_CODE=(.*)$/m.exec(readFileSync(file, "utf8"))?.[1] ?? "";
+    expect(code).toMatch(/^[0-9a-f]{48}$/);
+    const output = result.stdout + result.stderr;
+    expect(output.split(code)).toHaveLength(2);
+    expect(output).toContain("pasul 1 al asistentului");
+    expect(output).toContain("poți șterge linia");
+    if (process.platform !== "win32") expect(statSync(file).mode & 0o077).toBe(0);
+  });
+
+  it("la instalarea completă codul apare după «Gata», nu la scrierea fișierului", () => {
+    const source = read("scripts/install.sh");
+    const done = source.indexOf('info "Gata.');
+    expect(done).toBeGreaterThan(0);
+    expect(source.lastIndexOf("show_install_code")).toBeGreaterThan(done);
+    // doar cele două apeluri (scriere simplă și final) și definiția
+    expect(source.match(/show_install_code/g)).toHaveLength(3);
+    // codul nu se pune în argumente de comandă și nu se scrie în altă parte decât în .env
+    expect(source).not.toMatch(/(compose|docker)[^\n]*INSTALL_CODE/);
+  });
+
   it("nu suprascrie niciodată un .env existent (APP_KEY pierdută = credențiale ilizibile)", () => {
     const before = readFileSync(envFile, "utf8");
     const again = generate();
@@ -172,10 +202,14 @@ describe("install.sh: secretele și fișierul .env", () => {
     expect(source).toMatch(/SKIP_BUILD=0/);
   });
 
-  it("instalarea setează auth.trustedProxyHops = 1 (în ambele profiluri) și cere contul Owner interactiv", () => {
+  it("instalarea setează auth.trustedProxyHops = 1; contul Owner se cere doar la --with-owner (altfel îl creează asistentul)", () => {
     const source = read("scripts/install.sh");
     expect(source).toMatch(/values \('auth\.trustedProxyHops', 'auth', '1'::jsonb/);
     expect(source).toMatch(/admin-create\.ts/);
+    expect(source).toMatch(/WITH_OWNER=0/);
+    expect(source).toMatch(/--with-owner\) WITH_OWNER=1/);
+    expect(source).toMatch(/if \[ "\$WITH_OWNER" -eq 1 \]; then\s+if \[ -t 0 \]/);
+    expect(source).toContain("$APP_URL/install");
     expect(source).toMatch(/\[ -t 0 \]/);
     expect(source).toMatch(/openssl rand/);
     expect(source).toMatch(/umask 077/);
