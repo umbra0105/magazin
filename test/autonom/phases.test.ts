@@ -50,6 +50,7 @@ const MODE_B = [
   "utilizatori-roluri",
   "17a",
   "18a",
+  "18c",
 ];
 const MODE_C = ["6", "7", "18b", "22"];
 
@@ -680,6 +681,28 @@ describe("faza 18b (pachetul de producție Docker, modul C)", () => {
 
   it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
     const branch = branchOf("18b");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("faza 18c (asistentul /install, modul B)", () => {
+  it("modul B (aprobarea utilizatorului); ramura faza-18c, etichetele pre-faza-18c și faza-18c-completa", () => {
+    expect(modeOf("18c")).toBe("B");
+    expect(branchOf("18c")).toBe("faza-18c");
+    expect(tagsOf("18c")).toEqual({ pre: "pre-faza-18c", done: "faza-18c-completa" });
+    expect(isValidPhaseId("18c")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("18c");
     expect(isPhaseBranch(branch)).toBe(true);
     const problems = approvalsGuardProblems({
       branch,
