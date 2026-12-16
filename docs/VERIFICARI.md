@@ -41,15 +41,52 @@ sesiunea fazei din `docs/PROGRESS.md`).
 
 ## Faza 18c — Asistentul de instalare `/install`
 
-Schelet: comenzile exacte și rezultatele așteptate se completează la încheierea fazei. Verificarea se face pe build de producție, pe o bază de probă creată separat, pe portul 3100, fără să atingă dev serverul sau baza `ecom`.
+Verificarea se face pe build de producție, pe o bază de probă creată separat (`ecom_install_probe`), pe portul 3100. Nu atinge dev serverul (3000) și nici baza `ecom`. Toate comenzile: PowerShell, din `X:\360\magazin`, cu Docker Desktop pornit. **Build-ul cere circa 7 GB de memorie:** închide browserul și aplicațiile grele cât durează.
+
+**Pregătire** (comenzile pe rând; ultima rămâne pornită și afișează codul de instalare):
+
+```powershell
+$env:NEXT_DIST_DIR = ".next-verificare"
+```
+
+```powershell
+npm.cmd run build:web
+```
+
+```powershell
+npm.cmd run dev:install-probe
+```
+
+Deschide `http://localhost:3100/install`. Codul e cel afișat în terminal (îl găsești și în `local-data\install-probe\probe.env`). Pașii de mai jos se fac în ordine. Contul de administrator din probă e unul de unică folosință.
 
 | Nr. | Pas | Importanță | Stare |
 | --- | --- | --- | --- |
-| 1 | Asistentul nu se deschide fără cod și refuză un cod greșit. | Esențial | de verificat în luna de probă |
-| 2 | Parcurgerea completă până la finalizare, apoi autentificare cu Owner-ul creat; datele firmei apar în subsol; ciornele legale există și nu sunt publicate. | Esențial | de verificat în luna de probă |
-| 3 | După finalizare, `/install` dă 404, și la reîncărcare. | Esențial | de verificat în luna de probă |
-| 4 | Reluarea: oprești la jumătate, reîncarci și revii la pasul rămas. | Esențial | de verificat în luna de probă |
-| 5 | Date demo: bifate, dau circa 20 de produse; «Setări» → «Date demo» le șterge. | Esențial | de verificat în luna de probă |
+| 1 | **Fără cod nu se deschide.** Vezi doar câmpul «Codul de instalare»; ceilalți pași sunt inactivi. Scrii un cod greșit → «Codul nu e corect.» Apoi scrii codul corect → «Cerințe», totul «În regulă», în afară de «Proxy-uri de încredere» («Atenție», valoare 0: proba nu are proxy). | Esențial | de verificat în luna de probă |
+| 2 | **Reluarea.** «Continuă» → la pasul «Magazin» reîncarci pagina (F5): revii la «Magazin», cu pașii făcuți bifați. | Esențial | de verificat în luna de probă |
+| 3 | **Parcurgerea completă.** Magazin (scrii o denumire) → Firmă (denumire, CUI, email, adresă) → Aspect (alegi «Bold», încarci o siglă PNG, vezi previzualizarea) → Email («Sari peste / Continuă») → Conținut (lași ciornele și meniurile bifate, **bifezi «Instalează date demo»**) → Administrator (nume, email, parolă de cel puțin 12 caractere) → «Instalarea s-a încheiat». Apoi «Autentificare» cu contul creat. La `http://localhost:3100/cautare` subsolul arată datele firmei. În «Conținut» → «Pagini legale» cele 6 pagini au ciornă și **niciuna nu e publicată**. | Esențial | de verificat în luna de probă |
+| 4 | **După finalizare asistentul nu mai există.** `http://localhost:3100/install` arată «Pagina nu a fost găsită», și după reîncărcare. | Esențial | de verificat în luna de probă |
+| 5 | **Datele demo.** În vitrină sunt categoriile «Demo · …» și circa 20 de produse. «Setări» → «Date demo» → «Șterge datele demo» → confirmi → «Produse șterse: 20 …». După ce treci pe alt ecran, «Date demo» nu mai e în meniu. | Esențial | de verificat în luna de probă |
+| 6 | **Email de test.** La o probă nouă (vezi curățenia), la pasul «Email»: server `localhost`, port `1025`, adresa expeditorului `magazin@example.test`, bifa «Trimite emailuri prin acest server» → «Salvează setările» → «Trimite un email de test»; mesajul apare la `http://localhost:8025`. | Dacă ai timp | de verificat în luna de probă |
+| 7 | **Ecran îngust și consolă.** F12 → bara de dispozitive (390 px): pașii nu se derulează lateral; în «Console» niciun mesaj cu «Content Security Policy». | Dacă ai timp | de verificat în luna de probă |
+| 8 | **install.sh generează codul.** `New-Item -ItemType Directory -Force local-data\install-probe`, apoi `& "C:\Program Files\Git\bin\bash.exe" scripts/install.sh --write-env-only --domain magazin.exemplu.ro --env-file local-data/install-probe/panou.env`: fișierul are `INSTALL_CODE`, iar codul apare o singură dată la sfârșitul ieșirii. | Dacă ai timp | de verificat în luna de probă |
+
+**Curățenie** (întâi Ctrl+C în terminalul probei):
+
+```powershell
+npm.cmd run dev:install-probe -- --drop
+```
+
+```powershell
+Remove-Item -Recurse -Force apps\web\.next-verificare
+```
+
+```powershell
+git restore apps/web/tsconfig.json apps/web/next-env.d.ts
+```
+
+```powershell
+Remove-Item Env:NEXT_DIST_DIR
+```
 
 ## Faza 18b — Pachetul de producție (Docker, proxy, scripturi)
 

@@ -737,14 +737,14 @@ Fără alegerea unui kit: kiturile sunt la final, după Faza 22.
 
 Deciziile utilizatorului (2026-12-15 și 2026-12-16; `08-instalare-si-distributie.md` §2): fără parametri de conexiune și fără migrații din browser; email opțional; date demo opționale; fără kit; asistentul nu schimbă TVA, plăți, stoc, prețuri, facturare sau comenzi; fără migrații de schemă.
 
-- [~] Asistentul `/install`: poarta (404 permanent după instalare: indicator, Owner sau personal de administrare), reluabil, cu audit, în suprafața și tokenii adminului
-- [ ] Cod de instalare (`INSTALL_CODE` din `.env`, generat și afișat o singură dată de `install.sh`): obligatoriu în producție, limitare la încercări greșite, niciodată în URL, jurnale sau răspunsuri
-- [ ] Verificarea cerințelor, doar stare: Node, Postgres și extensiile `pg_trgm` și `unaccent`, migrațiile aplicate din cele existente (cu comanda de rulat dacă lipsesc), Redis, stocare, `APP_KEY`, `APP_URL`, `auth.trustedProxyHops`
-- [ ] Magazin și datele firmei (aceeași validare și același serviciu ca «Setări» → «Datele firmei»), propagate în subsol, facturi, emailuri și pagini legale
-- [ ] Cont de administrator (un singur Owner, și sub cereri simultane), aspect (preset, culoare, logo, favicon), memento pentru `APP_KEY`
-- [ ] Email (SMTP) opțional, cu email de test, prin formularul și logica existente
-- [ ] Ciornele paginilor legale (nepublicate) și meniurile implicite, doar dacă lipsesc
-- [ ] Date demo opționale, nebifate (5 categorii, circa 20 de produse), șterse printr-o singură acțiune din «Setări» → «Date demo»
+- [~] Asistentul `/install`: poarta (404 permanent după instalare: indicator, Owner sau personal de administrare), reluabil, cu audit, în suprafața și tokenii adminului _(făcut în 18c; așteaptă verificarea utilizatorului)_
+- [ ] Cod de instalare (`INSTALL_CODE` din `.env`, generat și afișat o singură dată de `install.sh`): obligatoriu în producție, limitare la încercări greșite, niciodată în URL, jurnale sau răspunsuri _(făcut în 18c; așteaptă verificarea utilizatorului)_
+- [ ] Verificarea cerințelor, doar stare: Node, Postgres și extensiile `pg_trgm` și `unaccent`, migrațiile aplicate din cele existente (cu comanda de rulat dacă lipsesc), Redis, stocare, `APP_KEY`, `APP_URL`, `auth.trustedProxyHops` _(făcut în 18c; așteaptă verificarea utilizatorului)_
+- [ ] Magazin și datele firmei (aceeași validare și același serviciu ca «Setări» → «Datele firmei»), propagate în subsol, facturi, emailuri și pagini legale _(făcut în 18c; așteaptă verificarea utilizatorului)_
+- [ ] Cont de administrator (un singur Owner, și sub cereri simultane), aspect (preset, culoare, logo, favicon), memento pentru `APP_KEY` _(făcut în 18c; așteaptă verificarea utilizatorului)_
+- [ ] Email (SMTP) opțional, cu email de test, prin formularul și logica existente _(făcut în 18c; așteaptă verificarea utilizatorului)_
+- [ ] Ciornele paginilor legale (nepublicate) și meniurile implicite, doar dacă lipsesc _(făcut în 18c; așteaptă verificarea utilizatorului)_
+- [ ] Date demo opționale, nebifate (5 categorii, circa 20 de produse), șterse printr-o singură acțiune din «Setări» → «Date demo» _(făcut în 18c; așteaptă verificarea utilizatorului)_
 
 ### FAZA 18d — Checklist de primi pași, audit de neutralitate, CSV (mod A, de înregistrat)
 

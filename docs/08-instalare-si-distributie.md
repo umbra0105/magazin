@@ -68,19 +68,21 @@ Poarta          Instalat = indicatorul «instalare încheiată» SAU există un 
                 țări permise la vânzare (implicit RO)
 3. Firmă        denumire, formă juridică, CUI, Reg. Com., sediu, capital social, email, telefon,
                 IBAN, bancă; aceeași validare și același serviciu ca «Setări» → «Datele firmei»
-4. Administrator nume, email, parolă de două ori (regulile din setări); un singur Owner
-5. Aspect       preset (Minimal / Bold / Editorial), culoare de accent, logo și favicon,
+4. Aspect       preset (Minimal / Bold / Editorial), culoare de accent, logo și favicon,
                 previzualizare live
-6. Email        opțional: SMTP și «Trimite un email de test» (formularul din Setări); se poate sări
-7. Conținut     [ ] ciornele paginilor legale (rămân nepublicate)
+5. Email        opțional: SMTP și «Trimite un email de test» (formularul din Setări); se poate sări
+6. Conținut     [ ] ciornele paginilor legale (rămân nepublicate)
                 [ ] meniurile implicite (doar dacă lipsesc)
                 [ ] date demo (5 categorii, circa 20 de produse), nebifat
-8. Finalizare   într-o tranzacție: indicatorul de instalare, revocarea sesiunii asistentului,
-                auditul; pagina de încheiere duce la autentificare
+7. Administrator nume, email, parolă de două ori (regulile din setări); un singur Owner. În aceeași
+                tranzacție: contul, indicatorul de instalare, revocarea sesiunii asistentului, auditul;
+                pagina de încheiere duce la autentificare
 ```
 
 ### Ce s-a schimbat față de planul inițial
 
+- **Contul de administrator e ULTIMUL pas, nu al cincilea** (decis în Faza 18c). Regula porții spune «există un Owner → 404», fără excepții; dacă Owner-ul s-ar fi creat la mijloc, pașii de după n-ar mai fi fost accesibili. Creat odată cu finalizarea, regula rămâne literală, iar «un singur Owner» și «finalizare atomică» sunt aceeași tranzacție.
+- **Fără «formă juridică» și «capital social»:** nu există în «Setări» → «Datele firmei», pe care asistentul o refolosește (se trec în denumire sau se adaugă ulterior în ambele locuri).
 - **Fără pas «Bază de date».** Asistentul nu cere, nu afișează și nu scrie parametri de conexiune; ei rămân în `.env`, gestionați de pachet.
 - **Fără migrații din browser.** Le rulează serviciul `migrate` al pachetului; asistentul arată doar câte sunt aplicate.
 - **Fără alegerea unui kit** (kiturile sunt la final, după Faza 22).

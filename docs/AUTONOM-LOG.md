@@ -452,3 +452,7 @@ La final de pas: verificarea completă, citită integral (`npm.cmd run verify:fu
 - 2026-12-16 · 18c · documentația de pornire: închiderea 18b, scheletul VERIFICARI, `docs/06`, `docs/10`, `docs/08` §2 | b6116f4, 40feeaf, abebc17 | `test/autonom` + `autonom-setup` 202/202 | -
 - 2026-12-16 · 18c · §3.1–§3.3 nucleu: poarta, codul, sesiunea, pașii, finalizarea; administratorul e ULTIMUL pas (contul Owner se creează odată cu finalizarea), ca regula «există Owner → 404» să rămână fără excepții | 9339d8f | teste roșii înainte (cod 8, poartă/revocare/chei de sistem 4, cinci Owneri simultani fără blocare); unitare 6114/6114 | -
 - 2026-12-16 · 18c · cerințele instalării și §3.4 pachetul: `INSTALL_CODE` în `install.sh` și compose; probă `--write-env-only` într-un container Linux (600, afișat o singură dată) | af987a8 | 5 teste roșii înainte; arhitectură și install 673/673; lint verde | -
+- 2026-12-16 · 18c · datele demo și «Setări» → «Date demo» | 482c202, fdbb069 | integrare demo cu comandă; meniu roșu înainte | -
+- 2026-12-16 · 18c · asistentul: conținut, sigla, previzualizare, rute și interfață; scriptul de probă | 024fd27, 99b179f | unitare 6144/6144; 6 gărzi de arhitectură reparate fără slăbire | S3: 5
+- 2026-12-16 · 18c · proba în browser și E2E: două defecte reparate (sigla pe http; rezultatul ștergerii demo într-un 404) | 825e2dc, c1c7b9c, 9265428 | `install.spec.ts` 3/3, și pe 390 px | -
+- 2026-12-16 · 18c · mutanți manuali: 18 din 18 uciși; ghidul pachetului | - | arbore curat după mutanți, baze temporare șterse | -
