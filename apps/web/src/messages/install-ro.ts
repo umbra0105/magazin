@@ -149,6 +149,7 @@ export const installRo = {
     description:
       "Categoriile și produsele de exemplu create la instalare. Le poți șterge pe toate dintr-o singură acțiune.",
     remove: "Șterge datele demo",
+    none: "Nu există date demo.",
     confirmTitle: "Ștergi datele demo?",
     confirmBody:
       "Produsele demo se șterg definitiv, chiar dacă le-ai modificat. Cele care au comenzi, oferte, mișcări de stoc sau recenzii se arhivează, nu se șterg. Categoriile demo se șterg doar dacă rămân goale.",

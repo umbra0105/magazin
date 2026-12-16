@@ -71,7 +71,7 @@ export function InstallWizardUi({ view, data }: { view: InstallView; data: Insta
     return (
       <Frame>
         <div className="flex flex-col gap-4" data-install-finished>
-          <h2 ref={heading} tabIndex={-1} className="text-section">
+          <h2 ref={heading} tabIndex={-1} className="text-section outline-none">
             {m.finished.title}
           </h2>
           <p>{m.finished.text}</p>
@@ -127,7 +127,7 @@ export function InstallWizardUi({ view, data }: { view: InstallView; data: Insta
       <section className="flex flex-col gap-4" data-install-step={shown}>
         <div className="flex flex-col gap-1">
           <p className="text-label text-ink-secondary">{m.stepOf(position, list.length)}</p>
-          <h2 ref={heading} tabIndex={-1} className="text-section">
+          <h2 ref={heading} tabIndex={-1} className="text-section outline-none">
             {m.steps[shown]}
           </h2>
         </div>

@@ -7,11 +7,10 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().install.demoScreen;
 
-/** Butonul de ștergere cu confirmare; după ștergere arată rezultatul (ecranul dispare la următoarea navigare). */
-export function DemoDataPanel() {
+/** Butonul de ștergere cu confirmare; după ștergere arată rezultatul. */
+export function DemoDataPanel({ exists }: { exists: boolean }) {
   const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [removed, setRemoved] = useState(false);
   const [pending, start] = useTransition();
 
   const remove = () =>
@@ -23,7 +22,6 @@ export function DemoDataPanel() {
         if (!result.ok) return setMessage(result.busy ? m.busy : m.failed);
         const { deletedProducts, archivedProducts, deletedCategories, keptCategories } =
           result.removal;
-        setRemoved(true);
         setMessage(m.result(deletedProducts, archivedProducts, deletedCategories, keptCategories));
       } catch {
         setMessage(m.failed);
@@ -32,13 +30,13 @@ export function DemoDataPanel() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
-      {!removed && (
+      {exists && (
         <Button className="self-start" disabled={pending} onClick={() => setConfirming(true)}>
           {m.remove}
         </Button>
       )}
       <p role="status" className="min-h-5 text-body" data-demo-result>
-        {message ?? ""}
+        {message ?? (exists ? "" : m.none)}
       </p>
       <Dialog
         open={confirming}
