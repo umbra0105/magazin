@@ -44,6 +44,7 @@ export type AdminNavItemId =
   | "warehouses"
   | "users"
   | "roles"
+  | "demoData"
   | "appearance"
   | "maintenance"
   | "securitySettings"
@@ -98,6 +99,8 @@ export interface AdminNavItem {
   href: string;
   permission: PermissionKey;
   feature?: FeatureKey;
+  /** Elementul există doar cât există datele lui (Faza 18c: «Date demo»). */
+  when?: "demoData";
   /**
    * Parametrii din adresă pe care ecranul îi înțelege la fel ca alte elemente (ex. căutarea după produs). Se păstrează la
    * trecerea între două elemente care îi declară amândouă; orice altceva (filtre, pagina) se resetează.
@@ -306,6 +309,13 @@ export const SETTINGS_ITEMS: readonly AdminNavItem[] = [
     permission: "settings.security.write",
   },
   // conturile cu acces la administrare și rolurile lor (mini-faza utilizatori-roluri)
+  // datele demo ale instalării: cât există, cu dreptul de a modifica produse
+  {
+    id: "demoData",
+    href: "/admin/setari/date-demo",
+    permission: "products.write",
+    when: "demoData",
+  },
   { id: "users", href: "/admin/setari/utilizatori", permission: "users.manage" },
   { id: "roles", href: "/admin/setari/roluri", permission: "users.manage" },
 ];
@@ -349,6 +359,8 @@ export const ADMIN_NAV: readonly AdminNavEntry[] = [
 export interface NavVisibility {
   can: (permission: PermissionKey) => boolean;
   isEnabled: (feature: FeatureKey) => boolean;
+  /** Există datele de care depinde elementul? Fără funcție, elementele cu `when` nu apar. */
+  has?: (data: NonNullable<AdminNavItem["when"]>) => boolean;
 }
 
 /**
@@ -366,7 +378,9 @@ export function visibleItems(
 ): AdminNavItem[] {
   return items.filter(
     (item) =>
-      visibility.can(item.permission) && (!item.feature || visibility.isEnabled(item.feature)),
+      visibility.can(item.permission) &&
+      (!item.feature || visibility.isEnabled(item.feature)) &&
+      (!item.when || visibility.has?.(item.when) === true),
   );
 }
 

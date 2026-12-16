@@ -304,6 +304,7 @@ export const ro = {
       appearance: "Aspect",
       maintenance: "Mentenanță",
       securitySettings: "Securitate",
+      demoData: "Date demo",
       cartSettings: "Coș și transport",
       shippingZones: "Zone de livrare",
       paymentSettings: "Plăți cu card",

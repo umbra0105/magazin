@@ -13,7 +13,7 @@ import type { SettingsService } from "../settings/settings-service";
 import { DEMO_CATEGORIES, demoEan } from "./demo-constants";
 import type { InstallDb } from "./gate";
 import { INSTALLER_SUBJECT } from "./installer";
-import { deleteInstallValue, lockInstall, readInstallValue, writeInstallValue } from "./state";
+import { deleteInstallValue, readInstallValue, writeInstallValue } from "./state";
 
 export interface DemoDeps {
   db: InstallDb &
@@ -111,7 +111,6 @@ export async function removeDemoData(
     deletedCategories: 0,
     keptCategories: 0,
   };
-  await lockInstall(deps.db);
   const data = await readInstallValue(deps.db, "demoData");
   if (!data) return result;
 

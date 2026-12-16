@@ -86,14 +86,17 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   const { subject } = decision;
   const user = { userId: subject.userId, permissions: subject.permissions };
-  const [flags, storeName, counters, regional, notifications, unread] = await Promise.all([
-    getFeatureFlags().list(),
-    getSettings().get("general.storeName"),
-    getAdminCounters(),
-    getSettings().getGroup("regional"),
-    listNotifications(getDb(), user, 20),
-    unreadNotificationCount(getDb(), user),
-  ]);
+  const [flags, storeName, counters, regional, notifications, unread, demoData] = await Promise.all(
+    [
+      getFeatureFlags().list(),
+      getSettings().get("general.storeName"),
+      getAdminCounters(),
+      getSettings().getGroup("regional"),
+      listNotifications(getDb(), user, 20),
+      unreadNotificationCount(getDb(), user),
+      getSettings().get("install.demoData"),
+    ],
+  );
   // contoarele se arată doar când există ceva de rezolvat și doar la elementele pe care utilizatorul le poate deschide
   const countFor: Partial<Record<string, number>> = {
     allOrders: counters.ordersToProcess,
@@ -104,6 +107,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const navItems: SidebarNavItem[] = visibleNav(ADMIN_NAV, {
     can: (permission) => can(subject, permission),
     isEnabled: (feature) => enabled.has(feature),
+    has: () => demoData !== null,
   }).map((entry) => ({
     id: entry.id,
     href: entry.href,

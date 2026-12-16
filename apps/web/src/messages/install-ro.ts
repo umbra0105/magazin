@@ -144,6 +144,22 @@ export const installRo = {
       account: "Nu pot crea contul cu aceste date. Folosește altă adresă de email.",
     },
   },
+  demoScreen: {
+    title: "Date demo",
+    description:
+      "Categoriile și produsele de exemplu create la instalare. Le poți șterge pe toate dintr-o singură acțiune.",
+    remove: "Șterge datele demo",
+    confirmTitle: "Ștergi datele demo?",
+    confirmBody:
+      "Produsele demo se șterg definitiv, chiar dacă le-ai modificat. Cele care au comenzi, oferte, mișcări de stoc sau recenzii se arhivează, nu se șterg. Categoriile demo se șterg doar dacă rămân goale.",
+    cancel: "Renunță",
+    confirm: "Șterge",
+    close: "Închide",
+    busy: "Ștergerea rulează deja. Așteaptă puțin.",
+    failed: "Ștergerea nu a reușit. Încearcă din nou.",
+    result: (deleted: number, archived: number, categories: number, kept: number) =>
+      `Produse șterse: ${deleted}. Produse arhivate (au istoric): ${archived}. Categorii șterse: ${categories}. Categorii păstrate (nu sunt goale): ${kept}.`,
+  },
   finished: {
     title: "Instalarea s-a încheiat",
     text: "Magazinul e gata de folosit. Autentifică-te cu contul creat.",

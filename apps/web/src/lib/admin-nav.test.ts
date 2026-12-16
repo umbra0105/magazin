@@ -726,3 +726,18 @@ describe("voucherele cadou în meniu (Faza 15c)", () => {
     expect(ADMIN_NAV.map((entry) => entry.id as string)).not.toContain("vouchers");
   });
 });
+
+describe("«Setări» → «Date demo» (Faza 18c)", () => {
+  const settingsWith = (roleKey: string, data: boolean) =>
+    visibleNav(ADMIN_NAV, { ...visibilityFor(roleKey), has: () => data })
+      .find((e) => e.id === "settings")
+      ?.children?.map((item) => item.id) ?? [];
+
+  it("apare doar cât există date demo și doar cui poate modifica produse", () => {
+    expect(settingsWith("owner", true)).toContain("demoData");
+    expect(settingsWith("owner", false)).not.toContain("demoData");
+    expect(settingsWith("support", true)).not.toContain("demoData");
+    // fără condiția dată, elementul nu apare (nu e un element mort)
+    expect(settingsFor("owner")).not.toContain("demoData");
+  });
+});
