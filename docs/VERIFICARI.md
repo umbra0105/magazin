@@ -39,6 +39,18 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 18c — Asistentul de instalare `/install`
+
+Schelet: comenzile exacte și rezultatele așteptate se completează la încheierea fazei. Verificarea se face pe build de producție, pe o bază de probă creată separat, pe portul 3100, fără să atingă dev serverul sau baza `ecom`.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | Asistentul nu se deschide fără cod și refuză un cod greșit. | Esențial | de verificat în luna de probă |
+| 2 | Parcurgerea completă până la finalizare, apoi autentificare cu Owner-ul creat; datele firmei apar în subsol; ciornele legale există și nu sunt publicate. | Esențial | de verificat în luna de probă |
+| 3 | După finalizare, `/install` dă 404, și la reîncărcare. | Esențial | de verificat în luna de probă |
+| 4 | Reluarea: oprești la jumătate, reîncarci și revii la pasul rămas. | Esențial | de verificat în luna de probă |
+| 5 | Date demo: bifate, dau circa 20 de produse; «Setări» → «Date demo» le șterge. | Esențial | de verificat în luna de probă |
+
 ## Faza 18b — Pachetul de producție (Docker, proxy, scripturi)
 
 Toate comenzile se dau în PowerShell, din `X:\360\magazin`, cu Docker Desktop pornit. Proiectul de probă se numește `ecom-prod-probe` și nu atinge stiva `ecom-dev`. Porturile folosite: 8080 (magazinul) și 8026 (Mailpit, emailurile de probă). Parolele de probă sunt în `local-data/prod-probe/probe.env` (ignorat de git și de Docker). Adresa magazinului este `http://magazin.localhost:8080` (browserul o rezolvă singur; nu merge `localhost`).
