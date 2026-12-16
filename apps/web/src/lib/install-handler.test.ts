@@ -112,6 +112,12 @@ describe("POST /api/install/*", () => {
     expect(text).not.toContain("gresit-gresit");
   });
 
+  it("nimic despre cod nu ajunge în jurnal, nici la cod corect, nici la cod greșit", async () => {
+    await call("code", post({ code: CODE }));
+    await call("code", post({ code: `${CODE}-gresit` }));
+    expect(JSON.stringify(logged)).not.toContain(CODE);
+  });
+
   it("un pas reușit prelungește sesiunea; finalizarea o șterge", async () => {
     const step = await call("store", post({}, { cookie: `${INSTALL_COOKIE}=vechi` }));
     expect(step.headers.get("set-cookie")).toContain(`${INSTALL_COOKIE}=nou.token`);
