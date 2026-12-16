@@ -68,6 +68,8 @@ export type InstallView =
   | {
       stage: "steps";
       database: Exclude<InstallState, "installed">;
+      /** Există pasul codului de instalare (pentru lista de pași). */
+      codeRequired: boolean;
       done: InstallStep[];
       current: InstallStep | "finalize";
     };
@@ -341,7 +343,7 @@ export function createInstallWizard(deps: InstallWizardDeps) {
       if (!(await hasSession(token, state))) return { stage: "code" };
       const done = state === "open" ? await doneSteps().catch(() => []) : [];
       const current = INSTALL_STEPS.find((name) => !done.includes(name)) ?? "finalize";
-      return { stage: "steps", database: state, done, current };
+      return { stage: "steps", database: state, codeRequired, done, current };
     },
 
     async enterCode(

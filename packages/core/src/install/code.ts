@@ -4,12 +4,13 @@
  * cod corect browserul primește un token semnat, scurt, care NU conține codul.
  */
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { INSTALL_COOKIE_SECONDS } from "@ecom/shared/cookies";
 import { RateLimitedError } from "../auth/auth-guard";
 import type { CounterStore } from "../auth/counter-store";
 import { deriveKey } from "../crypto/cipher";
 
 export const MIN_INSTALL_CODE_LENGTH = 24;
-export const INSTALL_SESSION_TTL_SECONDS = 30 * 60;
+export const INSTALL_SESSION_TTL_SECONDS = INSTALL_COOKIE_SECONDS;
 export const INSTALL_CODE_MAX_PER_IP = 5;
 export const INSTALL_CODE_MAX_TOTAL = 30;
 const ATTEMPT_WINDOW_SECONDS = 15 * 60;

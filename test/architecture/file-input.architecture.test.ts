@@ -101,6 +101,8 @@ describe('niciun <input type="file"> direct (sursa reală)', () => {
       "apps/web/src/components/admin/products/digital-tab.tsx",
       "apps/web/src/components/admin/products/documents-tab.tsx",
       "apps/web/src/components/admin/products/product-import-wizard.tsx",
+      // sigla și iconița din asistentul de instalare (Faza 18c)
+      "apps/web/src/components/install/steps.tsx",
     ]);
   });
 

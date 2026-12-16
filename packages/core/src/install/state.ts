@@ -42,3 +42,7 @@ export async function markInstallStep(db: InstallDb, step: InstallStep): Promise
     INSTALL_STEPS.filter((candidate) => done.has(candidate)),
   );
 }
+
+export async function deleteInstallValue(db: InstallDb, name: Name): Promise<void> {
+  await db.setting.deleteMany({ where: { key: `install.${name}` } });
+}

@@ -13,7 +13,7 @@ import type { SettingsService } from "../settings/settings-service";
 import { DEMO_CATEGORIES, demoEan } from "./demo-constants";
 import type { InstallDb } from "./gate";
 import { INSTALLER_SUBJECT } from "./installer";
-import { lockInstall, readInstallValue, writeInstallValue } from "./state";
+import { deleteInstallValue, lockInstall, readInstallValue, writeInstallValue } from "./state";
 
 export interface DemoDeps {
   db: InstallDb &
@@ -150,7 +150,7 @@ export async function removeDemoData(
     result.deletedCategories += 1;
   }
 
-  await deps.db.setting.deleteMany({ where: { key: "install.demoData" } });
+  await deleteInstallValue(deps.db, "demoData");
   await deps.settings.invalidate();
   await deps.audit.record({
     actorId: subject.userId,
