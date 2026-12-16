@@ -12,6 +12,7 @@ import type { PermissionSubject } from "../rbac/can";
 import type { SettingsService } from "../settings/settings-service";
 import { DEMO_CATEGORIES, demoEan } from "./demo-constants";
 import type { InstallDb } from "./gate";
+import { INSTALLER_SUBJECT } from "./installer";
 import { lockInstall, readInstallValue, writeInstallValue } from "./state";
 
 export interface DemoDeps {
@@ -34,15 +35,6 @@ export interface DemoRemoval {
   keptCategories: number;
 }
 
-/** Cine creează datele demo în timpul instalării, când încă nu există niciun cont. */
-export const DEMO_INSTALLER: PermissionSubject = {
-  userId: "installer",
-  email: "installer",
-  // un rol de sistem doar pentru verificarea permisiunilor serviciilor; nu există în bază
-  roles: ["installer"],
-  permissions: new Set(["admin.access", "products.write"]),
-};
-
 export async function hasDemoData(db: InstallDb): Promise<boolean> {
   return (await readInstallValue(db, "demoData")) !== null;
 }
@@ -50,7 +42,7 @@ export async function hasDemoData(db: InstallDb): Promise<boolean> {
 /** Creează datele demo, o singură dată. Ce s-a creat se notează pe parcurs, ca să poată fi șters și după o întrerupere. */
 export async function createDemoData(
   deps: DemoDeps,
-  subject: PermissionSubject = DEMO_INSTALLER,
+  subject: PermissionSubject = INSTALLER_SUBJECT,
 ): Promise<{ categories: number; products: number }> {
   if (await hasDemoData(deps.db)) return { categories: 0, products: 0 };
   const created = { categoryIds: [] as string[], productIds: [] as string[] };

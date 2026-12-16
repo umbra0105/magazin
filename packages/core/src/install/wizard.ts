@@ -12,8 +12,12 @@ import { createPrismaAuditStore } from "../audit/prisma-store";
 import type { CounterStore } from "../auth/counter-store";
 import { createOwnerAccount, createOwnerSchema, loadMinPasswordLength } from "../auth/create-admin";
 import type { BrandingService } from "../branding/branding-service";
+import { checkContrast, type ContrastWarning } from "../branding/contrast";
+import { renderScopedThemeCss } from "../branding/css";
 import { configFromPreset } from "../branding/presets";
-import { PRESET_KEYS } from "../branding/tokens";
+import { PRESET_KEYS, type BrandingConfig } from "../branding/tokens";
+import { sanitizeFileName } from "../media/file-name";
+import type { MediaService } from "../media/media-service";
 import { planCompanySettings } from "../settings/company-input";
 import { settingGroups, type SettingKey } from "../settings/registry";
 import type { SettingsService } from "../settings/settings-service";
@@ -25,7 +29,9 @@ import {
   type InstallCodeConfig,
 } from "./code";
 import { isInstalled, readInstallState, type InstallDb, type InstallState } from "./gate";
+import { INSTALLER_ACTOR } from "./installer";
 import type { Requirement } from "./requirements";
+import { MediaError } from "../media/errors";
 import { lockInstall, markInstallStep, readInstallValue, writeInstallValue } from "./state";
 import { INSTALL_STEPS, type InstallStep } from "./steps";
 
@@ -54,8 +60,6 @@ export class InstallUnavailableError extends DomainError {
   }
 }
 
-export const INSTALLER_ACTOR = { id: null, label: "installer" } as const;
-
 export type StepResult = { ok: true } | { ok: false; errors: Record<string, string> };
 
 export type InstallView =
@@ -81,6 +85,13 @@ export interface InstallWizardDeps {
   production: boolean;
   now?: () => number;
   requirements: () => Promise<Requirement[]>;
+  media: Pick<MediaService, "upload">;
+  audit: AuditService;
+  content: {
+    legalDrafts: () => Promise<number>;
+    menus: () => Promise<number>;
+    demo: () => Promise<unknown>;
+  };
 }
 
 const storeSchema = z.strictObject({
@@ -125,6 +136,16 @@ const fieldErrors = (fields: readonly string[]): StepResult => ({
   errors: Object.fromEntries(fields.map((field) => [field, field])),
 });
 
+const contentSchema = z.strictObject({
+  legalDrafts: z.boolean(),
+  menus: z.boolean(),
+  demo: z.boolean(),
+});
+
+/** Sigla și iconița din asistent: mici; limita generală a bibliotecii media rămâne cea din setări. */
+export const INSTALL_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+const DEMO_LOCK_SECONDS = 120;
+
 const issueFields = (error: z.ZodError): string[] => [
   ...new Set(error.issues.map((issue) => String(issue.path[0] ?? "form"))),
 ];
@@ -137,6 +158,29 @@ const isTimezone = (value: string): boolean => {
     return false;
   }
 };
+
+/** Tema rezultată din alegerile pasului «Aspect», peste cea curentă (sigla și iconița se păstrează dacă nu se dau). */
+function chosenBranding(
+  current: BrandingConfig,
+  input: z.infer<typeof appearanceSchema>,
+): BrandingConfig {
+  const { preset, accent, logoUrl, faviconUrl } = input;
+  const base: BrandingConfig =
+    preset === current.preset
+      ? structuredClone(current)
+      : {
+          ...configFromPreset(preset),
+          darkMode: current.darkMode,
+          ogImageUrl: current.ogImageUrl,
+          customCss: current.customCss,
+          logoUrl: current.logoUrl,
+          faviconUrl: current.faviconUrl,
+        };
+  base.colors.light.accent = accent.toLowerCase();
+  if (logoUrl !== undefined) base.logoUrl = logoUrl;
+  if (faviconUrl !== undefined) base.faviconUrl = faviconUrl;
+  return base;
+}
 
 export function createInstallWizard(deps: InstallWizardDeps) {
   const now = deps.now ?? Date.now;
@@ -209,8 +253,85 @@ export function createInstallWizard(deps: InstallWizardDeps) {
     }
   };
 
+  /** Poartă, sesiune, bază disponibilă și ordinea pașilor: pentru o acțiune a pasului care nu îl încheie. */
+  const assertStep = async (token: string | undefined, name: InstallStep): Promise<void> => {
+    if ((await authorize(token)) !== "open") throw new InstallUnavailableError();
+    await requireBefore(name);
+  };
+
   return {
     authorize,
+    assertStep,
+
+    /** Doar poarta: 404 înaintea oricărei alte verificări. */
+    async assertOpen(): Promise<void> {
+      await openState();
+    },
+
+    async previewAppearance(
+      token: string | undefined,
+      raw: unknown,
+    ): Promise<{ ok: true; css: string; warnings: ContrastWarning[] } | { ok: false }> {
+      await assertStep(token, "appearance");
+      const parsed = appearanceSchema.safeParse(raw);
+      if (!parsed.success) return { ok: false };
+      const config = chosenBranding(await deps.branding.getConfig(), parsed.data);
+      return {
+        ok: true,
+        css: renderScopedThemeCss(config, "light"),
+        warnings: checkContrast({ colors: config.colors, darkMode: config.darkMode }),
+      };
+    },
+
+    /** Sigla sau iconița, prin conducta media (tipul real, pixelii și curățarea se verifică acolo). */
+    async uploadImage(
+      token: string | undefined,
+      bytes: Buffer,
+      fileName: string,
+    ): Promise<{ url: string }> {
+      await assertStep(token, "appearance");
+      const media = await deps.settings.getGroup("media");
+      if (bytes.length > Math.min(media.maxUploadBytes, INSTALL_IMAGE_MAX_BYTES)) {
+        throw new MediaError("MEDIA_TOO_LARGE", "Fișierul e prea mare.");
+      }
+      const uploaded = await deps.media.upload({
+        bytes,
+        originalName: sanitizeFileName(fileName),
+        uploadedById: null,
+        limits: {
+          allowedMimeTypes: media.allowedMimeTypes,
+          maxInputPixels: media.maxInputPixels,
+        },
+      });
+      await deps.audit.record({
+        actorId: INSTALLER_ACTOR.id,
+        actorLabel: INSTALLER_ACTOR.label,
+        action: "media.upload",
+        entity: "media",
+        entityId: uploaded.id,
+      });
+      return { url: uploaded.url };
+    },
+
+    saveContent(token: string | undefined, raw: unknown): Promise<StepResult> {
+      return step(token, "content", async () => {
+        const parsed = contentSchema.safeParse(raw);
+        if (!parsed.success) return fieldErrors(issueFields(parsed.error));
+        if (parsed.data.legalDrafts) await deps.content.legalDrafts();
+        if (parsed.data.menus) await deps.content.menus();
+        if (parsed.data.demo) {
+          // o singură creare o dată: două trimiteri simultane nu dublează datele demo
+          const lock = await deps.counters.increment("install-demo", DEMO_LOCK_SECONDS);
+          if (lock.count > 1) return fieldErrors(["demo"]);
+          try {
+            await deps.content.demo();
+          } finally {
+            await deps.counters.delete("install-demo");
+          }
+        }
+        return { ok: true };
+      });
+    },
 
     async view(token: string | undefined): Promise<InstallView> {
       const state = await openState();
@@ -326,22 +447,7 @@ export function createInstallWizard(deps: InstallWizardDeps) {
       return step(token, "appearance", async () => {
         const parsed = appearanceSchema.safeParse(raw);
         if (!parsed.success) return fieldErrors(issueFields(parsed.error));
-        const { preset, accent, logoUrl, faviconUrl } = parsed.data;
-        const current = await deps.branding.getConfig();
-        const base =
-          preset === current.preset
-            ? structuredClone(current)
-            : {
-                ...configFromPreset(preset),
-                darkMode: current.darkMode,
-                ogImageUrl: current.ogImageUrl,
-                customCss: current.customCss,
-                logoUrl: current.logoUrl,
-                faviconUrl: current.faviconUrl,
-              };
-        base.colors.light.accent = accent.toLowerCase();
-        if (logoUrl !== undefined) base.logoUrl = logoUrl;
-        if (faviconUrl !== undefined) base.faviconUrl = faviconUrl;
+        const base = chosenBranding(await deps.branding.getConfig(), parsed.data);
         await deps.writes.saveBranding(base, INSTALLER_ACTOR);
         return { ok: true };
       });

@@ -89,6 +89,9 @@ describe("un singur Owner sub concurență (Postgres real)", () => {
       code: { status: "absent" },
       production: false,
       requirements: async () => [],
+      media: {} as InstallWizardDeps["media"],
+      audit: {} as InstallWizardDeps["audit"],
+      content: {} as InstallWizardDeps["content"],
     });
     await writeInstallValue(db, "steps", [...INSTALL_STEPS]);
     const before = await db.auditLog.count({ where: { action: "install.completed" } });

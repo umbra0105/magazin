@@ -5,3 +5,5 @@ export * from "./steps";
 export * from "./wizard";
 export * from "./demo";
 export * from "./demo-constants";
+export * from "./content";
+export * from "./installer";

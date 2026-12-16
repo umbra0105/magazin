@@ -17,6 +17,9 @@ import { createPrismaSettingsStore } from "../settings/prisma-store";
 import { SettingsService } from "../settings/settings-service";
 import { createFakeCache } from "../test-utils/fake-cache";
 import { inRolledBackTransaction, type TestTx } from "../test-utils/rollback";
+import { LegalService } from "../legal/legal-service";
+import { emptyLegalFacts } from "../test-utils/legal-facts";
+import { createDefaultMenus, generateLegalDrafts } from "./content";
 import { INSTALL_SESSION_TTL_SECONDS, type InstallCodeConfig } from "./code";
 import { readInstallState } from "./gate";
 import type { Requirement } from "./requirements";
@@ -53,7 +56,22 @@ function wizardOn(tx: TestTx, options: Options = {}) {
     integrations: new IntegrationService(createPrismaIntegrationStore(client), APP_KEY),
   });
   const clock = { now: Date.now() };
+  const uploads: string[] = [];
+  const demoRuns: number[] = [];
+  const legal = new LegalService({ db: client, audit, facts: async () => emptyLegalFacts() });
   const wizard = createInstallWizard({
+    audit,
+    media: {
+      upload: async (command) => {
+        uploads.push(command.originalName);
+        return { id: "m1", url: "/media/public/media/x/original.png" } as never;
+      },
+    },
+    content: {
+      legalDrafts: () => generateLegalDrafts(legal),
+      menus: () => createDefaultMenus(client, audit),
+      demo: async () => demoRuns.push(1),
+    },
     db: client,
     transaction: (fn) => fn(client),
     writes,
@@ -66,7 +84,7 @@ function wizardOn(tx: TestTx, options: Options = {}) {
     now: () => clock.now,
     requirements: async () => options.requirements ?? [{ id: "database", level: "ok" }],
   });
-  return { wizard, writes, settings, branding, clock };
+  return { wizard, writes, settings, branding, clock, uploads, demoRuns };
 }
 
 /** O instalare nouă: datele de bază, fără niciun utilizator cu rol și fără chei de instalare. */
@@ -122,7 +140,7 @@ async function walk(wizard: ReturnType<typeof wizardOn>["wizard"], token: string
   await wizard.saveCompany(token, COMPANY);
   await wizard.saveAppearance(token, { preset: "bold", accent: "#0f766e" });
   await wizard.runStep(token, "email", async () => undefined);
-  await wizard.runStep(token, "content", async () => undefined);
+  await wizard.saveContent(token, { legalDrafts: false, menus: false, demo: false });
 }
 
 const owner = (suffix = "a") => ({
@@ -144,6 +162,10 @@ const actions = (wizard: ReturnType<typeof wizardOn>["wizard"], token: string) =
   saveCompany: () => wizard.saveCompany(token, COMPANY),
   saveAppearance: () => wizard.saveAppearance(token, { preset: "bold", accent: "#0f766e" }),
   runStep: () => wizard.runStep(token, "email", async () => undefined),
+  assertStep: () => wizard.assertStep(token, "email"),
+  previewAppearance: () => wizard.previewAppearance(token, { preset: "bold", accent: "#0f766e" }),
+  uploadImage: () => wizard.uploadImage(token, Buffer.from("x"), "a.png"),
+  saveContent: () => wizard.saveContent(token, { legalDrafts: true, menus: true, demo: true }),
   finalize: () => wizard.finalize(token, owner()),
 });
 
@@ -353,6 +375,62 @@ describe("pașii asistentului", () => {
       const config = await branding.getConfig();
       expect(config.preset).toBe("bold");
       expect(config.colors.light.accent).toBe("#112233");
+    });
+  });
+});
+
+describe("conținutul de pornire și imaginile", () => {
+  const upToContent = async (wizard: ReturnType<typeof wizardOn>["wizard"], token: string) => {
+    await wizard.confirmRequirements(token);
+    await wizard.saveStore(token, STORE);
+    await wizard.saveCompany(token, COMPANY);
+    await wizard.saveAppearance(token, { preset: "minimal", accent: "#0f766e" });
+    await wizard.runStep(token, "email", async () => undefined);
+  };
+
+  it("ciornele legale rămân nepublicate; meniurile lipsă se creează; demo doar dacă e bifat", async () => {
+    await fresh(async (tx) => {
+      await tx.menu.deleteMany();
+      await tx.legalDocumentVersion.deleteMany();
+      const { wizard, demoRuns } = wizardOn(tx);
+      const token = await tokenOf(wizard);
+      await upToContent(wizard, token);
+      expect(
+        await wizard.saveContent(token, { legalDrafts: true, menus: true, demo: false }),
+      ).toEqual({ ok: true });
+      const versions = await tx.legalDocumentVersion.findMany();
+      expect(versions).toHaveLength(6);
+      expect(new Set(versions.map((version) => version.status))).toEqual(new Set(["draft"]));
+      expect(await tx.menu.count()).toBeGreaterThan(0);
+      expect(demoRuns).toHaveLength(0);
+      // trimiterea dublă nu dublează nimic
+      await wizard.saveContent(token, { legalDrafts: true, menus: true, demo: true });
+      expect(await tx.legalDocumentVersion.count()).toBe(6);
+      expect(demoRuns).toHaveLength(1);
+    });
+  });
+
+  it("previzualizarea dă CSS-ul temei alese fără să scrie; sigla trece prin conducta media, cu limită", async () => {
+    await fresh(async (tx) => {
+      const { wizard, branding, uploads } = wizardOn(tx);
+      const token = await tokenOf(wizard);
+      await wizard.confirmRequirements(token);
+      await wizard.saveStore(token, STORE);
+      await wizard.saveCompany(token, COMPANY);
+      const before = await branding.getConfig();
+      const preview = await wizard.previewAppearance(token, { preset: "bold", accent: "#112233" });
+      expect(preview).toMatchObject({ ok: true });
+      expect(preview.ok && preview.css).toContain("#112233");
+      expect(await branding.getConfig()).toEqual(before);
+
+      expect(await wizard.uploadImage(token, Buffer.from("png"), "../logo.png")).toEqual({
+        url: "/media/public/media/x/original.png",
+      });
+      expect(uploads).toEqual(["logo.png"]);
+      await expect(
+        wizard.uploadImage(token, Buffer.alloc(5 * 1024 * 1024 + 1), "mare.png"),
+      ).rejects.toMatchObject({ code: "MEDIA_TOO_LARGE" });
+      expect(uploads).toHaveLength(1);
     });
   });
 });
