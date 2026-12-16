@@ -51,6 +51,7 @@ const EXCLUDED_SCRIPTS: readonly string[] = [
   "packages/core/scripts/dev-availability.ts",
   "packages/core/scripts/dev-digital-demo.ts",
   "packages/core/scripts/dev-flag.ts",
+  "packages/core/scripts/dev-install-probe.ts",
   "packages/core/scripts/dev-loyalty.ts",
   "packages/core/scripts/dev-mail.ts",
   "packages/core/scripts/dev-perf-catalog.ts",
