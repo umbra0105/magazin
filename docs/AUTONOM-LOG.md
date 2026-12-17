@@ -458,3 +458,7 @@ La final de pas: verificarea completă, citită integral (`npm.cmd run verify:fu
 - 2026-12-16 · 18c · mutanți manuali: 18 din 18 uciși; ghidul pachetului | - | arbore curat după mutanți, baze temporare șterse | -
 - 2026-12-17 · 18d · închiderea 18c: PR #65 îmbinat prin poartă la `bde2d93` (etichete `pre-faza-18c`, `faza-18c-completa`), CI pe `main` verde; utilizatorul a verificat cele 8 puncte din VERIFICARI «Faza 18c» | - | `git`, `gh`, `verificare.json` (6147 + 4570 + 4570 + 811, 0 picate) | -
 - 2026-12-17 · 18d · început de fază: ramura `faza-18d` din `main` `bde2d93`; copie bază: local-data/backups/ecom-20261217-100310.sql | - | CI pe `main` verde | -
+- 2026-12-17 · 18d · înregistrarea în modul A (`"18d": "A"`, `docs/20`, `docs/06`), fără linie de aprobare | e4af67f | testele fazelor 3 roșii înainte; `test/autonom` 204/204 | -
+- 2026-12-17 · 18d · nucleul și cardul «Primii pași» (fără migrații, fără permisiuni noi) | aabc5e1, aaa83db, 1230d5a | unitare 76, integrare 16 (două baze), E2E `onboarding.spec.ts` 6/6, 15 mutanți uciși, capturi autorevizuite | S3: 3
+- 2026-12-17 · 18d · auditul de neutralitate (8 linii): garda `storefront-neutrality` (4 mutanți uciși), `dev:neutrality`, două texte vizibile cu faze reparate (test roșu întâi); probă pe instalare proaspătă, bază și proces de probă șterse | e12480f, 0caf36b | arhitectură 845+ verzi | S3: 5
+- 2026-12-17 · 18d · ghidul de verificare CSV pe PC-ul cu «;» (nu s-a rulat `excel-csv-probe.ps1`) | următorul | `autonom-setup` verde | S3: 1

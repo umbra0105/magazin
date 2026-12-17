@@ -41,7 +41,83 @@ sesiunea fazei din `docs/PROGRESS.md`).
 
 ## Faza 18d — Checklist de primi pași, audit de neutralitate și verificarea CSV
 
-Pașii se completează la sfârșitul fazei (🏁). Ghidul pentru verificarea CSV pe un PC cu separatorul de listă «;» se scrie în această secțiune.
+Două părți: **A.** verificarea în browser a cardului «Primii pași» (pe dev server și pe baza `ecom`, fără imagini Docker) și **B.** verificarea CSV pe PC-ul cu separatorul de listă «;» (nu blochează faza). Faza nu are migrații: dev serverul se repornește doar fiindcă s-a schimbat nucleul (`packages/core`).
+
+### A. Cardul «Primii pași» din Panou
+
+Condiții: dev serverul repornit, autentificat ca **Owner** pe `http://localhost:3000/admin`. Capturile de la autorevizuire sunt în `local-data\capturi-18d\`. Pașii se fac în ordine; «Ascunde lista» (pasul 12) se face ultimul, pentru că nu se poate reafișa din interfață.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | **Cardul apare și pașii au stare scrisă.** În «Panou de control», deasupra «Alerte de stoc», cardul «Primii pași»: titlu, o frază, «N din M pași obligatorii făcuți» și o listă. Fiecare pas are pastila «Făcut», «De făcut» sau «Nu se poate verifica acum» (scrisă, nu doar colorată) și o legătură spre un ecran. «Plata cu cardul» și «Alți administratori» au în plus «Opțional». | Esențial | de verificat în luna de probă |
+| 2 | **Legăturile duc la ecranele existente.** Apasă pe rând «Datele firmei», «Logo-ul magazinului», «Emailul magazinului», «Paginile legale», «Produsele magazinului», «Livrarea», «Facturarea», «Adresa vizitatorilor»: fiecare deschide ecranul cu același nume (Setări → Datele firmei, Setări → Aspect, Setări → Email, Conținut → Pagini legale, Catalog → Produse, Setări → Livrare, Setări → Facturare, Setări → Securitate). Pasul «Păstrează APP_KEY…» nu are legătură, are un buton. | Dacă ai timp | de verificat în luna de probă |
+| 3 | **Starea se schimbă singură, din datele reale.** La «Datele firmei» pune un CUI cu spații sau semne (de exemplu `RO 12-34`) și un IBAN prea scurt: după salvare (dacă ecranul le refuză, e corect) pasul rămâne «De făcut». Cu date valide și complete (denumire, CUI, adresă cu oraș și județ, email, telefon), la reîntoarcerea în Panou pasul e «Făcut». | Dacă ai timp | de verificat în luna de probă |
+| 4 | **Email.** «Setări» → «Email»: serverul SMTP al probei (`localhost`, portul `1025`, adresa expeditorului) și «Trimite un email de test»; mesajul apare la `http://localhost:8025`. Abia după trimiterea reușită pasul «Emailul magazinului» devine «Făcut» (doar configurat, fără test, rămâne «De făcut»). | Dacă ai timp | de verificat în luna de probă |
+| 5 | **Paginile legale: ciorna nu contează.** Cât «Termeni și condiții» și «Politica de confidențialitate» nu au o versiune PUBLICATĂ (o ciornă sau una doar revizuită nu ajunge), pasul «Paginile legale» rămâne «De făcut». Nu publica nimic ca să verifici asta, textele se revizuiesc cu un avocat. | Dacă ai timp | de verificat în luna de probă |
+| 6 | **Doar citire.** Deschiderea Panoului nu schimbă nicio setare, nicio metodă de plată, de livrare sau de facturare și nu scrie nimic în «Jurnal de audit» (poți compara numărul de rânduri înainte și după mai multe reîncărcări). | Dacă ai timp | de verificat în luna de probă |
+| 7 | **Memento-ul APP_KEY.** La pasul «Păstrează APP_KEY într-un manager de parole» apasă «Am salvat-o»: pasul devine «Făcut», butonul dispare și rămâne așa după reîncărcare. În «Jurnal de audit» apare `onboarding.appkey_saved`, o singură dată, fără nicio valoare. | Esențial | de verificat în luna de probă |
+| 8 | **Un Admin (nu Owner) vede mai puțin.** Într-o altă fereastră privată, conectat ca un cont cu rolul Admin: cardul are doar pașii ecranelor lui (fără «Emailul», «Plata cu cardul», «Facturarea», «Adresa vizitatorilor», «Păstrează APP_KEY») și nu are «Ascunde lista». Un cont «Suport clienți» nu vede deloc cardul. | Esențial | de verificat în luna de probă |
+| 9 | **Nicio valoare în pagină.** În fereastra Admin: clic dreapta → «Vizualizare sursă pagină» și caută IBAN-ul, telefonul sau emailul firmei: nu apar nicăieri în pagină (cardul primește doar stări). | Dacă ai timp | de verificat în luna de probă |
+| 10 | **Ecran îngust și teme.** F12 → bara de dispozitive (390 px): cardul nu se derulează lateral, legăturile și butoanele se ating ușor. Treci și pe tema închisă (meniul de utilizator): textul și pastilele se văd clar. | Dacă ai timp | de verificat în luna de probă |
+| 11 | **Se ascunde singur la final.** Pe o instalare proaspătă (`npm.cmd run dev:install-probe`, vezi pașii 18c), după ce toți pașii obligatorii sunt «Făcut» cardul dispare fără să apeși nimic; pașii opționali rămași nu îl țin pe ecran. | Dacă ai timp | de verificat în luna de probă |
+| 12 | **«Ascunde lista».** (Pe instalarea de probă, nu pe `ecom`, fiindcă nu se poate reafișa din interfață.) Apasă «Ascunde lista»: dialogul «Ascunzi lista «Primii pași»?». «Anulează» nu schimbă nimic. Apoi «Ascunde lista» în dialog: cardul dispare din Panou, pentru toți utilizatorii, și rămâne ascuns după reîncărcare. În «Jurnal de audit» apare `onboarding.hide`, o singură dată. | Esențial | de verificat în luna de probă |
+
+### B. Verificarea CSV pe un PC cu separatorul de listă «;»
+
+Scop: un CSV generat de aplicație (UTF-16LE cu BOM, separat prin TAB, fără linia `sep=`) trebuie să se deschidă în Excel cu **coloanele separate** ȘI cu **diacriticele corecte**, și pe un Windows în română, unde separatorul de listă e «;». Pe PC-ul de dezvoltare separatorul e «,», deci proba nu s-a putut face acolo. Nu blochează îmbinarea fazei; punctul din `docs/06` rămâne `[ ]` până scrii rezultatul.
+
+**Pas 1: află separatorul de listă al PC-ului.**
+
+- Pe cale grafică: Windows → **Setări** → **Oră și limbă** → **Limbă și regiune** → **Formatul regional** → **Formate suplimentare** (sau, în Windows 11, caută «Regiune» în meniul Start, deschide «Setări regionale» și apasă «Formate suplimentare»). În fereastra «Personalizare format», la câmpul **Separator listă** vezi caracterul.
+- Sau, într-un PowerShell:
+
+```powershell
+(Get-Culture).TextInfo.ListSeparator
+```
+
+Trebuie să scrie `;`. Dacă scrie `,`, acest PC nu e bun pentru verificare: ia un alt PC (sau schimbă temporar formatul regional în «Română (România)», apoi readu-l; nu schimba nimic altceva).
+
+**Pas 2: pregătește fișierele (pe PC-ul de dezvoltare, în aplicație).**
+
+1. **Export:** Catalog → Produse → «Exportă…» → format **«CSV (pentru Excel)»** → «Exportă». Se descarcă un fișier `export-produse-AAAA-LL-ZZ.csv`. Alege «Tot catalogul» sau un produs cu diacritice în denumire.
+2. **Șablon:** Catalog → Produse → «Import» → «Șablon CSV». Se descarcă `sablon-import-produse.csv`.
+3. Pune pe un stick sau în rețea, în același folder, ca să le ai pe PC-ul cu «;»: cele două fișiere `.csv` și `scripts\excel-csv-probe.ps1` (nimic altceva; scriptul nu are nevoie de restul depozitului).
+
+**Pas 3: rulează sonda pe PC-ul cu «;».** Închide mai întâi Excel (scriptul refuză să pornească dacă rulează deja; nu schimbă setări Windows sau Excel și nu atinge fișierele tale, lucrează pe copii temporare). Într-un PowerShell, din folderul cu fișiere (înlocuiește calea):
+
+```powershell
+cd C:\Users\EU\Desktop\verificare-csv
+```
+
+```powershell
+powershell -File .\excel-csv-probe.ps1
+```
+
+Rezultat așteptat: prima linie spune versiunea Excel și `separator de listă al Excel: ';'`, apoi 8 linii (V0…V7), câte una pe variantă de format. **Linia `V4 UTF-16LE BOM + TAB  (formatul CURENT)` trebuie să se încheie cu `MERGE (diacritice corecte, 3 coloane)`.** Notează și liniile celorlalte variante (sunt doar de comparație: unele pot arăta «diacritice STRICATE» sau «1 coloană», și asta e normal). Dacă V4 nu zice «MERGE», formatul aplicației nu merge pe acel Excel.
+
+**Pas 4: sonda pe fișierele reale.** Aceeași comandă, cu fișierele descărcate:
+
+```powershell
+powershell -File .\excel-csv-probe.ps1 -Path .\sablon-import-produse.csv, .\export-produse-AAAA-LL-ZZ.csv
+```
+
+(înlocuiește `AAAA-LL-ZZ` cu data din numele fișierului). Pentru fiecare fișier scriptul arată `coloane: N`, primele două rânduri (cu diacriticele scrise ca `\uXXXX`) și un verdict. Trebuie să vezi `OK: coloane separate, fără semne de diacritice stricate în antet` la ambele. Mesajele `ATENȚIE: antetul conține Ã/Ä/È/Å` (diacritice citite greșit) sau `ATENȚIE: o singură coloană` înseamnă probleme.
+
+**Pas 5: deschide fișierele cu dublu-click, ca un utilizator.** Dublu-click pe `sablon-import-produse.csv`, apoi pe exportul de produse. Ce trebuie să vezi, în fiecare:
+
+- **coloanele separate**, fiecare antet în celula lui (nu tot antetul lipit într-o singură celulă, nu coloane cu «;» sau cu TAB vizibil);
+- **diacriticele corecte** în antet și în date, de exemplu «Adresă», «Preț», «Șurub», «Țeavă», **nu** «AdresÄƒ», «PreÈ›», «Å¢eavÄƒ».
+
+Închide fără să salvezi (nu modifica fișierele).
+
+**Pas 6: notează rezultatul.** În tabelul de mai jos, scrie în coloana «Stare» `verificat, <data>, PC cu «;» (<versiunea Excel>)` dacă totul a fost în regulă, sau `problemă: <ce ai văzut>` (cu liniile V0…V7 copiate din ieșire și o captură a Excel-ului) și spune-mi într-o sesiune nouă, ca să deschid un punct în `docs/FINISAJE.md`. Dacă V4 sau fișierele reale nu merg, **nu reveni la UTF-8 cu `sep=`** fără o nouă probă (regula din `CLAUDE.md`, «Fișiere CSV pentru Excel»).
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 13 | **Separatorul de listă al PC-ului e «;»** (`(Get-Culture).TextInfo.ListSeparator` scrie `;`). | Dacă ai timp | de verificat în luna de probă |
+| 14 | **Sonda fără parametri:** linia V4 se încheie cu «MERGE (diacritice corecte, 3 coloane)». | Dacă ai timp | de verificat în luna de probă |
+| 15 | **Sonda pe șablon și pe export:** ambele dau «OK: coloane separate, fără semne de diacritice stricate în antet». | Dacă ai timp | de verificat în luna de probă |
+| 16 | **Dublu-click în Excel pe șablon și pe export:** coloanele separate ȘI diacriticele corecte («Adresă», «Preț», «Șurub», nu «AdresÄƒ»). | Esențial | de verificat în luna de probă |
 
 ## Faza 18c — Asistentul de instalare `/install`
 
