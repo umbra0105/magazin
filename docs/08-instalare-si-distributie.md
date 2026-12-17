@@ -103,76 +103,75 @@ Poarta          Instalat = indicatorul «instalare încheiată» SAU există un 
 
 ## 3. Mecanism de actualizare
 
-Fără asta, la a cincea instalare devii prizonierul propriului produs.
+> **Construit în Faza 19** (ghid pas cu pas: `docs/package/ACTUALIZARE.md`). Ce s-a schimbat față de planul inițial: fără buton «Verifică actualizări»
+> către exterior (nicio verificare online; versiunea disponibilă se înregistrează dintr-un manifest local cu `update.sh --check`), imaginile vin dintr-o
+> **arhivă** (`docker load`), nu dintr-un `docker compose pull` (registrul privat vine în Faza 21), aplicația și worker-ul se OPRESC în timpul actualizării,
+> iar `.env`, `extensions/` și `storage` nu se ating (apar doar în copie).
 
 ### Principii
 1. **Nu modifici niciodată core-ul per client.** Fără excepții. Prima excepție e începutul sfârșitului.
 2. **Migrațiile sunt versionate, idempotente și niciodată distructive** într-un release minor.
-3. **Versiune semantică** stocată în `packages/config/version.ts` și în DB (`Setting: app_version`).
+3. **Versiune semantică** stocată în `packages/config/src/version.ts` și în baza de date (`Setting` cheia de sistem `system.appVersion`; planul spunea `app_version`, dar registrul cere forma `grup.nume`). Comparația de versiuni e scrisă în proiect (`packages/config/src/semver.ts`, cu o copie în bash verificată pe aceleași perechi), fără dependență nouă.
 4. **Backup automat înainte de orice update.**
 
-### Fluxul de update
+### Fluxul real de update
 ```bash
-./update.sh
-  1. verifică versiunea curentă vs. cea disponibilă
-  2. backup DB + storage → ./backups/2026-09-06-v1.4.1.tar.gz
-  3. docker compose pull
-  4. docker compose up -d --no-deps app worker
-  5. rulează migrațiile (prisma migrate deploy)
-  6. golește cache-ul, reindexează search
-  7. health check → dacă eșuează: rollback automat la imaginea anterioară + restore DB
-  8. scrie versiunea nouă în DB, afișează changelog-ul în admin
+./scripts/update.sh --archive ecom-release-<versiune>.tar.gz     # (--dry-run întâi)
+  1. verifică arhiva (sume de control), versiunea curentă vs. cea din arhivă (refuză retrogradarea; salt major doar cu --allow-major), spațiul pe disc
+  2. oprește aplicația și worker-ul (între copie și verificare nu intră comenzi: un rollback nu pierde nicio comandă)
+  3. backup.sh: baza + fișierele + folderul extensions/ (APP_KEY separat); dacă eșuează: nicio modificare, repornește versiunea veche
+  4. marchează imaginile curente «rollback», încarcă imaginile noi din arhivă
+  5. rulează migrările (serviciul migrate), pornește aplicația și worker-ul
+  6. /api/health: versiunea nouă și «ok», cu timp limită
+  7. la orice eșec sau întrerupere: imaginile vechi + restaurarea copiei, apoi verifică din nou sănătatea
+  8. scrie intrarea în istoric (system.updateHistory) și arată jurnalul de modificări
 ```
+Imaginile au etichete stabile (`ecom-app:current`, `ecom-worker:current`, `:rollback`); `scripts/release-pack.sh` face arhiva din imaginile construite.
 
-### În admin: „Sistem → Actualizări"
-- Versiune instalată, versiune disponibilă, changelog
-- Buton „Verifică actualizări" (opțional: ping către un endpoint al tău)
-- Istoric de actualizări cu status
-- Avertisment dacă există fișiere modificate în core (checksum) — semn că cineva a făcut hack
+### În admin: «Sistem» → «Actualizări»
+- Versiune instalată, versiune disponibilă (doar dacă `update.sh --check` a înregistrat una dintr-un manifest local), jurnalul de modificări (`CHANGELOG.md`)
+- Istoric de actualizări cu stare (reușită, revenită, eșuată, refuzată)
+- **Verificare de integritate** (SHA-256 al fișierelor de cod din imagine, manifest generat la construire): doar avertisment, cu lista fișierelor; nu oprește niciodată magazinul
+- Doar Owner (permisiunea existentă `settings.security.write`)
 
 ### Compatibilitate
 - Documentează **breaking changes** în `CHANGELOG.md` la fiecare release major
 - Migrațiile de date (nu doar de schemă) rulează ca joburi, cu progres
-- Testează update-ul de la fiecare versiune anterioară minoră către cea nouă, automat în CI
+- Testul de actualizare de la fiecare versiune minoră anterioară, în CI: **nu e scris în Faza 19** (există o singură versiune, 0.1.0); scriptul și testele locale cu docker simulat există, iar jobul de CI intră într-o mini-fază de proces separată
 
 ---
 
 ## 4. Sistem de extensii (personalizare fără fork)
 
-Clientul X vrea un câmp în plus la checkout. Clientul Y vrea o secțiune specială pe homepage. Dacă rezolvi asta modificând core-ul, ai terminat produsul. Soluția:
+> **Construit în Faza 19** (ghid: `docs/EXTENSII.md`). Ce s-a schimbat față de planul inițial: **nu există `price.calculate`** și niciun hook care poate anula, bloca sau
+> modifica o comandă, o plată sau un total (decizia utilizatorului, 2026-12-17: extensiile ating doar ce nu e bani); evenimentele sunt notificări DUPĂ commit, filtrele sunt doar de
+> prezentare; lista e mică (3 evenimente, 2 filtre); `checkout.fields` nu s-a făcut (ar cere schimbare de schemă). Extensiile sunt **cod de încredere al operatorului, nu un sandbox**.
 
 ### 4.1 Feature flags
 Prima linie de apărare. 80% din cereri sunt „vreau/nu vreau funcția asta".
 
-### 4.2 Blocuri CMS custom
-Homepage-ul și paginile sunt construite din blocuri. Un bloc nou = un fișier în `/extensions/blocks/`, înregistrat automat. Nu atinge core-ul.
-
-### 4.3 Registry de hooks
-```ts
-// packages/extensions/registry.ts
-hooks.on('order.before_place', async (ctx) => { ... })
-hooks.on('order.placed', async (order) => { ... })
-hooks.on('product.saved', async (product) => { ... })
-hooks.filter('checkout.fields', (fields) => [...fields, customField])
-hooks.filter('price.calculate', (price, ctx) => price)
-hooks.filter('email.template', (tpl, key) => tpl)
-```
-Extensiile din `/extensions` se încarcă la boot. Folderul e exclus din update.
-
-### 4.4 Override de componente
-```ts
-// extensions/overrides.ts
-export default {
-  'storefront/ProductCard': () => import('./MyProductCard'),
-  'storefront/Footer': () => import('./MyFooter'),
+### 4.2 Extensii de comportament (la rulare, fără rebuild)
+Folderul `extensions/<nume>/` cu `extension.json` (manifest validat cu Zod: nume, versiune, versiunea de aplicație compatibilă, intrare, hook-urile declarate) și un fișier de intrare.
+Se încarcă la pornire, în aplicație și în worker, din folderul montat doar-citire; o extensie nevalidă, incompatibilă sau care aruncă se dezactivează și se raportează, iar aplicația pornește oricum.
+Registrul de hook-uri stă pe `globalThis` (copii separate ale modulului în build-ul de producție ar vedea altfel registre diferite).
+```js
+export default function register(api) {
+  api.on("order.placed", async (payload) => { /* notificare după commit */ });
+  api.filter("storefront.tagline", (value) => ({ text: value.text })); // doar prezentare
 }
 ```
-Registry-ul rezolvă componenta din override dacă există, altfel folosește implicitul.
+Evenimente: `order.placed`, `order.paid`, `order.shipped` (din jurnalul comenzii, prin coadă BullMQ, în worker, izolate, cu timp limită). Filtre: `storefront.tagline`, `storefront.announcement`.
+**Mod sigur**: o setare de sistem (și scoaterea montării din Compose) pornește magazinul fără nicio extensie.
 
-### 4.5 CSS custom + JS custom din admin
-Câmp în Setări → Aspect pentru CSS și pentru scripturi în `<head>`/`<body>`. Rezolvă alte 10% din cereri fără cod.
+### 4.3 Extensii de interfață (la construirea imaginii)
+Fiind componente React, se includ la `next build`: cer o imagine proprie a clientului (conducta de imagini e a Fazei 21).
+- **Înlocuirea componentelor** vitrinei, dintr-o listă închisă (`ProductCard`, `StoreFooter`), din `extensions/overrides/`, cu aceleași proprietăți ca originalul;
+- **Blocuri CMS noi** din `extensions/blocks/`, cu câmpuri dintr-o listă închisă (text, număr, alegere, legătură, imagine, text îmbogățit); orice HTML trece prin `sanitizeRichHtml`.
 
-### 4.6 Webhook-uri și API v1
+### 4.4 CSS custom
+Câmp în Setări → Aspect (există din Faza 6). Scripturile custom din setări sunt AMÂNATE (decizia utilizatorului, 2026-12-14).
+
+### 4.5 Webhook-uri și API v1
 Restul integrărilor specifice se fac din exterior, nu în cod.
 
 ---

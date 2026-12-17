@@ -6,12 +6,13 @@
 ./scripts/backup.sh --out /var/backups/magazin --key-out /root/chei-magazin
 ```
 
-Stiva trebuie să ruleze. Scriptul face într-o singură arhivă `ecom-backup-<data>.tar.gz`:
+Baza de date trebuie să ruleze (aplicația poate fi pornită sau oprită: la o actualizare, `update.sh` o oprește înainte de copie). Scriptul face într-o singură arhivă `ecom-backup-<data>.tar.gz`:
 - `db.dump`: baza de date (`pg_dump -Fc`), verificată cu `pg_restore --list`;
 - `storage.tar`: **volumul de fișiere** (imagini, documente), nu doar baza;
-- `MANIFEST.txt`: sumele de control ale celor două.
+- `extensions.tar`: **folderul `extensions/`** al clientului (`--extensions-dir` dacă nu e cel implicit, `./extensions`);
+- `MANIFEST.txt`: sumele de control ale celor trei.
 
-Apoi verifică arhiva (conține exact cele trei fișiere) și scrie `ecom-backup-<data>.tar.gz.sha256`.
+Apoi verifică arhiva (conține exact cele patru fișiere) și scrie `ecom-backup-<data>.tar.gz.sha256`. La final tipărește și linia `ARHIVA=<cale>`, pe care o citește `update.sh`.
 
 ### ⚠️ APP_KEY, păstrat separat
 
@@ -31,7 +32,7 @@ Pe o instalare NOUĂ, făcută cu `install.sh --skip-owner` (alte secrete, bază
                      --app-key-file /root/chei-magazin/app-key-20261215-091702.txt
 ```
 
-Restaurarea ÎNLOCUIEȘTE baza și fișierele instanței țintă, de aceea cere să scrii «da» (sau `--yes`). Scriptul:
+Restaurarea ÎNLOCUIEȘTE baza, fișierele și folderul `extensions/` al instanței țintă (o arhivă veche, fără extensii, lasă folderul neatins; `--no-extensions` îl lasă neatins oricum; `--keep-env` nu atinge `.env`, doar pentru revenirea automată din `update.sh`), de aceea cere să scrii «da» (sau `--yes`). Scriptul:
 verifică suma de control și cheia, pune `APP_KEY`-ul din copie în `.env` (păstrează vechiul fișier ca `.env.inainte-de-restaurare`), oprește aplicația,
 **creează o bază nouă** și o umple din dump (nu dezactivează triggere și nu modifică constrângeri), refă volumul de fișiere, apoi pornește stiva
 (migrările și seed-ul rulează o dată).
