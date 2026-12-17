@@ -62,7 +62,7 @@ export function ExtensionsPanel({
         <dt className="text-ink-secondary">{m.mode.label}</dt>
         <dd>{modeText}</dd>
         <dt className="text-ink-secondary">{m.folder.label}</dt>
-        <dd>{folderConfigured ? (report?.dir ?? "") : m.folder.notSet}</dd>
+        <dd className="break-all">{folderConfigured ? (report?.dir ?? "") : m.folder.notSet}</dd>
         {report ? (
           <>
             <dt className="text-ink-secondary">{m.loadedAt.label}</dt>
