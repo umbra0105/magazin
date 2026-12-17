@@ -695,7 +695,7 @@ Funcții OPȚIONALE, în spatele flag-urilor noi `merchantFeed` și `analytics` 
 
 ## FAZA 18 — Instalator și neutralitate white-label 🔑
 
-> Împărțită în patru sub-faze (decizia utilizatorului, 2026-12-14): **18a Securitate** (mod B), **18b Pachet de producție** (mod C), **18c Wizard `/install`** (mod B), **18d Checklist, neutralitate și CSV** (mod A). Sunt înregistrate `18a`, `18b` și `18c`; `18d` se înregistrează la pregătirea ei. Cele 23 de puncte dinaintea împărțirii sunt distribuite mai jos.
+> Împărțită în patru sub-faze (decizia utilizatorului, 2026-12-14): **18a Securitate** (mod B), **18b Pachet de producție** (mod C), **18c Wizard `/install`** (mod B), **18d Checklist, neutralitate și CSV** (mod A). Sunt înregistrate `18a`, `18b`, `18c` și `18d` (`18d` la 2026-12-17, modul A). Cele 23 de puncte dinaintea împărțirii sunt distribuite mai jos.
 
 ### FAZA 18a — Securitate (ID `18a`, mod B, ramura `faza-18a`)
 
@@ -715,10 +715,10 @@ Antete de securitate (CSP, HSTS), proxy de încredere în interfață, ecranul �
 - [x] Pachetul Docker de producție (aplicația, worker-ul, Postgres, Redis, Caddy cu SSL automat), după `08-instalare-si-distributie.md` §1 _(gata în 18b; confirmat de utilizator, 2026-12-16)_
 - [x] ⚠️ **Profil fără Caddy**, pentru un panou care are propriul proxy (Coolify): pachetul merge și în spatele lui, cu `auth.trustedProxyHops=1`, iar fișierele stau pe un volum persistent _(gata în 18b, 2026-12-16; dovedit de agent, nevăzut de utilizator; cu un Caddy de probă în rolul panoului, Coolify real nedovedit)_
 - [x] `install.sh` și `backup.sh`; `backup.sh` include **volumul de fișiere**, nu doar baza de date _(gata în 18b; confirmat de utilizator, 2026-12-16)_
-- [x] Generare `APP_KEY` + avertisment de păstrare _(în 18b: cheia se generează la instalarea pachetului; wizard-ul din 18c arată avertismentul de păstrare)_ _(gata în 18b; confirmat de utilizator, 2026-12-16; avertismentul din asistent e un punct al Fazei 18c)_
+- [x] Generare `APP_KEY` + avertisment de păstrare _(în 18b: cheia se generează la instalarea pachetului; wizard-ul din 18c arată avertismentul de păstrare)_ _(gata în 18b; confirmat de utilizator, 2026-12-16; avertismentul din asistent, gata în 18c: confirmat de utilizator, 2026-12-17)_
 - [x] ⚠️ **Storage de producție: DECIS (utilizator, 2026-12-14):** fișiere pe discul serverului (`STORAGE_DRIVER=local`, volum Docker), fără bucket de inițializat. Cerințele vechi pentru un furnizor S3 (politica de citire anonimă doar pe `public/*`, `S3_PUBLIC_URL`, `nosniff` la CDN, `private/` fără acces anonim, `storage:init` pe bucketul real) se reiau doar dacă un client trece pe S3
 - [ ] ⚠️ **Restricție de ieșire (egress) la nivel de infrastructură** (de la 15b, import de imagini din adrese): pe lângă verificările SSRF din aplicație (listă de domenii, IP public, conexiune fixată, redirecturi revalidate), serverul de producție trebuie să aibă firewall / grup de securitate / proxy de ieșire care permite doar traficul necesar (DNS, domeniile magazinului, furnizorii de plăți, curieri, SmartBill). Fără el, o eroare viitoare de cod ar putea deschide servicii interne. Documentat în pachetul de instalare _(documentația e gata din 18b, `docs/package/INSTALARE.md` §3; aplicarea se face pe VPS-ul real, Faza 21)_
-- [x] ⚠️ **`APP_URL` se setează la URL-ul public REAL** (cu `https://`, fără slash final): Better Auth acceptă doar originea din `APP_URL`, altfel autentificarea dă `INVALID_ORIGIN`. Wizard-ul îl cere și îl validează (și îl pune în `.env`) _(gata în 18b; confirmat de utilizator, 2026-12-16; validat de `install.sh`; asistentul din 18c doar îl arată)_
+- [x] ⚠️ **`APP_URL` se setează la URL-ul public REAL** (cu `https://`, fără slash final): Better Auth acceptă doar originea din `APP_URL`, altfel autentificarea dă `INVALID_ORIGIN`. Wizard-ul îl cere și îl validează (și îl pune în `.env`) _(gata în 18b; confirmat de utilizator, 2026-12-16; validat de `install.sh`; asistentul din 18c doar îl arată, confirmat de utilizator, 2026-12-17)_
 - [x] ⚠️ **Pachetul cu Caddy setează `auth.trustedProxyHops=1` în configurația implicită** (seed/instalator). Fără asta, IP-ul clientului nu e citit și limita de login/înregistrare rămâne doar pe email _(gata în 18b, 2026-12-16; dovedit de agent, nevăzut de utilizator)_
 - [x] ⚠️ **Redis din pachetul de producție cu persistență (AOF)** (`appendonly yes`): blocările de cont și limitele stau în Redis și nu trebuie să se piardă la repornire _(gata și confirmată de utilizator la punctul de control, 2026-12-15; dovedit și după SIGKILL)_
 - [x] Dockerfile multi-stage cu `output: 'standalone'` (app + worker separat) _(mutat din Faza 21 în 18b, 2026-12-14)_ _(gata și confirmată de utilizator la punctul de control, 2026-12-15)_
@@ -737,21 +737,22 @@ Fără alegerea unui kit: kiturile sunt la final, după Faza 22.
 
 Deciziile utilizatorului (2026-12-15 și 2026-12-16; `08-instalare-si-distributie.md` §2): fără parametri de conexiune și fără migrații din browser; email opțional; date demo opționale; fără kit; asistentul nu schimbă TVA, plăți, stoc, prețuri, facturare sau comenzi; fără migrații de schemă.
 
-- [~] Asistentul `/install`: poarta (404 permanent după instalare: indicator, Owner sau personal de administrare), reluabil, cu audit, în suprafața și tokenii adminului _(făcut în 18c; așteaptă verificarea utilizatorului)_
-- [ ] Cod de instalare (`INSTALL_CODE` din `.env`, generat și afișat o singură dată de `install.sh`): obligatoriu în producție, limitare la încercări greșite, niciodată în URL, jurnale sau răspunsuri _(făcut în 18c; așteaptă verificarea utilizatorului)_
-- [ ] Verificarea cerințelor, doar stare: Node, Postgres și extensiile `pg_trgm` și `unaccent`, migrațiile aplicate din cele existente (cu comanda de rulat dacă lipsesc), Redis, stocare, `APP_KEY`, `APP_URL`, `auth.trustedProxyHops` _(făcut în 18c; așteaptă verificarea utilizatorului)_
-- [ ] Magazin și datele firmei (aceeași validare și același serviciu ca «Setări» → «Datele firmei»), propagate în subsol, facturi, emailuri și pagini legale _(făcut în 18c; așteaptă verificarea utilizatorului)_
-- [ ] Cont de administrator (un singur Owner, și sub cereri simultane), aspect (preset, culoare, logo, favicon), memento pentru `APP_KEY` _(făcut în 18c; așteaptă verificarea utilizatorului)_
-- [ ] Email (SMTP) opțional, cu email de test, prin formularul și logica existente _(făcut în 18c; așteaptă verificarea utilizatorului)_
-- [ ] Ciornele paginilor legale (nepublicate) și meniurile implicite, doar dacă lipsesc _(făcut în 18c; așteaptă verificarea utilizatorului)_
-- [ ] Date demo opționale, nebifate (5 categorii, circa 20 de produse), șterse printr-o singură acțiune din «Setări» → «Date demo» _(făcut în 18c; așteaptă verificarea utilizatorului)_
+- [x] Asistentul `/install`: poarta (404 permanent după instalare: indicator, Owner sau personal de administrare), reluabil, cu audit, în suprafața și tokenii adminului _(gata în 18c; confirmat de utilizator, 2026-12-17)_
+- [x] Cod de instalare (`INSTALL_CODE` din `.env`, generat și afișat o singură dată de `install.sh`): obligatoriu în producție, limitare la încercări greșite, niciodată în URL, jurnale sau răspunsuri _(gata în 18c; confirmat de utilizator, 2026-12-17)_
+- [x] Verificarea cerințelor, doar stare: Node, Postgres și extensiile `pg_trgm` și `unaccent`, migrațiile aplicate din cele existente (cu comanda de rulat dacă lipsesc), Redis, stocare, `APP_KEY`, `APP_URL`, `auth.trustedProxyHops` _(gata în 18c; confirmat de utilizator, 2026-12-17)_
+- [x] Magazin și datele firmei (aceeași validare și același serviciu ca «Setări» → «Datele firmei»), propagate în subsol, facturi, emailuri și pagini legale _(gata în 18c; confirmat de utilizator, 2026-12-17)_
+- [x] Cont de administrator (un singur Owner, și sub cereri simultane), aspect (preset, culoare, logo, favicon), memento pentru `APP_KEY` _(gata în 18c; confirmat de utilizator, 2026-12-17)_
+- [x] Email (SMTP) opțional, cu email de test, prin formularul și logica existente _(gata în 18c; confirmat de utilizator, 2026-12-17)_
+- [x] Ciornele paginilor legale (nepublicate) și meniurile implicite, doar dacă lipsesc _(gata în 18c; confirmat de utilizator, 2026-12-17)_
+- [x] Date demo opționale, nebifate (5 categorii, circa 20 de produse), șterse printr-o singură acțiune din «Setări» → «Date demo» _(gata în 18c; confirmat de utilizator, 2026-12-17)_
 
-### FAZA 18d — Checklist de primi pași, audit de neutralitate, CSV (mod A, de înregistrat)
+### FAZA 18d — Checklist de primi pași, audit de neutralitate, CSV (ID `18d`, mod A, ramura `faza-18d`)
 
-- [ ] Notă: **tu faci instalările**, deci wizard-ul poate presupune un utilizator tehnic. Fără „prost-rezistență" extremă.
-- [ ] Checklist de onboarding în dashboard
-- [ ] **Audit de neutralitate**: parcurge checklist-ul din `08` §6, linie cu linie
-- [ ] ⚠️ **Verifică CSV-urile din aplicație (UTF-16LE cu BOM, TAB) pe un PC cu separatorul de listă «;»** (Windows în română): nu s-a putut încerca, mașina de dezvoltare are «,». Rulează `scripts/excel-csv-probe.ps1` și deschide cu dublu-click un export și un șablon: coloanele separate ȘI diacriticele corecte (necercetat). _(verificarea pe PC-ul cu separatorul «;» o face utilizatorul)_
+Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „prost-rezistență" extremă, dar mesaje umane, fără stack trace. Deciziile utilizatorului (2026-12-17): fără migrații, tabele sau coloane noi (starea nouă stă în `Setting`, în chei de sistem); fără permisiuni noi; checklistul doar citește starea și trimite spre ecranele existente; CI-ul nu se atinge; fără imagini Docker; fără credit «Powered by» nou.
+
+- [~] Checklist de onboarding în dashboard («Primii pași»): pași derivați din starea reală, cu permisiunea ecranului-țintă; se ascunde singur la final sau de Owner _(făcut în 18d: nucleul în `packages/core/src/onboarding`, cardul în Panou, E2E `onboarding.spec.ts`; așteaptă verificarea utilizatorului)_
+- [ ] **Audit de neutralitate**: parcurge checklist-ul din `08` §6, linie cu linie _(făcut în 18d: tabelul cu rezultate în `08` §6, garda `storefront-neutrality`, două texte reparate, restul inventariat în FINISAJE; așteaptă verificarea utilizatorului)_
+- [ ] ⚠️ **Verifică CSV-urile din aplicație (UTF-16LE cu BOM, TAB) pe un PC cu separatorul de listă «;»** (Windows în română): nu s-a putut încerca, mașina de dezvoltare are «,». Rulează `scripts/excel-csv-probe.ps1` și deschide cu dublu-click un export și un șablon: coloanele separate ȘI diacriticele corecte (necercetat). _(pregătit în 18d: ghidul pas cu pas e în `docs/VERIFICARI.md`, «Faza 18d», partea B; verificarea pe PC-ul cu «;» e a utilizatorului și nu blochează faza)_
 - [x] Editor de temă în admin cu preview live _(există din Faza 6, `Setări` → `Aspect`: `apps/web/src/app/(admin)/admin/setari/aspect/page.tsx` și `actions.ts`, `apps/web/src/components/admin/appearance/appearance-editor.tsx` și `appearance-preview.tsx` (preset, culori, fonturi, rază, logo, favicon, OG, antet, subsol, card, lățime, bară de anunț, CSS custom, previzualizare live))_
 - [x] CSS custom din setări _(există din Faza 6, secțiunea «CSS custom» din același editor)_
 - [ ] **AMÂNAT** — scripturi custom din setări (decizia utilizatorului, 2026-12-14): la cererea unui client, cu regulă de consimțământ; până atunci rămân CSS custom, GA4 cu acord și extensiile din Faza 19

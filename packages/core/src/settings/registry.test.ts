@@ -1,5 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { getSettingSchema, listSettingKeys, settingGroups } from "./registry";
+import { getSettingSchema, isSystemSettingKey, listSettingKeys, settingGroups } from "./registry";
+
+describe("cheile de sistem", () => {
+  it("install.* și onboarding.* sunt chei de sistem; restul nu", () => {
+    for (const key of [
+      "install.completedAt",
+      "install.demoData",
+      "onboarding.hidden",
+      "onboarding.appKeySavedAt",
+    ]) {
+      expect(isSystemSettingKey(key), key).toBe(true);
+    }
+    for (const key of ["general.storeName", "auth.trustedProxyHops", "onboardingx.hidden"]) {
+      expect(isSystemSettingKey(key), key).toBe(false);
+    }
+  });
+
+  it("checklistul «Primii pași» are exact cele două chei, cu valori implicite «nimic făcut»", () => {
+    expect(Object.keys(settingGroups.onboarding).sort()).toEqual(["appKeySavedAt", "hidden"]);
+    expect(settingGroups.onboarding.hidden.parse(undefined)).toBe(false);
+    expect(settingGroups.onboarding.appKeySavedAt.parse(undefined)).toBe("");
+  });
+});
 
 describe("registrul de setări", () => {
   it("fiecare cheie are o valoare implicită validă (parse(undefined) reușește)", () => {

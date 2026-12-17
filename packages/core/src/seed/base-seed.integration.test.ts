@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { getDb } from "@ecom/db";
 import { DEFAULT_ROLES, PERMISSION_KEYS } from "../rbac/catalog";
 import { FEATURE_KEYS } from "../features/registry";
-import { listSettingKeys } from "../settings/registry";
+import { isSystemSettingKey, listSettingKeys } from "../settings/registry";
 import { inRolledBackTransaction, type TestTx } from "../test-utils/rollback";
 import {
   DEFAULT_MEASURE_UNIT_CODE,
@@ -54,9 +54,9 @@ describe("seed de bază (Postgres real, în tranzacție anulată)", () => {
       permission: PERMISSION_KEYS.length,
       role: DEFAULT_ROLES.length,
       rolePermission: expectedLinks,
-      // poarta fiscală a voucherelor (Faza 15c) și cheile de sistem ale instalatorului (Faza 18c) nu primesc rând din seed
+      // poarta fiscală a voucherelor (Faza 15c) și cheile de sistem (instalatorul, Faza 18c; checklistul, Faza 18d) nu primesc rând din seed
       setting: listSettingKeys().filter(
-        ({ key }) => key !== "vouchers.taxMode" && !key.startsWith("install."),
+        ({ key }) => key !== "vouchers.taxMode" && !isSystemSettingKey(key),
       ).length,
       featureFlag: FEATURE_KEYS.length,
       branding: 1,

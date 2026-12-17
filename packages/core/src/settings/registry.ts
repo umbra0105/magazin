@@ -784,6 +784,16 @@ export const settingGroups = {
       .nullable()
       .default(null),
   },
+  /**
+   * Chei de SISTEM ale checklistului «Primii pași» din Panou (Faza 18d): le scrie doar modulul `onboarding`, cu audit. Ca
+   * `install.*`, nu apar în ecrane, nu se pot scrie prin `AdminWrites` și nu se seamănă: rândul lipsă înseamnă «nimic făcut».
+   */
+  onboarding: {
+    /** Lista ascunsă de Owner (nu se mai arată în Panou). */
+    hidden: z.boolean().default(false),
+    /** Momentul (ISO) în care Owner-ul a confirmat că a păstrat `APP_KEY` într-un manager de parole; gol = neconfirmat. */
+    appKeySavedAt: z.string().default(""),
+  },
 } as const;
 
 export type SettingGroups = typeof settingGroups;
@@ -840,9 +850,9 @@ export const SECURITY_WRITE_MAX: Partial<Record<string, number>> = {
   "auth.loginIpMaxAttempts": 1000,
 };
 
-/** Cheie de sistem (scrisă doar de instalator): nu se editează din Setări și nu primește rând din seed. */
+/** Cheie de sistem (scrisă doar de instalator sau de checklist): nu se editează din Setări și nu primește rând din seed. */
 export function isSystemSettingKey(key: string): boolean {
-  return key.startsWith("install.");
+  return key.startsWith("install.") || key.startsWith("onboarding.");
 }
 
 /** Cheia e una de securitate? (și una inexistentă dintr-un grup de securitate: mai întâi permisiunea). */
