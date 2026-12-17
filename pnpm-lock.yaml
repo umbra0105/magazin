@@ -223,6 +223,9 @@ importers:
       '@ecom/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@ecom/extensions':
+        specifier: workspace:*
+        version: link:../../packages/extensions
       '@ecom/integrations':
         specifier: workspace:*
         version: link:../../packages/integrations
@@ -433,7 +436,21 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
-  packages/extensions: {}
+  packages/extensions:
+    dependencies:
+      '@ecom/config':
+        specifier: workspace:*
+        version: link:../config
+      '@ecom/shared':
+        specifier: workspace:*
+        version: link:../shared
+      zod:
+        specifier: ^4.6.6
+        version: 4.6.6
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.1
+        version: 24.19.1
 
   packages/integrations:
     dependencies:
@@ -471,6 +488,9 @@ importers:
       '@ecom/emails':
         specifier: workspace:*
         version: link:../emails
+      '@ecom/extensions':
+        specifier: workspace:*
+        version: link:../extensions
       '@ecom/integrations':
         specifier: workspace:*
         version: link:../integrations
