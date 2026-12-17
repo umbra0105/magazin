@@ -47,6 +47,8 @@ function collect() {
 describe("cursorul și ce se trimite", () => {
   it("prima rulare doar fixează cursorul: istoricul comenzilor NU se retrimite extensiilor", async () => {
     await harness(async (h) => {
+      // baza de test comună poate avea deja un cursor (lăsat de worker-ul serverului E2E): pornesc de la «niciunul»
+      await h.tx.setting.deleteMany({ where: { key: "system.extensionsCursor" } });
       await placed(h);
       const sink = collect();
       const result = await sweepExtensionEvents(h.tx, {
