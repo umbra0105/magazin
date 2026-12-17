@@ -1,0 +1,6 @@
+{
+  "name": "stricat-proba",
+  "version": "nu-e-o-versiune",
+  "core": { "min": "0.1.0" },
+  "entry": "index.mjs"
+}

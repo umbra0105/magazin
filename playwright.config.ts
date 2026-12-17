@@ -1,5 +1,5 @@
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 import {
   assertTestBucket,
@@ -93,6 +93,8 @@ const localServer = {
     E2E_HARNESS: "1",
     STORAGE_DRIVER: "local",
     STORAGE_LOCAL_PATH: e2eStorageDir,
+    // Extensiile de comportament de probă (Faza 19): una validă și una stricată, din fixture-urile de test
+    EXTENSIONS_DIR: resolve(process.cwd(), "test", "fixtures", "extensions-runtime"),
   },
 };
 

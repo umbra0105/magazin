@@ -1,6 +1,5 @@
 /**
- * Harta înlocuirilor de componente (Faza 19). GOALĂ în depozit: `scripts/generate-extension-overrides.mjs` o rescrie la
- * construirea imaginii, din `extensions/overrides/`, când acel folder există. Nu o edita de mână și nu comite varianta generată.
+ * GENERAT de scripts/generate-extension-ui.mjs: nu edita și nu comite. Harta înlocuirilor de componente (Faza 19).
  */
 import type { OverrideMap } from "./overridable";
 

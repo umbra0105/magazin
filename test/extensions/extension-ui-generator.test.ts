@@ -1,5 +1,5 @@
 /**
- * `scripts/generate-extension-overrides.mjs` (Faza 19): harta înlocuirilor de componente ale vitrinei. Fără folder, harta e goală
+ * `scripts/generate-extension-ui.mjs` (Faza 19): harta înlocuirilor de componente ale vitrinei. Fără folder, harta e goală
  * (vitrina identică); cu fișiere din lista închisă, le copiază în aplicație și le importă în hartă; orice altceva oprește construirea.
  */
 import { spawnSync } from "node:child_process";
@@ -18,7 +18,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { OVERRIDABLE_COMPONENTS } from "../../apps/web/src/extensions-map/overridable";
 import { read, root } from "../support/repo-files";
 
-const GENERATOR = join(root, "scripts/generate-extension-overrides.mjs");
+const GENERATOR = join(root, "scripts/generate-extension-ui.mjs");
 const temps: string[] = [];
 afterEach(() => {
   while (temps.length > 0) rmSync(temps.pop() as string, { recursive: true, force: true });
@@ -128,8 +128,78 @@ describe("generatorul înlocuirilor de componente", () => {
     expect(l.run().status).toBe(1);
   });
 
+  it("blocuri: copiază fișierele «cheie.tsx», le importă în harta de blocuri și le înregistrează", () => {
+    const w = world();
+    mkdirSync(join(w.source, "blocks"), { recursive: true });
+    writeFileSync(
+      join(w.source, "blocks", "promo-banner.tsx"),
+      "export const definition = {}; export default () => null;\n",
+    );
+    const result = w.run();
+    expect(result.status, result.stderr).toBe(0);
+    const blocks = readFileSync(join(w.target, "blocks.ts"), "utf8");
+    expect(blocks).toContain('import * as block_promo_banner from "./blocks/promo-banner";');
+    expect(blocks).toContain('key: "promo-banner"');
+    expect(blocks).toContain("registerExtensionBlocks(EXTENSION_BLOCKS.map");
+    expect(existsSync(join(w.target, "blocks", "promo-banner.tsx"))).toBe(true);
+  });
+
+  it.each([
+    "Promo.tsx",
+    "1promo.tsx",
+    "promo_banner.tsx",
+    "promo.ts",
+    "promo.jsx",
+    "a".repeat(40) + ".tsx",
+  ])("un bloc cu numele «%s» oprește construirea (cheia nu respectă regula)", (name) => {
+    const w = world();
+    mkdirSync(join(w.source, "blocks"), { recursive: true });
+    writeFileSync(join(w.source, "blocks", name), "export default () => null;\n");
+    const result = w.run();
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("nume nepermis");
+  });
+
+  it.each([
+    "<div dangerouslySetInnerHTML={{ __html: x }} />",
+    "ref.current.innerHTML = x;",
+    "el.outerHTML = x;",
+    'el.insertAdjacentHTML("beforeend", x);',
+  ])("un bloc sau o înlocuire care pune HTML direct în pagină (%s) oprește construirea", (code) => {
+    for (const folder of ["blocks", "overrides"]) {
+      const w = world();
+      mkdirSync(join(w.source, folder), { recursive: true });
+      writeFileSync(
+        join(w.source, folder, folder === "blocks" ? "promo.tsx" : "ProductCard.tsx"),
+        `export default () => { ${code} };\n`,
+      );
+      const result = w.run();
+      expect(result.status, folder).toBe(1);
+      expect(result.stderr).toContain("nu poate pune HTML direct");
+    }
+  });
+
+  it("cheia de bloc din generator e aceeași regulă ca în nucleu", () => {
+    const script = read("scripts/generate-extension-ui.mjs");
+    const core = read("packages/core/src/cms/blocks/extension-blocks.ts");
+    const pattern = (text: string, name: string) =>
+      new RegExp(`const ${name} = (/[^\\n]+/);`).exec(text)?.[1];
+    expect(pattern(script, "BLOCK_KEY")).toBe(pattern(core, "KEY_PATTERN"));
+  });
+
+  it("varianta GOALĂ generată e identică, octet cu octet, cu fișierele din depozit", () => {
+    const w = world();
+    expect(w.run().status).toBe(0);
+    expect(readFileSync(join(w.target, "overrides.ts"), "utf8")).toBe(
+      read("apps/web/src/extensions-map/overrides.ts"),
+    );
+    expect(readFileSync(join(w.target, "blocks.ts"), "utf8")).toBe(
+      read("apps/web/src/extensions-map/blocks.ts"),
+    );
+  });
+
   it("lista de nume din script e aceeași cu cea din TypeScript", () => {
-    const script = read("scripts/generate-extension-overrides.mjs");
+    const script = read("scripts/generate-extension-ui.mjs");
     const names = /const ALLOWED = \[([^\]]*)\]/
       .exec(script)?.[1]
       ?.match(/"([A-Za-z]+)"/g)
@@ -144,12 +214,12 @@ describe("generatorul înlocuirilor de componente", () => {
 
   it("construirea imaginii și serverul E2E rulează generatorul înainte de `next build`", () => {
     const image = read("scripts/image-build.sh");
-    expect(image.indexOf("generate-extension-overrides.mjs")).toBeGreaterThan(0);
-    expect(image.indexOf("generate-extension-overrides.mjs")).toBeLessThan(
+    expect(image.indexOf("generate-extension-ui.mjs")).toBeGreaterThan(0);
+    expect(image.indexOf("generate-extension-ui.mjs")).toBeLessThan(
       image.indexOf("next/dist/bin/next build"),
     );
     const e2e = read("scripts/e2e-server.mjs");
-    expect(e2e.indexOf("generate-extension-overrides.mjs")).toBeLessThan(
+    expect(e2e.indexOf("generate-extension-ui.mjs")).toBeLessThan(
       e2e.indexOf('[nextBin, "build"]'),
     );
     expect(e2e).toContain('"test", "fixtures", "extensions"');

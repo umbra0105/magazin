@@ -336,9 +336,21 @@ export type BlockType = keyof typeof BLOCK_DEFINITIONS;
 
 export type BlockData<T extends BlockType> = z.output<(typeof BLOCK_DEFINITIONS)[T]["schema"]>;
 
-export type Block = {
-  [T in BlockType]: { id: string; type: T; data: BlockData<T> };
-}[BlockType];
+/**
+ * Un bloc dintr-o extensie de interfață (Faza 19): tipul din bază e `ext-<cheie>`, iar datele s-au validat cu schema construită din
+ * câmpurile declarate de extensie (`extension-blocks.ts`).
+ */
+export interface ExtensionBlock {
+  id: string;
+  type: `ext-${string}`;
+  data: Record<string, unknown>;
+}
+
+export type Block =
+  | {
+      [T in BlockType]: { id: string; type: T; data: BlockData<T> };
+    }[BlockType]
+  | ExtensionBlock;
 
 export const BLOCK_TYPES = Object.keys(BLOCK_DEFINITIONS) as BlockType[];
 

@@ -8,6 +8,7 @@ import {
   PresetService,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
+import "@/extensions-map/blocks"; // înregistrează blocurile din extensii (Faza 19) înainte de orice scriere de pagini
 import { getAudit } from "./admin-writes";
 import { getSettings } from "./services";
 

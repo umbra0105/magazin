@@ -26,3 +26,4 @@ STOP.txt
 
 # Înlocuirile de componente copiate din extensions/overrides la construire (Faza 19); harta overrides.ts din depozit rămâne goală
 apps/web/src/extensions-map/overrides/
+apps/web/src/extensions-map/blocks/

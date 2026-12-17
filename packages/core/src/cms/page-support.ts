@@ -1,8 +1,8 @@
 import type { Prisma } from "@ecom/db";
 import { z } from "zod";
 import type { Db } from "../db-tx";
-import { rawMediaIds } from "./blocks/content";
-import { BLOCK_DEFINITIONS, type Block } from "./blocks/definitions";
+import { blockFieldSpecs, rawMediaIds } from "./blocks/content";
+import type { Block } from "./blocks/definitions";
 import type { FieldSpec, MediaFieldValue } from "./blocks/fields";
 import { PAGE_SEO_DESCRIPTION_MAX, PAGE_SEO_TITLE_MAX, PAGE_TITLE_MAX } from "./constants";
 import { cmsValidationError, type CmsIssue } from "./errors";
@@ -80,7 +80,7 @@ function mediaPlaces(blocks: readonly Block[]): { mediaId: string; path: string 
     }
   };
   blocks.forEach((block, index) =>
-    walk(BLOCK_DEFINITIONS[block.type].fields, block.data, `blocks.${index}.data`),
+    walk(blockFieldSpecs(block.type), block.data, `blocks.${index}.data`),
   );
   return places;
 }

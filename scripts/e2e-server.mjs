@@ -41,7 +41,7 @@ const nextBin = resolve(webDir, "node_modules/next/dist/bin/next");
 // imagine a unui client. Fără această variabilă, harta e goală. NU e folderul `extensions/` din depozit.
 const generated = spawnSync(
   process.execPath,
-  [resolve(root, "scripts", "generate-extension-overrides.mjs")],
+  [resolve(root, "scripts", "generate-extension-ui.mjs")],
   {
     cwd: root,
     stdio: "inherit",
