@@ -37,7 +37,7 @@ Modul B:
 - Faza utilizatori-roluri: aprobat, 2026-12-07, utilizatori și roluri verificate
 - Faza 17a: aprobat, 2026-12-08, cupoane verificate
 - Faza 18a: aprobat, 2026-12-14, securitate verificată
-- Faza 18c: în așteptare
+- Faza 18c: aprobat, 2026-12-16, asistentul de instalare verificat
 
 Modul C:
 
