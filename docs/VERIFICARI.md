@@ -39,6 +39,21 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 19 — Extensii și actualizări
+
+> **Schelet (completat la sfârșitul fazei).** Pașii de mai jos sunt cei deciși la pornire; la 🏁 primesc comenzile exacte, capturile și starea lor. Faza nu are migrații. Pașii 4 și 5 cer imagini Docker reale și le faci tu, cu memoria Docker ridicată temporar (ghidul explicit, cu `.wslconfig`, construirea celor două seturi de imagini, ștergerea lor și revenirea la 4 GB, vine în acest document la sfârșitul fazei).
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | **Fără folder `extensions/`, magazinul se comportă identic.** Pornește aplicația și worker-ul fără folderul `extensions/`: vitrina, o comandă de probă și adminul merg ca înainte; ecranul «Sistem» → «Extensii» spune că nu există extensii. | Esențial | de verificat în luna de probă |
+| 2 | **O extensie de probă se încarcă din folder, evenimentul ei se declanșează, una stricată e izolată și raportată, iar comanda nu e afectată.** | Esențial | de verificat în luna de probă |
+| 3 | **Mod sigur:** cu setarea de mod sigur (sau fără montarea folderului) magazinul pornește fără nicio extensie, chiar dacă folderul există. | Esențial | de verificat în luna de probă |
+| 4 | **Actualizare reușită pe stiva de probă** (proiectul `ecom-update-probe`, două versiuni reale de imagine): versiunea nouă apare în `/api/health`, datele (comenzi, produse, fișiere, `extensions/`) sunt intacte. | Esențial | de verificat în luna de probă |
+| 5 | **Actualizare cu eșec provocat:** rollback automat, baza și fișierele intacte, nicio comandă pierdută, versiunea veche din nou sănătoasă. | Esențial | de verificat în luna de probă |
+| 6 | **Ecranul «Sistem» → «Actualizări»** arată versiunea instalată, changelog-ul, istoricul actualizărilor și avertismentul de integritate (cu lista fișierelor modificate). | Esențial | de verificat în luna de probă |
+
+Pașii «Dacă ai timp» (blocuri CMS noi, override de componente, integritate pe o imagine reală, ecranele pe 390 px și în ambele teme, jurnalul de actualizare) se scriu la 🏁.
+
 ## Faza 18d — Checklist de primi pași, audit de neutralitate și verificarea CSV
 
 Două părți: **A.** verificarea în browser a cardului «Primii pași» (pe dev server și pe baza `ecom`, fără imagini Docker) și **B.** verificarea CSV pe PC-ul cu separatorul de listă «;» (nu blochează faza). Faza nu are migrații: dev serverul se repornește doar fiindcă s-a schimbat nucleul (`packages/core`).
