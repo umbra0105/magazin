@@ -23,7 +23,6 @@ const MODE_A = [
   "16a",
   "16b",
   "16c",
-  "19",
   "20",
   "poarta-draft",
   "ci-joburi",
@@ -52,6 +51,7 @@ const MODE_B = [
   "17a",
   "18a",
   "18c",
+  "19",
 ];
 const MODE_C = ["6", "7", "18b", "22"];
 
@@ -726,6 +726,28 @@ describe("faza 18d (checklist de primi pași, audit de neutralitate și verifica
 
   it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
     const branch = branchOf("18d");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("faza 19 (extensii și actualizări, modul B)", () => {
+  it("modul B (aprobarea utilizatorului); ramura faza-19, etichetele pre-faza-19 și faza-19-completa", () => {
+    expect(modeOf("19")).toBe("B");
+    expect(branchOf("19")).toBe("faza-19");
+    expect(tagsOf("19")).toEqual({ pre: "pre-faza-19", done: "faza-19-completa" });
+    expect(isValidPhaseId("19")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("19");
     expect(isPhaseBranch(branch)).toBe(true);
     const problems = approvalsGuardProblems({
       branch,
