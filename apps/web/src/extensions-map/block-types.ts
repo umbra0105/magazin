@@ -11,7 +11,7 @@ export interface ExtensionBlockProps {
   images: Record<string, PageImage>;
   /**
    * Singura cale de a pune text îmbogățit în pagină: RE-SANITIZEAZĂ HTML-ul pe server și îl desenează prin componenta comună a
-   * descrierilor. O extensie NU folosește `dangerouslySetInnerHTML` (generatorul o respinge).
+   * descrierilor. O extensie NU pune HTML brut în pagină pe altă cale (generatorul o respinge).
    */
   RichText: (props: { html: string }) => ReactNode | Promise<ReactNode>;
 }

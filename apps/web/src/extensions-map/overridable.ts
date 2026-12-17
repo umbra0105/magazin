@@ -1,6 +1,6 @@
 /**
  * Componentele vitrinei pe care o extensie de interfață le poate ÎNLOCUI (Faza 19): o listă ÎNCHISĂ. Înlocuitoarea primește exact
- * aceleași proprietăți ca originalul (doar valori de afișat, niciodată `costPrice` sau alte date interzise) și se include la
+ * aceleași proprietăți ca originalul (doar valori de afișat, niciodată prețul de achiziție sau alte date interzise) și se include la
  * `next build`, deci cere o imagine proprie a clientului. Fără folder de înlocuiri, harta e goală și vitrina rămâne identică.
  */
 import type { ComponentType } from "react";

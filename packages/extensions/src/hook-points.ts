@@ -4,7 +4,7 @@
  * (`filter`) sunt doar de prezentare (texte afișate). Nu există `price.calculate` și nu va exista.
  *
  * Fiecare eveniment are o schemă STRICTĂ: din rândul din bază ajunge la extensie doar ce e listat aici (niciodată
- * `costPrice`, parole, chei, token-uri sau date de card). `email` apare doar la `order.placed`, unde evenimentul îl cere.
+ * prețul de achiziție, parole, chei, token-uri sau date de card). `email` apare doar la `order.placed`, unde evenimentul îl cere.
  */
 import { z } from "zod";
 

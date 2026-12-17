@@ -1,6 +1,6 @@
 /**
  * Plasa a doua pentru datele care ajung la extensii (prima e schema strictă a fiecărui eveniment): orice câmp cu nume
- * sensibil (parole, chei, token-uri, `costPrice` și derivatele lui) la orice adâncime oprește livrarea.
+ * sensibil (parole, chei, token-uri, prețul de achiziție și derivatele lui) la orice adâncime oprește livrarea.
  */
 import { isSensitiveKey } from "@ecom/shared";
 
