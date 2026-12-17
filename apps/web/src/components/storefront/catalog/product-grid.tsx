@@ -1,5 +1,6 @@
-import { EnergyLabel, ProductCard, Rating, StoreImage } from "@ecom/ui";
+import { EnergyLabel, ProductCard as BaseProductCard, Rating, StoreImage } from "@ecom/ui";
 import { cardPurchaseAction, type CardLayout, type ListedProduct } from "@ecom/core";
+import { resolveOverride } from "@/extensions-map/resolve";
 import { formatTenths } from "@/lib/review-format";
 import { readCardRatings, type CardRating } from "@/lib/review-ratings";
 import { formatPrice, type StorefrontFormat } from "@/lib/storefront-catalog";
@@ -77,6 +78,8 @@ export function ProductCardView({
   const price = product.price;
   const amount = price ? formatPrice(price.amount, format) : m.card.noPrice;
   const { label, detail, tone } = availabilityText(product.availability);
+  // cardul poate fi înlocuit de o extensie de interfață (Faza 19), cu aceleași proprietăți; fără ea, e cel de bază
+  const ProductCard = resolveOverride("ProductCard", BaseProductCard);
   return (
     <ProductCard
       href={productHref(product.slug)}

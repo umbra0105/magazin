@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { getMessages } from "@/messages";
 import type { StorefrontChrome } from "@/lib/storefront-chrome";
+import { resolveOverride } from "@/extensions-map/resolve";
 import { AnnouncementSlot } from "./announcement-slot";
 import { CheckoutHeader } from "./checkout-header";
 import { ConsentBanner } from "./consent-banner";
@@ -34,6 +35,8 @@ export function StorefrontShell({
   /** `false` în previzualizarea ciornei: bannerul de cookie-uri (și ce încarcă el) nu se pune. */
   consent?: boolean;
 }) {
+  // subsolul poate fi înlocuit de o extensie de interfață (Faza 19), cu aceleași proprietăți; fără ea, e cel de bază
+  const Footer = resolveOverride("StoreFooter", StoreFooter);
   return (
     <div
       data-surface="storefront"
@@ -70,7 +73,7 @@ export function StorefrontShell({
         {children}
       </main>
       {minimal ? null : (
-        <StoreFooter
+        <Footer
           storeName={chrome.storeName}
           tagline={chrome.tagline}
           menu={chrome.menu}
