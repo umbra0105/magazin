@@ -3,7 +3,9 @@
  * Nu creează utilizatori și nu conține parole.
  */
 import { readFileSync } from "node:fs";
+import { APP_VERSION } from "@ecom/config";
 import { runBaseSeed } from "../src/seed/base-seed";
+import { alignAppVersion } from "../src/system/version";
 import { SirutaImportError } from "../src/geo/siruta-data";
 import { importSirutaDerived } from "../src/geo/siruta-store";
 import { getDb, invalidateConfigCaches, loadRootEnv } from "./_runtime";
@@ -20,6 +22,8 @@ try {
       readFileSync(new URL("../data/siruta/siruta-s1-2026.json", import.meta.url), "utf8"),
     ),
   );
+  // versiunea din bază urmează codul (Faza 19): după o actualizare, serviciul `migrate` o aliniază; o nepotrivire e doar avertisment
+  const version = await db.$transaction((tx) => alignAppVersion(tx, { codeVersion: APP_VERSION }));
   const cacheCleared = await invalidateConfigCaches();
   console.log("Seed de bază aplicat (valorile noi adăugate; cele existente rămân neschimbate):");
   console.log(`  permisiuni noi:        ${result.permissions}`);
@@ -29,6 +33,9 @@ try {
   console.log(`  flag-uri noi (oprite): ${result.featureFlags}`);
   console.log(
     `  SIRUTA ${siruta.version}:       ${siruta.inserted} noi, ${siruta.updated} actualizate, ${siruta.deactivated} dezactivate, ${siruta.unchanged} neschimbate`,
+  );
+  console.log(
+    `  versiune aplicație:    ${version.code} (${version.status}${version.status === "database_newer" ? "; AVERTISMENT: baza are o versiune mai nouă decât codul" : ""})`,
   );
   console.log(`  branding implicit:     ${result.brandingCreated ? "creat" : "există deja"}`);
   console.log(
