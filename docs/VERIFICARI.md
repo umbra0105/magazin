@@ -39,6 +39,10 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 18d — Checklist de primi pași, audit de neutralitate și verificarea CSV
+
+Pașii se completează la sfârșitul fazei (🏁). Ghidul pentru verificarea CSV pe un PC cu separatorul de listă «;» se scrie în această secțiune.
+
 ## Faza 18c — Asistentul de instalare `/install`
 
 Verificarea se face pe build de producție, pe o bază de probă creată separat (`ecom_install_probe`), pe portul 3100. Nu atinge dev serverul (3000) și nici baza `ecom`. Toate comenzile: PowerShell, din `X:\360\magazin`, cu Docker Desktop pornit. **Build-ul cere circa 7 GB de memorie:** închide browserul și aplicațiile grele cât durează.
@@ -61,14 +65,14 @@ Deschide `http://localhost:3100/install`. Codul e cel afișat în terminal (îl 
 
 | Nr. | Pas | Importanță | Stare |
 | --- | --- | --- | --- |
-| 1 | **Fără cod nu se deschide.** Vezi doar câmpul «Codul de instalare»; ceilalți pași sunt inactivi. Scrii un cod greșit → «Codul nu e corect.» Apoi scrii codul corect → «Cerințe», totul «În regulă», în afară de «Proxy-uri de încredere» («Atenție», valoare 0: proba nu are proxy). | Esențial | de verificat în luna de probă |
-| 2 | **Reluarea.** «Continuă» → la pasul «Magazin» reîncarci pagina (F5): revii la «Magazin», cu pașii făcuți bifați. | Esențial | de verificat în luna de probă |
-| 3 | **Parcurgerea completă.** Magazin (scrii o denumire) → Firmă (denumire, CUI, email, adresă) → Aspect (alegi «Bold», încarci o siglă PNG, vezi previzualizarea) → Email («Sari peste / Continuă») → Conținut (lași ciornele și meniurile bifate, **bifezi «Instalează date demo»**) → Administrator (nume, email, parolă de cel puțin 12 caractere) → «Instalarea s-a încheiat». Apoi «Autentificare» cu contul creat. La `http://localhost:3100/cautare` subsolul arată datele firmei. În «Conținut» → «Pagini legale» cele 6 pagini au ciornă și **niciuna nu e publicată**. | Esențial | de verificat în luna de probă |
-| 4 | **După finalizare asistentul nu mai există.** `http://localhost:3100/install` arată «Pagina nu a fost găsită», și după reîncărcare. | Esențial | de verificat în luna de probă |
-| 5 | **Datele demo.** În vitrină sunt categoriile «Demo · …» și circa 20 de produse. «Setări» → «Date demo» → «Șterge datele demo» → confirmi → «Produse șterse: 20 …». După ce treci pe alt ecran, «Date demo» nu mai e în meniu. | Esențial | de verificat în luna de probă |
-| 6 | **Email de test.** La o probă nouă (vezi curățenia), la pasul «Email»: server `localhost`, port `1025`, adresa expeditorului `magazin@example.test`, bifa «Trimite emailuri prin acest server» → «Salvează setările» → «Trimite un email de test»; mesajul apare la `http://localhost:8025`. | Dacă ai timp | de verificat în luna de probă |
-| 7 | **Ecran îngust și consolă.** F12 → bara de dispozitive (390 px): pașii nu se derulează lateral; în «Console» niciun mesaj cu «Content Security Policy». | Dacă ai timp | de verificat în luna de probă |
-| 8 | **install.sh generează codul.** `New-Item -ItemType Directory -Force local-data\install-probe`, apoi `& "C:\Program Files\Git\bin\bash.exe" scripts/install.sh --write-env-only --domain magazin.exemplu.ro --env-file local-data/install-probe/panou.env`: fișierul are `INSTALL_CODE`, iar codul apare o singură dată la sfârșitul ieșirii. | Dacă ai timp | de verificat în luna de probă |
+| 1 | **Fără cod nu se deschide.** Vezi doar câmpul «Codul de instalare»; ceilalți pași sunt inactivi. Scrii un cod greșit → «Codul nu e corect.» Apoi scrii codul corect → «Cerințe», totul «În regulă», în afară de «Proxy-uri de încredere» («Atenție», valoare 0: proba nu are proxy). | Esențial | verificat, 2026-12-17 |
+| 2 | **Reluarea.** «Continuă» → la pasul «Magazin» reîncarci pagina (F5): revii la «Magazin», cu pașii făcuți bifați. | Esențial | verificat, 2026-12-17 |
+| 3 | **Parcurgerea completă.** Magazin (scrii o denumire) → Firmă (denumire, CUI, email, adresă) → Aspect (alegi «Bold», încarci o siglă PNG, vezi previzualizarea) → Email («Sari peste / Continuă») → Conținut (lași ciornele și meniurile bifate, **bifezi «Instalează date demo»**) → Administrator (nume, email, parolă de cel puțin 12 caractere) → «Instalarea s-a încheiat». Apoi «Autentificare» cu contul creat. La `http://localhost:3100/cautare` subsolul arată datele firmei. În «Conținut» → «Pagini legale» cele 6 pagini au ciornă și **niciuna nu e publicată**. | Esențial | verificat, 2026-12-17 |
+| 4 | **După finalizare asistentul nu mai există.** `http://localhost:3100/install` arată «Pagina nu a fost găsită», și după reîncărcare. | Esențial | verificat, 2026-12-17 |
+| 5 | **Datele demo.** În vitrină sunt categoriile «Demo · …» și circa 20 de produse. «Setări» → «Date demo» → «Șterge datele demo» → confirmi → «Produse șterse: 20 …». După ce treci pe alt ecran, «Date demo» nu mai e în meniu. | Esențial | verificat, 2026-12-17 |
+| 6 | **Email de test.** La o probă nouă (vezi curățenia), la pasul «Email»: server `localhost`, port `1025`, adresa expeditorului `magazin@example.test`, bifa «Trimite emailuri prin acest server» → «Salvează setările» → «Trimite un email de test»; mesajul apare la `http://localhost:8025`. | Dacă ai timp | verificat, 2026-12-17 |
+| 7 | **Ecran îngust și consolă.** F12 → bara de dispozitive (390 px): pașii nu se derulează lateral; în «Console» niciun mesaj cu «Content Security Policy». | Dacă ai timp | verificat, 2026-12-17 |
+| 8 | **install.sh generează codul.** `New-Item -ItemType Directory -Force local-data\install-probe`, apoi `& "C:\Program Files\Git\bin\bash.exe" scripts/install.sh --write-env-only --domain magazin.exemplu.ro --env-file local-data/install-probe/panou.env`: fișierul are `INSTALL_CODE`, iar codul apare o singură dată la sfârșitul ieșirii. | Dacă ai timp | verificat, 2026-12-17 |
 
 **Curățenie** (întâi Ctrl+C în terminalul probei):
 

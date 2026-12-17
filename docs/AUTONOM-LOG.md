@@ -456,3 +456,5 @@ La final de pas: verificarea completă, citită integral (`npm.cmd run verify:fu
 - 2026-12-16 · 18c · asistentul: conținut, sigla, previzualizare, rute și interfață; scriptul de probă | 024fd27, 99b179f | unitare 6144/6144; 6 gărzi de arhitectură reparate fără slăbire | S3: 5
 - 2026-12-16 · 18c · proba în browser și E2E: două defecte reparate (sigla pe http; rezultatul ștergerii demo într-un 404) | 825e2dc, c1c7b9c, 9265428 | `install.spec.ts` 3/3, și pe 390 px | -
 - 2026-12-16 · 18c · mutanți manuali: 18 din 18 uciși; ghidul pachetului | - | arbore curat după mutanți, baze temporare șterse | -
+- 2026-12-17 · 18d · închiderea 18c: PR #65 îmbinat prin poartă la `bde2d93` (etichete `pre-faza-18c`, `faza-18c-completa`), CI pe `main` verde; utilizatorul a verificat cele 8 puncte din VERIFICARI «Faza 18c» | - | `git`, `gh`, `verificare.json` (6147 + 4570 + 4570 + 811, 0 picate) | -
+- 2026-12-17 · 18d · început de fază: ramura `faza-18d` din `main` `bde2d93`; copie bază: local-data/backups/ecom-20261217-100310.sql | - | CI pe `main` verde | -
