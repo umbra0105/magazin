@@ -28,6 +28,8 @@ const OTHER_WRITERS = [
   "apps/web/src/lib/stock-imports.ts",
   // starea asistentului /install (Faza 18c): scrie doar chei de sistem `install.*` (tipul nu permite altele)
   "packages/core/src/install/state.ts",
+  // starea checklistului «Primii pași» (Faza 18d): scrie doar chei de sistem `onboarding.*`, doar Owner, cu audit
+  "packages/core/src/onboarding/state.ts",
 ];
 
 const WRITE =

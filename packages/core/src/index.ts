@@ -1,6 +1,7 @@
 export * from "./health";
 export * from "./settings";
 export * from "./install";
+export * from "./onboarding";
 export * from "./crypto";
 export * from "./integrations";
 export * from "./features";
