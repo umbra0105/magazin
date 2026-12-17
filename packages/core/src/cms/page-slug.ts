@@ -43,6 +43,7 @@ export const RESERVED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   "mentenanta",
   "autentificare",
   "inregistrare",
+  "install",
   "recuperare-parola",
   "resetare-parola",
   "verificare-email",

@@ -13,6 +13,7 @@ import { adminInvoicingRo } from "./admin-invoicing-ro";
 import { adminReturnsRo } from "./admin-returns-ro";
 import { adminLoyaltyRo } from "./admin-loyalty-ro";
 import { adminSecurityRo } from "./admin-security-ro";
+import { installRo } from "./install-ro";
 import { adminShippingRo } from "./admin-shipping-ro";
 import { adminVouchersRo } from "./admin-vouchers-ro";
 import { adminBannersRo } from "./admin-banners-ro";
@@ -42,6 +43,7 @@ const fisiere = (n: number): string => countOf(n, "fișier", "fișiere", "de fi�
 const hotspoturi = (n: number): string => countOf(n, "hotspot", "hotspot-uri", "de hotspot-uri");
 
 export const ro = {
+  install: installRo,
   /** Recenziile de produs (Faza 17b): vitrina, contul și formularul; textele stau în `reviews-ro.ts`. */
   reviews: reviewsRo,
   newsletter: newsletterRo,
@@ -302,6 +304,7 @@ export const ro = {
       appearance: "Aspect",
       maintenance: "Mentenanță",
       securitySettings: "Securitate",
+      demoData: "Date demo",
       cartSettings: "Coș și transport",
       shippingZones: "Zone de livrare",
       paymentSettings: "Plăți cu card",

@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/admin-page";
 import { loadSmtpState } from "@/lib/email-admin";
 import { getSettings } from "@/lib/services";
 import { getMessages } from "@/messages";
+import { saveSmtpAction, sendSmtpTestEmailAction, testSmtpConnectionAction } from "./actions";
 
 const m = getMessages().admin.email.smtp;
 
@@ -29,6 +30,11 @@ export default async function EmailSettingsPage() {
       />
       <SmtpForm
         canWrite={canWrite}
+        actions={{
+          save: saveSmtpAction,
+          testConnection: testSmtpConnectionAction,
+          sendTest: sendSmtpTestEmailAction,
+        }}
         initial={{
           host: state.host,
           port: state.port,

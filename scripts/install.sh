@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Instalarea pachetului de producție pe un server cu Docker: generează secretele LOCAL, scrie docker/.env, construiește
-# imaginile, pornește stiva (baza de date, Redis, aplicația, worker-ul și, implicit, Caddy), rulează migrările și seed-ul,
-# setează `auth.trustedProxyHops = 1` și creează contul Owner (parola o tastezi tu, nu apare în comandă sau în jurnale).
+# imaginile, pornește stiva (baza de date, Redis, aplicația, worker-ul și, implicit, Caddy), rulează migrările și seed-ul și
+# setează `auth.trustedProxyHops = 1`. Contul Owner și datele magazinului le faci în asistentul din browser, la /install, cu
+# codul de instalare afișat la sfârșit.
 set -euo pipefail
 # shellcheck source=lib/package-common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/package-common.sh"
@@ -18,13 +19,15 @@ Folosire: scripts/install.sh [opțiuni]
   --env-file CALE          fișierul .env (implicit docker/.env)
   --compose-file CALE      un fișier Compose în plus (probe locale); se poate repeta
   --skip-build             nu construiește imaginile: le folosește pe cele deja construite sau încărcate (docker load)
-  --skip-owner             nu cere acum contul Owner
+  --with-owner             creează contul Owner aici, în terminal (asistentul /install nu se mai deschide după aceea)
+  --skip-owner             fără efect: păstrat pentru comenzile vechi (contul nu se mai cere implicit)
   --write-env-only         doar scrie fișierul .env cu secretele generate și iese (de exemplu pentru un panou)
   --check-only             doar validează domeniul și arată APP_URL, apoi iese
   --help                   acest mesaj
 
 Secretele (APP_KEY, parolele bazei de date și ale Redis) se generează pe acest server, nu se afișează și nu pleacă nicăieri.
 APP_KEY NU se pierde: fără ea, credențialele criptate din bază devin ilizibile. Copiaz-o din .env într-un manager de parole.
+Excepție: codul de instalare (INSTALL_CODE) se afișează o dată, ca să îl introduci în asistentul /install.
 TEXT
 }
 
@@ -32,7 +35,7 @@ DOMAIN=""
 EMAIL=""
 CADDY=1
 LOCAL_CERTS=0
-SKIP_OWNER=0
+WITH_OWNER=0
 SKIP_BUILD=0
 WRITE_ENV_ONLY=0
 CHECK_ONLY=0
@@ -55,7 +58,8 @@ while [ $# -gt 0 ]; do
       ;;
     --no-caddy) CADDY=0; shift ;;
     --local-certs) LOCAL_CERTS=1; shift ;;
-    --skip-owner) SKIP_OWNER=1; shift ;;
+    --with-owner) WITH_OWNER=1; shift ;;
+    --skip-owner) shift ;;
     --skip-build) SKIP_BUILD=1; shift ;;
     --write-env-only) WRITE_ENV_ONLY=1; shift ;;
     --check-only) CHECK_ONLY=1; shift ;;
@@ -96,6 +100,13 @@ if [ "$CHECK_ONLY" -eq 1 ]; then
   exit 0
 fi
 
+show_install_code() {
+  local code
+  code="$(sed -n 's/^INSTALL_CODE=//p' "$ENV_FILE")"
+  info "Codul de instalare (îl introduci în pasul 1 al asistentului; după instalare poți șterge linia din $ENV_FILE):"
+  info "  $code"
+}
+
 write_env() {
   [ ! -e "$ENV_FILE" ] || fail "Fișierul $ENV_FILE există deja; nu îl suprascriu (APP_KEY din el nu are voie să se piardă). Șterge-l tu doar dacă ești sigur că instalarea e goală."
   command -v openssl >/dev/null 2>&1 || fail "Lipsește openssl, necesar pentru generarea secretelor."
@@ -106,10 +117,11 @@ write_env() {
   elif [ -n "$EMAIL" ]; then
     global="email $EMAIL"
   fi
-  local APP_KEY POSTGRES_PASSWORD REDIS_PASSWORD
+  local APP_KEY POSTGRES_PASSWORD REDIS_PASSWORD INSTALL_CODE
   APP_KEY="$(openssl rand -base64 32)"
   POSTGRES_PASSWORD="$(openssl rand -hex 24)"
   REDIS_PASSWORD="$(openssl rand -hex 24)"
+  INSTALL_CODE="$(openssl rand -hex 24)"
   umask 077
   : >"$ENV_FILE"
   printf '# Generat de scripts/install.sh. Conține secrete: nu îl comite și nu îl trimite nimănui.\n' >>"$ENV_FILE"
@@ -118,6 +130,7 @@ write_env() {
   printf 'APP_KEY=%s\n' "$APP_KEY" >>"$ENV_FILE"
   printf 'POSTGRES_PASSWORD=%s\n' "$POSTGRES_PASSWORD" >>"$ENV_FILE"
   printf 'REDIS_PASSWORD=%s\n' "$REDIS_PASSWORD" >>"$ENV_FILE"
+  printf 'INSTALL_CODE=%s\n' "$INSTALL_CODE" >>"$ENV_FILE"
   printf 'SENTRY_DSN=\n' >>"$ENV_FILE"
   printf 'COMPOSE_PROFILES=%s\n' "$profiles" >>"$ENV_FILE"
   printf 'SITE_ADDRESS=%s\n' "$DOMAIN" >>"$ENV_FILE"
@@ -129,6 +142,7 @@ write_env() {
 write_env
 if [ "$WRITE_ENV_ONLY" -eq 1 ]; then
   info "Copiază APP_KEY din acest fișier într-un manager de parole, separat de copiile de siguranță."
+  show_install_code
   exit 0
 fi
 
@@ -147,7 +161,7 @@ compose exec -T postgres psql -U ecom -d ecom -v ON_ERROR_STOP=1 -q -c "insert i
 compose exec -T redis redis-cli del ecom:settings:v1 >/dev/null
 info "Am setat auth.trustedProxyHops = 1 (adresa clientului se citește din antetul pus de proxy)."
 
-if [ "$SKIP_OWNER" -eq 0 ]; then
+if [ "$WITH_OWNER" -eq 1 ]; then
   if [ -t 0 ]; then
     info "Creez contul Owner. Scrie emailul, numele și parola când ți se cer (parola nu se vede)."
     compose run --rm migrate node --import tsx /app/packages/core/scripts/admin-create.ts || info "Contul Owner nu s-a creat (există deja unul?). Îl poți crea oricând cu aceeași comandă."
@@ -159,5 +173,9 @@ fi
 
 info ""
 info "Gata. Magazinul: $APP_URL   Administrare: $APP_URL/autentificare"
+if [ "$WITH_OWNER" -eq 0 ]; then
+  info "Configurează magazinul în asistentul din browser: $APP_URL/install"
+fi
 info "IMPORTANT: copiază APP_KEY din $ENV_FILE într-un manager de parole. Fără ea, credențialele de plăți, curieri și facturare"
 info "salvate în bază nu mai pot fi citite nici dintr-o copie de siguranță."
+show_install_code

@@ -250,7 +250,13 @@ describe("registrul cookie-urilor (sursa reală)", () => {
       findCookieWrites(files)
         .map((write) => write.name)
         .sort(),
-    ).toEqual(["ecom_cart", "ecom_consent", "ecom_order"]);
+    ).toEqual([
+      "ecom_cart",
+      "ecom_consent",
+      // sesiunea asistentului de instalare (Faza 18c): pusă după cod, reînnoită la pași, ștearsă la finalizare
+      "ecom_install",
+      "ecom_order",
+    ]);
   });
 
   it("nicio scriere în afara registrului și niciun nume repetat", () => {

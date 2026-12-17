@@ -3,17 +3,21 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { Button, Input, Label, Textarea } from "@ecom/ui";
-import {
-  saveSmtpAction,
-  sendSmtpTestEmailAction,
-  testSmtpConnectionAction,
-} from "@/app/(admin)/admin/setari/email/actions";
+import type { SaveSmtpResult, SmtpEmailResult, SmtpTestResult } from "@/lib/smtp-admin";
 import { getMessages } from "@/messages";
 
 const t = getMessages().admin.email.smtp;
 
+/** Cine salvează și testează: acțiunile ecranului din Setări sau cererile asistentului de instalare. */
+export interface SmtpActions {
+  save: (input: Record<string, unknown>) => Promise<SaveSmtpResult>;
+  testConnection: (input: Record<string, never>) => Promise<SmtpTestResult>;
+  sendTest: (input: { to: string }) => Promise<SmtpEmailResult>;
+}
+
 export interface SmtpFormProps {
   canWrite: boolean;
+  actions: SmtpActions;
   initial: {
     host: string;
     port: number;
@@ -33,7 +37,7 @@ export interface SmtpFormProps {
  * Formularul serverului SMTP: parola nu se afișează niciodată (doar «Salvat»), se trimite doar când o scrii; testul conexiunii și
  * emailul de test rulează pe serverul aplicației și întorc doar reușit sau eșuat. Validarea e a noastră (`noValidate`), în română.
  */
-export function SmtpForm({ canWrite, initial }: SmtpFormProps) {
+export function SmtpForm({ canWrite, initial, actions }: SmtpFormProps) {
   const router = useRouter();
   const id = useId();
   const [host, setHost] = useState(initial.host);
@@ -83,7 +87,7 @@ export function SmtpForm({ canWrite, initial }: SmtpFormProps) {
     );
     if (firstKey) return focus(firstKey);
     start(async () => {
-      const result = await saveSmtpAction({
+      const result = await actions.save({
         host,
         port: portNumber,
         secure,
@@ -157,7 +161,7 @@ export function SmtpForm({ canWrite, initial }: SmtpFormProps) {
   const testConnection = () =>
     start(async () => {
       setTestStatus(null);
-      const result = await testSmtpConnectionAction({});
+      const result = await actions.testConnection({});
       setTestStatus(
         result.ok
           ? { ok: true, text: t.testConnectionOk }
@@ -175,7 +179,7 @@ export function SmtpForm({ canWrite, initial }: SmtpFormProps) {
         setTestStatus({ ok: false, text: t.invalidTo });
         return focus("test-to");
       }
-      const result = await sendSmtpTestEmailAction({ to: testTo });
+      const result = await actions.sendTest({ to: testTo });
       setTestStatus(
         result.ok
           ? { ok: true, text: t.testEmailOk(result.to) }

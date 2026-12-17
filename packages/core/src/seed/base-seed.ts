@@ -9,7 +9,7 @@ import {
   DEFAULT_WAREHOUSE_NAME,
   INITIAL_MEASURE_UNITS,
 } from "../inventory/constants";
-import { getSettingSchema, listSettingKeys } from "../settings/registry";
+import { getSettingSchema, isSystemSettingKey, listSettingKeys } from "../settings/registry";
 import { SYSTEM_GROUP_NAME, SYSTEM_GROUP_SLUG } from "../customers/constants";
 import { seedCmsDefaults } from "../cms/seed";
 import { seedLegalDocuments } from "../legal/seed";
@@ -80,9 +80,9 @@ export async function runBaseSeed(db: SeedDb): Promise<BaseSeedResult> {
   });
 
   const settings = await db.setting.createMany({
-    // poarta fiscală a voucherelor nu primește niciun rând din seed: o pune doar utilizatorul, din admin
+    // poarta fiscală a voucherelor nu primește niciun rând din seed: o pune doar utilizatorul, din admin; nici cheile de sistem
     data: listSettingKeys()
-      .filter(({ key }) => !NEVER_SEEDED.has(key))
+      .filter(({ key }) => !NEVER_SEEDED.has(key) && !isSystemSettingKey(key))
       .map(({ key, group }) => ({
         key,
         group,

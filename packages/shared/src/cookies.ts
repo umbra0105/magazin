@@ -4,7 +4,8 @@
  */
 export type CookieCategory = "necessary" | "analytics" | "marketing";
 
-export type CookiePurpose = "cart" | "orderAccess" | "consent" | "session" | "analytics";
+export type CookiePurpose =
+  "cart" | "orderAccess" | "consent" | "session" | "analytics" | "installer";
 
 /** Cât trăiește: fix (în secunde) sau după o setare a magazinului (în zile). */
 export type CookieDuration =
@@ -27,6 +28,10 @@ export const ORDER_ACCESS_COOKIE_NAME = "ecom_order";
 export const CONSENT_COOKIE_NAME = "ecom_consent";
 export const SESSION_COOKIE_NAME = "better-auth.session_token";
 
+/** Sesiunea asistentului `/install`, după codul de instalare. */
+export const INSTALL_COOKIE_NAME = "ecom_install";
+export const INSTALL_COOKIE_SECONDS = 30 * 60;
+
 export const ORDER_ACCESS_COOKIE_SECONDS = 2 * 60 * 60;
 export const CONSENT_COOKIE_SECONDS = 60 * 60 * 24 * 365;
 
@@ -34,6 +39,14 @@ export const CONSENT_COOKIE_SECONDS = 60 * 60 * 24 * 365;
 export const GA_COOKIE_SECONDS = 2 * 365 * 24 * 60 * 60;
 
 export const COOKIE_REGISTRY: readonly CookieEntry[] = [
+  {
+    name: INSTALL_COOKIE_NAME,
+    category: "necessary",
+    purpose: "installer",
+    duration: { seconds: INSTALL_COOKIE_SECONDS },
+    httpOnly: true,
+    provider: "own",
+  },
   {
     name: CART_COOKIE_NAME,
     category: "necessary",

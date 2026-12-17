@@ -164,6 +164,9 @@ function cookieDuration(cookie: CookieEntry, facts: LegalFacts | null): string {
     );
   }
   if (duration.seconds >= 86_400) return days(Math.round(duration.seconds / 86_400));
+  if (duration.seconds < 3_600) {
+    return pluralRo(Math.round(duration.seconds / 60), "minut", "minute", "de minute");
+  }
   return pluralRo(Math.round(duration.seconds / 3_600), "oră", "ore", "de ore");
 }
 

@@ -54,8 +54,10 @@ describe("seed de bază (Postgres real, în tranzacție anulată)", () => {
       permission: PERMISSION_KEYS.length,
       role: DEFAULT_ROLES.length,
       rolePermission: expectedLinks,
-      // poarta fiscală a voucherelor nu primește niciun rând din seed (Faza 15c)
-      setting: listSettingKeys().filter(({ key }) => key !== "vouchers.taxMode").length,
+      // poarta fiscală a voucherelor (Faza 15c) și cheile de sistem ale instalatorului (Faza 18c) nu primesc rând din seed
+      setting: listSettingKeys().filter(
+        ({ key }) => key !== "vouchers.taxMode" && !key.startsWith("install."),
+      ).length,
       featureFlag: FEATURE_KEYS.length,
       branding: 1,
     });

@@ -1,7 +1,7 @@
 # Instalarea pachetului de producție pe un VPS curat
 
 Pachetul pornește un magazin pe un server Linux cu Docker: aplicația, worker-ul, Postgres, Redis și Caddy (SSL automat). O instalare = un magazin.
-Acest ghid acoperă pregătirea serverului și `scripts/install.sh`. Pentru un panou de tip Coolify vezi `COOLIFY.md`; pentru copii de siguranță,
+Acest ghid acoperă pregătirea serverului, `scripts/install.sh` și asistentul din browser `/install`. **Calea standard e `install.sh` cu Caddy** (hotărât la 2026-12-16: fără dependență de Coolify); fișierele stau pe discul serverului (`STORAGE_DRIVER=local`). Varianta în spatele unui panou e opțională (`COOLIFY.md`); pentru copii de siguranță,
 `BACKUP-RESTORE.md`; pentru memoria necesară build-ului, `BUILD-MEMORIE.md`.
 
 **Ce nu e dovedit încă** (se dovedește la prima instalare reală, Faza 21–22): certificatul Let's Encrypt real (în probă: certificat intern),
@@ -70,25 +70,42 @@ git clone <depozitul pachetului> magazin && cd magazin
 Scriptul:
 - verifică Docker, Compose și `openssl`;
 - **validează domeniul** (litere mici, fără `https://`, fără `/`; `APP_URL` rezultat e `https://<domeniu>`, URL-ul public real: altfel autentificarea dă `INVALID_ORIGIN`);
-- **generează local** `APP_KEY` și parolele Postgres și Redis (nu se afișează, nu pleacă nicăieri) și le scrie în `docker/.env`, cu permisiuni `600`; nu suprascrie niciodată un `.env` existent;
+- **generează local** `APP_KEY`, parolele Postgres și Redis (nu se afișează, nu pleacă nicăieri) și `INSTALL_CODE` și le scrie în `docker/.env`, cu permisiuni `600`; nu suprascrie niciodată un `.env` existent;
 - construiește imaginile (una câte una, ca să ceară mai puțină memorie), pornește stiva, rulează migrările și seed-ul de bază;
 - setează `auth.trustedProxyHops = 1` (în ambele profiluri: adresa clientului se citește din antetul pus de proxy);
-- cere în terminal contul Owner (emailul, numele și parola; parola nu apare în comandă sau în jurnale).
+- la sfârșit, după «Gata», **afișează o singură dată codul de instalare** (`INSTALL_CODE`): îl introduci în pasul 1 al asistentului. Îl găsești și în `docker/.env`. Contul Owner NU se mai cere în terminal: îl creezi în asistent (cu `--with-owner` îl poți crea în terminal, dar atunci asistentul nu se mai deschide).
 
-Opțiuni utile: `--no-caddy` (panou cu proxy propriu), `--skip-build` (folosește imagini construite în altă parte; obligatoriu pe 4 GB de RAM, vezi `BUILD-MEMORIE.md`), `--skip-owner`, `--write-env-only` (doar scrie `.env`, pentru un panou), `--check-only` (doar validează domeniul).
+Opțiuni utile: `--no-caddy` (panou cu proxy propriu), `--skip-build` (folosește imagini construite în altă parte; obligatoriu pe 4 GB de RAM, vezi `BUILD-MEMORIE.md`), `--with-owner` (contul în terminal), `--write-env-only` (doar scrie `.env`, pentru un panou), `--check-only` (doar validează domeniul).
 
 ### ⚠️ APP_KEY
 
 `APP_KEY` cripteaza credențialele din bază (plăți, curieri, facturare, SMTP). **Dacă o pierzi, acele credențiale devin ilizibile**, chiar dacă ai arhiva bazei.
 Copiaz-o acum din `docker/.env` într-un manager de parole, SEPARAT de copiile de siguranță. `backup.sh` o scrie într-un fișier separat de arhivă.
 
-## 5. După instalare
+## 5. Asistentul `/install`
+
+Deschide `https://<domeniu>/install` imediat după `install.sh`. Cât nu există niciun cont de administrare, asistentul e deschis, dar **cere codul de instalare**; în producție nu se deschide deloc fără `INSTALL_CODE` (cel puțin 24 de caractere). Fiecare pas se salvează la trimitere; dacă închizi fereastra, reintri cu codul și continui de unde ai rămas.
+
+1. **Cod de instalare.**
+2. **Cerințe** (doar stare): Node, baza de date și extensiile `pg_trgm` și `unaccent`, migrațiile aplicate, Redis, stocarea, `APP_KEY`, `APP_URL`, proxy-urile de încredere. Ce e cu roșu oprește.
+3. **Magazin:** denumire, fus orar, cota de TVA, țările în care vinzi.
+4. **Firmă:** datele care apar în subsol, pe facturi, în emailuri și în paginile legale.
+5. **Aspect:** temă, culoare de accent, siglă și iconiță (cel mult 5 MB fiecare).
+6. **Email (opțional):** serverul SMTP și un email de test.
+7. **Conținut:** ciornele paginilor legale (rămân nepublicate; consultă un avocat), meniurile implicite și, dacă bifezi, date demo (se șterg din «Setări» → «Date demo»).
+8. **Administrator:** contul Owner. După el instalarea se închide definitiv: `/install` dă 404.
+
+**Ce NU face asistentul:** nu cere și nu arată parole de bază de date, nu rulează migrații (le rulează serviciul `migrate` al pachetului), nu configurează plăți, curieri sau SmartBill (se fac după, în administrare), nu afișează `APP_KEY`.
+
+După finalizare poți șterge linia `INSTALL_CODE` din `docker/.env`.
+
+## 6. După instalare
 
 - `https://<domeniu>/autentificare`: intri cu Owner-ul creat.
 - `docker compose -f docker/docker-compose.prod.yml ps`: `app`, `worker`, `postgres`, `redis` și `caddy` trebuie să fie «healthy»; `migrate` arată «Exited (0)» (rulează o dată la fiecare pornire).
 - «Setări» → «Securitate» arată `Proxy-uri de încredere = 1`, fără avertisment.
 - Fișierele încărcate (imagini, documente) stau pe volumul `storage_data`, nu într-un bucket; trec și prin `backup.sh`.
 
-## 6. Ce NU face acest pachet
+## 7. Ce NU face acest pachet
 
 `update.sh` (actualizarea cu rollback), instalarea cronometrată pe un VPS gol, copia zilnică în afara serverului și monitorizarea de uptime sunt în Faza 21.

@@ -51,6 +51,7 @@ const EXCLUDED_SCRIPTS: readonly string[] = [
   "packages/core/scripts/dev-availability.ts",
   "packages/core/scripts/dev-digital-demo.ts",
   "packages/core/scripts/dev-flag.ts",
+  "packages/core/scripts/dev-install-probe.ts",
   "packages/core/scripts/dev-loyalty.ts",
   "packages/core/scripts/dev-mail.ts",
   "packages/core/scripts/dev-perf-catalog.ts",
@@ -484,6 +485,14 @@ describe("docker-compose.prod.yml", () => {
     }
   });
 
+  it("codul de instalare ajunge doar la aplicație, din .env (Faza 18c)", () => {
+    for (const [name, value] of Object.entries(services())) {
+      const env = (value["environment"] ?? {}) as Record<string, string>;
+      if (name === "app") expect(env["INSTALL_CODE"]).toBe("${INSTALL_CODE:-}");
+      else expect(env["INSTALL_CODE"], name).toBeUndefined();
+    }
+  });
+
   it("fiecare variabilă folosită e descrisă în docker/env.production.example, fără valori secrete", () => {
     const example = read("docker/env.production.example");
     const used = new Set(
@@ -492,7 +501,7 @@ describe("docker-compose.prod.yml", () => {
     expect(used.size).toBeGreaterThan(3);
     for (const name of used) expect(example, name).toMatch(new RegExp(`^#? ?${name}=`, "m"));
     for (const match of example.matchAll(
-      /^([A-Z0-9_]*(PASSWORD|SECRET|APP_KEY|TOKEN)[A-Z0-9_]*)=(.*)$/gm,
+      /^([A-Z0-9_]*(PASSWORD|SECRET|APP_KEY|TOKEN|INSTALL_CODE)[A-Z0-9_]*)=(.*)$/gm,
     )) {
       expect(match[3], match[1]).toBe("");
     }

@@ -50,40 +50,54 @@ Cel mai simplu pentru tine, dar clientul vede codul sursă. Bun dacă vinzi „l
 
 Prima impresie a produsului tău. Trebuie să dureze sub 5 minute.
 
+Rulează după `scripts/install.sh` (Faza 18b), care a pornit deja stiva Docker: baza, migrațiile și seed-ul de bază sunt făcute de pachet. Asistentul configurează magazinul; nu instalează servicii. Deciziile de mai jos sunt ale utilizatorului (2026-12-15 și 2026-12-16) și înlocuiesc planul inițial acolo unde acesta spunea altceva.
+
 ### Pași
 
 ```
-0. Gate         Dacă există deja instalare (flag în DB sau install.lock) → 404 permanent
-1. Cerințe      ✓ Node 24.7+  ✓ Postgres reachable  ✓ Redis reachable
-                ✓ extensii pg (pg_trgm, unaccent, uuid-ossp)  ✓ permisiuni scriere pe storage
-                  (pg_trgm și unaccent sunt OBLIGATORII: căutarea din vitrină, migrarea
-                  20261116120000_catalog_search; trebuie permise pe Postgres-ul țintă)
-                ✓ APP_KEY prezent  → afișare verde/roșu, nu treci mai departe cu roșu
-2. Bază de date host, port, user, parolă, nume DB → buton „Testează conexiunea"
-                → rulează migrațiile cu progres vizibil
-3. Magazin      nume, URL, monedă (RON), limbă (RO), fus orar (Europe/Bucharest),
-                cotă TVA standard (implicit 21%), țări permise la vânzare (implicit RO)
-4. Firmă        denumire, formă juridică, CUI, Reg. Com., sediu, capital social,
-                email, telefon, IBAN, bancă
-                → folosite automat în footer, facturi, emailuri, pagini legale
-5. Administrator nume, email, parolă (cu cerințe de complexitate)
-6. Aspect       alege preset temă (Minimal / Bold / Editorial), culoare principală,
-                upload logo + favicon → preview live
-7. Conținut     [ ] Generează paginile legale template (TC, confidențialitate,
-                    cookie-uri, retur, GDPR, ANPC) precompletate cu datele firmei
-                [ ] Creează meniurile implicite
-                [ ] Instalează date demo (20 produse, 5 categorii) — util la testare
-8. Finalizare   Scrie flag de instalare, invalidează /install, generează cheile
-                interne, pornește worker-ul → redirect la /admin cu un checklist
-                de „primii pași"
+Poarta          Instalat = indicatorul «instalare încheiată» SAU există un Owner SAU personal de
+                administrare → 404 permanent (pagina, acțiunile și rutele API), verificat la
+                fiecare cerere
+0. Cod          INSTALL_CODE din .env (generat și afișat o singură dată de install.sh)
+1. Cerințe      doar stare: Node 24.7+, Postgres (și versiunea), extensiile pg_trgm și unaccent,
+                migrațiile aplicate din cele existente (dacă lipsesc: comanda de rulat), Redis,
+                stocare scriibilă, APP_KEY, APP_URL, proxy-uri de încredere
+                Roșu blochează; galben (de exemplu APP_URL fără https) lasă să continui
+2. Magazin      nume, URL (din APP_URL, doar afișat), monedă RON și limbă RO (fixe), fus orar
+                (implicit Europe/Bucharest), cota TVA standard (implicit din registru, 21%),
+                țări permise la vânzare (implicit RO)
+3. Firmă        denumire, formă juridică, CUI, Reg. Com., sediu, capital social, email, telefon,
+                IBAN, bancă; aceeași validare și același serviciu ca «Setări» → «Datele firmei»
+4. Aspect       preset (Minimal / Bold / Editorial), culoare de accent, logo și favicon,
+                previzualizare live
+5. Email        opțional: SMTP și «Trimite un email de test» (formularul din Setări); se poate sări
+6. Conținut     [ ] ciornele paginilor legale (rămân nepublicate)
+                [ ] meniurile implicite (doar dacă lipsesc)
+                [ ] date demo (5 categorii, circa 20 de produse), nebifat
+7. Administrator nume, email, parolă de două ori (regulile din setări); un singur Owner. În aceeași
+                tranzacție: contul, indicatorul de instalare, revocarea sesiunii asistentului, auditul;
+                pagina de încheiere duce la autentificare
 ```
 
+### Ce s-a schimbat față de planul inițial
+
+- **Contul de administrator e ULTIMUL pas, nu al cincilea** (decis în Faza 18c). Regula porții spune «există un Owner → 404», fără excepții; dacă Owner-ul s-ar fi creat la mijloc, pașii de după n-ar mai fi fost accesibili. Creat odată cu finalizarea, regula rămâne literală, iar «un singur Owner» și «finalizare atomică» sunt aceeași tranzacție.
+- **Fără «formă juridică» și «capital social»:** nu există în «Setări» → «Datele firmei», pe care asistentul o refolosește (se trec în denumire sau se adaugă ulterior în ambele locuri).
+- **Fără pas «Bază de date».** Asistentul nu cere, nu afișează și nu scrie parametri de conexiune; ei rămân în `.env`, gestionați de pachet.
+- **Fără migrații din browser.** Le rulează serviciul `migrate` al pachetului; asistentul arată doar câte sunt aplicate.
+- **Fără alegerea unui kit** (kiturile sunt la final, după Faza 22).
+- **Fără generare de chei în browser.** `APP_KEY` se generează la `install.sh`, nu se afișează și nu se descarcă din asistent; pagina de încheiere amintește să fie păstrată (fără ea, credențialele criptate devin ilizibile).
+- **Checklistul de «primii pași»** din panou rămâne în Faza 18d.
+
 ### Detalii care contează
-- Wizard-ul scrie în `.env` doar dacă are permisiuni; altfel afișează conținutul de copiat manual.
-- `APP_KEY` se generează automat dacă lipsește. **Dacă se pierde, cheile de integrare criptate devin ilizibile** — avertizează explicit și oferă-l la descărcare.
-- Erorile trebuie să fie umane: „Nu mă pot conecta la baza de date. Verifică dacă serviciul rulează și dacă parola e corectă." — nu un stack trace.
-- Paginile legale generate au un banner în admin: „Text template. Consultă un avocat înainte de lansare."
-- După instalare: checklist de onboarding în dashboard (adaugă primul produs, configurează plăți, configurează livrare, testează un email, adaugă date de facturare).
+
+- **Codul de instalare** protejează o instalare nouă de cine ajunge primul la adresă. În producție asistentul nu se deschide fără el. Se compară în timp constant, încercările greșite sunt limitate, iar codul nu apare în URL, antete, jurnale, răspunsuri sau erori. După un cod corect, asistentul ține o sesiune scurtă, semnată, care se revocă la finalizare.
+- **Reluabil:** fiecare pas se salvează la trimitere; la reîncărcare revii la primul pas nefăcut; pașii rămân editabili până la finalizare.
+- **Fără migrație de schemă:** starea stă în `Setting`, în chei de sistem needitabile din interfața de Setări.
+- **Date demo:** se șterg printr-o singură acțiune din «Setări» → «Date demo»; produsele cu istoric se arhivează, nu se șterg.
+- Erorile sunt umane: «Nu mă pot conecta la baza de date. Verifică dacă serviciul rulează.», nu un stack trace.
+- Paginile legale generate au bannerul existent: «Text template. Consultă un avocat înainte de lansare.»
+- Asistentul nu schimbă plăți, stoc, prețuri, facturare sau comenzi.
 
 ---
 

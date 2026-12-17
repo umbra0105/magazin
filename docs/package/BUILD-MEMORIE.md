@@ -1,5 +1,7 @@
 # Memoria și timpul build-ului imaginii
 
+Partea din calea standard de instalare (`INSTALARE.md`) e doar concluzia de mai jos; măsurătorile sunt aici pentru referință.
+
 **Răspuns scurt: un VPS de 4 GB NU poate construi imaginea `app` (măsurat). Construiește în altă parte și încarcă imaginile pe server, sau folosește un server de cel puțin 8 GB doar pentru build.**
 
 Build-ul (`next build`) e partea grea; aplicația rulată cere mult mai puțin. Imaginea `worker` se construiește rapid (doar instalarea dependențelor).

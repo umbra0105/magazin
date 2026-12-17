@@ -14,6 +14,7 @@ export type CspClass = "strict" | "cached" | "none";
 export const STRICT_PAGE_PATTERNS: readonly string[] = [
   "/autentificare",
   "/inregistrare",
+  "/install",
   "/recuperare-parola",
   "/resetare-parola",
   "/verificare-email",

@@ -90,7 +90,7 @@ describe("docker/env.production.example", () => {
     rmSync(dir, { recursive: true, force: true });
     const names = Object.keys(variables(example())).sort();
     expect(Object.keys(generated).sort()).toEqual(names);
-    for (const secret of ["APP_KEY", "POSTGRES_PASSWORD", "REDIS_PASSWORD"]) {
+    for (const secret of ["APP_KEY", "POSTGRES_PASSWORD", "REDIS_PASSWORD", "INSTALL_CODE"]) {
       expect(variables(example())[secret], secret).toBe("");
       expect(generated[secret], secret).not.toBe("");
     }
@@ -99,7 +99,7 @@ describe("docker/env.production.example", () => {
   it("nu conține secrete: cheile secrete goale și nicio valoare care arată a cheie generată", () => {
     const values = variables(example());
     for (const [name, value] of Object.entries(values)) {
-      if (/PASSWORD|SECRET|APP_KEY|TOKEN|DSN/.test(name)) expect(value, name).toBe("");
+      if (/PASSWORD|SECRET|APP_KEY|TOKEN|DSN|INSTALL_CODE/.test(name)) expect(value, name).toBe("");
       expect(value, name).not.toMatch(/^[A-Za-z0-9+/=_-]{24,}$/);
     }
     expect(example()).not.toMatch(/[0-9a-f]{32,}/);

@@ -14,6 +14,7 @@ import {
   SECURITY_WRITE_MAX,
   getSettingSchema,
   isSecuritySettingKey,
+  isSystemSettingKey,
   type SettingKey,
 } from "../settings/registry";
 import type { SettingsService } from "../settings/settings-service";
@@ -123,6 +124,10 @@ export function createAdminWrites(deps: AdminWriteDeps) {
     input: { key: string; value: unknown },
     actor: SettingActor,
   ): Promise<unknown> => {
+    // cheile de sistem (instalatorul) nu se scriu din administrare, orice permisiune ar avea apelantul
+    if (isSystemSettingKey(input.key)) {
+      throw new ValidationError(`Setare de sistem: ${input.key} nu se poate modifica de aici`);
+    }
     if (isSecuritySettingKey(input.key) && !actor.can?.("settings.security.write")) {
       throw new ForbiddenError("settings.security.write");
     }

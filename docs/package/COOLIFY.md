@@ -1,5 +1,8 @@
 # Pachetul în spatele unui panou de tip Coolify (profilul fără Caddy)
 
+**Variantă opțională, nu calea principală** (hotărât la 2026-12-16: nu ne bazăm pe Coolify). Calea standard e `INSTALARE.md`: `install.sh` cu Caddy.
+La această variantă pune și `INSTALL_CODE` (din `panou.env`) în variabilele panoului, pentru serviciul `app`, ca asistentul `/install` să se deschidă.
+
 Un panou (Coolify) are propriul proxy și propriul SSL. Pachetul rulează și așa: fără profilul `caddy`, serviciile `caddy` și `caddy-init` nu pornesc,
 iar aplicația nu publică niciun port pe gazdă (doar `expose: 3000`); proxy-ul panoului o preia pe rețeaua Docker.
 
@@ -33,7 +36,7 @@ Se pun în ecranul de variabile al aplicației. Poți obține valori generate (c
 4. `migrate` rulează o dată și iese cu 0; dacă panoul îl privește ca pe un serviciu căzut, exclude-l din verificările de sănătate. `app` și `worker` așteaptă terminarea lui (`service_completed_successfully`).
 5. **`auth.trustedProxyHops = 1`**: fără el, limitele de autentificare și înregistrare nu văd adresa clientului. Instalarea cu `install.sh` îl setează; într-un panou îl setezi tu, o singură dată, în «Setări» → «Securitate» → «Proxy-uri de încredere» = 1 (după crearea contului Owner). Verifică: sus pe acel ecran nu apare avertismentul «Aplicația nu vede adresa vizitatorilor».
 6. Un singur strat de proxy între client și aplicație (cel al panoului). Dacă mai pui unul în față (de exemplu Cloudflare), valoarea devine 2 și proxy-urile trebuie să adauge adresa în `X-Forwarded-For`.
-7. Contul Owner: în terminalul serverului,
+7. Contul Owner: în asistentul `https://<domeniu>/install` (cere `INSTALL_CODE`; vezi `INSTALARE.md` §5) sau, fără asistent, în terminalul serverului,
    ```bash
    docker compose -p <proiect> -f docker/docker-compose.prod.yml run --rm migrate node --import tsx /app/packages/core/scripts/admin-create.ts
    ```
