@@ -181,9 +181,7 @@ test("«Sistem» → «Actualizări»: versiunea, jurnalul, istoricul gol și in
 
   // pe build-ul de test nu există manifest de integritate (îl generează imaginea de producție): avertisment, nu eroare
   const integrity = page.locator("[data-integrity-status]");
-  await expect(integrity).toContainText(
-    /Fără manifest|Niciun fișier modificat|Nu s-a verificat încă/,
-  );
+  await expect(integrity).toContainText(/Fără manifest|Niciun fișier modificat|Neverificat/);
   await page.getByRole("button", { name: "Verifică acum" }).click();
   await expect(integrity).toContainText(/Verificat la/);
   await expect(page.getByRole("button", { name: "Verifică acum" })).toBeEnabled();
@@ -248,14 +246,11 @@ test("bloc CMS din extensie: apare în editor, se salvează, se publică și se 
     await expect(block.getByText(label, { exact: true }).first()).toBeVisible();
   }
   await block.getByLabel("Titlu", { exact: true }).fill(blockTitle);
-  await block.getByLabel("Număr", { exact: true }).fill("5");
+  // câmpul numeric se desenează ca alegere între minim și maxim declarate: o valoare în afara intervalului nici nu se poate alege
+  const count = block.getByLabel("Număr", { exact: true });
+  await expect(count.locator("option")).toHaveCount(9);
+  await count.selectOption("5");
   await block.getByLabel("Ton", { exact: true }).selectOption("cald");
-
-  // valoare invalidă (număr în afara intervalului): refuzată la salvare, cu mesajul la câmp
-  await block.getByLabel("Număr", { exact: true }).fill("12");
-  await page.getByRole("button", { name: "Salvează ciorna" }).click();
-  await expect(block.getByText("Alege un număr între 1 și 9.")).toBeVisible();
-  await block.getByLabel("Număr", { exact: true }).fill("5");
 
   await page.getByRole("button", { name: "Salvează ciorna" }).click();
   await expect(page.locator("[data-save-bar]").getByRole("status")).toHaveText(

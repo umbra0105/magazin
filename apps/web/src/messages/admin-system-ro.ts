@@ -106,13 +106,22 @@ export const adminSystemRo = {
       heading: "Integritatea fișierelor",
       description:
         "Compară fișierele de cod din imagine cu cele de la construire. E doar un avertisment: nu oprește niciodată magazinul. Un fișier modificat înseamnă că cineva a umblat în cod, în loc să folosească o extensie.",
+      /** Etichete SCURTE (pastila nu se rupe pe două rânduri); explicația stă în text normal, dedesubt. */
       status: {
         ok: "Niciun fișier modificat",
-        modified: "Avertisment: fișiere diferite de cele livrate",
+        modified: "Avertisment: fișiere modificate",
+        manifest_missing: "Fără manifest",
+        error: "Verificare imposibilă",
+        never: "Neverificat",
+      },
+      explain: {
+        ok: "Fișierele de cod coincid cu cele de la construirea imaginii.",
+        modified:
+          "Cineva a modificat codul din imagine, în loc să folosească o extensie. Magazinul merge în continuare; vezi fișierele de mai jos.",
         manifest_missing:
-          "Fără manifest de integritate (normal în dezvoltare; o imagine de producție îl conține)",
-        error: "Verificarea nu s-a putut face (manifest ilizibil)",
-        never: "Nu s-a verificat încă",
+          "Imaginile de producție conțin un manifest de integritate; în dezvoltare nu există, deci nu se poate compara nimic (nu e o eroare).",
+        error: "Manifestul de integritate nu se poate citi: nu s-a putut compara nimic.",
+        never: "Apasă «Verifică acum».",
       },
       checkedAt: (date: string) => `Verificat la ${date}`,
       total: (count: number) => `${count.toLocaleString("ro-RO")} de fișiere în manifest`,

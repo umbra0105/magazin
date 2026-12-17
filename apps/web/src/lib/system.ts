@@ -3,11 +3,10 @@
  * Nicio cerere de rețea: versiunea disponibilă vine din baza de date (scrisă de `update.sh --check`, dintr-un manifest local).
  */
 import { join, resolve } from "node:path";
-import { APP_VERSION } from "@ecom/config";
+import { APP_VERSION, compareSemver, isValidSemver } from "@ecom/config";
 import { readChangelog, readSystemState } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { extensionsState } from "@ecom/extensions";
-import { compareSemver, isValidSemver } from "@ecom/config";
 
 /** Rădăcina imaginii: `/app` în producție (serverul pornește de acolo), apps/web în dezvoltare. */
 const appRoot = (): string => resolve(process.cwd());

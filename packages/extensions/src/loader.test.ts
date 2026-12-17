@@ -273,7 +273,7 @@ describe("protecții de cale", () => {
   });
 
   it("o legătură în interiorul extensiei spre afară nu se urmează", async () => {
-    writeFileSync(join(outside, "out.mjs"), VALID_CODE);
+    writeFileSync(join(outside, "index.mjs"), VALID_CODE);
     const dir = writeExtension("x", {
       manifest: manifestFor("x", { entry: "lib/index.mjs" }),
       code: null as unknown as string,

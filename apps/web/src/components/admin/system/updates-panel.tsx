@@ -68,6 +68,7 @@ export function UpdatesPanel({ view }: { view: UpdatesView }) {
     });
 
   const statusText = integrity ? m.integrity.status[integrity.status] : m.integrity.status.never;
+  const statusKey = integrity ? integrity.status : "never";
   const statusTone = !integrity ? "neutral" : integrity.status === "ok" ? "success" : "warning";
 
   return (
@@ -169,6 +170,9 @@ export function UpdatesPanel({ view }: { view: UpdatesView }) {
               {integrity.total > 0 ? `; ${m.integrity.total(integrity.total)}` : ""}
             </span>
           ) : null}
+        </p>
+        <p className="text-body text-ink-secondary" data-integrity-explain>
+          {m.integrity.explain[statusKey]}
         </p>
         {integrity ? (
           <div className="flex flex-col gap-3" data-integrity-files>

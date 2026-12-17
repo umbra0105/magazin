@@ -1,0 +1,8 @@
+{
+  "name": "cazut-proba",
+  "version": "1.0.0",
+  "description": "Extensie DE PROBĂ ai cărei handleri aruncă sau agață: nu trebuie să afecteze comanda",
+  "core": { "min": "0.1.0" },
+  "entry": "index.mjs",
+  "hooks": { "events": ["order.placed", "order.paid"], "filters": [] }
+}
