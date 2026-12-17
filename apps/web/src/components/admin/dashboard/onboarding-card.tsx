@@ -48,7 +48,7 @@ export function OnboardingCard({ view }: { view: OnboardingView }) {
               data-status={step.status}
               className="flex flex-col gap-2 border-t border-line-subtle py-3 first:border-t-0 sm:flex-row sm:items-start sm:gap-4"
             >
-              <div className="flex flex-wrap items-center gap-1 sm:w-56 sm:shrink-0">
+              <div className="flex flex-wrap items-center gap-1 sm:w-44 sm:shrink-0">
                 <Badge variant={TONE[step.status]} dot>
                   {m.status[step.status]}
                 </Badge>

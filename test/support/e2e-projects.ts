@@ -49,7 +49,7 @@ export const globalStateSpecPattern = new RegExp(
  * La fel `security-settings.spec.ts` (Faza 18a): schimbă setări de autentificare (inclusiv proxy-urile de încredere).
  * Și `forms-activation.spec.ts` (Faza 18a): pornește flag-urile `reviews`, `wishlist` și `newsletter` și plasează comenzi.
  * Și `onboarding.spec.ts` (Faza 18d): ascunde lista «Primii pași» și confirmă memento-ul `APP_KEY`, setări comune Panoului oricui
- * (le șterge la început și la final).
+ * (le șterge la început și la final); la fel `faza18d-capturi.spec.ts`.
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "orders-offers.spec.ts",
@@ -63,6 +63,7 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "security-settings.spec.ts",
   "forms-activation.spec.ts",
   "onboarding.spec.ts",
+  "faza18d-capturi.spec.ts",
   "faza18a-capturi.spec.ts",
   "checkout-refusals.spec.ts",
   "content.spec.ts",
