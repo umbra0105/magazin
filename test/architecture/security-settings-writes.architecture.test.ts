@@ -30,6 +30,8 @@ const OTHER_WRITERS = [
   "packages/core/src/install/state.ts",
   // starea checklistului «Primii pași» (Faza 18d): scrie doar chei de sistem `onboarding.*`, doar Owner, cu audit
   "packages/core/src/onboarding/state.ts",
+  // starea sistemului (Faza 19): scrie doar chei de sistem `system.*` (versiune, istoric, cursor, integritate, mod sigur), cu audit
+  "packages/core/src/system/state.ts",
 ];
 
 const WRITE =

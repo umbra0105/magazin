@@ -10,6 +10,7 @@ import {
   Package,
   Percent,
   ScrollText,
+  Server,
   Settings,
   ShoppingCart,
   Users,
@@ -40,6 +41,7 @@ const ICONS: Record<AdminNavSectionId, LucideIcon> = {
   media: Images,
   reports: BarChart3,
   settings: Settings,
+  system: Server,
   audit: ScrollText,
 };
 
