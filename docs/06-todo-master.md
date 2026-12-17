@@ -758,6 +758,9 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] **AMÂNAT** — scripturi custom din setări (decizia utilizatorului, 2026-12-14): la cererea unui client, cu regulă de consimțământ; până atunci rămân CSS custom, GA4 cu acord și extensiile din Faza 19
 
 ## FAZA 19 — Extensii și actualizări 🔑
+
+> ID `19`, mod B, ramura `faza-19` (înregistrată la 2026-12-17; punctele detaliate se scriu la începutul fazei).
+
 - [ ] Registry de hooks (`on`, `filter`) în `packages/extensions`
 - [ ] Folder `/extensions` încărcat la boot, exclus din update
 - [ ] Override de componente prin registry
