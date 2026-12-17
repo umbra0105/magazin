@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { can } from "@ecom/core";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@ecom/ui";
+import { OnboardingCard } from "@/components/admin/dashboard/onboarding-card";
 import { StockAlertCards } from "@/components/admin/dashboard/stock-alert-cards";
 import { requireAdmin } from "@/lib/admin-page";
 import { getStockOverviewService } from "@/lib/inventory";
+import { loadOnboarding } from "@/lib/onboarding";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.dashboard;
@@ -23,10 +25,14 @@ async function loadStockAlerts(subject: Awaited<ReturnType<typeof requireAdmin>>
 
 export default async function AdminHomePage() {
   const subject = await requireAdmin();
-  const alerts = await loadStockAlerts(subject);
+  const [onboarding, alerts] = await Promise.all([
+    loadOnboarding(subject),
+    loadStockAlerts(subject),
+  ]);
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-title">{m.title}</h1>
+      {onboarding && <OnboardingCard view={onboarding} />}
       {alerts && <StockAlertCards alerts={alerts} />}
       <Card>
         <CardHeader>

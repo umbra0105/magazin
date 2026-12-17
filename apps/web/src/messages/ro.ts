@@ -13,6 +13,7 @@ import { adminInvoicingRo } from "./admin-invoicing-ro";
 import { adminReturnsRo } from "./admin-returns-ro";
 import { adminLoyaltyRo } from "./admin-loyalty-ro";
 import { adminSecurityRo } from "./admin-security-ro";
+import { adminOnboardingRo } from "./admin-onboarding-ro";
 import { installRo } from "./install-ro";
 import { adminShippingRo } from "./admin-shipping-ro";
 import { adminVouchersRo } from "./admin-vouchers-ro";
@@ -194,6 +195,7 @@ export const ro = {
     orders: adminOrdersRo,
     /** Livrare și AWB (Faza 12): textele stau în `admin-shipping-ro.ts`. */
     security: adminSecurityRo,
+    onboarding: adminOnboardingRo,
     shipping: adminShippingRo,
     /** Facturare (Faza 13): textele stau în `admin-invoicing-ro.ts`. */
     invoicing: adminInvoicingRo,
