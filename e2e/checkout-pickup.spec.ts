@@ -223,7 +223,7 @@ test.describe("ridicare fără adresa magazinului", () => {
     await setE2eSettings({ "company.address": storeAddress({ street: "", city: "" }) });
     await login(page, owner, "/admin/setari/cos");
     await expect(page.locator("[data-pickup-needs-address]")).toContainText(
-      "Ridicarea personală are nevoie de adresa firmei (setarea `company.address`; ecranul pentru datele firmei vine în Faza 13)",
+      "Ridicarea personală are nevoie de adresa firmei, pe care o completezi în «Setări» → «Datele firmei».",
     );
     await setE2eSettings({ "company.address": storeAddress() });
     await page.reload();

@@ -153,7 +153,7 @@ export const adminInvoicingRo = {
         "O pereche pe rând, «simbol din magazin = nume în SmartBill» (de exemplu «mp = mp»). Unitățile care lipsesc se trimit cu simbolul din magazin.",
       sendEmail: "SmartBill trimite factura clientului pe email",
       sendEmailHelp:
-        "Cere un server de email configurat în contul SmartBill. Oprit implicit: magazinul nu trimite singur factura PDF (clientul o primește din contul lui, în Faza 14).",
+        "Cere un server de email configurat în contul SmartBill. Oprit implicit: magazinul nu trimite singur factura PDF (clientul o primește din contul lui).",
       save: "Salvează textele",
       saved: "Salvat.",
       invalidUnits: "Fiecare rând are forma «simbol = nume», cu cel mult 40 de caractere.",

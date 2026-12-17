@@ -87,7 +87,7 @@ Poarta          Instalat = indicatorul «instalare încheiată» SAU există un 
 - **Fără migrații din browser.** Le rulează serviciul `migrate` al pachetului; asistentul arată doar câte sunt aplicate.
 - **Fără alegerea unui kit** (kiturile sunt la final, după Faza 22).
 - **Fără generare de chei în browser.** `APP_KEY` se generează la `install.sh`, nu se afișează și nu se descarcă din asistent; pagina de încheiere amintește să fie păstrată (fără ea, credențialele criptate devin ilizibile).
-- **Checklistul de «primii pași»** din panou rămâne în Faza 18d.
+- **Checklistul de «primii pași»** din panou: făcut în Faza 18d (cardul «Primii pași» din Panou).
 
 ### Detalii care contează
 
@@ -203,6 +203,21 @@ Un pachet proaspăt instalat, fără nicio setare, trebuie să:
 [ ] Aibă toate textele din UI-ul de admin într-un fișier de traduceri
 ```
 Un credit discret („Powered by X") e acceptabil, dar **fă-l dezactivabil din setări**.
+
+### Rezultatul auditului (Faza 18d, 2026-12-17)
+
+**Metoda:** o instalare proaspătă (bază nouă, doar migrată și cu seed-ul de bază, fără asistentul completat, fără date demo, fără setări), pornită din build-ul de producție cu `npm.cmd run dev:install-probe` (port propriu, bază de probă ștearsă la final); paginile vitrinei descărcate cu `curl` DUPĂ ce s-au șters din build paginile pre-randate și memoria cache de date (altfel prima cerere arată datele bazei cu care s-a făcut build-ul: vezi FINISAJE), apoi citite ca text (titlu, metadate, Open Graph, atribute `alt` și `aria-label`, legături, cuvinte englezești). Plus căutări în sursă și testul de arhitectură durabil `storefront-neutrality`. Nicio valoare reală (nume, domeniu, email) nu apare în teste, documente sau capturi.
+
+| Linia | Rezultat | Cum |
+| --- | --- | --- |
+| 1. Numele companiei, legături către site-ul propriu, emailuri către cineva | **trecut** (2026-12-17) | Nicio adresă externă scrisă în sursa vitrinei și a emailurilor în afara a trei excepții motivate (spațiu de nume XML, legătura «hartă» construită din adresa firmei din setări, încărcătorul GA4 cu ID din setări și cu acord); niciun email real, niciun `bcc` sau destinatar scris în cod; în HTML-ul randat, nicio legătură externă și niciun `mailto:`. Căutarea de termeni personali (`npm.cmd run dev:neutrality`) a fost pregătită, dar `local-data/neutralitate-termeni.txt` nu exista: nu s-au căutat termeni personali |
+| 2. Logo neutru, titlul «Magazin online», culori neutre | **trecut** (2026-12-17); favicon lipsă **inventariat în FINISAJE** | Titlul și `og:site_name` sunt «Magazin online», fără logo (antetul arată denumirea), culorile sunt cele ale presetului implicit; fără favicon și fără manifest (neutru). Emailurile și paginile legale folosesc denumirea din setări |
+| 3. Niciun ID de analytics hardcodat | **trecut** (2026-12-17) | Sursa, build-ul (282 de fișiere) și HTML-ul randat: doar modelul de câmp «G-XXXXXXXXXX»; GA4 se încarcă doar din setări și cu acord. Garda durabilă pică la un ID nou |
+| 4. Niciun text în engleză pentru clientul final | **trecut** (2026-12-17); un text vizibil trimitea la o fază: **reparat** în Faza 18d | Paginile vitrinei, 404, autentificare și formulare, metadate, `alt` și `aria-label`, emailurile și erorile de autentificare (mapate pe cod): nicio engleză. Două mesaje vizibile spuneau «în Faza 13/14»: corectate, cu testul `no-phase-references` scris întâi. 404-ul fără text în HTML: inventariat în FINISAJE |
+| 5. Textele adminului într-un fișier de traduceri | **inventariat în FINISAJE** (cel puțin ~25 de locuri scrise în cod); textul depășit «Faza 13» de la «Coș și transport»: **reparat** | Numărate euristic (text în JSX, atribute, mesaje de eroare din acțiuni); sunt în română. Lista exactă e în FINISAJE |
+| 6. Creditul «Powered by» dezactivabil din setări | **inventariat în FINISAJE** | `general.showPoweredBy` (implicit pornit) nu e citit de nicio pagină: pe o instalare proaspătă nu apare niciun credit, deci nu e nimic de oprit; un comutator acum ar fi un element mort. Nu s-a adăugat niciun credit |
+| 7. Un test de arhitectură durabil | **făcut** (2026-12-17) | `test/architecture/storefront-neutrality.architecture.test.ts`: pică la o adresă externă, la un email sau la un ID de analytics nou în sursa vitrinei și a emailurilor; 4 mutanți pe regulile lui, toți uciși |
+| 8. Rezultatul | **acest tabel** | Intrare în `docs/PROGRESS.md` și linii în `docs/FINISAJE.md` |
 
 ---
 

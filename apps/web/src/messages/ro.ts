@@ -510,7 +510,7 @@ export const ro = {
       pickup: "Ridicare personală de la sediu",
       pickupHelp: "Adresa sediului e cea din datele firmei. Ridicarea nu are cost de transport.",
       pickupNeedsAddress:
-        "Ridicarea personală are nevoie de adresa firmei (setarea `company.address`; ecranul pentru datele firmei vine în Faza 13). Până o completezi, ridicarea nu apare în checkout, chiar dacă e bifată.",
+        "Ridicarea personală are nevoie de adresa firmei, pe care o completezi în «Setări» → «Datele firmei». Până o completezi, ridicarea nu apare în checkout, chiar dacă e bifată.",
       pickupAddressIs: (address: string) => `Adresa de ridicare din setări: ${address}`,
       groundNotice: "Mesajul despre livrarea la nivelul solului",
       groundNoticeHelp: "Apare la alegerea metodei de livrare, în checkout.",
