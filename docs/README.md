@@ -5,7 +5,7 @@ Plan complet de arhitectură, liste, TODO și prompturi pentru Claude Code.
 **Model:** pachet instalabil — o instalare = un magazin, branding 100% din panoul de admin.
 **Piață:** România. **Nișă:** echipamente și accesorii pentru piscine. **Produse:** fizice + digitale (tutoriale video).
 **Prețuri:** un preț public unic, **cu TVA inclus (21%, o singură cotă)**, identic pentru toți. Trei tipuri de grup: *standard*; *Client fidel/VIP* (același preț minus 5% / 7%); *Partener 1/2/3* (preț de achiziție + adaos 12% / 17% / 21%, plafonat la prețul public). Procentele sunt editabile din admin. Niciun preț nu se ascunde. Vânzare doar în România.
-**Integrări:** Netopia + EuPlătesc · wootPRO + Sameday · SmartBill · Bunny Stream · eMAG (ulterior).
+**Integrări:** Netopia + EuPlătesc · wootPRO + Sameday · SmartBill · Bunny Stream · ~~eMAG (ulterior)~~ **anulat (decizia utilizatorului, 2026-12-17)**.
 
 ## Fișiere
 
@@ -22,7 +22,7 @@ Plan complet de arhitectură, liste, TODO și prompturi pentru Claude Code.
 | 09 | `09-preturi-si-parteneri.md` | 🔑 Prețuri, TVA, grupuri de clienți cu discount |
 | 10 | `10-decizii-deschise.md` | ✅ **Registru de decizii (toate luate) + verificări externe + întrebări pentru contabil** |
 | 11 | `11-produse-digitale.md` | 🔑 Tutoriale video: livrare, hosting, coș mixt, dreptul de retragere, TVA |
-| 12 | `12-emag-marketplace.md` | 🔑 eMAG: model de canale (de făcut ACUM), integrare completă (ulterior) |
+| 12 | `12-emag-marketplace.md` | 🔑 eMAG: model de canale (făcut în Faza 4), integrare completă **anulat (decizia utilizatorului, 2026-12-17)** |
 | 13 | `13-protocol-de-lucru.md` | 🔑 **Cum lucrezi cu Claude Code**: anunțuri, statusuri, jurnal de progres |
 | 14 | `14-loializare-si-vouchere.md` | Puncte de loialitate (1% cashback) și vouchere cadou cu sold |
 | 15 | `15-specific-nisa-piscine.md` | 🔑 Funcționalități generice cerute de nișă: transport greu, documente, fișă explodată |
@@ -43,7 +43,7 @@ Plan complet de arhitectură, liste, TODO și prompturi pentru Claude Code.
 6. **Un singur motor de prețuri**, în `packages/core/pricing`, apelat din PLP, PDP, coș, checkout și factură. Niciun calcul duplicat.
 7. **Trei statusuri pe comandă**, nu unul: `status`, `paymentStatus`, `fulfillmentStatus`.
 8. **Partea legală românească are consecințe în modelul de date**: Omnibus cere istoric de prețuri, GPSR cere câmpuri pe produs, e-Factura cere date de firmă complete, produsele digitale cer o bifă separată de renunțare la dreptul de retragere. Nu le lăsa pe final.
-9. **Pregătește modelul de canale acum, fă eMAG mai târziu.** O zi de muncă în Faza 4 (`ChannelListing`, `ean`, `Order.channelId`) te scutește de un retrofit brutal peste 3 luni.
+9. ~~**Pregătește modelul de canale acum, fă eMAG mai târziu.**~~ (eMAG **anulat (decizia utilizatorului, 2026-12-17)**; modelul de canale a rămas în schemă.) O zi de muncă în Faza 4 (`ChannelListing`, `ean`, `Order.channelId`) te scutește de un retrofit brutal peste 3 luni.
 10. **Bifa `manageStock`, exact ca în WooCommerce.** Setare globală + suprascriere per produs și per variantă. Când e stinsă: doar „în stoc / stoc epuizat", zero inventar. Ramură explicită în cod, nu simulare cu numere mari.
 11. **Protocolul de lucru din fișierul 13 e obligatoriu.** Fără el nu vei ști niciodată unde ești în proiect.
 12. **Voucherul cadou e o metodă de plată, nu o reducere.** Nu intră în motorul de prețuri și nu reduce baza de TVA. Cea mai frecventă greșeală la implementarea voucherelor.
@@ -75,7 +75,7 @@ Fundație → Setări & branding → Media → Catalog → Stoc → Design syste
 → Storefront → Prețuri & coș → Checkout → Plăți → Admin comenzi & email
 → AWB → Facturare → Cont client & retururi → Produse digitale → Grupuri de clienți
 → CMS → Marketing & SEO → Instalator → Extensii & update → Rapoarte
-→ Împachetare → Lansare → eMAG
+→ Împachetare → Lansare (→ Kituri → post-lansare; eMAG **anulat (decizia utilizatorului, 2026-12-17)**)
 ```
 
 Nu o schimba. Fiecare pas depinde direct de cel dinainte.
@@ -86,8 +86,8 @@ Nu o schimba. Fiecare pas depinde direct de cel dinainte.
 
 1. **Etapa 1** — Fazele 0-17: construiești și lansezi magazinul tău
 2. **Etapa 2** — Fazele 18, 19, 21: instalator, extensii, împachetare
-3. **Etapa 3** — Faza 22b: eMAG Marketplace
+3. **Etapa 3** — Kituri de temă, apoi post-lansare (fosta Fază 22b, eMAG Marketplace, **anulat (decizia utilizatorului, 2026-12-17)**)
 
 Nu construi instalatorul înainte să ai un magazin care vinde. Vei descoperi în primele două luni de operare zeci de lucruri pe care nu le anticipăm acum, și e mult mai ieftin să le repari într-o instalare decât în douăzeci.
 
-**Dar patru lucruri le faci din prima**, altfel Etapa 2 devine rescriere: zero hardcodare (setări în DB, Faza 2) · feature flags (Faza 2) · tabelele de canal pentru eMAG (Faza 4) · migrații curate și versionate (Faza 1).
+**Dar patru lucruri le faci din prima**, altfel Etapa 2 devine rescriere: zero hardcodare (setări în DB, Faza 2) · feature flags (Faza 2) · tabelele de canal (Faza 4; făcute pentru eMAG, **anulat (decizia utilizatorului, 2026-12-17)**) · migrații curate și versionate (Faza 1).

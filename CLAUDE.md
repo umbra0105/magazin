@@ -165,8 +165,12 @@ există `tenantId`. În schimb:
 
 ### Canale de vânzare (docs/12-emag-marketplace.md)
 
-- `Order.channelId` și `ChannelListing` există din Faza 4, chiar dacă eMAG vine
-  mai târziu. `ean` și `warrantyMonths` sunt obligatorii pe variantă.
+- **eMAG este **anulat (decizia utilizatorului, 2026-12-17)**: nu se construiește nicio integrare eMAG.** Codul și schema
+  (`SalesChannel`, `ChannelListing`, `ChannelCategoryMapping`, `Order.channelId`,
+  `packages/core/src/channels/`) rămân, nefolosite de o integrare; scoaterea lor ar fi
+  schimbare de schemă, decisă separat. Istoria deciziei rămâne în `docs/12`.
+- `Order.channelId` și `ChannelListing` există din Faza 4 (făcute pentru eMAG, acum anulat).
+  `ean` și `warrantyMonths` sunt obligatorii pe variantă.
 
 ### Bani și taxe
 

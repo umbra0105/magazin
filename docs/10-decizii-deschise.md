@@ -94,7 +94,7 @@ Toate deciziile proiectului, într-un singur loc. ✅ = decis · 🔴 = blocheaz
 | ✅ | Programarea instalării: **apel telefonic**, fără calendar |
 | ✅ | Vinzi **piese de schimb cu coduri de producător** → căutare exactă pe cod, cu index trigram |
 | ✅ | Facturare: **SmartBill** furnizor principal (cu e-Factura). *Propusă de Claude, confirmată de utilizator.* Oblio rămâne posibil mai târziu, prin aceeași interfață `InvoiceProvider`. Înainte de Faza 13 se citește documentația API curentă și se verifică (de utilizator, cu SmartBill) că abonamentul include acces API |
-| ✅ | **eMAG Marketplace**: DA, dar după lansarea magazinului propriu. Modelul de date se pregătește însă din Faza 4 |
+| ⛔ | **eMAG Marketplace**: era «DA, dar după lansarea magazinului propriu»; acum **anulat (decizia utilizatorului, 2026-12-17)**. Modelul de date pregătit din Faza 4 rămâne în schemă |
 
 ## Loialitate și vouchere: decizii din 2026-11-25
 | | Decizie |
@@ -156,10 +156,10 @@ Nu mai sunt decizii de luat. Astea sunt verificări externe — nu ține de cod,
 | 11 | **Jurnalul de audit vs. dreptul la ștergere (GDPR).** `audit_log.actorLabel` conține emailul unei persoane, iar jurnalul e doar de adăugare (trigger în DB, nu se poate șterge). Verifică temeiul legal, termenul de păstrare și ce se răspunde la o cerere de ștergere | Avocat | Înainte de lansare |
 | 5 | **Cele 14 întrebări de mai jos**: 11 au răspuns, 2 rămân 🟡 (#8, #9), #10 e rezolvată prin decizie de produs | Contabil | Faza 0 și Faza 13 |
 | 6 | **Suport pentru plăți recurente / tokenizare card** — cere-l explicit în contract, chiar dacă abonamentele vin în Val 2 | Netopia / EuPlătesc | La semnarea contractului |
-| 7 | **VPS cu IP fix** — obligatoriu pentru whitelist-ul eMAG | Furnizor VPS | Înainte de Faza 21 |
+| 7 | **VPS cu IP fix** — motivul eMAG (whitelist) a fost **anulat (decizia utilizatorului, 2026-12-17)**; rămâne o decizie pentru alte motive | Furnizor VPS | Înainte de Faza 21 |
 | 9 | **Acces API SmartBill.** Verifică cu SmartBill că abonamentul tău include acces API (fără el, nu putem emite facturi din magazin); citim documentația curentă înainte de implementare | Utilizator, cu SmartBill | Înainte de Faza 13 |
 | 10 | ✅ **Fișier exemplu de export SmartBill** („lista de mișcări produse"), pentru formatul importului de prețuri NIR (coloane, format dată, preț cu/fără TVA, mai multe intrări în aceeași zi). **Răspuns (2026-11-24):** fișier primit (`local-data/smartbill-miscari-produse.xls`, doar de referință). Coloane: Gestiune, Produs, Cod, Data, Tip document, Document, U.M., Intrari, Iesiri, Cost unitar, Intrari (valoare), Iesiri (valoare); data e text `zz/ll/aaaa`; «Cost unitar» e FĂRĂ TVA, cu 4 zecimale; contează doar rândurile cu Intrari > 0 (recepții); la mai multe intrări câștigă data cea mai recentă, iar la aceeași dată ultimul rând din fișier. Regulile complete: `06` Faza 15 | Utilizator | Înainte de Faza 15 |
-| 8 | **Documentația API eMAG curentă** — se schimbă, nu te baza pe memorie | eMAG | La Faza 22b |
+| 8 | ~~Documentația API eMAG curentă~~ — **anulat (decizia utilizatorului, 2026-12-17)**, Faza 22b a fost scoasă din plan | eMAG | — |
 
 # PARTEA III — Cele 14 întrebări pentru contabil
 
