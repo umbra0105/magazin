@@ -304,8 +304,9 @@ describe("permisiuni pe Postgres real: fără permisiune, cititorul nu se porne�
 });
 
 describe("ascunderea și memento-ul (Owner, cu audit, idempotent)", () => {
-  const auditRows = (tx: TestTx, action: string) =>
-    tx.auditLog.findMany({ where: { action }, orderBy: { createdAt: "asc" } });
+  // pe actorul testului (rânduri reale din E2E pot exista deja în ecom_test)
+  const auditRows = (tx: TestTx, action: string, actorId: string) =>
+    tx.auditLog.findMany({ where: { action, actorId }, orderBy: { createdAt: "asc" } });
 
   it("ascunderea: doar Owner; o scriere, un rând de audit; a doua oară nu scrie nimic", async () => {
     await world(async ({ tx, actions, readers }) => {
@@ -314,11 +315,11 @@ describe("ascunderea și memento-ul (Owner, cu audit, idempotent)", () => {
 
       await expect(actions.hide(admin)).rejects.toMatchObject({ code: "AUTH_FORBIDDEN" });
       expect((await readers.state()).hidden).toBe(false);
-      expect(await auditRows(tx, "onboarding.hide")).toHaveLength(0);
+      expect(await auditRows(tx, "onboarding.hide", admin.userId)).toHaveLength(0);
 
       expect(await actions.hide(owner)).toEqual({ changed: true });
       expect((await readers.state()).hidden).toBe(true);
-      const rows = await auditRows(tx, "onboarding.hide");
+      const rows = await auditRows(tx, "onboarding.hide", owner.userId);
       expect(rows).toHaveLength(1);
       expect(rows[0]).toMatchObject({
         actorId: owner.userId,
@@ -329,7 +330,7 @@ describe("ascunderea și memento-ul (Owner, cu audit, idempotent)", () => {
       });
 
       expect(await actions.hide(owner)).toEqual({ changed: false });
-      expect(await auditRows(tx, "onboarding.hide")).toHaveLength(1);
+      expect(await auditRows(tx, "onboarding.hide", owner.userId)).toHaveLength(1);
 
       // lista ascunsă dispare din Panou, pentru orice utilizator
       const view = await evaluateOnboarding(owner, {
@@ -354,7 +355,7 @@ describe("ascunderea și memento-ul (Owner, cu audit, idempotent)", () => {
       expect(await actions.confirmAppKeySaved(owner)).toEqual({ changed: true });
       expect((await readers.state()).appKeySavedAt).toBe(NOW.toISOString());
       expect(await actions.confirmAppKeySaved(owner)).toEqual({ changed: false });
-      const rows = await auditRows(tx, "onboarding.appkey_saved");
+      const rows = await auditRows(tx, "onboarding.appkey_saved", owner.userId);
       expect(rows).toHaveLength(1);
       // în jurnal nu intră nicio valoare: doar că s-a confirmat
       expect(rows[0]?.after).toEqual({ confirmed: true });
