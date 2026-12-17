@@ -695,7 +695,7 @@ Funcții OPȚIONALE, în spatele flag-urilor noi `merchantFeed` și `analytics` 
 
 ## FAZA 18 — Instalator și neutralitate white-label 🔑
 
-> Împărțită în patru sub-faze (decizia utilizatorului, 2026-12-14): **18a Securitate** (mod B), **18b Pachet de producție** (mod C), **18c Wizard `/install`** (mod B), **18d Checklist, neutralitate și CSV** (mod A). Sunt înregistrate `18a`, `18b` și `18c`; `18d` se înregistrează la pregătirea ei. Cele 23 de puncte dinaintea împărțirii sunt distribuite mai jos.
+> Împărțită în patru sub-faze (decizia utilizatorului, 2026-12-14): **18a Securitate** (mod B), **18b Pachet de producție** (mod C), **18c Wizard `/install`** (mod B), **18d Checklist, neutralitate și CSV** (mod A). Sunt înregistrate `18a`, `18b`, `18c` și `18d` (`18d` la 2026-12-17, modul A). Cele 23 de puncte dinaintea împărțirii sunt distribuite mai jos.
 
 ### FAZA 18a — Securitate (ID `18a`, mod B, ramura `faza-18a`)
 
@@ -746,10 +746,11 @@ Deciziile utilizatorului (2026-12-15 și 2026-12-16; `08-instalare-si-distributi
 - [x] Ciornele paginilor legale (nepublicate) și meniurile implicite, doar dacă lipsesc _(gata în 18c; confirmat de utilizator, 2026-12-17)_
 - [x] Date demo opționale, nebifate (5 categorii, circa 20 de produse), șterse printr-o singură acțiune din «Setări» → «Date demo» _(gata în 18c; confirmat de utilizator, 2026-12-17)_
 
-### FAZA 18d — Checklist de primi pași, audit de neutralitate, CSV (mod A, de înregistrat)
+### FAZA 18d — Checklist de primi pași, audit de neutralitate, CSV (ID `18d`, mod A, ramura `faza-18d`)
 
-- [ ] Notă: **tu faci instalările**, deci wizard-ul poate presupune un utilizator tehnic. Fără „prost-rezistență" extremă.
-- [ ] Checklist de onboarding în dashboard
+Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „prost-rezistență" extremă, dar mesaje umane, fără stack trace. Deciziile utilizatorului (2026-12-17): fără migrații, tabele sau coloane noi (starea nouă stă în `Setting`, în chei de sistem); fără permisiuni noi; checklistul doar citește starea și trimite spre ecranele existente; CI-ul nu se atinge; fără imagini Docker; fără credit «Powered by» nou.
+
+- [~] Checklist de onboarding în dashboard («Primii pași»): pași derivați din starea reală, cu permisiunea ecranului-țintă; se ascunde singur la final sau de Owner
 - [ ] **Audit de neutralitate**: parcurge checklist-ul din `08` §6, linie cu linie
 - [ ] ⚠️ **Verifică CSV-urile din aplicație (UTF-16LE cu BOM, TAB) pe un PC cu separatorul de listă «;»** (Windows în română): nu s-a putut încerca, mașina de dezvoltare are «,». Rulează `scripts/excel-csv-probe.ps1` și deschide cu dublu-click un export și un șablon: coloanele separate ȘI diacriticele corecte (necercetat). _(verificarea pe PC-ul cu separatorul «;» o face utilizatorul)_
 - [x] Editor de temă în admin cu preview live _(există din Faza 6, `Setări` → `Aspect`: `apps/web/src/app/(admin)/admin/setari/aspect/page.tsx` și `actions.ts`, `apps/web/src/components/admin/appearance/appearance-editor.tsx` și `appearance-preview.tsx` (preset, culori, fonturi, rază, logo, favicon, OG, antet, subsol, card, lățime, bară de anunț, CSS custom, previzualizare live))_
