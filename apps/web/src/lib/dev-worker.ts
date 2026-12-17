@@ -15,6 +15,7 @@ import {
   startOrderJobsFromEnv,
   startPaymentJobsFromEnv,
   startStockJobsFromEnv,
+  startExtensionJobsFromEnv,
 } from "@ecom/jobs";
 import { getLogger } from "@ecom/shared";
 
@@ -45,6 +46,10 @@ export function startDevEmailWorker(): void {
     startVoucherJobsFromEnv();
     startBlogJobsFromEnv();
     startContactJobsFromEnv();
+    // extensiile de comportament (Faza 19): se încarcă în instrumentare, înainte de acest apel; fără extensii nu pornește nimic
+    void startExtensionJobsFromEnv().catch((error: unknown) =>
+      getLogger().warn({ err: error }, "joburile extensiilor nu au pornit"),
+    );
     getLogger().info(
       {
         queues: ["emails", "media", "product-import", "nir-import", "product-import-images"],

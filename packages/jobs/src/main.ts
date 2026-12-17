@@ -25,6 +25,7 @@ import { startInvoiceJobsFromEnv } from "./invoice-jobs";
 import { startOrderEmailJobsFromEnv } from "./order-email-jobs";
 import { startAbandonedCartJobsFromEnv } from "./abandoned-cart-jobs";
 import { startReviewJobsFromEnv } from "./review-jobs";
+import { startExtensionJobsFromEnv } from "./extension-events";
 
 try {
   process.loadEnvFile(new URL("../../../.env", import.meta.url));
@@ -55,6 +56,8 @@ const blogJobs = startBlogJobsFromEnv();
 const contactJobs = startContactJobsFromEnv();
 const reviewJobs = startReviewJobsFromEnv();
 const abandonedCartJobs = startAbandonedCartJobsFromEnv();
+// extensiile de comportament (Faza 19): fără extensii care ascultă evenimente, nu pornește nimic
+const extensionJobs = await startExtensionJobsFromEnv();
 logger.info(
   {
     queues: [
@@ -93,6 +96,7 @@ async function shutdown(signal: string): Promise<void> {
     await paymentJobs.close();
     await invoiceJobs.close();
     await orderEmailJobs.close();
+    await extensionJobs.close();
     await Promise.all([
       email.close(),
       media.close(),

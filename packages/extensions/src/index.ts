@@ -17,9 +17,20 @@ export {
 export type { ExtensionManifest } from "./manifest";
 export {
   extensionsState,
+  installExtensions,
+  resetExtensionsForTests,
   hasAnyExtension,
   isExtensionRuntimeError,
   MAX_CONSECUTIVE_FAILURES,
 } from "./registry";
-export type { DisabledExtension, DisableCode, LoadedExtension, LoadReport } from "./registry";
+export type {
+  EventRegistration,
+  FilterRegistration,
+  DisabledExtension,
+  DisableCode,
+  LoadedExtension,
+  LoadReport,
+} from "./registry";
 export { hasSensitiveKey } from "./guard";
+export { bootExtensions } from "./boot";
+export type { BootOptions } from "./boot";

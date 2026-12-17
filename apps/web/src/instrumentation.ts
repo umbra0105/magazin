@@ -9,6 +9,9 @@ export async function register() {
     // Avertismente de configurare (de ex. producție fără proxy de încredere); niciodată o oprire.
     const { runStartupChecks } = await import("./lib/startup-checks");
     await runStartupChecks();
+    // Extensiile de comportament (Faza 19): încărcate o dată, din folderul montat doar-citire; o eroare nu oprește pornirea.
+    const { bootWebExtensions } = await import("./lib/extensions-boot");
+    await bootWebExtensions();
     // Doar în dezvoltare: workerul de emailuri rulează în procesul serverului (`pnpm dev:web`).
     if (process.env.NODE_ENV === "development") {
       const { startDevEmailWorker } = await import("./lib/dev-worker");

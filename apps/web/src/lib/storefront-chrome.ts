@@ -41,6 +41,7 @@ import {
   withLegalLinks,
   type HeaderSlots,
 } from "./storefront-chrome-rules";
+import { applyChromeFilters } from "./storefront-extensions";
 
 /** Nivelurile de categorii din meniu: rădăcini, subcategorii, sub-subcategorii (mai adânc nu se afișează în meniu). */
 const MENU_LEVELS = 3;
@@ -115,7 +116,7 @@ export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
     loadThirdPartyScripts(),
     loadAnalytics(),
   ]);
-  return {
+  return applyChromeFilters({
     ...base,
     announcement: chromeAnnouncement(base.announcement, banner),
     menus: { ...menus, "footer-legal": withLegalLinks(menus["footer-legal"], legalPages) },
@@ -123,7 +124,7 @@ export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
     privacyPolicyHref: publishedLegalHref(legalPages, "privacy"),
     thirdPartyScripts: [...scripts, ...analytics.scripts],
     analytics: analytics.config,
-  };
+  });
 }
 
 /** Cadrul cu valorile implicite din registru, fără bază de date. */
