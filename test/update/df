@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# `df -Pk` fals pentru testele update.sh: spațiul liber vine din FAKE_DF_KB
+printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\nfake 100000000 1 %s 1%% /\n' "${FAKE_DF_KB:-50000000}"

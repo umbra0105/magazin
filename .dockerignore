@@ -68,6 +68,9 @@ scripts/measure-rss.mjs
 scripts/install.sh
 scripts/backup.sh
 scripts/restore.sh
+scripts/update.sh
+scripts/release-pack.sh
+scripts/dev-update-probe.sh
 scripts/lib
 scripts/excel-csv-probe.ps1
 vitest.config.mts

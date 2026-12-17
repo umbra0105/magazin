@@ -49,10 +49,9 @@ services:
 
   # Rulează o dată la fiecare pornire a stivei: migrările, apoi seed-ul de bază (idempotent).
   migrate:
-    build:
-      context: ..
-      dockerfile: Dockerfile
-      target: worker
+    # aceeași imagine ca worker-ul (construită o singură dată, la `worker`); eticheta «current» o mută `update.sh` (Faza 19)
+    image: ${ECOM_IMAGE_PREFIX:-ecom}-worker:current
+    pull_policy: never
     restart: "no"
     command:
       [
@@ -76,6 +75,9 @@ services:
       - backend
 
   app:
+    # eticheta «current» e versiunea care rulează; `update.sh` păstrează versiunea veche ca «rollback» (Faza 19)
+    image: ${ECOM_IMAGE_PREFIX:-ecom}-app:current
+    pull_policy: never
     build:
       context: ..
       dockerfile: Dockerfile
@@ -97,8 +99,13 @@ services:
       # proxy cu TLS, adresa din cerere ar fi https://, pe care serverul HTTP nu o servește (apps/web/src/lib/internal-origin.ts).
       INTERNAL_APP_ORIGIN: http://127.0.0.1:3000
       SENTRY_DSN: ${SENTRY_DSN}
+      # extensiile de comportament (Faza 19): folderul montat doar-citire, mai jos
+      EXTENSIONS_DIR: /app/extensions
     volumes:
       - storage_data:/app/storage
+      # Personalizările clientului: doar citire, niciodată modificate de actualizare. Mod sigur fără extensii: scoate linia
+      # aceasta din ambele servicii (app și worker) și repornește (docs/EXTENSII.md).
+      - ${ECOM_EXTENSIONS_DIR:-../extensions}:/app/extensions:ro
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -121,6 +128,8 @@ services:
       retries: 4
 
   worker:
+    image: ${ECOM_IMAGE_PREFIX:-ecom}-worker:current
+    pull_policy: never
     build:
       context: ..
       dockerfile: Dockerfile
@@ -136,8 +145,10 @@ services:
       STORAGE_DRIVER: local
       STORAGE_LOCAL_PATH: /app/storage
       SENTRY_DSN: ${SENTRY_DSN}
+      EXTENSIONS_DIR: /app/extensions
     volumes:
       - storage_data:/app/storage
+      - ${ECOM_EXTENSIONS_DIR:-../extensions}:/app/extensions:ro
     depends_on:
       migrate:
         condition: service_completed_successfully

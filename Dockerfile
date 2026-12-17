@@ -83,6 +83,14 @@ COPY --from=build --chown=node:node /app/apps/web/.next/standalone/apps/web/.nex
 COPY --from=build --chown=node:node /app/apps/web/.next/static ./apps/web/.next/static
 RUN mkdir -p /app/storage /app/apps/web/.next/cache \
   && chown node:node /app/storage /app/apps/web/.next /app/apps/web/.next/cache
+# Jurnalul de modificări (îl citește ecranul «Actualizări») și manifestul de integritate al fișierelor de cod (Faza 19): sume
+# SHA-256 generate AICI, pe structura finală a imaginii. Verificarea de la rulare doar AVERTIZEAZĂ; excluse: extensions/, storage/, .env
+COPY --from=build /app/CHANGELOG.md ./CHANGELOG.md
+COPY --from=build /app/scripts/generate-integrity-manifest.mjs /tmp/generate-integrity-manifest.mjs
+COPY --from=build /app/packages/config/src/version.ts /tmp/version.ts
+RUN node /tmp/generate-integrity-manifest.mjs --root /app \
+    --version "$(sed -n 's/.*APP_VERSION = "\(.*\)";.*/\1/p' /tmp/version.ts)" --out /app/integrity.json \
+  && rm /tmp/generate-integrity-manifest.mjs /tmp/version.ts
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=10s --start-period=30s --retries=4 \

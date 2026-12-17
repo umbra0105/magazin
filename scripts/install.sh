@@ -147,6 +147,8 @@ if [ "$WRITE_ENV_ONLY" -eq 1 ]; then
 fi
 
 require_docker
+# Folderul extensiilor (Faza 19), gol: îl creăm noi, ca Docker să nu îl creeze ca root la montare
+mkdir -p "$(extensions_dir)"
 if [ "$SKIP_BUILD" -eq 0 ]; then
   info "Construiesc imaginile (pe un server mic poate dura și poate cere swap; vezi docs/package/BUILD-MEMORIE.md)..."
   compose build app

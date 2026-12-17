@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copie de siguranță: baza de date ȘI volumul de fișiere (imagini, documente), într-o singură arhivă verificată.
+# Copie de siguranță: baza de date, volumul de fișiere (imagini, documente) ȘI folderul extensiilor, într-o singură arhivă verificată.
 # APP_KEY se păstrează SEPARAT de arhivă, într-un fișier propriu: fără ea, credențialele criptate din bază devin ilizibile.
 set -euo pipefail
 # shellcheck source=lib/package-common.sh
@@ -11,17 +11,20 @@ Folosire: scripts/backup.sh [opțiuni]
 
   --out DIR                unde se scrie arhiva (implicit ./backups)
   --key-out DIR            unde se scrie fișierul cu APP_KEY, SEPARAT de arhivă (implicit ./backups/chei)
+  --extensions-dir DIR     folderul extensiilor clientului (implicit ./extensions)
   --project NUME           proiectul Compose (implicit «ecom»)
   --env-file CALE          fișierul .env (implicit docker/.env)
   --compose-file CALE      un fișier Compose în plus (probe locale); se poate repeta
   --help                   acest mesaj
 
-Stiva trebuie să ruleze. Redis (sesiuni, cozi) nu intră în copie: se reface singur.
+Baza de date trebuie să ruleze. Aplicația poate fi pornită sau oprită (la o actualizare, update.sh o oprește înainte de copie).
+Redis (sesiuni, cozi) nu intră în copie: se reface singur.
 TEXT
 }
 
 OUT="$ROOT/backups"
 KEY_OUT=""
+EXT_DIR=""
 while [ $# -gt 0 ]; do
   if common_option "$@"; then
     shift "$SHIFT_BY"
@@ -38,6 +41,11 @@ while [ $# -gt 0 ]; do
       KEY_OUT="$2"
       shift 2
       ;;
+    --extensions-dir)
+      [ $# -ge 2 ] || fail "--extensions-dir cere o valoare"
+      EXT_DIR="$2"
+      shift 2
+      ;;
     --help | -h)
       usage
       exit 0
@@ -46,6 +54,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$KEY_OUT" ] || KEY_OUT="$OUT/chei"
+[ -n "$EXT_DIR" ] || EXT_DIR="$(extensions_dir)"
 
 require_docker
 [ -f "$ENV_FILE" ] || fail "Nu găsesc $ENV_FILE. Dă calea cu --env-file."
@@ -54,7 +63,6 @@ if [ -z "$APP_KEY" ]; then
   fail "APP_KEY lipsește din $ENV_FILE."
 fi
 compose ps --format '{{.Service}}={{.State}}' | grep -qx 'postgres=running' || fail "Baza de date nu rulează. Pornește stiva înainte de copie."
-compose ps --format '{{.Service}}={{.State}}' | grep -qx 'app=running' || fail "Aplicația nu rulează (volumul de fișiere se citește prin ea). Pornește stiva."
 
 umask 077
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
@@ -68,20 +76,34 @@ compose exec -T postgres pg_dump -U ecom -d ecom -Fc >"$WORK/db.dump"
 compose exec -T postgres pg_restore --list <"$WORK/db.dump" >/dev/null || fail "Copia bazei de date nu se poate citi (pg_restore --list a eșuat)."
 
 info "Copiez fișierele (volumul /app/storage)..."
-compose exec -T app tar -C /app/storage -cf - . >"$WORK/storage.tar"
+# volumul se citește prin aplicație; dacă aplicația e oprită (actualizare), prin un container de unică folosință, fără dependențe
+if compose ps --format '{{.Service}}={{.State}}' | grep -qx 'app=running'; then
+  compose exec -T app tar -C /app/storage -cf - . >"$WORK/storage.tar"
+else
+  compose run --rm --no-deps -T app tar -C /app/storage -cf - . >"$WORK/storage.tar"
+fi
 host_tar -tf "$WORK/storage.tar" >/dev/null || fail "Copia fișierelor nu se poate citi."
+
+info "Copiez folderul extensiilor ($EXT_DIR)..."
+if [ -d "$EXT_DIR" ]; then
+  host_tar -C "$EXT_DIR" -cf "$WORK/extensions.tar" .
+else
+  host_tar -cf "$WORK/extensions.tar" --files-from /dev/null
+fi
+host_tar -tf "$WORK/extensions.tar" >/dev/null || fail "Copia extensiilor nu se poate citi."
 
 {
   printf 'copie=ecom\n'
   printf 'creata_utc=%s\n' "$STAMP"
   printf 'proiect=%s\n' "$PROJECT"
   printf 'db.dump.sha256=%s\n' "$(sha256_of "$WORK/db.dump")"
+  printf 'extensions.tar.sha256=%s\n' "$(sha256_of "$WORK/extensions.tar")"
   printf 'storage.tar.sha256=%s\n' "$(sha256_of "$WORK/storage.tar")"
 } >"$WORK/MANIFEST.txt"
 
 ARCHIVE="$OUT/ecom-backup-$STAMP.tar.gz"
-host_tar -C "$WORK" -czf "$ARCHIVE" db.dump storage.tar MANIFEST.txt
-host_tar -tzf "$ARCHIVE" | sort | tr '\n' ' ' | grep -qx 'MANIFEST.txt db.dump storage.tar ' || fail "Arhiva $ARCHIVE nu conține exact cele trei fișiere așteptate."
+host_tar -C "$WORK" -czf "$ARCHIVE" db.dump extensions.tar storage.tar MANIFEST.txt
+host_tar -tzf "$ARCHIVE" | sort | tr '\n' ' ' | grep -qx 'MANIFEST.txt db.dump extensions.tar storage.tar ' || fail "Arhiva $ARCHIVE nu conține exact cele patru fișiere așteptate."
 printf '%s  %s\n' "$(sha256_of "$ARCHIVE")" "$(basename "$ARCHIVE")" >"$ARCHIVE.sha256"
 
 KEY_FILE="$KEY_OUT/app-key-$STAMP.txt"
@@ -89,6 +111,7 @@ printf '%s\n' "$APP_KEY" >"$KEY_FILE"
 chmod 600 "$KEY_FILE" 2>/dev/null || true
 
 info ""
+info "ARHIVA=$ARCHIVE"
 info "Copie gata și verificată: $ARCHIVE"
 info "Suma de control:          $ARCHIVE.sha256"
 info ""
