@@ -14,7 +14,9 @@
 
 **Zona e S1 (revenirea automată și restaurarea):** nu s-a atins logica de revenire, de restaurare sau de copiere, doar felul în care se citește starea serviciilor. Fără migrații, fără schimbări de schemă, permisiuni sau dependențe; `.github/workflows/`, `audit_log` și `docs/AUTONOM-APROBARI.md` neatinse. Dev serverul nu trebuie repornit (nu s-a schimbat codul aplicației).
 
-**De unde reiau:** codul și documentul sunt gata pe `faza-corectie-19`; urmează `verify:full` pe codul final, push, PR draft, CI verde. Îmbinarea: vezi mesajul către utilizator (poarta cere o mini-fază de corecție înregistrată de utilizator în `phases.ts` și `docs/20`).
+**Înregistrarea (decizia utilizatorului, 2026-12-18):** mini-fază de corecție `corectie-19`, modul A, ramura `faza-corectie-19`, cu poartă după «Am verificat, continuă. CI e verde.»; înregistrată într-un commit separat (`scripts/autonom/phases.ts`, `test/autonom/phases.test.ts`, rândul din tabelul din `docs/20`; testele din `test/autonom` au picat fără intrare și trec cu ea).
+
+**De unde reiau:** codul, documentele și înregistrarea sunt gata pe `faza-corectie-19`; rămân `verify:full` pe codul final (o singură dată), push, PR draft, CI verde (nu se reiau joburi). Poarta reală (`gate:merge -- --faza corectie-19`, mai întâi `--dry-run`) rulează abia după «Am verificat, continuă. CI e verde.» de la utilizator; `docs/AUTONOM-APROBARI.md` nu se atinge.
 
 ## 2026-12-18 · Sesiunea 62 · Faza 19 (mod B, ramura faza-19) — scoaterea extensiilor, păstrarea actualizărilor
 
