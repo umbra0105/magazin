@@ -29,6 +29,21 @@ prefix() { printf '%s' "${ECOM_IMAGE_PREFIX:-ecom}"; }
 read_state() { [ -f "$dir/$1" ] && cat "$dir/$1" || printf '%s' "${2:-}"; }
 write_state() { printf '%s' "$2" >"$dir/$1"; }
 empty_tar() { tar -cf - --files-from /dev/null; }
+# Liniile unei liste («compose ps»). Implicit, o singură scriere. Cu FAKE_PS_SPLIT=1, fiecare linie e o scriere separată, cu o pauză
+# între ele, ca un program Go care scrie linie cu linie: un `grep -q` din scripturi iese la prima potrivire, iar scriitorul primește
+# SIGPIPE; sub `set -o pipefail` conducta pare căzută deși linia căutată a fost găsită.
+emit_lines() {
+  local line first=1
+  if [ -z "${FAKE_PS_SPLIT:-}" ]; then
+    printf '%s\n' "$@"
+    return 0
+  fi
+  for line in "$@"; do
+    [ "$first" -eq 1 ] || sleep 0.2
+    first=0
+    printf '%s\n' "$line"
+  done
+}
 
 health() {
   local running
@@ -135,18 +150,17 @@ case "$cmd" in
     case "$*" in
       *.Health*)
         if [ -n "$(read_state running_app)" ]; then
-          printf 'postgres=healthy\nredis=healthy\napp=healthy\nworker=healthy\n'
+          emit_lines postgres=healthy redis=healthy app=healthy worker=healthy
         else
-          printf 'postgres=healthy\nredis=healthy\napp=\nworker=\n'
+          emit_lines postgres=healthy redis=healthy app= worker=
         fi
         exit 0
         ;;
     esac
-    # o singură scriere: grep -q din scripturi poate închide conducta imediat după primul rând
     if [ -n "$(read_state running_app)" ]; then
-      printf 'postgres=running\nredis=running\napp=running\nworker=running\n'
+      emit_lines postgres=running redis=running app=running worker=running
     else
-      printf 'postgres=running\nredis=running\napp=exited\nworker=exited\n'
+      emit_lines postgres=running redis=running app=exited worker=exited
     fi
     exit 0
     ;;
