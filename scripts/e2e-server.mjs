@@ -37,19 +37,6 @@ const root = process.cwd();
 const webDir = resolve(root, "apps", "web");
 const nextBin = resolve(webDir, "node_modules/next/dist/bin/next");
 
-// Extensiile de interfață din fixture-urile de test (Faza 19): înlocuirea unui card și un bloc de probă, incluse la build ca într-o
-// imagine a unui client. Fără această variabilă, harta e goală. NU e folderul `extensions/` din depozit.
-const generated = spawnSync(
-  process.execPath,
-  [resolve(root, "scripts", "generate-extension-ui.mjs")],
-  {
-    cwd: root,
-    stdio: "inherit",
-    env: { ...env, ECOM_EXTENSIONS_SOURCE: resolve(root, "test", "fixtures", "extensions") },
-  },
-);
-if (generated.status !== 0) process.exit(generated.status ?? 1);
-
 const started = Date.now();
 const build = spawnSync(process.execPath, [nextBin, "build"], {
   cwd: webDir,

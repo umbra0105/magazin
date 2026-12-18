@@ -17,7 +17,7 @@ import {
 
 describe("update.sh: pe docker fals", () => {
   it(
-    "succes: versiune nouă, imagini marcate, copie, ordine corectă, .env și extensiile neatinse",
+    "succes: versiune nouă, imagini marcate, copie, ordine corectă, .env neatins",
     { timeout: TIMEOUT },
     () => {
       expectAll(successScenario(fresh()));
@@ -57,17 +57,17 @@ describe("update.sh: reguli statice", () => {
     expect(script).not.toMatch(/docker\s+(pull|push|login|build)|compose\s+(pull|push|build)/);
   });
 
-  it("nu scrie în .env, extensions/ sau storage și nu șterge nimic în afară de folderul temporar", () => {
+  it("nu scrie în .env sau storage și nu șterge nimic în afară de folderul temporar", () => {
     const script = text().replace(/^\s*#.*$/gm, "");
     expect(script).not.toMatch(/>>?\s*"?\$\{?ENV_FILE/);
-    expect(script).not.toMatch(/extensions_dir|EXT_DIR|\/app\/storage/);
+    expect(script).not.toMatch(/\/app\/storage/);
     expect(script).not.toMatch(/\bfind\b[^\n]*-delete|\bdocker\s+volume|\bdown\b|\s-v\b/);
     const removals = script.match(/\brm\s+-[a-zA-Z]*\s+[^\n]*/g) ?? [];
     expect(removals).toEqual(['rm -rf "$WORK"']);
   });
 
-  it("revenirea folosește --keep-env și --no-extensions (nu rescrie .env și nu atinge extensiile)", () => {
-    expect(text()).toMatch(/restore\.sh"[^\n]*--keep-env --no-extensions --yes/);
+  it("revenirea folosește --keep-env (nu rescrie .env)", () => {
+    expect(text()).toMatch(/restore\.sh"[^\n]*--keep-env --yes/);
   });
 
   it("nu folosește `set +e` și nu are parole în argumente", () => {

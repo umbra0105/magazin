@@ -48,11 +48,6 @@ image_prefix() {
   printf '%s' "$PROJECT" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9_.-' '-'
 }
 
-# folderul extensiilor clientului, pe gazdă (montat doar-citire în aplicație și în worker; nu se atinge la actualizare)
-extensions_dir() {
-  printf '%s' "${ECOM_EXTENSIONS_DIR:-$ROOT/extensions}"
-}
-
 # docker compose pe proiectul ales, din rădăcina depozitului; stdin și stdout trec neschimbate
 compose() {
   local args=(-p "$PROJECT")

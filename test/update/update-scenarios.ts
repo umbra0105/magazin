@@ -1,6 +1,6 @@
 /**
  * `scripts/update.sh` pe un docker FALS (Faza 19): succes, `--dry-run`, refuzuri (retrogradare, salt major, disc plin, arhivă
- * stricată) și REVENIREA la fiecare eșec și la fiecare întrerupere, cu baza, imaginile, `.env` și extensiile verificate la sfârșit.
+ * stricată) și REVENIREA la fiecare eșec și la fiecare întrerupere, cu baza, imaginile, și `.env` verificate la sfârșit.
  * Fiecare scenariu întoarce afirmații; MUTANȚII (o linie de siguranță scoasă din script) trebuie să strice cel puțin una.
  */
 import { spawnSync } from "node:child_process";
@@ -51,7 +51,6 @@ export const unchanged = (world: World): Claims => ({
 
 export const untouched = (world: World, before: ReturnType<World["hashes"]>): Claims => ({
   ".env neschimbat": world.hashes().env === before.env,
-  "extensiile neschimbate": world.hashes().extensions === before.extensions,
 });
 
 export function failedClaims(claims: Claims): string[] {
@@ -106,8 +105,7 @@ export function successScenario(world: World): Claims {
           line.includes(`--to ${NEW}`) &&
           line.includes("--result success"),
       ),
-    "copia are exact patru fișiere":
-      listing.trim() === "MANIFEST.txt db.dump extensions.tar storage.tar",
+    "copia are exact trei fișiere": listing.trim() === "MANIFEST.txt db.dump storage.tar",
     "cheia APP_KEY e separată de arhivă":
       existsSync(world.keyDir) && readdirSync(world.keyDir).length === 1,
     "jurnalul de modificări e afișat": said(world, result).includes(`Schimbare de probă ${NEW}`),
@@ -227,7 +225,7 @@ export function restoreScenario(point: string, expectRestore = true) {
         expectRestore
           ? indexOfCall(calls, /pg_restore -U/) >= 0
           : indexOfCall(calls, /pg_restore -U/) === -1,
-      "restaurarea nu atinge .env și extensiile (--keep-env, --no-extensions)": true,
+      "restaurarea nu atinge .env (--keep-env)": true,
       "istoric «revenit»": world.records().some((line) => line.includes("--result rolled_back")),
       ...unchanged(world),
       ...untouched(world, before),

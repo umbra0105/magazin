@@ -26,8 +26,6 @@ SAMPLER=$!
 
 (cd packages/db && node node_modules/prisma/build/index.js migrate deploy >/dev/null)
 node --import tsx packages/core/scripts/seed.ts >/dev/null
-# extensiile de interfață ale clientului (Faza 19): înlocuirile de componente din extensions/overrides, dacă există (altfel harta rămâne goală)
-node scripts/generate-extension-ui.mjs
 # fără lint (îl face CI-ul): build-ul cere mai puțină memorie pe server
 (cd apps/web && node node_modules/next/dist/bin/next build --no-lint)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copie de siguranță: baza de date, volumul de fișiere (imagini, documente) ȘI folderul extensiilor, într-o singură arhivă verificată.
+# Copie de siguranță: baza de date ȘI volumul de fișiere (imagini, documente), într-o singură arhivă verificată.
 # APP_KEY se păstrează SEPARAT de arhivă, într-un fișier propriu: fără ea, credențialele criptate din bază devin ilizibile.
 set -euo pipefail
 # shellcheck source=lib/package-common.sh
@@ -11,7 +11,6 @@ Folosire: scripts/backup.sh [opțiuni]
 
   --out DIR                unde se scrie arhiva (implicit ./backups)
   --key-out DIR            unde se scrie fișierul cu APP_KEY, SEPARAT de arhivă (implicit ./backups/chei)
-  --extensions-dir DIR     folderul extensiilor clientului (implicit ./extensions)
   --project NUME           proiectul Compose (implicit «ecom»)
   --env-file CALE          fișierul .env (implicit docker/.env)
   --compose-file CALE      un fișier Compose în plus (probe locale); se poate repeta
@@ -24,7 +23,6 @@ TEXT
 
 OUT="$ROOT/backups"
 KEY_OUT=""
-EXT_DIR=""
 while [ $# -gt 0 ]; do
   if common_option "$@"; then
     shift "$SHIFT_BY"
@@ -41,11 +39,6 @@ while [ $# -gt 0 ]; do
       KEY_OUT="$2"
       shift 2
       ;;
-    --extensions-dir)
-      [ $# -ge 2 ] || fail "--extensions-dir cere o valoare"
-      EXT_DIR="$2"
-      shift 2
-      ;;
     --help | -h)
       usage
       exit 0
@@ -54,7 +47,6 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$KEY_OUT" ] || KEY_OUT="$OUT/chei"
-[ -n "$EXT_DIR" ] || EXT_DIR="$(extensions_dir)"
 
 require_docker
 [ -f "$ENV_FILE" ] || fail "Nu găsesc $ENV_FILE. Dă calea cu --env-file."
@@ -84,26 +76,17 @@ else
 fi
 host_tar -tf "$WORK/storage.tar" >/dev/null || fail "Copia fișierelor nu se poate citi."
 
-info "Copiez folderul extensiilor ($EXT_DIR)..."
-if [ -d "$EXT_DIR" ]; then
-  host_tar -C "$EXT_DIR" -cf "$WORK/extensions.tar" .
-else
-  host_tar -cf "$WORK/extensions.tar" --files-from /dev/null
-fi
-host_tar -tf "$WORK/extensions.tar" >/dev/null || fail "Copia extensiilor nu se poate citi."
-
 {
   printf 'copie=ecom\n'
   printf 'creata_utc=%s\n' "$STAMP"
   printf 'proiect=%s\n' "$PROJECT"
   printf 'db.dump.sha256=%s\n' "$(sha256_of "$WORK/db.dump")"
-  printf 'extensions.tar.sha256=%s\n' "$(sha256_of "$WORK/extensions.tar")"
   printf 'storage.tar.sha256=%s\n' "$(sha256_of "$WORK/storage.tar")"
 } >"$WORK/MANIFEST.txt"
 
 ARCHIVE="$OUT/ecom-backup-$STAMP.tar.gz"
-host_tar -C "$WORK" -czf "$ARCHIVE" db.dump extensions.tar storage.tar MANIFEST.txt
-host_tar -tzf "$ARCHIVE" | sort | tr '\n' ' ' | grep -qx 'MANIFEST.txt db.dump extensions.tar storage.tar ' || fail "Arhiva $ARCHIVE nu conține exact cele patru fișiere așteptate."
+host_tar -C "$WORK" -czf "$ARCHIVE" db.dump storage.tar MANIFEST.txt
+host_tar -tzf "$ARCHIVE" | sort | tr '\n' ' ' | grep -qx 'MANIFEST.txt db.dump storage.tar ' || fail "Arhiva $ARCHIVE nu conține exact cele trei fișiere așteptate."
 printf '%s  %s\n' "$(sha256_of "$ARCHIVE")" "$(basename "$ARCHIVE")" >"$ARCHIVE.sha256"
 
 KEY_FILE="$KEY_OUT/app-key-$STAMP.txt"

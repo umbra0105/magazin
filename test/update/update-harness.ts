@@ -42,7 +42,6 @@ export interface World {
   dir: string;
   scripts: string;
   envFile: string;
-  extensionsDir: string;
   backupDir: string;
   keyDir: string;
   fakeDir: string;
@@ -61,7 +60,7 @@ export interface World {
   records(): string[];
   /** Jurnalul scris de update.sh (autoritar: la o întrerupere, stdout-ul procesului poate rămâne trunchiat pe Windows). */
   logText(): string;
-  hashes(): { env: string; extensions: string };
+  hashes(): { env: string };
   cleanup(): void;
 }
 
@@ -79,33 +78,6 @@ export interface ArchiveOptions {
 }
 
 const sha = (data: Buffer | string) => createHash("sha256").update(data).digest("hex");
-
-function hashTree(path: string): string {
-  if (!existsSync(path)) return "absent";
-  const hash = createHash("sha256");
-  const walk = (dir: string) => {
-    for (const name of readdirSync(dir).sort()) {
-      const full = join(dir, name);
-      if (readdirSyncSafe(full)) {
-        hash.update(`d:${name}\n`);
-        walk(full);
-      } else {
-        hash.update(`f:${name}:${sha(readFileSync(full))}\n`);
-      }
-    }
-  };
-  walk(path);
-  return hash.digest("hex");
-}
-
-function readdirSyncSafe(path: string): boolean {
-  try {
-    readdirSync(path);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 export const PROJECT = "ecomtest";
 export const OLD = "0.1.0";
@@ -144,10 +116,6 @@ export function makeWorld(): World {
     envFile,
     `APP_URL=https://magazin.exemplu.ro\nAPP_KEY=${Buffer.alloc(32, 9).toString("base64")}\nPOSTGRES_PASSWORD=a\nREDIS_PASSWORD=b\n`,
   );
-  const extensionsDir = join(dir, "extensions");
-  mkdirSync(join(extensionsDir, "salut"), { recursive: true });
-  writeFileSync(join(extensionsDir, "salut", "extension.json"), '{"name":"salut"}\n');
-  writeFileSync(join(extensionsDir, "salut", "index.mjs"), "export default () => {};\n");
   const backupDir = join(dir, "backups");
   const keyDir = join(dir, "chei");
 
@@ -155,7 +123,6 @@ export function makeWorld(): World {
     dir,
     scripts,
     envFile,
-    extensionsDir,
     backupDir,
     keyDir,
     fakeDir,
@@ -183,7 +150,7 @@ export function makeWorld(): World {
             .map((name) => readFileSync(join(backupDir, name), "utf8"))
             .join("\n")
         : "",
-    hashes: () => ({ env: sha(readFileSync(envFile)), extensions: hashTree(extensionsDir) }),
+    hashes: () => ({ env: sha(readFileSync(envFile)) }),
     archive: (version, options = {}) => {
       const parts = join(dir, `parts-${version}`);
       rmSync(parts, { recursive: true, force: true });
@@ -263,7 +230,6 @@ export function makeWorld(): World {
             ...process.env,
             PATH: `${bin}${process.platform === "win32" ? ";" : ":"}${process.env["PATH"] ?? ""}`,
             FAKE_DIR: posix(fakeDir),
-            ECOM_EXTENSIONS_DIR: posix(extensionsDir),
             ECOM_UPDATE_POLL: "1",
             ...env,
           },

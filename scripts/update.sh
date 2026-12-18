@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Actualizarea pachetului de producție la o versiune nouă, dintr-o ARHIVĂ de imagini (Faza 19): oprire controlată → copie de
 # siguranță → imagini noi → migrări → verificare de sănătate → REVENIRE AUTOMATĂ la orice eșec. Nu face nicio cerere în rețea
-# și nu construiește nimic. `.env`, folderul `extensions/` și volumul `storage` NU se modifică niciodată (apar doar în copie).
+# și nu construiește nimic. `.env` și volumul `storage` NU se modifică niciodată (apar doar în copie).
 #
 # Codurile de ieșire: 0 = actualizat (sau --dry-run / --check reușit); 1 = refuzat sau eșuat, versiunea veche rulează din nou,
 # nicio dată pierdută; 2 = opțiune greșită; 3 = eșec ȘI la revenire: e nevoie de intervenție (copia de siguranță e pe disc).
@@ -32,7 +32,7 @@ Folosire: scripts/update.sh --archive FIȘIER [opțiuni]
   --help                   acest mesaj
 
 Cum decurge: (1) verificări (arhivă, versiune, spațiu, stiva sănătoasă); (2) oprește aplicația și worker-ul, ca între copie și
-verificare să nu mai intre comenzi; (3) copie de siguranță (baza, fișierele, extensiile); (4) marchează imaginile curente ca
+verificare să nu mai intre comenzi; (3) copie de siguranță (baza și fișierele); (4) marchează imaginile curente ca
 «rollback»; (5) încarcă imaginile din arhivă și rulează migrările; (6) verifică /api/health (versiunea nouă, «ok»); (7) la orice
 eșec revine la imaginile vechi și, dacă migrările au început, restaurează copia; (8) scrie istoricul și arată jurnalul de
 modificări. Un jurnal complet se scrie în <backup-dir>/update-<data>.log.
@@ -176,7 +176,7 @@ recover() {
     migrating | migrated | started)
       info "Migrările au început: revin la imaginile vechi și RESTAUREZ copia de siguranță (baza și fișierele)..."
       restore_old_tags || return 1
-      bash "$ROOT/scripts/restore.sh" --archive "$BACKUP_ARCHIVE" --keep-env --no-extensions --yes \
+      bash "$ROOT/scripts/restore.sh" --archive "$BACKUP_ARCHIVE" --keep-env --yes \
         --project "$PROJECT" --env-file "$ENV_FILE" "${EXTRA_COMPOSE[@]}" 2>&1 | tee -a "$LOG" || { info "Restaurarea a eșuat."; return 1; }
       restored=1
       ;;
@@ -301,7 +301,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   info ""
   info "--dry-run: totul e în regulă. Aș face, în ordine:"
   info "  1. opresc aplicația și worker-ul (magazinul nu răspunde pe durata actualizării)"
-  info "  2. copie de siguranță în $BACKUP_DIR (baza, fișierele, extensiile) + cheia APP_KEY în $KEY_DIR"
+  info "  2. copie de siguranță în $BACKUP_DIR (baza și fișierele) + cheia APP_KEY în $KEY_DIR"
   info "  3. marchez imaginile $OLD_VERSION ca «rollback» și încarc imaginile $NEW_VERSION din arhivă"
   info "  4. rulez migrările, pornesc stiva și verific /api/health (timp limită ${HEALTH_TIMEOUT}s)"
   info "  5. la orice eșec: revin la $OLD_VERSION și, dacă migrările au început, restaurez copia"
@@ -317,7 +317,7 @@ info "Opresc aplicația și worker-ul (de acum magazinul nu răspunde până la 
 PHASE="stopped"
 compose stop app worker >/dev/null
 
-info "Copie de siguranță (baza, fișierele, extensiile)..."
+info "Copie de siguranță (baza și fișierele)..."
 BACKUP_OUT="$WORK/backup.out"
 bash "$ROOT/scripts/backup.sh" --out "$BACKUP_DIR" --key-out "$KEY_DIR" --project "$PROJECT" --env-file "$ENV_FILE" "${EXTRA_COMPOSE[@]}" 2>&1 | tee -a "$LOG" "$BACKUP_OUT"
 BACKUP_ARCHIVE="$(sed -n 's/^ARHIVA=//p' "$BACKUP_OUT" | tail -n 1)"

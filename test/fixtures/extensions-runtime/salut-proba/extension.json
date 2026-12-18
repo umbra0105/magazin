@@ -1,8 +1,0 @@
-{
-  "name": "salut-proba",
-  "version": "1.0.0",
-  "description": "Extensie de comportament DE PROBĂ pentru testele E2E (nu e în extensions/)",
-  "core": { "min": "0.1.0" },
-  "entry": "index.mjs",
-  "hooks": { "events": ["order.placed"], "filters": ["storefront.tagline"] }
-}

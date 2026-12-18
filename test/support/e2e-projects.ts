@@ -63,8 +63,6 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "security-settings.spec.ts",
   "forms-activation.spec.ts",
   "onboarding.spec.ts",
-  // extensiile și actualizările (Faza 19): schimbă sloganul vitrinei și publică o pagină cu un bloc din extensie
-  "extensions.spec.ts",
   "faza18d-capturi.spec.ts",
   "faza18a-capturi.spec.ts",
   "checkout-refusals.spec.ts",

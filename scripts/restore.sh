@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Restaurarea unei copii făcute cu backup.sh pe o instalare NOUĂ (făcută cu install.sh --skip-owner): înlocuiește baza de
-# date, fișierele și folderul extensiilor cu cele din arhivă și pune APP_KEY-ul din fișierul păstrat separat. ÎNLOCUIEȘTE ce există
-# în instalarea țintă (o arhivă veche, fără extensii, lasă folderul extensiilor neatins).
+# date și fișierele cu cele din arhivă și pune APP_KEY-ul din fișierul păstrat separat. ÎNLOCUIEȘTE ce există în instalarea țintă.
 set -euo pipefail
 # shellcheck source=lib/package-common.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/package-common.sh"
@@ -12,8 +11,6 @@ Folosire: scripts/restore.sh --archive FIȘIER --app-key-file FIȘIER [--yes] [o
 
   --archive FIȘIER         arhiva făcută de backup.sh (ecom-backup-….tar.gz)
   --app-key-file FIȘIER    fișierul cu APP_KEY păstrat separat (app-key-….txt)
-  --extensions-dir DIR     folderul extensiilor al instalării țintă (implicit ./extensions)
-  --no-extensions          nu atinge folderul extensiilor, nici dacă arhiva îl conține (folosit de update.sh la revenire)
   --keep-env               nu atinge .env (nici APP_KEY): folosit de update.sh la revenire; --app-key-file devine opțional
   --yes                    confirmă înlocuirea bazei și a fișierelor din instalarea țintă (altfel ți se cere să scrii «da»)
   --project NUME           proiectul Compose al instalării țintă (implicit «ecom»)
@@ -28,9 +25,7 @@ TEXT
 
 ARCHIVE=""
 KEY_FILE=""
-EXT_DIR=""
 YES=0
-NO_EXTENSIONS=0
 KEEP_ENV=0
 while [ $# -gt 0 ]; do
   if common_option "$@"; then
@@ -48,12 +43,6 @@ while [ $# -gt 0 ]; do
       KEY_FILE="$2"
       shift 2
       ;;
-    --extensions-dir)
-      [ $# -ge 2 ] || fail "--extensions-dir cere o valoare"
-      EXT_DIR="$2"
-      shift 2
-      ;;
-    --no-extensions) NO_EXTENSIONS=1; shift ;;
     --keep-env) KEEP_ENV=1; shift ;;
     --yes) YES=1; shift ;;
     --help | -h)
@@ -64,7 +53,6 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-[ -n "$EXT_DIR" ] || EXT_DIR="$(extensions_dir)"
 [ -n "$ARCHIVE" ] || fail "Lipsește --archive. Vezi scripts/restore.sh --help."
 [ "$KEEP_ENV" -eq 1 ] || [ -n "$KEY_FILE" ] || fail "Lipsește --app-key-file (fără APP_KEY credențialele criptate nu se pot citi)."
 [ -f "$ARCHIVE" ] || fail "Arhiva nu există: $ARCHIVE"
@@ -77,13 +65,7 @@ if [ -f "$ARCHIVE.sha256" ]; then
 else
   info "Atenție: nu există $ARCHIVE.sha256; sar peste verificarea sumei de control."
 fi
-LISTING="$(host_tar -tzf "$ARCHIVE" | sort | tr '\n' ' ')"
-HAS_EXTENSIONS=0
-case "$LISTING" in
-  'MANIFEST.txt db.dump extensions.tar storage.tar ') HAS_EXTENSIONS=1 ;;
-  'MANIFEST.txt db.dump storage.tar ') ;; # arhivă veche, dinaintea extensiilor
-  *) fail "Arhiva nu conține exact db.dump, storage.tar, extensions.tar (opțional) și MANIFEST.txt." ;;
-esac
+host_tar -tzf "$ARCHIVE" | sort | tr '\n' ' ' | grep -qx 'MANIFEST.txt db.dump storage.tar ' || fail "Arhiva nu conține exact db.dump, storage.tar și MANIFEST.txt."
 
 APP_KEY=""
 if [ "$KEEP_ENV" -ne 1 ]; then
@@ -103,9 +85,7 @@ require_docker
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 host_tar -C "$WORK" -xzf "$ARCHIVE"
-PARTS="db.dump storage.tar"
-[ "$HAS_EXTENSIONS" -eq 1 ] && PARTS="$PARTS extensions.tar"
-for part in $PARTS; do
+for part in db.dump storage.tar; do
   grep -q "^$part.sha256=$(sha256_of "$WORK/$part")$" "$WORK/MANIFEST.txt" || fail "$part din arhivă nu se potrivește cu MANIFEST."
 done
 
@@ -144,14 +124,6 @@ compose exec -T postgres pg_restore -U ecom -d ecom --no-owner --exit-on-error <
 
 info "Refac fișierele (volumul /app/storage)..."
 compose run --rm --no-deps -T app sh -c 'find /app/storage -mindepth 1 -delete && tar -C /app/storage -xf -' <"$WORK/storage.tar"
-
-if [ "$HAS_EXTENSIONS" -eq 1 ] && [ "$NO_EXTENSIONS" -ne 1 ]; then
-  info "Refac folderul extensiilor ($EXT_DIR)..."
-  case "$EXT_DIR" in "" | "/") fail "Folderul extensiilor nu e valid: $EXT_DIR" ;; esac
-  mkdir -p "$EXT_DIR"
-  find "$EXT_DIR" -mindepth 1 -delete
-  host_tar -C "$EXT_DIR" -xf "$WORK/extensions.tar"
-fi
 
 info "Pornesc stiva (migrările și seed-ul rulează o dată; Redis începe curat)..."
 compose up -d
