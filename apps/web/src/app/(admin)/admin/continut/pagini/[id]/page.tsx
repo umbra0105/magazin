@@ -14,7 +14,6 @@ import { getPageService } from "@/lib/cms-admin";
 import { templateViews } from "@/lib/cms-templates";
 import { getFeatureFlags } from "@/lib/services";
 import { blockThumbs } from "@/lib/cms-thumbs";
-import { extensionBlockViews } from "@/lib/cms-extension-blocks";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.content;
@@ -49,15 +48,11 @@ export default async function ContentEditorPage({ params }: { params: Promise<{ 
         options={options}
         templates={templateViews()}
         hiddenTypes={(await getFeatureFlags().isEnabled("blog")) ? [] : ["blogPosts"]}
-        definitions={[
-          ...BLOCK_TYPES.map((type) => ({
-            type: type as string,
-            fields: BLOCK_DEFINITIONS[type].fields,
-            defaults: createDefaultBlockData(type) as Record<string, unknown>,
-          })),
-          // blocurile din extensii (Faza 19): formularul se desenează din câmpurile declarate, ca la cele de bază
-          ...extensionBlockViews(),
-        ]}
+        definitions={BLOCK_TYPES.map((type) => ({
+          type,
+          fields: BLOCK_DEFINITIONS[type].fields,
+          defaults: createDefaultBlockData(type) as Record<string, unknown>,
+        }))}
         page={{
           id: page.id,
           isHome: home,

@@ -1,8 +1,6 @@
-import { isExtensionBlockTypeShape, type Block, type BlockType } from "@ecom/core";
+import type { Block, BlockType } from "@ecom/core";
 import { Container, cn } from "@ecom/ui";
-import type { BlockData } from "@ecom/core";
 import type { BlockComponent, BlockContext } from "./block-context";
-import { ExtensionBlockView } from "./extension-block";
 import { BLOCK_RENDERERS, FULL_WIDTH_BLOCKS } from "./registry";
 
 interface Group {
@@ -14,7 +12,7 @@ interface Group {
 export function groupBlocks(blocks: readonly Block[]): Group[] {
   const groups: Group[] = [];
   blocks.forEach((block, index) => {
-    const full = (FULL_WIDTH_BLOCKS as ReadonlySet<string>).has(block.type);
+    const full = FULL_WIDTH_BLOCKS.has(block.type);
     const last = groups[groups.length - 1];
     if (!full && last && !last.full) last.items.push({ block, index });
     else groups.push({ full, items: [{ block, index }] });
@@ -40,22 +38,11 @@ export function BlockRenderer({
 }) {
   const headingIndex = blocks.findIndex((block) => block.type === "hero");
   const render = ({ block, index }: { block: Block; index: number }) => {
-    // blocurile din extensii (Faza 19): date validate la citire; fără modulul lor se sar, iar o eroare de randare e izolată
-    if (isExtensionBlockTypeShape(block.type)) {
-      return (
-        <ExtensionBlockView
-          key={block.id}
-          type={block.type}
-          data={block.data as Record<string, unknown>}
-          images={context.images}
-        />
-      );
-    }
-    const Component = BLOCK_RENDERERS[block.type as BlockType] as BlockComponent<BlockType>;
+    const Component = BLOCK_RENDERERS[block.type] as BlockComponent<BlockType>;
     return (
       <Component
         key={block.id}
-        data={block.data as BlockData<BlockType>}
+        data={block.data}
         context={context}
         isPageHeading={index === headingIndex}
         first={index === 0}

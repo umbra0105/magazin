@@ -19,7 +19,6 @@ import {
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getLogger } from "@ecom/shared";
-import "@/extensions-map/blocks"; // înregistrează blocurile din extensii (Faza 19) înainte de orice citire de pagini
 import { getStorage } from "./media";
 import { getFeatureFlags } from "./services";
 

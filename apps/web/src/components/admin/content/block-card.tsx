@@ -3,7 +3,6 @@
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { BlockType } from "@ecom/core";
-import type { BlockTexts } from "@/messages/admin-content-ro";
 import { Button } from "@ecom/ui";
 import { blockSummary } from "@/lib/block-summary";
 import { getMessages } from "@/messages";
@@ -13,10 +12,7 @@ const e = m.editor;
 
 export interface BlockCardProps {
   id: string;
-  /** Tipul din registrul de bază sau `ext-<cheie>` (bloc din extensie, Faza 19). */
-  type: string;
-  /** Numele și descrierea blocurilor din extensii (cele de bază le iau din traduceri). */
-  texts?: Pick<BlockTexts, "name" | "description"> | undefined;
+  type: BlockType;
   data: Record<string, unknown>;
   index: number;
   total: number;
@@ -34,12 +30,9 @@ export interface BlockCardProps {
 /** Cardul unui bloc din editor (docs/17 §4, 6c). */
 export function BlockCard(props: BlockCardProps) {
   const { id, type, data, index, total, expanded, canWrite, children } = props;
-  const known = m.blocks[type as BlockType] as BlockTexts | undefined;
-  const name = props.texts?.name ?? known?.name ?? type;
+  const name = m.blocks[type].name;
   const numbered = e.blockTitle(index + 1, name);
-  const about = expanded
-    ? (props.texts?.description ?? known?.description ?? "")
-    : blockSummary(data) || e.noSummary;
+  const about = expanded ? m.blocks[type].description : blockSummary(data) || e.noSummary;
   const bodyId = `block-body-${id}`;
   const Chevron = expanded ? ChevronDown : ChevronRight;
   return (

@@ -115,16 +115,3 @@ export { CmsPublicReader, type PublicPage } from "./public-reader";
 export { resolvePageImages, type PageImage } from "./public-images";
 export { createPageMediaUsageProvider, PAGE_MEDIA_USAGE_PROVIDER } from "./media-usage";
 export { seedCmsDefaults } from "./seed";
-export {
-  EXTENSION_BLOCK_PREFIX,
-  extensionBlockType,
-  getExtensionBlock,
-  isExtensionBlockTypeShape,
-  listExtensionBlocks,
-  registerExtensionBlocks,
-  type ExtensionBlockDefinition,
-  type ExtensionFieldSpec,
-  type RegisterResult,
-} from "./blocks/extension-blocks";
-export { blockFieldSpecs } from "./blocks/content";
-export type { ExtensionBlock } from "./blocks/definitions";

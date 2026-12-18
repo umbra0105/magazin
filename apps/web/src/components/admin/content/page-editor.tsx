@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useTransition, type FormEvent } from "react";
 import type { Block, BlockType, FieldSpec, PageEditorOptions } from "@ecom/core";
-import type { BlockTexts } from "@/messages/admin-content-ro";
 import { Button, Input, Label, Section, Select, Textarea, buttonVariants } from "@ecom/ui";
 import {
   applyContentTemplate,
@@ -34,15 +33,12 @@ const e = m.editor;
 
 export interface EditorBlock {
   id: string;
-  /** Tipul din registrul de bază sau `ext-<cheie>` (bloc din extensie, Faza 19). */
-  type: string;
+  type: BlockType;
   data: Record<string, unknown>;
 }
 
 export interface BlockDefinitionView {
-  type: string;
-  /** Doar la blocurile din extensii (Faza 19): numele, descrierea și etichetele câmpurilor, din declarația lor. */
-  texts?: BlockTexts;
+  type: BlockType;
   fields: readonly FieldSpec[];
   defaults: Record<string, unknown>;
 }
@@ -67,7 +63,7 @@ export interface PageEditorProps {
   page: EditorPage;
   definitions: readonly BlockDefinitionView[];
   /** Tipurile care nu se oferă la «Adaugă bloc» (de exemplu «Din blog» cu blogul oprit). */
-  hiddenTypes?: readonly string[];
+  hiddenTypes?: readonly BlockType[];
   options: PageEditorOptions;
   thumbs: Readonly<Record<string, string>>;
   templates: readonly TemplateView[];
@@ -93,7 +89,7 @@ export function PageEditor(props: PageEditorProps) {
 
 function Editor(props: PageEditorProps) {
   const { page, definitions, options, thumbs, templates, canWrite, canPickMedia } = props;
-  const hiddenTypes: readonly string[] = props.hiddenTypes ?? [];
+  const hiddenTypes: readonly BlockType[] = props.hiddenTypes ?? [];
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const initial: Draft = {
@@ -109,7 +105,7 @@ function Editor(props: PageEditorProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [problem, setProblem] = useState<string | null>(null);
   const [status, setStatus] = useState("");
-  const [addType, setAddType] = useState<string>(definitions[0]?.type ?? "richText");
+  const [addType, setAddType] = useState<BlockType>(definitions[0]?.type ?? "richText");
   const [removing, setRemoving] = useState<number | null>(null);
   const [confirm, setConfirm] = useState<"unpublish" | "delete" | null>(null);
   const [choosingTemplate, setChoosingTemplate] = useState(false);
@@ -122,12 +118,7 @@ function Editor(props: PageEditorProps) {
   useDirtyFlag("page", dirty);
 
   const byType = new Map(definitions.map((definition) => [definition.type, definition]));
-  const nameOf = (type: string) =>
-    byType.get(type)?.texts?.name ??
-    (m.blocks[type as BlockType] as BlockTexts | undefined)?.name ??
-    type;
-  const textsOf = (type: string): BlockTexts =>
-    byType.get(type)?.texts ?? (m.blocks[type as BlockType] as BlockTexts);
+  const nameOf = (type: BlockType) => m.blocks[type].name;
   const env: FieldEnvironment = {
     options,
     thumbs: { ...thumbs, ...newThumbs },
@@ -462,7 +453,6 @@ function Editor(props: PageEditorProps) {
                     key={block.id}
                     id={block.id}
                     type={block.type}
-                    texts={definition.texts}
                     data={block.data}
                     index={index}
                     total={draft.blocks.length}
@@ -479,7 +469,7 @@ function Editor(props: PageEditorProps) {
                       fields={definition.fields}
                       data={block.data}
                       onChange={(data) => setBlock(index, data)}
-                      texts={textsOf(block.type)}
+                      texts={m.blocks[block.type]}
                       path={`blocks.${index}.data`}
                       idBase={`block-${block.id}`}
                       errors={errors}
@@ -496,7 +486,7 @@ function Editor(props: PageEditorProps) {
                   <Select
                     id="add-block-type"
                     value={addType}
-                    onChange={(event) => setAddType(event.target.value)}
+                    onChange={(event) => setAddType(event.target.value as BlockType)}
                   >
                     {definitions
                       .filter((one) => !hiddenTypes.includes(one.type))

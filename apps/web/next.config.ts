@@ -31,7 +31,6 @@ const nextConfig: NextConfig = {
   transpilePackages: [
     "@ecom/shared",
     "@ecom/config",
-    "@ecom/extensions",
     "@ecom/core",
     "@ecom/db",
     "@ecom/integrations",

@@ -1,12 +1,10 @@
 import { ValidationError } from "@ecom/shared";
-import type { z } from "zod";
 import { CMS_TEXT_TOKENS } from "@ecom/shared/cms-texts-ro";
 import { sanitizeDescription } from "../../catalog/rich-text/description";
 import { MAX_BLOCKS_PER_PAGE, MAX_CONTENT_CHARS } from "../constants";
 import { cmsValidationError, type CmsIssue } from "../errors";
 import { LINK_MESSAGE } from "../links";
 import { BLOCK_DEFINITIONS, isBlockType, type Block } from "./definitions";
-import { getExtensionBlock } from "./extension-blocks";
 import type { FieldSpec, MediaFieldValue } from "./fields";
 import { hasForbiddenLink, unwrapForbiddenLinks } from "./rich-links";
 
@@ -39,13 +37,8 @@ function parseBlock(input: unknown, index: number, strict: boolean): Parsed {
   const { id, type, data } = input;
   if (typeof id !== "string" || !BLOCK_ID.test(id))
     return fail(`${at}.id`, "Bloc fără identificator valid.");
-  // blocurile din extensii (Faza 19) se recunosc doar cât extensia e înregistrată; fără ea, la citire blocul se sare
-  const extension = isBlockType(type) ? null : getExtensionBlock(type);
-  if (!isBlockType(type) && !extension) return fail(`${at}.type`, "Tip de bloc necunoscut.");
-  const schema = isBlockType(type)
-    ? BLOCK_DEFINITIONS[type].schema
-    : (extension?.schema as z.ZodType);
-  const result = schema.safeParse(data);
+  if (!isBlockType(type)) return fail(`${at}.type`, "Tip de bloc necunoscut.");
+  const result = BLOCK_DEFINITIONS[type].schema.safeParse(data);
   if (!result.success) {
     return {
       ok: false,
@@ -56,23 +49,6 @@ function parseBlock(input: unknown, index: number, strict: boolean): Parsed {
     };
   }
   const block = { id, type, data: result.data } as Block;
-  if (extension) {
-    // orice câmp de text îmbogățit trece prin sanitizatorul comun, ca la «Text liber»: un bloc din extensie nu poate pune
-    // în pagină HTML nesanitizat
-    const values = block.data as Record<string, unknown>;
-    for (const field of extension.definition.fields) {
-      if (field.kind !== "richText") continue;
-      const html = values[field.name];
-      if (typeof html !== "string") continue;
-      try {
-        if (strict && hasForbiddenLink(html)) return fail(`${at}.data.${field.name}`, LINK_MESSAGE);
-        values[field.name] = sanitizeBlockHtml(html);
-      } catch (error) {
-        if (!(error instanceof ValidationError)) throw error;
-        return fail(`${at}.data.${field.name}`, error.message);
-      }
-    }
-  }
   if (block.type === "richText") {
     try {
       if (strict && hasForbiddenLink(block.data.html)) return fail(`${at}.data.html`, LINK_MESSAGE);
@@ -186,16 +162,10 @@ function collectMedia(
   }
 }
 
-/** Câmpurile unui tip de bloc: cele din registrul de bază sau cele declarate de extensie (listă goală dacă tipul nu mai există). */
-export function blockFieldSpecs(type: string): readonly FieldSpec[] {
-  if (isBlockType(type)) return BLOCK_DEFINITIONS[type].fields;
-  return getExtensionBlock(type)?.definition.fields ?? [];
-}
-
 /** Fișierele media folosite de blocuri (din câmpurile de tip `media`, la orice adâncime), fără dubluri. */
 export function blockMediaIds(blocks: readonly Block[]): string[] {
   const ids = new Set<string>();
-  for (const block of blocks) collectMedia(blockFieldSpecs(block.type), block.data, ids);
+  for (const block of blocks) collectMedia(BLOCK_DEFINITIONS[block.type].fields, block.data, ids);
   return [...ids].sort();
 }
 
@@ -219,9 +189,7 @@ export function rawMediaIds(value: unknown): string[] {
 
 /** Un bloc nou, cu valorile de pornire ale tipului lui. */
 export function createDefaultBlockData(type: Block["type"]): unknown {
-  if (isBlockType(type)) return BLOCK_DEFINITIONS[type].defaults();
-  const extension = getExtensionBlock(type);
-  return extension ? structuredClone(extension.definition.defaults) : {};
+  return BLOCK_DEFINITIONS[type].defaults();
 }
 
 /** `{magazin}` și `{slogan}` din textele scrise de administrator, înlocuite cu valorile din setări. */
