@@ -10,5 +10,4 @@ Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găse�
 - Magazin online white-label: vitrină, administrare, comenzi, plăți, livrare, facturare, loialitate, vouchere, recenzii,
   newsletter, SEO și marketing.
 - Pachet de producție Docker (`install.sh`, `backup.sh`, `restore.sh`) și asistentul de instalare `/install`.
-- Extensii de comportament (folderul `extensions/`, montat doar-citire) și extensii de interfață (la construirea imaginii).
 - Actualizare cu `update.sh`, cu copie de siguranță și revenire automată la eșec; ecranul «Sistem» → «Actualizări».
