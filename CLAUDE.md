@@ -47,8 +47,9 @@ există `tenantId`. În schimb:
   vouchere) sunt în spatele unui feature flag. `isEnabled('blog')` ascunde meniul,
   ruta ȘI codul.
 - Accesul la date stă în servicii în `packages/core`, nu împrăștiat în componente.
-- Personalizările pentru un client se fac prin setări, temă, blocuri CMS sau
-  `/extensions`. **Niciodată prin modificarea core-ului.**
+- Personalizările pentru un client se fac prin setări, temă, blocuri CMS sau funcții noi ale
+  platformei (pentru toți clienții). **Niciodată prin modificarea core-ului.** Nu există extensii
+  (decizia utilizatorului, 2026-12-18; codul scos e arhivat în ramura `arhiva-extensii-19`).
 
 ### Prețuri (citește docs/09-preturi-si-parteneri.md)
 
@@ -317,21 +318,18 @@ există `tenantId`. În schimb:
   compară cu `new Date()` / `Date.now()` / `now()` din baza de date.
 - Orice test sau fixture nou cu o dată fixă pe care codul o poate compara cu ceasul real se respinge la revizuire.
 
-### Extensii și actualizări (Faza 19, docs/EXTENSII.md, docs/package/ACTUALIZARE.md) — regulă permanentă
+### Actualizări (Faza 19, docs/package/ACTUALIZARE.md) — regulă permanentă
 
-- **Extensiile ating doar ce nu e bani.** Nicio extensie nu poate schimba prețuri, stoc, plăți, TVA, facturi, rezervări, puncte sau vouchere
-  și niciun hook nu poate anula, bloca sau modifica o comandă, o plată sau un total. NU există `price.calculate`. Lista punctelor de extensie
-  e închisă și mică (`packages/extensions/src/hook-points.ts`: cel mult 3 evenimente și 2 filtre); un punct nou se propune și se justifică.
-- Evenimentele (`on`) sunt notificări DUPĂ commit, din jurnalul comenzii, prin coadă și worker, izolate și cu timp limită; filtrele (`filter`)
-  sunt doar de prezentare, cu revenire la valoarea originală la orice eroare. `packages/core` NU depinde de `@ecom/extensions`.
-- Către o extensie nu ajunge niciodată `costPrice`, parole, chei, token-uri sau date de card (scheme stricte pe fiecare eveniment).
-- Extensiile sunt cod de încredere al operatorului, NU un sandbox; **nicio rută, acțiune sau ecran din browser nu scrie în `extensions/`**, iar
-  folderul se montează doar-citire. Registrul stă pe `globalThis` (`Symbol.for`), erorile se recunosc după cod, nu după `instanceof`.
-- Orice HTML dintr-un bloc CMS al unei extensii trece prin `sanitizeBlockHtml`; o extensie nu folosește `dangerouslySetInnerHTML`.
-- Fără cereri de rețea către exterior din modulele de extensii și de actualizare (nicio verificare online, niciun telemetrie). Verificarea de
-  integritate a fișierelor doar AVERTIZEAZĂ.
-- `update.sh` nu construiește imagini, nu trage din rețea și nu atinge `.env`, `extensions/` și `storage` în afara copiei; la orice eșec revine
-  singur (imaginile vechi, plus restaurarea copiei dacă migrările au început). Testul de arhitectură `extensions` păzește toate regulile de mai sus.
+- **Nu există extensii (decizia utilizatorului, 2026-12-18).** Personalizările per client se fac prin setări, temă, blocuri CMS și
+  funcții noi ale platformei, pentru toți clienții; nu printr-un mecanism de încărcare de cod. Codul scos e arhivat în ramura
+  `arhiva-extensii-19`. Pachetul `packages/extensions` rămâne scheletul gol (`export {}`); testul de arhitectură
+  `extensions-removed` păzește absența lor (folder `extensions/`, `EXTENSIONS_DIR`, montări în Compose, blocuri CMS de extensie,
+  chei `system.*` de extensii, arhiva de copie cu alt număr de fișiere decât trei).
+- Fără cereri de rețea către exterior din modulele de actualizare (nicio verificare online, niciun telemetrie). Verificarea de
+  integritate a fișierelor doar AVERTIZEAZĂ și nu oprește niciodată magazinul.
+- `update.sh` nu construiește imagini, nu trage din rețea și nu atinge `.env` și `storage` în afara copiei; la orice eșec revine
+  singur (imaginile vechi, plus restaurarea copiei dacă migrările au început). Copia de siguranță are exact trei fișiere
+  (`db.dump`, `storage.tar`, `MANIFEST.txt`). Testul de arhitectură `updates` păzește regulile de mai sus.
 
 ### Comenzi utile
 

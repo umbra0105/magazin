@@ -21,7 +21,7 @@ magazin-package-v1.4.2/
 ├─ update.sh
 ├─ backup.sh
 ├─ Caddyfile
-├─ extensions/          ← personalizările clientului, nu se suprascriu
+├─ ~~extensions/~~     ← scos (decizia utilizatorului, 2026-12-18): extensiile nu există
 └─ README.md
 ```
 Client: `./install.sh` → răspunde la 3 întrebări → deschide `https://domeniu.ro/install` → wizard.
@@ -106,7 +106,7 @@ Poarta          Instalat = indicatorul «instalare încheiată» SAU există un 
 > **Construit în Faza 19** (ghid pas cu pas: `docs/package/ACTUALIZARE.md`). Ce s-a schimbat față de planul inițial: fără buton «Verifică actualizări»
 > către exterior (nicio verificare online; versiunea disponibilă se înregistrează dintr-un manifest local cu `update.sh --check`), imaginile vin dintr-o
 > **arhivă** (`docker load`), nu dintr-un `docker compose pull` (registrul privat vine în Faza 21), aplicația și worker-ul se OPRESC în timpul actualizării,
-> iar `.env`, `extensions/` și `storage` nu se ating (apar doar în copie).
+> iar `.env` și `storage` nu se ating (apar doar în copie).
 
 ### Principii
 1. **Nu modifici niciodată core-ul per client.** Fără excepții. Prima excepție e începutul sfârșitului.
@@ -119,7 +119,7 @@ Poarta          Instalat = indicatorul «instalare încheiată» SAU există un 
 ./scripts/update.sh --archive ecom-release-<versiune>.tar.gz     # (--dry-run întâi)
   1. verifică arhiva (sume de control), versiunea curentă vs. cea din arhivă (refuză retrogradarea; salt major doar cu --allow-major), spațiul pe disc
   2. oprește aplicația și worker-ul (între copie și verificare nu intră comenzi: un rollback nu pierde nicio comandă)
-  3. backup.sh: baza + fișierele + folderul extensions/ (APP_KEY separat); dacă eșuează: nicio modificare, repornește versiunea veche
+  3. backup.sh: baza + fișierele (APP_KEY separat; arhiva are exact trei fișiere); dacă eșuează: nicio modificare, repornește versiunea veche
   4. marchează imaginile curente «rollback», încarcă imaginile noi din arhivă
   5. rulează migrările (serviciul migrate), pornește aplicația și worker-ul
   6. /api/health: versiunea nouă și «ok», cu timp limită
@@ -141,32 +141,19 @@ Imaginile au etichete stabile (`ecom-app:current`, `ecom-worker:current`, `:roll
 
 ---
 
-## 4. Sistem de extensii (personalizare fără fork)
+## 4. Personalizare fără fork (extensiile au fost scoase)
 
-> **Construit în Faza 19** (ghid: `docs/EXTENSII.md`). Ce s-a schimbat față de planul inițial: **nu există `price.calculate`** și niciun hook care poate anula, bloca sau
-> modifica o comandă, o plată sau un total (decizia utilizatorului, 2026-12-17: extensiile ating doar ce nu e bani); evenimentele sunt notificări DUPĂ commit, filtrele sunt doar de
-> prezentare; lista e mică (3 evenimente, 2 filtre); `checkout.fields` nu s-a făcut (ar cere schimbare de schemă). Extensiile sunt **cod de încredere al operatorului, nu un sandbox**.
+> **Extensiile au fost scoase din Faza 19 (decizia utilizatorului, 2026-12-18).** Motiv: niciun client nu le cere; nevoile reale (alerte la plată, expediere,
+> întârzieri) se rezolvă mai simplu ca funcții ale platformei, pentru toți clienții. Se păstrează actualizările (§3). Ce se construise (încărcător la rulare,
+> evenimente și filtre, înlocuiri de componente, blocuri CMS din extensii, mod sigur, ecranul «Extensii», folderul `extensions/` montat doar-citire) a fost
+> arhivat în ramura `arhiva-extensii-19` (vârful `d8113c04`), ca munca să poată fi reluată; nu există în cod. Personalizările per client se fac prin setări,
+> temă, blocuri CMS și funcții noi ale platformei.
 
 ### 4.1 Feature flags
 Prima linie de apărare. 80% din cereri sunt „vreau/nu vreau funcția asta".
 
-### 4.2 Extensii de comportament (la rulare, fără rebuild)
-Folderul `extensions/<nume>/` cu `extension.json` (manifest validat cu Zod: nume, versiune, versiunea de aplicație compatibilă, intrare, hook-urile declarate) și un fișier de intrare.
-Se încarcă la pornire, în aplicație și în worker, din folderul montat doar-citire; o extensie nevalidă, incompatibilă sau care aruncă se dezactivează și se raportează, iar aplicația pornește oricum.
-Registrul de hook-uri stă pe `globalThis` (copii separate ale modulului în build-ul de producție ar vedea altfel registre diferite).
-```js
-export default function register(api) {
-  api.on("order.placed", async (payload) => { /* notificare după commit */ });
-  api.filter("storefront.tagline", (value) => ({ text: value.text })); // doar prezentare
-}
-```
-Evenimente: `order.placed`, `order.paid`, `order.shipped` (din jurnalul comenzii, prin coadă BullMQ, în worker, izolate, cu timp limită). Filtre: `storefront.tagline`, `storefront.announcement`.
-**Mod sigur**: o setare de sistem (și scoaterea montării din Compose) pornește magazinul fără nicio extensie.
-
-### 4.3 Extensii de interfață (la construirea imaginii)
-Fiind componente React, se includ la `next build`: cer o imagine proprie a clientului (conducta de imagini e a Fazei 21).
-- **Înlocuirea componentelor** vitrinei, dintr-o listă închisă (`ProductCard`, `StoreFooter`), din `extensions/overrides/`, cu aceleași proprietăți ca originalul;
-- **Blocuri CMS noi** din `extensions/blocks/`, cu câmpuri dintr-o listă închisă (text, număr, alegere, legătură, imagine, text îmbogățit); orice HTML trece prin `sanitizeRichHtml`.
+### 4.2 Extensii de comportament și de interfață — SCOASE
+~~Folderul `extensions/<nume>/`, hook-uri (`order.placed`, `storefront.tagline`…), înlocuiri de componente și blocuri CMS din extensii.~~ Scoase la 2026-12-18 (vezi nota de sus).
 
 ### 4.4 CSS custom
 Câmp în Setări → Aspect (există din Faza 6). Scripturile custom din setări sunt AMÂNATE (decizia utilizatorului, 2026-12-14).
@@ -228,7 +215,7 @@ Un credit discret („Powered by X") e acceptabil, dar **fă-l dezactivabil din 
 | `MANUAL-ADMIN.md` — cum administrezi magazinul, cu capturi | Clientul final |
 | `CHANGELOG.md` | Toți |
 | `RUNBOOK.md` — ce faci când pică plata/curierul/DB-ul | Suport |
-| `EXTENSIONS.md` — cum scrii o extensie, ce hooks există | Dezvoltatori |
+| ~~`EXTENSIONS.md` — cum scrii o extensie, ce hooks există~~ (extensiile au fost scoase, 2026-12-18) | — |
 | `LEGAL.md` — ce trebuie completat înainte de lansare | Client |
 | Video de 10 min: primii pași după instalare | Client |
 

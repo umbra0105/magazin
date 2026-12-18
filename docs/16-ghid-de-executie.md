@@ -61,7 +61,7 @@ Fiecare fază are mai multe sesiuni.
 | **16** CMS | 18 | Construiești homepage-ul din blocuri, din admin |
 | **17** Marketing și SEO | 19, 20 | Cupoane, recenzii, sitemap, structured data |
 | **18** Instalator | 21b | ✅ **Instalezi de la zero pe o bază goală** |
-| **19** Extensii și update | 21c | Scriptul de update funcționează cu rollback |
+| **19** Actualizări (extensiile scoase, 2026-12-18) | 21c | Scriptul de update funcționează cu rollback |
 | **20** Rapoarte | 22 | Dashboard cu cifre reale |
 | **21** Împachetare | 23 | Instalezi pe un VPS gol, cronometrat |
 | **22** Testare finală | 24 | Suita E2E trece complet |

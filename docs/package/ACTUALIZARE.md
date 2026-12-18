@@ -52,11 +52,11 @@ local, fără rețea).
 ```
 
 Ce vezi, în ordine: arhivă validă → versiunile → **oprește aplicația și worker-ul** (magazinul nu răspunde până la sfârșit; între copie și
-verificare nu mai intră comenzi, deci o revenire nu pierde nicio comandă) → copia de siguranță (baza, fișierele, `extensions/`; `APP_KEY` într-un fișier
+verificare nu mai intră comenzi, deci o revenire nu pierde nicio comandă) → copia de siguranță (baza și fișierele; `APP_KEY` într-un fișier
 separat) → imaginile vechi marcate `rollback` → imaginile noi încărcate → migrările → pornirea → verificarea de sănătate (`/api/health` cu
 versiunea nouă și «ok», cel mult 300 de secunde) → «✅ Actualizare reușită» și jurnalul de modificări al versiunii.
 
-Un jurnal complet se scrie în `backups/update-<data>.log`. **`.env`, `extensions/` și `storage` nu se modifică în nicio fază.**
+Un jurnal complet se scrie în `backups/update-<data>.log`. **`.env` și `storage` nu se modifică în nicio fază.**
 
 ### Dacă ceva nu merge: revenirea automată
 
@@ -66,7 +66,7 @@ La orice eșec sau întrerupere (Ctrl+C, sesiune SSH căzută) după ce a încep
 | --- | --- |
 | copia de siguranță a eșuat | nicio modificare; repornește versiunea veche |
 | încărcarea imaginilor a eșuat | revine la imaginile vechi; baza nu s-a atins |
-| migrarea, pornirea sau sănătatea au eșuat | revine la imaginile vechi **și restaurează copia** (baza și fișierele; fără să atingă `.env` și extensiile) |
+| migrarea, pornirea sau sănătatea au eșuat | revine la imaginile vechi **și restaurează copia** (baza și fișierele; fără să atingă `.env`) |
 
 Apoi verifică din nou sănătatea versiunii vechi și scrie în istoric «revenit». Ieșire `1` = actualizarea nu s-a făcut, versiunea veche rulează, nicio dată
 pierdută. Ieșire `3` = revenirea automată a eșuat.
@@ -80,8 +80,8 @@ NU șterge nimic. Copia de siguranță e pe disc (calea e în ultimele rânduri 
 docker compose -p ecom -f docker/docker-compose.prod.yml --env-file docker/.env ps
 # 2. pune la loc imaginile vechi
 docker tag ecom-app:rollback ecom-app:current && docker tag ecom-worker:rollback ecom-worker:current
-# 3. restaurează copia (baza și fișierele), fără să atingi .env și extensiile
-./scripts/restore.sh --archive backups/ecom-backup-<data>.tar.gz --keep-env --no-extensions --yes
+# 3. restaurează copia (baza și fișierele), fără să atingi .env
+./scripts/restore.sh --archive backups/ecom-backup-<data>.tar.gz --keep-env --yes
 ```
 
 Dacă nici așa nu merge, păstrează arhiva și cheia `app-key-<data>.txt` și cere ajutor: cu ele, magazinul se reface pe orice server.
@@ -90,11 +90,10 @@ Dacă nici așa nu merge, păstrează arhiva și cheia `app-key-<data>.txt` și 
 
 «Sistem» → «Actualizări»: versiunea nouă, jurnalul de modificări, istoricul (reușită/revenit/eșuată) și **integritatea fișierelor**: compară
 fișierele de cod din imagine cu sumele de la construire. E **doar avertisment**: dacă arată fișiere modificate, înseamnă că cineva a umblat în cod
-în loc să folosească o extensie; nu oprește niciodată magazinul. În dezvoltare nu există manifest (se generează la construirea imaginii).
+în loc să folosească setările, tema sau blocurile CMS; nu oprește niciodată magazinul. În dezvoltare nu există manifest (se generează la construirea imaginii).
 
 Imaginile vechi rămân pe disc marcate `rollback` până la următoarea actualizare; le poți șterge cu `docker rmi` când ești sigur.
 
 ## Ce NU face `update.sh`
 
-Nu construiește imagini, nu trage nimic din rețea, nu schimbă `.env`, `extensions/` sau `storage`, nu șterge copii de siguranță. Conducta de imagini
-per client, registrul privat, probele pe un VPS real și jobul de CI «actualizare de la fiecare versiune minoră» sunt în fazele următoare.
+Nu construiește imagini, nu trage nimic din rețea, nu schimbă `.env` sau `storage`, nu șterge copii de siguranță. Conducta de imagini, registrul privat, probele pe un VPS real și jobul de CI «actualizare de la fiecare versiune minoră» sunt în fazele următoare.

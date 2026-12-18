@@ -18,7 +18,7 @@ Plan complet de arhitectură, liste, TODO și prompturi pentru Claude Code.
 | 05 | `05-integrari-romania.md` | Legal RO/UE, e-Factura, plăți, curieri, marketplace, analytics |
 | 06 | `06-todo-master.md` | **TODO în 23 de faze**, de la prima literă de cod la post-lansare |
 | 07 | `07-prompturi-claude-code.md` | `CLAUDE.md` gata scris + ~26 prompturi de copy-paste |
-| 08 | `08-instalare-si-distributie.md` | 🔑 Instalator, împachetare, actualizări, extensii, licențiere |
+| 08 | `08-instalare-si-distributie.md` | 🔑 Instalator, împachetare, actualizări, licențiere (extensiile au fost scoase, 2026-12-18) |
 | 09 | `09-preturi-si-parteneri.md` | 🔑 Prețuri, TVA, grupuri de clienți cu discount |
 | 10 | `10-decizii-deschise.md` | ✅ **Registru de decizii (toate luate) + verificări externe + întrebări pentru contabil** |
 | 11 | `11-produse-digitale.md` | 🔑 Tutoriale video: livrare, hosting, coș mixt, dreptul de retragere, TVA |
@@ -38,7 +38,7 @@ Plan complet de arhitectură, liste, TODO și prompturi pentru Claude Code.
 1. **Nimic hardcodat.** Nume, logo, culori, date firmă, TVA, texte legale — toate din DB, editabile din admin. Dacă trebuie să atingi un `.tsx` ca să personalizezi pentru un client, arhitectura a eșuat.
 2. **Fără `tenantId`.** O instalare = o bază de date = un magazin.
 3. **Instalatorul e produsul.** Un wizard `/install` de 5 minute face diferența dintre „un magazin" și „un pachet vandabil".
-4. **Niciodată nu modifica core-ul per client.** Personalizări prin setări, temă, blocuri CMS și `/extensions`. Prima excepție îți omoară mecanismul de actualizare.
+4. **Niciodată nu modifica core-ul per client.** Personalizări prin setări, temă, blocuri CMS și funcții noi ale platformei (nu există extensii: decizia utilizatorului, 2026-12-18). Prima excepție îți omoară mecanismul de actualizare.
 5. **Prețurile se stochează brut, cu TVA inclus, ca `int` în bani.** Ce tastezi în admin e ce vede clientul. TVA-ul se extrage pentru factură. Rotunjire pe linie, o singură dată.
 6. **Un singur motor de prețuri**, în `packages/core/pricing`, apelat din PLP, PDP, coș, checkout și factură. Niciun calcul duplicat.
 7. **Trei statusuri pe comandă**, nu unul: `status`, `paymentStatus`, `fulfillmentStatus`.
@@ -74,7 +74,7 @@ Documentația e completă. Poți începe cu Promptul 1 din fișierul 07.
 Fundație → Setări & branding → Media → Catalog → Stoc → Design system
 → Storefront → Prețuri & coș → Checkout → Plăți → Admin comenzi & email
 → AWB → Facturare → Cont client & retururi → Produse digitale → Grupuri de clienți
-→ CMS → Marketing & SEO → Instalator → Extensii & update → Rapoarte
+→ CMS → Marketing & SEO → Instalator → Update → Rapoarte
 → Împachetare → Lansare (→ Kituri → post-lansare; eMAG **anulat (decizia utilizatorului, 2026-12-17)**)
 ```
 
@@ -85,7 +85,7 @@ Nu o schimba. Fiecare pas depinde direct de cel dinainte.
 **Primul magazin lansat e al tău.** Deci:
 
 1. **Etapa 1** — Fazele 0-17: construiești și lansezi magazinul tău
-2. **Etapa 2** — Fazele 18, 19, 21: instalator, extensii, împachetare
+2. **Etapa 2** — Fazele 18, 19, 21: instalator, actualizări, împachetare
 3. **Etapa 3** — Kituri de temă, apoi post-lansare (fosta Fază 22b, eMAG Marketplace, **anulat (decizia utilizatorului, 2026-12-17)**)
 
 Nu construi instalatorul înainte să ai un magazin care vinde. Vei descoperi în primele două luni de operare zeci de lucruri pe care nu le anticipăm acum, și e mult mai ieftin să le repari într-o instalare decât în douăzeci.

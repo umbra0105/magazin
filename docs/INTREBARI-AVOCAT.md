@@ -527,19 +527,3 @@ Răspuns:
 **19.8. Memoria locală a browserului pentru dedublarea comenzii.** Ca evenimentul «comandă plasată» să plece o singură dată, după acordul pentru cookie-uri analitice păstrăm în memoria locală a browserului (nu în cookie) numerele ultimelor 50 de comenzi trimise (cheia «ecom:ga4:purchases», fără date personale). Intră sub aceeași regulă de acord ca cookie-urile analitice? Trebuie menționată în politica de cookie-uri, la «Date păstrate în browser, în afara cookie-urilor»?
 
 Răspuns:
-
-## 20. Extensiile și datele personale (adăugată în Faza 19)
-
-O extensie de comportament rulează pe serverul magazinului, cu drepturile procesului aplicației, și primește notificări despre comenzi. La `order.placed` primește și **emailul clientului** (plus numărul comenzii, moneda și totalul); la plată confirmată și expediere primește doar identificatori. Extensia o pune pe server operatorul (persoana cu acces la server), nu clientul final al magazinului; nu primește niciodată costuri, parole, chei sau date de card.
-
-**20.1. Cine răspunde pentru datele personale primite de o extensie?** Dacă extensia scrie emailul în alt sistem (CRM, o foaie de calcul, un serviciu terț), acel sistem devine destinatar al datelor. Cine e operatorul de date și cine e împuternicitul: magazinul (care a instalat extensia) sau cel care a scris-o? Ce trebuie spus în politica de confidențialitate despre destinatari și ce temei legal se menționează (executarea contractului, interes legitim)? Ar trebui ca magazinul să țină un registru al extensiilor instalate și al destinatarilor?
-
-Răspuns:
-
-**20.2. Extensii scrise de un terț.** Dacă operatorul instalează o extensie scrisă de altcineva, care e răspunderea magazinului pentru ce face codul cu emailul? Ce clauze ar trebui să ceară de la autor (nicio transmitere în afara scopului declarat, ștergere la cerere)?
-
-Răspuns:
-
-**20.3. Ștergerea datelor.** Magazinul nu poate șterge datele pe care o extensie le-a copiat în alt sistem. Cum se tratează o cerere de ștergere a datelor (GDPR): trebuie documentat un pas manual în acel sistem?
-
-Răspuns:

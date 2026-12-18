@@ -110,8 +110,7 @@ După finalizare poți șterge linia `INSTALL_CODE` din `docker/.env`.
 
 Instalarea cronometrată pe un VPS gol, conducta de imagini per client cu registru privat, copia zilnică în afara serverului și monitorizarea de uptime sunt în Faza 21.
 
-## 8. Actualizări și extensii (Faza 19)
+## 8. Actualizări (Faza 19)
 
 - Actualizarea la o versiune nouă, cu copie de siguranță și revenire automată: `ACTUALIZARE.md` (`scripts/update.sh`, dintr-o arhivă de imagini).
-- Personalizările clientului (extensii de comportament și de interfață) stau în folderul `extensions/` de lângă `docker/` (creat gol de `install.sh`, montat doar-citire în aplicație și în worker, neatins la actualizare): `docs/EXTENSII.md`.
 - Imaginile au etichete stabile (`ecom-app:current`, `ecom-worker:current`); `update.sh` păstrează versiunea veche ca `rollback`.

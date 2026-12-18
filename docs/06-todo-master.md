@@ -13,7 +13,7 @@ Bifează pe măsură ce termini. Acest fișier e memoria proiectului între sesi
 ## FAZA 0 — Decizii și pregătire
 - [x] Răspunde la cele 7 întrebări rămase din `01-arhitectura-si-decizii.md` §7 (rezolvate; deciziile sunt în `10`, Partea I)
 - [x] **Completează `10-decizii-deschise.md`** — cel puțin toate întrebările marcate 🔴 (nu mai există nicio decizie 🔴 deschisă; Partea I e integral ✅)
-- [x] ⚠️ **Primul magazin e al tău.** Fazele 18, 19 și 21 (instalator, extensii, împachetare) se fac DUPĂ lansarea magazinului tău, nu înainte. Vezi nota de strategie de la finalul fișierului.
+- [x] ⚠️ **Primul magazin e al tău.** Fazele 18, 19 și 21 (instalator, actualizări, împachetare) se fac DUPĂ lansarea magazinului tău, nu înainte. Vezi nota de strategie de la finalul fișierului.
 - [x] Confirmă convenția de prețuri: **brut, cu TVA inclus, `int` în bani** (documentat în CLAUDE.md)
 - [x] Definește grupurile de clienți și procentele: Client standard (`none`), Client fidel 5% și Client VIP 7% (`discount`), Partener 1/2/3 cu adaos 12% / 17% / 21% (`cost_plus`). Valori inițiale, editabile din admin
 - [ ] Deschide conturi de test: Netopia, EuPlătesc, **wootPRO**, Sameday, **SmartBill** _(necesare pe parcurs: Netopia + EuPlătesc în Faza 10; wootPRO + Sameday în Faza 12; SmartBill în Faza 13)_
@@ -755,28 +755,20 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] ⚠️ **Verifică CSV-urile din aplicație (UTF-16LE cu BOM, TAB) pe un PC cu separatorul de listă «;»** (Windows în română): nu s-a putut încerca, mașina de dezvoltare are «,». Rulează `scripts/excel-csv-probe.ps1` și deschide cu dublu-click un export și un șablon: coloanele separate ȘI diacriticele corecte (necercetat). _(pregătit în 18d: ghidul pas cu pas e în `docs/VERIFICARI.md`, «Faza 18d», partea B; verificarea pe PC-ul cu «;» e a utilizatorului și nu blochează faza)_
 - [x] Editor de temă în admin cu preview live _(există din Faza 6, `Setări` → `Aspect`: `apps/web/src/app/(admin)/admin/setari/aspect/page.tsx` și `actions.ts`, `apps/web/src/components/admin/appearance/appearance-editor.tsx` și `appearance-preview.tsx` (preset, culori, fonturi, rază, logo, favicon, OG, antet, subsol, card, lățime, bară de anunț, CSS custom, previzualizare live))_
 - [x] CSS custom din setări _(există din Faza 6, secțiunea «CSS custom» din același editor)_
-- [ ] **AMÂNAT** — scripturi custom din setări (decizia utilizatorului, 2026-12-14): la cererea unui client, cu regulă de consimțământ; până atunci rămân CSS custom, GA4 cu acord și extensiile din Faza 19
+- [ ] **AMÂNAT** — scripturi custom din setări (decizia utilizatorului, 2026-12-14): la cererea unui client, cu regulă de consimțământ; până atunci rămân CSS custom, GA4 cu acord și blocurile CMS
 
-## FAZA 19 — Extensii și actualizări 🔑 (ID `19`, mod B, ramura `faza-19`)
+## FAZA 19 — Actualizări 🔑 (ID `19`, mod B, ramura `faza-19`)
 
-> Înregistrată în modul B la 2026-12-17 (`inregistrare-19`, PR #68). Deciziile utilizatorului (2026-12-17): extensiile ating DOAR comportamentul care nu e bani (**nu există filtrul `price.calculate`**, nu există hook care poate anula, bloca sau modifica o comandă, o plată sau un total); evenimentele `on` sunt notificări după commit, izolate, cu timp limită; cel mult 3 evenimente și 2 filtre la început; către extensii nu ajung `costPrice`, parole, chei, token-uri sau date de card; extensiile sunt cod de încredere al operatorului, nu un sandbox, iar nicio cale din browser nu scrie în `extensions/`; fără apeluri către exterior (nicio verificare online de versiuni); verificarea de integritate doar avertizează; fără tabele, coloane, migrații sau permisiuni noi (versiunea în `Setting`, istoricul într-o cheie de sistem JSON); CI-ul nu se atinge; fără imagini Docker construite aici (dovada cu imagini reale o face utilizatorul la verificare); `update.sh` primește imaginile dintr-o arhivă (`docker load`), registrul privat vine în Faza 21. Două feluri de extensii: **de comportament** (la rulare, fără rebuild) și **de interfață** (override-uri și blocuri CMS, incluse la `next build`, deci cer o imagine proprie a clientului; conducta de imagini e a Fazei 21). Ce rămâne pentru 21: conducta de imagini per client, registrul privat, proba pe un VPS real, scriptul de pregătire a serverului; jobul de CI «update de la fiecare versiune minoră» intră într-o mini-fază de proces separată, decisă de utilizator.
+> Înregistrată în modul B la 2026-12-17 (`inregistrare-19`, PR #68). **Decizia utilizatorului, 2026-12-18: extensiile se scot din această fază** (niciun client nu le cere; nevoile reale se rezolvă ca funcții ale platformei, pentru toți clienții), iar **actualizările se păstrează integral**. Aceeași fază, aceeași ramură, același PR; codul scos e arhivat în ramura `arhiva-extensii-19` (vârful `d8113c04`). Deciziile utilizatorului care rămân valabile (2026-12-17): fără apeluri către exterior (nicio verificare online de versiuni); verificarea de integritate doar avertizează; fără tabele, coloane, migrații sau permisiuni noi (versiunea în `Setting`, istoricul într-o cheie de sistem JSON); CI-ul nu se atinge; fără imagini Docker construite aici (dovada cu imagini reale o face utilizatorul la verificare, după scoatere, pe codul final); `update.sh` primește imaginile dintr-o arhivă (`docker load`), registrul privat vine în Faza 21. Ce rămâne pentru 21: conducta de imagini, registrul privat, proba pe un VPS real, scriptul de pregătire a serverului; jobul de CI «update de la fiecare versiune minoră» intră într-o mini-fază de proces separată, decisă de utilizator.
 
-### Registrul de hook-uri și extensiile (`packages/extensions`)
+### Scoaterea extensiilor (decizia din 2026-12-18)
 
-- [~] **Registrul** pe `globalThis` (cheie `Symbol.for(...)`, ca `CarrierRuntime`), cu erori și verificări după cod stabil, nu după `instanceof`; test care pică întâi (două copii ale modulului văd același registru) și dovadă pe build de producție _(făcut în 19; așteaptă verificarea utilizatorului)_
-- [ ] **Încărcarea la pornire** din `extensions/` (cale din variabilă de mediu): manifest `extension.json` validat cu Zod, versiune de core compatibilă, fără ieșire din folder (traversare, legături simbolice), fără `eval` și `new Function`; o extensie nevalidă, incompatibilă sau care aruncă se dezactivează și se raportează, iar aplicația pornește oricum _(făcut în 19; așteaptă verificarea utilizatorului)_
-- [ ] **Mod sigur și oprire:** setare de sistem și cale documentată (scoaterea montării) care pornesc magazinul fără nicio extensie; fără folder sau cu folder gol totul rămâne identic _(făcut în 19; așteaptă verificarea utilizatorului)_
-- [ ] **Evenimente `on`** (cel mult 3, din evenimente care există deja în cod): emise după commit, prin coadă, executate în worker, cu timp limită, izolate; un handler care aruncă, agață sau e lent nu schimbă comanda, plata sau stocul (test pe Postgres real) _(făcut în 19; așteaptă verificarea utilizatorului)_
-- [ ] **Filtre `filter`** (cel mult 2, doar de prezentare): sincrone, cu timp limită, revenire la valoarea originală la orice eroare, valoare validată cu Zod _(făcut în 19; așteaptă verificarea utilizatorului)_
-- [ ] **Override de componente ale vitrinei** (la construirea imaginii): hartă generată la build din `extensions/overrides`, listă închisă de componente «înlocuibile», aceleași props, dovadă E2E pe build de producție cu o extensie de probă din fixture-uri _(făcut în 19; așteaptă verificarea utilizatorului)_
-- [ ] **Blocuri CMS noi din extensii** (la construirea imaginii): schemă Zod și câmpuri dintr-o listă închisă, formular generat în editor, orice HTML prin `sanitizeRichHtml` _(făcut în 19; așteaptă verificarea utilizatorului)_
-- [ ] **Ecranul «Sistem» → «Extensii»** (doar citire): lista, starea, motivul dezactivării, versiunea de core cerută _(făcut în 19; așteaptă verificarea utilizatorului)_
-- [ ] **Dovada extensiilor:** unitare, integrare pe ambele baze, E2E, cel puțin 12 mutanți _(făcut în 19; așteaptă verificarea utilizatorului)_
+- [~] **Extensiile scoase din cod, configurări, scripturi și documente:** `packages/extensions` revine la schelet (`export {}`); vitrina, editorul de pagini și blocurile CMS sunt identice cu `main`; fără folder `extensions/`, `EXTENSIONS_DIR`, montări în Compose, mod sigur, ecran «Extensii», chei `system.*` de extensii; copia de siguranță revine la exact trei fișiere; grupul «Sistem» are un singur ecran, «Actualizări»; absența e păzită de testul de arhitectură `extensions-removed`, iar regulile de actualizare de `updates` _(făcut în 19; așteaptă verificarea utilizatorului)_
 
 ### Versiune, actualizare, integritate
 
 - [ ] **Versiune semantică:** sursa unică `packages/config/src/version.ts`, comparație scrisă de noi (fără dependență), `Setting` `app_version` aliniat la pornire, cu audit; `CHANGELOG.md` în rădăcină și în imagine _(făcut în 19; așteaptă verificarea utilizatorului)_
-- [ ] **`scripts/update.sh`:** verificări (refuză retrogradarea și saltul major fără `--allow-major`), oprire controlată, copie cu `backup.sh` (inclusiv `extensions/`), imagini din arhivă, migrări, verificare de sănătate, **rollback automat** cu restaurarea copiei, istoric; `--help`, `--dry-run`, jurnal; `extensions/`, `.env` și `storage` nu se ating _(făcut în 19; așteaptă verificarea utilizatorului)_
+- [ ] **`scripts/update.sh`:** verificări (refuză retrogradarea și saltul major fără `--allow-major`), oprire controlată, copie cu `backup.sh` (baza și fișierele), imagini din arhivă, migrări, verificare de sănătate, **rollback automat** cu restaurarea copiei, istoric; `--help`, `--dry-run`, jurnal; `.env` și `storage` nu se ating _(făcut în 19; așteaptă verificarea utilizatorului)_
 - [ ] **Teste ale scriptului cu `docker` simulat** (succes, copie eșuată, migrare eșuată, sănătate eșuată, retrogradare, salt major, disc plin, arhivă coruptă, întrerupere la fiecare pas, `--dry-run`) și cel puțin 8 mutanți pe ramurile de siguranță _(făcut în 19; așteaptă verificarea utilizatorului)_
 - [ ] **Probă locală pentru utilizator:** script `dev-*` și ghid în `docs/VERIFICARI.md` pentru o actualizare reală între două versiuni de imagine pe stiva `ecom-update-probe`, cu un eșec controlat pentru rollback _(făcut în 19; așteaptă verificarea utilizatorului)_
 - [ ] **Verificarea de integritate (SHA-256) a fișierelor core:** manifest generat la construirea imaginii, verificare la cerere și memorată, doar avertisment (fișier modificat, lipsă, adăugat, manifest lipsă) _(făcut în 19; așteaptă verificarea utilizatorului)_
@@ -784,7 +776,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 ### Documentația și închiderea
 
-- [ ] **Documentația fazei:** `docs/EXTENSII.md`, `docs/package/ACTUALIZARE.md`, `docs/package/INSTALARE.md`, `docs/08` §3–§4 în acord cu ce s-a construit, `docs/INTREBARI-AVOCAT.md` (datele personale primite de o extensie) _(făcut în 19; așteaptă verificarea utilizatorului)_
+- [ ] **Documentația fazei:** `docs/package/ACTUALIZARE.md`, `docs/package/INSTALARE.md`, `docs/08` §3–§4 în acord cu ce s-a construit (extensiile marcate ca scoase, cu data deciziei și motivul) _(făcut în 19; așteaptă verificarea utilizatorului)_
 - [ ] **Verificarea finală:** `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «aprobat» în `docs/AUTONOM-APROBARI.md`, «am verificat, continuă» și «CI e verde» _(făcut în 19; așteaptă verificarea utilizatorului)_
 
 ## FAZA 20 — Rapoarte, performanță, hardening
@@ -823,7 +815,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] ⚠️ **Autentificare în doi pași (TOTP) pentru conturile admin** (nu e în Promptul 3; decizie utilizator)
 - [ ] Backup zilnic off-site + **restore testat**
 - [ ] Uptime monitoring + alerte
-- [ ] Documentația de livrat: README, MANUAL-ADMIN, CHANGELOG, RUNBOOK, EXTENSIONS, LEGAL
+- [ ] Documentația de livrat: README, MANUAL-ADMIN, CHANGELOG, RUNBOOK, LEGAL
 - [ ] **Instalare de la zero pe un VPS gol, cronometrată** — țintă sub 15 minute
 - [ ] Mediu de staging identic cu producția
 
@@ -1019,7 +1011,7 @@ ETAPA 1 — Magazinul tău, funcțional și lansat
   → ai un magazin real, care vinde, cu clienți reali
 
 ETAPA 2 — Transformarea în produs
-  Fazele 18, 19, 21: instalator, extensii, împachetare
+  Fazele 18, 19, 21: instalator, actualizări, împachetare
   → abia acum devine un pachet vandabil
 
 ETAPA 3 — Extindere
