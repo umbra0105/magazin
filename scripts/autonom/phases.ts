@@ -28,6 +28,7 @@ export const PHASE_MODES: Readonly<Record<string, Mode>> = {
   "ci-instalare-browser": "A",
   "ci-memorie": "A",
   curieri: "A",
+  "corectie-19": "A",
   "8": "B",
   "9": "B",
   "10": "B",
