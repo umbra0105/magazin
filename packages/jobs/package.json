@@ -14,7 +14,6 @@
     "@ecom/core": "workspace:*",
     "@ecom/db": "workspace:*",
     "@ecom/emails": "workspace:*",
-    "@ecom/extensions": "workspace:*",
     "@ecom/integrations": "workspace:*",
     "@ecom/shared": "workspace:*",
     "bullmq": "6.3.12",

@@ -14,7 +14,6 @@
     "@ecom/config": "workspace:*",
     "@ecom/core": "workspace:*",
     "@ecom/db": "workspace:*",
-    "@ecom/extensions": "workspace:*",
     "@ecom/integrations": "workspace:*",
     "@ecom/jobs": "workspace:*",
     "@ecom/shared": "workspace:*",

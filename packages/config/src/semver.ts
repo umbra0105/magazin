@@ -116,20 +116,3 @@ export function classifyUpdate(current: string, candidate: string): UpdateKind {
   if (to.minor !== from.minor) return "minor";
   return "patch";
 }
-
-/** Versiunea de core cerută de o extensie: `min` inclus, `max` exclus (opțional). */
-export interface CoreRange {
-  min: string;
-  max?: string;
-}
-
-/** Fals și la o versiune sau un interval invalid (o extensie cu un interval greșit nu se încarcă). */
-export function satisfiesCoreRange(version: string, range: CoreRange): boolean {
-  try {
-    if (compareSemver(version, range.min) < 0) return false;
-    if (range.max !== undefined && compareSemver(version, range.max) >= 0) return false;
-    return true;
-  } catch {
-    return false;
-  }
-}

@@ -20,8 +20,6 @@ const baseSchema = z.object({
     .string()
     .regex(/^rediss?:\/\//, { error: "REDIS_URL trebuie să înceapă cu redis://" }),
   SENTRY_DSN: z.url().optional(),
-  // Folderul cu extensiile de comportament (Faza 19), montat doar-citire; lipsa lui = nicio extensie.
-  EXTENSIONS_DIR: z.string().min(1).optional(),
 });
 
 const localStorageSchema = z.object({

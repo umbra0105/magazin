@@ -296,7 +296,6 @@ export const ro = {
       reports: "Rapoarte",
       settings: "Setări",
       system: "Sistem",
-      extensions: "Extensii",
       updates: "Actualizări",
       users: "Utilizatori",
       roles: "Roluri",

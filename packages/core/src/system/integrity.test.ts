@@ -34,7 +34,6 @@ function tree() {
   // fișiere scrise la rulare sau în afara listei: nu intră
   put("apps/web/.next/cache/images/x.js", "cache");
   put("apps/web/.next/server/app/p.html", "<html></html>");
-  put("extensions/ext/index.mjs", "export default 1;");
   put("storage/up.js", "upload");
 }
 
@@ -98,12 +97,11 @@ describe("verificarea de integritate (doar avertisment)", () => {
     expect(result.added).toEqual(["apps/web/.next/server/chunks/evil.js"]);
   });
 
-  it("fișierele scrise la rulare, extensiile, storage și cache NU declanșează nimic", async () => {
+  it("fișierele scrise la rulare, storage și cache NU declanșează nimic", async () => {
     tree();
     generate();
     put("apps/web/.next/cache/images/y.js", "alt cache");
     put("apps/web/.next/server/app/q.html", "<html>alt</html>");
-    put("extensions/ext/index.mjs", "export default 2;");
     put("storage/up2.js", "alt upload");
     put(".env", "SECRET=1");
     expect((await check()).status).toBe("ok");
@@ -176,7 +174,6 @@ describe("generatorul de manifest (scripts/generate-integrity-manifest.mjs)", ()
     expect(first.appVersion).toBe("0.1.0");
     expect(Object.values(first.files).every((sum) => /^[0-9a-f]{64}$/.test(sum))).toBe(true);
     expect(Object.keys(first.files)).not.toContain("storage/up.js");
-    expect(Object.keys(first.files)).not.toContain("extensions/ext/index.mjs");
     expect(Object.keys(first.files).some((path) => path.includes("/cache/"))).toBe(false);
   });
 });

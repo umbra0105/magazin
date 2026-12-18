@@ -795,20 +795,12 @@ export const settingGroups = {
     appKeySavedAt: z.string().default(""),
   },
   /**
-   * Chei de SISTEM ale versiunii, actualizărilor și extensiilor (Faza 19): le scriu doar modulele `system` (cu audit) și
-   * jobul evenimentelor de extensii (cursorul). Ca `install.*` și `onboarding.*`, nu apar în ecrane, nu se pot scrie prin
-   * `AdminWrites` și nu se seamănă. (Planul spunea `app_version`; registrul cere forma `grup.nume`, deci `system.appVersion`.)
+   * Chei de SISTEM ale versiunii și actualizărilor (Faza 19): le scriu doar modulele `system` (cu audit). Ca `install.*` și
+   * `onboarding.*`, nu apar în ecrane, nu se pot scrie prin `AdminWrites` și nu se seamănă. (Planul spunea `app_version`; registrul cere forma `grup.nume`, deci `system.appVersion`.)
    */
   system: {
     /** Versiunea aplicației (semver) înregistrată la ultima aliniere cu codul; gol = nealiniată încă. */
     appVersion: z.string().max(64).default(""),
-    /** Modul sigur: la următoarea pornire magazinul rulează fără nicio extensie, chiar dacă folderul există. */
-    extensionsSafeMode: z.boolean().default(false),
-    /** Ultimul rând din jurnalul comenzilor predat extensiilor (la o secundă de la creare, ca o tranzacție lungă să nu se piardă). */
-    extensionsCursor: z
-      .object({ at: z.string().max(40), id: z.string().max(64) })
-      .nullable()
-      .default(null),
     /** Istoricul actualizărilor, cele mai noi întâi (cel mult 50), scris după fiecare `update.sh`. */
     updateHistory: z
       .array(

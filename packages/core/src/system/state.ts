@@ -1,12 +1,11 @@
 /**
- * Starea sistemului în `Setting`, în cheile `system.*` (Faza 19, fără migrație de schemă): versiunea aplicației, modul sigur
- * al extensiilor, cursorul evenimentelor, istoricul actualizărilor, versiunea disponibilă și rezultatul integrității. Cheile
- * sunt de SISTEM: nu apar în ecrane, nu se scriu prin `AdminWrites`; le scriu doar modulele din acest folder (cu audit) și
- * jobul de extensii (cursorul).
+ * Starea sistemului în `Setting`, în cheile `system.*` (Faza 19, fără migrație de schemă): versiunea aplicației, istoricul
+ * actualizărilor, versiunea disponibilă și rezultatul integrității. Cheile
+ * sunt de SISTEM: nu apar în ecrane, nu se scriu prin `AdminWrites`; le scriu doar modulele din acest folder (cu audit).
  */
 import type { z } from "zod";
 import type { Prisma, PrismaClient } from "@ecom/db";
-import { assertCan, type PermissionSubject } from "../rbac/can";
+import type { PermissionSubject } from "../rbac/can";
 import { AuditService } from "../audit/audit-service";
 import { createPrismaAuditStore } from "../audit/prisma-store";
 import { settingGroups } from "../settings/registry";
@@ -85,28 +84,4 @@ export async function recordSystemAudit(
     before: input.before,
     after: input.after,
   });
-}
-
-/**
- * Modul sigur al extensiilor: la următoarea pornire magazinul rulează fără nicio extensie. Doar cine are
- * `settings.security.write` (Owner, sau un rol căruia i-a delegat-o); idempotent; starea și auditul în aceeași tranzacție.
- */
-export async function setExtensionsSafeMode(
-  db: SystemDb,
-  subject: PermissionSubject,
-  enabled: boolean,
-): Promise<{ changed: boolean }> {
-  assertCan(subject, "settings.security.write");
-  await lockSystem(db);
-  const current = await readSystemValue(db, "extensionsSafeMode");
-  if (current === enabled) return { changed: false };
-  await writeSystemValue(db, "extensionsSafeMode", enabled);
-  await recordSystemAudit(db, {
-    subject,
-    action: "system.extensions_safe_mode",
-    entityId: "system.extensionsSafeMode",
-    before: { enabled: current },
-    after: { enabled },
-  });
-  return { changed: true };
 }

@@ -1,33 +1,14 @@
 "use server";
 
-import { z } from "zod";
-import { runIntegrityCheck, setExtensionsSafeMode, type IntegrityResult } from "@ecom/core";
+import { runIntegrityCheck, type IntegrityResult } from "@ecom/core";
 import { getDb } from "@ecom/db";
-import { ValidationError } from "@ecom/shared";
 import { integrityLocation } from "@/lib/system";
 import { withPermission } from "@/lib/session";
 
 /**
- * Cele două scrieri ale ecranelor «Sistem» (Faza 19), ambele cu `settings.security.write` (Owner): modul sigur al extensiilor și
- * «Verifică acum» pentru integritate. Serviciile din `@ecom/core` verifică permisiunea încă o dată și scriu starea și auditul în
- * aceeași tranzacție. Nu există nicio acțiune care încarcă, scrie sau șterge fișiere de extensii din browser.
+ * Scrierea ecranului «Sistem» → «Actualizări» (Faza 19): «Verifică acum» pentru integritate, cu `settings.security.write`
+ * (Owner). Serviciul din `@ecom/core` verifică permisiunea încă o dată și scrie starea și auditul în aceeași tranzacție.
  */
-const safeModeInput = z.object({ enabled: z.boolean() }).strict();
-
-export type SafeModeResult = { ok: true; changed: boolean };
-
-export const setSafeModeAction = withPermission(
-  "settings.security.write",
-  async (raw: unknown, subject): Promise<SafeModeResult> => {
-    const parsed = safeModeInput.safeParse(raw);
-    if (!parsed.success) throw new ValidationError("cerere invalidă");
-    const { changed } = await getDb().$transaction((tx) =>
-      setExtensionsSafeMode(tx, subject, parsed.data.enabled),
-    );
-    return { ok: true, changed };
-  },
-  { action: "system.extensions_safe_mode", entity: "setting" },
-);
 
 export type IntegrityActionResult = { ok: true; result: IntegrityResult };
 

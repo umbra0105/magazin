@@ -53,4 +53,3 @@ export {
 } from "@ecom/emails";
 export * from "./blog-jobs";
 export * from "./contact-jobs";
-export * from "./extension-events";

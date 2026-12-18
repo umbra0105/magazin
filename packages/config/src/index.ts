@@ -5,8 +5,6 @@ export {
   compareSemver,
   isValidSemver,
   parseSemver,
-  satisfiesCoreRange,
-  type CoreRange,
   type Semver,
   type UpdateKind,
 } from "./semver";

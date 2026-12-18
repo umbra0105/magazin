@@ -1,6 +1,6 @@
 /**
- * Versiunea și actualizările pe Postgres real (Faza 19): alinierea cu codul, istoricul, versiunea disponibilă, modul sigur
- * și cursorul extensiilor, în tranzacții anulate (nimic nu rămâne în `audit_log`). Nu presupune date de seed: compară
+ * Versiunea și actualizările pe Postgres real (Faza 19): alinierea cu codul, istoricul, versiunea disponibilă și integritatea,
+ * în tranzacții anulate (nimic nu rămâne în `audit_log`). Nu presupune date de seed: compară
  * înainte/după.
  */
 import { afterAll, describe, expect, it } from "vitest";
@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { alignAppVersion } from "./version";
 import { runIntegrityCheck } from "./integrity-service";
 import { recordAvailableUpdate, recordUpdate } from "./updates";
-import { readSystemValue, readSystemState, setExtensionsSafeMode } from "./state";
+import { readSystemValue, readSystemState } from "./state";
 
 const db = getDb();
 afterAll(async () => {
@@ -235,31 +235,29 @@ describe("versiunea disponibilă (dintr-un manifest local, fără rețea)", () =
     }));
 });
 
-describe("modul sigur al extensiilor", () => {
-  it("îl schimbă doar cine are permisiunea de securitate, cu audit; a doua cerere identică nu scrie", () =>
-    inRolledBackTransaction(db, async (tx) => {
-      await clean(tx);
-      await expect(setExtensionsSafeMode(tx, ADMIN, true)).rejects.toBeInstanceOf(ForbiddenError);
-      expect(await readSystemValue(tx, "extensionsSafeMode")).toBe(false);
-
-      const before = (await auditActions(tx, "system.extensions_safe_mode")).length;
-      const first = await setExtensionsSafeMode(tx, OWNER, true);
-      expect(first.changed).toBe(true);
-      expect(await readSystemValue(tx, "extensionsSafeMode")).toBe(true);
-      const second = await setExtensionsSafeMode(tx, OWNER, true);
-      expect(second.changed).toBe(false);
-      expect((await auditActions(tx, "system.extensions_safe_mode")).length).toBe(before + 1);
-    }));
-});
-
 describe("starea de sistem", () => {
   it("fără rânduri: valorile implicite", () =>
     inRolledBackTransaction(db, async (tx) => {
       await clean(tx);
       expect(await readSystemState(tx)).toEqual({
         appVersion: "",
-        extensionsSafeMode: false,
-        extensionsCursor: null,
+        updateHistory: [],
+        availableUpdate: null,
+        integrity: null,
+      });
+    }));
+
+  it("rândurile `system.*` rămase de la chei scoase sunt ignorate: citirea stării nu se strică", () =>
+    inRolledBackTransaction(db, async (tx) => {
+      await clean(tx);
+      await tx.setting.createMany({
+        data: [
+          { key: "system.cheieScoasa", group: "system", value: true },
+          { key: "system.altaScoasa", group: "system", value: { at: "x", id: "y" } },
+        ],
+      });
+      expect(await readSystemState(tx)).toEqual({
+        appVersion: "",
         updateHistory: [],
         availableUpdate: null,
         integrity: null,

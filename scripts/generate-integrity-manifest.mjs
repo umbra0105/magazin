@@ -3,7 +3,7 @@
 // Rulează DOAR la construirea imaginii (Dockerfile), după `next build`. Fără dependențe. Regulile de scanare se scriu în
 // manifest (`rules`), iar verificarea de la rulare (packages/core/src/system/integrity.ts) le citește de acolo: un singur loc.
 //
-// Excluse prin construcție: `extensions/`, `storage/`, `.env`, `cache/`, `node_modules/` și tot ce nu e cod (`.html`, `.rsc`,
+// Excluse prin construcție: `storage/`, `.env`, `cache/`, `node_modules/` și tot ce nu e cod (`.html`, `.rsc`,
 // `.meta`, imagini): Next le rescrie la rulare, iar o schimbare legitimă n-are voie să pară «modificare».
 import { createHash } from "node:crypto";
 import { lstatSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import { join, relative, resolve, sep } from "node:path";
 
 const DEFAULT_ROOTS = ["apps/web/server.js", "apps/web/.next/server", "apps/web/.next/static"];
 const EXTENSIONS = [".js", ".mjs", ".cjs", ".css"];
-const EXCLUDE_DIRS = ["node_modules", "cache", "extensions", "storage", ".git"];
+const EXCLUDE_DIRS = ["node_modules", "cache", "storage", ".git"];
 
 function arg(name, fallback) {
   const index = process.argv.indexOf(name);

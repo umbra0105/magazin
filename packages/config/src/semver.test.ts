@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  classifyUpdate,
-  compareSemver,
-  isValidSemver,
-  parseSemver,
-  satisfiesCoreRange,
-} from "./semver";
+import { classifyUpdate, compareSemver, isValidSemver, parseSemver } from "./semver";
 
 describe("parseSemver", () => {
   it("citește major.minor.patch, cu pre-lansare și build", () => {
@@ -121,24 +115,5 @@ describe("classifyUpdate", () => {
   it("versiunile invalide aruncă", () => {
     expect(() => classifyUpdate("x", "1.0.0")).toThrow();
     expect(() => classifyUpdate("1.0.0", "")).toThrow();
-  });
-});
-
-describe("satisfiesCoreRange", () => {
-  it("minimul e inclus, maximul e exclus", () => {
-    expect(satisfiesCoreRange("0.1.0", { min: "0.1.0" })).toBe(true);
-    expect(satisfiesCoreRange("0.0.9", { min: "0.1.0" })).toBe(false);
-    expect(satisfiesCoreRange("0.5.0", { min: "0.1.0", max: "1.0.0" })).toBe(true);
-    expect(satisfiesCoreRange("1.0.0", { min: "0.1.0", max: "1.0.0" })).toBe(false);
-  });
-
-  it("fără maxim, orice versiune peste minim e acceptată", () => {
-    expect(satisfiesCoreRange("7.0.0", { min: "0.1.0" })).toBe(true);
-  });
-
-  it("un interval sau o versiune invalidă nu e compatibilă (nu aruncă)", () => {
-    expect(satisfiesCoreRange("x", { min: "0.1.0" })).toBe(false);
-    expect(satisfiesCoreRange("0.1.0", { min: "foo" })).toBe(false);
-    expect(satisfiesCoreRange("0.1.0", { min: "0.1.0", max: "bar" })).toBe(false);
   });
 });

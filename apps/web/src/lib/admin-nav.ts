@@ -46,7 +46,6 @@ export type AdminNavItemId =
   | "users"
   | "roles"
   | "demoData"
-  | "extensions"
   | "updates"
   | "appearance"
   | "maintenance"
@@ -347,11 +346,10 @@ export const CONTENT_ITEMS: readonly AdminNavItem[] = [
 ];
 
 /**
- * Ecranele grupului «Sistem» (Faza 19): extensiile găsite pe server și actualizările. Sunt ecrane de administrare a serverului:
- * cer `settings.security.write` (implicit doar Owner), cea mai apropiată permisiune existentă; nu există permisiune nouă.
+ * Ecranul grupului «Sistem» (Faza 19): actualizările. E un ecran de administrare a serverului: cere `settings.security.write`
+ * (implicit doar Owner), cea mai apropiată permisiune existentă; nu există permisiune nouă.
  */
 export const SYSTEM_ITEMS: readonly AdminNavItem[] = [
-  { id: "extensions", href: "/admin/sistem/extensii", permission: "settings.security.write" },
   { id: "updates", href: "/admin/sistem/actualizari", permission: "settings.security.write" },
 ];
 
