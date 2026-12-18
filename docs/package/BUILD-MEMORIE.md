@@ -31,13 +31,13 @@ Concluzie măsurată: pe 4 GB de RAM, fără swap, build-ul nu se termină nici 
 
 **Varianta recomandată: construiești în altă parte și încarci imaginile** (calculatorul tău, un server de build de 8 GB sau CI). Imaginile nu conțin secrete și nu depind de domeniu (verificat: fără `APP_KEY`, parole sau `.env` în ele; `APP_URL` se citește la pornire).
 
-Pe mașina de build (cel puțin 8 GB; numele proiectului trebuie să fie `ecom`, ca imaginile să se numească `ecom-app`, `ecom-worker`, `ecom-migrate`):
+Pe mașina de build (cel puțin 8 GB; numele proiectului trebuie să fie `ecom`, ca imaginile să se numească `ecom-app:current` și `ecom-worker:current`; serviciul `migrate` folosește imaginea worker-ului, nu are una proprie):
 
 ```bash
 ./scripts/install.sh --write-env-only --no-caddy --domain build.exemplu.ro --env-file /tmp/build.env
 docker compose -p ecom -f docker/docker-compose.prod.yml --env-file /tmp/build.env build app
-docker compose -p ecom -f docker/docker-compose.prod.yml --env-file /tmp/build.env build worker migrate
-docker save ecom-app ecom-worker ecom-migrate | gzip > ecom-imagini.tar.gz
+docker compose -p ecom -f docker/docker-compose.prod.yml --env-file /tmp/build.env build worker
+docker save ecom-app:current ecom-worker:current | gzip > ecom-imagini.tar.gz
 shred -u /tmp/build.env   # nu e folosit nicăieri altundeva
 ```
 

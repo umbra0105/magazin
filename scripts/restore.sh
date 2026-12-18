@@ -11,6 +11,7 @@ Folosire: scripts/restore.sh --archive FIȘIER --app-key-file FIȘIER [--yes] [o
 
   --archive FIȘIER         arhiva făcută de backup.sh (ecom-backup-….tar.gz)
   --app-key-file FIȘIER    fișierul cu APP_KEY păstrat separat (app-key-….txt)
+  --keep-env               nu atinge .env (nici APP_KEY): folosit de update.sh la revenire; --app-key-file devine opțional
   --yes                    confirmă înlocuirea bazei și a fișierelor din instalarea țintă (altfel ți se cere să scrii «da»)
   --project NUME           proiectul Compose al instalării țintă (implicit «ecom»)
   --env-file CALE          fișierul .env al instalării țintă (implicit docker/.env)
@@ -25,6 +26,7 @@ TEXT
 ARCHIVE=""
 KEY_FILE=""
 YES=0
+KEEP_ENV=0
 while [ $# -gt 0 ]; do
   if common_option "$@"; then
     shift "$SHIFT_BY"
@@ -41,6 +43,7 @@ while [ $# -gt 0 ]; do
       KEY_FILE="$2"
       shift 2
       ;;
+    --keep-env) KEEP_ENV=1; shift ;;
     --yes) YES=1; shift ;;
     --help | -h)
       usage
@@ -51,9 +54,9 @@ while [ $# -gt 0 ]; do
 done
 
 [ -n "$ARCHIVE" ] || fail "Lipsește --archive. Vezi scripts/restore.sh --help."
-[ -n "$KEY_FILE" ] || fail "Lipsește --app-key-file (fără APP_KEY credențialele criptate nu se pot citi)."
+[ "$KEEP_ENV" -eq 1 ] || [ -n "$KEY_FILE" ] || fail "Lipsește --app-key-file (fără APP_KEY credențialele criptate nu se pot citi)."
 [ -f "$ARCHIVE" ] || fail "Arhiva nu există: $ARCHIVE"
-[ -f "$KEY_FILE" ] || fail "Fișierul cu APP_KEY nu există: $KEY_FILE"
+[ "$KEEP_ENV" -eq 1 ] || [ -f "$KEY_FILE" ] || fail "Fișierul cu APP_KEY nu există: $KEY_FILE"
 [ -f "$ENV_FILE" ] || fail "Nu găsesc $ENV_FILE. Instalează întâi instanța țintă: scripts/install.sh --skip-owner."
 
 if [ -f "$ARCHIVE.sha256" ]; then
@@ -64,8 +67,11 @@ else
 fi
 host_tar -tzf "$ARCHIVE" | sort | tr '\n' ' ' | grep -qx 'MANIFEST.txt db.dump storage.tar ' || fail "Arhiva nu conține exact db.dump, storage.tar și MANIFEST.txt."
 
-[ "$(head -n 1 "$KEY_FILE" | tr -d '\r\n' | base64 -d 2>/dev/null | wc -c | tr -d ' ')" = "32" ] || fail "Fișierul cu cheie nu conține o cheie APP_KEY validă (32 de octeți, base64)."
-APP_KEY="$(head -n 1 "$KEY_FILE" | tr -d '\r\n')"
+APP_KEY=""
+if [ "$KEEP_ENV" -ne 1 ]; then
+  [ "$(head -n 1 "$KEY_FILE" | tr -d '\r\n' | base64 -d 2>/dev/null | wc -c | tr -d ' ')" = "32" ] || fail "Fișierul cu cheie nu conține o cheie APP_KEY validă (32 de octeți, base64)."
+  APP_KEY="$(head -n 1 "$KEY_FILE" | tr -d '\r\n')"
+fi
 
 if [ "$YES" -ne 1 ]; then
   [ -t 0 ] || fail "Restaurarea înlocuiește baza de date și fișierele instanței «$PROJECT». Rulează cu --yes pentru a confirma."
@@ -83,23 +89,27 @@ for part in db.dump storage.tar; do
   grep -q "^$part.sha256=$(sha256_of "$WORK/$part")$" "$WORK/MANIFEST.txt" || fail "$part din arhivă nu se potrivește cu MANIFEST."
 done
 
-info "Pun APP_KEY-ul din copie în $ENV_FILE (păstrez vechiul fișier ca $ENV_FILE.inainte-de-restaurare)..."
-umask 077
-cp "$ENV_FILE" "$ENV_FILE.inainte-de-restaurare"
-NEW_ENV="$WORK/env.nou"
-: >"$NEW_ENV"
-while IFS= read -r line || [ -n "$line" ]; do
-  case "$line" in
-    APP_KEY=*)
-      printf 'APP_KEY=%s\n' "$APP_KEY" >>"$NEW_ENV"
-      ;;
-    *)
-      printf '%s\n' "$line" >>"$NEW_ENV"
-      ;;
-  esac
-done <"$ENV_FILE"
-cp "$NEW_ENV" "$ENV_FILE"
-chmod 600 "$ENV_FILE" 2>/dev/null || true
+if [ "$KEEP_ENV" -eq 1 ]; then
+  info "Nu ating $ENV_FILE (--keep-env)."
+else
+  info "Pun APP_KEY-ul din copie în $ENV_FILE (păstrez vechiul fișier ca $ENV_FILE.inainte-de-restaurare)..."
+  umask 077
+  cp "$ENV_FILE" "$ENV_FILE.inainte-de-restaurare"
+  NEW_ENV="$WORK/env.nou"
+  : >"$NEW_ENV"
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in
+      APP_KEY=*)
+        printf 'APP_KEY=%s\n' "$APP_KEY" >>"$NEW_ENV"
+        ;;
+      *)
+        printf '%s\n' "$line" >>"$NEW_ENV"
+        ;;
+    esac
+  done <"$ENV_FILE"
+  cp "$NEW_ENV" "$ENV_FILE"
+  chmod 600 "$ENV_FILE" 2>/dev/null || true
+fi
 
 info "Opresc aplicația și worker-ul..."
 compose stop app worker >/dev/null

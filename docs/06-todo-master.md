@@ -1,7 +1,7 @@
 # 06 — TODO MASTER (revizuit)
 
 Model: **pachet instalabil, o instalare = un magazin** · Piață: **România, B2C**
-Produse: **fizice + digitale (tutoriale video)** · Canale: **site propriu + eMAG (ulterior)**
+Produse: **fizice + digitale (tutoriale video)** · Canale: **site propriu** (eMAG anulat, decizia utilizatorului, 2026-12-17)
 Nișă: **echipamente pentru piscine** — produse grele, tehnice, sezoniere (vezi `15`)
 Prețuri: **cu TVA inclus (21%, o singură cotă), identice pentru toți** + grupuri de clienți cu trei tipuri de preț: `none` (standard), `discount` (Fidel 5%, VIP 7%), `cost_plus` (Partener 1/2/3: preț NIR + adaos 12% / 17% / 21%, plafonat la prețul public). Vânzare doar în România
 Integrări confirmate: **Netopia + EuPlătesc** · **wootPRO + Sameday direct** · **SmartBill** (Oblio posibil mai târziu) · **Bunny Stream**
@@ -13,14 +13,14 @@ Bifează pe măsură ce termini. Acest fișier e memoria proiectului între sesi
 ## FAZA 0 — Decizii și pregătire
 - [x] Răspunde la cele 7 întrebări rămase din `01-arhitectura-si-decizii.md` §7 (rezolvate; deciziile sunt în `10`, Partea I)
 - [x] **Completează `10-decizii-deschise.md`** — cel puțin toate întrebările marcate 🔴 (nu mai există nicio decizie 🔴 deschisă; Partea I e integral ✅)
-- [x] ⚠️ **Primul magazin e al tău.** Fazele 18, 19 și 21 (instalator, extensii, împachetare) se fac DUPĂ lansarea magazinului tău, nu înainte. Vezi nota de strategie de la finalul fișierului.
+- [x] ⚠️ **Primul magazin e al tău.** Fazele 18, 19 și 21 (instalator, actualizări, împachetare) se fac DUPĂ lansarea magazinului tău, nu înainte. Vezi nota de strategie de la finalul fișierului.
 - [x] Confirmă convenția de prețuri: **brut, cu TVA inclus, `int` în bani** (documentat în CLAUDE.md)
 - [x] Definește grupurile de clienți și procentele: Client standard (`none`), Client fidel 5% și Client VIP 7% (`discount`), Partener 1/2/3 cu adaos 12% / 17% / 21% (`cost_plus`). Valori inițiale, editabile din admin
 - [ ] Deschide conturi de test: Netopia, EuPlătesc, **wootPRO**, Sameday, **SmartBill** _(necesare pe parcurs: Netopia + EuPlătesc în Faza 10; wootPRO + Sameday în Faza 12; SmartBill în Faza 13)_
 - [ ] **Verifică cu SmartBill că abonamentul tău include acces API** _(necesar înainte de Faza 13; fără acces API nu putem emite facturi din magazin)_
 - [x] **Furnizează un fișier exemplu de export SmartBill** („lista de mișcări produse", cu preț și dată de intrare) _(primit 2026-11-24: `local-data/smartbill-miscari-produse.xls`, doar de referință; importul din Faza 15 a fost testat pe fișiere sintetice, nu cu fișierul real)_
 - [ ] Creează cont Bunny Stream pentru tutoriale video (poți amâna — driverul `local` funcționează pe localhost) _(necesar în Faza 14b; doar pentru producție)_
-- [ ] **Cere VPS cu IP fix** — obligatoriu pentru whitelist-ul eMAG _(necesar înainte de Faza 21; whitelist-ul eMAG se folosește în Faza 22b)_
+- [ ] **Cere VPS cu IP fix** — _(necesar înainte de Faza 21; motivul inițial, whitelist-ul eMAG, a fost **anulat** la 2026-12-17 odată cu integrarea eMAG; un IP fix rămâne o decizie a utilizatorului pentru alte motive)_
 - [x] Întrebările pentru contabil din `10-decizii-deschise.md` Partea III (acum 14): răspunsurile primite sunt în `10`. **Rămân 🟡 deschise** #8 (voucher), #9 (TVA pe puncte) și valabilitatea voucherelor, de rezolvat până la Faza 15b; decizia despre digitalul din comanda mixtă cu ramburs e LUATĂ (2026-11-23: acces la livrare confirmată, Faza 14b)
 - [ ] Cumpără domeniul pentru instalarea de test _(necesar în Faza 10 pentru webhook-urile de plată în sandbox, dacă nu folosești un tunel; cel târziu Faza 21)_
 - [ ] Alege 3-5 magazine de referință pentru UX _(necesar în Faza 6)_
@@ -218,7 +218,7 @@ Bifează pe măsură ce termini. Acest fișier e memoria proiectului între sesi
 
 ## FAZA 9 — Checkout și plasare comandă ⚠️ partea critică
 - [x] ⚠️ **Din Faza 5 (punctul 14), stoc în coș și plată:** coșul NU rezervă (D4); starea vizibilă (În stoc / Stoc limitat / La comandă cu termen / Indisponibil) și termenul de livrare apar în coș și la plată; **coșuri mixte: livrare toată odată, cu termenul cel mai lung** (D6); selector de cantitate **în pași**, cu **validarea pasului la adăugare, modificare și plasare, pe server** (cantitatea comandată e mereu multiplu EXACT al pasului, nu doar în interfață); fără limită de cantitate la «La comandă», dar cu limita tehnică de siguranță pe linie (setabilă); **ramburs la «La comandă»: decizie (🛑, atinge plata și textele legale, vezi `docs/INTREBARI-AVOCAT.md` §1.5)**
-- [x] `Order.channelId` (implicit canalul `web`), `Order.externalId`, `Order.externalData` (JSON brut, pentru depanare), pregătite pentru eMAG (mutate din Faza 4, punctul 5; `12` §2)
+- [x] `Order.channelId` (implicit canalul `web`), `Order.externalId`, `Order.externalData` (JSON brut, pentru depanare), pregătite pentru eMAG (mutate din Faza 4, punctul 5; `12` §2) _(eMAG anulat la 2026-12-17: câmpurile rămân în schemă, nefolosite de o integrare)_
 - [x] ⚠️ **Din Faza 5:** angajarea de stoc ține o referință generică (tip + id, cu unicitate) spre comandă, fiindcă `Order` nu exista. Aici se înlocuiește cu **cheie străină** spre `Order`/`OrderLine`, cu **validarea datelor existente** (referințe orfane) înainte de migrație, și testele de concurență din Faza 5 se rulează din nou pe schema nouă
 - [x] `Order.parentSubscriptionId` (câmp pregătitor pentru abonamente, nefolosit; mutat din Faza 4, punctul 4)
 - [x] Schema: Order, OrderLine, OrderEvent, Payment, Address, ShippingZone, ShippingMethod
@@ -750,26 +750,34 @@ Deciziile utilizatorului (2026-12-15 și 2026-12-16; `08-instalare-si-distributi
 
 Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „prost-rezistență" extremă, dar mesaje umane, fără stack trace. Deciziile utilizatorului (2026-12-17): fără migrații, tabele sau coloane noi (starea nouă stă în `Setting`, în chei de sistem); fără permisiuni noi; checklistul doar citește starea și trimite spre ecranele existente; CI-ul nu se atinge; fără imagini Docker; fără credit «Powered by» nou.
 
-- [~] Checklist de onboarding în dashboard («Primii pași»): pași derivați din starea reală, cu permisiunea ecranului-țintă; se ascunde singur la final sau de Owner _(făcut în 18d: nucleul în `packages/core/src/onboarding`, cardul în Panou, E2E `onboarding.spec.ts`; așteaptă verificarea utilizatorului)_
-- [ ] **Audit de neutralitate**: parcurge checklist-ul din `08` §6, linie cu linie _(făcut în 18d: tabelul cu rezultate în `08` §6, garda `storefront-neutrality`, două texte reparate, restul inventariat în FINISAJE; așteaptă verificarea utilizatorului)_
+- [x] Checklist de onboarding în dashboard («Primii pași»): pași derivați din starea reală, cu permisiunea ecranului-țintă; se ascunde singur la final sau de Owner _(făcut în 18d: nucleul în `packages/core/src/onboarding`, cardul în Panou, E2E `onboarding.spec.ts`; confirmat de utilizator, 2026-12-17)_
+- [x] **Audit de neutralitate**: parcurge checklist-ul din `08` §6, linie cu linie _(făcut în 18d: tabelul cu rezultate în `08` §6, garda `storefront-neutrality`, două texte reparate, restul inventariat în FINISAJE; confirmat de utilizator, 2026-12-17)_
 - [ ] ⚠️ **Verifică CSV-urile din aplicație (UTF-16LE cu BOM, TAB) pe un PC cu separatorul de listă «;»** (Windows în română): nu s-a putut încerca, mașina de dezvoltare are «,». Rulează `scripts/excel-csv-probe.ps1` și deschide cu dublu-click un export și un șablon: coloanele separate ȘI diacriticele corecte (necercetat). _(pregătit în 18d: ghidul pas cu pas e în `docs/VERIFICARI.md`, «Faza 18d», partea B; verificarea pe PC-ul cu «;» e a utilizatorului și nu blochează faza)_
 - [x] Editor de temă în admin cu preview live _(există din Faza 6, `Setări` → `Aspect`: `apps/web/src/app/(admin)/admin/setari/aspect/page.tsx` și `actions.ts`, `apps/web/src/components/admin/appearance/appearance-editor.tsx` și `appearance-preview.tsx` (preset, culori, fonturi, rază, logo, favicon, OG, antet, subsol, card, lățime, bară de anunț, CSS custom, previzualizare live))_
 - [x] CSS custom din setări _(există din Faza 6, secțiunea «CSS custom» din același editor)_
-- [ ] **AMÂNAT** — scripturi custom din setări (decizia utilizatorului, 2026-12-14): la cererea unui client, cu regulă de consimțământ; până atunci rămân CSS custom, GA4 cu acord și extensiile din Faza 19
+- [ ] **AMÂNAT** — scripturi custom din setări (decizia utilizatorului, 2026-12-14): la cererea unui client, cu regulă de consimțământ; până atunci rămân CSS custom, GA4 cu acord și blocurile CMS
 
-## FAZA 19 — Extensii și actualizări 🔑
+## FAZA 19 — Actualizări 🔑 (ID `19`, mod B, ramura `faza-19`)
 
-> ID `19`, mod B, ramura `faza-19` (înregistrată la 2026-12-17; punctele detaliate se scriu la începutul fazei).
+> Înregistrată în modul B la 2026-12-17 (`inregistrare-19`, PR #68). **Decizia utilizatorului, 2026-12-18: extensiile se scot din această fază** (niciun client nu le cere; nevoile reale se rezolvă ca funcții ale platformei, pentru toți clienții), iar **actualizările se păstrează integral**. Aceeași fază, aceeași ramură, același PR; codul scos e arhivat în ramura `arhiva-extensii-19` (vârful `d8113c04`). Deciziile utilizatorului care rămân valabile (2026-12-17): fără apeluri către exterior (nicio verificare online de versiuni); verificarea de integritate doar avertizează; fără tabele, coloane, migrații sau permisiuni noi (versiunea în `Setting`, istoricul într-o cheie de sistem JSON); CI-ul nu se atinge; fără imagini Docker construite aici (dovada cu imagini reale o face utilizatorul la verificare, după scoatere, pe codul final); `update.sh` primește imaginile dintr-o arhivă (`docker load`), registrul privat vine în Faza 21. Ce rămâne pentru 21: conducta de imagini, registrul privat, proba pe un VPS real, scriptul de pregătire a serverului; jobul de CI «update de la fiecare versiune minoră» intră într-o mini-fază de proces separată, decisă de utilizator.
 
-- [ ] Registry de hooks (`on`, `filter`) în `packages/extensions`
-- [ ] Folder `/extensions` încărcat la boot, exclus din update
-- [ ] Override de componente prin registry
-- [ ] Blocuri CMS custom din extensii
-- [ ] Versionare semantică + versiune în DB
-- [ ] `update.sh`: backup → pull → migrații → health check → rollback automat la eșec
-- [ ] Pagina „Sistem → Actualizări" cu versiune, changelog, istoric
-- [ ] Verificare checksum pe core (detectează modificări neautorizate)
-- [ ] CI care testează update-ul de la fiecare versiune minoră anterioară
+### Scoaterea extensiilor (decizia din 2026-12-18)
+
+- [~] **Extensiile scoase din cod, configurări, scripturi și documente:** `packages/extensions` revine la schelet (`export {}`); vitrina, editorul de pagini și blocurile CMS sunt identice cu `main`; fără folder `extensions/`, `EXTENSIONS_DIR`, montări în Compose, mod sigur, ecran «Extensii», chei `system.*` de extensii; copia de siguranță revine la exact trei fișiere; grupul «Sistem» are un singur ecran, «Actualizări»; absența e păzită de testul de arhitectură `extensions-removed`, iar regulile de actualizare de `updates` _(făcut în 19; așteaptă verificarea utilizatorului)_
+
+### Versiune, actualizare, integritate
+
+- [ ] **Versiune semantică:** sursa unică `packages/config/src/version.ts`, comparație scrisă de noi (fără dependență), `Setting` `app_version` aliniat la pornire, cu audit; `CHANGELOG.md` în rădăcină și în imagine _(făcut în 19; așteaptă verificarea utilizatorului)_
+- [ ] **`scripts/update.sh`:** verificări (refuză retrogradarea și saltul major fără `--allow-major`), oprire controlată, copie cu `backup.sh` (baza și fișierele), imagini din arhivă, migrări, verificare de sănătate, **rollback automat** cu restaurarea copiei, istoric; `--help`, `--dry-run`, jurnal; `.env` și `storage` nu se ating _(făcut în 19; așteaptă verificarea utilizatorului)_
+- [ ] **Teste ale scriptului cu `docker` simulat** (succes, copie eșuată, migrare eșuată, sănătate eșuată, retrogradare, salt major, disc plin, arhivă coruptă, întrerupere la fiecare pas, `--dry-run`) și cel puțin 8 mutanți pe ramurile de siguranță _(făcut în 19; așteaptă verificarea utilizatorului)_
+- [ ] **Probă locală pentru utilizator:** script `dev-*` și ghid în `docs/VERIFICARI.md` pentru o actualizare reală între două versiuni de imagine pe stiva `ecom-update-probe`, cu un eșec controlat pentru rollback _(făcut în 19; așteaptă verificarea utilizatorului)_
+- [ ] **Verificarea de integritate (SHA-256) a fișierelor core:** manifest generat la construirea imaginii, verificare la cerere și memorată, doar avertisment (fișier modificat, lipsă, adăugat, manifest lipsă) _(făcut în 19; așteaptă verificarea utilizatorului)_
+- [ ] **Ecranul «Sistem» → «Actualizări»:** versiunea instalată, versiunea disponibilă doar dintr-un manifest local, changelog, istoric, starea integrității; conform `docs/17` _(făcut în 19; așteaptă verificarea utilizatorului)_
+
+### Documentația și închiderea
+
+- [ ] **Documentația fazei:** `docs/package/ACTUALIZARE.md`, `docs/package/INSTALARE.md`, `docs/08` §3–§4 în acord cu ce s-a construit (extensiile marcate ca scoase, cu data deciziei și motivul) _(făcut în 19; așteaptă verificarea utilizatorului)_
+- [ ] **Verificarea finală:** `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «aprobat» în `docs/AUTONOM-APROBARI.md`, «am verificat, continuă» și «CI e verde» _(făcut în 19; așteaptă verificarea utilizatorului)_
 
 ## FAZA 20 — Rapoarte, performanță, hardening
 - [ ] ⚠️ **Risc înainte de lansare (din Faza 10):** integrările Netopia și EuPlătesc nu au fost niciodată rulate cu un cont real. Înainte de LIVE: plată de probă în sandbox pe fiecare furnizor (care deblochează garda `verifiedInSandboxAt`), verificarea fiecărui punct marcat «neconfirmat» din `packages/integrations/src/payments` (semnătura IPN Netopia, răspunsul așteptat de Netopia la IPN, forma cererii `start`, unitatea sumei din IPN, rambursarea `/operation/credit`; semnătura și numele câmpurilor callback-ului EuPlătesc, modul test, rambursarea cu utilizator API), probă de rambursare reală, probă de eșec și de anulare, reconciliere pe o zi reală
@@ -796,7 +804,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] (C-38) Audit pentru resetarea/schimbarea parolei și conectare; mascarea `auth.*Password*` păstrează diferența (nu «[ascuns]» la ambele valori); `documents.reorder`, încărcarea/anularea importului și scripturile CLI nu lasă urmă — rezolvat odată cu auditul în aceeași tranzacție (outbox) de mai jos (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
 - [ ] ⚠️ **Licențe ale dependențelor, înainte de vânzare** (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`): produsul se distribuie către clienți, deci `THIRD-PARTY-NOTICES.md` (generat cu `node scripts/generate-third-party-notices.mjs`) se livrează cu pachetul și se arată unui avocat înainte de prima vânzare: LGPL (libvips / `@img/sharp-*`), CC-BY-4.0 (`caniuse-lite`), FSL-1.1-Apache-2.0 (`sentry` = Sentry CLI, doar la build; se exclude din instalarea de producție dacă nu se încarcă source maps). Dependențe cu avize `pnpm audit` (postcss din `next@15.5.28` nereparat, reparat doar în `next@16`): reevaluate la saltul de versiune major.
 - [ ] ⚠️ **Audit în aceeași tranzacție cu modificarea**, acolo unde datele sunt în Postgres: acum auditul și scrierea sunt stores separate (la eșecul auditului, modificarea rămâne, iar apelantul primește `AUDIT_WRITE_FAILED`). Servicii cu `tx` comun sau outbox; integrări cu stare externă rămân best-effort, cu alertă
-- [ ] `update.sh`; `install.sh`, `update.sh` și `backup.sh` testate pe un VPS curat _(scrierea și proba locală a `install.sh` și `backup.sh` sunt în 18b, mutate la 2026-12-14)_
+- [ ] `install.sh`, `update.sh` și `backup.sh` testate pe un VPS curat _(`update.sh` scris și probat în Faza 19 cu un docker simulat; cu imagini reale, pe stiva de probă, la verificarea Fazei 19; pe un VPS real rămâne aici)_ _(scrierea și proba locală a `install.sh` și `backup.sh` sunt în 18b, mutate la 2026-12-14)_
 - [ ] *(de la 18b/18c, 2026-12-16)* **Ghid pas cu pas pentru un om care nu știe deloc SSH sau Linux:** conectarea din Windows, cheia SSH, prima autentificare, actualizarea serverului, Docker, firewall (80, 443, SSH), swap, înregistrarea DNS, `install.sh`, asistentul `/install`, copiile de siguranță și actualizarea; fiecare comandă copiabilă și fiecare ecran descris
 - [ ] *(de la 18c, 2026-12-16)* **Script de pregătire a serverului** (Docker, firewall, swap, utilizator), de evaluat
 - [ ] *(de la 18b, 2026-12-16)* **Imaginile construite în CI și publicate într-un registru privat** (build-ul nu încape pe 4–6 GB), ca instalarea să nu construiască nimic
@@ -807,7 +815,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] ⚠️ **Autentificare în doi pași (TOTP) pentru conturile admin** (nu e în Promptul 3; decizie utilizator)
 - [ ] Backup zilnic off-site + **restore testat**
 - [ ] Uptime monitoring + alerte
-- [ ] Documentația de livrat: README, MANUAL-ADMIN, CHANGELOG, RUNBOOK, EXTENSIONS, LEGAL
+- [ ] Documentația de livrat: README, MANUAL-ADMIN, CHANGELOG, RUNBOOK, LEGAL
 - [ ] **Instalare de la zero pe un VPS gol, cronometrată** — țintă sub 15 minute
 - [ ] Mediu de staging identic cu producția
 
@@ -842,29 +850,13 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 ## FAZA KITURI — Template kits (kituri de temă pe tematici; se înregistrează la pregătirea ei)
 
-**Ordinea (decizia utilizatorului, 2026-12-13): kiturile se fac la final, după lansare; infrastructura pentru kituri se pregătește atunci.** Ordinea fazelor: mini-faza `ci-memorie` → mini-faza «curieri» → 18 → 19 → 20 → 21 → 22 → Kituri.
+**Ordinea (decizia utilizatorului, 2026-12-13): kiturile se fac la final, după lansare; infrastructura pentru kituri se pregătește atunci.** Ordinea fazelor: mini-faza `ci-memorie` → mini-faza «curieri» → 18 → 19 → 20 → 21 → 22 → Kituri → 23 (**decizia utilizatorului, 2026-12-17:** Faza 22b, eMAG, a fost scoasă din plan; kiturile vin înainte de 23, după lansarea din 22).
 
 Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest, care schimbă tot aspectul: culori, butoane, fonturi, grafică, structura paginilor; tematici de exemplu piscine, construcții, medical, marketplace. Dependențe: șabloanele de pagină din Faza 16b, presetele din Faza 6, editorul de temă din Faza 6; faza vine după lansare (Faza 22). Faza nu e încă înregistrată în `PHASE_MODES`.
 
 - [ ] **Treapta 1:** un kit = un pachet de setări (preset, paletă, fonturi, variante de header, footer și card, șablon de pagină de start din 16b, meniuri și texte implicite); «Aplică kitul» din admin, cu confirmare; kituri noi adăugate ca date
 - [ ] Alegerea unui kit în instalator (instalatorul se face în Faza 18c, fără kituri; punctul aparține acestei faze)
 - [ ] **Treapta 2:** design cu adevărat diferit pe kit: variante noi de componente, grafică și iconițe cu licență clară, teste vizuale pe kit; fiecare kit e un proiect de design, nu se face dintr-o dată
-
-## FAZA 22b — eMAG Marketplace (după lansarea magazinului propriu)
-- [ ] ⚠️ **Unitatea în care se trimite stocul către eMAG** (din Faza 5, punctul 2): `ChannelListing.stock` este `Int?`, iar stocul propriu e `Quantity` în zecimi de miime, cu pas de vânzare. De decis: se trimite numărul de pași vandabili (disponibil în pași, fără rest), sau bucăți întregi; conversie cu rotunjire în jos, tampon de siguranță și produsele vândute la ml/mp/kg (probabil nu se listează pe eMAG); ce coloană/tip se schimbă, cu migrație și teste
-- [ ] Client API eMAG cu rate limiting, retry și IP fix confirmat
-- [ ] Mapare categorii + caracteristici obligatorii, cu UI în admin
-- [ ] Publicare oferte: atașare pe `part_number_key` sau documentație de produs nouă
-- [ ] Sincronizare stoc și preț (la eveniment + cron de siguranță), cu tampon configurabil
-- [ ] Validare de siguranță: refuză sincronizarea dacă prețul scade cu peste X%
-- [ ] Import comenzi la 5 minute + confirmare automată
-- [ ] Mapare de statusuri în ambele sensuri
-- [ ] Generare AWB și comunicare către eMAG
-- [ ] Încărcare automată a facturii după emitere
-- [ ] Import și procesare retururi
-- [ ] Ecran „Canale" în admin: status oferte, erori de validare, log de sincronizare
-- [ ] Raport: vânzări pe canal, comisioane
-- [ ] ⚠️ Citește documentația oficială eMAG la momentul implementării — se schimbă
 
 ## FAZA 23 — Post-lansare (continuu)
 - [ ] Monitorizare zilnică: Sentry, plăți eșuate, joburi blocate, AWB-uri neconfirmate
@@ -1019,18 +1011,19 @@ ETAPA 1 — Magazinul tău, funcțional și lansat
   → ai un magazin real, care vinde, cu clienți reali
 
 ETAPA 2 — Transformarea în produs
-  Fazele 18, 19, 21: instalator, extensii, împachetare
+  Fazele 18, 19, 21: instalator, actualizări, împachetare
   → abia acum devine un pachet vandabil
 
 ETAPA 3 — Extindere
-  Faza 22b: eMAG Marketplace
+  Kituri de temă, apoi post-lansare (Faza 23)
+  (eMAG Marketplace, fosta Fază 22b, a fost anulat la 2026-12-17)
 ```
 
 **De ce în ordinea asta:** un magazin care vinde e o bază infinit mai bună de produs decât unul teoretic. Vei descoperi în primele 2 luni de operare zeci de lucruri pe care nici tu, nici eu nu le anticipăm acum — și e mult mai ieftin să le repari într-o instalare decât în douăzeci.
 
 **Ce faci totuși din prima**, chiar dacă instalatorul vine mai târziu:
 - ✅ Zero hardcodare — toate setările în DB, din Faza 2. Fără asta, Etapa 2 devine rescriere.
-- ✅ Tabelele de canal pentru eMAG, din Faza 4 (`12` §5)
+- ✅ Tabelele de canal, din Faza 4 (`12` §5) _(făcute pentru eMAG, anulat la 2026-12-17; rămân în schemă)_
 - ✅ Feature flags, din Faza 2
 - ✅ Migrații curate și versionate, din Faza 1
 
@@ -1038,4 +1031,4 @@ Astea patru sunt „taxa" pe care o plătești acum ca să nu rescrii nimic mai 
 
 ## Recomandare
 
-Sugestia mea: lansează magazinul propriu (Fazele 0-17) pentru **un client real**, încasează, apoi adaugă instalatorul și eMAG. eMAG nu are sens înainte ca magazinul tău să funcționeze impecabil — penalizările lor sunt reale.
+Sugestia mea: lansează magazinul propriu (Fazele 0-17) pentru **un client real**, încasează, apoi adaugă instalatorul. _(eMAG a fost anulat la 2026-12-17; sfatul inițial: nu are sens înainte ca magazinul tău să funcționeze impecabil.)_

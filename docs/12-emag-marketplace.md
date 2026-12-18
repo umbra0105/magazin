@@ -1,5 +1,7 @@
 # 12 — eMAG Marketplace și canale de vânzare
 
+> ⛔ **eMAG este **anulat (decizia utilizatorului, 2026-12-17)**.** Nu se mai construiește nicio integrare eMAG (Faza 22b a fost scoasă din plan). Documentul rămâne ca istorie a deciziilor; codul și schema canalelor (`SalesChannel`, `ChannelListing`, `ChannelCategoryMapping`, `Order.channelId`, `packages/core/src/channels/`) rămân neatinse, iar scoaterea lor ar fi o schimbare de schemă, decisă separat, mai târziu.
+
 Ai confirmat eMAG. **Vestea importantă: asta schimbă modelul de date acum, chiar dacă integrarea propriu-zisă o faci peste 3 luni.**
 
 ---

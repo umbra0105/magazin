@@ -14,6 +14,7 @@ import { adminReturnsRo } from "./admin-returns-ro";
 import { adminLoyaltyRo } from "./admin-loyalty-ro";
 import { adminSecurityRo } from "./admin-security-ro";
 import { adminOnboardingRo } from "./admin-onboarding-ro";
+import { adminSystemRo } from "./admin-system-ro";
 import { installRo } from "./install-ro";
 import { adminShippingRo } from "./admin-shipping-ro";
 import { adminVouchersRo } from "./admin-vouchers-ro";
@@ -196,6 +197,7 @@ export const ro = {
     /** Livrare și AWB (Faza 12): textele stau în `admin-shipping-ro.ts`. */
     security: adminSecurityRo,
     onboarding: adminOnboardingRo,
+    system: adminSystemRo,
     shipping: adminShippingRo,
     /** Facturare (Faza 13): textele stau în `admin-invoicing-ro.ts`. */
     invoicing: adminInvoicingRo,
@@ -293,6 +295,8 @@ export const ro = {
       contentContact: "Mesaje de contact",
       reports: "Rapoarte",
       settings: "Setări",
+      system: "Sistem",
+      updates: "Actualizări",
       users: "Utilizatori",
       roles: "Roluri",
       audit: "Jurnal de audit",

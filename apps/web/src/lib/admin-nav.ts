@@ -22,6 +22,7 @@ export type AdminNavSectionId =
   | "media"
   | "reports"
   | "settings"
+  | "system"
   | "audit";
 
 /** Sub-elementele grupului «Catalog» (fără pictogramă; etichetele vin din traduceri). */
@@ -45,6 +46,7 @@ export type AdminNavItemId =
   | "users"
   | "roles"
   | "demoData"
+  | "updates"
   | "appearance"
   | "maintenance"
   | "securitySettings"
@@ -343,6 +345,14 @@ export const CONTENT_ITEMS: readonly AdminNavItem[] = [
   { id: "contentContact", href: "/admin/continut/mesaje", permission: "contact.read" },
 ];
 
+/**
+ * Ecranul grupului «Sistem» (Faza 19): actualizările. E un ecran de administrare a serverului: cere `settings.security.write`
+ * (implicit doar Owner), cea mai apropiată permisiune existentă; nu există permisiune nouă.
+ */
+export const SYSTEM_ITEMS: readonly AdminNavItem[] = [
+  { id: "updates", href: "/admin/sistem/actualizari", permission: "settings.security.write" },
+];
+
 export const ADMIN_NAV: readonly AdminNavEntry[] = [
   { id: "dashboard", href: "/admin" },
   { id: "orders", href: "/admin/comenzi", children: ORDERS_ITEMS },
@@ -353,6 +363,7 @@ export const ADMIN_NAV: readonly AdminNavEntry[] = [
   { id: "media", href: "/admin/media", permission: "media.read" },
   { id: "reports", href: "/admin/rapoarte", permission: "reports.read" },
   { id: "settings", href: "/admin/setari", children: SETTINGS_ITEMS },
+  { id: "system", href: "/admin/sistem", children: SYSTEM_ITEMS },
   { id: "audit", href: "/admin/jurnal", permission: "audit.read" },
 ];
 

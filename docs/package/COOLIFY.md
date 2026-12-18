@@ -45,3 +45,8 @@ Se pun în ecranul de variabile al aplicației. Poți obține valori generate (c
 ## Memorie la build
 
 Panoul construiește imaginile pe același server: vezi `BUILD-MEMORIE.md`. Pe 4 GB de RAM, adaugă swap sau construiește în altă parte.
+
+## Actualizări într-un panou (Faza 19)
+
+`scripts/update.sh` presupune că stiva se pornește cu `docker compose` pe aceleași imagini (`ecom-app:current`, `ecom-worker:current`) și nu se
+potrivește cu un panou care construiește singur imaginile: într-un panou, actualizezi prin redeploy, iar «Sistem» → «Actualizări» arată doar versiunea. Vezi `ACTUALIZARE.md`.

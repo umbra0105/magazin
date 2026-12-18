@@ -16,7 +16,8 @@ Folosire: scripts/backup.sh [opțiuni]
   --compose-file CALE      un fișier Compose în plus (probe locale); se poate repeta
   --help                   acest mesaj
 
-Stiva trebuie să ruleze. Redis (sesiuni, cozi) nu intră în copie: se reface singur.
+Baza de date trebuie să ruleze. Aplicația poate fi pornită sau oprită (la o actualizare, update.sh o oprește înainte de copie).
+Redis (sesiuni, cozi) nu intră în copie: se reface singur.
 TEXT
 }
 
@@ -54,7 +55,6 @@ if [ -z "$APP_KEY" ]; then
   fail "APP_KEY lipsește din $ENV_FILE."
 fi
 compose ps --format '{{.Service}}={{.State}}' | grep -qx 'postgres=running' || fail "Baza de date nu rulează. Pornește stiva înainte de copie."
-compose ps --format '{{.Service}}={{.State}}' | grep -qx 'app=running' || fail "Aplicația nu rulează (volumul de fișiere se citește prin ea). Pornește stiva."
 
 umask 077
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
@@ -68,7 +68,12 @@ compose exec -T postgres pg_dump -U ecom -d ecom -Fc >"$WORK/db.dump"
 compose exec -T postgres pg_restore --list <"$WORK/db.dump" >/dev/null || fail "Copia bazei de date nu se poate citi (pg_restore --list a eșuat)."
 
 info "Copiez fișierele (volumul /app/storage)..."
-compose exec -T app tar -C /app/storage -cf - . >"$WORK/storage.tar"
+# volumul se citește prin aplicație; dacă aplicația e oprită (actualizare), prin un container de unică folosință, fără dependențe
+if compose ps --format '{{.Service}}={{.State}}' | grep -qx 'app=running'; then
+  compose exec -T app tar -C /app/storage -cf - . >"$WORK/storage.tar"
+else
+  compose run --rm --no-deps -T app tar -C /app/storage -cf - . >"$WORK/storage.tar"
+fi
 host_tar -tf "$WORK/storage.tar" >/dev/null || fail "Copia fișierelor nu se poate citi."
 
 {
@@ -89,6 +94,7 @@ printf '%s\n' "$APP_KEY" >"$KEY_FILE"
 chmod 600 "$KEY_FILE" 2>/dev/null || true
 
 info ""
+info "ARHIVA=$ARCHIVE"
 info "Copie gata și verificată: $ARCHIVE"
 info "Suma de control:          $ARCHIVE.sha256"
 info ""

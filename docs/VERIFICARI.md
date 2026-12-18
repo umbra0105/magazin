@@ -39,6 +39,47 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 19 — Actualizări
+
+Fără migrații. **Dev serverul trebuie repornit** (s-a schimbat `packages/core`). Pașii 1, 2 și 6 se fac pe dev server; pașii 3 și 4 cer imagini Docker reale și ridicarea TEMPORARĂ a memoriei Docker (vezi «Memoria Docker» mai jos). Faza e în **modul B**: se îmbină abia după «aprobat» în `docs/AUTONOM-APROBARI.md`. Extensiile au fost scoase din fază (decizia utilizatorului, 2026-12-18): nu există nimic de verificat despre ele, în afară de faptul că magazinul se comportă ca înainte. **Dovada pe imagini reale (pașii 3 și 4) o faci tu, pe codul final: nu s-a făcut pe codul vechi.**
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | **«Sistem» are un singur ecran, «Actualizări», doar pentru Owner; magazinul, editorul de pagini și blocurile se comportă ca înainte.** Autentificat ca Owner, în meniul din stânga apare grupul **«Sistem»**; deschis, are doar «Actualizări» (nu «Extensii»). Într-o fereastră privată, un cont de rol Admin NU vede grupul «Sistem», iar `/admin/sistem/actualizari` nu îi arată ecranul. Apoi deschide vitrina (`/`, un produs, coșul), plasează o comandă cu ramburs și, în «Conținut» → «Pagini», deschide o pagină: editorul și lista de blocuri sunt cele de dinainte (nicio schimbare). | Esențial | de verificat în luna de probă |
+| 2 | **Ecranul «Actualizări» arată versiunea, jurnalul de modificări, istoricul și avertismentul de integritate.** Pe dev server: «Sistem» → «Actualizări»: versiunea instalată (0.1.0), jurnalul cu «Versiunea 0.1.0 … Prima versiune a pachetului», istoricul «Nicio actualizare încă», integritatea «Fără manifest» (cu explicația dedesubt: normal în dezvoltare); «Verifică acum» ține statusul și arată «Verificat la …». Pe stiva de probă (după pasul 3), integritatea e «Niciun fișier modificat»; dacă modifici un fișier din imagine (de exemplu `docker compose -p ecom-update-probe … exec -u root app sh -c "echo // >> /app/apps/web/server.js"`) și apeși «Verifică acum», apare «Avertisment: fișiere modificate» cu fișierul listat, iar magazinul continuă să meargă. | Esențial | de verificat în luna de probă |
+| 3 | **Actualizare reușită pe stiva de probă, cu două versiuni reale de imagine, datele intacte.** Urmează «Cum faci proba cu imagini» de mai jos, pașii A–E. La final, `verify` arată versiunea 0.2.0, martorul și numărul de comenzi neschimbate, iar «Sistem» → «Actualizări» (pe stiva de probă, `http://magazin.localhost:8080`) arată în istoric «0.1.0 → 0.2.0, Reușită». | Esențial | de verificat în luna de probă |
+| 4 | **Actualizare cu eșec provocat: revenire automată, baza și fișierele intacte, nicio comandă pierdută.** La pașii F–G de mai jos (o migrare de PROBĂ care pică, dintr-un fișier de probă, nu din cod de producție): `update.sh` se oprește la migrare, revine singur la 0.2.0 și restaurează copia. `verify` arată din nou 0.2.0, același martor și același număr de comenzi; istoricul are «0.2.0 → 0.3.0, Revenit la versiunea veche». | Esențial | de verificat în luna de probă |
+| 5 | **Copia de siguranță are exact trei fișiere și `restore.sh` o restaurează** (aceeași verificare ca la 18b). Pe stiva de probă, după pasul 3, în `local-data\update-probe\backups` arhiva `ecom-backup-….tar.gz` are trei fișiere (`db.dump`, `storage.tar`, `MANIFEST.txt`): `tar -tzf <arhiva>`. Restaurarea ei pe o instalare de probă (`scripts/restore.sh --archive … --app-key-file … --yes`, ca în `docs/package/BACKUP-RESTORE.md`) aduce înapoi produsul, fișierul de pe volum și comanda. | Esențial | de verificat în luna de probă |
+| 6 | **Ecranul «Actualizări» pe telefon și în ambele teme.** F12 → bara de dispozitive (390 px): fără derulare laterală, tabelele trec pe coloanele principale; treci pe tema închisă din meniul de utilizator: textul se citește, pastilele de integritate au text, nu doar culoare. | Dacă ai timp | de verificat în luna de probă |
+
+### Memoria Docker (pașii 3 și 4)
+
+Build-ul unei imagini cere 6–7 GB (`docs/package/BUILD-MEMORIE.md`); Docker Desktop are acum 4 GB. **Temporar, doar pentru probă:**
+
+1. Închide Docker Desktop (clic dreapta pe pictogramă → «Quit Docker Desktop»).
+2. Deschide `%UserProfile%\.wslconfig` (îl creezi dacă nu există) și pune: `[wsl2]` și, pe rândul următor, `memory=8GB`. Salvează. (Notează valoarea veche, probabil `4GB`.)
+3. În PowerShell: `wsl --shutdown`, apoi pornește Docker Desktop. Verifică: `docker info --format '{{.MemTotal}}'` dă aproximativ 8 miliarde.
+4. **La sfârșit:** readu în `.wslconfig` valoarea veche (`memory=4GB`), `wsl --shutdown`, pornește Docker Desktop. Șterge imaginile construite: `bash scripts/dev-update-probe.sh down`, apoi `docker rmi ecom-app:0.1.0 ecom-worker:0.1.0 ecom-app:0.2.0 ecom-worker:0.2.0 ecom-app:0.3.0 ecom-worker:0.3.0` (cele care există) și `docker builder prune` (cache-ul de build ocupă mulți GB).
+
+### Cum faci proba cu imagini (proiectul `ecom-update-probe`, porturi proprii, fără Caddy)
+
+Toate comenzile se dau din `X:\360\magazin`, într-un terminal Git Bash (sau `bash` din PowerShell). Scriptul `scripts/dev-update-probe.sh` lucrează DOAR pe proiectul `ecom-update-probe`
+(nu atinge `ecom-dev`, dev serverul sau baza `ecom`). Cât ține proba, NU face commit pe `packages/config/src/version.ts`, `CHANGELOG.md` și `packages/db/prisma/migrations`
+(scriptul le modifică temporar; `restore-tree` le readuce).
+
+- **A. Versiunea 0.1.0** (arborele curent): `bash scripts/dev-update-probe.sh build` (zeci de minute prima dată), apoi `bash scripts/dev-update-probe.sh install`. Deschide `http://magazin.localhost:8080/install`, cu codul din `local-data\update-probe\probe.env` (linia `INSTALL_CODE`), și finalizează asistentul cu date minime. Apoi `bash scripts/dev-update-probe.sh seed` (adaugă un martor în bază și arată câte comenzi sunt) și plasează o comandă cu ramburs pe `http://magazin.localhost:8080`; rulează `seed` din nou pentru a vedea numărul de comenzi (notează-l) și `verify` (versiunea 0.1.0).
+- **B. Versiunea 0.2.0:** `bash scripts/dev-update-probe.sh bump 0.2.0`, apoi `build` și `pack`. `pack` scrie `local-data\update-probe\releases\ecom-release-0.2.0.tar.gz` (și `.sha256`) și pune la loc imaginile 0.1.0 pe eticheta «current» (stiva rulează tot 0.1.0).
+- **C. Verificare fără modificări:** `bash scripts/dev-update-probe.sh update local-data/update-probe/releases/ecom-release-0.2.0.tar.gz --dry-run`: arată «Arhivă validă», versiunile, planul și «Nu am modificat nimic». Opțional `--check`: în «Actualizări» apare «Disponibilă 0.2.0».
+- **D. Actualizarea:** același comandă, fără `--dry-run`. Magazinul nu răspunde cât durează (zeci de secunde); la sfârșit «✅ Actualizare reușită: 0.1.0 → 0.2.0» și jurnalul de modificări.
+- **E. Verifică:** `bash scripts/dev-update-probe.sh verify`: sănătate cu `"version":"0.2.0"`, martorul prezent, versiune în bază 0.2.0, **același număr de comenzi** ca înainte. Comanda plasată la A se vede în administrare. Pe `http://magazin.localhost:8080/admin/sistem/actualizari`: istoricul are intrarea reușită.
+- **F. Eșec controlat:** `bash scripts/dev-update-probe.sh bump 0.3.0 --failing-migration` (adaugă o migrare de probă care pică, `SELECT 1/0`, într-un folder de probă), apoi `build` și `pack` (arhiva 0.3.0).
+- **G. Actualizarea care pică:** `bash scripts/dev-update-probe.sh update local-data/update-probe/releases/ecom-release-0.3.0.tar.gz`: ajunge la migrare, pică, revine la imaginile 0.2.0 și **restaurează copia**; mesajul final «ACTUALIZAREA NU S-A FĂCUT. Rulează versiunea 0.2.0…». Apoi `verify`: versiunea 0.2.0, martorul, **numărul de comenzi neschimbat**; istoricul din «Actualizări» arată «Revenit la versiunea veche». Jurnalul complet e în `local-data\update-probe\backups\update-<data>.log`.
+- **H. Curățenie:** `bash scripts/dev-update-probe.sh restore-tree` (readuce `version.ts`, `CHANGELOG.md` și șterge migrarea de probă; verifică cu `git status` că arborele e curat), `bash scripts/dev-update-probe.sh down`, ștergerea imaginilor și readucerea memoriei Docker (vezi mai sus).
+
+**Dacă nu vezi ce trebuie:** dacă `build` pică cu «out of memory» (cod 137), memoria Docker nu e ridicată (`docker info`); dacă `install` nu pornește, vezi `docker compose -p ecom-update-probe … logs app`; dacă un pas `update` spune «Imaginea … nu există local», rulează `install` înainte (stiva trebuie instalată din imaginile probei). Nu șterge `local-data\update-probe\backups`: acolo sunt copiile de siguranță.
+
+**Nu s-a probat** (rămâne pentru Faza 21): actualizarea pe un VPS real, imagini transferate între două mașini, certificate reale, jobul de CI «actualizare de la fiecare versiune minoră».
+
 ## Faza 18d — Checklist de primi pași, audit de neutralitate și verificarea CSV
 
 Două părți: **A.** verificarea în browser a cardului «Primii pași» (pe dev server și pe baza `ecom`, fără imagini Docker) și **B.** verificarea CSV pe PC-ul cu separatorul de listă «;» (nu blochează faza). Faza nu are migrații: dev serverul se repornește doar fiindcă s-a schimbat nucleul (`packages/core`).

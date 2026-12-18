@@ -108,4 +108,9 @@ După finalizare poți șterge linia `INSTALL_CODE` din `docker/.env`.
 
 ## 7. Ce NU face acest pachet
 
-`update.sh` (actualizarea cu rollback), instalarea cronometrată pe un VPS gol, copia zilnică în afara serverului și monitorizarea de uptime sunt în Faza 21.
+Instalarea cronometrată pe un VPS gol, conducta de imagini per client cu registru privat, copia zilnică în afara serverului și monitorizarea de uptime sunt în Faza 21.
+
+## 8. Actualizări (Faza 19)
+
+- Actualizarea la o versiune nouă, cu copie de siguranță și revenire automată: `ACTUALIZARE.md` (`scripts/update.sh`, dintr-o arhivă de imagini).
+- Imaginile au etichete stabile (`ecom-app:current`, `ecom-worker:current`); `update.sh` păstrează versiunea veche ca `rollback`.

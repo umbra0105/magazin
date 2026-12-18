@@ -113,6 +113,7 @@ describe("grupul «Catalog» din meniu", () => {
       "marketing",
       "content",
       "settings",
+      "system",
     ]);
     const hrefs = ADMIN_NAV.map((e) => e.href);
     for (const item of CATALOG_ITEMS.filter((i) => i.href !== group?.href)) {

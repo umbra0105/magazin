@@ -42,12 +42,18 @@ common_option() {
   esac
 }
 
+# Prefixul etichetelor imaginilor (Faza 19): numele proiectului, în litere mici; imaginile sunt «<prefix>-app:current» și
+# «<prefix>-worker:current». Nu se scrie în .env: scripturile îl pun singure în mediul comenzii.
+image_prefix() {
+  printf '%s' "$PROJECT" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9_.-' '-'
+}
+
 # docker compose pe proiectul ales, din rădăcina depozitului; stdin și stdout trec neschimbate
 compose() {
   local args=(-p "$PROJECT")
   local file
   for file in "${COMPOSE_FILES[@]}"; do args+=(-f "$file"); done
-  (cd "$ROOT" && docker compose "${args[@]}" --env-file "$ENV_FILE" "$@")
+  (cd "$ROOT" && ECOM_IMAGE_PREFIX="$(image_prefix)" docker compose "${args[@]}" --env-file "$ENV_FILE" "$@")
 }
 
 require_docker() {

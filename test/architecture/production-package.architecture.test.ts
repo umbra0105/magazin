@@ -32,6 +32,9 @@ function repoFiles(dir = ""): string[] {
  * LISTA DE PERMISE a scripturilor din `packages/*\/scripts/`: doar ce folosește pachetul (instalare, migrare, administrare).
  * Orice alt script e exclus din imagine. Un script nou pică testul de mai jos până e trecut într-una dintre liste.
  */
+/** Imaginile construite de noi (etichetă «current», Faza 19). */
+const OWN_IMAGE = /^\$\{ECOM_IMAGE_PREFIX:-ecom\}-(app|worker):current$/;
+
 const ALLOWED_SCRIPTS: readonly string[] = [
   "packages/core/scripts/_runtime.ts", // ajutorul comun al scripturilor de mai jos
   "packages/core/scripts/seed.ts", // seed-ul de bază, la fiecare pornire (serviciul `migrate`)
@@ -39,6 +42,7 @@ const ALLOWED_SCRIPTS: readonly string[] = [
   "packages/core/scripts/admin-set-password.ts", // recuperarea parolei unui administrator
   "packages/core/scripts/admin-unlock.ts", // deblocarea unui cont blocat
   "packages/core/scripts/storage-init.ts", // bucketul S3, dacă o instalare trece de pe discul local pe S3
+  "packages/core/scripts/system-record.ts", // versiunea, istoricul și versiunea disponibilă, scrise de `update.sh` (Faza 19)
   "packages/core/scripts/rbac-revoke.ts", // scoate o permisiune dintr-un rol: simulare implicită, `--apply` pentru modificare
   "packages/jobs/scripts/media-regenerate.ts", // regenerează variantele media (după restaurare sau schimbarea lățimilor)
 ];
@@ -85,7 +89,7 @@ const FORBIDDEN_IN_IMAGE: readonly RegExp[] = [
   /^scripts\/(autonom|ci|facturare)\//,
   /^scripts\/e2e-/,
   // scripturile de instalare, copiere și restaurare rulează pe gazdă, nu în imagine
-  /^scripts\/(install|backup|restore)\.sh$/,
+  /^scripts\/(install|backup|restore|update|release-pack|dev-update-probe)\.sh$/,
   /^scripts\/lib\//,
   /^docker\/env\.production\.example$/,
 ];
@@ -412,21 +416,36 @@ describe("docker-compose.prod.yml", () => {
     }
     for (const [name, value] of Object.entries(services())) {
       if (value["build"] !== undefined) continue;
+      // imaginile noastre (aplicația și worker-ul, Faza 19): etichetă proprie «current», fără pull, mutată de update.sh
+      if (OWN_IMAGE.test(String(value["image"]))) {
+        expect(value["pull_policy"], name).toBe("never");
+        continue;
+      }
       expect(value["image"], name).toMatch(/^[^@\s]+:[^@\s]+@sha256:[0-9a-f]{64}$/);
     }
   });
 
-  it("aplicația, worker-ul și migrarea se construiesc din Dockerfile-ul depozitului", () => {
+  it("aplicația și worker-ul se construiesc din Dockerfile-ul depozitului; migrarea folosește imaginea worker-ului", () => {
     for (const [name, target] of [
       ["app", "app"],
       ["worker", "worker"],
-      ["migrate", "worker"],
     ] as const) {
       expect(service(name)["build"], name).toEqual({
         context: "..",
         dockerfile: "Dockerfile",
         target,
       });
+    }
+    // migrarea nu construiește a doua oară aceeași țintă: folosește eticheta worker-ului (Faza 19)
+    expect(service("migrate")["build"]).toBeUndefined();
+    expect(service("migrate")["image"]).toBe(service("worker")["image"]);
+  });
+
+  it("imaginile noastre au etichete stabile «current» (prefix din ECOM_IMAGE_PREFIX), fără pull (Faza 19)", () => {
+    expect(service("app")["image"]).toBe("${ECOM_IMAGE_PREFIX:-ecom}-app:current");
+    expect(service("worker")["image"]).toBe("${ECOM_IMAGE_PREFIX:-ecom}-worker:current");
+    for (const name of ["app", "worker", "migrate"]) {
+      expect(service(name)["pull_policy"], name).toBe("never");
     }
   });
 

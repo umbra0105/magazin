@@ -29,7 +29,13 @@ const run = (script: string, args: string[]) =>
     timeout: 60_000,
   });
 
-const SCRIPTS = ["scripts/install.sh", "scripts/backup.sh", "scripts/restore.sh"];
+const SCRIPTS = [
+  "scripts/install.sh",
+  "scripts/backup.sh",
+  "scripts/restore.sh",
+  "scripts/update.sh",
+  "scripts/release-pack.sh",
+];
 
 describe("scripturile pachetului există și au ajutor", () => {
   it.each(SCRIPTS)("%s", (script) => {

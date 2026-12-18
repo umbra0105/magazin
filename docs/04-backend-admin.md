@@ -154,7 +154,7 @@ PartsDiagramHotspot diagramId, number, xBp?, yBp?, productId, label?
                   (xBp/yBp: sutimi de procent 0–10000; ambele sau niciuna; varianta A: nule)
                   → detalii în 15-specific-nisa-piscine.md
 
-SalesChannel      code(web|emag), name, isActive, config
+SalesChannel      code(web|emag), name, isActive, config   (eMAG **anulat (decizia utilizatorului, 2026-12-17)**; tabela rămâne)
 ChannelListing    channelId, productId, variantId, externalId, externalProductKey,
                   status, price, salePrice, stock, validationErrors, lastSyncAt
 ChannelCategoryMapping channelId, categoryId, externalCategoryId, characteristicsMap
@@ -449,7 +449,7 @@ Domenii        domenii custom, SSL, redirecturi
 ```
 
 ### 5.15 Integrări
-Pagină per integrare cu conectare/testare/deconectare: procesatoare de plăți · curieri · facturare + e-Factura · eMAG Marketplace · ERP/contabilitate · Google/Meta/TikTok · chat (Tawk/Crisp) · email marketing (Mailchimp/Klaviyo) · review platforms · Zapier/Make prin webhook-uri.
+Pagină per integrare cu conectare/testare/deconectare: procesatoare de plăți · curieri · facturare + e-Factura · ~~eMAG Marketplace~~ (**anulat (decizia utilizatorului, 2026-12-17)**) · ERP/contabilitate · Google/Meta/TikTok · chat (Tawk/Crisp) · email marketing (Mailchimp/Klaviyo) · review platforms · Zapier/Make prin webhook-uri.
 
 ### 5.16 Sistem
 Utilizatori și roluri (permisiuni granulare, invitații) · jurnal de audit cu filtre · chei API și webhook-uri (cu istoric de livrare și retry) · cozi de joburi (vezi, reia, șterge) · loguri de erori · cache (golește selectiv) · import/export bază de date · mod mentenanță.
@@ -728,7 +728,7 @@ Permisiuni ca string-uri: `admin.access`, `orders.read`, `orders.write`, `compan
 
 **Cozi**: `emails`, `webhooks`, `shipping`, `invoicing`, `search-index`, `imports`, `exports`, `marketplace-sync`, `analytics`
 
-**Joburi**: trimite email · generează AWB · sincronizează status AWB · emite factură · trimite la e-Factura · reindexare search · import/export produse · sync eMAG (stoc, preț, comenzi) · trimite eveniment server-side de analytics · generează feed-uri · procesează imagini (resize, AVIF)
+**Joburi**: trimite email · generează AWB · sincronizează status AWB · emite factură · trimite la e-Factura · reindexare search · import/export produse · ~~sync eMAG (stoc, preț, comenzi)~~ (**anulat (decizia utilizatorului, 2026-12-17)**) · trimite eveniment server-side de analytics · generează feed-uri · procesează imagini (resize, AVIF)
 
 **Cron-uri**:
 ```
@@ -741,7 +741,7 @@ Permisiuni ca string-uri: `admin.access`, `orders.read`, `orders.write`, `compan
 0    9 * * *  solicitări de recenzie (livrate acum 5 zile)
 0    9 * * *  raport zilnic de vânzări pe email
 0    1 * * 1  raport săptămânal + verificare stoc mic
-*/15 * * * *  sync eMAG (dacă e activ)
+*/15 * * * *  ~~sync eMAG (dacă e activ)~~ (**anulat (decizia utilizatorului, 2026-12-17)**)
 0    5 * * *  snapshot preț pentru Omnibus (30 zile)
 ```
 

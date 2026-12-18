@@ -794,6 +794,49 @@ export const settingGroups = {
     /** Momentul (ISO) în care Owner-ul a confirmat că a păstrat `APP_KEY` într-un manager de parole; gol = neconfirmat. */
     appKeySavedAt: z.string().default(""),
   },
+  /**
+   * Chei de SISTEM ale versiunii și actualizărilor (Faza 19): le scriu doar modulele `system` (cu audit). Ca `install.*` și
+   * `onboarding.*`, nu apar în ecrane, nu se pot scrie prin `AdminWrites` și nu se seamănă. (Planul spunea `app_version`; registrul cere forma `grup.nume`, deci `system.appVersion`.)
+   */
+  system: {
+    /** Versiunea aplicației (semver) înregistrată la ultima aliniere cu codul; gol = nealiniată încă. */
+    appVersion: z.string().max(64).default(""),
+    /** Istoricul actualizărilor, cele mai noi întâi (cel mult 50), scris după fiecare `update.sh`. */
+    updateHistory: z
+      .array(
+        z.object({
+          at: z.string().max(40),
+          from: z.string().max(64),
+          to: z.string().max(64),
+          result: z.enum(["success", "rolled_back", "failed", "refused"]),
+          note: z.string().max(300).default(""),
+        }),
+      )
+      .max(50)
+      .default([]),
+    /** Versiunea disponibilă, înregistrată de `update.sh --check` dintr-un manifest local (fără verificare online). */
+    availableUpdate: z
+      .object({
+        version: z.string().max(64),
+        checkedAt: z.string().max(40),
+        notes: z.string().max(500).default(""),
+      })
+      .nullable()
+      .default(null),
+    /** Rezultatul memorat al verificării de integritate a fișierelor core (doar avertisment). */
+    integrity: z
+      .object({
+        checkedAt: z.string().max(40),
+        status: z.enum(["ok", "modified", "manifest_missing", "error"]),
+        total: z.number().int().min(0),
+        modified: z.array(z.string().max(300)).max(100).default([]),
+        missing: z.array(z.string().max(300)).max(100).default([]),
+        added: z.array(z.string().max(300)).max(100).default([]),
+        truncated: z.boolean().default(false),
+      })
+      .nullable()
+      .default(null),
+  },
 } as const;
 
 export type SettingGroups = typeof settingGroups;
@@ -852,7 +895,7 @@ export const SECURITY_WRITE_MAX: Partial<Record<string, number>> = {
 
 /** Cheie de sistem (scrisă doar de instalator sau de checklist): nu se editează din Setări și nu primește rând din seed. */
 export function isSystemSettingKey(key: string): boolean {
-  return key.startsWith("install.") || key.startsWith("onboarding.");
+  return key.startsWith("install.") || key.startsWith("onboarding.") || key.startsWith("system.");
 }
 
 /** Cheia e una de securitate? (și una inexistentă dintr-un grup de securitate: mai întâi permisiunea). */

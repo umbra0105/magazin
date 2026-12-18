@@ -21,7 +21,7 @@ magazin-package-v1.4.2/
 ├─ update.sh
 ├─ backup.sh
 ├─ Caddyfile
-├─ extensions/          ← personalizările clientului, nu se suprascriu
+├─ ~~extensions/~~     ← scos (decizia utilizatorului, 2026-12-18): extensiile nu există
 └─ README.md
 ```
 Client: `./install.sh` → răspunde la 3 întrebări → deschide `https://domeniu.ro/install` → wizard.
@@ -103,76 +103,62 @@ Poarta          Instalat = indicatorul «instalare încheiată» SAU există un 
 
 ## 3. Mecanism de actualizare
 
-Fără asta, la a cincea instalare devii prizonierul propriului produs.
+> **Construit în Faza 19** (ghid pas cu pas: `docs/package/ACTUALIZARE.md`). Ce s-a schimbat față de planul inițial: fără buton «Verifică actualizări»
+> către exterior (nicio verificare online; versiunea disponibilă se înregistrează dintr-un manifest local cu `update.sh --check`), imaginile vin dintr-o
+> **arhivă** (`docker load`), nu dintr-un `docker compose pull` (registrul privat vine în Faza 21), aplicația și worker-ul se OPRESC în timpul actualizării,
+> iar `.env` și `storage` nu se ating (apar doar în copie).
 
 ### Principii
 1. **Nu modifici niciodată core-ul per client.** Fără excepții. Prima excepție e începutul sfârșitului.
 2. **Migrațiile sunt versionate, idempotente și niciodată distructive** într-un release minor.
-3. **Versiune semantică** stocată în `packages/config/version.ts` și în DB (`Setting: app_version`).
+3. **Versiune semantică** stocată în `packages/config/src/version.ts` și în baza de date (`Setting` cheia de sistem `system.appVersion`; planul spunea `app_version`, dar registrul cere forma `grup.nume`). Comparația de versiuni e scrisă în proiect (`packages/config/src/semver.ts`, cu o copie în bash verificată pe aceleași perechi), fără dependență nouă.
 4. **Backup automat înainte de orice update.**
 
-### Fluxul de update
+### Fluxul real de update
 ```bash
-./update.sh
-  1. verifică versiunea curentă vs. cea disponibilă
-  2. backup DB + storage → ./backups/2026-09-06-v1.4.1.tar.gz
-  3. docker compose pull
-  4. docker compose up -d --no-deps app worker
-  5. rulează migrațiile (prisma migrate deploy)
-  6. golește cache-ul, reindexează search
-  7. health check → dacă eșuează: rollback automat la imaginea anterioară + restore DB
-  8. scrie versiunea nouă în DB, afișează changelog-ul în admin
+./scripts/update.sh --archive ecom-release-<versiune>.tar.gz     # (--dry-run întâi)
+  1. verifică arhiva (sume de control), versiunea curentă vs. cea din arhivă (refuză retrogradarea; salt major doar cu --allow-major), spațiul pe disc
+  2. oprește aplicația și worker-ul (între copie și verificare nu intră comenzi: un rollback nu pierde nicio comandă)
+  3. backup.sh: baza + fișierele (APP_KEY separat; arhiva are exact trei fișiere); dacă eșuează: nicio modificare, repornește versiunea veche
+  4. marchează imaginile curente «rollback», încarcă imaginile noi din arhivă
+  5. rulează migrările (serviciul migrate), pornește aplicația și worker-ul
+  6. /api/health: versiunea nouă și «ok», cu timp limită
+  7. la orice eșec sau întrerupere: imaginile vechi + restaurarea copiei, apoi verifică din nou sănătatea
+  8. scrie intrarea în istoric (system.updateHistory) și arată jurnalul de modificări
 ```
+Imaginile au etichete stabile (`ecom-app:current`, `ecom-worker:current`, `:rollback`); `scripts/release-pack.sh` face arhiva din imaginile construite.
 
-### În admin: „Sistem → Actualizări"
-- Versiune instalată, versiune disponibilă, changelog
-- Buton „Verifică actualizări" (opțional: ping către un endpoint al tău)
-- Istoric de actualizări cu status
-- Avertisment dacă există fișiere modificate în core (checksum) — semn că cineva a făcut hack
+### În admin: «Sistem» → «Actualizări»
+- Versiune instalată, versiune disponibilă (doar dacă `update.sh --check` a înregistrat una dintr-un manifest local), jurnalul de modificări (`CHANGELOG.md`)
+- Istoric de actualizări cu stare (reușită, revenită, eșuată, refuzată)
+- **Verificare de integritate** (SHA-256 al fișierelor de cod din imagine, manifest generat la construire): doar avertisment, cu lista fișierelor; nu oprește niciodată magazinul
+- Doar Owner (permisiunea existentă `settings.security.write`)
 
 ### Compatibilitate
 - Documentează **breaking changes** în `CHANGELOG.md` la fiecare release major
 - Migrațiile de date (nu doar de schemă) rulează ca joburi, cu progres
-- Testează update-ul de la fiecare versiune anterioară minoră către cea nouă, automat în CI
+- Testul de actualizare de la fiecare versiune minoră anterioară, în CI: **nu e scris în Faza 19** (există o singură versiune, 0.1.0); scriptul și testele locale cu docker simulat există, iar jobul de CI intră într-o mini-fază de proces separată
 
 ---
 
-## 4. Sistem de extensii (personalizare fără fork)
+## 4. Personalizare fără fork (extensiile au fost scoase)
 
-Clientul X vrea un câmp în plus la checkout. Clientul Y vrea o secțiune specială pe homepage. Dacă rezolvi asta modificând core-ul, ai terminat produsul. Soluția:
+> **Extensiile au fost scoase din Faza 19 (decizia utilizatorului, 2026-12-18).** Motiv: niciun client nu le cere; nevoile reale (alerte la plată, expediere,
+> întârzieri) se rezolvă mai simplu ca funcții ale platformei, pentru toți clienții. Se păstrează actualizările (§3). Ce se construise (încărcător la rulare,
+> evenimente și filtre, înlocuiri de componente, blocuri CMS din extensii, mod sigur, ecranul «Extensii», folderul `extensions/` montat doar-citire) a fost
+> arhivat în ramura `arhiva-extensii-19` (vârful `d8113c04`), ca munca să poată fi reluată; nu există în cod. Personalizările per client se fac prin setări,
+> temă, blocuri CMS și funcții noi ale platformei.
 
 ### 4.1 Feature flags
 Prima linie de apărare. 80% din cereri sunt „vreau/nu vreau funcția asta".
 
-### 4.2 Blocuri CMS custom
-Homepage-ul și paginile sunt construite din blocuri. Un bloc nou = un fișier în `/extensions/blocks/`, înregistrat automat. Nu atinge core-ul.
+### 4.2 Extensii de comportament și de interfață — SCOASE
+~~Folderul `extensions/<nume>/`, hook-uri (`order.placed`, `storefront.tagline`…), înlocuiri de componente și blocuri CMS din extensii.~~ Scoase la 2026-12-18 (vezi nota de sus).
 
-### 4.3 Registry de hooks
-```ts
-// packages/extensions/registry.ts
-hooks.on('order.before_place', async (ctx) => { ... })
-hooks.on('order.placed', async (order) => { ... })
-hooks.on('product.saved', async (product) => { ... })
-hooks.filter('checkout.fields', (fields) => [...fields, customField])
-hooks.filter('price.calculate', (price, ctx) => price)
-hooks.filter('email.template', (tpl, key) => tpl)
-```
-Extensiile din `/extensions` se încarcă la boot. Folderul e exclus din update.
+### 4.4 CSS custom
+Câmp în Setări → Aspect (există din Faza 6). Scripturile custom din setări sunt AMÂNATE (decizia utilizatorului, 2026-12-14).
 
-### 4.4 Override de componente
-```ts
-// extensions/overrides.ts
-export default {
-  'storefront/ProductCard': () => import('./MyProductCard'),
-  'storefront/Footer': () => import('./MyFooter'),
-}
-```
-Registry-ul rezolvă componenta din override dacă există, altfel folosește implicitul.
-
-### 4.5 CSS custom + JS custom din admin
-Câmp în Setări → Aspect pentru CSS și pentru scripturi în `<head>`/`<body>`. Rezolvă alte 10% din cereri fără cod.
-
-### 4.6 Webhook-uri și API v1
+### 4.5 Webhook-uri și API v1
 Restul integrărilor specifice se fac din exterior, nu în cod.
 
 ---
@@ -229,7 +215,7 @@ Un credit discret („Powered by X") e acceptabil, dar **fă-l dezactivabil din 
 | `MANUAL-ADMIN.md` — cum administrezi magazinul, cu capturi | Clientul final |
 | `CHANGELOG.md` | Toți |
 | `RUNBOOK.md` — ce faci când pică plata/curierul/DB-ul | Suport |
-| `EXTENSIONS.md` — cum scrii o extensie, ce hooks există | Dezvoltatori |
+| ~~`EXTENSIONS.md` — cum scrii o extensie, ce hooks există~~ (extensiile au fost scoase, 2026-12-18) | — |
 | `LEGAL.md` — ce trebuie completat înainte de lansare | Client |
 | Video de 10 min: primii pași după instalare | Client |
 

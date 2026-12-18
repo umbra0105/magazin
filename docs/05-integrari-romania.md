@@ -169,7 +169,7 @@ interface ShippingProvider {
 
 ## 5. Marketplace-uri
 
-**eMAG Marketplace** — dacă intri, planifică din prima:
+**eMAG Marketplace** — **anulat (decizia utilizatorului, 2026-12-17)** (rămâne ca istorie); dacă ar fi revenit, planificai din prima:
 - API pentru produse (documentație proprie, validare strictă), oferte, stoc, preț, comenzi, AWB
 - Comenzile eMAG intră în același `Order` cu `source: 'emag'` — **nu face un sistem paralel**
 - Sincronizare bidirecțională de stoc (altfel vinzi ce nu ai)

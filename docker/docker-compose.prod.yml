@@ -49,10 +49,9 @@ services:
 
   # Rulează o dată la fiecare pornire a stivei: migrările, apoi seed-ul de bază (idempotent).
   migrate:
-    build:
-      context: ..
-      dockerfile: Dockerfile
-      target: worker
+    # aceeași imagine ca worker-ul (construită o singură dată, la `worker`); eticheta «current» o mută `update.sh` (Faza 19)
+    image: ${ECOM_IMAGE_PREFIX:-ecom}-worker:current
+    pull_policy: never
     restart: "no"
     command:
       [
@@ -76,6 +75,9 @@ services:
       - backend
 
   app:
+    # eticheta «current» e versiunea care rulează; `update.sh` păstrează versiunea veche ca «rollback» (Faza 19)
+    image: ${ECOM_IMAGE_PREFIX:-ecom}-app:current
+    pull_policy: never
     build:
       context: ..
       dockerfile: Dockerfile
@@ -121,6 +123,8 @@ services:
       retries: 4
 
   worker:
+    image: ${ECOM_IMAGE_PREFIX:-ecom}-worker:current
+    pull_policy: never
     build:
       context: ..
       dockerfile: Dockerfile
