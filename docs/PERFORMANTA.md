@@ -107,3 +107,50 @@ fișierele `admin-*-ro.ts` importate de el (peste 25 kB gzip: comenzi, conținut
 JavaScript-ul fiecărei pagini de vitrină, pentru că orice componentă client cheamă `getMessages()`, care întoarce un
 singur obiect. Este cea mai mare economie posibilă (circa 80 kB din 260). Nu s-a reparat: cere împărțirea mesajelor în
 „vitrină” și „admin” și atinge zeci de componente client, deci nu e o reparație mică. Vezi `docs/FINISAJE.md`.
+
+## Încărcare
+
+Scriptul: `scripts/perf/incarcare.js` (k6, din imaginea Docker `grafana/k6`; rularea și variabilele sunt descrise în
+antetul lui). **Numai pe un server de probă:** scenariul de checkout plasează comenzi în baza serverului testat.
+
+Condiții: același PC ca mai sus, un singur proces `next start`, k6 în Docker pe aceeași mașină, fără pauze între cereri,
+fără worker de cozi. Un „checkout” = pagina de produs, adăugare în coș, `/cos`, `/checkout`, previzualizare și plasare cu
+ramburs (6 cereri). Toate comenzile iau **aceeași variantă** (cazul cel mai greu pentru stoc). Fără plată cu cardul,
+curier sau facturare reale.
+
+### Pagina de produs (18 produse, câte 30 s)
+
+| Utilizatori simultani | cereri/s | p50   | p95   | p99    | erori |
+| --------------------- | -------- | ----- | ----- | ------ | ----- |
+| 1                     | 111      | 8 ms  | 12 ms | 14 ms  | 0 %   |
+| 5                     | 228      | 21 ms | 28 ms | 32 ms  | 0 %   |
+| 10                    | 239      | 41 ms | 50 ms | 57 ms  | 0 %   |
+| 20                    | 243      | 82 ms | 97 ms | 117 ms | 0 %   |
+
+### Checkout cu ramburs (câte 60 s, cu un proxy de încredere setat în baza de probă)
+
+| Utilizatori simultani | comenzi plasate | cereri/s | p50    | p95    | p99    | erori |
+| --------------------- | --------------- | -------- | ------ | ------ | ------ | ----- |
+| 1                     | 294             | 29       | 34 ms  | 76 ms  | 87 ms  | 0 %   |
+| 5                     | 533             | 53       | 83 ms  | 259 ms | 282 ms | 0 %   |
+| 10                    | 531             | 53       | 141 ms | 665 ms | 798 ms | 0 %   |
+| 20                    | 525             | 52       | 377 ms | 1,02 s | 1,19 s | 0 %   |
+
+Pe acest PC, fluxul se plafonează la circa **9 comenzi pe secundă** de la 5 utilizatori în sus; peste, crește doar
+timpul de așteptare. PC-ul nu a fost suprasolicitat (6,6–7 GB RAM liberi).
+
+### Ce a arătat baza după fiecare treaptă
+
+- 3.530 de comenzi de probă: numere distincte, chei de idempotență distincte, nicio comandă fără linii.
+- Cantitatea „angajată” în stoc este exact suma liniilor din comenzile de probă; nimic rezervat; niciun stoc negativ; o
+  mișcare de stoc pentru fiecare comandă.
+- Jurnalul serverului: nicio eroare de aplicație (nici `TypeError` în zona stocului, semnalat în `docs/06`). O singură
+  avertizare a bibliotecii `pg` (interogări suprapuse pe aceeași conexiune), notată în `docs/FINISAJE.md`.
+- Baza de probă a fost ștearsă integral la final.
+
+### Limita de protecție fără proxy de încredere
+
+Cu setarea implicită (`auth.trustedProxyHops = 0`), adresa clientului nu e cunoscută, deci limita de plasare este
+**comună pentru tot magazinul: 200 de comenzi pe minut**. În probă, fiecare treaptă s-a oprit exact la 200 pe minut, cu
+mesajul „prea multe cereri”, fără efecte în bază. Pe server, în spatele Nginx/Traefik, setarea trebuie pusă (limita
+devine 20 pe minut pe adresă).
