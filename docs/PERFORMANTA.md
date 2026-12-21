@@ -50,6 +50,8 @@ Diferențele de 1–2 puncte între „înainte” și „după” (în afara co
 Acasă 99/100/100/92 · Categorie **89**/98/100/92 · Produs 99/100/100/100 · Coș **89**/100/100/58 · Checkout
 **89**/100/100/54 · CMS 91/100/100/92 · Blog 99/100/100/100 · 404 **84**/100/96/45.
 
+**Rulare de control pe codul final** (după reparațiile de accesibilitate, prima vizită, temă deschisă), performanță: acasă 99, categorie 89, produs 99, coș 90, checkout 89, CMS 91, blog 99, 404 82. Raportele: `local-data/perf-20b/final/`.
+
 ## Ce s-a reparat
 
 - **Coș: subsolul nu mai sare.** Liniile coșului sosesc după încărcarea paginii și împingeau subsolul vizibil (CLS
