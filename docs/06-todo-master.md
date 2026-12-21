@@ -787,7 +787,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 > Doar citire și raportare peste datele existente; fără migrații, tabele, coloane, permisiuni sau dependențe noi. Cifrele în bani cer `reports.financial`, costul de achiziție cere `products.cost.view`. Definițiile cifrelor: `docs/RAPOARTE.md` (întrebările pentru contabil: `docs/INTREBARI-CONTABIL.md`).
 
-- [~] **Alerta «colet întârziat»** _(punct nou din 20a, 2026-12-21)_: o expediere `outbound` care depășește `shipping.lateAfterWorkdays` zile lucrătoare (implicit 3) produce o notificare internă `shipment_late` în clopoțel și apare în Panou și în raport; fără comunicare către client, fără schimbare de stare, fără apel către curier _(făcut în 20a; așteaptă verificarea utilizatorului)_
+- [ ] **Alerta «colet întârziat»** _(punct nou din 20a, 2026-12-21)_: o expediere `outbound` care depășește `shipping.lateAfterWorkdays` zile lucrătoare (implicit 3) produce o notificare internă `shipment_late` în clopoțel și apare în Panou și în raport; fără comunicare către client, fără schimbare de stare, fără apel către curier _(făcut în 20a; așteaptă verificarea utilizatorului)_
 - [ ] Dashboard cu KPI reali + grafice _(făcut în 20a; așteaptă verificarea utilizatorului)_
 - [ ] *(din Redesign admin, 2026-11-09)* **Variațiile (+/−) și graficele** din Panou și rapoarte, după modelele din `docs/17` §3–4 (card de indicator, linie punctată de comparație, culori de grafic); se adaugă când există datele _(făcut în 20a; așteaptă verificarea utilizatorului)_
 - [ ] Rapoarte: vânzări, stoc, retururi, cupoane, TVA, clienți, **vânzări per grup** _(făcut în 20a; așteaptă verificarea utilizatorului)_
@@ -796,7 +796,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 ### 20b — Performanță și hardening (ID `20b`, mod A, ramura `faza-20b`)
 
-- [ ] Audit Lighthouse mobil (țintă ≥90) + analiză de bundle
+- [~] Audit Lighthouse mobil (țintă ≥90) + analiză de bundle
 - [ ] Headers de securitate (verifică pe securityheaders.com)
 - [ ] Test de încărcare k6 pe PDP și checkout
 - [ ] Audit de accesibilitate cu axe
