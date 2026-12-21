@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from "@ecom/db";
+import { localDateTime } from "@ecom/shared";
 import { samedayStatus, wootproStatus } from "@ecom/integrations";
 import { addWorkdaysEndOfDay, MAX_RESERVATION_WORKDAYS } from "../inventory/workdays";
 import {
@@ -7,6 +8,7 @@ import {
   type NewNotification,
 } from "../notifications/admin-notifications";
 import { assertCan, type PermissionSubject } from "../rbac/can";
+import { col, type ReportTable } from "../reports/report-table";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -321,4 +323,42 @@ export async function notifyLateShipments(
     if (await notifyAdmins(db, lateNotificationOf(row))) created++;
   }
   return { late: rows.length, created };
+}
+
+/** Ziua locală `AAAA-LL-ZZ` a unui moment, în fusul magazinului. */
+function localDay(at: Date, timeZone: string): string {
+  const l = localDateTime(at, timeZone);
+  return `${String(l.year).padStart(4, "0")}-${String(l.month).padStart(2, "0")}-${String(l.day).padStart(2, "0")}`;
+}
+
+/**
+ * Coletele întârziate ca tabel de raport (aceeași formă ca celelalte rapoarte: ecran, export și email). Doar numărul comenzii, curierul,
+ * AWB-ul, felul, zilele scurse și ziua de start: nicio dată personală.
+ */
+export function lateShipmentsTable(
+  rows: readonly LateShipmentRow[],
+  timeZone: string,
+): ReportTable {
+  return {
+    columns: [
+      col("orderNumber", "text"),
+      col("carrier", "text"),
+      col("awb", "text"),
+      col("kind", "text"),
+      col("elapsed", "int"),
+      col("startedAt", "text"),
+    ],
+    rows: rows.map((row) => ({
+      orderNumber: row.orderNumber,
+      carrier: row.carrier,
+      awb: row.awb,
+      kind: row.kind,
+      elapsed: row.workdaysElapsed,
+      startedAt: localDay(row.startedAt, timeZone),
+    })),
+    totals: null,
+    total: rows.length,
+    page: 1,
+    pageSize: rows.length,
+  };
 }
