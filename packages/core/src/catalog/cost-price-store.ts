@@ -12,6 +12,14 @@ export function createPrismaCostPriceStore(db: Db): CostPriceStore {
       });
     },
 
+    async getVariantCosts(variantIds): Promise<ReadonlyMap<string, number | null>> {
+      const rows = await db.productVariant.findMany({
+        where: { id: { in: [...variantIds] } },
+        select: { id: true, costPrice: true },
+      });
+      return new Map(rows.map((row) => [row.id, row.costPrice] as const));
+    },
+
     async apply(command: ApplyCostCommand): Promise<void> {
       const history = {
         costPrice: command.costPrice,

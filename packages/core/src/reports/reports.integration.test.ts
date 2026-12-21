@@ -5,7 +5,7 @@ import { ForbiddenError, UnauthenticatedError } from "@ecom/shared";
 import type { PermissionSubject } from "../rbac/can";
 import { NOW, harness, type Harness } from "../test-utils/checkout-fixtures";
 import { makeVoucher } from "../test-utils/voucher-fixtures";
-import { couponsReport, customersReport, returnsReport, vatReport } from "./other-reports";
+import { discountsReport, customersReport, returnsReport, vatReport } from "./other-reports";
 import { resolveReportPeriod } from "./period";
 import { dailySales, salesReport, type SalesGrouping } from "./sales-report";
 import { dashboardIndicators } from "./dashboard";
@@ -362,7 +362,7 @@ describe("permisiuni: ce ajunge efectiv la client", () => {
       await expect(
         returnsReport(h.tx, NOBODY, { period: PERIOD, grouping: "reason" }),
       ).rejects.toBeInstanceOf(ForbiddenError);
-      await expect(couponsReport(h.tx, NOBODY, { period: PERIOD })).rejects.toBeInstanceOf(
+      await expect(discountsReport(h.tx, NOBODY, { period: PERIOD })).rejects.toBeInstanceOf(
         ForbiddenError,
       );
       await expect(vatReport(h.tx, NOBODY, { period: PERIOD })).rejects.toBeInstanceOf(
@@ -444,7 +444,7 @@ describe("număr FIX de interogări", () => {
         }
         await customersReport(counter.client, FINANCIAL, { period: PERIOD });
         await returnsReport(counter.client, FINANCIAL, { period: PERIOD, grouping: "reason" });
-        await couponsReport(counter.client, FINANCIAL, { period: PERIOD });
+        await discountsReport(counter.client, FINANCIAL, { period: PERIOD });
         await vatReport(counter.client, FINANCIAL, { period: PERIOD });
         return counter.total();
       };
@@ -636,10 +636,10 @@ describe("Retururi și cupoane: numai agregate, fără coduri", () => {
         "UTC",
         now,
       );
-      const report = await couponsReport(h.tx, FINANCIAL, { period });
+      const report = await discountsReport(h.tx, FINANCIAL, { period });
       const aroundNow = resolveReportPeriod({ from: "2030-06-14", to: "2030-06-16" }, TZ, NOW);
-      const vouchersReport = await couponsReport(h.tx, FINANCIAL, { period: aroundNow });
-      const mine = report.coupons.rows.find((r) => r["name"] === "Reducere de test");
+      const vouchersReport = await discountsReport(h.tx, FINANCIAL, { period: aroundNow });
+      const mine = report.discounts.rows.find((r) => r["name"] === "Reducere de test");
       expect(mine).toMatchObject({ uses: 1, amount: 1_000 });
       expect(vouchersReport.vouchers.rows.map((r) => r["type"])).toContain("issue");
       const text = JSON.stringify([report, vouchersReport]);
@@ -647,8 +647,8 @@ describe("Retururi și cupoane: numai agregate, fără coduri", () => {
       expect(text).not.toContain(voucher.code);
       expect(text).not.toContain("COD-");
 
-      const without = await couponsReport(h.tx, READ, { period });
-      expect(without.coupons.columns.map((c) => c.key)).toEqual(["name", "type", "uses"]);
+      const without = await discountsReport(h.tx, READ, { period });
+      expect(without.discounts.columns.map((c) => c.key)).toEqual(["name", "type", "uses"]);
       expect(JSON.stringify(without)).not.toContain('"amount"');
     });
   });
@@ -728,7 +728,7 @@ describe("fără date personale", () => {
       }
       outputs.push(await customersReport(h.tx, FINANCIAL, { period: PERIOD }));
       outputs.push(await returnsReport(h.tx, FINANCIAL, { period: PERIOD, grouping: "reason" }));
-      outputs.push(await couponsReport(h.tx, FINANCIAL, { period: PERIOD }));
+      outputs.push(await discountsReport(h.tx, FINANCIAL, { period: PERIOD }));
       outputs.push(await vatReport(h.tx, FINANCIAL, { period: PERIOD }));
       const dashboard = await dashboardIndicators(h.tx, FINANCIAL, {
         now: NOW,

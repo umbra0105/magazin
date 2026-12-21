@@ -1,4 +1,4 @@
-import { CostPriceService, createPrismaCostPriceStore } from "@ecom/core";
+import { CostPriceService, createPrismaCostPriceStore, type PermissionSubject } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getLogger } from "@ecom/shared";
 import { getAudit } from "./admin-writes";
@@ -18,4 +18,12 @@ export function getPurchasePriceService(): CostPriceService {
     logger: getLogger(),
   });
   return globalForPurchase.__ecomPurchase;
+}
+
+/**
+ * Cititorul de costuri pentru valoarea inventarului din raportul de stoc: costul net al variantelor cerute, prin serviciul autorizat
+ * (cere `products.cost.view`; fără el nu se citește nimic). Raportul îl primește ca funcție și nu atinge costul în sine.
+ */
+export function unitCostReaderFor(subject: PermissionSubject) {
+  return (variantIds: readonly string[]) => getPurchasePriceService().getCosts(subject, variantIds);
 }

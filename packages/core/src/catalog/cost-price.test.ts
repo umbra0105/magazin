@@ -42,6 +42,12 @@ class FakeStore implements CostPriceStore {
     return this.variant;
   }
 
+  async getVariantCosts(
+    variantIds: readonly string[],
+  ): Promise<ReadonlyMap<string, number | null>> {
+    return new Map(variantIds.map((id) => [id, id === "v-known" ? 250 : null] as const));
+  }
+
   async apply(command: ApplyCostCommand): Promise<void> {
     this.applied.push(command);
     this.history.push({
@@ -206,6 +212,23 @@ describe("scrierea costului: permisiuni", () => {
       costPriceDate: input.effectiveDate,
     });
     expect((await service.getHistory(viewer, "v1")).map((h) => h.costPrice)).toEqual([COST]);
+  });
+});
+
+describe("citirea în bloc a costurilor (valoarea inventarului)", () => {
+  it("cere view: edit singur, un utilizator obișnuit și lipsa utilizatorului sunt refuzate, fără nicio citire", async () => {
+    const { service } = setup();
+    await expect(service.getCosts(editorOnly, ["v-known"])).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(service.getCosts(plain, ["v-known"])).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(service.getCosts(null, ["v-known"])).rejects.toThrow();
+  });
+
+  it("cu view întoarce costul fiecărei variante; fără cost = null; lista goală nu citește nimic", async () => {
+    const { service } = setup();
+    const costs = await service.getCosts(viewer, ["v-known", "v-unknown"]);
+    expect(costs.get("v-known")).toBe(250);
+    expect(costs.get("v-unknown")).toBeNull();
+    expect((await service.getCosts(viewer, [])).size).toBe(0);
   });
 });
 

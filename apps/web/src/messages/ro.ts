@@ -17,6 +17,7 @@ import { adminOnboardingRo } from "./admin-onboarding-ro";
 import { adminSystemRo } from "./admin-system-ro";
 import { installRo } from "./install-ro";
 import { adminShippingRo } from "./admin-shipping-ro";
+import { adminReportsRo } from "./admin-reports-ro";
 import { adminVouchersRo } from "./admin-vouchers-ro";
 import { adminBannersRo } from "./admin-banners-ro";
 import { adminDiscountsRo } from "./admin-discounts-ro";
@@ -199,6 +200,8 @@ export const ro = {
     onboarding: adminOnboardingRo,
     system: adminSystemRo,
     shipping: adminShippingRo,
+    /** Rapoartele, indicatorii din Panou, exportul și rapoartele programate: textele stau în `admin-reports-ro.ts`. */
+    reports: adminReportsRo,
     /** Facturare (Faza 13): textele stau în `admin-invoicing-ro.ts`. */
     invoicing: adminInvoicingRo,
     /** Retururile (Faza 14): textele stau în `admin-returns-ro.ts`. */
@@ -294,6 +297,14 @@ export const ro = {
       contentLegal: "Pagini legale",
       contentContact: "Mesaje de contact",
       reports: "Rapoarte",
+      reportsSales: "Vânzări",
+      reportsStock: "Stoc",
+      reportsReturns: "Retururi",
+      reportsDiscounts: "Cupoane și vouchere",
+      reportsVat: "TVA de raportat",
+      reportsCustomers: "Clienți",
+      reportsLate: "Colete întârziate",
+      reportsScheduled: "Rapoarte programate",
       settings: "Setări",
       system: "Sistem",
       updates: "Actualizări",

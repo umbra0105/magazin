@@ -95,8 +95,8 @@ export async function returnsReport(
 // Cupoane și vouchere
 // ---------------------------------------------------------------------------------------------------------------------------
 
-export interface CouponsReport {
-  coupons: ReportTable;
+export interface DiscountsReport {
+  discounts: ReportTable;
   vouchers: ReportTable;
 }
 
@@ -105,11 +105,11 @@ export interface CouponsReport {
  * plus transportul acoperit. Vouchere: operațiile din registru din perioadă, pe tip, cu efectul asupra soldului (suma cu semn);
  * **niciun cod nu iese**: voucherul cadou e un instrument la purtător. Valorile cer `reports.financial`.
  */
-export async function couponsReport(
+export async function discountsReport(
   db: Db,
   subject: PermissionSubject | null,
   input: { period: ReportPeriod; page?: number; pageSize?: number; all?: boolean },
-): Promise<CouponsReport> {
+): Promise<DiscountsReport> {
   const access = reportAccess(subject);
   const { from, to } = input.period;
   const paged = clampPage(input.page, input.pageSize);
@@ -139,7 +139,7 @@ export async function couponsReport(
       WHERE vt."createdAt" >= ${from} AND vt."createdAt" < ${to}
       GROUP BY vt.type ORDER BY vt.type`,
   ]);
-  const coupons: ReportTable = {
+  const discounts: ReportTable = {
     columns: [
       col("name", "text"),
       col("type", "text"),
@@ -178,7 +178,10 @@ export async function couponsReport(
     page: 1,
     pageSize: voucherRows.length,
   };
-  return { coupons: stripFinancial(coupons, access), vouchers: stripFinancial(vouchers, access) };
+  return {
+    discounts: stripFinancial(discounts, access),
+    vouchers: stripFinancial(vouchers, access),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
