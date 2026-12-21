@@ -32,6 +32,7 @@ export * from "./offer-email-delivery";
 export * from "./order-email-jobs";
 export * from "./offer-jobs";
 export * from "./shipping-jobs";
+export * from "./report-jobs";
 export * from "./invoice-queue";
 export * from "./invoice-jobs";
 export { buildEmailTheme, loadStoreEmailSettings } from "./runtime";

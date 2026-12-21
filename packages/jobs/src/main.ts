@@ -25,6 +25,7 @@ import { startInvoiceJobsFromEnv } from "./invoice-jobs";
 import { startOrderEmailJobsFromEnv } from "./order-email-jobs";
 import { startAbandonedCartJobsFromEnv } from "./abandoned-cart-jobs";
 import { startReviewJobsFromEnv } from "./review-jobs";
+import { startReportJobsFromEnv } from "./report-jobs";
 
 try {
   process.loadEnvFile(new URL("../../../.env", import.meta.url));
@@ -55,6 +56,7 @@ const blogJobs = startBlogJobsFromEnv();
 const contactJobs = startContactJobsFromEnv();
 const reviewJobs = startReviewJobsFromEnv();
 const abandonedCartJobs = startAbandonedCartJobsFromEnv();
+const reportJobs = startReportJobsFromEnv();
 logger.info(
   {
     queues: [
@@ -90,6 +92,7 @@ async function shutdown(signal: string): Promise<void> {
     contactJobs.close();
     reviewJobs.close();
     abandonedCartJobs.close();
+    reportJobs.close();
     await paymentJobs.close();
     await invoiceJobs.close();
     await orderEmailJobs.close();

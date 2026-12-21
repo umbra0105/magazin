@@ -352,6 +352,18 @@ export const settingGroups = {
         "Livrarea se face la adresă, la nivelul solului. Descărcarea și manipularea produselor sunt în sarcina clientului.",
       ),
   },
+  /**
+   * Rapoartele programate pe email (Faza 20a): doar «Vânzări» (săptămânal sau lunar) și «Colete întârziate» (zilnic, doar dacă există
+   * cel puțin unul). Destinatarii sunt id-uri de conturi de personal alese din listă (nu adrese libere); eligibilitatea
+   * (email verificat, acces în admin, permisiunea raportului) se verifică la punerea în coadă și din nou la trimitere.
+   */
+  reports: {
+    salesEnabled: z.boolean().default(false),
+    salesFrequency: z.enum(["weekly", "monthly"]).default("weekly"),
+    salesRecipients: z.array(z.string().trim().min(1).max(64)).max(50).default([]),
+    lateEnabled: z.boolean().default(false),
+    lateRecipients: z.array(z.string().trim().min(1).max(64)).max(50).default([]),
+  },
   cart: {
     /** Cât rămâne un coș de oaspete (și cookie-ul lui), în zile; fiecare modificare îl prelungește. */
     guestCartDays: z.number().int().min(1).max(365).default(30),
