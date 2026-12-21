@@ -84,7 +84,7 @@ export function UserMenu({ email }: { email: string }) {
       <button
         ref={triggerRef}
         type="button"
-        aria-label={m.userMenu.button}
+        aria-label={`${m.userMenu.button}: ${email}`}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}

@@ -2,7 +2,7 @@
 
 import Link from "@/components/store-link";
 import { useEffect, useId, useRef, useState } from "react";
-import { Dialog, StoreButton } from "@ecom/ui";
+import { Dialog, StoreButton, cn } from "@ecom/ui";
 import {
   ACCEPT_ALL,
   CONSENT_CATEGORIES,
@@ -187,7 +187,7 @@ export function ConsentSettingsButton({ className }: { className?: string }) {
       type="button"
       data-consent-settings
       onClick={() => window.dispatchEvent(new CustomEvent(CONSENT_OPEN_EVENT))}
-      className={className}
+      className={cn("max-sm:min-h-11", className)}
     >
       {m.footerLink}
     </button>

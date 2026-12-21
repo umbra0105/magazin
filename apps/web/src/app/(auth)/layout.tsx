@@ -26,7 +26,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
       <div className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-8">
         <Link
           href="/"
-          className="rounded-md text-section focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="rounded-md text-section max-sm:inline-flex max-sm:min-h-11 max-sm:items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           {storeName}
         </Link>

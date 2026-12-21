@@ -237,6 +237,7 @@ export const ro = {
       /** Cardurile de stoc (doar cu `inventory.read`), cu legături spre vederea «Stoc mic» a paginii Stoc. */
       stock: {
         heading: "Alerte de stoc",
+        seeVariants: "Vezi variantele",
         lowStock: {
           title: "Stoc mic",
           detail: (outOfStock: number) =>
@@ -245,16 +246,14 @@ export const ro = {
               : outOfStock === 1
                 ? "din care 1 epuizată"
                 : `din care ${outOfStock} epuizate`,
-          aria: (total: number) => `Stoc mic: ${total}. Vezi variantele`,
         },
         remainder: {
           title: "Doar rest nevandabil",
           detail: "Au rămas doar cantități sub un pas de vânzare",
-          aria: (count: number) => `Doar rest nevandabil: ${count}. Vezi variantele`,
         },
         snapshot: {
           title: "Sincronizare SmartBill",
-          aria: "Sincronizare SmartBill: vezi starea în pagina Stoc",
+          action: "Vezi starea în pagina Stoc",
         },
       },
     },

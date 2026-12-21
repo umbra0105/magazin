@@ -25,7 +25,7 @@ export function Breadcrumbs({ items, current }: { items: readonly Crumb[]; curre
           >
             <Link
               href={item.href}
-              className="min-w-0 truncate rounded-sm hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:overflow-visible sm:whitespace-normal"
+              className="min-w-0 truncate rounded-sm max-sm:block max-sm:leading-11 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:overflow-visible sm:whitespace-normal"
             >
               {item.name}
             </Link>

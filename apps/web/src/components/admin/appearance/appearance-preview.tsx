@@ -100,7 +100,7 @@ export function AppearancePreview({
         slots={{ search: "disabled", cart: "disabled", wishlist: "hidden" }}
         className="relative"
       />
-      <main>
+      <div>
         <HeroBanner
           titleAs="h2"
           media={
@@ -134,7 +134,7 @@ export function AppearancePreview({
             </li>
           ))}
         </ul>
-      </main>
+      </div>
       <StoreFooter
         variant={settings.footerVariant}
         storeName={storeName}
