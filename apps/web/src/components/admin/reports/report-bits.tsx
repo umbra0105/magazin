@@ -29,6 +29,9 @@ export function VariationLine({ tenths }: { tenths: number | null }) {
   );
 }
 
+/** Cardul nu lărgește coloana grilei când cifra e lungă (o sumă mare pe telefon): se rupe, nu depășește ecranul. */
+const CARD_FIT = "min-w-0 [&_[data-value]]:[overflow-wrap:anywhere]";
+
 type KpiTone = "cyan" | "green" | "indigo" | "peach";
 
 /** Cardul de indicator al unui raport sau al Panoului: cifra mare, detaliul de sub ea și, opțional, legătura spre raport. */
@@ -48,13 +51,17 @@ export function Indicator({
   const content = <KpiContent label={label} value={value} detail={detail} />;
   if (href) {
     return (
-      <Link href={href} className={cn(kpiCardVariants({ tone, interactive: true }))} data-indicator>
+      <Link
+        href={href}
+        className={cn(kpiCardVariants({ tone, interactive: true }), CARD_FIT)}
+        data-indicator
+      >
         {content}
       </Link>
     );
   }
   return (
-    <div className={cn(kpiCardVariants({ tone }))} data-indicator>
+    <div className={cn(kpiCardVariants({ tone }), CARD_FIT)} data-indicator>
       {content}
     </div>
   );

@@ -22,7 +22,7 @@ export function IndicatorCards({
 }) {
   const number = (value: number) => value.toLocaleString(locale);
   const failed = (label: string, key: string, href: string) => (
-    <li key={key}>
+    <li className="min-w-0" key={key}>
       <Indicator label={label} value={none} detail={m.cardFailed} tone="indigo" href={href} />
     </li>
   );
@@ -36,7 +36,7 @@ export function IndicatorCards({
     } else {
       const { current, variation } = sales.value;
       cards.push(
-        <li key="orders">
+        <li className="min-w-0" key="orders">
           <Indicator
             label={m.cards.orders}
             value={number(current.orders)}
@@ -48,7 +48,7 @@ export function IndicatorCards({
       );
       if (current.sales !== undefined && variation.sales !== undefined) {
         cards.push(
-          <li key="sales">
+          <li className="min-w-0" key="sales">
             <Indicator
               label={m.cards.sales}
               value={money(current.sales)}
@@ -61,7 +61,7 @@ export function IndicatorCards({
       }
       if (current.average !== undefined && variation.average !== undefined) {
         cards.push(
-          <li key="average">
+          <li className="min-w-0" key="average">
             <Indicator
               label={m.cards.average}
               value={current.average === null ? none : money(current.average)}
@@ -84,7 +84,7 @@ export function IndicatorCards({
     if (!result) return;
     cards.push(
       result.ok ? (
-        <li key={key}>
+        <li className="min-w-0" key={key}>
           <Indicator
             label={label}
             value={number(result.value)}
