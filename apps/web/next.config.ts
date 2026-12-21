@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   // generarea lui eșuează fără drepturi de symlink.
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   reactStrictMode: true,
+  // Fără `X-Powered-By`: nu spunem ce rulează (Faza 20b, docs/SECURITATE-ANTETE.md).
+  poweredByHeader: false,
   // Harness-urile pentru teste și pagina de exemplu a componentelor (`*.e2e.tsx`) devin rute doar în dezvoltare sau cu
   // E2E_HARNESS=1 (setat de Playwright); într-un build de producție obișnuit fișierele nu sunt nici rute, nici compilate.
   pageExtensions: pageExtensionsFor({
