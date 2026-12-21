@@ -30,6 +30,13 @@ import {
 const db = getDb();
 afterAll(() => db.$disconnect());
 
+/** O comandă cu ramburs, plasată prin checkout (fără furnizor de card): pentru testele care au nevoie doar de o comandă. */
+async function placeCodOrder(h: Harness): Promise<string> {
+  const product = await h.product();
+  const owner = await h.fill([{ variantId: product.variantId }]);
+  return (await h.checkout.place(owner, await h.input(owner))).orderId;
+}
+
 async function user(h: Harness, name: string) {
   return h.tx.user.create({
     data: { id: `u-${randomUUID()}`, name, email: `${name}-${randomUUID()}@exemplu.invalid` },
@@ -357,6 +364,47 @@ describe("contoarele din meniu", () => {
       );
       expect(counters.emailsFailed).toBeGreaterThanOrEqual(1);
       expect(counters.stuckEvents).toBeGreaterThanOrEqual(0);
+    });
+  });
+
+  it("«Facturi»: contorul numără facturile care cer atenție, exact ca sursa alertei «Factura nu s-a putut emite»", async () => {
+    await harness(async (h) => {
+      const before = await adminCounters(h.tx, NOW);
+      const direct = () =>
+        h.tx.invoice.count({
+          where: { OR: [{ status: "failed" }, { lastErrorCode: "INVOICE_TOTAL_MISMATCH" }] },
+        });
+      expect(before.invoicesAttention).toBe(await direct());
+
+      const orderId = await placeCodOrder(h);
+      await h.tx.invoice.create({
+        data: {
+          orderId,
+          kind: "invoice",
+          docKey: "invoice",
+          status: "failed",
+          lastErrorCode: "INVOICE_OUTCOME_UNKNOWN",
+          totalMinor: 100,
+          taxMinor: 10,
+        },
+      });
+      const failed = await adminCounters(h.tx, NOW);
+      expect(failed.invoicesAttention).toBe(before.invoicesAttention + 1);
+      expect(failed.invoicesAttention).toBe(await direct());
+
+      // o factură în coadă sau emisă fără probleme nu se numără
+      const other = await placeCodOrder(h);
+      await h.tx.invoice.create({
+        data: {
+          orderId: other,
+          kind: "invoice",
+          docKey: "invoice",
+          status: "queued",
+          totalMinor: 100,
+          taxMinor: 10,
+        },
+      });
+      expect((await adminCounters(h.tx, NOW)).invoicesAttention).toBe(failed.invoicesAttention);
     });
   });
 

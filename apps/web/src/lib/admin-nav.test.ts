@@ -45,6 +45,63 @@ const settingsFor = (roleKey: string) =>
     .find((e) => e.id === "settings")
     ?.children?.map((item) => item.id) ?? [];
 
+const reportsFor = (roleKey: string) =>
+  visibleNav(ADMIN_NAV, visibilityFor(roleKey))
+    .find((e) => e.id === "reports")
+    ?.children?.map((item) => item.id) ?? [];
+
+describe("grupul «Rapoarte» (Faza 20a): un singur element de meniu, ecranele după permisiune", () => {
+  const READS = [
+    "reportsSales",
+    "reportsStock",
+    "reportsReturns",
+    "reportsDiscounts",
+    "reportsCustomers",
+    "reportsLate",
+  ];
+
+  it("Contabilul vede toate rapoartele, inclusiv TVA, dar nu configurarea (cere settings.write)", () => {
+    expect(reportsFor("accountant")).toEqual([
+      ...READS.slice(0, 4),
+      "reportsVat",
+      ...READS.slice(4),
+    ]);
+    expect(reportsFor("accountant")).not.toContain("reportsScheduled");
+  });
+
+  it("Managerul vede rapoartele cu numere, fără TVA (sume în bani)", () => {
+    expect(reportsFor("manager")).toEqual(READS);
+  });
+
+  it("Owner vede tot, cu configurarea rapoartelor programate la sfârșit", () => {
+    const owner = reportsFor("owner");
+    expect(owner).toEqual([
+      ...READS.slice(0, 4),
+      "reportsVat",
+      ...READS.slice(4),
+      "reportsScheduled",
+    ]);
+  });
+
+  it("Suport, Depozit și Editor nu au grupul; grupul duce la primul element permis", () => {
+    for (const role of ["support", "warehouse", "editor"]) {
+      expect(idsFor(role), role).not.toContain("reports");
+      expect(reportsFor(role), role).toEqual([]);
+    }
+    const group = visibleNav(ADMIN_NAV, visibilityFor("accountant")).find(
+      (e) => e.id === "reports",
+    );
+    expect(group?.href).toBe("/admin/rapoarte/vanzari");
+  });
+
+  it("adresele ecranelor sunt sub /admin/rapoarte și nu se repetă", () => {
+    const group = ADMIN_NAV.find((e) => e.id === "reports");
+    const hrefs = group?.children?.map((c) => c.href) ?? [];
+    expect(hrefs.every((href) => href.startsWith("/admin/rapoarte/"))).toBe(true);
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+  });
+});
+
 describe("visibleNav", () => {
   it("cu toate flag-urile oprite, funcțiile opționale lipsesc din meniu (Owner)", () => {
     const ids = idsFor("owner");

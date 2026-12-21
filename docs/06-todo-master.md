@@ -763,7 +763,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 ### Scoaterea extensiilor (decizia din 2026-12-18)
 
-- [~] **Extensiile scoase din cod, configurări, scripturi și documente:** `packages/extensions` revine la schelet (`export {}`); vitrina, editorul de pagini și blocurile CMS sunt identice cu `main`; fără folder `extensions/`, `EXTENSIONS_DIR`, montări în Compose, mod sigur, ecran «Extensii», chei `system.*` de extensii; copia de siguranță revine la exact trei fișiere; grupul «Sistem» are un singur ecran, «Actualizări»; absența e păzită de testul de arhitectură `extensions-removed`, iar regulile de actualizare de `updates` _(făcut în 19; așteaptă verificarea utilizatorului)_
+- [ ] **Extensiile scoase din cod, configurări, scripturi și documente:** `packages/extensions` revine la schelet (`export {}`); vitrina, editorul de pagini și blocurile CMS sunt identice cu `main`; fără folder `extensions/`, `EXTENSIONS_DIR`, montări în Compose, mod sigur, ecran «Extensii», chei `system.*` de extensii; copia de siguranță revine la exact trei fișiere; grupul «Sistem» are un singur ecran, «Actualizări»; absența e păzită de testul de arhitectură `extensions-removed`, iar regulile de actualizare de `updates` _(făcut în 19; așteaptă verificarea utilizatorului)_
 
 ### Versiune, actualizare, integritate
 
@@ -779,23 +779,51 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] **Documentația fazei:** `docs/package/ACTUALIZARE.md`, `docs/package/INSTALARE.md`, `docs/08` §3–§4 în acord cu ce s-a construit (extensiile marcate ca scoase, cu data deciziei și motivul) _(făcut în 19; așteaptă verificarea utilizatorului)_
 - [ ] **Verificarea finală:** `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «aprobat» în `docs/AUTONOM-APROBARI.md`, «am verificat, continuă» și «CI e verde» _(făcut în 19; așteaptă verificarea utilizatorului)_
 
-## FAZA 20 — Rapoarte, performanță, hardening
-- [ ] ⚠️ **Risc înainte de lansare (din Faza 10):** integrările Netopia și EuPlătesc nu au fost niciodată rulate cu un cont real. Înainte de LIVE: plată de probă în sandbox pe fiecare furnizor (care deblochează garda `verifiedInSandboxAt`), verificarea fiecărui punct marcat «neconfirmat» din `packages/integrations/src/payments` (semnătura IPN Netopia, răspunsul așteptat de Netopia la IPN, forma cererii `start`, unitatea sumei din IPN, rambursarea `/operation/credit`; semnătura și numele câmpurilor callback-ului EuPlătesc, modul test, rambursarea cu utilizator API), probă de rambursare reală, probă de eșec și de anulare, reconciliere pe o zi reală
-- [ ] *(din Redesign admin, 2026-11-09)* **Căutarea globală** din bara de sus (produse, comenzi, clienți) și **variațiile (+/−) și graficele** din Panou și rapoarte, după modelele din `docs/17` §3–4 (card de indicator, linie punctată de comparație, culori de grafic); se adaugă când există datele
+## FAZA 20 — Rapoarte, performanță, hardening _(împărțită în 20a, 20b, 20c; decizia utilizatorului, 2026-12-21)_
+
+> Faza 20 s-a împărțit în trei mini-faze și o listă separată «înainte de lansare» (decizia utilizatorului, 2026-12-21). **20a** (ID `20a`, mod A, ramura `faza-20a`) și **20b** (ID `20b`, mod A, ramura `faza-20b`) sunt înregistrate în modul A (`scripts/autonom/phases.ts`), cu poartă după «am verificat, continuă» și «CI e verde», fără linie în `docs/AUTONOM-APROBARI.md`. **20c** (mod B) se înregistrează separat, printr-un PR pe `main`, înainte de faza ei. Punctele de mai jos și-au păstrat textul; s-au mutat doar în partea potrivită (cele două puncte noi din 20a, colete întârziate și contorul «Facturi», sunt marcate).
+
+### 20a — Panou cu indicatori, rapoarte, export, rapoarte programate, colete întârziate (ID `20a`, mod A, ramura `faza-20a`)
+
+> Doar citire și raportare peste datele existente; fără migrații, tabele, coloane, permisiuni sau dependențe noi. Cifrele în bani cer `reports.financial`, costul de achiziție cere `products.cost.view`. Definițiile cifrelor: `docs/RAPOARTE.md` (întrebările pentru contabil: `docs/INTREBARI-CONTABIL.md`).
+
+- [~] **Alerta «colet întârziat»** _(punct nou din 20a, 2026-12-21)_: o expediere `outbound` care depășește `shipping.lateAfterWorkdays` zile lucrătoare (implicit 3) produce o notificare internă `shipment_late` în clopoțel și apare în Panou și în raport; fără comunicare către client, fără schimbare de stare, fără apel către curier _(făcut în 20a; așteaptă verificarea utilizatorului)_
+- [ ] Dashboard cu KPI reali + grafice _(făcut în 20a; așteaptă verificarea utilizatorului)_
+- [ ] *(din Redesign admin, 2026-11-09)* **Variațiile (+/−) și graficele** din Panou și rapoarte, după modelele din `docs/17` §3–4 (card de indicator, linie punctată de comparație, culori de grafic); se adaugă când există datele _(făcut în 20a; așteaptă verificarea utilizatorului)_
+- [ ] Rapoarte: vânzări, stoc, retururi, cupoane, TVA, clienți, **vânzări per grup** _(făcut în 20a; așteaptă verificarea utilizatorului)_
+- [ ] Export XLSX/CSV + rapoarte programate pe email _(făcut în 20a doar ca CSV pentru Excel; XLSX nu s-a livrat, vezi `docs/FINISAJE.md`; așteaptă verificarea utilizatorului)_
+- [ ] **Contorul «Facturi»** din meniul lateral _(punct nou din 20a: S3 din `docs/FINISAJE.md`, Faza 13, «apare cu datele lui în Faza 20»)_: numărul facturilor care cer atenție, din aceeași sursă ca alerta «Factura nu s-a putut emite» din clopoțel _(făcut în 20a; așteaptă verificarea utilizatorului)_
+
+### 20b — Performanță și hardening (ID `20b`, mod A, ramura `faza-20b`)
+
+- [ ] Audit Lighthouse mobil (țintă ≥90) + analiză de bundle
+- [ ] Headers de securitate (verifică pe securityheaders.com)
+- [ ] Test de încărcare k6 pe PDP și checkout
+- [ ] Audit de accesibilitate cu axe
+- [ ] `pnpm audit` la zi _(vezi și punctul despre dependențele cu avertismente, mai jos)_
 - [ ] **Fixture-uri și teste cu date fixe apropiate (prioritate mică; din auditul de la 12e, 2026-11-04):** de transformat în date relative la ora curentă, conform regulii «Teste și fixture-uri — fără date fixe față de «acum»» din `CLAUDE.md`. Nu pică la trecerea timpului acum (nu compară data cu ceasul real), deci nu urgent: `e2e/product-editor.spec.ts` (promoție 10–30 noiembrie 2026 în formular), `catalog-niche.integration.test.ts` (`expectedRestockDate` 2026-12-01), `catalog-options.integration.test.ts` (cotă cu `validFrom` 2030-01-01), `product-lifecycle.integration.test.ts` (promoție până la 2027-09-01), `product-service.test.ts` (`saleStartsAt` 2027-01-01 față de `NOW` injectat), `catalog-schema.integration.test.ts` (ferestre de promoție fixe). Fixture-ul Woo se face relativ în 12d (commit separat).
 - [ ] **Dependențe cu avertismente de audit, doar URMĂRITE (de la 12b, 2026-10-28):** `deepmerge-ts`, `mysql2` și `fast-uri` (aduse de Prisma / `ajv`, nefolosite la rulare cu date de la clienți), `deepmerge` 4.3.1 (fără versiune reparată; vine din `html-to-text` din `@react-email/render`) și `postcss` 8.4.31 (adus de Next, rulează doar la build). Se reverifică cu `pnpm audit` după fiecare actualizare de Prisma sau Next și înainte de lansare; nu se actualizează acum.
+
+#### Datorie tehnică din vechea Fază 20 (nealocată explicit; rămâne la 20b, de reevaluat la pornirea ei)
+
 - [ ] **Ecranul de stoc: filtrele de tip și de stare în SQL** (Faza 5, punctul 8): acum se aplică în memorie pe variantele găsite de căutare, până la 5000 (peste, mesaj «precizează căutarea»); cu un catalog mare, mută filtrarea și paginarea în interogare și măsoară
 - [ ] **`TypeError` în `stock-overview-store.ts` (`toSource`, `row.product.id` null): corectat în 9c (rândul dispărut se omite). Rămân de păzit la Faza 9 (comenzi/coș), cu test care pică întâi, aceleași citiri în `stock-service.ts` (`prepare`, rândurile 358–408, și `adjust`, rândurile 1045–1074: `variant.product.*` după un `select` imbricat, în tranzacție; azi ar da `TypeError` în loc de `STOCK_VARIANT_NOT_FOUND` la un produs șters definitiv între citiri)**; istoricul apariției:, apărut o singură dată într-o rulare E2E completă (corecția CSV, 2026-10-26), în logul serverului, fără să pice vreun test; **a reapărut a doua oară** în E2E-ul complet de la 8c (tot fără test picat). Cauză probabilă: condiție de cursă între o ȘTERGERE DEFINITIVĂ din curățarea unui alt spec (care rulează în paralel) și interogările ecranului Stoc (`loadSources` citește variantele, apoi produsul lor în altă interogare Prisma; produsul dispare între ele). În aplicație produsele se șterg soft (`deletedAt`), deci nu s-a observat în producție. Dacă reapare în E2E sau într-un log real: fie o singură interogare cu `relationLoadStrategy: "join"`, fie ignorarea rândurilor fără produs, cu test care pică întâi.
 - [ ] **Curățare din Blocul C (constatări minore, fiecare cu test care pică întâi)** (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`): C-24 (scrieri la variantă pe produse din coș) · C-25 (istoricul exporturilor arată actorii altora) · C-27 (`error.message` brut în raportul de import) · C-28 (`validate`/`cancel` condiționate de stare) · C-29 (testul «rețea doar prin `safeFetchImage`» pe AST, extins la tot repo-ul) · C-30 (index unic `lower(sku)`) · C-31 (`isDefault` în `updateVariant`) · C-32 (`mapDbError` la granița serviciilor; coduri lipsă în `DOMAIN_CODES`) · C-33 (timeout-uri și pool `pg` explicite pentru lacătul categoriilor) · C-36 (schimbarea tipului unui atribut în tranzacție) · C-39 (limite pe `name`/`image`; emailul e deja validat) · C-42 (tokenuri de resetare anterioare; limitare la `change-password`) · C-44 (CHECK pereche `costPrice`/`costPriceDate`, limite pe relații/documente, escape la `ILIKE`, OFFSET) · C-45 (descrierile rolurilor Depozit/Contabil, teste de arhitectură mai strânse).
-- [ ] Dashboard cu KPI reali + grafice
-- [ ] Rapoarte: vânzări, stoc, retururi, cupoane, TVA, clienți, **vânzări per grup**
-- [ ] Export XLSX/CSV + rapoarte programate pe email
+
+### 20c — Audit, cozi și 2FA (mod B; se înregistrează separat, printr-un PR pe `main`, înainte de faza ei)
+
 - [ ] Jurnal de audit + panou de cozi cu retry manual
-- [ ] Audit Lighthouse mobil (țintă ≥90) + analiză de bundle
-- [ ] Headers de securitate (verifică pe securityheaders.com)
-- [ ] 2FA pentru admini
-- [ ] Test de încărcare k6 pe PDP și checkout
-- [ ] Audit de accesibilitate cu axe
+- [ ] ⚠️ **Autentificare în doi pași (TOTP) pentru conturile admin** (nu e în Promptul 3; decizie utilizator) _(mutat aici din Faza 21; același punct cu «2FA pentru admini» din Faza 20, unit într-unul singur, 2026-12-21)_
+
+### Înainte de lansare — teste de plăți reale (nu sunt într-o fază de cod)
+
+> Se fac de utilizator, cu conturile lui reale; agentul nu primește chei.
+
+- [ ] ⚠️ **Risc înainte de lansare (din Faza 10):** integrările Netopia și EuPlătesc nu au fost niciodată rulate cu un cont real. Înainte de LIVE: plată de probă în sandbox pe fiecare furnizor (care deblochează garda `verifiedInSandboxAt`), verificarea fiecărui punct marcat «neconfirmat» din `packages/integrations/src/payments` (semnătura IPN Netopia, răspunsul așteptat de Netopia la IPN, forma cererii `start`, unitatea sumei din IPN, rambursarea `/operation/credit`; semnătura și numele câmpurilor callback-ului EuPlătesc, modul test, rambursarea cu utilizator API), probă de rambursare reală, probă de eșec și de anulare, reconciliere pe o zi reală
+
+### Căutarea globală — nedecisă
+
+- [ ] *(din Redesign admin, 2026-11-09)* **Căutarea globală** din bara de sus (produse, comenzi, clienți) _(nedecisă: nu face parte din 20a, 20b sau 20c; o decide utilizatorul separat)_
 
 ## FAZA 21 — Împachetare și distribuție 🔑
 - [ ] *(din Redesign admin, 2026-11-09)* **Fontul Inter:** dacă build-ul rulează la client sau fără rețea, trecem de la `next/font/google` la fișiere woff2 locale cu `next/font/local` (subseturile `latin` + `latin-ext`, ~131 KB) și `OFL.txt` în pachet; până atunci nu se schimbă nimic
@@ -812,7 +840,6 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] *(de la 18b, 2026-12-16)* `install.sh` creează folderul părinte al fișierului `.env`
 - [ ] *(de la 18b, 2026-12-16)* **Nedovedit în 18b:** Let's Encrypt real, VPS real, transferul imaginilor între două mașini, copia de siguranță în afara serverului
 - [ ] ⚠️ **Runbook: utilizator de DB al aplicației FĂRĂ drept de `UPDATE`/`DELETE`/`TRUNCATE` pe `audit_log`** (nu owner al tabelei). Triggerul din migrație nu oprește owner-ul/superuserul; migrațiile rulează cu alt utilizator decât aplicația
-- [ ] ⚠️ **Autentificare în doi pași (TOTP) pentru conturile admin** (nu e în Promptul 3; decizie utilizator)
 - [ ] Backup zilnic off-site + **restore testat**
 - [ ] Uptime monitoring + alerte
 - [ ] Documentația de livrat: README, MANUAL-ADMIN, CHANGELOG, RUNBOOK, LEGAL

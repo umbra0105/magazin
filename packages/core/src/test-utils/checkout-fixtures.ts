@@ -153,6 +153,8 @@ export interface Harness {
   settings: CheckoutSettings;
   /** Setările de livrare citite de serviciu la fiecare cerere: un test le poate schimba între cereri. */
   shippingSettings: ShippingRuntimeSettings;
+  /** Mută ceasul checkout-ului (momentul plasării comenzilor următoare); implicit `NOW`. Pentru rapoarte, care cer comenzi în zile diferite. */
+  setNow: (at: Date) => void;
   product: (opts?: ProductOpts) => Promise<{ variantId: string; productId: string; sku: string }>;
   fill: (
     items: Array<{ variantId: string; quantity?: Quantity | "minimum" }>,
@@ -190,6 +192,7 @@ export async function harness<T>(
       store: createPrismaShippingStore(tx),
       readSettings: async () => shippingSettings,
     });
+    let checkoutNow = NOW;
     const checkout = new CheckoutService({
       db: tx,
       createCart: (client) => createCart(client as typeof tx),
@@ -206,7 +209,7 @@ export async function harness<T>(
               }) as never,
       },
       readSettings: async () => settings,
-      now: () => NOW,
+      now: () => checkoutNow,
     });
     const cart = createCart(tx);
     const h: Harness = {
@@ -217,6 +220,9 @@ export async function harness<T>(
       checkout,
       settings,
       shippingSettings,
+      setNow: (at) => {
+        checkoutNow = at;
+      },
       product: async (opts = {}) => {
         const { price, shippingClass, weightGrams, physical, ...spec } = opts;
         const created = await addStockProduct(tx, ctx, {

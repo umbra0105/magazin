@@ -76,6 +76,14 @@ export type AdminNavItemId =
   | "customerList"
   | "customerGroups"
   | "customerSales"
+  | "reportsSales"
+  | "reportsStock"
+  | "reportsReturns"
+  | "reportsDiscounts"
+  | "reportsVat"
+  | "reportsCustomers"
+  | "reportsLate"
+  | "reportsScheduled"
   | "voucherList"
   | "voucherDebt"
   | "voucherSettings"
@@ -346,6 +354,21 @@ export const CONTENT_ITEMS: readonly AdminNavItem[] = [
 ];
 
 /**
+ * Ecranele grupului «Rapoarte» (Faza 20a), în ordinea din meniu. Rapoartele cer `reports.read`; «TVA de raportat» cere `reports.financial`
+ * (sume în bani); configurarea rapoartelor programate pe email cere `settings.write`. Nicio permisiune nouă.
+ */
+export const REPORTS_ITEMS: readonly AdminNavItem[] = [
+  { id: "reportsSales", href: "/admin/rapoarte/vanzari", permission: "reports.read" },
+  { id: "reportsStock", href: "/admin/rapoarte/stoc", permission: "reports.read" },
+  { id: "reportsReturns", href: "/admin/rapoarte/retururi", permission: "reports.read" },
+  { id: "reportsDiscounts", href: "/admin/rapoarte/reduceri", permission: "reports.read" },
+  { id: "reportsVat", href: "/admin/rapoarte/tva", permission: "reports.financial" },
+  { id: "reportsCustomers", href: "/admin/rapoarte/clienti", permission: "reports.read" },
+  { id: "reportsLate", href: "/admin/rapoarte/colete-intarziate", permission: "reports.read" },
+  { id: "reportsScheduled", href: "/admin/rapoarte/programate", permission: "settings.write" },
+];
+
+/**
  * Ecranul grupului «Sistem» (Faza 19): actualizările. E un ecran de administrare a serverului: cere `settings.security.write`
  * (implicit doar Owner), cea mai apropiată permisiune existentă; nu există permisiune nouă.
  */
@@ -361,7 +384,7 @@ export const ADMIN_NAV: readonly AdminNavEntry[] = [
   { id: "marketing", href: "/admin/marketing", children: MARKETING_ITEMS },
   { id: "content", href: "/admin/continut", children: CONTENT_ITEMS },
   { id: "media", href: "/admin/media", permission: "media.read" },
-  { id: "reports", href: "/admin/rapoarte", permission: "reports.read" },
+  { id: "reports", href: "/admin/rapoarte", children: REPORTS_ITEMS },
   { id: "settings", href: "/admin/setari", children: SETTINGS_ITEMS },
   { id: "system", href: "/admin/sistem", children: SYSTEM_ITEMS },
   { id: "audit", href: "/admin/jurnal", permission: "audit.read" },

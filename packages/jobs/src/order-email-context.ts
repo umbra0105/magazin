@@ -1,5 +1,12 @@
 import {
   CONTACT_EMAIL_TEMPLATE,
+  LATE_REPORT_TEMPLATE,
+  SALES_REPORT_TEMPLATE,
+  listLateShipments,
+  readLateSettings,
+  resolveReportPeriod,
+  salesSummary,
+  scheduledReportRecipient,
   STOCK_SYNC_ALERT_TEMPLATE,
   formatCompanyAddress,
   getOrderSummary,
@@ -559,6 +566,47 @@ export async function buildOrderEmailContext(
           legal,
           order: null,
         },
+      };
+    }
+    // rapoartele programate (Faza 20a): destinatarul se REVERIFICĂ la trimitere; cifrele se calculează ACUM, cu permisiunile lui
+    if (dispatch.template === SALES_REPORT_TEMPLATE || dispatch.template === LATE_REPORT_TEMPLATE) {
+      const recipient = await scheduledReportRecipient(env.db, dispatch);
+      if (!recipient) {
+        return { kind: "skip", reason: "destinatarul nu mai are drept la raportul programat" };
+      }
+      const vars: Record<string, string> = { magazin: store.storeName };
+      if (dispatch.template === SALES_REPORT_TEMPLATE) {
+        const from = typeof data["from"] === "string" ? data["from"] : "";
+        const to = typeof data["to"] === "string" ? data["to"] : "";
+        const period = resolveReportPeriod({ from, to }, store.timeZone, env.now());
+        const { current } = await salesSummary(env.db, recipient, period, store.timeZone);
+        if (current.sales === undefined || current.collected === undefined) {
+          return { kind: "skip", reason: "destinatarul nu mai poate vedea sumele raportului" };
+        }
+        vars["perioada"] = `${period.firstDay} – ${period.lastDay}`;
+        vars["comenzi"] = String(current.orders);
+        vars["vanzari"] = money(current.sales);
+        vars["incasat"] = money(current.collected);
+        vars["linkAdmin"] =
+          `${base}/admin/rapoarte/vanzari?de=${period.firstDay}&pana=${period.lastDay}`;
+      } else {
+        const rows = await listLateShipments(
+          env.db,
+          recipient,
+          await readLateSettings(env.db),
+          env.now(),
+        );
+        if (rows.length === 0) return { kind: "skip", reason: "nu mai există colete întârziate" };
+        vars["total"] = String(rows.length);
+        vars["neridicate"] = String(rows.filter((r) => r.kind === "not_picked_up").length);
+        vars["nelivrate"] = String(rows.filter((r) => r.kind === "not_delivered").length);
+        vars["linkAdmin"] = `${base}/admin/rapoarte/colete-intarziate`;
+      }
+      return {
+        kind: "ready",
+        definition,
+        to: dispatch.recipient,
+        context: { vars, merchant, legal, order: null },
       };
     }
     // alerta de stoc: destinatarul se REVERIFICĂ la trimitere (rol retras, email schimbat în neverificat între timp)

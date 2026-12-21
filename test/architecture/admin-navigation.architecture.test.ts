@@ -112,6 +112,7 @@ describe("grupul «Catalog» din meniu", () => {
       "customers",
       "marketing",
       "content",
+      "reports",
       "settings",
       "system",
     ]);

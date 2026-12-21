@@ -104,6 +104,8 @@ export interface ApplyCostCommand {
 
 export interface CostPriceStore {
   getVariantCost(variantId: string): Promise<VariantCost | null>;
+  /** Costul net al mai multor variante odată (raportul de stoc); lipsa costului e `null`, o variantă necunoscută nu apare. */
+  getVariantCosts(variantIds: readonly string[]): Promise<ReadonlyMap<string, number | null>>;
   /** Atomic: rândul din istoric și, dacă `updateVariant`, actualizarea variantei. */
   apply(command: ApplyCostCommand): Promise<void>;
   listHistory(variantId: string): Promise<CostHistoryEntry[]>;
@@ -142,6 +144,19 @@ export class CostPriceService {
     const current = await this.deps.store.getVariantCost(variantId);
     if (!current) throw new CostPriceError("CATALOG_VARIANT_NOT_FOUND", "Varianta nu există");
     return current;
+  }
+
+  /**
+   * Costul curent al mai multor variante, într-o singură citire (valoarea inventarului din raportul de stoc). Cere `products.cost.view`;
+   * fără el nu se citește nimic. O variantă fără cost are `null`.
+   */
+  async getCosts(
+    subject: PermissionSubject | null,
+    variantIds: readonly string[],
+  ): Promise<ReadonlyMap<string, number | null>> {
+    assertCan(subject, "products.cost.view");
+    if (variantIds.length === 0) return new Map();
+    return this.deps.store.getVariantCosts(variantIds);
   }
 
   /** Istoricul intrărilor, cele mai noi primele (cere `products.cost.view`). */

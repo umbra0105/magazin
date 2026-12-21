@@ -150,6 +150,8 @@ export function findDuplicatedPricingViolations(files: readonly SourceFile[]): s
 
 export const COUPON_SURFACE: readonly string[] = [
   "apps/web/src/messages/ro.ts",
+  // textele rapoartelor: raportul «Cupoane și vouchere» (doar citire; fără cod, doar numele intern al reducerii)
+  "apps/web/src/messages/admin-reports-ro.ts",
   "apps/web/src/lib/cart-dto.ts",
   "apps/web/src/lib/checkout-dto.ts",
   "apps/web/src/app/(storefront)/cos/actions.ts",

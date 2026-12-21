@@ -102,6 +102,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     allOrders: counters.ordersToProcess,
     payments: counters.paymentsAttention + counters.stuckEvents,
     emailTemplates: counters.emailsFailed,
+    invoices: counters.invoicesAttention,
   };
   const enabled = new Set(flags.filter((f) => f.enabled).map((f) => f.key));
   const navItems: SidebarNavItem[] = visibleNav(ADMIN_NAV, {

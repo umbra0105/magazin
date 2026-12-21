@@ -891,6 +891,65 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
         ? [{ type: "button", label: "Vezi comanda", link: context.vars["linkAdmin"] }]
         : [],
   },
+  {
+    key: "internal.report_sales",
+    label: "Raport programat: vânzări",
+    description:
+      "Rezumatul vânzărilor, trimis săptămânal sau lunar conturilor de personal alese în «Rapoarte programate» (reverificate la fiecare trimitere: email verificat, acces în admin și permisiunea rapoartelor financiare). Doar cifre agregate și un link către raport în administrare; fără atașament și fără date personale.",
+    audience: "internal",
+    wired: true,
+    phaseNote: null,
+    variables: [
+      COMMON.magazin,
+      v("perioada", "Perioada raportului", "2030-06-10 – 2030-06-16"),
+      v("comenzi", "Comenzile plasate în perioadă", "42"),
+      v("vanzari", "Vânzările din perioadă", "12.345,00 RON"),
+      v("incasat", "Încasat în perioadă", "11.000,00 RON"),
+      v(
+        "linkAdmin",
+        "Linkul raportului în admin",
+        "https://magazin.exemplu/admin/rapoarte/vanzari",
+      ),
+    ],
+    defaultSubject: "Raport de vânzări {{perioada}} – {{magazin}}",
+    heading: "Raport de vânzări",
+    preview: "Rezumatul vânzărilor din {{perioada}}.",
+    defaultIntro:
+      "Perioada {{perioada}}: {{comenzi}} comenzi plasate, vânzări {{vanzari}}, încasat {{incasat}}. Detaliile și exportul sunt în administrare, după autentificare.",
+    build: (context) =>
+      context.vars["linkAdmin"]
+        ? [{ type: "button", label: "Deschide raportul", link: context.vars["linkAdmin"] }]
+        : [],
+  },
+  {
+    key: "internal.report_late",
+    label: "Raport programat: colete întârziate",
+    description:
+      "Trimis zilnic conturilor de personal alese în «Rapoarte programate», doar dacă există cel puțin un colet întârziat (reverificate la fiecare trimitere: email verificat, acces în admin și permisiunea rapoartelor). Doar numere și un link către raport; fără date personale ale clienților.",
+    audience: "internal",
+    wired: true,
+    phaseNote: null,
+    variables: [
+      COMMON.magazin,
+      v("total", "Câte colete sunt întârziate", "3"),
+      v("neridicate", "Câte nu au fost ridicate de curier", "1"),
+      v("nelivrate", "Câte nu au fost livrate", "2"),
+      v(
+        "linkAdmin",
+        "Linkul raportului în admin",
+        "https://magazin.exemplu/admin/rapoarte/colete-intarziate",
+      ),
+    ],
+    defaultSubject: "{{total}} colete întârziate – {{magazin}}",
+    heading: "Colete întârziate",
+    preview: "{{total}} colete au depășit pragul de zile lucrătoare.",
+    defaultIntro:
+      "{{total}} colete au depășit pragul de zile lucrătoare: {{neridicate}} neridicate de curier și {{nelivrate}} nelivrate. Lista, cu numerele comenzilor, este în administrare, după autentificare.",
+    build: (context) =>
+      context.vars["linkAdmin"]
+        ? [{ type: "button", label: "Deschide raportul", link: context.vars["linkAdmin"] }]
+        : [],
+  },
   // --- șabloane înregistrate, declanșatorul vine în altă fază ---
   // --- retururi (Faza 14): emailurile de la fiecare tranziție; fără date interne (nota internă a adminului nu intră niciodată) ---
   ...(

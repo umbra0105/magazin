@@ -17,6 +17,7 @@ import { adminOnboardingRo } from "./admin-onboarding-ro";
 import { adminSystemRo } from "./admin-system-ro";
 import { installRo } from "./install-ro";
 import { adminShippingRo } from "./admin-shipping-ro";
+import { adminReportsRo } from "./admin-reports-ro";
 import { adminVouchersRo } from "./admin-vouchers-ro";
 import { adminBannersRo } from "./admin-banners-ro";
 import { adminDiscountsRo } from "./admin-discounts-ro";
@@ -199,6 +200,8 @@ export const ro = {
     onboarding: adminOnboardingRo,
     system: adminSystemRo,
     shipping: adminShippingRo,
+    /** Rapoartele, indicatorii din Panou, exportul și rapoartele programate: textele stau în `admin-reports-ro.ts`. */
+    reports: adminReportsRo,
     /** Facturare (Faza 13): textele stau în `admin-invoicing-ro.ts`. */
     invoicing: adminInvoicingRo,
     /** Retururile (Faza 14): textele stau în `admin-returns-ro.ts`. */
@@ -231,9 +234,6 @@ export const ro = {
     home: "Panou",
     dashboard: {
       title: "Panou de control",
-      description: "Prezentare generală a magazinului.",
-      placeholder:
-        "Aici vor apărea indicatorii magazinului, pe măsură ce sunt construite secțiunile.",
       /** Cardurile de stoc (doar cu `inventory.read`), cu legături spre vederea «Stoc mic» a paginii Stoc. */
       stock: {
         heading: "Alerte de stoc",
@@ -294,6 +294,14 @@ export const ro = {
       contentLegal: "Pagini legale",
       contentContact: "Mesaje de contact",
       reports: "Rapoarte",
+      reportsSales: "Vânzări",
+      reportsStock: "Stoc",
+      reportsReturns: "Retururi",
+      reportsDiscounts: "Cupoane și vouchere",
+      reportsVat: "TVA de raportat",
+      reportsCustomers: "Clienți",
+      reportsLate: "Colete întârziate",
+      reportsScheduled: "Rapoarte programate",
       settings: "Setări",
       system: "Sistem",
       updates: "Actualizări",
@@ -519,6 +527,10 @@ export const ro = {
       groundNotice: "Mesajul despre livrarea la nivelul solului",
       groundNoticeHelp: "Apare la alegerea metodei de livrare, în checkout.",
       groundNoticeInvalid: "Mesajul poate avea cel mult 500 de caractere.",
+      lateAfterWorkdays: "Colet întârziat după (zile lucrătoare)",
+      lateAfterWorkdaysHelp:
+        "După câte zile lucrătoare o expediere neridicată sau nelivrată devine «colet întârziat» (notificare în clopoțel, Panou și raportul «Colete întârziate»). Ziua expedierii nu se numără; sâmbăta, duminica și zilele nelucrătoare de mai jos se sar. Între 1 și 30. Nu se trimite nimic clientului.",
+      lateAfterWorkdaysInvalid: "Alege un număr întreg între 1 și 30.",
       codIndividual: "Limita de ramburs, persoană fizică",
       codCompany: "Limita de ramburs, persoană juridică",
       codHelp:

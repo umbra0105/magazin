@@ -336,6 +336,11 @@ export const settingGroups = {
     palletMaxWeightGrams: z.number().int().min(1).max(100_000_000).default(600_000),
     /** Capacitatea unui palet în volum, în cm³ (1.200.000 = 1,2 m³). */
     palletMaxVolumeCm3: z.number().int().min(1).max(100_000_000_000).default(1_200_000),
+    /**
+     * Faza 20a: după câte ZILE LUCRĂTOARE o expediere neridicată sau nelivrată e «colet întârziat» (notificare internă, Panou,
+     * raport). Aceeași regulă de calendar ca rezervările (`regional.timezone`, `regional.nonWorkingDates`; ziua de start nu se numără).
+     */
+    lateAfterWorkdays: z.number().int().min(1).max(30).default(3),
     /** Transportatorii oferiți ca listă la expedierea manuală (AWB introdus de admin); gol = text liber. */
     manualCarriers: z.array(z.string().trim().min(1).max(80)).max(30).default([]),
     /** Mesajul despre livrarea la nivelul solului, afișat la alegerea livrării. */
@@ -346,6 +351,18 @@ export const settingGroups = {
       .default(
         "Livrarea se face la adresă, la nivelul solului. Descărcarea și manipularea produselor sunt în sarcina clientului.",
       ),
+  },
+  /**
+   * Rapoartele programate pe email (Faza 20a): doar «Vânzări» (săptămânal sau lunar) și «Colete întârziate» (zilnic, doar dacă există
+   * cel puțin unul). Destinatarii sunt id-uri de conturi de personal alese din listă (nu adrese libere); eligibilitatea
+   * (email verificat, acces în admin, permisiunea raportului) se verifică la punerea în coadă și din nou la trimitere.
+   */
+  reports: {
+    salesEnabled: z.boolean().default(false),
+    salesFrequency: z.enum(["weekly", "monthly"]).default("weekly"),
+    salesRecipients: z.array(z.string().trim().min(1).max(64)).max(50).default([]),
+    lateEnabled: z.boolean().default(false),
+    lateRecipients: z.array(z.string().trim().min(1).max(64)).max(50).default([]),
   },
   cart: {
     /** Cât rămâne un coș de oaspete (și cookie-ul lui), în zile; fiecare modificare îl prelungește. */

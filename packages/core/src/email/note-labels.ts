@@ -26,6 +26,8 @@ export const EMAIL_NOTE_LABELS: Readonly<Record<string, string>> = {
   "internal.stock_sync_stale": "Alertă internă: sincronizarea SmartBill e neactualizată",
   "internal.contact_message": "Alertă internă: mesaj nou din formularul de contact",
   "internal.invoice_failed": "Alertă internă: factura nu s-a putut emite",
+  "internal.report_sales": "Raport programat: vânzări",
+  "internal.report_late": "Raport programat: colete întârziate",
 };
 
 export const emailNoteLabel = (template: string): string =>

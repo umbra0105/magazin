@@ -148,7 +148,8 @@ test.describe("meniul «Catalog», pe roluri", () => {
   for (const [role, groups] of [
     // Suport are și «Conținut», doar cu «Mesaje de contact» (`contact.read`, Faza 16c)
     ["support", 3],
-    ["accountant", 2],
+    // Contabilul are și grupul «Rapoarte» (Faza 20a): «Comenzi», «Clienți» și «Rapoarte»
+    ["accountant", 3],
   ] as const) {
     test(`${role}: fără grupul «Catalog» în meniu și fără acces la ecranele lui`, async ({
       page,
@@ -159,7 +160,7 @@ test.describe("meniul «Catalog», pe roluri", () => {
       await login(page, account, "/admin");
       await expect(sidebar(page).getByRole("link", { name: "Panou", exact: true })).toBeVisible();
       await expect(groupButton(page)).toHaveCount(0);
-      // Suport și Contabil au acces la «Comenzi» (orders.read) și la «Clienți» (customers.read / reports.read), nu și la «Catalog»
+      // Suport și Contabil au acces la «Comenzi» (orders.read) și la «Clienți» (customers.read / reports.read) și, Contabilul, la «Rapoarte»; nu și la «Catalog»
       await expect(sidebar(page).locator("[data-nav-group]")).toHaveCount(groups);
       await expect(sidebar(page).locator('[data-nav-group="catalog"]')).toHaveCount(0);
       for (const url of ["/admin/produse", "/admin/produse/categorii", "/admin/produse/stoc"]) {

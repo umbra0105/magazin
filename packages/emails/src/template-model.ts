@@ -129,6 +129,8 @@ export const TEMPLATE_KEYS = [
   "internal.stock_sync_stale",
   "internal.contact_message",
   "internal.invoice_failed",
+  "internal.report_sales",
+  "internal.report_late",
   "return.received",
   "return.approved",
   "return.awb",

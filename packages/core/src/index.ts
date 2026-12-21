@@ -45,3 +45,4 @@ export * from "./analytics";
 export * from "./seo";
 export * from "./security";
 export * from "./system";
+export * from "./reports";

@@ -55,6 +55,7 @@ export default async function CartSettingsPage() {
           orderPrefix: checkout.orderNumberPrefix,
           orderDigits: String(checkout.orderNumberDigits),
           nonWorkingDates: regional.nonWorkingDates.join("\n"),
+          lateAfterWorkdays: String(shipping.lateAfterWorkdays),
         }}
       />
     </div>
