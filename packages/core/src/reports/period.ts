@@ -183,3 +183,52 @@ export function averageOrderMinor(salesMinor: number, orders: number): number | 
   const c = BigInt(orders);
   return Number((2n * BigInt(salesMinor) + c) / (2n * c));
 }
+
+export type PeriodQuery = Readonly<Record<string, string | undefined>>;
+
+export interface ParsedPeriodQuery {
+  period: ReportPeriod | null;
+  preset: ReportPreset | null;
+  /** Valorile pentru formularul de interval liber (zilele perioadei rezolvate sau ce a tastat utilizatorul). */
+  from: string;
+  to: string;
+  error: "invalid" | "tooLong" | null;
+}
+
+/**
+ * Perioada dintr-o adresă: `perioada` (o presetare) sau `de` și `pana` (zile `AAAA-LL-ZZ`, incluse). Fără ele, ultimele 30 de zile. O
+ * perioadă greșită nu aruncă: întoarce eroarea (`invalid` sau `tooLong`), ca pagina să o arate și exportul să o refuze. Aceeași funcție
+ * pentru ecrane și pentru export, deci aceeași perioadă pe ecran și în fișier.
+ */
+export function parsePeriodQuery(
+  query: PeriodQuery,
+  timeZone: string,
+  now: Date,
+): ParsedPeriodQuery {
+  const preset = REPORT_PRESETS.find((p) => p === query["perioada"]) ?? null;
+  const resolved = (period: ReportPeriod, used: ReportPreset | null): ParsedPeriodQuery => ({
+    period,
+    preset: used,
+    from: period.firstDay,
+    to: period.lastDay,
+    error: null,
+  });
+  if (preset) return resolved(resolveReportPeriod({ preset }, timeZone, now), preset);
+  const from = query["de"];
+  const to = query["pana"];
+  if (from !== undefined || to !== undefined) {
+    try {
+      return resolved(resolveReportPeriod({ from: from ?? "", to: to ?? "" }, timeZone, now), null);
+    } catch (error) {
+      const tooLong = error instanceof ReportPeriodError && error.code === "REPORT_PERIOD_TOO_LONG";
+      return {
+        period: null,
+        preset: null,
+        from: from ?? "",
+        to: to ?? "",
+        error: tooLong ? "tooLong" : "invalid",
+      };
+    }
+  }
+  return resolved(resolveReportPeriod({ preset: "last30" }, timeZone, now), "last30");
+}

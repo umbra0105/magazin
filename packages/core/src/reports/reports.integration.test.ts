@@ -769,6 +769,15 @@ describe("Panou: indicatori", () => {
 
       const fin = await dashboardIndicators(h.tx, FINANCIAL, { now: NOW, timeZone: TZ, late });
       expect(fin.chart?.ok).toBe(true);
+      // perioadele: cardurile pe 7 zile, graficul pe 30; linia punctată = cele 30 de zile DINAINTE
+      expect([fin.periods.cards.days, fin.periods.chart.days]).toEqual([7, 30]);
+      if (fin.chart?.ok) {
+        expect(fin.chart.value.current).toHaveLength(30);
+        expect(fin.chart.value.previous).toHaveLength(30);
+        expect(
+          (fin.chart.value.previous.at(-1)?.day ?? "") < (fin.chart.value.current[0]?.day ?? ""),
+        ).toBe(true);
+      }
       expect(fin.sales?.ok && fin.sales.value.current.sales).toBeDefined();
 
       const all = await dashboardIndicators(
