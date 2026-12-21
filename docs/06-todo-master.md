@@ -796,11 +796,11 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 ### 20b — Performanță și hardening (ID `20b`, mod A, ramura `faza-20b`)
 
-- [~] Audit Lighthouse mobil (țintă ≥90) + analiză de bundle
-- [ ] Headers de securitate (verifică pe securityheaders.com)
-- [ ] Test de încărcare k6 pe PDP și checkout
-- [ ] Audit de accesibilitate cu axe
-- [ ] `pnpm audit` la zi _(vezi și punctul despre dependențele cu avertismente, mai jos)_
+- [~] Audit Lighthouse mobil (țintă ≥90) + analiză de bundle — făcut, ținta nu e atinsă peste tot (`docs/PERFORMANTA.md`); de confirmat
+- [ ] Headers de securitate (verifică pe securityheaders.com) — auditat și testat local (`docs/SECURITATE-ANTETE.md`); securityheaders.com abia pe staging
+- [ ] Test de încărcare k6 pe PDP și checkout — făcut (`docs/PERFORMANTA.md` «Încărcare»); de confirmat
+- [ ] Audit de accesibilitate cu axe — făcut (`docs/ACCESIBILITATE.md`); de confirmat
+- [ ] `pnpm audit` la zi — raport în `docs/DEPENDENTE-AUDIT.md`; de confirmat _(vezi și punctul despre dependențele cu avertismente, mai jos)_
 - [ ] **Fixture-uri și teste cu date fixe apropiate (prioritate mică; din auditul de la 12e, 2026-11-04):** de transformat în date relative la ora curentă, conform regulii «Teste și fixture-uri — fără date fixe față de «acum»» din `CLAUDE.md`. Nu pică la trecerea timpului acum (nu compară data cu ceasul real), deci nu urgent: `e2e/product-editor.spec.ts` (promoție 10–30 noiembrie 2026 în formular), `catalog-niche.integration.test.ts` (`expectedRestockDate` 2026-12-01), `catalog-options.integration.test.ts` (cotă cu `validFrom` 2030-01-01), `product-lifecycle.integration.test.ts` (promoție până la 2027-09-01), `product-service.test.ts` (`saleStartsAt` 2027-01-01 față de `NOW` injectat), `catalog-schema.integration.test.ts` (ferestre de promoție fixe). Fixture-ul Woo se face relativ în 12d (commit separat).
 - [ ] **Dependențe cu avertismente de audit, doar URMĂRITE (de la 12b, 2026-10-28):** `deepmerge-ts`, `mysql2` și `fast-uri` (aduse de Prisma / `ajv`, nefolosite la rulare cu date de la clienți), `deepmerge` 4.3.1 (fără versiune reparată; vine din `html-to-text` din `@react-email/render`) și `postcss` 8.4.31 (adus de Next, rulează doar la build). Se reverifică cu `pnpm audit` după fiecare actualizare de Prisma sau Next și înainte de lansare; nu se actualizează acum.
 

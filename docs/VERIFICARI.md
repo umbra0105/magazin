@@ -39,6 +39,23 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 20b — Performanță și hardening
+
+**Pornire:** oprește și repornește serverul de dezvoltare (nucleul și aplicația s-au schimbat). Nu există migrații. Adresa: `http://localhost:3000`. Rapoartele Lighthouse și axe sunt în `local-data\perf-20b\` și `local-data\a11y-20b\` (nu sunt în git).
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | Cu un cont de Manager, deschide `/admin/clienti/vanzari`. Rezultat: se văd numerele de comenzi, fără coloanele «Valoare comenzi» și «Avantaj acordat», cu mesajul «Sumele cer permisiunea pentru rapoarte financiare.» | Esențial | de verificat |
+| 2 | Același ecran cu contul proprietarului (sau Contabil). Rezultat: se văd și sumele. | Esențial | de verificat |
+| 3 | Fereastră îngustă (ca un telefon): pune un produs în coș și deschide `/cos`. Rezultat: subsolul nu apare sus și apoi sare în jos. | Dacă ai timp | de verificat |
+| 4 | Tot pe îngust, pe pagina unui produs: firimiturile, numele magazinului și «Setările cookie-urilor» se ating ușor; în «Contul meu», la fel legăturile spre comenzi. Pe lat, paginile arată ca înainte. | Dacă ai timp | de verificat |
+| 5 | Panou: cele 3 carduri de stoc arată ca înainte și duc unde duceau. | Dacă ai timp | de verificat |
+| 6 | «Rapoarte» → «Vânzări», fereastră îngustă: cu tasta Tab ajungi pe tabel (contur vizibil) și îl derulezi cu săgețile. | Dacă ai timp | de verificat |
+| 7 | «Setări» → «Aspect»: previzualizarea arată ca înainte. | Dacă ai timp | de verificat |
+| 8 | În browser, F12 → «Network» → reîncarcă prima pagină → antetele răspunsului. Rezultat: nu există `X-Powered-By`. | Dacă ai timp | de verificat |
+| 9 | Dublu-click pe `local-data\perf-20b\dupa\categorie-2.html`. Rezultat: raportul Lighthouse se deschide în browser; scorurile sunt cele din `docs/PERFORMANTA.md` (mediana a 3 rulări). | Dacă ai timp | de verificat |
+| 10 | Citește deciziile rămase în `docs/PERFORMANTA.md` («Ce rămâne sub 90») și `docs/DEPENDENTE-AUDIT.md` (`next` 15.5.29). | Esențial | de verificat |
+
 ## Faza 20a — Panou cu indicatori, rapoarte, export, rapoarte programate și colete întârziate
 
 Fără migrații. **Dev serverul și workerul trebuie repornite** (s-a schimbat `packages/core`; joburile noi: `shipment-late-notify` zilnic la 09:00 și `scheduled-reports` zilnic la 08:00, ora magazinului). Faza e în **modul A**: se îmbină după «am verificat, continuă» și «CI e verde». Doar citire și raportare: nu scrie în comenzi, plăți, stoc, facturi, expedieri, vouchere sau clienți. Definițiile cifrelor sunt în `docs/RAPOARTE.md`; întrebările pentru contabil, în `docs/INTREBARI-CONTABIL.md`.

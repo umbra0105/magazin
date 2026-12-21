@@ -8,7 +8,19 @@
 
 **Pornirea:** `faza-20b` creată din `main` (`fa880820`); niciun PR deschis; `"20b": "A"` deja în `scripts/autonom/phases.ts`; fără `STOP.txt`. **`db:backup` NU s-a rulat:** utilizatorul a cerut în conversație «nicio comandă către baza ecom», iar `db:backup` face `pg_dump` din ea; ultima copie existentă este `local-data/backups/ecom-20261221-104240.sql` (de la începutul Fazei 20a). Faza nu are migrații și nu scrie pe `ecom`.
 
-**De unde reiau:** documentația de pornire e comisă; urmează reparația de permisiune din «Vânzări per grup» (`/admin/clienti/vanzari`, test întâi), apoi antetele de securitate, Lighthouse și bundle, axe, k6, auditul de dependențe și fixture-urile.
+**Ce s-a făcut:**
+
+- **«Vânzări per grup»:** sumele cer `reports.financial`, verificat în serviciu; cine are doar `reports.read` vede numărul comenzilor și un mesaj.
+- **Antete:** `X-Powered-By` scos; test pe clase de rute (`apps/web/src/response-headers.test.ts`); `docs/SECURITATE-ANTETE.md`.
+- **Performanță:** `/cos` ține loc liniilor (CLS 0,283 → 0, performanță 76 → 89); `docs/PERFORMANTA.md`. **Ținta de 90 NU e atinsă peste tot:** bannerul de cookie-uri (LCP la prima vizită) și coșul cerut după hidratare; textele de admin ajung în JavaScript-ul vitrinei. Toate în `docs/FINISAJE.md`, decizii ale utilizatorului.
+- **Accesibilitate:** nume accesibile, tabel derulabil de la tastatură, un singur `main`, ținte de 44 px în vitrină și cont; `e2e/accessibility.spec.ts`; `docs/ACCESIBILITATE.md`.
+- **Încărcare:** `scripts/perf/incarcare.js`; 3.530 de comenzi de probă, fără comenzi duble, stoc greșit sau erori de aplicație.
+- **Dependențe:** `docs/DEPENDENTE-AUDIT.md`; nimic actualizat; `next` 15.5.29 de făcut înainte de lansare.
+- **Fixture-uri:** datele sunt relative la «acum».
+
+**Fără migrații, permisiuni sau dependențe noi.** Dev serverul utilizatorului trebuie repornit (s-au schimbat nucleul și aplicația).
+
+**De unde reiau:** codul și documentația sunt comise pe `faza-20b`; urmează `verify:full` O SINGURĂ DATĂ pe codul final, push pe `faza-20b`, PR draft, CI verde (nu se reiau joburi), `gate:merge --faza 20b --dry-run`. Poarta reală rulează abia după «am verificat, continuă» și «CI e verde». Apoi sesiune nouă pentru 20c.
 
 ## 2026-12-21 · Sesiunea 64 · Faza 20a (mod A, ramura faza-20a) — Panou cu indicatori, rapoarte, export, rapoarte programate, colete întârziate
 
