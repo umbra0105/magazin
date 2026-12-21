@@ -222,3 +222,30 @@ Răspuns contabil:
 **26. Diferențe de câțiva bani între TVA colectat la vânzarea voucherului și TVA scăzut la folosirea lui (adăugată la 2026-11-30, Faza 15c).** La folosire, linia negativă «Utilizare voucher cadou» se împarte pe fiecare rând acoperit de pe factură (produse și transport), iar TVA-ul se extrage din brutul fiecărei linii, ca la orice rând de factură. Din cauza rotunjirii pe rânduri (și a folosirii aceluiași voucher în mai multe comenzi), suma TVA-ului scăzut la folosiri poate diferi cu câțiva bani de TVA-ul colectat la vânzarea voucherului. Exemplu: un voucher de 300,00 lei are la vânzare TVA 52,07 lei; folosit pe două produse de 150,00 lei, scade 26,03 + 26,03 = 52,06 lei, deci rămâne 1 ban. Este acceptabilă diferența, reglată manual în contabilitate ca la stornouri (#16)?
 
 Răspuns contabil:
+
+## Rapoarte, indicatori și valoarea inventarului (adăugate la 2026-12-21, Faza 20a)
+
+Definițiile complete sunt în `docs/RAPOARTE.md`. Întrebările de mai jos sunt despre CIFRELE din Panou, din rapoarte și din exporturi
+(aplicația doar citește ce e deja înregistrat; nu recalculează nimic). Răspunsurile „corect” sau „verific în SmartBill” sunt bune.
+
+1. **«Vânzări»** = totalul comenzilor plasate în perioadă (nu anulate, nu ciorne), cu TVA, cu transport, la data plasării, înainte de
+   voucherul cadou și de plata din puncte (un voucher e metodă de plată, nu reducere). E definiția potrivită pentru raportarea internă?
+2. **«Încasat»** = plățile confirmate în perioadă (la data plății) minus rambursările confirmate (la data rambursării). La ramburs,
+   banii se consideră încasați când adminul confirmă încasarea (nu la plasare și nu la livrare). Voucherele cadou nu intră în «Încasat» (banii
+   au intrat la cumpărarea voucherului, nu la folosirea lui). Corect?
+3. **Valoarea medie a comenzii** = Vânzări ÷ comenzi plasate, rotunjită la cel mai apropiat ban (jumătățile în sus). Acceptabil?
+4. **TVA de raportat** (informativ): pe fiecare cotă, baza, TVA-ul și totalul din liniile facturilor emise în perioadă (după data emiterii);
+   stornourile se scad, rândurile de reducere și de voucher de pe factură se scad, proformele nu intră. Corespunde cu jurnalul de vânzări
+   din SmartBill pe aceeași perioadă (aceleași sume, la ban)? Dacă firma aplică TVA la încasare, raportul trebuie să urmeze data încasării în
+   loc de data facturii?
+5. **Valoarea inventarului** = costul de achiziție net (ultimul preț de intrare, NIR) × cantitatea FIZICĂ (nu disponibilul), rotunjită o dată
+   pe variantă; variantele fără cost nu intră (apar ca «cost lipsă», nu ca zero). La produsele vândute pe pas, costul se presupune tot pe
+   unitatea produsului. E o evaluare acceptabilă (ultimul cost) sau firma folosește FIFO / cost mediu ponderat?
+6. **Clienți noi / recurenți**: un client e identificat prin cont sau, la comenzile fără cont, prin email; cine a comandat ca oaspete și
+   apoi cu cont se numără ca doi clienți. Acceptabil?
+7. **Vânzări pe produs, categorie și brand** = valoarea liniilor de comandă (fără transport, înainte de cupon și de puncte), deci suma pe
+   produse nu e egală cu «Vânzări». Pe județ se folosește totalul comenzii. E clar sau cere o singură definiție?
+8. **Retururi**: valoarea pe motiv = suma stabilită pe liniile returului la propunerea rambursării (zero până atunci), iar pe stare =
+   rambursarea produselor plus a transportului de pe retur. Cele două totaluri pot diferi. Acceptabil?
+9. **Reduceri cu cod**: «reducerea acordată» = reducerea pe produse plus transportul acoperit de cupon, pe folosirile active (cele eliberate
+   la anularea comenzii nu se numără). Corect?

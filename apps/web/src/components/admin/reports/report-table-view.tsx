@@ -6,6 +6,7 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().admin.reports;
 
+const NOWRAP = new Set(["period", "startedAt", "orderNumber", "awb", "sku"]);
 const NUMERIC = new Set<ReportColumn["kind"]>(["int", "money", "quantity", "tenths"]);
 
 /**
@@ -51,7 +52,11 @@ export function ReportTableView({
           {table.rows.map((row, index) => (
             <Tr key={index} data-report-row>
               {table.columns.map((column) => (
-                <Td key={column.key} numeric={NUMERIC.has(column.kind)}>
+                <Td
+                  key={column.key}
+                  numeric={NUMERIC.has(column.kind)}
+                  className={NOWRAP.has(column.key) ? "whitespace-nowrap" : undefined}
+                >
                   {cellText(column, row[column.key] ?? null)}
                 </Td>
               ))}

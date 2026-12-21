@@ -49,3 +49,47 @@ Cazuri de graniță cu teste: vineri (weekendul nu se numără), sâmbătă ca z
 **Setarea** `shipping.lateAfterWorkdays`: întreg 1–30, implicit **3**; se editează din «Setări → Coș, transport, plată» (secțiunea «Transport»), cu audit la schimbare.
 
 **Notificarea internă** (clopoțel): tipul `shipment_late`, vizibil cu `reports.read`, titlul «Colet întârziat», contextul «Comanda WEB-… · Nelivrat peste prag» (sau «Neridicat peste prag»), legătură spre comandă, `dedupKey` = `shipment_late:<expediție>:<fel>` (o notificare pe expediere și fel; nici retry-ul, nici două workere, nici două rulări în aceeași zi nu o dublează). Jobul periodic `shipment-late-notify` rulează zilnic la 09:00, ora magazinului. O expediere rezolvată nu mai produce notificări noi; cele vechi nu se șterg. Rândurile (raport, Panou, export, email) conțin numărul comenzii, curierul, AWB-ul, felul, zilele lucrătoare scurse și legătura spre comandă, **fără** nume, email, telefon sau adresă.
+
+## 4. Rapoartele (`/admin/rapoarte`)
+
+Pagini dinamice, fără cache partajat. Toate agregările sunt în SQL, în număr fix de interogări (testat pe 1 și pe 8 comenzi), cu parametri (niciun fragment SQL interpolat), cu paginare pe server. Permisiunea se verifică în serviciu, nu doar în pagină; coloanele cu bani nu se trimit către client fără `reports.financial`.
+
+| Raport | Ce numără | Filtre | Permisiune |
+| --- | --- | --- | --- |
+| **Vânzări** | comenzi plasate, bucăți (suma cantităților din linii), Vânzări, Încasat; pe zi, pe lună, pe produs (SKU), pe categorie (cea primară a produsului), pe brand, pe județ de LIVRARE; grafic pe zi | perioadă, grupare | `reports.read`; sume cu `reports.financial` |
+| **Stoc** | cantități (fizic, angajat, rezervat, disponibil) din depozit, variante sub prag, epuizate, doar cu rest nevandabil; aceeași definiție ca pagina Stoc (`buildStockOverviewRow`), fără `inventory.read`; citire plafonată la 5.000 de variante, cu mesaj | vedere (toate, sub prag, fără stoc) | `reports.read`; **valoarea inventarului** doar cu `reports.financial` ȘI `products.cost.view` |
+| **Retururi** | retururi cerute în perioadă (`requestedAt`): număr și linii; valoarea pe motiv = `Σ return_item.refundLineMinor` (stabilită la propunerea rambursării, altfel 0), pe stare = `refundProductsMinor + refundShippingMinor` de pe retur | perioadă, motiv/stare | `reports.read`; valoare cu `reports.financial` |
+| **Cupoane și vouchere** | cupoane: folosirile active din perioadă pe NUMELE cuponului (nu pe cod), cu reducerea pe produse + transportul acoperit; vouchere: operațiile din registru pe tip, cu efectul asupra soldului (suma cu semn). **Niciun cod** nu apare | perioadă | `reports.read`; valori cu `reports.financial` |
+| **TVA de raportat** (informativ) | baza, TVA-ul și totalul pe cotă, din liniile facturilor `issued` în perioadă (`issuedAt`); stornourile scad, rândurile de reducere (`discount`, `voucher`) scad, proformele și documentele simulate nu intră. **Nimic nu se recalculează** | perioadă | `reports.financial` |
+| **Clienți** | clienți noi (prima comandă în perioadă) și recurenți (au comandat înainte), comenzi, vânzări, valoare medie; doar agregate | perioadă | `reports.read`; sume cu `reports.financial` |
+| **Colete întârziate** | lista din §3, cu filtru pe fel și curier | fel, curier | `reports.read` |
+
+Textul «Informativ: nu este document fiscal; sursa de adevăr este programul de facturare» e pe ecranul de TVA (de două ori: sub titlu și sub tabel) și ca ultimă linie a fișierului exportat. Dacă suma TVA pe cote nu coincide cu suma din antetele facturilor, ecranul avertizează și cifrele nu trebuie folosite (testul de paritate pică la un ban diferență).
+
+**Identificarea clientului** (raportul «Clienți»): contul (`customerId`) sau, la oaspete, emailul normalizat; identificatorul se folosește doar în interogare și nu iese din ea. O persoană care a comandat ca oaspete și apoi cu cont se numără ca doi clienți (întrebare pentru contabil).
+
+## 5. Panoul (`/admin`)
+
+Carduri pentru ultimele 7 zile, comparate cu cele 7 dinainte: **Comenzi plasate**, **Vânzări**, **Valoare medie a comenzii**, **Plăți care cer atenție**, **Retururi deschise**, **Colete întârziate**, **Facturi cu probleme**; sub ele, graficul **Vânzări pe zile** (ultimele 30 de zile, cu linia punctată a celor 30 dinainte, descriere text și tabel alternativ). Un card apare DOAR dacă utilizatorul are permisiunea sursei lui; cifrele cu bani doar cu `reports.financial`; un card care nu se poate încărca spune asta, iar restul Panoului rămâne întreg. Fiecare card e o legătură spre raportul sau ecranul potrivit.
+
+| Card | Permisiune |
+| --- | --- |
+| Comenzi plasate, Colete întârziate | `reports.read` |
+| Vânzări, Valoare medie, grafic | `reports.financial` |
+| Plăți care cer atenție | `payments.read` |
+| Retururi deschise | `returns.view` |
+| Facturi cu probleme | `invoices.read` |
+
+**Contorul «Facturi»** din meniul lateral e `countInvoicesNeedingAttention` (aceeași sursă ca alerta din clopoțel și ca cardul din Panou); apare doar la cine vede ecranul «Facturi» și doar când e mai mare decât zero.
+
+## 6. Export
+
+Doar **CSV pentru Excel**, prin funcția comună (`csvResponse`: UTF-16LE cu BOM, TAB, fără linia `sep=`, antet în română), cu protecție împotriva «formulelor» (celulele care încep cu `=`, `+`, `-`, `@` primesc un apostrof). Cere aceeași permisiune ca raportul (verificată în serviciu); fără ea nu iese niciun octet. Fiecare export se scrie în audit (`report.export`: cine, ce raport, ce filtre, câte rânduri; fără conținutul rândurilor) ÎNAINTE de rânduri: dacă auditul nu se poate scrie, nu se exportă nimic. Peste 100.000 de rânduri se refuză cu mesaj clar (nu se trunchiază). Sumele din fișier sunt «1234,56» (fără simbol, cu virgulă), ca Excel în română să le citească drept numere. **XLSX nu s-a livrat** (vezi `docs/FINISAJE.md`).
+
+## 7. Rapoarte programate pe email
+
+Doar două: **Vânzări** (săptămânal: luni–duminică încheiată; sau lunar: luna calendaristică încheiată) și **Colete întârziate** (zilnic, doar dacă există cel puțin un colet întârziat). Configurarea stă în `Setting` (`reports.salesEnabled`, `reports.salesFrequency`, `reports.salesRecipients`, `reports.lateEnabled`, `reports.lateRecipients`), editabilă din «Rapoarte» → «Rapoarte programate» cu `settings.write`. Destinatarii sunt **conturi de personal alese dintr-o listă** (nu adrese libere), cu email verificat, cont neanonimizat, acces în admin și permisiunea raportului (`reports.financial` la Vânzări, `reports.read` la colete), reverificate și la trimitere (rol retras, scos din listă sau raport oprit între timp = nu pleacă nimic, fără eroare). Emailul are un rezumat scurt și un link către raport în administrare (cere autentificare); **fără atașament**, fără date personale. Jobul `scheduled-reports` rulează zilnic la 08:00 (ora magazinului) și calculează mereu «ultima perioadă încheiată»; cheia de deduplicare (raport, perioadă, destinatar) face ca un email plecat să nu se repete și unul rămas pe drum să plece la rularea următoare.
+
+## 8. Ce NU face 20a
+
+Nu scrie în comenzi, plăți, stoc, facturi, expedieri, vouchere sau clienți; nu apelează curieri sau programul de facturare; nu trimite nimic clientului; nu are raport de profit, LTV, rată de conversie sau de abandon, raport pe canal de vânzare; nu are permisiuni sau dependențe noi.

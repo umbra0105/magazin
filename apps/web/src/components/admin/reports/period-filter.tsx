@@ -35,6 +35,7 @@ export function PeriodFilter({
             aria-current={parsed.preset === preset ? "true" : undefined}
             className={cn(
               filterChipClass,
+              "min-h-11 md:min-h-8",
               parsed.preset === preset && "bg-surface-hover font-semibold text-ink",
             )}
           >

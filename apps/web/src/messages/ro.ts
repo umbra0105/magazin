@@ -234,9 +234,6 @@ export const ro = {
     home: "Panou",
     dashboard: {
       title: "Panou de control",
-      description: "Prezentare generală a magazinului.",
-      placeholder:
-        "Aici vor apărea indicatorii magazinului, pe măsură ce sunt construite secțiunile.",
       /** Cardurile de stoc (doar cu `inventory.read`), cu legături spre vederea «Stoc mic» a paginii Stoc. */
       stock: {
         heading: "Alerte de stoc",

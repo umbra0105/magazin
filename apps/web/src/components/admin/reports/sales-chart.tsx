@@ -30,7 +30,8 @@ export function SalesChart({
   money: (minor: number) => string;
 }) {
   const days = current.length;
-  const maxValue = Math.max(1, ...current.map((p) => p.sales), ...previous.map((p) => p.sales));
+  const realMax = Math.max(0, ...current.map((p) => p.sales), ...previous.map((p) => p.sales));
+  const maxValue = Math.max(1, realMax);
   const x = (index: number) =>
     days <= 1 ? WIDTH / 2 : PAD_X + (index * (WIDTH - 2 * PAD_X)) / (days - 1);
   const y = (value: number) => PAD_TOP + (HEIGHT - PAD_TOP - PAD_BOTTOM) * (1 - value / maxValue);
@@ -48,12 +49,16 @@ export function SalesChart({
   return (
     <figure className="flex flex-col gap-2" data-sales-chart>
       <figcaption className="text-section">{m.title}</figcaption>
+      <p className="text-label tabular-nums text-ink-secondary" aria-hidden="true">
+        {money(realMax)}
+      </p>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        preserveAspectRatio="none"
         role="img"
         aria-label={m.title}
         aria-describedby="sales-chart-description"
-        className="h-auto w-full"
+        className="h-44 w-full md:h-56"
       >
         <defs>
           <linearGradient id="sales-chart-fill" x1="0" x2="0" y1="0" y2="1">
@@ -68,6 +73,7 @@ export function SalesChart({
           y2={y(0)}
           className="stroke-line-subtle"
           strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
         />
         {days > 1 && <path d={area} fill="url(#sales-chart-fill)" />}
         {previous.length > 1 && (
@@ -76,6 +82,7 @@ export function SalesChart({
             fill="none"
             className="stroke-chart-5"
             strokeWidth="2"
+            vectorEffect="non-scaling-stroke"
             strokeDasharray="4 4"
             data-chart-previous
           />
@@ -85,11 +92,9 @@ export function SalesChart({
           fill="none"
           className="stroke-chart-1"
           strokeWidth="2"
+          vectorEffect="non-scaling-stroke"
           data-chart-current
         />
-        <text x={PAD_X} y={PAD_TOP - 2} className="fill-ink-secondary" fontSize="10">
-          {money(maxValue)}
-        </text>
       </svg>
       <ul className="flex flex-wrap gap-4 text-label text-ink-secondary">
         <li className="flex items-center gap-2">

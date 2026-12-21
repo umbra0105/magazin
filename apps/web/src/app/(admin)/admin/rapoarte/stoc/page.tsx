@@ -67,7 +67,11 @@ export default async function StockReportPage({
             key={v}
             href={`${BASE}?vedere=${v}`}
             aria-current={v === view ? "true" : undefined}
-            className={cn(filterChipClass, v === view && "bg-surface-hover font-semibold text-ink")}
+            className={cn(
+              filterChipClass,
+              "min-h-11 md:min-h-8",
+              v === view && "bg-surface-hover font-semibold text-ink",
+            )}
           >
             {m.stock.views[v]}
           </Link>

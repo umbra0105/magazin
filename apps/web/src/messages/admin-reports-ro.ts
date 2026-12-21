@@ -51,6 +51,8 @@ export const adminReportsRo = {
     title: "Vânzări",
     description:
       "Comenzile plasate în perioadă (fără cele anulate și fără ciorne). «Vânzări» și «Încasat» sunt două cifre diferite.",
+    descriptionNumbers:
+      "Comenzile plasate în perioadă (fără cele anulate și fără ciorne): câte sunt și câte bucăți conțin.",
     cards: {
       orders: "Comenzi plasate",
       pieces: "Bucăți",

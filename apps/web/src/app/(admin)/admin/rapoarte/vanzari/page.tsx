@@ -95,7 +95,10 @@ export default async function SalesReportPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={m.sales.title} description={m.sales.description} />
+      <PageHeader
+        title={m.sales.title}
+        description={financial ? m.sales.description : m.sales.descriptionNumbers}
+      />
       <PeriodFilter basePath={BASE} parsed={parsed} keep={keep} timeZone={regional.timezone} />
       <nav aria-label={m.groupings.label} className="flex flex-wrap gap-2">
         {SALES_GROUPINGS.map((g) => {
@@ -108,6 +111,7 @@ export default async function SalesReportPage({
               aria-current={g === grouping ? "true" : undefined}
               className={cn(
                 filterChipClass,
+                "min-h-11 md:min-h-8",
                 g === grouping && "bg-surface-hover font-semibold text-ink",
               )}
             >

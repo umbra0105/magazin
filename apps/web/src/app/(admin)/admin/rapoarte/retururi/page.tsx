@@ -62,6 +62,7 @@ export default async function ReturnsReportPage({
               aria-current={g === grouping ? "true" : undefined}
               className={cn(
                 filterChipClass,
+                "min-h-11 md:min-h-8",
                 g === grouping && "bg-surface-hover font-semibold text-ink",
               )}
             >

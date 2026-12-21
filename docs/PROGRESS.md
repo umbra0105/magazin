@@ -10,7 +10,29 @@
 
 **Pornirea:** `faza-20a` creată din `main` (`e5c60380`); copie bază: `local-data/backups/ecom-20261221-104240.sql`; fără `STOP.txt`; fără migrații planificate.
 
-**De unde reiau:** documentația de pornire și înregistrarea modului A sunt în primele commit-uri ale ramurii; urmează §3 (colete întârziate, teste întâi), apoi rapoartele, Panoul, exportul, rapoartele programate, `verify:full` o singură dată pe codul final, push pe `faza-20a`, PR draft, CI verde, `gate:merge --faza 20a --dry-run`.
+**Ce s-a construit (doar citire și raportare; fără migrații, tabele, coloane, permisiuni sau dependențe noi):**
+
+- **Colete întârziate** (`packages/core/src/shipping/late-shipments.ts`): expedieri `outbound` neridicate sau nelivrate peste `shipping.lateAfterWorkdays` (1–30, implicit 3), cu calendarul rezervărilor (`addWorkdaysEndOfDay`: ziua de start nu se numără, termenul e sfârșitul celei de-a N-a zile lucrătoare, ora magazinului). Notificare `shipment_late` (tabela existentă are `kind` text, fără enum sau CHECK: nu a cerut schimbare de schemă), job zilnic `shipment-late-notify` la 09:00, câmp de prag în «Setări → Coș, transport, plată».
+- **Rapoarte** (`packages/core/src/reports/`): vânzări, stoc, retururi, reduceri și vouchere, TVA informativ, clienți, colete; perioade (`period.ts`), SQL cu parametri în număr fix de interogări, paritate cu sursa, permisiuni în serviciu, coloanele cu bani scoase fără `reports.financial`. Ecrane în `apps/web/src/app/(admin)/admin/rapoarte/` (grup «Rapoarte» în meniu).
+- **Panou** (`dashboard.ts`, `indicator-cards.tsx`): cardurile ultimelor 7 zile cu variație, grafic pe 30 de zile cu linie punctată, descriere text și tabel alternativ; **contorul «Facturi»** (`countInvoicesNeedingAttention`, aceeași sursă ca alerta).
+- **Export** (`report-export.ts` + ruta `api/admin/rapoarte/export`): CSV pentru Excel prin funcția comună, audit ÎNAINTE de rânduri, limită 100.000.
+- **Rapoarte programate** (`scheduled-reports.ts`, `report-jobs.ts`, șabloanele `internal.report_sales` și `internal.report_late`): setări `reports.*`, destinatari doar conturi de personal eligibile, reverificați la trimitere, idempotent pe (raport, destinatar, perioadă).
+
+**Dovezi:** teste scrise odată cu codul (unitare, integrare pe Postgres real, arhitectură, E2E `e2e/reports.spec.ts` și `e2e/dashboard.spec.ts`); **mutanți manuali: 70 (late 18, rapoarte 32, export/programate/Panou 20), toți uciși, cu o excepție echivalentă** (filtrul `refund.status = 'confirmed'`: constrângerea `refund_confirmed_check` face imposibil un rând neconfirmat cu `confirmedAt`). Capturi la 390 și 1440 px, în ambele teme, în `local-data/capturi-20a/` (cu datele din `ecom_test`, deci în mare parte stări goale; autorevizuire: înălțimea graficului, eticheta maximului, ținte de 44 px la chip-uri și date care se rupeau pe rând, reparate).
+
+**Abateri față de prompt și decizii mici (de spus utilizatorului):**
+
+1. **Ziua exactă a pragului la colete:** am luat regula rezervărilor (termenul = sfârșitul celei de-a N-a zile lucrătoare; întârziat de la prima clipă de după); formularea «mai mult de N zile complete» din prompt a rămas cu sensul «N zile lucrătoare complete scurse» (la prag 3 și expediere luni: întârziat de vineri 00:00). Documentat în `docs/RAPOARTE.md` §3 și în testele de graniță.
+2. **Coduri de cupon:** §4 cerea «pe cod», iar §10 (S1) interzice codurile în rapoarte; am ales varianta sigură: cupoanele pe NUMELE intern, voucherele pe tip, niciun cod.
+3. **XLSX nu s-a livrat** (S3): `write-excel-file` e deja în repo, dar un al doilea format dubla suprafața exportului.
+4. **Raportul Stoc** folosește aceleași funcții ca pagina Stoc (`loadSources` + `buildStockOverviewRow`), plafonat la 5.000 de variante (cu mesaj), deci nu e agregare SQL (S3). Valoarea inventarului primește costul printr-o funcție injectată din `CostPriceService.getCosts` (metodă nouă, cere `products.cost.view`); lista fișierelor care au voie să numească costul NU s-a schimbat.
+5. **Teste:** `harness` din `checkout-fixtures.ts` are acum `setNow` (momentul plasării); liste de arhitectură actualizate deliberat: `COUPON_SURFACE` (fișierul de mesaje al rapoartelor), lista CSV (ruta de export), grupurile din meniu («Rapoarte»).
+6. **«Vânzări per grup»** (Faza 15) arată sume cu `reports.read` simplu: lăsat neschimbat (S3).
+7. **Incident în sesiune:** o comandă `psql` pentru pasul de verificare a fost lansată din greșeală, prin înlocuire de ghilimele în shell, pe baza de dezvoltare `ecom`; a eșuat cu eroare de sintaxă, deci nu s-a modificat nimic (verificat apoi cu un SELECT). Pasul 3 din `docs/VERIFICARI.md` are acum comanda corectă.
+
+**Întrebări pentru contabil:** nouă, în `docs/INTREBARI-CONTABIL.md` (secțiunea «Rapoarte, indicatori și valoarea inventarului»).
+
+**De unde reiau:** codul și documentația fazei sunt comise pe `faza-20a`; urmează `verify:full` O SINGURĂ DATĂ pe codul final (cu numerele în `local-data/gate/verificare.json`), push pe `faza-20a`, PR draft, CI verde (nu se reiau joburi), `gate:merge --faza 20a --dry-run`. Poarta reală rulează abia după «am verificat, continuă» și «CI e verde» de la utilizator; `docs/AUTONOM-APROBARI.md` nu se atinge. Apoi sesiune nouă pentru 20b.
 
 ## 2026-12-18 · Sesiunea 63 · Corecție după Faza 19 (ramura faza-corectie-19) — cursa SIGPIPE din scripturile de actualizare
 
