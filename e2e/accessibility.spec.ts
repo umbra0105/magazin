@@ -19,13 +19,14 @@ const tag = randomBytes(3).toString("hex");
 test.describe.configure({ timeout: 120_000 });
 
 let owner: Account;
+let client: Account;
 let slug: string;
 
 test.beforeAll(async ({ request, baseURL }) => {
   const base = baseURL as string;
   const product = await seedE2eCartProduct(tag, "acces", { price: 19_900 });
   slug = product.slug;
-  const client = await createAccount(request, base, "");
+  client = await createAccount(request, base, "");
   owner = await createAccount(request, base, "owner");
   await seedE2eAccountOrder({
     tag,
@@ -68,6 +69,18 @@ test.describe("vitrină, telefon", () => {
     await page.goto("/autentificare");
     await expectTouchTarget(page.getByRole("link", { name: "Ai uitat parola?" }));
     await expectTouchTarget(page.locator("a[href='/']").first());
+  });
+});
+
+test.describe("contul clientului, telefon", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("legăturile spre comenzi au cel puțin 44 px înălțime", async ({ page }) => {
+    await login(page, client, "/cont");
+    await expectTouchTarget(page.getByRole("link", { name: /^Comanda / }).first());
+    await expectTouchTarget(page.getByRole("link", { name: "Toate comenzile" }));
+    await page.goto("/cont/comenzi");
+    await expectTouchTarget(page.getByRole("link", { name: /^Comanda / }).first());
   });
 });
 
