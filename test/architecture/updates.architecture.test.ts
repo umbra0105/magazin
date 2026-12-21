@@ -79,6 +79,24 @@ describe("scripturile de actualizare", () => {
     }
   });
 
+  it("`grep -q` nu primește ieșirea unei comenzi, `printf` sau `echo` printr-o conductă (cursă SIGPIPE sub pipefail)", () => {
+    // `grep -q` iese la prima potrivire; un producător care scrie linie cu linie (docker compose) primește SIGPIPE, iar
+    // `set -o pipefail` face conducta să pară căzută deși linia exista. Ieșirea se captează întâi, apoi se caută în ea.
+    const offenders = walk(join(root, "scripts"))
+      .filter((source) => source.path.endsWith(".sh"))
+      .flatMap((source) =>
+        source.content
+          .split("\n")
+          .map((line, index) => ({ path: source.path, line: index + 1, text: line }))
+          .filter(({ text }) => !/^\s*#/.test(text))
+          .filter(({ text }) =>
+            /\b(compose|docker|printf|echo)\b[^|]*\|\s*grep\s+-[a-z]*q/.test(text),
+          ),
+      )
+      .map(({ path, line }) => `${path}:${line}`);
+    expect(offenders).toEqual([]);
+  });
+
   it("update.sh nu construiește imagini (release-pack.sh le construiește, la producător)", () => {
     for (const path of ["scripts/update.sh"]) {
       const code = read(path).replace(/^\s*#.*$/gm, "");

@@ -81,11 +81,13 @@ sha256_of() {
 
 # Așteaptă până când serviciile date sunt «healthy» (cel mult ~10 minute)
 wait_healthy() {
-  local tries=0 ok service
+  local tries=0 ok service health
   while [ "$tries" -lt 300 ]; do
     ok=1
+    # ieșirea se captează întâi (nu `compose ps | grep -q`: cursă SIGPIPE sub pipefail, vezi backup.sh)
+    health="$(compose ps --format '{{.Service}}={{.Health}}' 2>/dev/null || true)"
     for service in "$@"; do
-      compose ps --format '{{.Service}}={{.Health}}' 2>/dev/null | grep -qx "$service=healthy" || ok=0
+      grep -qx "$service=healthy" <<<"$health" || ok=0
     done
     [ "$ok" -eq 1 ] && return 0
     tries=$((tries + 1))

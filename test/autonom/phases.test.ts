@@ -35,6 +35,7 @@ const MODE_A = [
   "ci-instalare-browser",
   "ci-memorie",
   "curieri",
+  "corectie-19",
 ];
 const MODE_B = [
   "8",
@@ -748,6 +749,31 @@ describe("faza 19 (extensii și actualizări, modul B)", () => {
 
   it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
     const branch = branchOf("19");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("faza corectie-19 (mini-fază de corecție, modul A)", () => {
+  it("modul A; ramura faza-corectie-19, etichetele pre-faza-corectie-19 și faza-corectie-19-completa", () => {
+    expect(modeOf("corectie-19")).toBe("A");
+    expect(branchOf("corectie-19")).toBe("faza-corectie-19");
+    expect(tagsOf("corectie-19")).toEqual({
+      pre: "pre-faza-corectie-19",
+      done: "faza-corectie-19-completa",
+    });
+    expect(isValidPhaseId("corectie-19")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("corectie-19");
     expect(isPhaseBranch(branch)).toBe(true);
     const problems = approvalsGuardProblems({
       branch,

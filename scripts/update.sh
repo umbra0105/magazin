@@ -255,8 +255,9 @@ info "Arhivă validă: versiunea $NEW_VERSION."
 # ---------------------------------------------------------------------------------------------------------------------
 require_docker
 [ -f "$ENV_FILE" ] || fail "Nu găsesc $ENV_FILE. Dă calea cu --env-file."
+# ieșirea se captează întâi și se caută cu «<<<», nu printr-o conductă: `producător | grep -q` sub pipefail e o cursă (SIGPIPE)
 app_state="$(compose ps --format '{{.Service}}={{.State}}' 2>/dev/null || true)"
-printf '%s\n' "$app_state" | grep -qx 'postgres=running' || fail "Baza de date nu rulează. Pornește stiva (docker compose up -d) înainte de a verifica sau actualiza."
+grep -qx 'postgres=running' <<<"$app_state" || fail "Baza de date nu rulează. Pornește stiva (docker compose up -d) înainte de a verifica sau actualiza."
 if [ "$CHECK" -eq 1 ]; then
   NOTES="$(sed -n 's/^ *"notes": *"\([^"]*\)",\{0,1\} *$/\1/p' "$WORK/release.json" | head -n 1)"
   compose run --rm --no-deps migrate node --import tsx /app/packages/core/scripts/system-record.ts available \
@@ -269,7 +270,7 @@ fi
 # ---------------------------------------------------------------------------------------------------------------------
 # 3. Verificări înainte de orice modificare
 # ---------------------------------------------------------------------------------------------------------------------
-printf '%s\n' "$app_state" | grep -qx 'app=running' || fail "Aplicația nu rulează: nu pot citi versiunea curentă. Pornește stiva înainte de actualizare. Nu s-a modificat nimic."
+grep -qx 'app=running' <<<"$app_state" || fail "Aplicația nu rulează: nu pot citi versiunea curentă. Pornește stiva înainte de actualizare. Nu s-a modificat nimic."
 OLD_VERSION="$(health_version || true)"
 [ -n "$OLD_VERSION" ] || fail "Aplicația curentă nu raportează «ok» la /api/health: nu actualizez o instalare bolnavă. Repar-o întâi. Nu s-a modificat nimic."
 semver_valid "$OLD_VERSION" || fail "Versiunea curentă raportată de aplicație nu e validă: «${OLD_VERSION:0:40}». Nu s-a modificat nimic."

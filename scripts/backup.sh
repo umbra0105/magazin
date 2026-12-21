@@ -54,7 +54,9 @@ APP_KEY="$(env_value APP_KEY)"
 if [ -z "$APP_KEY" ]; then
   fail "APP_KEY lipsește din $ENV_FILE."
 fi
-compose ps --format '{{.Service}}={{.State}}' | grep -qx 'postgres=running' || fail "Baza de date nu rulează. Pornește stiva înainte de copie."
+# Ieșirea se captează întâi: `compose ps | grep -q` sub pipefail e o cursă (grep iese la prima potrivire, compose primește SIGPIPE și conducta pare căzută)
+SERVICES="$(compose ps --format '{{.Service}}={{.State}}' || true)"
+grep -qx 'postgres=running' <<<"$SERVICES" || fail "Baza de date nu rulează. Pornește stiva înainte de copie."
 
 umask 077
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
@@ -69,7 +71,8 @@ compose exec -T postgres pg_restore --list <"$WORK/db.dump" >/dev/null || fail "
 
 info "Copiez fișierele (volumul /app/storage)..."
 # volumul se citește prin aplicație; dacă aplicația e oprită (actualizare), prin un container de unică folosință, fără dependențe
-if compose ps --format '{{.Service}}={{.State}}' | grep -qx 'app=running'; then
+SERVICES="$(compose ps --format '{{.Service}}={{.State}}' || true)"
+if grep -qx 'app=running' <<<"$SERVICES"; then
   compose exec -T app tar -C /app/storage -cf - . >"$WORK/storage.tar"
 else
   compose run --rm --no-deps -T app tar -C /app/storage -cf - . >"$WORK/storage.tar"
