@@ -70,7 +70,10 @@ export default async function CartPage() {
           )}
         </p>
       ) : null}
-      <CartPanel variant="page" />
+      {/* liniile sosesc după hidratare: locul lor e ținut de la început, ca subsolul și sugestiile să nu sară (CLS) */}
+      <div className="min-h-screen lg:min-h-[60vh]" data-cart-page-slot>
+        <CartPanel variant="page" />
+      </div>
       {suggested.length > 0 ? (
         <section className="flex flex-col gap-6">
           <SectionHeading compact title={m.suggestionsTitle} />
