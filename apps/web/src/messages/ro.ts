@@ -1414,6 +1414,7 @@ export const ro = {
         advantage: "Avantaj acordat",
       },
       total: "Total",
+      noFinancial: "Sumele cer permisiunea pentru rapoarte financiare.",
       note: "Avantajul unui client din «Fidel» sau «VIP» e reducerea primită; al unui partener e diferența față de prețul public la acea comandă.",
     },
     customerGroups: {
