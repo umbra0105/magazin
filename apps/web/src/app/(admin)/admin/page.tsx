@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { can } from "@ecom/core";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@ecom/ui";
+import { can, dashboardIndicators } from "@ecom/core";
+import { getDb } from "@ecom/db";
+import { IndicatorCards } from "@/components/admin/dashboard/indicator-cards";
 import { OnboardingCard } from "@/components/admin/dashboard/onboarding-card";
 import { StockAlertCards } from "@/components/admin/dashboard/stock-alert-cards";
 import { requireAdmin } from "@/lib/admin-page";
 import { getStockOverviewService } from "@/lib/inventory";
+import { formatMoney } from "@/lib/money-input";
 import { loadOnboarding } from "@/lib/onboarding";
+import { getSettings } from "@/lib/services";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.dashboard;
@@ -25,22 +28,34 @@ async function loadStockAlerts(subject: Awaited<ReturnType<typeof requireAdmin>>
 
 export default async function AdminHomePage() {
   const subject = await requireAdmin();
-  const [onboarding, alerts] = await Promise.all([
+  const settings = getSettings();
+  const [regional, shipping] = await Promise.all([
+    settings.getGroup("regional"),
+    settings.getGroup("shipping"),
+  ]);
+  const [onboarding, alerts, indicators] = await Promise.all([
     loadOnboarding(subject),
     loadStockAlerts(subject),
+    dashboardIndicators(getDb(), subject, {
+      now: new Date(),
+      timeZone: regional.timezone,
+      late: {
+        timeZone: regional.timezone,
+        nonWorkingDates: regional.nonWorkingDates,
+        lateAfterWorkdays: shipping.lateAfterWorkdays,
+      },
+    }),
   ]);
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-title">{m.title}</h1>
       {onboarding && <OnboardingCard view={onboarding} />}
+      <IndicatorCards
+        indicators={indicators}
+        money={(minor) => formatMoney(minor, regional.currency, regional.locale)}
+        locale={regional.locale}
+      />
       {alerts && <StockAlertCards alerts={alerts} />}
-      <Card>
-        <CardHeader>
-          <CardTitle>{m.description}</CardTitle>
-          <CardDescription>{m.placeholder}</CardDescription>
-        </CardHeader>
-        <CardContent />
-      </Card>
     </div>
   );
 }

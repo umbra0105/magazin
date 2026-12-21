@@ -149,4 +149,6 @@ export interface AdminCounters {
   stuckEvents: number;
   /** Emailuri blocate definitiv (dead-letter). */
   emailsFailed: number;
+  /** Facturi care cer atenție (eșuate sau cu diferență de sumă): aceeași sursă ca alerta «Factura nu s-a putut emite». */
+  invoicesAttention: number;
 }

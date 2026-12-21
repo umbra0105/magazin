@@ -1,4 +1,5 @@
 import type { Db } from "../db-tx";
+import { countInvoicesNeedingAttention } from "../invoicing/invoice-read";
 import { countOrderViews } from "../orders/admin-order-list";
 import { paymentCounters } from "../payments/payment-admin";
 import type { AdminCounters } from "./admin-notifications";
@@ -9,15 +10,17 @@ import type { AdminCounters } from "./admin-notifications";
  * lista), cu interogări pe coloane indexate. Aplicația le ține în cache câteva secunde; adevărul rămâne în lista de sub ele.
  */
 export async function adminCounters(db: Db, now: Date): Promise<AdminCounters> {
-  const [views, payments, emailsFailed] = await Promise.all([
+  const [views, payments, emailsFailed, invoicesAttention] = await Promise.all([
     countOrderViews(db),
     paymentCounters(db, now),
     db.emailDispatch.count({ where: { status: "failed" } }),
+    countInvoicesNeedingAttention(db),
   ]);
   return {
     ordersToProcess: views.to_process,
     paymentsAttention: payments.attention,
     stuckEvents: payments.stuckEvents,
     emailsFailed,
+    invoicesAttention,
   };
 }
