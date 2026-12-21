@@ -23,7 +23,8 @@ const MODE_A = [
   "16a",
   "16b",
   "16c",
-  "20",
+  "20a",
+  "20b",
   "poarta-draft",
   "ci-joburi",
   "ci-e2e-paralel",
@@ -783,5 +784,40 @@ describe("faza corectie-19 (mini-fază de corecție, modul A)", () => {
     });
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("fazele 20a și 20b (Faza 20 împărțită, modul A)", () => {
+  it.each(["20a", "20b"])(
+    "%s: modul A; ramura faza-%s, etichetele pre-faza-%s și faza-%s-completa",
+    (phase) => {
+      expect(modeOf(phase)).toBe("A");
+      expect(branchOf(phase)).toBe(`faza-${phase}`);
+      expect(tagsOf(phase)).toEqual({
+        pre: `pre-faza-${phase}`,
+        done: `faza-${phase}-completa`,
+      });
+      expect(isValidPhaseId(phase)).toBe(true);
+    },
+  );
+
+  it("«20» întreagă nu mai e înregistrată, iar 20c nu e (se înregistrează separat, în modul B, înainte de faza ei)", () => {
+    expect(modeOf("20")).toBeNull();
+    expect(modeOf("20c")).toBeNull();
+  });
+
+  it("garda de aprobări le tratează ramurile ca pe ramuri de fază (nu au voie să atingă AUTONOM-APROBARI.md)", () => {
+    for (const phase of ["20a", "20b"]) {
+      const branch = branchOf(phase);
+      expect(isPhaseBranch(branch)).toBe(true);
+      const problems = approvalsGuardProblems({
+        branch,
+        baseAvailable: true,
+        ci: false,
+        touchingCommits: ["abc1234"],
+      });
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain("abc1234");
+    }
   });
 });
