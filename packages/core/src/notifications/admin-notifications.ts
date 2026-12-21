@@ -24,6 +24,8 @@ export const NOTIFICATION_KINDS = [
   "return_storno_failed",
   /** Același drept de acces digital e folosit de prea multe adrese IP (Faza 14b): fără date personale, doar numărul comenzii. */
   "digital_ip_anomaly",
+  /** O expediere a depășit pragul de zile lucrătoare (`shipping.lateAfterWorkdays`), neridicată sau nelivrată (Faza 20a): fără date personale. */
+  "shipment_late",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

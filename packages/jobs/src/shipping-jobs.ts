@@ -5,6 +5,7 @@ import {
   CarrierRuntime,
   SettingsService,
   createPrismaSettingsStore,
+  notifyLateShipments,
   readDemoGuardEnv,
   syncShipmentStatuses,
 } from "@ecom/core";
@@ -21,6 +22,13 @@ import { startPeriodicJob, type PeriodicJobHandle, type PeriodicJobLogger } from
  * coboară. Același tipar ca celelalte joburi periodice ale proiectului (nu o coadă BullMQ: nu există nimic de distribuit).
  */
 export const SHIPPING_JOB_SCHEDULE = { everyMs: 600_000 } as const;
+
+/**
+ * Alerta «colet întârziat» (Faza 20a): `shipment-late-notify`, zilnic la o oră fixă din fusul magazinului. Doar CITEȘTE expedierile
+ * deja sincronizate și scrie notificarea internă din clopoțel, o singură dată pe expediere și fel (`dedupKey`): două rulări în
+ * aceeași zi, un retry sau două instanțe worker nu o dublează. Nu apelează curierii, nu schimbă nicio stare și nu scrie clientului.
+ */
+export const LATE_SHIPMENTS_JOB_SCHEDULE = { dailyAt: "09:00" } as const;
 
 export interface ShippingJobsHandle {
   jobs: PeriodicJobHandle[];
@@ -53,14 +61,44 @@ export function startShippingJobsFromEnv(): ShippingJobsHandle {
     logger,
     initialDelayMs: 90_000,
   });
+  const lateJob = startPeriodicJob({
+    name: "shipment-late-notify",
+    schedule: async () => ({
+      dailyAt: LATE_SHIPMENTS_JOB_SCHEDULE.dailyAt,
+      timeZone: (await settings.getGroup("regional")).timezone,
+    }),
+    run: async () => {
+      const [regional, shipping] = await Promise.all([
+        settings.getGroup("regional"),
+        settings.getGroup("shipping"),
+      ]);
+      return notifyLateShipments(
+        db,
+        {
+          timeZone: regional.timezone,
+          nonWorkingDates: regional.nonWorkingDates,
+          lateAfterWorkdays: shipping.lateAfterWorkdays,
+        },
+        new Date(),
+      );
+    },
+    summarize: (r) => (r.late === 0 ? null : r),
+    logger,
+    initialDelayMs: 120_000,
+  });
   logger.info(
     { job: "shipment-status-sync", everyMs: SHIPPING_JOB_SCHEDULE.everyMs },
     "jobul de sincronizare a stării expedierilor programat",
   );
+  logger.info(
+    { job: "shipment-late-notify", dailyAt: LATE_SHIPMENTS_JOB_SCHEDULE.dailyAt },
+    "jobul alertei «colet întârziat» programat",
+  );
   return {
-    jobs: [job],
+    jobs: [job, lateJob],
     close() {
       job.close();
+      lateJob.close();
       redis.disconnect();
     },
   };

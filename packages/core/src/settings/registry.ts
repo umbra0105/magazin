@@ -336,6 +336,11 @@ export const settingGroups = {
     palletMaxWeightGrams: z.number().int().min(1).max(100_000_000).default(600_000),
     /** Capacitatea unui palet în volum, în cm³ (1.200.000 = 1,2 m³). */
     palletMaxVolumeCm3: z.number().int().min(1).max(100_000_000_000).default(1_200_000),
+    /**
+     * Faza 20a: după câte ZILE LUCRĂTOARE o expediere neridicată sau nelivrată e «colet întârziat» (notificare internă, Panou,
+     * raport). Aceeași regulă de calendar ca rezervările (`regional.timezone`, `regional.nonWorkingDates`; ziua de start nu se numără).
+     */
+    lateAfterWorkdays: z.number().int().min(1).max(30).default(3),
     /** Transportatorii oferiți ca listă la expedierea manuală (AWB introdus de admin); gol = text liber. */
     manualCarriers: z.array(z.string().trim().min(1).max(80)).max(30).default([]),
     /** Mesajul despre livrarea la nivelul solului, afișat la alegerea livrării. */

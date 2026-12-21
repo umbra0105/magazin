@@ -107,6 +107,13 @@ const DESTINATIONS: readonly Destination[] = [
     page: "[id]/page.tsx",
     pagePermission: "orders.read",
   },
+  {
+    // colet întârziat (Faza 20a): vizibil cu `reports.read`, duce la comandă (expedierile sunt în detaliul ei)
+    writer: "shipping/late-shipments.ts",
+    permission: "reports.read",
+    page: "[id]/page.tsx",
+    pagePermission: "orders.read",
+  },
 ];
 
 function sourceFiles(dir: string): string[] {
@@ -158,6 +165,7 @@ describe("notificările din clopoțel: destinația", () => {
         "refund_manual",
         "return_requested",
         "return_storno_failed",
+        "shipment_late",
         "stock_sync_stale",
         "webhook_stuck",
       ].sort(),

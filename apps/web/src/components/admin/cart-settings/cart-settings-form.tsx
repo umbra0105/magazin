@@ -24,6 +24,7 @@ export interface CartSettingsValues {
   orderPrefix: string;
   orderDigits: string;
   nonWorkingDates: string;
+  lateAfterWorkdays: string;
 }
 
 export function CartSettingsForm(props: {
@@ -52,6 +53,7 @@ const normalize = (v: CartSettingsValues) =>
     supportRefundLimit: v.supportRefundLimit.trim(),
     orderPrefix: v.orderPrefix.trim(),
     orderDigits: v.orderDigits.trim(),
+    lateAfterWorkdays: v.lateAfterWorkdays.trim(),
     nonWorkingDates: v.nonWorkingDates
       .split(/[\n,;]+/)
       .map((line) => line.trim())
@@ -126,6 +128,14 @@ function Form({
     const digits = Number(form.orderDigits);
     if (!Number.isInteger(digits) || digits < 1 || digits > 12)
       found["orderDigits"] = m.orderDigitsInvalid;
+    const lateAfter = Number(form.lateAfterWorkdays);
+    if (
+      form.lateAfterWorkdays.trim() === "" ||
+      !Number.isInteger(lateAfter) ||
+      lateAfter < 1 ||
+      lateAfter > 30
+    )
+      found["lateAfterWorkdays"] = m.lateAfterWorkdaysInvalid;
     if (form.groundNotice.trim().length > 500) found["groundNotice"] = m.groundNoticeInvalid;
     if (Object.keys(found).length > 0) {
       failWith(found);
@@ -145,6 +155,7 @@ function Form({
           orderPrefix: form.orderPrefix,
           orderDigits: digits,
           nonWorkingDates: form.nonWorkingDates,
+          lateAfterWorkdays: lateAfter,
         });
         if (result.ok) {
           setSaved(form);
@@ -160,6 +171,7 @@ function Form({
             orderDigits: m.orderDigitsInvalid,
             groundNotice: m.groundNoticeInvalid,
             nonWorkingDates: m.nonWorkingDatesInvalid,
+            lateAfterWorkdays: m.lateAfterWorkdaysInvalid,
           };
           const mapped: Record<string, string> = {};
           for (const key of Object.keys(result.errors))
@@ -275,6 +287,22 @@ function Form({
             {m.groundNoticeHelp}
           </p>
           {errorFor("groundNotice")}
+        </div>
+        <div className="flex max-w-sm flex-col gap-1.5">
+          <Label htmlFor={`${base}-lateAfterWorkdays`}>{m.lateAfterWorkdays}</Label>
+          <Input
+            {...field("lateAfterWorkdays")}
+            inputMode="numeric"
+            autoComplete="off"
+            value={form.lateAfterWorkdays}
+            disabled={!canSave}
+            onChange={(event) => set({ lateAfterWorkdays: event.target.value })}
+            className="max-w-32"
+          />
+          <p id={`${base}-lateAfterWorkdays-help`} className="text-label text-ink-secondary">
+            {m.lateAfterWorkdaysHelp}
+          </p>
+          {errorFor("lateAfterWorkdays")}
         </div>
       </Section>
 

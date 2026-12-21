@@ -519,6 +519,10 @@ export const ro = {
       groundNotice: "Mesajul despre livrarea la nivelul solului",
       groundNoticeHelp: "Apare la alegerea metodei de livrare, în checkout.",
       groundNoticeInvalid: "Mesajul poate avea cel mult 500 de caractere.",
+      lateAfterWorkdays: "Colet întârziat după (zile lucrătoare)",
+      lateAfterWorkdaysHelp:
+        "După câte zile lucrătoare o expediere neridicată sau nelivrată devine «colet întârziat» (notificare în clopoțel, Panou și raportul «Colete întârziate»). Ziua expedierii nu se numără; sâmbăta, duminica și zilele nelucrătoare de mai jos se sar. Între 1 și 30. Nu se trimite nimic clientului.",
+      lateAfterWorkdaysInvalid: "Alege un număr întreg între 1 și 30.",
       codIndividual: "Limita de ramburs, persoană fizică",
       codCompany: "Limita de ramburs, persoană juridică",
       codHelp:

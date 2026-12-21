@@ -33,6 +33,7 @@ const input = z.strictObject({
   orderPrefix: z.string().max(40),
   orderDigits: z.number().int(),
   nonWorkingDates: z.string().max(20_000),
+  lateAfterWorkdays: z.number().int(),
 });
 
 export type SaveCartSettingsResult = { ok: true } | { ok: false; errors: Record<string, string> };
@@ -83,11 +84,13 @@ export const saveCartSettings = withPermission(
       ["checkout.orderNumberPrefix", data.orderPrefix.trim()],
       ["checkout.orderNumberDigits", data.orderDigits],
       ["regional.nonWorkingDates", dates],
+      ["shipping.lateAfterWorkdays", data.lateAfterWorkdays],
     ];
     const fieldOf: Partial<Record<SettingKey, string>> = {
       "shipping.groundLevelNotice": "groundNotice",
       "checkout.orderNumberPrefix": "orderPrefix",
       "checkout.orderNumberDigits": "orderDigits",
+      "shipping.lateAfterWorkdays": "lateAfterWorkdays",
     };
     for (const [key, value] of next) {
       if (value === null && key !== "checkout.freeShippingThreshold") continue; // eroarea e deja pe câmp
