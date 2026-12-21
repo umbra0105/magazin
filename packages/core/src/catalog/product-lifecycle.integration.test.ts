@@ -12,6 +12,9 @@ import { createPrismaProductLifecycleStore } from "./product-lifecycle-store";
 import { createPrismaProductListStore, parseProductListQuery } from "./product-list";
 import { createPrismaProductStore } from "./product-store";
 
+/** Date relative la «acum»: nicio dată fixă care să devină trecut (regula din CLAUDE.md). */
+const inDays = (days: number): Date => new Date(Date.now() + days * 86_400_000);
+
 /**
  * Ciclul de viață al produsului pe baza reală: duplicarea (ce se copiază și, mai ales, ce NU),
  * arhivarea și coșul de gunoi cu tot-sau-nimic, ștergerea definitivă cu hotspot-urile rămase fără
@@ -108,7 +111,7 @@ async function fullProduct(tx: TestTx) {
       seoTitle: "SEO titlu",
       legacyId: `woo-${tag}`,
       legacyUrl: `https://vechi.test/${tag}`,
-      publishedAt: new Date("2026-01-01T00:00:00Z"),
+      publishedAt: inDays(-300),
       manageStock: true,
       stockStatus: "instock",
       // configurarea de vânzare (D11): se copiază, ca o copie a mozaicului să rămână mozaic
@@ -133,7 +136,7 @@ async function fullProduct(tx: TestTx) {
     data: { optionId: option.id, value: "L", position: 1 },
   });
 
-  const at = new Date("2026-10-01T00:00:00Z");
+  const at = inDays(-80);
   const variants = [];
   for (const [index, value] of [small, large].entries()) {
     const variant = await tx.productVariant.create({
@@ -144,8 +147,8 @@ async function fullProduct(tx: TestTx) {
         legacyId: `woo-var-${tag}-${index}`,
         price: 100_00 + index * 10_00,
         salePrice: index === 0 ? 90_00 : null,
-        saleStartsAt: index === 0 ? new Date("2026-09-01T00:00:00Z") : null,
-        saleEndsAt: index === 0 ? new Date("2027-09-01T00:00:00Z") : null,
+        saleStartsAt: index === 0 ? inDays(-110) : null,
+        saleEndsAt: index === 0 ? inDays(255) : null,
         costPrice: 55_00,
         costPriceDate: at,
         weightGrams: 4200,
