@@ -68,3 +68,57 @@ CREATE UNIQUE INDEX "two_factor_userId_key" ON "two_factor"("userId");
 -- AddForeignKey
 ALTER TABLE "two_factor" ADD CONSTRAINT "two_factor_userId_fkey" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ```
+
+## 4. Paza de încercări și codurile
+
+- Limitele sunt cele de conectare, din Setări → Securitate. Un cont are cel mult `loginMaxAttempts` încercări de cod în
+  fereastra `loginWindowMinutes`; numărul se rezervă ÎNAINTE de verificare, într-un contor atomic, deci și o rafală de
+  cereri simultane ajunge la verificare de cel mult atâtea ori. Apoi contul e blocat (durata se dublează la repetare, cel
+  mult 24 de ore), se scrie în jurnal și pleacă un email de alertă. Separat există o limită pe adresă.
+- Contul e cunoscut la pasul de cod doar după parolă corectă: un străin fără parolă nu poate bloca pe nimeni.
+- Un cod din aplicație e acceptat din pasul curent ± 1 (30 de secunde) și o singură dată: pasul lui se revendică atomic
+  (`two_factor.lastTotpStep`), deci nici el, nici unul mai vechi nu mai intră. Un cod de rezervă se consumă la folosire.
+- Teste: `two-factor.integration.test.ts` (blocare, rafală, cod folosit, două conectări simultane), `totp.test.ts`.
+
+## 5. Unde stau secretele
+
+- Secretul TOTP și codurile de rezervă sunt criptate în `two_factor` cu secretul de autentificare (`APP_KEY`).
+- Secretul se vede o singură dată, la configurare (QR generat pe server, cu `uqr`, și cheia de tastat). Codurile de
+  rezervă se văd o singură dată, la activare sau la regenerare (cere parola). Ruta care ar arăta secretul din nou e închisă.
+- Nu ajung în jurnal, loguri sau adrese. Jurnalul ține doar cine și ce s-a întâmplat (`auth.two_factor.*`).
+
+## 6. Dispozitivele de încredere
+
+Bifa «Ține minte dispozitivul 30 de zile» e nebifată implicit. Termenul se numără de la introducerea codului și nu se
+prelungește la conectările următoare. Toate dispozitivele unui cont sunt anulate la schimbarea sau resetarea parolei, la
+dezactivarea ori resetarea 2FA și la «Închide toate sesiunile» (`two_factor.trustValidFrom`).
+
+## 7. Comutatorul «obligatorie pentru toți administratorii»
+
+Implicit oprit. Se schimbă cu `settings.security.write` și poate fi pornit doar de un cont care are deja 2FA activă. Cu el
+pornit, un administrator fără 2FA ajunge la `/admin/doi-pasi` și nu poate face altceva în administrare: poarta e în
+`getAdminAccess`, prin care trec paginile, acțiunile de server și rutele de API de admin. Nici nu își poate dezactiva 2FA.
+Clienții magazinului nu sunt atinși.
+
+## 8. Recuperarea
+
+1. Cod de rezervă, la pasul de cod.
+2. Resetare din Setări → Utilizatori: un Owner pentru oricine; `users.manage` doar pentru conturi care nu sunt Owner; nu
+   pe contul propriu. Închide sesiunile și anulează dispozitivele contului. Scrie în jurnal.
+3. Ultimul Owner blocat: comanda de pe server `admin:reset-2fa` (în pachetul de producție, vezi `docs/package/INSTALARE.md`
+   §6). Nu cere `APP_KEY` pentru că nu decriptează nimic; nu schimbă parola; lasă rând de audit.
+
+## 9. Schimbarea `APP_KEY` și restaurarea dintr-o copie
+
+Copia de siguranță are baza de date, fișierele și manifestul, **nu** și `.env`. Dacă `APP_KEY` se schimbă sau copia se
+restaurează pe o instalare cu altă cheie, secretele și codurile de rezervă nu mai pot fi citite: conectarea cu 2FA spune
+că datele nu se pot citi (`TWO_FACTOR_UNREADABLE`), fără să dea sesiune și fără să consume încercări. Calea de întoarcere e
+comanda de pe server de la punctul 8.3, care merge și atunci; apoi fiecare cont își configurează 2FA din nou. De aceea
+`APP_KEY` se păstrează împreună cu copiile, în alt loc.
+
+## 10. Riscuri rămase
+
+- Încercările de parolă pe «activează 2FA» și «coduri noi», dintr-o sesiune deja autentificată, nu sunt limitate (la fel
+  ca la schimbarea parolei). Notat în `docs/FINISAJE.md`.
+- Un atacator care are deja sesiunea unui administrator fără 2FA îi poate configura 2FA, dar îi trebuie parola.
+- 2FA apără conectarea, nu o sesiune deja furată.
