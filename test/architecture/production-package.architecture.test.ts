@@ -74,6 +74,7 @@ const EXCLUDED_SCRIPTS: readonly string[] = [
   "packages/core/scripts/siruta-build.ts",
   "packages/core/scripts/tty-test.ts",
   "packages/jobs/scripts/dev-back-in-stock.ts",
+  "packages/jobs/scripts/dev-queue-fail.ts",
   "packages/jobs/scripts/dev-stock-jobs.ts",
   "packages/jobs/scripts/stock-jobs.ts",
 ];
