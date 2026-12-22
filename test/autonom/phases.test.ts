@@ -39,6 +39,7 @@ const MODE_A = [
   "curieri",
   "corectie-19",
   "actualizare-next",
+  "ci-limita-integrare",
 ];
 const MODE_B = [
   "8",
@@ -910,6 +911,64 @@ describe("docs/20 §3: rândul mini-fazei actualizare-next", () => {
     "o comandă către `ecom`",
     "date personale sau reale",
     "un test intermitent în zona fazei",
+  ])("lista 🛑 S1 numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza ci-limita-integrare (limita jobului CI integration, modul A)", () => {
+  it("modul A; ramura faza-ci-limita-integrare, etichetele pre-faza-ci-limita-integrare și faza-ci-limita-integrare-completa", () => {
+    expect(modeOf("ci-limita-integrare")).toBe("A");
+    expect(branchOf("ci-limita-integrare")).toBe("faza-ci-limita-integrare");
+    expect(tagsOf("ci-limita-integrare")).toEqual({
+      pre: "pre-faza-ci-limita-integrare",
+      done: "faza-ci-limita-integrare-completa",
+    });
+    expect(isValidPhaseId("ci-limita-integrare")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("ci-limita-integrare");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei ci-limita-integrare", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split("\n")
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`ci-limita-integrare` (")[1] ?? "";
+
+  it("descrie poarta mini-fazei: după confirmări, fără linie de aprobare", () => {
+    expect(entry).toContain("«am verificat, continuă» și «CI e verde»");
+    expect(entry).toContain("fără linie în `docs/AUTONOM-APROBARI.md`");
+  });
+
+  it("numește ținta: doar jobul `integration`, de la 15 la 25 de minute", () => {
+    expect(entry).toContain("`integration`");
+    expect(entry).toContain("de la 15 la 25 de minute");
+  });
+
+  it.each([
+    "🛑 S1",
+    "orice altă linie modificată în `.github/workflows/`",
+    "a jobului `check`",
+    "a ce rulează testele",
+    "`continue-on-error` sau reîncercare",
+    "o acțiune sau o dependență nouă",
+    "în codul aplicației, în schemă, în migrații",
+    "`pnpm-lock.yaml`",
+    "un test existent slăbit",
+    "`docs/AUTONOM-APROBARI.md` sau `audit_log` atinse",
+    "un test intermitent ascuns cu reîncercări",
   ])("lista 🛑 S1 numește: %s", (phrase) => {
     expect(entry).toContain(phrase);
   });
