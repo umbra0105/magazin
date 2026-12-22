@@ -31,6 +31,7 @@ export const PHASE_MODES: Readonly<Record<string, Mode>> = {
   curieri: "A",
   "corectie-19": "A",
   "actualizare-next": "A",
+  "ci-limita-integrare": "A",
   "8": "B",
   "9": "B",
   "10": "B",

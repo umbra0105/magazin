@@ -1,5 +1,24 @@
 # Jurnal de progres
 
+## 2026-12-22 · Sesiunea 67 · Mini-faza `ci-limita-integrare` (mod A, ramura faza-ci-limita-integrare) — limita jobului CI `integration`: 15 → 25 de minute
+
+**Închiderea `actualizare-next` (fapte verificate cu `git`, `gh`, `local-data/gate/verificare.json` și sesiunea mini-fazei):** utilizatorul a scris «Am verificat, continuă. CI e verde», iar poarta a îmbinat PR #74 (`faza-actualizare-next`, vârful `a6b7d0c6`) în `main` la `73e8a908` (`mergedAt` 2026-12-22 09:42:08Z; doi părinți: `aa2bba48` și `a6b7d0c6`). Etichetele adnotate `pre-faza-actualizare-next` (pe `aa2bba48`) și `faza-actualizare-next-completa` (pe `73e8a908`) sunt pe origin. `verify:full` pe codul final (`headSha` `a6b7d0c6`): unitare 6530, integrare 4664 pe `ecom_test` și 4664 pe baza doar migrată, E2E 844; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 16 verificări verzi; CI pe `main` la `73e8a908` (rularea 51025064529): 8 din 8 joburi verzi.
+
+**Decizia utilizatorului (2026-12-22):** limita jobului CI `integration` urcă de la 15 la 25 de minute. Jobul a ajuns la limită (14 min 57 s și 14 min 31 s pe PR #74, 14 min 48 s pe `main` la `73e8a908`), iar Faza 20c adaugă teste de integrare. Înlocuiește, DOAR pentru această linie, decizia din 2026-12-17 («CI: fără mini-fază acum») și regula «CI-ul nu se atinge» din prompturile de fază.
+
+**Pornirea (verificată):** `main` curat la `73e8a908`; niciun PR deschis; nicio ramură `faza-ci-limita-integrare`; CI pe `main` verde; `STOP.txt` lipsește. **Nicio comandă către `ecom`** (nici `db:backup`). Șterse din `.git` patru fișiere goale `stale-*`, resturi de la o verificare a utilizatorului.
+
+**Înregistrare:** `"ci-limita-integrare": "A"` în `scripts/autonom/phases.ts`, rândul din `docs/20-mod-autonom.md` §3, test în `test/autonom/phases.test.ts`; poartă după «am verificat, continuă» și «CI e verde», fără linie în `docs/AUTONOM-APROBARI.md`.
+
+**Ce s-a făcut:**
+
+- **CI:** în `.github/workflows/ci.yml`, o singură linie: `timeout-minutes: 15` → `25`, în jobul `integration`.
+- **Testul întâi:** regulă nouă în `test/architecture/ci-workflow.architecture.test.ts`, care fixează limita fiecărui job (`integration` 25, celelalte neschimbate); a picat pe `ci.yml` vechi (15 în loc de 25). Niciun test existent nu fixa valoarea 15, deci nicio regulă veche nu s-a modificat.
+- **Mutanți (5, toți uciși):** `integration` 15 și 35, `lint-unit` 25, `check` 25, `e2e-s3` 35.
+- **Fără migrații, dependențe, permisiuni sau cod de aplicație.** Dev serverul nu trebuie repornit.
+
+**De unde reiau:** după commit, `verify:full` O SINGURĂ DATĂ pe codul final (rezultatul stă în `local-data/gate/verificare.json`), push pe `faza-ci-limita-integrare`, PR draft, CI verde (nu se reiau joburi; de notat durata jobului `integration` în ambele rulări), `gate:merge --faza ci-limita-integrare --dry-run`. Poarta reală rulează abia după «am verificat, continuă» și «CI e verde». Apoi sesiune nouă pentru înregistrarea Fazei 20c.
+
 ## 2026-12-22 · Sesiunea 66 · Mini-faza `actualizare-next` (mod A, ramura faza-actualizare-next) — `next` 15.5.28 → 15.5.31
 
 **Decizia utilizatorului (2026-12-22):** actualizarea de securitate a lui `next`, înainte de Faza 21 (serverul). Prima țintă a fost 15.5.29 (cele trei avize medii din `docs/DEPENDENTE-AUDIT.md`); la pornire am oprit cu 🛑, pentru că registrul are și **15.5.31** (2026-12-15; nu există 15.5.30), cu cinci avize ridicate și trei medii pe care 15.5.29 nu le acoperă. **Utilizatorul a ales 15.5.31.** Nu se urcă peste ea și nu se alege altă linie.

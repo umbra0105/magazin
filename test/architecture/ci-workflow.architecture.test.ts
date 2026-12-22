@@ -276,6 +276,23 @@ describe("joburile din ci.yml", () => {
     }
   });
 
+  // Mini-faza `ci-limita-integrare` (decizia utilizatorului, 2026-12-22): `integration` ajunsese la limita de 15 minute (14 min 31 s
+  // până la 14 min 57 s), iar testele de integrare cresc cu fiecare fază, deci are 25 de minute, ca joburile E2E. Valorile celorlalte
+  // joburi sunt fixate aici ca să nu se schimbe odată cu ea.
+  it("limitele de timp pe joburi sunt exact cele decise: `integration` 25 de minute, celelalte neschimbate", () => {
+    const limits = Object.fromEntries(
+      jobs.map((candidate) => [candidate.id, jobField(candidate, "timeout-minutes")]),
+    );
+    expect(limits).toEqual({
+      "lint-unit": "10",
+      integration: "25",
+      "e2e-chromium": "25",
+      "e2e-isolated": "25",
+      "e2e-s3": "25",
+      check: "5",
+    });
+  });
+
   it("joburile de lucru rulează în paralel: niciunul nu are `needs`", () => {
     for (const id of WORKER_JOBS) expect(needsOf(job(id)), id).toEqual([]);
   });
