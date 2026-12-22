@@ -28,6 +28,14 @@ const roleWithoutAccess: PermissionSubject = {
 };
 
 describe("decideAdminAccess", () => {
+  it("2FA obligatorie și neconfigurată → doar pagina de configurare, oriunde ar cere", () => {
+    for (const path of ["/admin", "/admin/comenzi?pagina=2", null]) {
+      expect(
+        decideAdminAccess({ status: "two-factor-setup-required", subject: owner }, path),
+      ).toEqual({ kind: "redirect", reason: "two-factor-setup", location: "/admin/doi-pasi" });
+    }
+  });
+
   it("fără sesiune → autentificare cu ?next", () => {
     expect(decideAdminAccess({ status: "no-session" }, "/admin/comenzi?pagina=2")).toEqual({
       kind: "redirect",

@@ -23,6 +23,13 @@ export const emailPayloadSchema = z.discriminatedUnion("kind", [
     token: z.string().min(16),
     validForMinutes: z.number().int().positive(),
   }),
+  // Alerta de blocare după coduri greșite la al doilea factor: fără token sau cod.
+  z.object({
+    kind: z.literal("two-factor-lock"),
+    to: z.string().min(3),
+    name: z.string(),
+    lockoutMinutes: z.number().int().positive(),
+  }),
   // «Anunță-mă când revine»: doar identificatorul cererii. Adresa rămâne în baza de date până la `claim` și nu intră
   // niciodată în Redis (nici criptată); identificatorul e și parte din `jobId`, deci are formă sigură (litere, cifre, `_`, `-`).
   z.object({

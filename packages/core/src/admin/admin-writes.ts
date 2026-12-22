@@ -1,4 +1,4 @@
-import { ForbiddenError, ValidationError } from "@ecom/shared";
+import { DomainError, ForbiddenError, ValidationError } from "@ecom/shared";
 import { createWithAudit, type AuditActor, type AuditedActionSpec } from "../audit/with-audit";
 import type { AuditService } from "../audit/audit-service";
 import type { BrandingService, SaveBrandingResult } from "../branding/branding-service";
@@ -32,6 +32,8 @@ export interface AdminWriteDeps {
    * footer, meniu) și în paginile de catalog, deci o scriere reușită invalidează ambele; un eșec al invalidării nu anulează scrierea.
    */
   invalidate?: (tags: readonly string[]) => Promise<void> | void;
+  /** Contul are 2FA activă? Cerut la pornirea comutatorului «obligatorie»; fără el, pornirea e refuzată. */
+  twoFactorActive?: (userId: string) => Promise<boolean>;
 }
 
 /** Cine scrie o setare. Pentru cheile de securitate trebuie să poată dovedi permisiunea (`can`); fără ea, refuz. */
@@ -134,6 +136,14 @@ export function createAdminWrites(deps: AdminWriteDeps) {
     const max = SECURITY_WRITE_MAX[input.key];
     if (max !== undefined && typeof input.value === "number" && input.value > max) {
       throw new ValidationError(`Valoare invalidă pentru setarea ${input.key}: cel mult ${max}`);
+    }
+    if (input.key === "auth.requireAdminTwoFactor" && input.value !== false) {
+      if (!actor.id || !(await deps.twoFactorActive?.(actor.id))) {
+        throw new DomainError(
+          "TWO_FACTOR_NEEDED_FIRST",
+          "Activează întâi autentificarea în doi pași pentru contul tău",
+        );
+      }
     }
     return writeSetting(input, { id: actor.id, label: actor.label });
   };

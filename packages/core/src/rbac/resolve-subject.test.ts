@@ -28,6 +28,44 @@ describe("isAdminSessionExpired", () => {
   });
 });
 
+describe("resolveSubject cu 2FA obligatorie", () => {
+  const withSetup = (subject: PermissionSubject, pending: boolean, asked: string[] = []) => ({
+    ...deps(subject),
+    twoFactorSetupPending: async (userId: string) => {
+      asked.push(userId);
+      return pending;
+    },
+  });
+
+  it("un administrator fără 2FA nu e «ok»: are de făcut configurarea", async () => {
+    const r = await resolveSubject(withSetup(admin, true), { userId: "a", createdAt: hoursAgo(1) });
+    expect(r).toEqual({ status: "two-factor-setup-required", subject: admin });
+  });
+
+  it("cu 2FA deja activă (sau comutatorul oprit) e «ok»", async () => {
+    const r = await resolveSubject(withSetup(admin, false), {
+      userId: "a",
+      createdAt: hoursAgo(1),
+    });
+    expect(r.status).toBe("ok");
+  });
+
+  it("un client nu e întrebat și nu e afectat", async () => {
+    const asked: string[] = [];
+    const r = await resolveSubject(withSetup(customer, true, asked), {
+      userId: "c",
+      createdAt: hoursAgo(1),
+    });
+    expect(r.status).toBe("ok");
+    expect(asked).toEqual([]);
+  });
+
+  it("o sesiune de admin expirată rămâne expirată, nu devine configurare", async () => {
+    const r = await resolveSubject(withSetup(admin, true), { userId: "a", createdAt: hoursAgo(9) });
+    expect(r).toEqual({ status: "admin-session-expired" });
+  });
+});
+
 describe("resolveSubject", () => {
   it("sesiune de admin mai veche decât adminSessionHours => refuzată", async () => {
     const r = await resolveSubject(deps(admin), { userId: "a", createdAt: hoursAgo(9) });

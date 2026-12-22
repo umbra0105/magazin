@@ -5,12 +5,16 @@ import type { PermissionService } from "./permission-service";
 export type SubjectResolution =
   | { status: "ok"; subject: PermissionSubject }
   | { status: "no-session" }
-  | { status: "admin-session-expired" };
+  | { status: "admin-session-expired" }
+  /** 2FA e obligatorie și contul de admin nu o are: poate doar să o configureze (nu e «ok», deci nimic nu se execută). */
+  | { status: "two-factor-setup-required"; subject: PermissionSubject };
 
 export interface ResolveSubjectDeps {
   permissions: Pick<PermissionService, "loadSubject">;
   adminSessionHours: number;
   now?: Date;
+  /** Întrebat doar pentru conturile de administrare: comutatorul e pornit și contul nu are 2FA activă? */
+  twoFactorSetupPending?: (userId: string) => Promise<boolean>;
 }
 
 /**
@@ -25,11 +29,12 @@ export async function resolveSubject(
   if (!session) return { status: "no-session" };
   const subject = await deps.permissions.loadSubject(session.userId);
   if (!subject) return { status: "no-session" };
-  if (
-    hasAdminAccess(subject) &&
-    isAdminSessionExpired(session.createdAt, deps.adminSessionHours, deps.now)
-  ) {
+  if (!hasAdminAccess(subject)) return { status: "ok", subject };
+  if (isAdminSessionExpired(session.createdAt, deps.adminSessionHours, deps.now)) {
     return { status: "admin-session-expired" };
+  }
+  if (await deps.twoFactorSetupPending?.(session.userId)) {
+    return { status: "two-factor-setup-required", subject };
   }
   return { status: "ok", subject };
 }

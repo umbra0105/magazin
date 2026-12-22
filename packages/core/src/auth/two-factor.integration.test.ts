@@ -236,6 +236,18 @@ describe("activarea 2FA", () => {
     expect(user.twoFactorEnabled).toBe(false);
   });
 
+  it("pe un cont care are deja 2FA, parola nu ajunge ca să schimbe secretul (ar fi o dezactivare fără cod)", async () => {
+    const setup = makeAuth();
+    const { account, browser } = await enrolled(setup);
+    const before = await db.twoFactor.findUniqueOrThrow({ where: { userId: account.id } });
+    const again = await browser.post("/two-factor/enable", { password: account.password });
+    expect(again.status).toBe(400);
+    expect(again.body).toMatchObject({ code: "TOTP_ALREADY_ENABLED" });
+    const after = await db.twoFactor.findUniqueOrThrow({ where: { userId: account.id } });
+    expect(after.secret).toBe(before.secret);
+    expect(after.backupCodes).toBe(before.backupCodes);
+  });
+
   it("se activează doar cu un cod corect și închide celelalte sesiuni", async () => {
     const setup = makeAuth();
     const account = await newAccount(setup, true);

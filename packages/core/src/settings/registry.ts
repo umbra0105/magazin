@@ -439,6 +439,11 @@ export const settingGroups = {
   auth: {
     /** Clienții trebuie să-și verifice emailul. Oprit = magazin fără SMTP nu își blochează înregistrările. */
     requireEmailVerification: z.boolean().default(true),
+    /**
+     * Autentificarea în doi pași e obligatorie pentru toți administratorii. Se pornește doar de un cont care o are deja activă
+     * (verificat în serviciul de scrieri); clienții magazinului nu sunt afectați.
+     */
+    requireAdminTwoFactor: z.boolean().default(false),
     /** Lungime minimă a parolei; fără reguli de compoziție. Nu poate coborî sub 12. */
     minPasswordLength: z.number().int().min(12).max(128).default(12),
     customerSessionDays: z.number().int().min(1).max(365).default(30),

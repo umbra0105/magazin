@@ -25,7 +25,7 @@ import { createAdminWrites, type SettingActor } from "./admin-writes";
 const db = getDb();
 const APP_KEY = Buffer.alloc(32, 22).toString("base64");
 
-function setup(tx: TestTx) {
+function setup(tx: TestTx, twoFactorActive?: (userId: string) => Promise<boolean>) {
   const client = tx as unknown as PrismaClient;
   const cache = createFakeCache().cache;
   const settings = new SettingsService(createPrismaSettingsStore(client), cache);
@@ -35,6 +35,7 @@ function setup(tx: TestTx) {
     flags: new FeatureFlagService(createPrismaFeatureFlagStore(client), cache),
     branding: new BrandingService(createPrismaBrandingStore(client), cache),
     integrations: new IntegrationService(createPrismaIntegrationStore(client), APP_KEY),
+    ...(twoFactorActive && { twoFactorActive }),
   });
   return { settings, writes };
 }
@@ -69,6 +70,38 @@ const CASES: ReadonlyArray<readonly [string, unknown, unknown]> = [
 describe("scrierea cheilor de securitate", () => {
   afterAll(async () => {
     await db.$disconnect();
+  });
+
+  it("«2FA obligatorie» se pornește doar de un cont care are deja 2FA activă; de oprit o poate opri oricine are permisiunea", async () => {
+    await inAuditScope(db, async (tx) => {
+      const key = "auth.requireAdminTwoFactor";
+      const owner = role("owner");
+      for (const active of [undefined, async () => false]) {
+        const { writes, settings } = setup(tx, active);
+        await settings.set(key, false);
+        await expect(writes.updateSetting({ key, value: true }, owner)).rejects.toMatchObject({
+          code: "TWO_FACTOR_NEEDED_FIRST",
+        });
+        expect(await settings.get(key)).toBe(false);
+      }
+      const asked: string[] = [];
+      const { writes, settings } = setup(tx, async (userId) => {
+        asked.push(userId);
+        return true;
+      });
+      await writes.updateSetting({ key, value: true }, owner);
+      expect(await settings.get(key)).toBe(true);
+      expect(asked).toEqual([owner.id]);
+      expect(await newAuditRows(tx, { action: "settings.update", entityId: key })).toMatchObject([
+        { before: { value: false }, after: { value: true } },
+      ]);
+      await expect(
+        writes.updateSetting({ key, value: true }, role("admin")),
+      ).rejects.toBeInstanceOf(ForbiddenError);
+      const without = setup(tx);
+      await without.writes.updateSetting({ key, value: false }, owner);
+      expect(await without.settings.get(key)).toBe(false);
+    });
   });
 
   it("Admin (cu settings.write, fără permisiunea nouă) e refuzat cu cod stabil; nimic nu se scrie", async () => {

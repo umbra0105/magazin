@@ -77,6 +77,19 @@ export function createAuthEmailSender(): AuthEmailSender {
         );
       });
     },
+    async sendTwoFactorLockAlert({ email, name, lockoutMinutes }) {
+      inBackground("alerta 2FA", [email, name], async () => {
+        await withTimeout(
+          enqueueEmail(getEmailQueue(), loadEnv().APP_KEY, {
+            kind: "two-factor-lock",
+            to: email,
+            name,
+            lockoutMinutes,
+          }),
+          ENQUEUE_TIMEOUT_MS,
+        );
+      });
+    },
     async sendPasswordReset({ email, name, token }) {
       inBackground("resetare", [email, name, token], async () => {
         const { passwordResetMinutes } = await getSettings().getGroup("auth");

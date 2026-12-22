@@ -18,6 +18,11 @@ export function buildResetPasswordLink(appUrl: string, token: string): string {
   return `${origin(appUrl)}/resetare-parola#token=${encodeURIComponent(token)}`;
 }
 
+/** Pagina de cerere a resetării parolei (fără token): din emailul de alertă, «dacă nu ai fost tu». */
+export function buildPasswordRecoveryLink(appUrl: string): string {
+  return `${origin(appUrl)}/recuperare-parola`;
+}
+
 /** Linkul ofertei de plată: `/oferta/{jeton}` (pagina e noindex și fără referrer; jetonul de 256 de biți e singura autorizare). */
 export function buildOfferLink(appUrl: string, token: string): string {
   return `${origin(appUrl)}/oferta/${encodeURIComponent(token)}`;
