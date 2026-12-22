@@ -13,6 +13,7 @@ import { adminInvoicingRo } from "./admin-invoicing-ro";
 import { adminReturnsRo } from "./admin-returns-ro";
 import { adminLoyaltyRo } from "./admin-loyalty-ro";
 import { adminAuditRo } from "./admin-audit-ro";
+import { adminQueuesRo } from "./admin-queues-ro";
 import { adminSecurityRo } from "./admin-security-ro";
 import { twoFactorAccountRo, twoFactorLoginRo } from "./two-factor-ro";
 import { adminOnboardingRo } from "./admin-onboarding-ro";
@@ -202,6 +203,7 @@ export const ro = {
     security: adminSecurityRo,
     twoFactor: twoFactorAccountRo,
     journal: adminAuditRo,
+    queues: adminQueuesRo,
     onboarding: adminOnboardingRo,
     system: adminSystemRo,
     shipping: adminShippingRo,
@@ -309,6 +311,7 @@ export const ro = {
       settings: "Setări",
       system: "Sistem",
       updates: "Actualizări",
+      queues: "Cozi de lucru",
       users: "Utilizatori",
       roles: "Roluri",
       audit: "Jurnal de audit",

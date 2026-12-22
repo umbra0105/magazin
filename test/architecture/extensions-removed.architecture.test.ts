@@ -117,17 +117,17 @@ describe("pachetul `packages/extensions` e doar scheletul", () => {
   });
 });
 
-describe("grupul «Sistem» are un singur ecran: «Actualizări»", () => {
-  it("SYSTEM_ITEMS = [updates], pentru Owner (aceeași permisiune ca înainte)", () => {
-    expect(SYSTEM_ITEMS.map((item) => item.id)).toEqual(["updates"]);
+describe("grupul «Sistem» are doar «Actualizări» și «Cozi de lucru» (Faza 20c)", () => {
+  it("SYSTEM_ITEMS = [updates, queues]; actualizările au aceeași permisiune ca înainte", () => {
+    expect(SYSTEM_ITEMS.map((item) => item.id)).toEqual(["updates", "queues"]);
     expect(SYSTEM_ITEMS[0]?.href).toBe("/admin/sistem/actualizari");
     expect(SYSTEM_ITEMS[0]?.permission).toBe("settings.security.write");
   });
 
-  it("nu există nicio pagină sub /admin/sistem în afară de «Actualizări»", () => {
+  it("nu există nicio pagină sub /admin/sistem în afară de cele două", () => {
     const base = "apps/web/src/app/(admin)/admin/sistem";
     const pages = repoFiles(base).filter((path) => /\/page\.tsx$/.test(path));
-    expect(pages).toEqual([`${base}/actualizari/page.tsx`]);
+    expect(pages.sort()).toEqual([`${base}/actualizari/page.tsx`, `${base}/cozi/page.tsx`]);
   });
 });
 

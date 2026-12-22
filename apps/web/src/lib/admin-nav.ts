@@ -47,6 +47,7 @@ export type AdminNavItemId =
   | "roles"
   | "demoData"
   | "updates"
+  | "queues"
   | "appearance"
   | "maintenance"
   | "securitySettings"
@@ -369,11 +370,12 @@ export const REPORTS_ITEMS: readonly AdminNavItem[] = [
 ];
 
 /**
- * Ecranul grupului «Sistem» (Faza 19): actualizările. E un ecran de administrare a serverului: cere `settings.security.write`
- * (implicit doar Owner), cea mai apropiată permisiune existentă; nu există permisiune nouă.
+ * Ecranele grupului «Sistem»: actualizările (Faza 19), care cer `settings.security.write` (implicit doar Owner), cea mai
+ * apropiată permisiune existentă, și cozile de lucru (Faza 20c), care cer `system.update`.
  */
 export const SYSTEM_ITEMS: readonly AdminNavItem[] = [
   { id: "updates", href: "/admin/sistem/actualizari", permission: "settings.security.write" },
+  { id: "queues", href: "/admin/sistem/cozi", permission: "system.update" },
 ];
 
 export const ADMIN_NAV: readonly AdminNavEntry[] = [

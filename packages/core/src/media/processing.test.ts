@@ -197,6 +197,28 @@ describe("MediaProcessor", () => {
     expect(storage.objects.has(KEY)).toBe(true);
   });
 
+  it("o a doua rulare a aceluiași fișier (reîncercare manuală) dă aceleași variante, fără obiecte în plus", async () => {
+    const { processor, store, storage } = await setup();
+    await processor.process("m1", { finalAttempt: false });
+    const variants = structuredClone(store.row!.variants);
+    const keys = [...storage.objects.keys()].sort();
+
+    expect(await processor.process("m1", { finalAttempt: true })).toEqual({ status: "ready" });
+    expect(store.row!.variants).toEqual(variants);
+    expect([...storage.objects.keys()].sort()).toEqual(keys);
+  });
+
+  it("un fișier rămas `failed` se procesează la o nouă rulare", async () => {
+    const { processor, store, storage } = await setup();
+    storage.failPut = () => new StorageError("STORAGE_FAILED", "x");
+    await failureOf(processor.process("m1", { finalAttempt: true }));
+    expect(store.row!.status).toBe("failed");
+
+    storage.failPut = null;
+    expect(await processor.process("m1", { finalAttempt: true })).toEqual({ status: "ready" });
+    expect(store.row).toMatchObject({ status: "ready", processingError: null });
+  });
+
   it("limita de decodări plină → busy, fără nicio schimbare (nici stare, nici storage)", async () => {
     const { processor, store, storage, limiter } = await setup();
     const a = await limiter.tryAcquire();
