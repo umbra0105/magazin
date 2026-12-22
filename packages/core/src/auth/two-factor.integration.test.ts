@@ -1,0 +1,683 @@
+import { randomBytes } from "node:crypto";
+import { Redis } from "ioredis";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { getDb } from "@ecom/db";
+import { authSettings } from "../test-utils/auth-settings";
+import { totpCodeNow, totpSecretFromUri } from "../test-utils/totp";
+import { createAuth, type AuthSettings } from "./auth";
+import { AuthGuard } from "./auth-guard";
+import { MemoryCounterStore } from "./counter-store";
+import { createRedisSecondaryStorage } from "./redis-storage";
+import type { TwoFactorEvent } from "./two-factor";
+
+/**
+ * 2FA (Faza 20c) pe Postgres și Redis reale, prin handlerul HTTP al better-auth (aceeași cale ca `/api/auth/*`), cu un
+ * «browser» minimal care ține cookie-urile.
+ */
+const db = getDb();
+const redis = new Redis(process.env["REDIS_URL"] ?? "redis://localhost:6379");
+const RUN = randomBytes(4).toString("hex");
+const BASE = "http://localhost:3000";
+const STORE = "Magazin de test";
+const userIds: string[] = [];
+let roleId = "";
+let createdPermission = false;
+
+const rand = () => randomBytes(18).toString("base64url");
+
+function makeAuth(options: { settings?: Partial<AuthSettings>; required?: boolean } = {}) {
+  const settings = authSettings({ requireEmailVerification: false, ...options.settings });
+  const events: TwoFactorEvent[] = [];
+  const alerts: { email: string; lockoutMinutes: number }[] = [];
+  const resetTokens: string[] = [];
+  const required = { value: options.required ?? false };
+  const secret = randomBytes(32).toString("base64");
+  const auth = createAuth({
+    db,
+    guard: new AuthGuard(new MemoryCounterStore(), settings),
+    secondaryStorage: createRedisSecondaryStorage(redis),
+    appUrl: BASE,
+    secret,
+    isProduction: false,
+    settings,
+    totpIssuer: async () => STORE,
+    isTwoFactorRequired: async () => required.value,
+    onTwoFactorEvent: (event) => {
+      events.push(event);
+    },
+    email: {
+      sendVerification: async () => undefined,
+      sendPasswordReset: async ({ token }) => {
+        resetTokens.push(token);
+      },
+      sendTwoFactorLockAlert: async ({ email, lockoutMinutes }) => {
+        alerts.push({ email, lockoutMinutes });
+      },
+    },
+  });
+  return { auth, events, alerts, resetTokens, required, secret };
+}
+type Setup = ReturnType<typeof makeAuth>;
+
+interface Reply {
+  status: number;
+  body: Record<string, unknown> | null;
+  /** Valorile cookie-urilor de sesiune puse de răspuns (și cele șterse apoi în același răspuns). */
+  sessionCookies: string[];
+}
+
+function parseBody(text: string): Reply["body"] {
+  try {
+    return JSON.parse(text) as Reply["body"];
+  } catch {
+    return null;
+  }
+}
+
+class Browser {
+  readonly jar = new Map<string, string>();
+  constructor(private readonly setup: Setup) {}
+
+  async request(method: "GET" | "POST", path: string, body?: unknown): Promise<Reply> {
+    const headers = new Headers({ origin: BASE });
+    if (this.jar.size > 0) {
+      headers.set("cookie", [...this.jar].map(([name, value]) => `${name}=${value}`).join("; "));
+    }
+    if (body !== undefined) headers.set("content-type", "application/json");
+    const response = await this.setup.auth.handler(
+      new Request(`${BASE}/api/auth${path}`, {
+        method,
+        headers,
+        ...(body !== undefined && { body: JSON.stringify(body) }),
+      }),
+    );
+    const sessionCookies: string[] = [];
+    for (const line of response.headers.getSetCookie()) {
+      const [pair, ...attributes] = line.split(";");
+      const at = pair!.indexOf("=");
+      const name = pair!.slice(0, at);
+      const value = pair!.slice(at + 1);
+      if (name.endsWith("session_token") && value) sessionCookies.push(`${name}=${value}`);
+      const expired = attributes.some((a) => a.trim().toLowerCase() === "max-age=0");
+      if (expired || !value) this.jar.delete(name);
+      else this.jar.set(name, value);
+    }
+    const text = await response.text();
+    return { status: response.status, body: parseBody(text), sessionCookies };
+  }
+
+  post(path: string, body: unknown = {}) {
+    return this.request("POST", path, body);
+  }
+
+  /** Utilizatorul sesiunii curente, sau `null`. */
+  async whoami(): Promise<string | null> {
+    const reply = await this.request("GET", "/get-session");
+    return (reply.body?.["user"] as { id?: string } | undefined)?.id ?? null;
+  }
+}
+
+/** Sesiunea dintr-un cookie anume, fără restul «browserului». */
+async function userOfCookie(setup: Setup, cookie: string): Promise<unknown> {
+  const response = await setup.auth.handler(
+    new Request(`${BASE}/api/auth/get-session`, { headers: { origin: BASE, cookie } }),
+  );
+  return response.json().catch(() => null);
+}
+
+interface Account {
+  id: string;
+  email: string;
+  password: string;
+}
+
+async function newAccount(setup: Setup, admin: boolean): Promise<Account> {
+  const email = `tfa-${RUN}-${userIds.length}@test.invalid`;
+  const password = rand();
+  const created = await setup.auth.api.signUpEmail({ body: { email, password, name: "Test" } });
+  userIds.push(created.user.id);
+  if (admin) await db.userRole.create({ data: { userId: created.user.id, roleId } });
+  return { id: created.user.id, email, password };
+}
+
+async function signIn(setup: Setup, account: Account, browser = new Browser(setup)) {
+  const reply = await browser.post("/sign-in/email", {
+    email: account.email,
+    password: account.password,
+  });
+  return { browser, reply };
+}
+
+/** Cont de administrare cu 2FA activată; `browser` are sesiunea cu care a activat. */
+async function enrolled(setup: Setup) {
+  const account = await newAccount(setup, true);
+  const { browser } = await signIn(setup, account);
+  const start = await browser.post("/two-factor/enable", { password: account.password });
+  expect(start.status).toBe(200);
+  const secret = totpSecretFromUri(start.body!["totpURI"] as string);
+  const backupCodes = start.body!["backupCodes"] as string[];
+  const done = await browser.post("/two-factor/verify-totp", { code: totpCodeNow(secret) });
+  expect(done.status).toBe(200);
+  return { account, browser, secret, backupCodes };
+}
+
+/** Un cod care trece: pașii deja folosiți se uită (testul de refolosire NU trece prin aici). */
+async function freshCode(account: Account, secret: string): Promise<string> {
+  await db.twoFactor.update({ where: { userId: account.id }, data: { lastTotpStep: null } });
+  return totpCodeNow(secret);
+}
+
+const wrongCode = (secret: string): string => {
+  const near = new Set([-2, -1, 0, 1, 2].map((offset) => totpCodeNow(secret, offset)));
+  let value = 0;
+  while (near.has(String(value).padStart(6, "0"))) value++;
+  return String(value).padStart(6, "0");
+};
+
+beforeAll(async () => {
+  await redis.ping();
+  const existing = await db.permission.findUnique({ where: { key: "admin.access" } });
+  createdPermission = !existing;
+  const permission =
+    existing ??
+    (await db.permission.create({ data: { key: "admin.access", description: "test" } }));
+  const role = await db.role.create({
+    data: {
+      key: `tfa-${RUN}`,
+      name: `Rol 2FA ${RUN}`,
+      permissions: { create: [{ permissionId: permission.id }] },
+    },
+  });
+  roleId = role.id;
+});
+
+afterAll(async () => {
+  await db.user.deleteMany({ where: { id: { in: userIds } } });
+  await db.role.deleteMany({ where: { id: roleId } });
+  if (createdPermission) await db.permission.deleteMany({ where: { key: "admin.access" } });
+  await db.$disconnect();
+  redis.disconnect();
+});
+
+describe("activarea 2FA", () => {
+  it("un client fără acces în administrare nu o poate activa", async () => {
+    const setup = makeAuth();
+    const account = await newAccount(setup, false);
+    const { browser } = await signIn(setup, account);
+    const reply = await browser.post("/two-factor/enable", { password: account.password });
+    expect(reply.status).toBe(403);
+    expect(reply.body).toMatchObject({ code: "TWO_FACTOR_ADMIN_ONLY" });
+    expect(await db.twoFactor.count({ where: { userId: account.id } })).toBe(0);
+  });
+
+  it("cere parola, pune numele magazinului în aplicație și ține secretul și codurile criptate", async () => {
+    const setup = makeAuth();
+    const account = await newAccount(setup, true);
+    const { browser } = await signIn(setup, account);
+
+    expect((await browser.post("/two-factor/enable", { password: rand() })).status).toBe(400);
+    const start = await browser.post("/two-factor/enable", {
+      password: account.password,
+      issuer: "Altcineva",
+    });
+    const uri = new URL(start.body!["totpURI"] as string);
+    expect(uri.searchParams.get("issuer")).toBe(STORE);
+    const secret = totpSecretFromUri(uri.toString());
+    const backupCodes = start.body!["backupCodes"] as string[];
+    expect(backupCodes).toHaveLength(10);
+
+    const row = await db.twoFactor.findUniqueOrThrow({ where: { userId: account.id } });
+    expect(row.verified).toBe(false);
+    for (const plain of [secret, uri.searchParams.get("secret")!, ...backupCodes]) {
+      expect(row.secret).not.toContain(plain);
+      expect(row.backupCodes).not.toContain(plain);
+    }
+    const user = await db.user.findUniqueOrThrow({ where: { id: account.id } });
+    expect(user.twoFactorEnabled).toBe(false);
+  });
+
+  it("se activează doar cu un cod corect și închide celelalte sesiuni", async () => {
+    const setup = makeAuth();
+    const account = await newAccount(setup, true);
+    const { browser: other } = await signIn(setup, account);
+    const { browser } = await signIn(setup, account);
+    const start = await browser.post("/two-factor/enable", { password: account.password });
+    const secret = totpSecretFromUri(start.body!["totpURI"] as string);
+
+    const wrong = await browser.post("/two-factor/verify-totp", { code: wrongCode(secret) });
+    expect(wrong.status).toBe(401);
+    expect((await db.user.findUniqueOrThrow({ where: { id: account.id } })).twoFactorEnabled).toBe(
+      false,
+    );
+    expect(await other.whoami()).toBe(account.id);
+    expect(setup.events).toEqual([]);
+
+    const done = await browser.post("/two-factor/verify-totp", { code: totpCodeNow(secret) });
+    expect(done.status).toBe(200);
+    expect((await db.user.findUniqueOrThrow({ where: { id: account.id } })).twoFactorEnabled).toBe(
+      true,
+    );
+    expect(await browser.whoami()).toBe(account.id);
+    expect(await other.whoami()).toBeNull();
+    expect(await db.session.count({ where: { userId: account.id } })).toBe(1);
+    expect(setup.events).toEqual([{ type: "enabled", userId: account.id }]);
+  });
+});
+
+describe("conectarea cu 2FA", () => {
+  it("parola singură nu dă nicio sesiune", async () => {
+    const setup = makeAuth();
+    const { account } = await enrolled(setup);
+    const before = await db.session.count({ where: { userId: account.id } });
+    const { browser, reply } = await signIn(setup, account);
+    expect(reply.body).toMatchObject({ twoFactorRedirect: true });
+    expect(reply.body).not.toHaveProperty("token");
+    for (const cookie of reply.sessionCookies) {
+      expect(await userOfCookie(setup, cookie)).toBeNull();
+    }
+    expect(await browser.whoami()).toBeNull();
+    expect(await db.session.count({ where: { userId: account.id } })).toBe(before);
+  });
+
+  it("codul greșit nu dă sesiune, codul corect da", async () => {
+    const setup = makeAuth();
+    const { account, secret } = await enrolled(setup);
+    const { browser } = await signIn(setup, account);
+    const wrong = await browser.post("/two-factor/verify-totp", { code: wrongCode(secret) });
+    expect(wrong.status).toBe(401);
+    expect(wrong.body).toMatchObject({ code: "INVALID_CODE" });
+    expect(await browser.whoami()).toBeNull();
+    const code = await freshCode(account, secret);
+    expect((await browser.post("/two-factor/verify-totp", { code })).status).toBe(200);
+    expect(await browser.whoami()).toBe(account.id);
+  });
+
+  it("un cod folosit nu mai merge a doua oară, și nici unul mai vechi", async () => {
+    const setup = makeAuth();
+    const { account, secret } = await enrolled(setup);
+    const code = await freshCode(account, secret);
+    const older = totpCodeNow(secret, -1);
+    const first = await signIn(setup, account);
+    expect((await first.browser.post("/two-factor/verify-totp", { code })).status).toBe(200);
+
+    for (const reused of [code, older]) {
+      const second = await signIn(setup, account);
+      const reply = await second.browser.post("/two-factor/verify-totp", { code: reused });
+      expect(reply.status).toBe(401);
+      expect(await second.browser.whoami()).toBeNull();
+    }
+  });
+
+  it("două conectări simultane cu același cod: reușește una singură", async () => {
+    const setup = makeAuth();
+    const { account, secret } = await enrolled(setup);
+    const browsers = await Promise.all(
+      Array.from({ length: 4 }, async () => (await signIn(setup, account)).browser),
+    );
+    const code = await freshCode(account, secret);
+    const replies = await Promise.all(
+      browsers.map((browser) => browser.post("/two-factor/verify-totp", { code })),
+    );
+    expect(replies.filter((reply) => reply.status === 200)).toHaveLength(1);
+  });
+
+  it("un cod de rezervă merge o singură dată și se notează în jurnal", async () => {
+    const setup = makeAuth();
+    const { account, backupCodes } = await enrolled(setup);
+    setup.events.length = 0;
+    const first = await signIn(setup, account);
+    const code = backupCodes[0]!;
+    expect((await first.browser.post("/two-factor/verify-backup-code", { code })).status).toBe(200);
+    expect(await first.browser.whoami()).toBe(account.id);
+    expect(setup.events).toEqual([{ type: "backup_code_used", userId: account.id }]);
+
+    const second = await signIn(setup, account);
+    const reply = await second.browser.post("/two-factor/verify-backup-code", { code });
+    expect(reply.status).toBe(401);
+    expect(await second.browser.whoami()).toBeNull();
+  });
+
+  it("același cod de rezervă trimis simultan din conectări diferite: o singură sesiune", async () => {
+    const setup = makeAuth();
+    const { account, backupCodes } = await enrolled(setup);
+    const before = await db.session.count({ where: { userId: account.id } });
+    const browsers = await Promise.all(
+      Array.from({ length: 4 }, async () => (await signIn(setup, account)).browser),
+    );
+    const replies = await Promise.all(
+      browsers.map((browser) =>
+        browser.post("/two-factor/verify-backup-code", { code: backupCodes[1] }),
+      ),
+    );
+    expect(replies.filter((reply) => reply.status === 200)).toHaveLength(1);
+    expect(await db.session.count({ where: { userId: account.id } })).toBe(before + 1);
+  });
+
+  it("`disableSession` nu consumă un cod de rezervă fără conectare", async () => {
+    const setup = makeAuth();
+    const { account, backupCodes } = await enrolled(setup);
+    const { browser } = await signIn(setup, account);
+    const reply = await browser.post("/two-factor/verify-backup-code", {
+      code: backupCodes[0],
+      disableSession: true,
+    });
+    expect(reply.status).toBe(200);
+    expect(await browser.whoami()).toBe(account.id);
+  });
+});
+
+describe("paza de încercări", () => {
+  it("după loginMaxAttempts coduri greșite contul se blochează, chiar și pentru codul corect, cu audit și email", async () => {
+    const setup = makeAuth({ settings: { loginMaxAttempts: 3, lockoutMinutes: 15 } });
+    const { account, secret, backupCodes } = await enrolled(setup);
+    setup.events.length = 0;
+    // fiecare încercare dintr-o conectare NOUĂ: blocarea e a contului, nu a provocării
+    for (let i = 0; i < 3; i++) {
+      const { browser } = await signIn(setup, account);
+      const reply = await browser.post("/two-factor/verify-totp", { code: wrongCode(secret) });
+      expect(reply.status).toBe(401);
+    }
+    const { browser } = await signIn(setup, account);
+    const code = await freshCode(account, secret);
+    expect((await browser.post("/two-factor/verify-totp", { code })).status).toBe(429);
+    const backup = await browser.post("/two-factor/verify-backup-code", { code: backupCodes[0] });
+    expect(backup.status).toBe(429);
+    expect(await browser.whoami()).toBeNull();
+    expect(setup.events).toEqual([{ type: "locked", userId: account.id, lockoutMinutes: 15 }]);
+    expect(setup.alerts).toEqual([{ email: account.email, lockoutMinutes: 15 }]);
+  });
+
+  it("o rafală de coduri greșite trimise simultan ajunge la verificare de cel mult loginMaxAttempts ori", async () => {
+    const setup = makeAuth({ settings: { loginMaxAttempts: 3 } });
+    const { account, secret } = await enrolled(setup);
+    const browsers = await Promise.all(
+      Array.from({ length: 10 }, async () => (await signIn(setup, account)).browser),
+    );
+    const code = wrongCode(secret);
+    const statuses = await Promise.all(
+      browsers.map(async (b) => (await b.post("/two-factor/verify-totp", { code })).status),
+    );
+    expect(statuses.filter((status) => status === 401)).toHaveLength(3);
+    expect(statuses.filter((status) => status === 429)).toHaveLength(7);
+  });
+
+  it("codurile de rezervă greșite se numără la fel", async () => {
+    const setup = makeAuth({ settings: { loginMaxAttempts: 2 } });
+    const { account, backupCodes } = await enrolled(setup);
+    setup.events.length = 0;
+    for (let i = 0; i < 2; i++) {
+      const { browser } = await signIn(setup, account);
+      const reply = await browser.post("/two-factor/verify-backup-code", { code: "gresit-gresit" });
+      expect(reply.status).toBe(401);
+    }
+    const { browser } = await signIn(setup, account);
+    const reply = await browser.post("/two-factor/verify-backup-code", { code: backupCodes[0] });
+    expect(reply.status).toBe(429);
+    expect(setup.events.map((event) => event.type)).toEqual(["locked"]);
+  });
+});
+
+describe("celelalte căi nu dau sesiune fără cod", () => {
+  it("rutele închise răspund 404", async () => {
+    const setup = makeAuth();
+    const { browser } = await enrolled(setup);
+    for (const path of [
+      "/two-factor/get-totp-uri",
+      "/two-factor/send-otp",
+      "/two-factor/verify-otp",
+      "/change-email",
+      "/sign-in/username",
+      "/sign-in/phone-number",
+    ]) {
+      expect((await browser.post(path, {})).status, path).toBe(404);
+    }
+    expect((await browser.request("GET", "/verify-email?token=x")).status).toBe(404);
+  });
+
+  it("autentificarea cu un furnizor extern nu are niciun furnizor", async () => {
+    const setup = makeAuth();
+    const browser = new Browser(setup);
+    const reply = await browser.post("/sign-in/social", { provider: "google" });
+    expect(reply.status).toBeGreaterThanOrEqual(400);
+    expect(reply.sessionCookies).toEqual([]);
+  });
+
+  it("înregistrarea cu emailul unui cont cu 2FA nu dă sesiune", async () => {
+    const setup = makeAuth();
+    const { account } = await enrolled(setup);
+    const browser = new Browser(setup);
+    const reply = await browser.post("/sign-up/email", {
+      email: account.email,
+      password: account.password,
+      name: "Altul",
+    });
+    expect(reply.status).toBeGreaterThanOrEqual(400);
+    expect(await browser.whoami()).toBeNull();
+  });
+
+  it("resetarea parolei nu dă sesiune, iar conectarea cere în continuare codul", async () => {
+    const setup = makeAuth();
+    const { account } = await enrolled(setup);
+    const browser = new Browser(setup);
+    await browser.post("/request-password-reset", { email: account.email });
+    const next = rand();
+    const reset = await browser.post("/reset-password", {
+      token: setup.resetTokens.at(-1),
+      newPassword: next,
+    });
+    expect(reset.status).toBe(200);
+    expect(reset.sessionCookies).toEqual([]);
+    const { reply } = await signIn(setup, { ...account, password: next });
+    expect(reply.body).toMatchObject({ twoFactorRedirect: true });
+  });
+
+  it("orice altă creare de sesiune e refuzată pentru un cont cu 2FA, dar nu pentru unul fără", async () => {
+    const setup = makeAuth();
+    const { account } = await enrolled(setup);
+    const plain = await newAccount(setup, false);
+    const context = await setup.auth.$context;
+    const before = await db.session.count({ where: { userId: account.id } });
+    await expect(context.internalAdapter.createSession(account.id)).resolves.toBeNull();
+    expect(await db.session.count({ where: { userId: account.id } })).toBe(before);
+    await expect(context.internalAdapter.createSession(plain.id)).resolves.not.toBeNull();
+  });
+
+  it("schimbarea parolei păstrează sesiunea celui care o schimbă", async () => {
+    const setup = makeAuth();
+    const { account, browser } = await enrolled(setup);
+    const reply = await browser.post("/change-password", {
+      currentPassword: account.password,
+      newPassword: rand(),
+    });
+    expect(reply.status).toBe(200);
+    expect(await browser.whoami()).toBe(account.id);
+  });
+});
+
+describe("dezactivarea și codurile de rezervă", () => {
+  it("dezactivarea cere parola ȘI un cod", async () => {
+    const setup = makeAuth();
+    const { account, browser, secret } = await enrolled(setup);
+    setup.events.length = 0;
+    const onlyPassword = await browser.post("/two-factor/disable", { password: account.password });
+    expect(onlyPassword.status).toBe(401);
+    const badCode = await browser.post("/two-factor/disable", {
+      password: account.password,
+      code: wrongCode(secret),
+    });
+    expect(badCode.status).toBe(401);
+    const badPassword = await browser.post("/two-factor/disable", {
+      password: rand(),
+      code: await freshCode(account, secret),
+    });
+    expect(badPassword.status).toBe(400);
+    expect(await db.twoFactor.count({ where: { userId: account.id } })).toBe(1);
+    expect(setup.events).toEqual([]);
+
+    const done = await browser.post("/two-factor/disable", {
+      password: account.password,
+      code: await freshCode(account, secret),
+    });
+    expect(done.status).toBe(200);
+    expect(await db.twoFactor.count({ where: { userId: account.id } })).toBe(0);
+    expect(setup.events).toEqual([{ type: "disabled", userId: account.id }]);
+    const { reply } = await signIn(setup, account);
+    expect(reply.body).not.toHaveProperty("twoFactorRedirect");
+  });
+
+  it("dezactivarea merge și cu un cod de rezervă (telefon pierdut)", async () => {
+    const setup = makeAuth();
+    const { account, browser, backupCodes } = await enrolled(setup);
+    const done = await browser.post("/two-factor/disable", {
+      password: account.password,
+      code: backupCodes[2],
+    });
+    expect(done.status).toBe(200);
+  });
+
+  it("cât timp 2FA e obligatorie, nu se poate dezactiva", async () => {
+    const setup = makeAuth();
+    const { account, browser, secret } = await enrolled(setup);
+    setup.required.value = true;
+    const reply = await browser.post("/two-factor/disable", {
+      password: account.password,
+      code: await freshCode(account, secret),
+    });
+    expect(reply.status).toBe(403);
+    expect(reply.body).toMatchObject({ code: "TWO_FACTOR_REQUIRED" });
+    expect(await db.twoFactor.count({ where: { userId: account.id } })).toBe(1);
+  });
+
+  it("codurile noi cer parola și le anulează pe cele vechi", async () => {
+    const setup = makeAuth();
+    const { account, browser, backupCodes } = await enrolled(setup);
+    setup.events.length = 0;
+    const refused = await browser.post("/two-factor/generate-backup-codes", { password: rand() });
+    expect(refused.status).toBe(400);
+    const reply = await browser.post("/two-factor/generate-backup-codes", {
+      password: account.password,
+    });
+    const next = reply.body!["backupCodes"] as string[];
+    expect(next).toHaveLength(10);
+    expect(setup.events).toEqual([{ type: "backup_codes_regenerated", userId: account.id }]);
+    const { browser: other } = await signIn(setup, account);
+    const old = await other.post("/two-factor/verify-backup-code", { code: backupCodes[0] });
+    expect(old.status).toBe(401);
+    const fresh = await other.post("/two-factor/verify-backup-code", { code: next[0] });
+    expect(fresh.status).toBe(200);
+  });
+});
+
+describe("dispozitivul de încredere", () => {
+  /** Conectare cu bifa «ține minte dispozitivul»; întoarce «browserul» ieșit din cont, cu cookie-ul de încredere. */
+  async function trusted(setup: Setup) {
+    const made = await enrolled(setup);
+    const { browser } = await signIn(setup, made.account);
+    const done = await browser.post("/two-factor/verify-totp", {
+      code: await freshCode(made.account, made.secret),
+      trustDevice: true,
+    });
+    expect(done.status).toBe(200);
+    await browser.post("/sign-out");
+    return { ...made, device: browser };
+  }
+
+  const asksForCode = async (setup: Setup, account: Account, device: Browser) => {
+    const { reply } = await signIn(setup, account, device);
+    return reply.body?.["twoFactorRedirect"] === true;
+  };
+
+  it("fără bifă se cere codul la fiecare conectare; cu bifă, nu", async () => {
+    const setup = makeAuth();
+    const { account, device } = await trusted(setup);
+    expect(await asksForCode(setup, account, device)).toBe(false);
+    expect(await device.whoami()).toBe(account.id);
+    expect(await asksForCode(setup, account, new Browser(setup))).toBe(true);
+  });
+
+  it("cele 30 de zile se numără de la introducerea codului, nu se prelungesc la fiecare conectare", async () => {
+    const setup = makeAuth();
+    const { account, device } = await trusted(setup);
+    const context = await setup.auth.$context;
+    const identifierOf = () => {
+      const [, value] = [...device.jar].find(([name]) => name.endsWith("trust_device"))!;
+      return decodeURIComponent(value).split("!")[1]!.split(".")[0]!;
+    };
+    const soon = new Date(Date.now() + 3_600_000);
+    await context.internalAdapter.updateVerificationByIdentifier(identifierOf(), {
+      expiresAt: soon,
+    });
+    const before = identifierOf();
+    expect(await asksForCode(setup, account, device)).toBe(false);
+    expect(identifierOf()).not.toBe(before);
+    const record = await context.internalAdapter.findVerificationValue(identifierOf());
+    expect(new Date(record!.expiresAt).getTime()).toBeLessThanOrEqual(soon.getTime());
+  });
+
+  it("se anulează la schimbarea parolei", async () => {
+    const setup = makeAuth();
+    const { account, device, secret } = await trusted(setup);
+    const { browser } = await signIn(setup, account);
+    await browser.post("/two-factor/verify-totp", { code: await freshCode(account, secret) });
+    const next = rand();
+    await browser.post("/change-password", {
+      currentPassword: account.password,
+      newPassword: next,
+    });
+    expect(await asksForCode(setup, { ...account, password: next }, device)).toBe(true);
+  });
+
+  it("se anulează la resetarea parolei", async () => {
+    const setup = makeAuth();
+    const { account, device } = await trusted(setup);
+    const browser = new Browser(setup);
+    await browser.post("/request-password-reset", { email: account.email });
+    const next = rand();
+    await browser.post("/reset-password", { token: setup.resetTokens.at(-1), newPassword: next });
+    expect(await asksForCode(setup, { ...account, password: next }, device)).toBe(true);
+  });
+
+  it("se anulează la «închide toate sesiunile»", async () => {
+    const setup = makeAuth();
+    const { account, device, secret } = await trusted(setup);
+    const { browser } = await signIn(setup, account);
+    await browser.post("/two-factor/verify-totp", { code: await freshCode(account, secret) });
+    expect((await browser.post("/revoke-sessions")).status).toBe(200);
+    expect(await asksForCode(setup, account, device)).toBe(true);
+  });
+
+  it("se anulează după dezactivare și reactivare", async () => {
+    const setup = makeAuth();
+    const { account, device, secret } = await trusted(setup);
+    const { browser } = await signIn(setup, account);
+    await browser.post("/two-factor/verify-totp", { code: await freshCode(account, secret) });
+    await browser.post("/two-factor/disable", {
+      password: account.password,
+      code: await freshCode(account, secret),
+    });
+    const start = await browser.post("/two-factor/enable", { password: account.password });
+    const next = totpSecretFromUri(start.body!["totpURI"] as string);
+    await browser.post("/two-factor/verify-totp", { code: totpCodeNow(next) });
+    expect(await asksForCode(setup, account, device)).toBe(true);
+  });
+});
+
+describe("cheia aplicației schimbată (sau copie restaurată cu altă cheie)", () => {
+  it("codul nu se poate verifica și se spune limpede, fără sesiune și fără să consume încercări", async () => {
+    const setup = makeAuth({ settings: { loginMaxAttempts: 2 } });
+    const { account, secret, backupCodes } = await enrolled(setup);
+    const other = makeAuth({ settings: { loginMaxAttempts: 2 } });
+    for (let i = 0; i < 4; i++) {
+      const { browser } = await signIn(other, account);
+      const reply =
+        i % 2 === 0
+          ? await browser.post("/two-factor/verify-totp", {
+              code: await freshCode(account, secret),
+            })
+          : await browser.post("/two-factor/verify-backup-code", { code: backupCodes[0] });
+      expect(reply.body).toMatchObject({ code: "TWO_FACTOR_UNREADABLE" });
+      expect(await browser.whoami()).toBeNull();
+    }
+    expect(other.events).toEqual([]);
+  });
+});

@@ -255,4 +255,76 @@ describe("AuthGuard", () => {
     for (let i = 0; i < 20; i++) await guard.checkVerifyEmail(null);
     await expect(guard.checkVerifyEmail(null)).rejects.toBeInstanceOf(RateLimitedError);
   });
+
+  it("al doilea factor: cel mult loginMaxAttempts încercări pe cont, numărate ÎNAINTE de verificare (și în paralel)", async () => {
+    const { guard } = setup({ loginMaxAttempts: 3 });
+    const results = await Promise.allSettled(
+      Array.from({ length: 12 }, (_, i) => guard.checkSecondFactor("A@x.test", `10.0.0.${i + 1}`)),
+    );
+    const passed = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    expect(passed.sort()).toEqual([1, 2, 3]);
+    for (const r of results) {
+      if (r.status === "rejected") expect(r.reason).toBeInstanceOf(RateLimitedError);
+    }
+  });
+
+  it("al doilea factor: ultimul eșec permis blochează contul (progresiv), de pe orice adresă", async () => {
+    let now = 1_000_000;
+    const guard = new AuthGuard(
+      new MemoryCounterStore(() => now),
+      authSettings({ loginMaxAttempts: 2, lockoutMinutes: 1, loginWindowMinutes: 1 }),
+    );
+    const failTwice = async () => {
+      const first = await guard.checkSecondFactor("a@x.test", "1.1.1.1");
+      expect(await guard.recordSecondFactorFailure("a@x.test", "1.1.1.1", first)).toEqual([]);
+      const second = await guard.checkSecondFactor("a@x.test", "1.1.1.1");
+      return guard.recordSecondFactorFailure("a@x.test", "1.1.1.1", second);
+    };
+    expect(await failTwice()).toEqual([{ kind: "account", lockoutMinutes: 1 }]);
+    await expect(guard.checkSecondFactor("a@x.test", "9.9.9.9")).rejects.toBeInstanceOf(
+      RateLimitedError,
+    );
+    now += 61_000;
+    expect(await failTwice()).toEqual([{ kind: "account", lockoutMinutes: 2 }]);
+  });
+
+  it("al doilea factor: succesul șterge încercările contului; alt cont nu e atins", async () => {
+    const { guard } = setup({ loginMaxAttempts: 2 });
+    for (let round = 0; round < 3; round++) {
+      expect(await guard.checkSecondFactor("a@x.test", "1.1.1.1")).toBe(1);
+      await guard.recordSecondFactorSuccess("a@x.test");
+    }
+    await guard.checkSecondFactor("a@x.test", "1.1.1.1");
+    await guard.checkSecondFactor("a@x.test", "1.1.1.1");
+    await expect(guard.checkSecondFactor("a@x.test", "1.1.1.1")).rejects.toBeInstanceOf(
+      RateLimitedError,
+    );
+    await expect(guard.checkSecondFactor("b@x.test", "1.1.1.1")).resolves.toBe(1);
+  });
+
+  it("al doilea factor: adresa se blochează la loginIpMaxAttempts eșecuri pe conturi diferite; fără IP nu există blocare pe adresă", async () => {
+    const { guard } = setup({ loginIpMaxAttempts: 3 });
+    const kinds: string[][] = [];
+    for (let i = 0; i < 3; i++) {
+      const attempt = await guard.checkSecondFactor(`u${i}@x.test`, "2.2.2.2");
+      const locks = await guard.recordSecondFactorFailure(`u${i}@x.test`, "2.2.2.2", attempt);
+      kinds.push(locks.map((l) => l.kind));
+    }
+    expect(kinds).toEqual([[], [], ["ip"]]);
+    await expect(guard.checkSecondFactor("nou@x.test", "2.2.2.2")).rejects.toBeInstanceOf(
+      RateLimitedError,
+    );
+    for (let i = 0; i < 4; i++) {
+      const attempt = await guard.checkSecondFactor(`n${i}@x.test`, null);
+      expect(await guard.recordSecondFactorFailure(`n${i}@x.test`, null, attempt)).toEqual([]);
+    }
+  });
+
+  it("al doilea factor: `unlock` ridică și blocarea lui", async () => {
+    const { guard } = setup({ loginMaxAttempts: 1 });
+    const attempt = await guard.checkSecondFactor("a@x.test", "1.1.1.1");
+    await guard.recordSecondFactorFailure("a@x.test", "1.1.1.1", attempt);
+    await guard.unlock("A@x.test");
+    await expect(guard.checkSecondFactor("a@x.test", "1.1.1.1")).resolves.toBe(1);
+  });
 });

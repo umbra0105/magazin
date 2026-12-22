@@ -7,6 +7,14 @@ import { RateLimitedError, type AuthGuard } from "./auth-guard";
 import { resolveClientIp } from "./client-ip";
 import { hashPassword, isPasswordWorkSaturated, verifyPassword } from "./password";
 import type { AuthSecondaryStorage } from "./redis-storage";
+import {
+  TWO_FACTOR_CLOSED_PATHS,
+  TWO_FACTOR_HASHING_PATHS,
+  mayCreateSession,
+  revokeTrustedDevices,
+  twoFactorPlugins,
+  type TwoFactorEvent,
+} from "./two-factor";
 
 export type AuthSettings = SettingGroupValue<"auth">;
 
@@ -21,6 +29,12 @@ export interface AuthEmailSender {
   sendVerification(data: { userId: string; email: string; name: string }): Promise<void>;
   /** `token` e tokenul de resetare al Better Auth (1h, unică folosință). */
   sendPasswordReset(data: { email: string; name: string; token: string }): Promise<void>;
+  /** Contul s-a blocat după prea multe coduri greșite la al doilea factor. */
+  sendTwoFactorLockAlert?(data: {
+    email: string;
+    name: string;
+    lockoutMinutes: number;
+  }): Promise<void>;
 }
 
 export interface CreateAuthDeps {
@@ -43,6 +57,12 @@ export interface CreateAuthDeps {
   }) => Promise<void> | void;
   /** Trimiterea emailurilor (coadă) se leagă în punctul de emailuri; până atunci lipsește. */
   email?: AuthEmailSender;
+  /** Numele magazinului, arătat în aplicația de autentificare. Lipsă = adresa magazinului. */
+  totpIssuer?: () => Promise<string>;
+  /** `auth.requireAdminTwoFactor`, citit la momentul cererii. Lipsă = oprit. */
+  isTwoFactorRequired?: () => Promise<boolean>;
+  /** Evenimentele 2FA, pentru jurnal; nu primesc coduri, secrete sau adrese IP. */
+  onTwoFactorEvent?: (event: TwoFactorEvent) => Promise<void> | void;
 }
 
 const DAY_SECONDS = 24 * 60 * 60;
@@ -60,7 +80,8 @@ const emailOf = (body: unknown): string | null => {
 };
 
 /** Rutele care cheamă argon2: la coadă plină se refuză imediat (429). */
-const HASHING_PATHS = new Set([
+const HASHING_PATHS = new Set<string>([
+  ...TWO_FACTOR_HASHING_PATHS,
   "/sign-in/email",
   "/sign-up/email",
   "/reset-password",
@@ -95,12 +116,37 @@ export function createAuth(deps: CreateAuthDeps) {
     verification: { storeIdentifier: "hashed" },
     // Pagina de eroare a Better Auth afișează (în dezvoltare) sau pune în adresă (în producție) text din cerere, pe
     // originea magazinului (C-20). Nu o folosim: erorile se afișează în formularele proprii.
-    disabledPaths: ["/error"],
+    disabledPaths: ["/error", ...TWO_FACTOR_CLOSED_PATHS],
+    plugins: twoFactorPlugins({
+      db: deps.db,
+      guard: deps.guard,
+      trustedProxyHops: settings.trustedProxyHops,
+      issuer: deps.totpIssuer ?? (async () => new URL(deps.appUrl).host),
+      isRequired: deps.isTwoFactorRequired ?? (async () => false),
+      onEvent: deps.onTwoFactorEvent ?? (() => undefined),
+      sendLockAlert: async (data) => {
+        await email?.sendTwoFactorLockAlert?.(data);
+      },
+    }),
+    // Sesiune refuzată implicit pentru un cont cu 2FA, pe orice cale care nu e în lista din `two-factor.ts`.
+    databaseHooks: {
+      session: {
+        create: {
+          before: async (session, context) => {
+            if (!(await mayCreateSession(deps.db, session.userId, context?.path))) return false;
+            return undefined;
+          },
+        },
+      },
+    },
     emailAndPassword: {
       enabled: true,
       minPasswordLength: settings.minPasswordLength,
       requireEmailVerification: settings.requireEmailVerification,
       revokeSessionsOnPasswordReset: true,
+      onPasswordReset: async ({ user }) => {
+        await revokeTrustedDevices(deps.db, user.id);
+      },
       password: { hash: hashPassword, verify: verifyPassword },
       // Resetarea: tokenul Better Auth (stocat în `verification`, se șterge la folosire = unică folosință).
       resetPasswordTokenExpiresIn: settings.passwordResetMinutes * 60,
