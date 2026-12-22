@@ -5,9 +5,10 @@ import { AuditService } from "../audit/audit-service";
 import { createPrismaAuditStore } from "../audit/prisma-store";
 import { createOwnerSchema, loadMinPasswordLength } from "./create-admin";
 import { hashPassword } from "./password";
+import { revokeTrustedDevices } from "./two-factor";
 import type { AuthSecondaryStorage } from "./redis-storage";
 
-type Db = Pick<PrismaClient, "user" | "account" | "session" | "auditLog" | "setting">;
+type Db = Pick<PrismaClient, "user" | "account" | "session" | "auditLog" | "setting" | "twoFactor">;
 
 export const SET_PASSWORD_REASON = "schimbare din CLI";
 
@@ -63,6 +64,7 @@ export async function setAccountPassword(
     data: { password: await hashPassword(password.data) },
   });
   await db.session.deleteMany({ where: { userId: user.id } });
+  await revokeTrustedDevices(db, user.id);
 
   await new AuditService(createPrismaAuditStore(db)).record({
     actorId: "cli",

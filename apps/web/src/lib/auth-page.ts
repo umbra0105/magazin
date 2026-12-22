@@ -16,7 +16,9 @@ export async function readNextPath(searchParams: SearchParams): Promise<string |
 /** Un utilizator deja autentificat nu are ce căuta pe paginile de autentificare. */
 export async function redirectIfSignedIn(nextPath: string | null): Promise<void> {
   const resolution = await getCurrentResolution();
-  if (resolution.status === "ok") redirect(nextPath ?? "/cont");
+  if (resolution.status === "ok" || resolution.status === "two-factor-setup-required") {
+    redirect(nextPath ?? "/cont");
+  }
 }
 
 /** Sufixul `?next=…` pentru linkurile dintre paginile de autentificare. */

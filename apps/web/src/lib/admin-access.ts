@@ -5,9 +5,16 @@ import { LOGIN_PATH, safeNextPath } from "./route-guard";
 /** Valoarea parametrului `?sesiune=` care face pagina de autentificare să spună „Sesiunea a expirat”. */
 export const SESSION_EXPIRED_PARAM = "expirata";
 
+/** Pagina unde un administrator configurează 2FA când e obligatorie (în afara cadrului admin, ca să nu se redirecționeze în buclă). */
+export const TWO_FACTOR_SETUP_PATH = "/admin/doi-pasi";
+
 export type AdminAccessDecision =
   | { kind: "allow"; subject: PermissionSubject }
-  | { kind: "redirect"; location: string; reason: "no-session" | "session-expired" }
+  | {
+      kind: "redirect";
+      location: string;
+      reason: "no-session" | "session-expired" | "two-factor-setup";
+    }
   | { kind: "denied"; reason: "no-admin-access" };
 
 /**
@@ -39,6 +46,9 @@ export function decideAdminAccess(
       reason: "session-expired",
       location: login([`sesiune=${SESSION_EXPIRED_PARAM}`, nextParam]),
     };
+  }
+  if (resolution.status === "two-factor-setup-required") {
+    return { kind: "redirect", reason: "two-factor-setup", location: TWO_FACTOR_SETUP_PATH };
   }
   if (!hasAdminAccess(resolution.subject)) {
     return { kind: "denied", reason: "no-admin-access" };

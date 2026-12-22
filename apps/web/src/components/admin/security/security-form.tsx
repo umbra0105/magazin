@@ -81,6 +81,9 @@ function Form({ sections }: { sections: SectionData[] }) {
           setSaved(form);
           setStatus(result.changed > 0 ? m.saved : m.nothingChanged);
           router.refresh();
+        } else if ("needsTwoFactor" in result) {
+          setErrors({});
+          setProblem(m.twoFactorFirst);
         } else {
           setErrors(result.errors as Errors);
           setProblem(m.fixErrors);

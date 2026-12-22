@@ -12,7 +12,10 @@ import { digitalRo } from "./digital-ro";
 import { adminInvoicingRo } from "./admin-invoicing-ro";
 import { adminReturnsRo } from "./admin-returns-ro";
 import { adminLoyaltyRo } from "./admin-loyalty-ro";
+import { adminAuditRo } from "./admin-audit-ro";
+import { adminQueuesRo } from "./admin-queues-ro";
 import { adminSecurityRo } from "./admin-security-ro";
+import { twoFactorAccountRo, twoFactorLoginRo } from "./two-factor-ro";
 import { adminOnboardingRo } from "./admin-onboarding-ro";
 import { adminSystemRo } from "./admin-system-ro";
 import { installRo } from "./install-ro";
@@ -76,6 +79,7 @@ export const ro = {
     loading: "Se încarcă…",
   },
   auth: {
+    twoFactor: twoFactorLoginRo,
     common: {
       email: "Email",
       password: "Parolă",
@@ -197,6 +201,9 @@ export const ro = {
     orders: adminOrdersRo,
     /** Livrare și AWB (Faza 12): textele stau în `admin-shipping-ro.ts`. */
     security: adminSecurityRo,
+    twoFactor: twoFactorAccountRo,
+    journal: adminAuditRo,
+    queues: adminQueuesRo,
     onboarding: adminOnboardingRo,
     system: adminSystemRo,
     shipping: adminShippingRo,
@@ -304,6 +311,7 @@ export const ro = {
       settings: "Setări",
       system: "Sistem",
       updates: "Actualizări",
+      queues: "Cozi de lucru",
       users: "Utilizatori",
       roles: "Roluri",
       audit: "Jurnal de audit",
@@ -880,6 +888,7 @@ export const ro = {
     userMenu: {
       button: "Meniul utilizatorului",
       account: "Contul meu",
+      twoFactor: "Securitatea contului",
       theme: "Aspect",
       signOut: "Deconectare",
       signingOut: "Se deconectează…",

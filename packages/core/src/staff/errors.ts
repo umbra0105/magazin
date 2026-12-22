@@ -6,6 +6,8 @@ export type StaffErrorCode =
   | "STAFF_OWNER_PROTECTED"
   | "STAFF_ROLE_NOT_GRANTABLE"
   | "STAFF_LAST_OWNER"
+  | "STAFF_TWO_FACTOR_SELF"
+  | "STAFF_TWO_FACTOR_NOT_ACTIVE"
   | "STAFF_SESSIONS_UNAVAILABLE"
   | "ROLE_NOT_FOUND"
   | "ROLE_SYSTEM"
@@ -22,6 +24,9 @@ const MESSAGES: Record<StaffErrorCode, string> = {
   STAFF_OWNER_PROTECTED: "Doar un Owner poate acorda rolul Owner sau modifica un cont Owner.",
   STAFF_ROLE_NOT_GRANTABLE: "Nu poți acorda sau scoate un rol cu drepturi pe care nu le ai.",
   STAFF_LAST_OWNER: "Magazinul trebuie să aibă cel puțin un Owner.",
+  STAFF_TWO_FACTOR_SELF:
+    "Pentru contul tău, dezactivează autentificarea în doi pași din «Contul meu».",
+  STAFF_TWO_FACTOR_NOT_ACTIVE: "Contul nu are autentificarea în doi pași activă.",
   STAFF_SESSIONS_UNAVAILABLE:
     "Sesiunile contului nu au putut fi închise, deci nu s-a schimbat nimic. Încearcă din nou.",
   ROLE_NOT_FOUND: "Rolul nu există.",

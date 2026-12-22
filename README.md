@@ -95,6 +95,7 @@ Toate scripturile din rădăcină merg la fel cu `pnpm <script>` și cu `npm run
 | `pnpm dev:age-session <email> <ore>`                   | DOAR dezvoltare: îmbătrânește sesiunile unui utilizator (test expirare admin); refuză în producție                                           |
 | `pnpm rbac:revoke <rol> <permisiune> [--apply]`        | scoate explicit o permisiune dintr-un rol (simulare fără `--apply`)                                                                          |
 | `pnpm admin:set-password <email>`                      | schimbă parola unui cont (recuperare când emailul nu e configurat)                                                                           |
+| `pnpm admin:reset-2fa <email>`                         | scoate autentificarea în doi pași de pe un cont (telefon și coduri de rezervă pierdute)                                                      |
 | `pnpm cli:tty-test`                                    | verifică terminalul: tastele ajung la CLI și nu se afișează                                                                                  |
 
 ### Emailuri și worker

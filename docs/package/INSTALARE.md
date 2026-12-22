@@ -106,6 +106,20 @@ După finalizare poți șterge linia `INSTALL_CODE` din `docker/.env`.
 - «Setări» → «Securitate» arată `Proxy-uri de încredere = 1`, fără avertisment.
 - Fișierele încărcate (imagini, documente) stau pe volumul `storage_data`, nu într-un bucket; trec și prin `backup.sh`.
 
+### Autentificarea în doi pași: dacă ai pierdut telefonul
+
+În administrare, «Contul meu» → «Autentificare în doi pași» o activezi cu o aplicație de autentificare; păstrează codurile de rezervă în alt loc decât telefonul. Dacă pierzi telefonul:
+
+1. la autentificare alegi «Folosește un cod de rezervă»;
+2. fără coduri de rezervă, un Owner (sau, pentru conturi care nu sunt Owner, cine administrează utilizatorii) o resetează din «Setări» → «Utilizatori»;
+3. ultimul Owner blocat rulează pe server, din folderul instalării:
+
+```bash
+docker compose -f docker/docker-compose.prod.yml run --rm migrate node --import tsx /app/packages/core/scripts/admin-reset-2fa.ts adresa@exemplu.ro
+```
+
+Comanda scoate 2FA de pe cont, închide sesiunile lui și lasă un rând în jurnal; parola rămâne aceeași. Aceeași comandă se folosește dacă `APP_KEY` s-a schimbat sau ai restaurat o copie fără cheia ei: secretele 2FA nu mai pot fi citite («datele nu se pot citi») și trebuie resetate.
+
 ## 7. Ce NU face acest pachet
 
 Instalarea cronometrată pe un VPS gol, conducta de imagini per client cu registru privat, copia zilnică în afara serverului și monitorizarea de uptime sunt în Faza 21.

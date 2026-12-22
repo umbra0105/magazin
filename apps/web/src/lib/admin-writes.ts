@@ -29,6 +29,9 @@ export function getAdminWrites(): AdminWrites {
     flags: getFeatureFlags(),
     branding: getBranding(),
     integrations: new IntegrationService(createPrismaIntegrationStore(getDb()), loadEnv().APP_KEY),
+    twoFactorActive: async (userId) =>
+      (await getDb().user.findUnique({ where: { id: userId }, select: { twoFactorEnabled: true } }))
+        ?.twoFactorEnabled === true,
     invalidate: (tags) => {
       for (const tag of tags) revalidateTag(tag);
     },

@@ -28,8 +28,13 @@ const LEGAL_PREVIEW = "apps/web/src/app/(preview)/admin/previzualizare/pagini-le
 const IMPORT_AREA = "apps/web/src/app/(admin)/admin/produse/import/";
 /** Conturile și rolurile: orice pagină de acolo cere `users.manage`. */
 const STAFF_AREA = /^apps\/web\/src\/app\/\(admin\)\/admin\/setari\/(utilizatori|roluri)\//;
-/** Singura pagină sub `/admin` care nu cere acces: acceptarea invitației (autorizată de jetonul din adresă). */
+/** Singura pagină sub `/admin` care nu cere sesiune: acceptarea invitației (autorizată de jetonul din adresă). */
 const PUBLIC_ADMIN_PAGE = "apps/web/src/app/(auth)/admin/invitatie/[token]/page.tsx";
+/**
+ * Configurarea 2FA obligatorie (Faza 20c): în afara cadrului păzit, fiindcă `requireAdmin` trimite chiar aici. Își
+ * verifică singură starea sesiunii (test mai jos).
+ */
+const TWO_FACTOR_PAGE = "apps/web/src/app/(auth)/admin/doi-pasi/page.tsx";
 
 export function findPageGuardViolations(files: readonly SourceFile[]): string[] {
   const problems: string[] = [];
@@ -111,13 +116,19 @@ describe("paginile de admin își verifică accesul (sursa reală)", () => {
     expect(findPageGuardViolations(pages)).toEqual([]);
   });
 
-  it("în afara zonei păzite, sub /admin există doar pagina de acceptare a invitației", () => {
+  it("configurarea 2FA cere o sesiune care are chiar de configurat, altfel trimite mai departe", () => {
+    const code = readFileSync(join(root, TWO_FACTOR_PAGE), "utf8");
+    expect(code).toMatch(/await getCurrentResolution\(\)/);
+    expect(code).toMatch(/status !== "two-factor-setup-required"\)\s*\{\s*redirect\(/);
+  });
+
+  it("în afara zonei păzite, sub /admin există doar invitația și configurarea 2FA", () => {
     const all: string[] = [];
     walk(join(root, "apps", "web", "src", "app"), all);
     const outside = all
       .map((full) => relative(root, full).split(sep).join("/"))
       .filter((path) => path.includes("/admin/") && !ADMIN_PAGES.test(path));
-    expect(outside).toEqual([PUBLIC_ADMIN_PAGE]);
+    expect(outside.sort()).toEqual([TWO_FACTOR_PAGE, PUBLIC_ADMIN_PAGE]);
   });
 
   it("paginile de utilizatori și roluri cer users.manage", () => {

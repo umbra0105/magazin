@@ -131,3 +131,25 @@ sursa celor opt rămâne avizul GitHub din tabel. Versiunea 15.5.31 este ultima 
 `postcss` 8.4.31 (adus de `next`; avizele lui se reevaluează la trecerea la `next` 16), `eslint-config-next`, `@next/eslint-plugin-next`,
 `@sentry/nextjs`, `vite`, `vitest`, `prisma`, `mysql2`, `deepmerge-ts`, `effect`, `fast-uri`, `cross-spawn`, `glob`, `minimatch`, `semver`:
 neatinse, cu verdictele din tabelul de la început.
+
+## Dependență nouă: `uqr` (Faza 20c, 2026-12-22)
+
+Aprobată de utilizator în promptul fazei («o singură dependență nouă, o bibliotecă de coduri QR»). Folosită doar pe server, la
+configurarea 2FA, ca să deseneze codul QR cu adresa `otpauth://`; nimic nu pleacă din magazin.
+
+| Câmp                | Valoare                                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| Nume și versiune    | `uqr` **0.1.3** (versiune fixată, fără `^`), în `apps/web`                                           |
+| Licență             | MIT                                                                                                  |
+| Sursă               | `github.com/unjs/uqr` (întreținători `pi0`, `antfu`); publicată la 2026-04-03                        |
+| Dependențe proprii  | niciuna                                                                                              |
+| Mărime despachetată | 79 278 de octeți                                                                                     |
+| Scripturi de instalare | niciunul                                                                                          |
+| Rețea               | niciun apel (cod de calcul; verificat în `dist/`)                                                    |
+| Ce aduce            | `encode` (matricea codului) și randare SVG / text                                                    |
+
+`pnpm-lock.yaml` a fost produs într-un container `node:24.21.0-bookworm-slim`, cu repo-ul montat doar pentru citire
+(`pnpm install --lockfile-only --ignore-scripts`); diferența față de lockfile-ul dinainte e doar `uqr@0.1.3` (8 linii), cu
+integritatea identică cu cea din registru. Local s-a instalat cu `pnpm install --frozen-lockfile`.
+
+Cealaltă candidată: `qrcode-generator` 2.0.4 (MIT, fără dependențe, 555 539 de octeți), respinsă pentru mărime.

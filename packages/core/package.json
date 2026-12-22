@@ -15,6 +15,7 @@
     "rbac:revoke": "tsx scripts/rbac-revoke.ts",
     "admin:create": "tsx scripts/admin-create.ts",
     "admin:set-password": "tsx scripts/admin-set-password.ts",
+    "admin:reset-2fa": "tsx scripts/admin-reset-2fa.ts",
     "cli:tty-test": "tsx scripts/tty-test.ts"
   },
   "dependencies": {

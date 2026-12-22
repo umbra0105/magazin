@@ -46,6 +46,20 @@ export const revokeUserAccess = withPermission(
   { action: "user.access.revoke", entity: "user" },
 );
 
+export const resetUserTwoFactor = withPermission(
+  "users.manage",
+  async (input: unknown, subject) => {
+    try {
+      const parsed = z.object({ userId: id }).parse(input);
+      await getStaffService().resetTwoFactor(subject, parsed.userId);
+      return done();
+    } catch (error) {
+      return staffFailure(error);
+    }
+  },
+  { action: "auth.two_factor.reset", entity: "user" },
+);
+
 export const createInvitation = withPermission(
   "users.manage",
   async (input: unknown, subject) => {

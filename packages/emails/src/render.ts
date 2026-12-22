@@ -13,6 +13,7 @@ export interface RenderedEmail {
 export type EmailContent =
   | { kind: "verify-email"; name: string; link: string; validForHours: number }
   | { kind: "reset-password"; name: string; link: string; validForMinutes: number }
+  | { kind: "two-factor-lock"; name: string; lockoutMinutes: number; link: string }
   | { kind: "back-in-stock"; productTitle: string; variantLabel: string | null; link: string };
 
 /** Subiectul și previzualizarea stau pe o singură linie, indiferent ce conține titlul produsului. */
@@ -49,6 +50,23 @@ function propsFor(theme: EmailTheme, content: EmailContent): ActionEmailProps {
         ignoreNotice: m.common.ignoreNotice,
         footer,
       };
+    case "two-factor-lock":
+      return {
+        theme,
+        preview: m.twoFactorLock.preview,
+        heading: m.twoFactorLock.heading,
+        greeting: m.common.greeting(content.name),
+        paragraphs: [
+          m.twoFactorLock.intro(theme.storeName),
+          m.twoFactorLock.locked(content.lockoutMinutes),
+          m.twoFactorLock.notYou,
+        ],
+        buttonLabel: m.twoFactorLock.button,
+        link: content.link,
+        linkFallback: m.common.linkFallback,
+        ignoreNotice: m.twoFactorLock.ignoreNotice,
+        footer,
+      };
     case "back-in-stock":
       return {
         theme,
@@ -74,6 +92,8 @@ function subjectFor(theme: EmailTheme, content: EmailContent): string {
       return m.verifyEmail.subject(theme.storeName);
     case "reset-password":
       return m.resetPassword.subject(theme.storeName);
+    case "two-factor-lock":
+      return m.twoFactorLock.subject(theme.storeName);
     case "back-in-stock":
       return m.backInStock.subject(oneLine(theme.storeName), oneLine(content.productTitle));
   }

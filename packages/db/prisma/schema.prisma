@@ -17,6 +17,9 @@ model User {
   updatedAt           DateTime                @updatedAt
   sessions            Session[]
   accounts            Account[]
+  /// Faza 20c: autentificarea în doi pași (doar conturile de administrare).
+  twoFactorEnabled    Boolean                 @default(false)
+  twoFactor           TwoFactor?
   roles               UserRole[]
   mediaUploads        Media[]
   productImports      ProductImport[]
@@ -116,6 +119,26 @@ model Account {
 
   @@index([userId])
   @@map("account")
+}
+
+/// Faza 20c: 2FA (pluginul `twoFactor` din better-auth), un rând pe cont. `secret` și `backupCodes` sunt CRIPTATE de plugin cu
+/// cheia derivată din APP_KEY; nu se citesc în afara autentificării și nu ajung în loguri, audit sau răspunsuri.
+model TwoFactor {
+  id                      String    @id
+  userId                  String    @unique
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secret                  String
+  backupCodes             String
+  /// false = configurare începută și neconfirmată cu un cod.
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+  /// Ultimul pas TOTP folosit: un cod (sau unul mai vechi) nu mai trece a doua oară.
+  lastTotpStep            BigInt?
+  /// Dispozitivele de încredere create înainte de acest moment nu mai sunt acceptate.
+  trustValidFrom          DateTime  @default(now())
+
+  @@map("two_factor")
 }
 
 model Verification {

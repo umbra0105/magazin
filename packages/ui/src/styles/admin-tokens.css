@@ -33,6 +33,9 @@ html:has([data-preview-banner]) {
 [data-surface="admin"] {
   /* ── Suprafețe ── */
   --surface-page: light-dark(#ffffff, #121315);
+  /* codul QR rămâne negru pe alb în ambele teme: altfel telefonul nu îl citește sigur */
+  --qr-bg: #ffffff;
+  --qr-fg: #000000;
   --surface-canvas: light-dark(#ffffff, #121315);
   --surface-subtle: light-dark(#f9f9f9, #1a1b1e);
   --surface-hover: light-dark(#f2f2f2, #242529);

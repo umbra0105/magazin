@@ -1,6 +1,7 @@
 import { UnrecoverableError } from "bullmq";
 import {
   buildProductLink,
+  buildPasswordRecoveryLink,
   buildResetPasswordLink,
   buildVerifyEmailLink,
   openEmailPayload,
@@ -10,7 +11,7 @@ import {
   type MailerConfig,
   type SealedEmailJob,
 } from "@ecom/core";
-import { renderEmail, type EmailTheme } from "@ecom/emails";
+import { renderEmail, type EmailContent, type EmailTheme } from "@ecom/emails";
 
 export interface OutgoingMessage {
   from: { name: string; address: string };
@@ -89,6 +90,22 @@ const linkFor = (payload: TokenPayload, appUrl: string): string =>
   payload.kind === "verify-email"
     ? buildVerifyEmailLink(appUrl, payload.token)
     : buildResetPasswordLink(appUrl, payload.token);
+
+type AccountPayload = Extract<
+  EmailPayload,
+  { kind: "verify-email" | "reset-password" | "two-factor-lock" }
+>;
+
+function contentFor(payload: AccountPayload, link: string): EmailContent {
+  const { name } = payload;
+  if (payload.kind === "verify-email") {
+    return { kind: payload.kind, name, link, validForHours: payload.validForHours };
+  }
+  if (payload.kind === "reset-password") {
+    return { kind: payload.kind, name, link, validForMinutes: payload.validForMinutes };
+  }
+  return { kind: payload.kind, name, link, lockoutMinutes: payload.lockoutMinutes };
+}
 
 /**
  * Procesorul joburilor de email. Reguli de confidențialitate:
@@ -239,8 +256,15 @@ export function createEmailProcessor(deps: EmailProcessorDeps) {
       return;
     }
 
-    const link = linkFor(payload, deps.appUrl);
-    const secrets = [payload.token, link, payload.to, payload.name];
+    const link =
+      payload.kind === "two-factor-lock"
+        ? buildPasswordRecoveryLink(deps.appUrl)
+        : linkFor(payload, deps.appUrl);
+    const secrets = [
+      ...(payload.kind === "two-factor-lock" ? [] : [payload.token, link]),
+      payload.to,
+      payload.name,
+    ];
     try {
       const mailer = await deps.loadMailer();
       if (!mailer) {
@@ -248,17 +272,7 @@ export function createEmailProcessor(deps: EmailProcessorDeps) {
         throw new UnrecoverableError("EMAIL_NOT_CONFIGURED");
       }
       const theme = await deps.loadTheme();
-      const rendered = await renderEmail(
-        theme,
-        payload.kind === "verify-email"
-          ? { kind: payload.kind, name: payload.name, link, validForHours: payload.validForHours }
-          : {
-              kind: payload.kind,
-              name: payload.name,
-              link,
-              validForMinutes: payload.validForMinutes,
-            },
-      );
+      const rendered = await renderEmail(theme, contentFor(payload, link));
       secrets.push(rendered.html, rendered.text);
       await deps.sendMail(mailer, {
         from: { name: mailer.fromName, address: mailer.fromAddress },

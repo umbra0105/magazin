@@ -10,3 +10,7 @@ export * from "./create-admin";
 export * from "./set-password";
 export * from "./retention";
 export * from "./deployment-warnings";
+export * from "./two-factor";
+export * from "./two-factor-audit";
+export * from "./totp";
+export * from "./two-factor-reset";

@@ -1,5 +1,15 @@
 # Jurnal de progres
 
+## 2026-12-22 · Sesiunea 69 · Faza 20c (modul B, ramura `faza-20c`) — 2FA, jurnalul de audit, panoul de cozi
+
+**Înregistrarea 20c e îmbinată (fapte verificate cu `git` și `gh`):** PR #76 (`umbra0105-patch-21`) e în `main` la `f2af3e67`.
+
+**Pornirea (verificată):** `main` curat la `f2af3e67`, CI pe `main` verde (rularea 51098296230); niciun PR deschis; nicio ramură `faza-20c` local sau pe origin; `PHASE_MODES` are `"20c": "B"`; `docs/AUTONOM-APROBARI.md` are «în așteptare» (nu se atinge de către agent); `STOP.txt` lipsește; containerele de dezvoltare sunt sănătoase. **Nicio comandă către `ecom`** (nici `db:backup`, pe care îl rulează utilizatorul înainte de migrare); bazele de probă au «test» sau «probe» în nume și se șterg la final. Serverul de dezvoltare al utilizatorului rulează pe portul 3000 și nu se atinge.
+
+**Ce s-a făcut:** 2FA pentru administratori (nucleu, comutator obligatoriu, recuperare în trei feluri, ecrane, E2E), jurnalul de audit ca ecran, panoul de cozi cu reîncercare doar la imagini. Migrație aditivă `20261222120000_admin_two_factor` (neaplicată pe `ecom`), o singură dependență nouă (`uqr` 0.1.3). Documente: `SECURITATE-2FA.md`, `COZI.md`, `VERIFICARI.md` «Faza 20c»; 4 observații S3 în `FINISAJE.md`. Un test de arhitectură din Faza 19 (grupul «Sistem» avea un singur ecran) primește al doilea ecran, cu lista în continuare exactă.
+
+**De unde reiau:** Aprobarea e pe `main` (PR #78, `2bb2dff5`: «aprobat, 2026-12-22, verificare manuală amânată pentru luna de test»); `main` e adus în ramură (`5e06b7dc`, diferența: doar `docs/AUTONOM-APROBARI.md`). Urmează `verify:full`, push, CI și `gate:merge -- --faza 20c`. După îmbinare: utilizatorul aplică migrația pe `ecom` (`db:backup`, `db:migrate`) și repornește serverul de dezvoltare.
+
 ## 2026-12-22 · Sesiunea 68 · Înregistrarea Fazei 20c (modul B, ramura umbra0105-patch-21)
 
 **Închiderea `ci-limita-integrare` (fapte verificate cu `git`, `gh`, `local-data/gate/verificare.json` și sesiunea mini-fazei):** utilizatorul a scris «Am verificat, continuă. CI e verde.», iar poarta a îmbinat PR #75 (`faza-ci-limita-integrare`, vârful `a91a298b`) în `main` la `91cbac2f` (`mergedAt` 2026-12-22 13:13:00Z; doi părinți: `73e8a908` și `a91a298b`). Etichetele adnotate `pre-faza-ci-limita-integrare` (pe `73e8a908`) și `faza-ci-limita-integrare-completa` (pe `91cbac2f`) sunt pe origin. `verify:full` pe codul final (`headSha` `a91a298b`): unitare 6546, integrare 4664 pe `ecom_test` și 4664 pe baza doar migrată, E2E 844; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 16 verificări verzi; CI pe `main` la `91cbac2f` (rularea 51066365860): 8 din 8 joburi verzi. **Jobul `integration`** (limita nouă: 25 de minute): 12 min 20 s (rularea de PR) și 10 min 44 s (rularea de push) pe PR #75, 10 min 15 s pe `main`.

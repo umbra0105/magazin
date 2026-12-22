@@ -39,6 +39,47 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 20c — 2FA pentru administratori, jurnalul de audit și panoul de cozi
+
+**Verificarea manuală e amânată pentru luna de test** (decizia utilizatorului, 2026-12-22, în `docs/AUTONOM-APROBARI.md`). Pașii de mai jos rămân «de verificat»: faza a fost îmbinată pe baza testelor automate.
+
+**Pornire (în ordine, într-un terminal PowerShell în folderul proiectului).** Oprește întâi serverul de dezvoltare (Ctrl+C în terminalul lui) și workerul, dacă îl rulezi separat. Copia de siguranță:
+
+```powershell
+npm.cmd run db:backup
+```
+
+Migrația (doar aditivă; SQL-ul e în `docs/SECURITATE-2FA.md` §3). Dacă întreabă dacă să șteargă sau să reseteze baza, răspunzi **Nu** și te oprești.
+
+```powershell
+npm.cmd run db:migrate
+```
+
+Serverul (workerii pornesc în el; dacă rulezi separat `npm.cmd run worker`, repornește-l și pe el):
+
+```powershell
+npm.cmd run dev:web
+```
+
+Adresa: `http://localhost:3000`. Ai nevoie de o aplicație de autentificare pe telefon (Google Authenticator, Microsoft Authenticator sau 1Password).
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | Ca proprietar: meniul contului (dreapta sus) → «Securitatea contului». Scrie parola → «Configurează» → scanează codul QR cu telefonul → scrie codul de 6 cifre → «Activează». Rezultat: apar 10 coduri de rezervă (notează-le), insigna e «Activă»; după «Am păstrat codurile» nu mai apar nicăieri. | Esențial | de verificat |
+| 2 | Deconectează-te și intră din nou. Rezultat: după parolă se cere codul; un cod greșit e refuzat, cel din telefon te duce în admin. | Esențial | de verificat |
+| 3 | Deconectează-te, intră cu parola, alege «Folosește un cod de rezervă» și folosește unul. Apoi repetă cu ACELAȘI cod. Rezultat: prima dată intri, a doua oară e refuzat. | Esențial | de verificat |
+| 4 | La conectare bifează «Ține minte dispozitivul 30 de zile», apoi deconectează-te și intră iar: nu se mai cere codul. Apoi «Securitatea contului» → «Închide toate sesiunile» și intră din nou: codul se cere iar. | Dacă ai timp | de verificat |
+| 5 | «Setări» → «Utilizatori» → «Invită un coleg» cu rolul Manager. Deschide linkul din email (`http://localhost:8025`) într-o fereastră privată și creează contul. Dacă emailul nu apare acolo, `npm.cmd run dev:mail` îndreaptă emailul de dezvoltare spre Mailpit (înlocuiește setările SMTP din dev). | Esențial | de verificat |
+| 6 | Ca proprietar: «Setări» → «Securitate» → bifează «Obligatorie pentru toți administratorii» → «Salvează». În fereastra privată, ca Manager, scrie în bară `localhost:3000/admin/produse`, apoi `localhost:3000/admin/comenzi`. Rezultat: de fiecare dată ajungi la «Configurează autentificarea în doi pași». După configurare intri în admin, iar în «Securitatea contului» nu există «Dezactivează». | Esențial | de verificat |
+| 7 | Cu comutatorul încă pornit, într-o altă fereastră privată, intră cu un cont de client al magazinului. Rezultat: nimic nou, doar parola. Apoi **debifează comutatorul și «Salvează»**. | Esențial | de verificat |
+| 8 | Ca proprietar: «Setări» → «Utilizatori» → rândul Managerului («2FA activă») → «Resetează 2FA» → confirmă. Rezultat: în fereastra privată, la reîncărcare, Managerul e scos din cont și intră doar cu parola. | Esențial | de verificat |
+| 9 | Recuperarea de pe server: activează din nou 2FA pe contul de Manager, apoi rulează `npm.cmd run admin:reset-2fa -- adresa-managerului` (cu adresa lui). Rezultat: «Autentificarea în doi pași a fost scoasă de pe …»; Managerul intră doar cu parola. | Esențial | de verificat |
+| 10 | Ca proprietar: meniu → «Jurnal de audit». Rezultat: apar `auth.two_factor.enabled`, `auth.two_factor.backup_code_used`, `auth.two_factor.reset`; filtrează după «Cine» și deschide «Detalii». Nu se vede niciun secret sau cod de rezervă. | Esențial | de verificat |
+| 11 | Ca Manager. Rezultat: în meniu nu există «Jurnal de audit» și nici «Sistem»; adresele `localhost:3000/admin/jurnal` și `localhost:3000/admin/sistem/cozi` duc la «Acces interzis». | Esențial | de verificat |
+| 12 | Ca proprietar: «Sistem» → «Cozi de lucru». Apoi, într-un al doilea terminal, `npm.cmd run dev:queue-fail` (pune o lucrare care nu poate reuși; nu atinge date sau fișiere) și apasă «Reîncarcă» în pagină. Rezultat: la «Imagini din bibliotecă» apare `media-proba-…`, motiv `UNEXPECTED`. | Esențial | de verificat |
+| 13 | La lucrarea de probă apasă «Reîncearcă» → «Reîncearcă acum», apoi «Reîncarcă». Rezultat: mesaj de confirmare; lucrarea se întoarce la «eșuate» cu 2 încercări (a rulat încă o dată). La «Emailuri», «Facturare», «Notificări de plată» și importuri nu există buton și scrie de ce. | Esențial | de verificat |
+| 14 | Fereastră îngustă (ca un telefon) și tema închisă: «Securitatea contului», «Jurnal de audit», «Cozi de lucru». Rezultat: se citesc fără derulare pe orizontală. | Dacă ai timp | de verificat |
+
 ## Mini-faza `actualizare-next` — `next` 15.5.28 → 15.5.31
 
 **Pornire (obligatoriu, `next` s-a schimbat):** oprește serverul de dezvoltare (Ctrl+C în terminalul lui) și workerul, apoi:

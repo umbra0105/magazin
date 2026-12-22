@@ -26,6 +26,14 @@ export async function getCurrentResolution(): Promise<SubjectResolution> {
     {
       permissions: new PermissionService(getDb()),
       adminSessionHours: await getSettings().get("auth.adminSessionHours"),
+      twoFactorSetupPending: async (userId) => {
+        if (!(await getSettings().get("auth.requireAdminTwoFactor"))) return false;
+        const user = await getDb().user.findUnique({
+          where: { id: userId },
+          select: { twoFactorEnabled: true },
+        });
+        return !user?.twoFactorEnabled;
+      },
     },
     session ? { userId: session.user.id, createdAt: new Date(session.session.createdAt) } : null,
   );

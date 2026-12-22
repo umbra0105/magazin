@@ -11,11 +11,11 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   Object.getPrototypeOf(value) === Object.prototype;
 
 /** `{ a: { b: 1 }, c: [1] }` → `{ "a.b": 1, c: [1] }` (obiectele se desfac, array-urile rămân întregi). */
-function flatten(value: unknown, prefix = "", out: Record<string, unknown> = {}) {
+export function flattenValue(value: unknown, prefix = "", out: Record<string, unknown> = {}) {
   if (isPlainObject(value)) {
     const entries = Object.entries(value);
     if (entries.length === 0 && prefix) out[prefix] = {};
-    for (const [key, child] of entries) flatten(child, prefix ? `${prefix}.${key}` : key, out);
+    for (const [key, child] of entries) flattenValue(child, prefix ? `${prefix}.${key}` : key, out);
   } else {
     out[prefix || "value"] = value;
   }
@@ -33,8 +33,8 @@ const same = (a: unknown, b: unknown): boolean => {
  * obiecte întregi (care ar duplica date nemodificate, inclusiv eventuale valori sensibile).
  */
 export function diffChanges(before: unknown, after: unknown): Changes | null {
-  const a = before === undefined || before === null ? {} : flatten(before);
-  const b = after === undefined || after === null ? {} : flatten(after);
+  const a = before === undefined || before === null ? {} : flattenValue(before);
+  const b = after === undefined || after === null ? {} : flattenValue(after);
   const changes: Changes = { before: {}, after: {} };
   let changed = false;
   for (const path of new Set([...Object.keys(a), ...Object.keys(b)])) {

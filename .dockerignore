@@ -52,6 +52,7 @@ packages/*/scripts/*
 !packages/core/scripts/admin-create.ts
 !packages/core/scripts/admin-set-password.ts
 !packages/core/scripts/admin-unlock.ts
+!packages/core/scripts/admin-reset-2fa.ts
 !packages/core/scripts/storage-init.ts
 !packages/core/scripts/rbac-revoke.ts
 !packages/core/scripts/system-record.ts

@@ -27,6 +27,18 @@ export const emailMessagesRo = {
     validity: (hours: number) =>
       `Linkul este valabil ${roCount(hours, "oră", "ore", "ore")} și poate fi folosit o singură dată.`,
   },
+  twoFactorLock: {
+    subject: (storeName: string) => `Autentificare blocată temporar – ${storeName}`,
+    preview: "Au fost introduse mai multe coduri greșite pentru contul tău.",
+    heading: "Autentificare blocată temporar",
+    intro: (storeName: string) =>
+      `Cineva a introdus parola contului tău de la ${storeName} și apoi mai multe coduri de verificare greșite.`,
+    locked: (minutes: number) =>
+      `Contul este blocat pentru ${roCount(minutes, "minut", "minute", "minute")}. Dacă ai fost tu, așteaptă și încearcă din nou.`,
+    notYou: "Dacă nu ai fost tu, parola ta este cunoscută de altcineva: schimb-o acum.",
+    button: "Schimbă parola",
+    ignoreNotice: "Nimeni nu a intrat în cont: codul de verificare nu a fost ghicit.",
+  },
   resetPassword: {
     subject: (storeName: string) => `Resetarea parolei – ${storeName}`,
     preview: "Ai cerut resetarea parolei.",

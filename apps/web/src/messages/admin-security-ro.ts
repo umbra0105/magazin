@@ -8,6 +8,11 @@ export const adminSecurityRo = {
     body: "«Proxy-uri de încredere» este 0 într-o instalare de producție. Limitele pe adresă devin limite comune pentru toți, iar o blocare la conectare îi atinge pe toți cei care folosesc același email. Dacă în fața magazinului e un proxy (Caddy sau panoul de găzduire), scrie câte sunt, de obicei 1.",
   },
   sections: {
+    twoFactor: {
+      title: "Autentificare în doi pași",
+      description:
+        "Privește doar conturile cu acces în administrare; clienții magazinului nu văd nimic nou. Un administrator fără autentificare în doi pași este dus la configurare și nu poate face nimic altceva până nu o termină.",
+    },
     proxy: {
       title: "Adresa vizitatorului",
       description:
@@ -41,6 +46,7 @@ export const adminSecurityRo = {
     },
   },
   fields: {
+    "auth.requireAdminTwoFactor": "Obligatorie pentru toți administratorii",
     "auth.trustedProxyHops": "Proxy-uri de încredere în fața aplicației",
     "auth.loginMaxAttempts": "Parole greșite până la blocare (email și adresă)",
     "auth.loginWindowMinutes": "Fereastra în care se numără (minute)",
@@ -100,4 +106,6 @@ export const adminSecurityRo = {
   nothingChanged: "Nimic de salvat.",
   fixErrors: "Corectează câmpurile marcate.",
   saveFailed: "Nu am putut salva. Încearcă din nou.",
+  twoFactorFirst:
+    "Ca să o faci obligatorie, activează întâi autentificarea în doi pași pentru contul tău (Contul meu). Nu s-a salvat nimic.",
 };

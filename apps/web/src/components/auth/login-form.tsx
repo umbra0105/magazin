@@ -13,6 +13,7 @@ import { authErrorMessage, authPost } from "@/lib/auth-client";
 import { getMessages } from "@/messages";
 import { AuthField, describedBy } from "./auth-field";
 import { FormAlert } from "./form-alert";
+import { TwoFactorStep } from "./two-factor-step";
 import { navigateTo } from "@/lib/sensitive-path";
 import { UntilActive } from "@/components/until-active";
 
@@ -53,6 +54,7 @@ export function LoginForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [notVerified, setNotVerified] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
+  const [needsCode, setNeedsCode] = useState(false);
 
   async function onSubmit(values: Values) {
     setFormError(null);
@@ -60,18 +62,23 @@ export function LoginForm({
     setNotVerified(false);
     const result = await authPost("/api/auth/sign-in/email", values);
     if (result.ok) {
-      // coșul de oaspete (din cookie) se îmbină în coșul contului; o eroare aici nu oprește autentificarea
-      try {
-        await mergeGuestCartAction();
-      } catch {
-        // se reia la prima operație pe coș (rețea de siguranță în server actions)
-      }
-      resetCart();
-      if (!navigateTo(router, nextPath ?? "/cont", { replace: true })) router.refresh();
+      if (result.twoFactorRequired) return setNeedsCode(true);
+      await signedIn();
       return;
     }
     setNotVerified(result.code === "EMAIL_NOT_VERIFIED");
     setFormError(authErrorMessage(result, "login", m));
+  }
+
+  async function signedIn() {
+    // coșul de oaspete (din cookie) se îmbină în coșul contului; o eroare aici nu oprește autentificarea
+    try {
+      await mergeGuestCartAction();
+    } catch {
+      // se reia la prima operație pe coș (rețea de siguranță în server actions)
+    }
+    resetCart();
+    if (!navigateTo(router, nextPath ?? "/cont", { replace: true })) router.refresh();
   }
 
   async function resend() {
@@ -87,6 +94,10 @@ export function LoginForm({
     } else {
       setFormError(authErrorMessage(result, "verify", m));
     }
+  }
+
+  if (needsCode) {
+    return <TwoFactorStep onVerified={signedIn} onBack={() => setNeedsCode(false)} />;
   }
 
   return (

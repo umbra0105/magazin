@@ -27,6 +27,12 @@ export interface LoginLock {
   lockoutMinutes: number;
 }
 
+/** Ce blocări a produs un cod greșit la al doilea factor (pentru audit și pentru emailul de alertă). */
+export interface SecondFactorLock {
+  kind: "account" | "ip";
+  lockoutMinutes: number;
+}
+
 const DAY_SECONDS = 24 * 60 * 60;
 /** Fără adresă IP de încredere pragul pe pereche se înmulțește cu atât, iar blocarea se plafonează (vezi `recordLoginFailure`). */
 const UNKNOWN_IP_THRESHOLD_FACTOR = 3;
@@ -143,10 +149,67 @@ export class AuthGuard {
   /** Folosit de `pnpm admin:unlock`: ridică blocările și eșecurile emailului, de pe TOATE adresele. */
   async unlock(email: string): Promise<void> {
     const fingerprint = emailFingerprint(email);
+    await this.store.delete(
+      `2fa:try:${fingerprint}`,
+      `lock:2fa:${fingerprint}`,
+      `lockn:2fa:${fingerprint}`,
+    );
     for (const prefix of ["lfail:pair", "lockn:pair", "lock:pair"]) {
       await this.store.deleteByPrefix(`${prefix}:${fingerprint}:`);
     }
     await this.store.delete(`lfail:email:${fingerprint}`);
+  }
+
+  /**
+   * Al doilea factor (cod din aplicație sau cod de rezervă). Încercarea se numără ÎNAINTE de verificare, printr-o creștere
+   * atomică, deci și o rafală de cereri simultane trece de cel mult `loginMaxAttempts` ori în fereastră. Contul e cunoscut
+   * doar după parolă, deci aici blocarea pe CONT e sigură (un străin fără parolă nu o poate produce). Întoarce numărul
+   * încercării, de dat înapoi la `recordSecondFactorFailure`.
+   */
+  async checkSecondFactor(email: string, ip: string | null): Promise<number> {
+    const { loginMaxAttempts: max, loginWindowMinutes: win } = this.settings;
+    const fingerprint = emailFingerprint(email);
+    const locked = await Promise.all([
+      this.store.ttl(`lock:2fa:${fingerprint}`),
+      ip ? this.store.ttl(`lock:2fa-ip:${ip}`) : Promise.resolve(0),
+    ]);
+    const seconds = Math.max(...locked);
+    if (seconds > 0) throw new RateLimitedError(seconds);
+    const { count, ttlSeconds } = await this.store.increment(`2fa:try:${fingerprint}`, win * 60);
+    if (count > max) throw new RateLimitedError(ttlSeconds);
+    return count;
+  }
+
+  async recordSecondFactorFailure(
+    email: string,
+    ip: string | null,
+    attempt: number,
+  ): Promise<SecondFactorLock[]> {
+    const { loginMaxAttempts, loginIpMaxAttempts, loginWindowMinutes: win } = this.settings;
+    const fingerprint = emailFingerprint(email);
+    const locks: SecondFactorLock[] = [];
+    if (attempt >= loginMaxAttempts) {
+      const minutes = await this.progressiveMinutes(`2fa:${fingerprint}`);
+      await this.store.set(`lock:2fa:${fingerprint}`, minutes * 60);
+      await this.store.delete(`2fa:try:${fingerprint}`);
+      locks.push({ kind: "account", lockoutMinutes: minutes });
+    }
+    if (
+      ip &&
+      (await this.store.increment(`2fa:fail-ip:${ip}`, win * 60)).count >= loginIpMaxAttempts
+    ) {
+      const minutes = await this.progressiveMinutes(`2fa-ip:${ip}`);
+      await this.store.set(`lock:2fa-ip:${ip}`, minutes * 60);
+      await this.store.delete(`2fa:fail-ip:${ip}`);
+      locks.push({ kind: "ip", lockoutMinutes: minutes });
+    }
+    return locks;
+  }
+
+  /** Un cod corect șterge încercările și blocările repetate ale contului (nu și pe cele ale adresei). */
+  async recordSecondFactorSuccess(email: string): Promise<void> {
+    const fingerprint = emailFingerprint(email);
+    await this.store.delete(`2fa:try:${fingerprint}`, `lockn:2fa:${fingerprint}`);
   }
 
   /**

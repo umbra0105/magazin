@@ -21,7 +21,8 @@ export interface CustomerContext {
 
 export async function getCustomer(): Promise<CustomerContext | null> {
   const resolution = await getCurrentResolution();
-  if (resolution.status !== "ok") return null;
+  // «2FA de configurat» oprește doar administrarea: contul de client al aceleiași persoane merge ca înainte.
+  if (resolution.status !== "ok" && resolution.status !== "two-factor-setup-required") return null;
   const row = await getDb().user.findUnique({
     where: { id: resolution.subject.userId },
     select: { id: true, name: true, email: true, emailVerified: true, anonymizedAt: true },
