@@ -38,6 +38,7 @@ const MODE_A = [
   "ci-memorie",
   "curieri",
   "corectie-19",
+  "actualizare-next",
 ];
 const MODE_B = [
   "8",
@@ -848,6 +849,67 @@ describe("docs/20 §3: rândul fazei 20b", () => {
     "`ecom`",
     "date personale sau reale",
     "intermitent",
+  ])("lista 🛑 S1 numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza actualizare-next (actualizarea de securitate a lui next, modul A)", () => {
+  it("modul A; ramura faza-actualizare-next, etichetele pre-faza-actualizare-next și faza-actualizare-next-completa", () => {
+    expect(modeOf("actualizare-next")).toBe("A");
+    expect(branchOf("actualizare-next")).toBe("faza-actualizare-next");
+    expect(tagsOf("actualizare-next")).toEqual({
+      pre: "pre-faza-actualizare-next",
+      done: "faza-actualizare-next-completa",
+    });
+    expect(isValidPhaseId("actualizare-next")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("actualizare-next");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei actualizare-next", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split("\n")
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`actualizare-next` (")[1] ?? "";
+
+  it("descrie poarta mini-fazei: după confirmări, fără linie de aprobare", () => {
+    expect(entry).toContain("«am verificat, continuă» și «CI e verde»");
+    expect(entry).toContain("fără linie în `docs/AUTONOM-APROBARI.md`");
+  });
+
+  it("numește ținta: next 15.5.31, doar el și ce aduce aceeași versiune", () => {
+    expect(entry).toContain("15.5.31");
+    expect(entry).toContain("`next`");
+  });
+
+  it.each([
+    "🛑 S1",
+    "orice migrație, schemă, constrângere sau trigger",
+    "o permisiune nouă",
+    "orice alt pachet care își schimbă versiunea în lockfile",
+    "o versiune de `next` alta decât 15.5.31",
+    "`.github/workflows/`",
+    "`docs/AUTONOM-APROBARI.md` sau `audit_log` atinse",
+    "politicii de conținut a paginilor din cache",
+    "plăți, stoc, coș, checkout, prețuri, facturare, livrare, vouchere sau cupoane",
+    "un test de checkout, de antete sau de proxy modificat ca să treacă",
+    "un aviz de securitate nou, grav",
+    "o comandă către `ecom`",
+    "date personale sau reale",
+    "un test intermitent în zona fazei",
   ])("lista 🛑 S1 numește: %s", (phrase) => {
     expect(entry).toContain(phrase);
   });

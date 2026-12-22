@@ -156,3 +156,27 @@ Cu setarea implicită (`auth.trustedProxyHops = 0`), adresa clientului nu e cuno
 **comună pentru tot magazinul: 200 de comenzi pe minut**. În probă, fiecare treaptă s-a oprit exact la 200 pe minut, cu
 mesajul „prea multe cereri”, fără efecte în bază. Pe server, în spatele Nginx/Traefik, setarea trebuie pusă (limita
 devine 20 pe minut pe adresă).
+
+## Control după `next` 15.5.31 (mini-faza `actualizare-next`)
+
+Aceeași metodă ca mai sus (build de producție în director separat, bază de probă nouă cu aceleași produse demonstrative,
+Lighthouse 13.9.1, profil de telefon, mediana a 3 rulări, prima vizită, temă deschisă). «Înainte» = rularea de control pe codul
+final din 20b (performanță; celelalte categorii din tabelul «Prima vizită»); «după» = `next` 15.5.31. Rapoartele:
+`local-data/perf-20b/next-31/` (nu sunt în git).
+
+| Pagină | Înainte (perf. / acces. / bune pr. / SEO) | După (perf. / acces. / bune pr. / SEO) | Rulările «după» (perf.) | LCP după |
+| ------ | ----------------------------------------- | -------------------------------------- | ----------------------- | -------- |
+| Acasă  | 99 / 100 / 100 / 92                       | 98 / 100 / 100 / 92                    | 96, 98, 99              | 2,1 s    |
+| Produs | 99 / 100 / 100 / 100                      | 99 / 100 / 100 / 100                   | 99, 99, 99              | 1,1 s    |
+| Coș    | 90 / 100 / 100 / 58                       | 89 / 100 / 100 / 58                    | 89, 89, 91              | 3,6 s    |
+
+Nicio scădere peste 3 puncte (cea mai mare: 1 punct, acasă și coș), deci nu s-a deschis nicio intrare în `docs/FINISAJE.md`.
+Diferențele de 1 punct sunt în zgomotul de măsurare (rulările acasei variază între 96 și 99); LCP-ul rulării mediane a acasei
+(2,1 s față de 1,2 s în 20b) nu schimbă scorul peste prag și nu are o cauză dovedită; nu s-a investigat mai departe.
+
+### Bundle (First Load JS), `next` 15.5.28 → 15.5.31
+
+Build-ul de producție (`next build`, 231 de rute) față de build-ul final din 20b: **cea mai mare diferență pe o rută este −0,9 %**
+(−1 kB, `/_not-found` și paginile de admin mici); **nicio rută nu se schimbă cu peste 5 %**. JavaScript comun tuturor rutelor:
+107 kB (la fel); middleware: 39,8 → 39,9 kB. Pagina de produs 265 kB (la fel), acasă 253 → 252 kB, coș 263 kB (la fel),
+checkout 267 kB (la fel). Jurnalul build-ului: `local-data/next-31/build.log`.
