@@ -1,5 +1,15 @@
 # Jurnal de progres
 
+## 2026-12-22 · Sesiunea 66 · Mini-faza `actualizare-next` (mod A, ramura faza-actualizare-next) — `next` 15.5.28 → 15.5.31
+
+**Decizia utilizatorului (2026-12-22):** actualizarea de securitate a lui `next`, înainte de Faza 21 (serverul). Prima țintă a fost 15.5.29 (cele trei avize medii din `docs/DEPENDENTE-AUDIT.md`); la pornire am oprit cu 🛑, pentru că registrul are și **15.5.31** (2026-12-15; nu există 15.5.30), cu cinci avize ridicate și trei medii pe care 15.5.29 nu le acoperă. **Utilizatorul a ales 15.5.31.** Nu se urcă peste ea și nu se alege altă linie.
+
+**Pornirea (verificată):** `main` la `aa2bba48` (PR #73, `faza-20b`); etichetele `pre-faza-20b` (pe `fa880820`) și `faza-20b-completa` (pe `aa2bba48`) pe origin; niciun PR deschis; CI pe `main` verde; `next` `^15.5.28`, rezolvat la 15.5.28; `STOP.txt` lipsește. **Nicio comandă către `ecom`** (nici `db:backup`); bazele de probă au «test» sau «probe» în nume și se șterg la final.
+
+**Înregistrare:** `"actualizare-next": "A"` în `scripts/autonom/phases.ts`, rândul din `docs/20-mod-autonom.md` §3, test în `test/autonom/phases.test.ts`; poartă după «am verificat, continuă» și «CI e verde», fără linie în `docs/AUTONOM-APROBARI.md`.
+
+**De unde reiau:** documentația de pornire și înregistrarea sunt comise; urmează actualizarea `next` (§3 din prompt), dovada (build, antete, E2E, Lighthouse, `pnpm audit`), `verify:full` O SINGURĂ DATĂ pe codul final, push pe `faza-actualizare-next`, PR draft, CI verde (nu se reiau joburi).
+
 ## 2026-12-21 · Sesiunea 65 · Faza 20b (mod A, ramura faza-20b) — performanță și hardening
 
 **Închiderea Fazei 20a (fapte verificate cu `git`, `gh`, `local-data/gate/verificare.json` și `docs/AUTONOM-LOG.md` la începutul Fazei 20b):** PR #72 (`faza-20a`, vârful `2f949c79`) a fost îmbinat prin poartă în `main` la `fa880820` (`mergedAt` 2026-12-21 19:30:13Z; doi părinți: `e5c60380` și `2f949c79`). Etichetele adnotate `pre-faza-20a` (pe `e5c60380`) și `faza-20a-completa` (pe `fa880820`), cu mesajele porții, există local și pe origin. `verify:full` pe codul final (`headSha` `2f949c79`): unitare 6469, integrare 4663 pe `ecom_test` și 4663 pe baza doar migrată, E2E 834; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 16 verificări verzi; CI pe `main` la `fa880820` (rularea 50881058403): 8 din 8 joburi verzi (`check`, `lint-unit`, `integration`, `e2e-isolated`, `e2e-s3`, `e2e-chromium` 1–3). **Verificarea utilizatorului:** poarta rulează după «am verificat, continuă» și «CI e verde»; punctele 20a din `docs/06` rămân nebifate până le confirmă. **Rămân în așteptare:** răspunsurile contabilei la întrebările din `docs/INTREBARI-CONTABIL.md` și TVA-ul din raportul informativ comparat cu SmartBill.
@@ -20,7 +30,7 @@
 
 **Fără migrații, permisiuni sau dependențe noi.** Dev serverul utilizatorului trebuie repornit (s-au schimbat nucleul și aplicația).
 
-**De unde reiau:** codul și documentația sunt comise pe `faza-20b`; urmează `verify:full` O SINGURĂ DATĂ pe codul final, push pe `faza-20b`, PR draft, CI verde (nu se reiau joburi), `gate:merge --faza 20b --dry-run`. Poarta reală rulează abia după «am verificat, continuă» și «CI e verde». Apoi sesiune nouă pentru 20c.
+**Închiderea Fazei 20b (adăugată la începutul mini-fazei `actualizare-next`, cu fapte verificate cu `git`, `gh`, `local-data/gate/verificare.json` și sesiunea Fazei 20b):** utilizatorul a scris «am verificat, continua. ci este verde» (sesiunea «Faza 20b»), iar poarta a îmbinat PR #73 (`faza-20b`, vârful `0bab63ed`) în `main` la `aa2bba48` (`mergedAt` 2026-12-22 06:57:27Z; doi părinți: `fa880820` și `0bab63ed`). Etichetele adnotate `pre-faza-20b` (pe `fa880820`) și `faza-20b-completa` (pe `aa2bba48`) sunt pe origin. `verify:full` pe codul final (`headSha` `0bab63ed`, `verificare.json`): unitare 6512, integrare 4664 pe `ecom_test` și 4664 pe baza doar migrată, E2E 844; 0 picate, sărite, nerulate sau intermitente. CI pe PR: verde; CI pe `main` la `aa2bba48` (rularea 50995257042): verde. **Rămân pentru Faza 21/22:** securityheaders.com pe adresa publică `https`; decizia proprietarului despre bannerul de cookie-uri și coș (Lighthouse sub 90); cele două teste de concurență lente și avertizarea `pg` (în `docs/FINISAJE.md`). **Decizia utilizatorului, 2026-12-22:** actualizarea `next` se face înainte de Faza 21, într-o mini-fază de securitate, `actualizare-next` (mai sus, sesiunea 66).
 
 ## 2026-12-21 · Sesiunea 64 · Faza 20a (mod A, ramura faza-20a) — Panou cu indicatori, rapoarte, export, rapoarte programate, colete întârziate
 
@@ -54,7 +64,7 @@
 
 **Întrebări pentru contabil:** nouă, în `docs/INTREBARI-CONTABIL.md` (secțiunea «Rapoarte, indicatori și valoarea inventarului»).
 
-**De unde reiau:** codul și documentația fazei sunt comise pe `faza-20a`; urmează `verify:full` O SINGURĂ DATĂ pe codul final (cu numerele în `local-data/gate/verificare.json`), push pe `faza-20a`, PR draft, CI verde (nu se reiau joburi), `gate:merge --faza 20a --dry-run`. Poarta reală rulează abia după «am verificat, continuă» și «CI e verde» de la utilizator; `docs/AUTONOM-APROBARI.md` nu se atinge. Apoi sesiune nouă pentru 20b.
+**De unde reiau:** codul și documentația fazei sunt comise pe `faza-20a`; urmează `verify:full` O SINGURĂ DATĂ pe codul final (cu numerele în `local-data/gate/verificare.json`), push pe `faza-20a`, PR draft, CI verde (nu se reiau joburi), `gate:merge --faza 20a --dry-run`. Utilizatorul a scris «Am verificat, continuă. CI e verde» (sesiunea «Faza 20»), iar poarta a îmbinat PR #72 la `fa880820`; vezi închiderea în intrarea Fazei 20b. `docs/AUTONOM-APROBARI.md` nu s-a atins.
 
 ## 2026-12-18 · Sesiunea 63 · Corecție după Faza 19 (ramura faza-corectie-19) — cursa SIGPIPE din scripturile de actualizare
 
