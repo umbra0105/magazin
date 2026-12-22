@@ -21,6 +21,7 @@ import {
 import {
   createInvitation,
   resendInvitation,
+  resetUserTwoFactor,
   revokeInvitation,
   revokeUserAccess,
   setUserRoles,
@@ -29,6 +30,7 @@ import type { StaffActionFailure } from "@/lib/staff-action";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.staff;
+const twoFactor = getMessages().admin.twoFactor.list;
 
 export interface StaffRow {
   userId: string;
@@ -38,6 +40,8 @@ export interface StaffRow {
   isSelf: boolean;
   canChangeRoles: boolean;
   canRevoke: boolean;
+  twoFactor: boolean;
+  canResetTwoFactor: boolean;
 }
 
 export interface InvitationRow {
@@ -64,6 +68,7 @@ type Open =
   | { kind: "invite" }
   | { kind: "roles"; row: StaffRow }
   | { kind: "revoke"; row: StaffRow }
+  | { kind: "reset-two-factor"; row: StaffRow }
   | { kind: "revoke-invitation"; row: InvitationRow };
 
 /** Conturile cu acces la administrare și invitațiile în așteptare. Fiecare scriere e verificată pe server. */
@@ -155,6 +160,11 @@ export function StaffManager({
                   <span className="text-label font-normal break-all text-ink-secondary">
                     {row.email}
                   </span>
+                  <span className="mt-1 self-start" data-two-factor={row.twoFactor ? "on" : "off"}>
+                    <Badge variant={row.twoFactor ? "success" : "neutral"}>
+                      {row.twoFactor ? twoFactor.on : twoFactor.off}
+                    </Badge>
+                  </span>
                 </span>
               </RowHeader>
               <Td data-cell="roles">
@@ -175,6 +185,15 @@ export function StaffManager({
                       onClick={() => show({ kind: "roles", row })}
                     >
                       {m.roles.open}
+                    </Button>
+                  )}
+                  {row.canResetTwoFactor && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => show({ kind: "reset-two-factor", row })}
+                    >
+                      {twoFactor.reset}
                     </Button>
                   )}
                   {row.canRevoke && (
@@ -286,6 +305,19 @@ export function StaffManager({
           problem={dialogProblem}
           onClose={() => show(null)}
           onConfirm={() => run(() => revokeUserAccess({ userId: open.row.userId }), m.revoke.done)}
+        />
+      )}
+      {open?.kind === "reset-two-factor" && (
+        <ConfirmDialog
+          title={twoFactor.resetTitle(open.row.name)}
+          body={twoFactor.resetBody}
+          confirm={twoFactor.resetConfirm}
+          pending={pending}
+          problem={dialogProblem}
+          onClose={() => show(null)}
+          onConfirm={() =>
+            run(() => resetUserTwoFactor({ userId: open.row.userId }), twoFactor.resetDone)
+          }
         />
       )}
       {open?.kind === "revoke-invitation" && (

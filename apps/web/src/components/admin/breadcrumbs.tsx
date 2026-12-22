@@ -20,6 +20,8 @@ export function Breadcrumbs() {
     m.home,
     undefined,
     (section, raw, previous, href) => {
+      // «Contul meu» nu e în meniul lateral
+      if (href === "/admin/contul-meu") return m.twoFactor.title;
       // detaliile din «Comenzi»: numărul comenzii/ofertei sau numele șablonului (înregistrat de pagină), nu id-ul intern
       const detail = detailCrumbLabel(section, raw, previous, href, labels, m.orders.crumbs);
       if (detail !== null) return detail;

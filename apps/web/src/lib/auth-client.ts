@@ -6,7 +6,8 @@ import type { Messages } from "@/messages";
  */
 
 export type AuthResult =
-  { ok: true } | { ok: false; status: number; code: string; retryAfterSeconds: number | null };
+  | { ok: true; twoFactorRequired?: true }
+  | { ok: false; status: number; code: string; retryAfterSeconds: number | null };
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -15,6 +16,20 @@ export async function authPost(
   body: Record<string, unknown>,
   fetchImpl: FetchLike = (input, init) => fetch(input, init),
 ): Promise<AuthResult> {
+  const result = await authPostData<{ twoFactorRedirect?: unknown } | null>(path, body, fetchImpl);
+  if (!result.ok) return result;
+  // parola a fost bună, dar contul cere și codul: nu există încă sesiune
+  return result.data?.twoFactorRedirect === true
+    ? { ok: true, twoFactorRequired: true }
+    : { ok: true };
+}
+
+/** Ca `authPost`, dar întoarce și corpul răspunsului reușit (`null` dacă nu e JSON). */
+export async function authPostData<T>(
+  path: string,
+  body: Record<string, unknown>,
+  fetchImpl: FetchLike = (input, init) => fetch(input, init),
+): Promise<{ ok: true; data: T } | Extract<AuthResult, { ok: false }>> {
   let response: Response;
   try {
     response = await fetchImpl(path, {
@@ -26,7 +41,15 @@ export async function authPost(
   } catch {
     return { ok: false, status: 0, code: "NETWORK_ERROR", retryAfterSeconds: null };
   }
-  if (response.ok) return { ok: true };
+  if (response.ok) {
+    let data: unknown = null;
+    try {
+      data = await response.json();
+    } catch {
+      // corp gol sau non-JSON
+    }
+    return { ok: true, data: data as T };
+  }
 
   let code = "";
   try {

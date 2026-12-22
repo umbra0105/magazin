@@ -114,6 +114,13 @@ export function UserMenu({ email }: { email: string }) {
         >
           {m.userMenu.account}
         </Link>
+        <Link
+          href="/admin/contul-meu"
+          onClick={() => setOpen(false)}
+          className="flex h-(--control-h) items-center rounded-md px-2 text-body transition-colors duration-(--motion) hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        >
+          {m.userMenu.twoFactor}
+        </Link>
         <div role="group" aria-label={m.userMenu.theme} className="mt-2 px-2">
           <p className="pb-1 text-label text-ink-secondary">{m.userMenu.theme}</p>
           <div className="flex gap-1">
