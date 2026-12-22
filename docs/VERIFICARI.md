@@ -39,6 +39,28 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `actualizare-next` — `next` 15.5.28 → 15.5.31
+
+**Pornire (obligatoriu, `next` s-a schimbat):** oprește serverul de dezvoltare (Ctrl+C în terminalul lui) și workerul, apoi:
+
+```powershell
+Remove-Item -Recurse -Force apps\web\.next -ErrorAction SilentlyContinue
+npm.cmd run dev:web
+```
+
+Workerul: `npm.cmd run worker`. `node_modules` e deja actualizat în acest folder (`pnpm install --frozen-lockfile`); pe alt calculator îl rulezi tu o dată. Nu există migrații. Adresa: `http://localhost:3000`.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | În terminal: `node apps\web\node_modules\next\dist\bin\next --version`. Rezultat: `Next.js v15.5.31`. | Esențial | de verificat |
+| 2 | Deschide acasă (`/`) și o pagină de produs. Rezultat: se încarcă, cu imagini și prețuri ca înainte; terminalul serverului nu arată erori. | Esențial | de verificat |
+| 3 | Pune un produs în coș, deschide `/cos` și `/checkout`, completează datele și ajungi până la pasul de plată, FĂRĂ să plătești. Rezultat: totalurile, transportul și metodele de plată sunt cele de dinainte; opțiunea Ramburs apare dacă sub limită. | Esențial | de verificat |
+| 4 | Intră în `/admin` cu contul proprietarului. Rezultat: Panoul se deschide cu cardurile lui; «Rapoarte» → «Vânzări» încarcă tabelul. | Esențial | de verificat |
+| 5 | «Setări» → «Aspect»: previzualizarea arată ca înainte (culori, logo). | Dacă ai timp | de verificat |
+| 6 | F12 → «Network» → reîncarcă acasă → antetele răspunsului documentului. Rezultat: nu există `X-Powered-By`; `Content-Security-Policy` apare; pe `/cos`, `Cache-Control` este `private, no-store`. | Dacă ai timp | de verificat |
+| 7 | Citește `docs/DEPENDENTE-AUDIT.md`, secțiunea «Actualizarea `next` 15.5.31»: cele 11 avize, sursele lor și cine rămâne neactualizat. | Esențial | de verificat |
+| 8 | Dublu-click pe `local-data\perf-20b\next-31\acasa-1.html` (sau `produs-1.html`, `cos-1.html`; fiecare fișier e o rulare, medianele sunt în `sumar.json`). Rezultat: raportul Lighthouse se deschide în browser; scorurile sunt apropiate de cele din `docs/PERFORMANTA.md`. | Dacă ai timp | de verificat |
+
 ## Faza 20b — Performanță și hardening
 
 **Pornire:** oprește și repornește serverul de dezvoltare (nucleul și aplicația s-au schimbat). Nu există migrații. Adresa: `http://localhost:3000`. Rapoartele Lighthouse și axe sunt în `local-data\perf-20b\` și `local-data\a11y-20b\` (nu sunt în git).

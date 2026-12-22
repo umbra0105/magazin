@@ -65,3 +65,18 @@ adăugat niciun antet `Cross-Origin-*` (pot strica redirecționări de plată, 3
 4. `Server` (pus de proxy) nu arată versiunea; `X-Powered-By` lipsește.
 5. Nota pentru paginile din cache: dacă securityheaders cere restricție de scripturi, e decizia de mai sus, nu o eroare nouă.
 6. O plată reală de probă (card, cu 3-D Secure) funcționează cu antetele de mai sus.
+
+## Control după `next` 15.5.31 (mini-faza `actualizare-next`)
+
+Același script de probă ca în 20b (44 de rute, pe clase, cu cont proprietar, client și coș), pe un build de producție cu `next`
+15.5.31, pe o bază de probă nouă. Față de fișierul din 20b, **singurele diferențe** sunt: `X-Powered-By` (acel fișier e de dinaintea
+reparației din 20b: acum lipsește peste tot, cum cere tabelul de mai sus) și `x-nextjs-cache` (`HIT` → `MISS` la două pagini din
+cache, pentru că serverul de probă era proaspăt pornit; nu e un antet de politică). **Politica de conținut (CSP, cu nonce pe
+paginile dinamice și fără `script-src` pe cele din cache), `Cache-Control`, antetele fixe, cookie-urile și codurile de stare
+sunt identice pe toate cele 44 de rute.** Tabelul de mai sus rămâne valabil neschimbat. Testele care îl păzesc
+(`response-headers.test.ts`, `middleware-security.test.ts`, `csp-routes.test.ts`, `admin-headers.test.ts` și testele de arhitectură
+de proxy) rulează nemodificate în `verify:full`.
+
+Notele de lansare nu declară nicio schimbare de nonce, `Cache-Control` sau ordine a antetelor; singura corecție pe antete este scoaterea
+antetelor interne de middleware din răspunsurile Edge (nu avem rute Edge) și a antetelor platformei din lanțurile de redirecționare ale
+Server Actions (doar Vercel).

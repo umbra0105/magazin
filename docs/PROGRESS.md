@@ -8,7 +8,15 @@
 
 **Înregistrare:** `"actualizare-next": "A"` în `scripts/autonom/phases.ts`, rândul din `docs/20-mod-autonom.md` §3, test în `test/autonom/phases.test.ts`; poartă după «am verificat, continuă» și «CI e verde», fără linie în `docs/AUTONOM-APROBARI.md`.
 
-**De unde reiau:** documentația de pornire și înregistrarea sunt comise; urmează actualizarea `next` (§3 din prompt), dovada (build, antete, E2E, Lighthouse, `pnpm audit`), `verify:full` O SINGURĂ DATĂ pe codul final, push pe `faza-actualizare-next`, PR draft, CI verde (nu se reiau joburi).
+**Ce s-a făcut:**
+
+- **Actualizarea:** `apps/web/package.json` `next` `^15.5.31`; `pnpm-lock.yaml` produs într-un container `node:24-bookworm-slim` cu repo-ul montat doar pentru citire (`pnpm install --lockfile-only`), apoi copiat doar lockfile-ul. Diferența: `next`, `@next/env` și cele 8 `@next/swc-*` (15.5.28 → 15.5.31) și referințele către `next@15.5.31`; după înlocuirea `15.5.31` → `15.5.28`, singurele linii rămase diferite sunt cele de integritate. Niciun alt pachet nu și-a schimbat versiunea. `node_modules` din acest folder s-a actualizat cu `pnpm install --frozen-lockfile` (nu rula niciun server de dezvoltare pe porturile obișnuite).
+- **Fără cod de aplicație schimbat:** typecheck (10 pachete) și lint (10 pachete) trec pe `next` 15.5.31, fără nicio modificare.
+- **`pnpm audit`** (container, repo doar pentru citire): înainte 2 critice / 8 ridicate / 14 medii / 2 scăzute; după 2 / 8 / 11 / 2. Cele trei avize `next` din 20b au dispărut; niciun aviz nou. Baza de audit nu conține cele 8 avize din 15.5.31; toate cele 11 s-au confirmat din avizele GitHub ale `vercel/next.js` (în `docs/DEPENDENTE-AUDIT.md`, cu sursă, interval, condiții și aplicabilitate).
+- **Dovada că nimic nu s-a schimbat (build de probă `.next-probe`, port 3210, bază de probă nouă, toate șterse la final):** First Load JS: cea mai mare diferență −0,9 %, nicio rută peste 5 %; antete: aceleași pe cele 44 de rute (diferă doar `X-Powered-By` față de fișierul de dinaintea reparației din 20b și `x-nextjs-cache`); Lighthouse (mediană din 3): acasă 99 → 98, produs 99 → 99, coș 90 → 89. Detalii în `docs/PERFORMANTA.md` și `docs/SECURITATE-ANTETE.md`.
+- **Fără migrații, permisiuni, CI sau cod de plăți/stoc/checkout.**
+
+**De unde reiau:** codul și documentația sunt comise pe `faza-actualizare-next`; urmează `verify:full` O SINGURĂ DATĂ pe codul final (rezultatul stă în `local-data/gate/verificare.json`), push pe `faza-actualizare-next`, PR draft, CI verde (nu se reiau joburi), `gate:merge --faza actualizare-next --dry-run`. Poarta reală rulează abia după «am verificat, continuă» și «CI e verde»; `docs/AUTONOM-APROBARI.md` nu se atinge. Apoi sesiune nouă pentru înregistrarea Fazei 20c.
 
 ## 2026-12-21 · Sesiunea 65 · Faza 20b (mod A, ramura faza-20b) — performanță și hardening
 
