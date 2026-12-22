@@ -5,6 +5,9 @@ import { inRolledBackTransaction, type TestTx } from "../test-utils/rollback";
 import { ENERGY_CLASSES, PRODUCT_DOCUMENT_MIME_TYPES, PRODUCT_DOCUMENT_TYPES } from "./constants";
 import { createMediaUsageRegistry } from "./media-usage";
 
+/** Date relative la «acum»: nicio dată fixă care să devină trecut (regula din CLAUDE.md). */
+const inDays = (days: number): Date => new Date(Date.now() + days * 86_400_000);
+
 const db = getDb();
 
 afterAll(async () => {
@@ -89,17 +92,19 @@ describe("GPSR și câmpuri pregătitoare", () => {
         expectedRestockDate: null,
         allowBackorder: false,
       });
+      const restock = inDays(30);
       const full = await newProduct(tx, {
         gpsrManufacturerName: "Producător SRL",
         gpsrManufacturerContact: "Str. Exemplu 1, București; contact@producator.example",
         gpsrResponsibleName: "Reprezentant UE GmbH",
         gpsrResponsibleContact: "Musterstr. 2, Berlin",
         safetyWarnings: "A nu se folosi fără împământare.",
-        expectedRestockDate: new Date("2026-12-01"),
+        expectedRestockDate: restock,
         allowBackorder: true,
       });
       expect(full.gpsrResponsibleName).toBe("Reprezentant UE GmbH");
       expect(full.allowBackorder).toBe(true);
+      expect(full.expectedRestockDate).toEqual(restock);
     });
   });
 

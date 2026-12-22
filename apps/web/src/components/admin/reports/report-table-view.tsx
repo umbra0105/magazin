@@ -38,7 +38,7 @@ export function ReportTableView({
   const pageCount = Math.max(1, Math.ceil(table.total / Math.max(table.pageSize, 1)));
   return (
     <div className="flex flex-col gap-3" data-report-table>
-      <Table aria-label={caption} compact>
+      <Table aria-label={caption} scrollLabel={caption} compact>
         <THead>
           <Tr>
             {table.columns.map((column) => (

@@ -787,7 +787,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 > Doar citire și raportare peste datele existente; fără migrații, tabele, coloane, permisiuni sau dependențe noi. Cifrele în bani cer `reports.financial`, costul de achiziție cere `products.cost.view`. Definițiile cifrelor: `docs/RAPOARTE.md` (întrebările pentru contabil: `docs/INTREBARI-CONTABIL.md`).
 
-- [~] **Alerta «colet întârziat»** _(punct nou din 20a, 2026-12-21)_: o expediere `outbound` care depășește `shipping.lateAfterWorkdays` zile lucrătoare (implicit 3) produce o notificare internă `shipment_late` în clopoțel și apare în Panou și în raport; fără comunicare către client, fără schimbare de stare, fără apel către curier _(făcut în 20a; așteaptă verificarea utilizatorului)_
+- [ ] **Alerta «colet întârziat»** _(punct nou din 20a, 2026-12-21)_: o expediere `outbound` care depășește `shipping.lateAfterWorkdays` zile lucrătoare (implicit 3) produce o notificare internă `shipment_late` în clopoțel și apare în Panou și în raport; fără comunicare către client, fără schimbare de stare, fără apel către curier _(făcut în 20a; așteaptă verificarea utilizatorului)_
 - [ ] Dashboard cu KPI reali + grafice _(făcut în 20a; așteaptă verificarea utilizatorului)_
 - [ ] *(din Redesign admin, 2026-11-09)* **Variațiile (+/−) și graficele** din Panou și rapoarte, după modelele din `docs/17` §3–4 (card de indicator, linie punctată de comparație, culori de grafic); se adaugă când există datele _(făcut în 20a; așteaptă verificarea utilizatorului)_
 - [ ] Rapoarte: vânzări, stoc, retururi, cupoane, TVA, clienți, **vânzări per grup** _(făcut în 20a; așteaptă verificarea utilizatorului)_
@@ -796,11 +796,11 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 ### 20b — Performanță și hardening (ID `20b`, mod A, ramura `faza-20b`)
 
-- [ ] Audit Lighthouse mobil (țintă ≥90) + analiză de bundle
-- [ ] Headers de securitate (verifică pe securityheaders.com)
-- [ ] Test de încărcare k6 pe PDP și checkout
-- [ ] Audit de accesibilitate cu axe
-- [ ] `pnpm audit` la zi _(vezi și punctul despre dependențele cu avertismente, mai jos)_
+- [~] Audit Lighthouse mobil (țintă ≥90) + analiză de bundle — făcut, ținta nu e atinsă peste tot (`docs/PERFORMANTA.md`); de confirmat
+- [ ] Headers de securitate (verifică pe securityheaders.com) — auditat și testat local (`docs/SECURITATE-ANTETE.md`); securityheaders.com abia pe staging
+- [ ] Test de încărcare k6 pe PDP și checkout — făcut (`docs/PERFORMANTA.md` «Încărcare»); de confirmat
+- [ ] Audit de accesibilitate cu axe — făcut (`docs/ACCESIBILITATE.md`); de confirmat
+- [ ] `pnpm audit` la zi — raport în `docs/DEPENDENTE-AUDIT.md`; de confirmat _(vezi și punctul despre dependențele cu avertismente, mai jos)_
 - [ ] **Fixture-uri și teste cu date fixe apropiate (prioritate mică; din auditul de la 12e, 2026-11-04):** de transformat în date relative la ora curentă, conform regulii «Teste și fixture-uri — fără date fixe față de «acum»» din `CLAUDE.md`. Nu pică la trecerea timpului acum (nu compară data cu ceasul real), deci nu urgent: `e2e/product-editor.spec.ts` (promoție 10–30 noiembrie 2026 în formular), `catalog-niche.integration.test.ts` (`expectedRestockDate` 2026-12-01), `catalog-options.integration.test.ts` (cotă cu `validFrom` 2030-01-01), `product-lifecycle.integration.test.ts` (promoție până la 2027-09-01), `product-service.test.ts` (`saleStartsAt` 2027-01-01 față de `NOW` injectat), `catalog-schema.integration.test.ts` (ferestre de promoție fixe). Fixture-ul Woo se face relativ în 12d (commit separat).
 - [ ] **Dependențe cu avertismente de audit, doar URMĂRITE (de la 12b, 2026-10-28):** `deepmerge-ts`, `mysql2` și `fast-uri` (aduse de Prisma / `ajv`, nefolosite la rulare cu date de la clienți), `deepmerge` 4.3.1 (fără versiune reparată; vine din `html-to-text` din `@react-email/render`) și `postcss` 8.4.31 (adus de Next, rulează doar la build). Se reverifică cu `pnpm audit` după fiecare actualizare de Prisma sau Next și înainte de lansare; nu se actualizează acum.
 

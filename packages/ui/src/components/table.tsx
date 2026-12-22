@@ -79,10 +79,22 @@ export function Table({
   className,
   compact = false,
   stacked = false,
+  scrollLabel,
   ...props
-}: TableHTMLAttributes<HTMLTableElement> & { compact?: boolean; stacked?: boolean }) {
+}: TableHTMLAttributes<HTMLTableElement> & {
+  compact?: boolean;
+  stacked?: boolean;
+  /** Numele regiunii derulabile: o face accesibilă de la tastatură (tabel fără elemente focalizabile în el). */
+  scrollLabel?: string;
+}) {
   return (
-    <div className="@container/table w-full overflow-x-auto">
+    <div
+      className={cn(
+        "@container/table w-full overflow-x-auto",
+        scrollLabel && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+      )}
+      {...(scrollLabel ? { role: "region", "aria-label": scrollLabel, tabIndex: 0 } : {})}
+    >
       <table
         role="table"
         data-density={compact ? "compact" : undefined}

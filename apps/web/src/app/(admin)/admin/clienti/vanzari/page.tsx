@@ -29,8 +29,9 @@ function parseDay(text: string | undefined): Date | null {
 }
 
 /**
- * Vânzări per grup de clienți și avantajul acordat (Faza 15). Cere `reports.read`; nu conține costuri de achiziție. Perioada se
- * alege cu două date (implicit ultimele 30 de zile); «până la» e inclusiv.
+ * Vânzări per grup de clienți și avantajul acordat (Faza 15). Cere `reports.read`; sumele vin din serviciu doar cu
+ * `reports.financial` (altfel coloanele lipsesc și se spune de ce). Nu conține costuri de achiziție. Perioada se alege cu două date
+ * (implicit ultimele 30 de zile); «până la» e inclusiv.
  */
 export default async function CustomerSalesPage({
   searchParams,
@@ -58,7 +59,8 @@ export default async function CustomerSalesPage({
         to: new Date(toDay.getTime() + DAY_MS),
       })
     : null;
-  const money = (minor: number) => formatMoney(minor, regional.currency, regional.locale);
+  const money = (minor: number | undefined) =>
+    formatMoney(minor ?? 0, regional.currency, regional.locale);
   const isoDay = (date: Date) => date.toISOString().slice(0, 10);
 
   return (
@@ -85,6 +87,11 @@ export default async function CustomerSalesPage({
           {m.invalidRange}
         </p>
       )}
+      {report && !report.financial && (
+        <p className="text-body text-ink-secondary" data-sales-no-financial>
+          {m.noFinancial}
+        </p>
+      )}
       {report && report.rows.length === 0 && (
         <p className="text-body text-ink-secondary" data-sales-empty>
           {m.empty}
@@ -96,8 +103,12 @@ export default async function CustomerSalesPage({
             <Tr>
               <Th>{m.columns.group}</Th>
               <Th numeric>{m.columns.orders}</Th>
-              <Th numeric>{m.columns.total}</Th>
-              <Th numeric>{m.columns.advantage}</Th>
+              {report.financial && (
+                <>
+                  <Th numeric>{m.columns.total}</Th>
+                  <Th numeric>{m.columns.advantage}</Th>
+                </>
+              )}
             </Tr>
           </THead>
           <TBody>
@@ -105,20 +116,28 @@ export default async function CustomerSalesPage({
               <Tr key={row.groupId ?? "none"} data-sales-row={row.groupId ?? "none"}>
                 <Td className="font-medium">{row.groupName ?? m.noGroup}</Td>
                 <Td numeric>{row.orders.toLocaleString("ro-RO")}</Td>
-                <Td numeric>{money(row.totalMinor)}</Td>
-                <Td numeric>{money(row.advantageMinor)}</Td>
+                {report.financial && (
+                  <>
+                    <Td numeric>{money(row.totalMinor)}</Td>
+                    <Td numeric>{money(row.advantageMinor)}</Td>
+                  </>
+                )}
               </Tr>
             ))}
             <Tr data-sales-total className="font-semibold">
               <Td>{m.total}</Td>
               <Td numeric>{report.totals.orders.toLocaleString("ro-RO")}</Td>
-              <Td numeric>{money(report.totals.totalMinor)}</Td>
-              <Td numeric>{money(report.totals.advantageMinor)}</Td>
+              {report.financial && (
+                <>
+                  <Td numeric>{money(report.totals.totalMinor)}</Td>
+                  <Td numeric>{money(report.totals.advantageMinor)}</Td>
+                </>
+              )}
             </Tr>
           </TBody>
         </Table>
       )}
-      <p className="text-label text-ink-secondary">{m.note}</p>
+      {report?.financial && <p className="text-label text-ink-secondary">{m.note}</p>}
     </div>
   );
 }

@@ -61,6 +61,10 @@ async function openFromList(page: Page, tag: string, title: string) {
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
 const save = (page: Page) => page.getByRole("button", { name: "Salvează", exact: true });
 
+/** Valoare pentru `datetime-local`, relativă la «acum» (nicio dată fixă care să devină trecut). */
+const localIn = (days: number): string =>
+  new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 16);
+
 test.describe.configure({ mode: "serial", timeout: 150_000 });
 
 test.afterEach(async () => {
@@ -121,11 +125,11 @@ test.describe("editorul de produs", () => {
     );
     await expect(page.locator("[data-problem]").first()).toContainText("nu poate depăși");
     await page.getByLabel("Preț redus (lei, cu TVA)").fill("199,90");
-    await page.getByLabel("Promoția începe").fill("2026-11-10T00:00");
-    await page.getByLabel("Promoția se termină").fill("2026-11-01T00:00");
+    await page.getByLabel("Promoția începe").fill(localIn(3));
+    await page.getByLabel("Promoția se termină").fill(localIn(1));
     await save(page).click();
     await expect(page.getByLabel("Promoția se termină")).toHaveAttribute("aria-invalid", "true");
-    await page.getByLabel("Promoția se termină").fill("2026-11-30T23:59");
+    await page.getByLabel("Promoția se termină").fill(localIn(23));
     await save(page).click();
     await expect(page.getByRole("status").filter({ hasText: "salvate" })).toBeVisible();
     expect(await readE2eProduct(slug)).toMatchObject({ price: 24950, salePrice: 19990 });

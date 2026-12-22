@@ -10,6 +10,9 @@ import {
   STOCK_STATUSES,
 } from "./constants";
 
+/** Date relative la «acum»: nicio dată fixă care să devină trecut (regula din CLAUDE.md). */
+const inDays = (days: number): Date => new Date(Date.now() + days * 86_400_000);
+
 const db = getDb();
 
 afterAll(async () => {
@@ -119,8 +122,8 @@ describe("catalog: variante și sume", () => {
     );
     await violation(async (tx) =>
       newVariant(tx, (await newProduct(tx)).id, {
-        saleStartsAt: new Date("2026-10-10"),
-        saleEndsAt: new Date("2026-10-01"),
+        saleStartsAt: inDays(10),
+        saleEndsAt: inDays(1),
       }),
     );
     await violation(async (tx) => newVariant(tx, (await newProduct(tx)).id, { ean: "12345" }));
@@ -140,10 +143,10 @@ describe("catalog: variante și sume", () => {
       const v = await newVariant(tx, p.id, {
         price: 19900,
         salePrice: 17900,
-        saleStartsAt: new Date("2026-10-01"),
-        saleEndsAt: new Date("2026-10-31"),
+        saleStartsAt: inDays(-10),
+        saleEndsAt: inDays(20),
         costPrice: 12000,
-        costPriceDate: new Date("2026-09-20"),
+        costPriceDate: inDays(-20),
         ean: "5901234123457",
         warrantyMonths: 24,
         weightGrams: 60_000,
@@ -346,7 +349,7 @@ describe("catalog: media pe produs și istorice", () => {
   it("istoricul de preț: un singur punct per variantă și moment; preț nenegativ", async () => {
     await violation(async (tx) => {
       const v = await newVariant(tx, (await newProduct(tx)).id);
-      const at = new Date("2026-10-01T00:00:00Z");
+      const at = inDays(-30);
       await tx.priceHistory.create({ data: { variantId: v.id, price: 1, effectiveFrom: at } });
       await tx.priceHistory.create({ data: { variantId: v.id, price: 2, effectiveFrom: at } });
     });

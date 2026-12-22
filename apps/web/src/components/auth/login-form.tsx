@@ -143,7 +143,10 @@ export function LoginForm({
         </Button>
 
         <div className="flex flex-col gap-2 text-body">
-          <Link href="/recuperare-parola" className="text-link underline-offset-4 hover:underline">
+          <Link
+            href="/recuperare-parola"
+            className="text-link max-sm:leading-11 underline-offset-4 hover:underline"
+          >
             {m.login.forgot}
           </Link>
           <p className="text-ink-secondary">

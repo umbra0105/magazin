@@ -34,7 +34,6 @@ export function StockAlertCards({
         <li>
           <Link
             href={view.lowStock.href}
-            aria-label={m.lowStock.aria(view.lowStock.total)}
             data-alert="low-stock"
             className={cn(
               kpiCardVariants({ tone: attention ? "peach" : "green", interactive: true }),
@@ -46,12 +45,12 @@ export function StockAlertCards({
               value={view.lowStock.total}
               detail={m.lowStock.detail(view.lowStock.outOfStock)}
             />
+            <span className="sr-only">{m.seeVariants}</span>
           </Link>
         </li>
         <li>
           <Link
             href={view.remainder.href}
-            aria-label={m.remainder.aria(view.remainder.count)}
             data-alert="remainder"
             className={cn(kpiCardVariants({ tone: "indigo", interactive: true }), "h-full")}
           >
@@ -60,12 +59,12 @@ export function StockAlertCards({
               value={view.remainder.count}
               detail={m.remainder.detail}
             />
+            <span className="sr-only">{m.seeVariants}</span>
           </Link>
         </li>
         <li>
           <Link
             href={view.snapshot.href}
-            aria-label={m.snapshot.aria}
             data-alert="snapshot"
             data-status={view.snapshot.status}
             data-tone={view.snapshot.tone}
@@ -86,6 +85,7 @@ export function StockAlertCards({
               }
               detail={view.snapshot.text}
             />
+            <span className="sr-only">{m.snapshot.action}</span>
           </Link>
         </li>
       </ul>

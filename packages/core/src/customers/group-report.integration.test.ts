@@ -110,9 +110,9 @@ describe("vânzări per grup și avantaj acordat", () => {
         advantageMinor: 0,
         groupName: null,
       });
-      expect(report.totals.advantageMinor).toBeGreaterThanOrEqual(8_348);
+      expect(report.totals.advantageMinor ?? 0).toBeGreaterThanOrEqual(8_348);
       // sortat după valoare, descrescător
-      const totals = report.rows.map((row) => row.totalMinor);
+      const totals = report.rows.map((row) => row.totalMinor ?? Number.NaN);
       expect([...totals].sort((a, b) => b - a)).toEqual(totals);
     });
   });
@@ -135,6 +135,39 @@ describe("vânzări per grup și avantaj acordat", () => {
       };
       walk(report);
       expect(keys.filter((key) => /cost|markup|adaos|profit/i.test(key))).toEqual([]);
+    });
+  });
+
+  it("fără reports.financial (Manager), numerele sunt aceleași, dar nicio sumă nu iese din serviciu", async () => {
+    await inRolledBackTransaction(db, async (tx) => {
+      const channel = await tx.salesChannel.create({ data: { code: `t_${uid()}`, name: "Canal" } });
+      const fidel = await tx.customerGroup.create({
+        data: {
+          name: `Fidel ${uid()}`,
+          slug: `f-${uid()}`,
+          pricingType: "discount",
+          discountBps: 500,
+        },
+      });
+      await order(tx, channel.id, {
+        customerGroupId: fidel.id,
+        groupPricingType: "discount",
+        groupDiscountBps: 500,
+        groupAdvantageMinor: 995,
+        totalMinor: 18_905,
+      });
+      const range = { from: new Date(NOW.getTime() - 30 * DAY), to: NOW };
+      const manager = await salesByGroup(tx, subjectFor("manager"), range);
+      const accountant = await salesByGroup(tx, subjectFor("accountant"), range);
+      expect(manager.financial).toBe(false);
+      expect(JSON.stringify(manager)).not.toMatch(/minor/i);
+      expect(manager.rows.find((row) => row.groupId === fidel.id)?.orders).toBe(1);
+      expect(manager.totals.orders).toBe(accountant.totals.orders);
+      expect(accountant.financial).toBe(true);
+      expect(accountant.rows.find((row) => row.groupId === fidel.id)).toMatchObject({
+        totalMinor: 18_905,
+        advantageMinor: 995,
+      });
     });
   });
 

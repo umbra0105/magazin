@@ -40,7 +40,7 @@ export default async function AccountOrdersPage({
                 <div className="flex flex-col gap-1">
                   <Link
                     href={`/cont/comenzi/${order.id}`}
-                    className="text-lg font-semibold underline-offset-4 hover:underline"
+                    className="text-lg font-semibold underline-offset-4 hover:underline max-sm:leading-11"
                   >
                     {m.orders.number} {order.number}
                   </Link>

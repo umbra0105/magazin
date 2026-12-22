@@ -137,7 +137,7 @@ export function StoreHeader({
         />
         <Link
           href="/"
-          className="inline-flex shrink-0 items-center rounded-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page"
+          className="inline-flex shrink-0 items-center rounded-sm font-semibold max-sm:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page"
         >
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- logo din Branding (https sau cale locală), cu dimensiune fixă

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   PHASE_MODES,
@@ -819,5 +820,35 @@ describe("fazele 20a și 20b (Faza 20 împărțită, modul A)", () => {
       expect(problems).toHaveLength(1);
       expect(problems[0]).toContain("abc1234");
     }
+  });
+});
+
+describe("docs/20 §3: rândul fazei 20b", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split("\n")
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`20b`")[1]?.split("`20c`")[0] ?? "";
+
+  it("descrie poarta mini-fazei: după confirmări, fără linie de aprobare", () => {
+    expect(entry).toContain("«am verificat, continuă» și «CI e verde»");
+    expect(entry).toContain("fără linie în `docs/AUTONOM-APROBARI.md`");
+  });
+
+  it.each([
+    "🛑 S1",
+    "migrare",
+    "o permisiune nouă",
+    "`pnpm-lock.yaml`",
+    "`.github/workflows/`",
+    "strategiei de cache",
+    "Cross-Origin",
+    "prețuri, coș, stoc, checkout, comenzi, plăți, facturare, livrare, vouchere sau cupoane",
+    "fără `reports.financial`",
+    "o comandă duplicată",
+    "`ecom`",
+    "date personale sau reale",
+    "intermitent",
+  ])("lista 🛑 S1 numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
   });
 });

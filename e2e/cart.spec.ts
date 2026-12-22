@@ -410,6 +410,35 @@ test.describe("telefon", () => {
       );
     expect(small).toEqual([]);
   });
+
+  test("/cos: liniile sosite după hidratare nu mută subsolul vizibil (CLS sub 0,1)", async ({
+    page,
+  }) => {
+    await page.goto(`/produs/${bucati.slug}`);
+    await page.locator("[data-consent-banner] [data-consent='reject']").click();
+    await page.locator("[data-add-button]").click();
+    await expect(drawer(page)).toBeVisible();
+    await expect(drawer(page).locator("[data-cart-line]")).toHaveCount(1);
+    await page.addInitScript(() => {
+      const state = window as unknown as { cls: number };
+      state.cls = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as unknown as {
+          value: number;
+          hadRecentInput: boolean;
+        }[]) {
+          if (!entry.hadRecentInput) state.cls += entry.value;
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await page.goto("/cos");
+    await expect(page.locator("[data-cart-panel='page'] [data-cart-line]")).toHaveCount(1);
+    // două cadre: intrările `layout-shift` ale desenării de mai sus ajung în observator
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+    expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThan(0.1);
+  });
 });
 
 // Testele de capturi se înregistrează DOAR cu CAPTURE_DIR (un test sărit ar încălca «0 sărite» din poartă).

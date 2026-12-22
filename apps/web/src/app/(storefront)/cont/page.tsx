@@ -43,7 +43,7 @@ export default async function AccountDashboardPage() {
                   <div className="flex flex-col gap-1">
                     <Link
                       href={`/cont/comenzi/${order.id}`}
-                      className="font-semibold underline-offset-4 hover:underline"
+                      className="font-semibold underline-offset-4 hover:underline max-sm:leading-11"
                     >
                       {m.orders.number} {order.number}
                     </Link>
@@ -60,7 +60,10 @@ export default async function AccountDashboardPage() {
           </ul>
         )}
         {orders.total > 0 ? (
-          <Link href="/cont/comenzi" className="text-sm font-medium underline underline-offset-4">
+          <Link
+            href="/cont/comenzi"
+            className="text-sm font-medium underline underline-offset-4 max-sm:leading-11"
+          >
             {m.dashboard.allOrders}
           </Link>
         ) : null}

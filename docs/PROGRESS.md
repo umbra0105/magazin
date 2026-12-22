@@ -1,5 +1,27 @@
 # Jurnal de progres
 
+## 2026-12-21 · Sesiunea 65 · Faza 20b (mod A, ramura faza-20b) — performanță și hardening
+
+**Închiderea Fazei 20a (fapte verificate cu `git`, `gh`, `local-data/gate/verificare.json` și `docs/AUTONOM-LOG.md` la începutul Fazei 20b):** PR #72 (`faza-20a`, vârful `2f949c79`) a fost îmbinat prin poartă în `main` la `fa880820` (`mergedAt` 2026-12-21 19:30:13Z; doi părinți: `e5c60380` și `2f949c79`). Etichetele adnotate `pre-faza-20a` (pe `e5c60380`) și `faza-20a-completa` (pe `fa880820`), cu mesajele porții, există local și pe origin. `verify:full` pe codul final (`headSha` `2f949c79`): unitare 6469, integrare 4663 pe `ecom_test` și 4663 pe baza doar migrată, E2E 834; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 16 verificări verzi; CI pe `main` la `fa880820` (rularea 50881058403): 8 din 8 joburi verzi (`check`, `lint-unit`, `integration`, `e2e-isolated`, `e2e-s3`, `e2e-chromium` 1–3). **Verificarea utilizatorului:** poarta rulează după «am verificat, continuă» și «CI e verde»; punctele 20a din `docs/06` rămân nebifate până le confirmă. **Rămân în așteptare:** răspunsurile contabilei la întrebările din `docs/INTREBARI-CONTABIL.md` și TVA-ul din raportul informativ comparat cu SmartBill.
+
+**Faza 20b:** măsurare și reparații mici, dovedite, fără funcții noi: Lighthouse mobil și analiza bundle-ului, axe (WCAG 2.1 AA), antetele de securitate cu test de pază, k6 pe PDP și checkout (doar baze de probă), `pnpm audit` (doar raport), permisiunea din «Vânzări per grup» și fixture-urile cu date fixe apropiate. Fără migrații, permisiuni sau dependențe noi; instrumentele de măsurare sunt efemere (`local-data/tools-20b/`, k6 din Docker).
+
+**Pornirea:** `faza-20b` creată din `main` (`fa880820`); niciun PR deschis; `"20b": "A"` deja în `scripts/autonom/phases.ts`; fără `STOP.txt`. **`db:backup` NU s-a rulat:** utilizatorul a cerut în conversație «nicio comandă către baza ecom», iar `db:backup` face `pg_dump` din ea; ultima copie existentă este `local-data/backups/ecom-20261221-104240.sql` (de la începutul Fazei 20a). Faza nu are migrații și nu scrie pe `ecom`.
+
+**Ce s-a făcut:**
+
+- **«Vânzări per grup»:** sumele cer `reports.financial`, verificat în serviciu; cine are doar `reports.read` vede numărul comenzilor și un mesaj.
+- **Antete:** `X-Powered-By` scos; test pe clase de rute (`apps/web/src/response-headers.test.ts`); `docs/SECURITATE-ANTETE.md`.
+- **Performanță:** `/cos` ține loc liniilor (CLS 0,283 → 0, performanță 76 → 89); `docs/PERFORMANTA.md`. **Ținta de 90 NU e atinsă peste tot:** bannerul de cookie-uri (LCP la prima vizită) și coșul cerut după hidratare; textele de admin ajung în JavaScript-ul vitrinei. Toate în `docs/FINISAJE.md`, decizii ale utilizatorului.
+- **Accesibilitate:** nume accesibile, tabel derulabil de la tastatură, un singur `main`, ținte de 44 px în vitrină și cont; `e2e/accessibility.spec.ts`; `docs/ACCESIBILITATE.md`.
+- **Încărcare:** `scripts/perf/incarcare.js`; 3.530 de comenzi de probă, fără comenzi duble, stoc greșit sau erori de aplicație.
+- **Dependențe:** `docs/DEPENDENTE-AUDIT.md`; nimic actualizat; `next` 15.5.29 de făcut înainte de lansare.
+- **Fixture-uri:** datele sunt relative la «acum».
+
+**Fără migrații, permisiuni sau dependențe noi.** Dev serverul utilizatorului trebuie repornit (s-au schimbat nucleul și aplicația).
+
+**De unde reiau:** codul și documentația sunt comise pe `faza-20b`; urmează `verify:full` O SINGURĂ DATĂ pe codul final, push pe `faza-20b`, PR draft, CI verde (nu se reiau joburi), `gate:merge --faza 20b --dry-run`. Poarta reală rulează abia după «am verificat, continuă» și «CI e verde». Apoi sesiune nouă pentru 20c.
+
 ## 2026-12-21 · Sesiunea 64 · Faza 20a (mod A, ramura faza-20a) — Panou cu indicatori, rapoarte, export, rapoarte programate, colete întârziate
 
 **Închiderea `corectie-19` și a Fazei 19 (fapte verificate cu `git` și `gh` la începutul Fazei 20a, nu copiate):** PR #71 (`faza-corectie-19`, vârful `ac79af8f`) a fost îmbinat în `main` la `e5c60380` (`mergedAt` 2026-12-21 10:01:04Z; doi părinți: `1ead6602` și `ac79af8f`). Etichetele adnotate `pre-faza-corectie-19` (pe `1ead6602`) și `faza-corectie-19-completa` (pe `e5c60380`) există local și pe origin; la fel `pre-faza-19` (`4000500d`) și `faza-19-completa` (`1ead6602`, îmbinarea PR #69 din 2026-12-18). CI pe `main` la `e5c60380`: rularea 50775761848, 8 din 8 joburi verzi (`check`, `lint-unit`, `integration`, `e2e-isolated`, `e2e-s3`, `e2e-chromium` 1–3). Niciun PR deschis; ramura `arhiva-extensii-19` există pe origin (`d8113c04`); singura ramură publicată neîmbinată este `faza-poarta-draft`, o mini-fază veche, îmbinată la `8a18a1d` (ramura a rămas cu două commit-uri de documentație), fără PR. Corecția a reparat doar cursa SIGPIPE din scripturile de actualizare (sesiunea 63); nu a atins aplicația.
