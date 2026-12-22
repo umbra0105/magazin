@@ -1,5 +1,13 @@
 # Jurnal de progres
 
+## 2026-12-22 · Sesiunea 67 · Mini-faza `ci-limita-integrare` (mod A, ramura faza-ci-limita-integrare) — limita jobului CI `integration`: 15 → 25 de minute
+
+**Închiderea `actualizare-next` (fapte verificate cu `git`, `gh`, `local-data/gate/verificare.json` și sesiunea mini-fazei):** utilizatorul a scris «Am verificat, continuă. CI e verde», iar poarta a îmbinat PR #74 (`faza-actualizare-next`, vârful `a6b7d0c6`) în `main` la `73e8a908` (`mergedAt` 2026-12-22 09:42:08Z; doi părinți: `aa2bba48` și `a6b7d0c6`). Etichetele adnotate `pre-faza-actualizare-next` (pe `aa2bba48`) și `faza-actualizare-next-completa` (pe `73e8a908`) sunt pe origin. `verify:full` pe codul final (`headSha` `a6b7d0c6`): unitare 6530, integrare 4664 pe `ecom_test` și 4664 pe baza doar migrată, E2E 844; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 16 verificări verzi; CI pe `main` la `73e8a908` (rularea 51025064529): 8 din 8 joburi verzi.
+
+**Decizia utilizatorului (2026-12-22):** limita jobului CI `integration` urcă de la 15 la 25 de minute. Jobul a ajuns la limită (14 min 57 s și 14 min 31 s pe PR #74, 14 min 48 s pe `main` la `73e8a908`), iar Faza 20c adaugă teste de integrare. Înlocuiește, DOAR pentru această linie, decizia din 2026-12-17 («CI: fără mini-fază acum») și regula «CI-ul nu se atinge» din prompturile de fază.
+
+**Pornirea (verificată):** `main` curat la `73e8a908`; niciun PR deschis; nicio ramură `faza-ci-limita-integrare`; CI pe `main` verde; `STOP.txt` lipsește. **Nicio comandă către `ecom`** (nici `db:backup`). Șterse din `.git` patru fișiere goale `stale-*`, resturi de la o verificare a utilizatorului.
+
 ## 2026-12-22 · Sesiunea 66 · Mini-faza `actualizare-next` (mod A, ramura faza-actualizare-next) — `next` 15.5.28 → 15.5.31
 
 **Decizia utilizatorului (2026-12-22):** actualizarea de securitate a lui `next`, înainte de Faza 21 (serverul). Prima țintă a fost 15.5.29 (cele trei avize medii din `docs/DEPENDENTE-AUDIT.md`); la pornire am oprit cu 🛑, pentru că registrul are și **15.5.31** (2026-12-15; nu există 15.5.30), cu cinci avize ridicate și trei medii pe care 15.5.29 nu le acoperă. **Utilizatorul a ales 15.5.31.** Nu se urcă peste ea și nu se alege altă linie.
