@@ -41,6 +41,7 @@ const ALLOWED_SCRIPTS: readonly string[] = [
   "packages/core/scripts/admin-create.ts", // contul Owner (`install.sh`)
   "packages/core/scripts/admin-set-password.ts", // recuperarea parolei unui administrator
   "packages/core/scripts/admin-unlock.ts", // deblocarea unui cont blocat
+  "packages/core/scripts/admin-reset-2fa.ts", // recuperarea 2FA a ultimului proprietar (Faza 20c)
   "packages/core/scripts/storage-init.ts", // bucketul S3, dacă o instalare trece de pe discul local pe S3
   "packages/core/scripts/system-record.ts", // versiunea, istoricul și versiunea disponibilă, scrise de `update.sh` (Faza 19)
   "packages/core/scripts/rbac-revoke.ts", // scoate o permisiune dintr-un rol: simulare implicită, `--apply` pentru modificare

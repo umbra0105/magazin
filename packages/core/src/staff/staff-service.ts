@@ -2,6 +2,7 @@ import type { Prisma } from "@ecom/db";
 import { ValidationError } from "@ecom/shared";
 import { z } from "zod";
 import type { AuthSecondaryStorage } from "../auth/redis-storage";
+import { removeTwoFactor } from "../auth/two-factor-reset";
 import { OWNER_ROLE_KEY, assertCan, type PermissionSubject } from "../rbac/can";
 import { DEFAULT_ROLES } from "../rbac/catalog";
 import { asUserManager, auditOf, type StaffAccessDeps } from "./access";
@@ -27,6 +28,9 @@ export interface StaffMember {
   isSelf: boolean;
   canChangeRoles: boolean;
   canRevoke: boolean;
+  /** Are autentificarea în doi pași activă. */
+  twoFactor: boolean;
+  canResetTwoFactor: boolean;
 }
 
 const roleIdsSchema = z.array(z.string().min(1).max(64)).min(1).max(20);
@@ -67,6 +71,7 @@ export class StaffService {
         id: true,
         name: true,
         email: true,
+        twoFactorEnabled: true,
         roles: { select: { role: { select: WITH_PERMISSIONS } } },
       },
     });
@@ -83,6 +88,9 @@ export class StaffService {
         isSelf: user.id === subject.userId,
         canChangeRoles: roleChangeRefusal(subject, target, roles) === null,
         canRevoke: roleChangeRefusal(subject, target, []) === null,
+        twoFactor: user.twoFactorEnabled,
+        canResetTwoFactor:
+          user.twoFactorEnabled && twoFactorResetRefusal(subject, user.id, roles) === null,
       };
     });
   }
@@ -135,6 +143,33 @@ export class StaffService {
   }
 
   /**
+   * Resetează 2FA a ALTUI cont (telefon pierdut): un cont Owner îl resetează doar un Owner, restul cine are `users.manage`.
+   * Închide toate sesiunile contului; dacă cele din cache nu se pot șterge, nu se schimbă nimic.
+   */
+  async resetTwoFactor(subject: PermissionSubject | null, userId: string): Promise<void> {
+    const tokens = await asUserManager(this.deps, subject, async (tx, actor) => {
+      const current = await this.rolesOf(tx, userId);
+      const refusal = twoFactorResetRefusal(actor, userId, current);
+      if (refusal) throw new StaffError(refusal);
+      if (!(await removeTwoFactor(tx, userId))) {
+        throw new StaffError("STAFF_TWO_FACTOR_NOT_ACTIVE");
+      }
+      const open = await this.closeSessions(tx, userId);
+      await auditOf(this.deps, tx).record({
+        actorId: actor.userId,
+        actorLabel: actor.email,
+        action: "auth.two_factor.reset",
+        entity: "user",
+        entityId: userId,
+        after: { sessions: open.length },
+      });
+      await this.closeCached(userId, open);
+      return open;
+    });
+    await this.closeLateSessions(userId, tokens);
+  }
+
+  /**
    * Retrage tot: rolurile și sesiunile, în aceeași tranzacție. Contul rămâne, fără drepturi. Dacă sesiunile din cache nu
    * se pot șterge, nu se schimbă nimic.
    */
@@ -146,21 +181,37 @@ export class StaffService {
 
       await tx.userRole.deleteMany({ where: { userId } });
       await this.assertAnOwnerRemains(tx, current);
-      const sessions = await tx.session.findMany({ where: { userId }, select: { token: true } });
-      await tx.session.deleteMany({ where: { userId } });
-      await auditOf(this.deps, tx).record({
+      const open = await this.closeSessions(tx, userId);
+      const audit = auditOf(this.deps, tx);
+      const entry = {
         actorId: actor.userId,
         actorLabel: actor.email,
-        action: "user.access.revoke",
         entity: "user",
         entityId: userId,
-        after: { roles: keysOf(current), sessions: sessions.length },
+      };
+      await audit.record({
+        ...entry,
+        action: "user.access.revoke",
+        after: { roles: keysOf(current), sessions: open.length },
       });
-      const open = sessions.map((session) => session.token);
+      // un cont fără acces nu mai are ecran de unde să-și administreze 2FA; la o nouă invitație o configurează din nou
+      if (await removeTwoFactor(tx, userId)) {
+        await audit.record({ ...entry, action: "auth.two_factor.reset" });
+      }
       await this.closeCached(userId, open);
       return open;
     });
     // O conectare strecurată între timp: fără roluri nu mai are drepturi, dar sesiunea tot se închide.
+    await this.closeLateSessions(userId, tokens);
+  }
+
+  private async closeSessions(tx: Prisma.TransactionClient, userId: string): Promise<string[]> {
+    const sessions = await tx.session.findMany({ where: { userId }, select: { token: true } });
+    await tx.session.deleteMany({ where: { userId } });
+    return sessions.map((session) => session.token);
+  }
+
+  private async closeLateSessions(userId: string, tokens: readonly string[]): Promise<void> {
     const late = await this.deps.db.session.findMany({
       where: { userId },
       select: { token: true },
@@ -198,6 +249,17 @@ export class StaffService {
       throw new StaffError("STAFF_SESSIONS_UNAVAILABLE");
     }
   }
+}
+
+/** De ce nu poate actorul reseta 2FA a contului (după `users.manage`); `null` = poate. */
+function twoFactorResetRefusal(
+  actor: PermissionSubject,
+  userId: string,
+  roles: readonly RoleGrant[],
+): "STAFF_TWO_FACTOR_SELF" | "STAFF_OWNER_PROTECTED" | null {
+  if (actor.userId === userId) return "STAFF_TWO_FACTOR_SELF";
+  const owner = roles.some((role) => role.key === OWNER_ROLE_KEY);
+  return owner && !actor.roles.includes(OWNER_ROLE_KEY) ? "STAFF_OWNER_PROTECTED" : null;
 }
 
 /** Tokenurile din lista pe care autentificarea o ține în cache pentru un cont. */

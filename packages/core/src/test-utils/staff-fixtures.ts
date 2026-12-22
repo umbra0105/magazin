@@ -6,6 +6,17 @@ import { PermissionService } from "../rbac/permission-service";
 
 type Db = Pick<PrismaClient, "user" | "userRole" | "role" | "permission" | "session">;
 
+/** 2FA activă pe un cont, direct în bază (secretul nu e folosit de testele care o cer). */
+export async function giveTwoFactor(
+  db: Pick<PrismaClient, "user" | "twoFactor">,
+  userId: string,
+): Promise<void> {
+  await db.twoFactor.create({
+    data: { id: `tf_${uid()}`, userId, secret: "criptat", backupCodes: "criptate" },
+  });
+  await db.user.update({ where: { id: userId }, data: { twoFactorEnabled: true } });
+}
+
 const uid = () => randomBytes(5).toString("hex");
 
 /** Cheile Better Auth din Redis, în memorie (sesiunile și lista `active-sessions-<user>`). */
