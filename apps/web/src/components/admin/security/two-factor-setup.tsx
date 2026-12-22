@@ -49,7 +49,13 @@ export function BackupCodes({ codes, onSaved }: { codes: string[]; onSaved: () =
  * Configurarea 2FA în trei pași: parola → codul QR (sau cheia) și un cod corect → codurile de rezervă. 2FA pornește la
  * al doilea pas; `onDone` rulează după ce codurile au fost văzute.
  */
-export function TwoFactorSetup({ onDone }: { onDone: () => void }) {
+export function TwoFactorSetup({
+  onDone,
+  onActivated,
+}: {
+  onDone: () => void;
+  onActivated?: () => void;
+}) {
   const [password, setPassword] = useState("");
   const [started, setStarted] = useState<Started | null>(null);
   const [activated, setActivated] = useState(false);
@@ -97,6 +103,7 @@ export function TwoFactorSetup({ onDone }: { onDone: () => void }) {
     }
     setActivated(true);
     setPending(false);
+    onActivated?.();
   }
 
   if (started && activated) {

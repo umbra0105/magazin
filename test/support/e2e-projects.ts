@@ -87,6 +87,8 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "two-factor.spec.ts",
   // coada de imagini e comună: jobul eșuat de probă nu trebuie atins de alte fișiere
   "system-screens.spec.ts",
+  // capturile Fazei 20c (rulează doar cu CAPTURE_DIR): pornesc comutatorul 2FA, comun întregii suite
+  "faza20c-capturi.spec.ts",
 ];
 
 export const orderFlowSpecPattern = new RegExp(

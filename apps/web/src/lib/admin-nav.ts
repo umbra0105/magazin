@@ -483,6 +483,9 @@ export interface Crumb {
   href: string | null;
 }
 
+/** Pagini de admin care nu au intrare de meniu; numele lor vine din `segmentLabel`. */
+const OFF_MENU_PAGES: ReadonlySet<string> = new Set(["/admin/contul-meu"]);
+
 /**
  * Firimiturile pentru o cale de admin: Panou › secțiune › [element] › segmente. Etichetele secțiunilor vin din
  * traduceri (`labelFor`), segmentele necunoscute (ex. un id) se afișează decodate. La grupuri, `segmentLabel` primește
@@ -513,7 +516,8 @@ export function breadcrumbsFor(
   const crumbs: Crumb[] = [{ label: homeLabel, href: "/admin" }];
   const section = navEntryForPath(path, entries);
   // «Panou» (/admin) potrivește orice cale de sub el: dacă nu e chiar /admin, adresa nu aparține niciunei secțiuni
-  if ((!section || section.href === "/admin") && unknownLabel && segments.length > 1) {
+  const outsideMenu = !section || section.href === "/admin";
+  if (outsideMenu && unknownLabel && segments.length > 1 && !OFF_MENU_PAGES.has(path)) {
     return [crumbs[0] as Crumb, { label: unknownLabel, href: null }];
   }
   let sectionId: AdminNavIcon | null = section?.id ?? null;

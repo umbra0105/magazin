@@ -20,6 +20,9 @@ const messageFor = (result: Failure): string =>
 export function TwoFactorManage({ enabled, required }: { enabled: boolean; required: boolean }) {
   const router = useRouter();
   const [status, setStatus] = useState("");
+  // 2FA e activă de la codul corect, înainte ca pagina să se reîncarce (se așteaptă să fie păstrate codurile)
+  const [activated, setActivated] = useState(false);
+  const active = enabled || activated;
 
   return (
     <div className="flex flex-col gap-8">
@@ -28,8 +31,8 @@ export function TwoFactorManage({ enabled, required }: { enabled: boolean; requi
           <h2 id="two-factor-heading" className="text-section">
             {m.heading}
           </h2>
-          <Badge variant={enabled ? "success" : "neutral"} data-two-factor-state>
-            {enabled ? m.onBadge : m.offBadge}
+          <Badge variant={active ? "success" : "neutral"} data-two-factor-state>
+            {active ? m.onBadge : m.offBadge}
           </Badge>
         </div>
         {required ? <p className="text-body text-ink-secondary">{m.requiredNotice}</p> : null}
@@ -52,6 +55,7 @@ export function TwoFactorManage({ enabled, required }: { enabled: boolean; requi
           </>
         ) : (
           <TwoFactorSetup
+            onActivated={() => setActivated(true)}
             onDone={() => {
               setStatus("");
               router.refresh();

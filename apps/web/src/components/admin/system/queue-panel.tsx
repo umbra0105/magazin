@@ -111,6 +111,11 @@ export function QueuePanel({ queues }: { queues: QueueView[] }) {
           {queue.available && queue.failed.length === 0 && (
             <p className="text-label text-ink-secondary">{m.noFailed}</p>
           )}
+          {queue.failed.length > 0 && queue.counts && queue.counts.failed > queue.failed.length && (
+            <p className="text-label text-ink-secondary">
+              {m.truncated(queue.failed.length, queue.counts.failed)}
+            </p>
+          )}
           {queue.failed.length > 0 && (
             <Table aria-label={m.failedTitle(m.queues[queue.key])} compact stacked>
               <THead>
@@ -131,7 +136,12 @@ export function QueuePanel({ queues }: { queues: QueueView[] }) {
                       {job.id}
                     </Td>
                     <Td className="whitespace-nowrap">{job.failedAt ?? "—"}</Td>
-                    <Td>{job.attempts}</Td>
+                    <Td>
+                      <span className="hidden group-data-[stacked]/table:@max-2xl/table:inline">
+                        {m.columns.attempts}:{" "}
+                      </span>
+                      {job.attempts}
+                    </Td>
                     <Td className="break-all">{job.reasonCode ?? m.unknownReason}</Td>
                     <Td stack="end">
                       {queue.retryable ? (
@@ -165,7 +175,7 @@ export function QueuePanel({ queues }: { queues: QueueView[] }) {
           className="max-w-lg"
         >
           <div className="flex flex-col gap-4">
-            <p className="text-body break-all">
+            <p className="text-body break-words">
               {m.confirmBody(m.queues[chosen.queue.key], chosen.jobId)}
             </p>
             {problem && (

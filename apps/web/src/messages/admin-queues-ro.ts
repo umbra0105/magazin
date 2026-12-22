@@ -34,6 +34,7 @@ export const adminQueuesRo = {
   },
   failedTitle: (name: string) => `Lucrări eșuate: ${name}`,
   noFailed: "Nicio lucrare eșuată.",
+  truncated: (shown: number, total: number) => `Se arată cele mai recente ${shown} din ${total}.`,
   columns: { job: "Lucrarea", when: "Când", attempts: "Încercări", reason: "Motivul" },
   unknownReason: "eroare tehnică (vezi jurnalele serverului)",
   retry: "Reîncearcă",

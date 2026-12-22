@@ -99,3 +99,24 @@ describe("firimiturile paginilor legale (Faza 16d)", () => {
     );
   });
 });
+
+describe("pagini de admin în afara meniului", () => {
+  const labels = (path: string) =>
+    breadcrumbsFor(
+      path,
+      (id) => id,
+      "Panou",
+      undefined,
+      (_section, _raw, _previous, href) => (href === "/admin/contul-meu" ? "Contul meu" : null),
+      "Pagină negăsită",
+    ).map((crumb) => crumb.label);
+
+  it("«Contul meu» are numele ei, nu «Pagină negăsită»", () => {
+    expect(labels("/admin/contul-meu")).toEqual(["Panou", "Contul meu"]);
+  });
+
+  it("o adresă care nu există rămâne «Pagină negăsită»", () => {
+    expect(labels("/admin/contul-meu-altceva")).toEqual(["Panou", "Pagină negăsită"]);
+    expect(labels("/admin/contul-meu/altceva")).toEqual(["Panou", "Pagină negăsită"]);
+  });
+});
