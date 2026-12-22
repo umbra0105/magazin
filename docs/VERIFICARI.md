@@ -41,6 +41,8 @@ sesiunea fazei din `docs/PROGRESS.md`).
 
 ## Faza 20c — 2FA pentru administratori, jurnalul de audit și panoul de cozi
 
+**Verificarea manuală e amânată pentru luna de test** (decizia utilizatorului, 2026-12-22, în `docs/AUTONOM-APROBARI.md`). Pașii de mai jos rămân «de verificat»: faza a fost îmbinată pe baza testelor automate.
+
 **Pornire (în ordine, într-un terminal PowerShell în folderul proiectului).** Oprește întâi serverul de dezvoltare (Ctrl+C în terminalul lui) și workerul, dacă îl rulezi separat. Copia de siguranță:
 
 ```powershell

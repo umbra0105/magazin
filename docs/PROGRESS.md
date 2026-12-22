@@ -8,7 +8,7 @@
 
 **Ce s-a făcut:** 2FA pentru administratori (nucleu, comutator obligatoriu, recuperare în trei feluri, ecrane, E2E), jurnalul de audit ca ecran, panoul de cozi cu reîncercare doar la imagini. Migrație aditivă `20261222120000_admin_two_factor` (neaplicată pe `ecom`), o singură dependență nouă (`uqr` 0.1.3). Documente: `SECURITATE-2FA.md`, `COZI.md`, `VERIFICARI.md` «Faza 20c»; 4 observații S3 în `FINISAJE.md`. Un test de arhitectură din Faza 19 (grupul «Sistem» avea un singur ecran) primește al doilea ecran, cu lista în continuare exactă.
 
-**De unde reiau:** `verify:full` pe codul final, push pe `faza-20c`, PR draft, CI, `gate:merge -- --faza 20c --dry-run`, apoi 🏁. După verificarea manuală și linia «aprobat» (scrisă de utilizator pe `main`): `git merge origin/main`, `verify:full`, push, CI, poarta.
+**De unde reiau:** Aprobarea e pe `main` (PR #78, `2bb2dff5`: «aprobat, 2026-12-22, verificare manuală amânată pentru luna de test»); `main` e adus în ramură (`5e06b7dc`, diferența: doar `docs/AUTONOM-APROBARI.md`). Urmează `verify:full`, push, CI și `gate:merge -- --faza 20c`. După îmbinare: utilizatorul aplică migrația pe `ecom` (`db:backup`, `db:migrate`) și repornește serverul de dezvoltare.
 
 ## 2026-12-22 · Sesiunea 68 · Înregistrarea Fazei 20c (modul B, ramura umbra0105-patch-21)
 
