@@ -49,7 +49,9 @@ export const globalStateSpecPattern = new RegExp(
  * La fel `security-settings.spec.ts` (Faza 18a): schimbă setări de autentificare (inclusiv proxy-urile de încredere).
  * Și `forms-activation.spec.ts` (Faza 18a): pornește flag-urile `reviews`, `wishlist` și `newsletter` și plasează comenzi.
  * Și `onboarding.spec.ts` (Faza 18d): ascunde lista «Primii pași» și confirmă memento-ul `APP_KEY`, setări comune Panoului oricui
- * (le șterge la început și la final); la fel `faza18d-capturi.spec.ts`.
+ * (le șterge la început și la final); la fel `faza18d-capturi.spec.ts`
+ * Și `two-factor.spec.ts` (Faza 20c): pornește comutatorul «2FA obligatorie», care ar trimite la configurare orice alt cont de
+ * admin din teste (îl șterge la final; `global-setup` îl oprește și după o rulare întreruptă).
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "orders-offers.spec.ts",
@@ -82,6 +84,7 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "faza17c-capturi.spec.ts",
   "seo-feed-analytics.spec.ts",
   "faza17d-capturi.spec.ts",
+  "two-factor.spec.ts",
 ];
 
 export const orderFlowSpecPattern = new RegExp(

@@ -63,6 +63,8 @@ export default async function globalSetup(): Promise<void> {
   // (30 de eșecuri) ar îneca suita: aici se ridică la maxim. Politica în sine se testează pe Redis real, în teste de integrare.
   await setTestSetting(process.env["TEST_DATABASE_URL"], "auth.loginRatePerMinutePerIp", 100_000);
   await setTestSetting(process.env["TEST_DATABASE_URL"], "auth.loginIpMaxAttempts", 10_000);
+  // Comutatorul «2FA obligatorie» rămas pornit dintr-o rulare întreruptă ar bloca orice cont de admin din teste.
+  await setTestSetting(process.env["TEST_DATABASE_URL"], "auth.requireAdminTwoFactor", false);
   // Contoarele de limitare ale unei rulări anterioare nu trebuie să le afecteze pe cele ale acesteia.
   await clearE2eRateLimits();
 
