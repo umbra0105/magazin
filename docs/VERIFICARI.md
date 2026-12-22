@@ -39,6 +39,10 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 20c — 2FA pentru administratori, jurnalul de audit și panoul de cozi
+
+Faza e în lucru pe ramura `faza-20c`. Pașii de verificare se scriu la închiderea ei.
+
 ## Mini-faza `actualizare-next` — `next` 15.5.28 → 15.5.31
 
 **Pornire (obligatoriu, `next` s-a schimbat):** oprește serverul de dezvoltare (Ctrl+C în terminalul lui) și workerul, apoi:
