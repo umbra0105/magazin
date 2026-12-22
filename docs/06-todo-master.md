@@ -815,7 +815,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 ### 20c — Audit, cozi și 2FA (mod B). Înregistrată: `PHASE_MODES` (B), `test/autonom/phases.test.ts` și linia din `docs/AUTONOM-APROBARI.md` (PR-ul meu), 2026-12-22
 
 - [ ] Jurnal de audit + panou de cozi cu retry manual
-- [ ] ⚠️ **Autentificare în doi pași (TOTP) pentru conturile admin** (nu e în Promptul 3; decizie utilizator) _(mutat aici din Faza 21; același punct cu «2FA pentru admini» din Faza 20, unit într-unul singur, 2026-12-21)_
+- [~] ⚠️ **Autentificare în doi pași (TOTP) pentru conturile admin** (nu e în Promptul 3; decizie utilizator) _(mutat aici din Faza 21; același punct cu «2FA pentru admini» din Faza 20, unit într-unul singur, 2026-12-21)_
 
 ### Înainte de lansare — teste de plăți reale (nu sunt într-o fază de cod)
 

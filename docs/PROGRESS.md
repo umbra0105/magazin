@@ -1,5 +1,13 @@
 # Jurnal de progres
 
+## 2026-12-22 · Sesiunea 69 · Faza 20c (modul B, ramura `faza-20c`) — 2FA, jurnalul de audit, panoul de cozi
+
+**Înregistrarea 20c e îmbinată (fapte verificate cu `git` și `gh`):** PR #76 (`umbra0105-patch-21`) e în `main` la `f2af3e67`.
+
+**Pornirea (verificată):** `main` curat la `f2af3e67`, CI pe `main` verde (rularea 51098296230); niciun PR deschis; nicio ramură `faza-20c` local sau pe origin; `PHASE_MODES` are `"20c": "B"`; `docs/AUTONOM-APROBARI.md` are «în așteptare» (nu se atinge de către agent); `STOP.txt` lipsește; containerele de dezvoltare sunt sănătoase. **Nicio comandă către `ecom`** (nici `db:backup`, pe care îl rulează utilizatorul înainte de migrare); bazele de probă au «test» sau «probe» în nume și se șterg la final. Serverul de dezvoltare al utilizatorului rulează pe portul 3000 și nu se atinge.
+
+**De unde reiau:** §3 din prompt (2FA), întâi inventarul căilor de sesiune în `docs/SECURITATE-2FA.md`; apoi jurnalul de audit (§4) și panoul de cozi (§5).
+
 ## 2026-12-22 · Sesiunea 68 · Înregistrarea Fazei 20c (modul B, ramura umbra0105-patch-21)
 
 **Închiderea `ci-limita-integrare` (fapte verificate cu `git`, `gh`, `local-data/gate/verificare.json` și sesiunea mini-fazei):** utilizatorul a scris «Am verificat, continuă. CI e verde.», iar poarta a îmbinat PR #75 (`faza-ci-limita-integrare`, vârful `a91a298b`) în `main` la `91cbac2f` (`mergedAt` 2026-12-22 13:13:00Z; doi părinți: `73e8a908` și `a91a298b`). Etichetele adnotate `pre-faza-ci-limita-integrare` (pe `73e8a908`) și `faza-ci-limita-integrare-completa` (pe `91cbac2f`) sunt pe origin. `verify:full` pe codul final (`headSha` `a91a298b`): unitare 6546, integrare 4664 pe `ecom_test` și 4664 pe baza doar migrată, E2E 844; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 16 verificări verzi; CI pe `main` la `91cbac2f` (rularea 51066365860): 8 din 8 joburi verzi. **Jobul `integration`** (limita nouă: 25 de minute): 12 min 20 s (rularea de PR) și 10 min 44 s (rularea de push) pe PR #75, 10 min 15 s pe `main`.
