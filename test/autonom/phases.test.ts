@@ -57,6 +57,7 @@ const MODE_B = [
   "18a",
   "18c",
   "19",
+  "20c",
 ];
 const MODE_C = ["6", "7", "18b", "22"];
 
@@ -804,9 +805,8 @@ describe("fazele 20a și 20b (Faza 20 împărțită, modul A)", () => {
     },
   );
 
-  it("«20» întreagă nu mai e înregistrată, iar 20c nu e (se înregistrează separat, în modul B, înainte de faza ei)", () => {
+  it("«20» întreagă nu mai e înregistrată (20c are blocul ei, în modul B)", () => {
     expect(modeOf("20")).toBeNull();
-    expect(modeOf("20c")).toBeNull();
   });
 
   it("garda de aprobări le tratează ramurile ca pe ramuri de fază (nu au voie să atingă AUTONOM-APROBARI.md)", () => {
@@ -822,6 +822,28 @@ describe("fazele 20a și 20b (Faza 20 împărțită, modul A)", () => {
       expect(problems).toHaveLength(1);
       expect(problems[0]).toContain("abc1234");
     }
+  });
+});
+
+describe("faza 20c (2FA pentru administratori, jurnalul de audit și panoul de cozi, modul B)", () => {
+  it("modul B (aprobarea utilizatorului); ramura faza-20c, etichetele pre-faza-20c și faza-20c-completa", () => {
+    expect(modeOf("20c")).toBe("B");
+    expect(branchOf("20c")).toBe("faza-20c");
+    expect(tagsOf("20c")).toEqual({ pre: "pre-faza-20c", done: "faza-20c-completa" });
+    expect(isValidPhaseId("20c")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("20c");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
   });
 });
 

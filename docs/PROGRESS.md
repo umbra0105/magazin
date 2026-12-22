@@ -1,5 +1,13 @@
 # Jurnal de progres
 
+## 2026-12-22 · Sesiunea 68 · Înregistrarea Fazei 20c (modul B, ramura umbra0105-patch-21)
+
+**Închiderea `ci-limita-integrare` (fapte verificate cu `git`, `gh`, `local-data/gate/verificare.json` și sesiunea mini-fazei):** utilizatorul a scris «Am verificat, continuă. CI e verde.», iar poarta a îmbinat PR #75 (`faza-ci-limita-integrare`, vârful `a91a298b`) în `main` la `91cbac2f` (`mergedAt` 2026-12-22 13:13:00Z; doi părinți: `73e8a908` și `a91a298b`). Etichetele adnotate `pre-faza-ci-limita-integrare` (pe `73e8a908`) și `faza-ci-limita-integrare-completa` (pe `91cbac2f`) sunt pe origin. `verify:full` pe codul final (`headSha` `a91a298b`): unitare 6546, integrare 4664 pe `ecom_test` și 4664 pe baza doar migrată, E2E 844; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 16 verificări verzi; CI pe `main` la `91cbac2f` (rularea 51066365860): 8 din 8 joburi verzi. **Jobul `integration`** (limita nouă: 25 de minute): 12 min 20 s (rularea de PR) și 10 min 44 s (rularea de push) pe PR #75, 10 min 15 s pe `main`.
+
+**Intervenția de acum (nu e mod autonom):** utilizatorul a pus linia `- Faza 20c: în așteptare` în `docs/AUTONOM-APROBARI.md`, pe `umbra0105-patch-21` (PR #76); în aceeași ramură se adaugă restul înregistrării (`PHASE_MODES`, testele, `docs/20`, `docs/06`), ca cele două să intre împreună. `docs/AUTONOM-APROBARI.md` nu se atinge de către agent. **Nicio comandă către `ecom`.**
+
+**De unde reiau:** utilizatorul îmbină PR #76 din GitHub. Apoi Faza 20c (ramura `faza-20c`), într-o sesiune nouă, după promptul ei.
+
 ## 2026-12-22 · Sesiunea 67 · Mini-faza `ci-limita-integrare` (mod A, ramura faza-ci-limita-integrare) — limita jobului CI `integration`: 15 → 25 de minute
 
 **Închiderea `actualizare-next` (fapte verificate cu `git`, `gh`, `local-data/gate/verificare.json` și sesiunea mini-fazei):** utilizatorul a scris «Am verificat, continuă. CI e verde», iar poarta a îmbinat PR #74 (`faza-actualizare-next`, vârful `a6b7d0c6`) în `main` la `73e8a908` (`mergedAt` 2026-12-22 09:42:08Z; doi părinți: `aa2bba48` și `a6b7d0c6`). Etichetele adnotate `pre-faza-actualizare-next` (pe `aa2bba48`) și `faza-actualizare-next-completa` (pe `73e8a908`) sunt pe origin. `verify:full` pe codul final (`headSha` `a6b7d0c6`): unitare 6530, integrare 4664 pe `ecom_test` și 4664 pe baza doar migrată, E2E 844; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 16 verificări verzi; CI pe `main` la `73e8a908` (rularea 51025064529): 8 din 8 joburi verzi.

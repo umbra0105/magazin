@@ -39,6 +39,7 @@ Modul B:
 - Faza 18a: aprobat, 2026-12-14, securitate verificată
 - Faza 18c: aprobat, 2026-12-16, asistentul de instalare verificat
 - Faza 19: aprobat, 2026-12-17, actualizări verificate
+- Faza 20c: în așteptare
 
 Modul C:
 
