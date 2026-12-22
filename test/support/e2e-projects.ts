@@ -85,6 +85,8 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "seo-feed-analytics.spec.ts",
   "faza17d-capturi.spec.ts",
   "two-factor.spec.ts",
+  // coada de imagini e comună: jobul eșuat de probă nu trebuie atins de alte fișiere
+  "system-screens.spec.ts",
 ];
 
 export const orderFlowSpecPattern = new RegExp(
