@@ -8,6 +8,17 @@
 
 **Pornirea (verificată):** `main` curat la `73e8a908`; niciun PR deschis; nicio ramură `faza-ci-limita-integrare`; CI pe `main` verde; `STOP.txt` lipsește. **Nicio comandă către `ecom`** (nici `db:backup`). Șterse din `.git` patru fișiere goale `stale-*`, resturi de la o verificare a utilizatorului.
 
+**Înregistrare:** `"ci-limita-integrare": "A"` în `scripts/autonom/phases.ts`, rândul din `docs/20-mod-autonom.md` §3, test în `test/autonom/phases.test.ts`; poartă după «am verificat, continuă» și «CI e verde», fără linie în `docs/AUTONOM-APROBARI.md`.
+
+**Ce s-a făcut:**
+
+- **CI:** în `.github/workflows/ci.yml`, o singură linie: `timeout-minutes: 15` → `25`, în jobul `integration`.
+- **Testul întâi:** regulă nouă în `test/architecture/ci-workflow.architecture.test.ts`, care fixează limita fiecărui job (`integration` 25, celelalte neschimbate); a picat pe `ci.yml` vechi (15 în loc de 25). Niciun test existent nu fixa valoarea 15, deci nicio regulă veche nu s-a modificat.
+- **Mutanți (5, toți uciși):** `integration` 15 și 35, `lint-unit` 25, `check` 25, `e2e-s3` 35.
+- **Fără migrații, dependențe, permisiuni sau cod de aplicație.** Dev serverul nu trebuie repornit.
+
+**De unde reiau:** după commit, `verify:full` O SINGURĂ DATĂ pe codul final (rezultatul stă în `local-data/gate/verificare.json`), push pe `faza-ci-limita-integrare`, PR draft, CI verde (nu se reiau joburi; de notat durata jobului `integration` în ambele rulări), `gate:merge --faza ci-limita-integrare --dry-run`. Poarta reală rulează abia după «am verificat, continuă» și «CI e verde». Apoi sesiune nouă pentru înregistrarea Fazei 20c.
+
 ## 2026-12-22 · Sesiunea 66 · Mini-faza `actualizare-next` (mod A, ramura faza-actualizare-next) — `next` 15.5.28 → 15.5.31
 
 **Decizia utilizatorului (2026-12-22):** actualizarea de securitate a lui `next`, înainte de Faza 21 (serverul). Prima țintă a fost 15.5.29 (cele trei avize medii din `docs/DEPENDENTE-AUDIT.md`); la pornire am oprit cu 🛑, pentru că registrul are și **15.5.31** (2026-12-15; nu există 15.5.30), cu cinci avize ridicate și trei medii pe care 15.5.29 nu le acoperă. **Utilizatorul a ales 15.5.31.** Nu se urcă peste ea și nu se alege altă linie.
