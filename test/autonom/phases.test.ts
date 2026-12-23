@@ -59,6 +59,7 @@ const MODE_B = [
   "18c",
   "19",
   "20c",
+  "oblio",
 ];
 const MODE_C = ["6", "7", "18b", "21", "22"];
 
@@ -1068,5 +1069,34 @@ describe("docs/20 §3: rândul mini-fazei woot", () => {
     "o cheie reală cerută",
   ])("lista 🛑 S1 numește: %s", (phrase) => {
     expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza oblio (Oblio în locul SmartBill, modul B)", () => {
+  it("modul B (poartă umană); ramura faza-oblio, etichetele pre-faza-oblio și faza-oblio-completa", () => {
+    expect(modeOf("oblio")).toBe("B");
+    expect(branchOf("oblio")).toBe("faza-oblio");
+    expect(tagsOf("oblio")).toEqual({ pre: "pre-faza-oblio", done: "faza-oblio-completa" });
+    expect(isValidPhaseId("oblio")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("oblio");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+
+  it("apare în rândul modului B din docs/20 §3", () => {
+    const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+      .split("\n")
+      .find((line) => line.startsWith("| **B — autonom cu poartă umană**"));
+    expect(row).toContain("`oblio` (Oblio în locul SmartBill");
   });
 });

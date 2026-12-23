@@ -1,5 +1,15 @@
 # Jurnal de progres
 
+## 2026-12-23 · Sesiunea 72 · Închiderea mini-fazei `woot` și înregistrarea mini-fazei `oblio` (modul B, ramura umbra0105-patch-24)
+
+**Închiderea `woot` (fapte verificate cu `git` și `gh`):** utilizatorul a scris «am verificat, continuă» și «CI e verde»; poarta a îmbinat PR #80 (vârful `1df59d72`) în `main` la `89ebe91d`, cu etichetele `pre-faza-woot` și `faza-woot-completa`. `verify:full` pe `1df59d72`: unitare 6595, integrare 4728 pe `ecom_test` și 4728 pe baza doar migrată, E2E 854; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 16 din 16 verificări; CI pe `main` la `89ebe91d`: 8 din 8 joburi verzi. **Probele cu un cont wootPRO real NU sunt făcute** (`docs/VERIFICARI.md`, pașii 3–8).
+
+**Decizii noi (2026-12-23):** C-26 (filtrul de PDF) și C-38 (jurnalul schimbării parolelor) intră în Faza 22, înainte de server; fontul local rămâne la faza de vânzare; asigurarea coletului la AWB devine bifă în admin, implicit oprită (Faza 22).
+
+**Înregistrarea `oblio`:** modul B, pe PR-ul utilizatorului (linia «Faza oblio: în așteptare» e pusă de el). Mini-faza nu e începută.
+
+**De unde reiau:** `verify:full`, push pe `umbra0105-patch-24`, CI. PR #81 îl îmbină utilizatorul; mini-faza Oblio pornește după promptul ei.
+
 ## 2026-12-23 · Sesiunea 71 · Mini-faza `woot` (mod A, ramura `faza-woot`) — wootPRO rămâne singurul curier integrat
 
 **Închiderea înregistrării Fazei 21 (fapte verificate cu `git`, `gh` și `local-data/gate/verificare.json`):** PR #79 (`umbra0105-patch-23`, vârful `f212de6d`) e în `main` la `15ad90d` (`mergedAt` 2026-12-23 08:15:56Z; doi părinți: `bf2fe3e6` și `f212de6d`). `verify:full` pe `f212de6d`: unitare 6583, integrare 4722 pe `ecom_test` și 4722 pe baza doar migrată, E2E 854; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 8 din 8 joburi verzi; CI pe `main` la `15ad90d` (rularea 51284492590): 8 din 8 joburi verzi. Faza 21 nu e începută; o înregistrare nu are etichete de poartă.

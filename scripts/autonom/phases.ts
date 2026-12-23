@@ -54,6 +54,7 @@ export const PHASE_MODES: Readonly<Record<string, Mode>> = {
   "18d": "A",
   "19": "B",
   "20c": "B",
+  oblio: "B",
   "6": "C",
   "7": "C",
   "21": "C",
