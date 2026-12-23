@@ -120,7 +120,7 @@ test.beforeAll(async () => {
     ],
     { asOfHoursAgo: 3 },
   );
-  await setE2eStockSnapshot(3);
+  await setE2eStockSnapshot(1);
 });
 
 test.afterAll(async () => {
@@ -150,7 +150,7 @@ test.describe("ecranul de stoc", () => {
     await login(page, manager, `/admin/produse/stoc?q=${encodeURIComponent(search)}`);
     await expect(page.getByRole("heading", { level: 1, name: "Stoc" })).toBeVisible();
     await expect(page.locator("[data-result-count]")).toHaveAttribute("data-result-count", "6");
-    await expect(page.locator('[data-banner="fresh"]')).toContainText("Actualizat acum 3 ore");
+    await expect(page.locator('[data-banner="fresh"]')).toContainText("Actualizat acum 1 oră");
 
     // liner: 100 mp, rola de 41,25 mp → 2 pași, rest 17,5 mp (exact la pragul «Stoc limitat»)
     const liner = row(page, skus[LINER] as string);
@@ -232,6 +232,11 @@ test.describe("ecranul de stoc", () => {
     await expect(never.locator("span").first()).toHaveText("Neimportat");
     const neverColor = await pillColor("never");
 
+    // pragul implicit e de 2 ore: o citire de acum 3 ore e deja veche
+    await setE2eStockSnapshot(3);
+    await page.reload();
+    await expect(page.locator('[data-banner="stale"]')).toContainText("acum 3 ore");
+
     await setE2eStockSnapshot(30);
     await page.reload();
     const stale = page.locator('[data-banner="stale"]');
@@ -244,9 +249,9 @@ test.describe("ecranul de stoc", () => {
     const staleColor = await pillColor("stale");
     expect(new Set([freshColor, staleColor, neverColor]).size).toBe(3);
 
-    await setE2eStockSnapshot(3);
+    await setE2eStockSnapshot(1);
     await page.reload();
-    await expect(page.locator('[data-banner="fresh"]')).toContainText("Actualizat acum 3 ore");
+    await expect(page.locator('[data-banner="fresh"]')).toContainText("Actualizat acum 1 oră");
   });
 });
 
@@ -260,12 +265,12 @@ test.describe("Panoul: cardul «Sincronizare Oblio»", () => {
     await login(page, manager, "/admin");
     const card = page.locator('[data-alert="snapshot"]');
     try {
-      // la zi (3 h)
+      // la zi (1 h; pragul implicit e 2 h)
       await expect(card).toHaveAttribute("data-status", "fresh");
       await expect(card).toHaveAttribute("data-tone", "ok");
       await expect(card).toContainText("Sincronizare Oblio");
       await expect(card).toContainText("La zi");
-      await expect(card).toContainText("Actualizat acum 3 ore");
+      await expect(card).toContainText("Actualizat acum 1 oră");
 
       // niciun import
       await setE2eStockSnapshot(null);
@@ -275,7 +280,7 @@ test.describe("Panoul: cardul «Sincronizare Oblio»", () => {
       await expect(card).toContainText("Neimportat");
       await expect(card).toContainText("Stocul nu a fost încă citit din Oblio");
 
-      // ora ultimei actualizări mutată înapoi (30 h, pragul e 24 h): avertisment
+      // ora ultimei actualizări mutată înapoi (30 h, pragul implicit e 2 h): avertisment
       await setE2eStockSnapshot(30);
       await page.reload();
       await expect(card).toHaveAttribute("data-status", "stale");
@@ -289,11 +294,11 @@ test.describe("Panoul: cardul «Sincronizare Oblio»", () => {
       await expect(page).toHaveURL(/\/admin\/produse\/stoc$/);
       await expect(page.locator('[data-banner="stale"]')).toBeVisible();
     } finally {
-      await setE2eStockSnapshot(3);
+      await setE2eStockSnapshot(1);
     }
     await page.goto("/admin");
     await expect(card).toHaveAttribute("data-status", "fresh");
-    await expect(card).toContainText("Actualizat acum 3 ore");
+    await expect(card).toContainText("Actualizat acum 1 oră");
   });
 });
 

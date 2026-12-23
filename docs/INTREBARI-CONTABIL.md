@@ -1,5 +1,7 @@
 # Întrebări pentru contabil — stoc, unități de măsură, cantități cu zecimale
 
+> **2026-12-23:** programul de facturare este **Oblio** (în locul SmartBill). Unde întrebările de mai jos scriu «SmartBill», se citește «Oblio».
+
 **Stare:** de trimis · **Actualizat:** 2026-10-21 · **11 întrebări**
 
 Magazinul online vinde echipamente și materiale pentru piscine, cu TVA 21% inclus în preț. Facturile le emite SmartBill. Unele produse

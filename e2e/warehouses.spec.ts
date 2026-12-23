@@ -509,8 +509,8 @@ test.describe("Stoc cu mai multe depozite (13d)", () => {
     await page.waitForURL((url) => url.searchParams.get("depozit") === W1_CODE);
     await expect(physicalCell(page, skuPcs)).toContainText("77 buc");
     await expect(selector(page)).toHaveValue(W1_CODE);
-    // importul «stoc la zi» lucrează pe depozitul implicit: într-un alt depozit nu se oferă
-    await expect(page.locator("[data-stock-import-link]")).toHaveCount(0);
+    // citirea din Oblio lucrează pe depozitul implicit: într-un alt depozit nu se oferă
+    await expect(page.locator("[data-stock-sync-link]")).toHaveCount(0);
     // depozitul rămâne în adresă la schimbarea vederii și la căutare
     await page.getByRole("link", { name: /^Stoc mic/ }).click();
     await page.waitForURL((url) => url.searchParams.get("filtru") === "stoc-mic");
@@ -526,11 +526,11 @@ test.describe("Stoc cu mai multe depozite (13d)", () => {
     await page.waitForURL((url) => url.searchParams.get("q") === null);
     expect(new URL(page.url()).searchParams.get("depozit")).toBe(W1_CODE);
 
-    // înapoi la depozitul implicit: adresa canonică, fără cod, iar importul «stoc la zi» reapare
+    // înapoi la depozitul implicit: adresa canonică, fără cod, iar legătura spre citirea din Oblio reapare
     await selector(page).selectOption({ label: defaultName });
     await page.waitForURL((url) => url.searchParams.get("depozit") === null);
     await expect(selector(page)).toHaveValue("");
-    await expect(page.locator("[data-stock-import-link]")).toHaveCount(1);
+    await expect(page.locator("[data-stock-sync-link]")).toHaveCount(1);
 
     // un cod necunoscut sau al unui depozit dezactivat → depozitul implicit, fără eroare
     for (const code of ["nu_exista", e2eWarehouseCode(RENAMED)]) {

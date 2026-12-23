@@ -151,6 +151,8 @@ export default defineConfig({
           // proiectul principal (vezi
           // test/architecture/e2e-global-state.architecture.test.ts).
           name: "chromium-global-state",
+          // un fișier pe rând: pozele de stoc ale unuia se văd în paginile celuilalt
+          workers: 1,
           testMatch: globalStateSpecPattern,
           dependencies: ["chromium"],
           use: { ...devices["Desktop Chrome"] },

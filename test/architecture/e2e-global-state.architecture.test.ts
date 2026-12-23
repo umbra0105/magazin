@@ -185,3 +185,29 @@ describe("proiectul comenzilor rulează un singur fișier odată", () => {
     expect(oneAtATime('{\n  name: "chromium-orders",\n  workers: 1,\n},')).toBe(true);
   });
 });
+
+describe("proiectul cu stare globală rulează un singur fișier odată", () => {
+  /**
+   * `oblio-stock.spec.ts` scrie poze de stoc (citirea DEMO), iar `stock.spec.ts` verifică bannerul «neimportat / neactualizat / la zi».
+   * În paralel, poza unuia apare în pagina celuilalt: pe 2026-12-23 bannerul arăta «la zi» în locul lui «neimportat».
+   */
+  const project = (config: string): string => {
+    const from = config.indexOf('name: "chromium-global-state"');
+    return from < 0 ? "" : config.slice(from, config.indexOf("},", from));
+  };
+  const oneAtATime = (config: string): boolean => /^\s*workers: 1,/m.test(project(config));
+
+  it("configurația reală limitează proiectul la un worker", () => {
+    expect(oneAtATime(readFileSync(join(root, "playwright.config.ts"), "utf8"))).toBe(true);
+  });
+
+  it("mutant: fără limită (sau cu limita pe alt proiect) e prins", () => {
+    expect(oneAtATime('{\n  name: "chromium-global-state",\n  testMatch: x,\n},')).toBe(false);
+    expect(
+      oneAtATime(
+        '{\n  name: "chromium-global-state",\n},\n{\n  name: "chromium-orders",\n  workers: 1,\n},',
+      ),
+    ).toBe(false);
+    expect(oneAtATime('{\n  name: "chromium-global-state",\n  workers: 1,\n},')).toBe(true);
+  });
+});
