@@ -29,7 +29,10 @@ const env = { NODE_ENV: "development", ECOM_DEMO_PAYMENTS: "1" };
 
 class Spy implements InvoiceProvider {
   readonly inner = new DemoInvoiceProvider({ env, now: () => NOW });
-  readonly code = "demo" as const;
+  /** Ce program scrie serviciul pe document la emitere (un document vechi: «smartbill»). */
+  code = "demo" as const;
+  /** Ce spune furnizorul la emitere despre descărcarea stocului (`undefined` = ce spune DEMO). */
+  discharges: boolean | undefined;
   readonly label = "spy";
   readonly simulated = true;
   readonly reportsEfactura = true;
@@ -53,7 +56,12 @@ class Spy implements InvoiceProvider {
   async issueInvoice(request: InvoiceRequest): Promise<IssuedDocument> {
     this.maybeFail();
     this.requests.push(request);
-    return { ...(await this.inner.issueInvoice(request)), number: this.number() };
+    const issuedDoc = await this.inner.issueInvoice(request);
+    return {
+      ...issuedDoc,
+      stockDischarged: this.discharges ?? issuedDoc.stockDischarged,
+      number: this.number(),
+    };
   }
   async reverseInvoice(
     invoice: DocumentRef,
@@ -351,11 +359,44 @@ describe("fără stornouri parțiale: comportamentul de azi, neschimbat", () => 
       await service.processDue();
       expect(spy.reversed).toHaveLength(1);
       expect(spy.reversed[0]?.ref).toEqual({ series: "DEMO", number: invoice.number });
+      // rambursare: marfa poate fi la client, deci furnizorul NU o repune pe stoc
       expect(spy.reversed[0]?.context).toEqual({
         invoiceTotalMinor: invoice.totalMinor,
         alreadyReversedMinor: 0,
+        idempotencyKey: total.id,
+        restock: false,
       });
       expect(await h.tx.invoiceLine.count({ where: { invoiceId: total.id } })).toBeGreaterThan(0);
+    });
+  });
+
+  it.each([
+    ["a descărcat stocul", true],
+    ["nu a descărcat stocul", false],
+  ] as const)(
+    "anulare: furnizorul repune marfa doar dacă factura %s",
+    async (_name, discharged) => {
+      await withInvoicing(async ({ h, spy, service }) => {
+        spy.discharges = discharged;
+        const p = await issued(h, service);
+        await addOrderEvent(h.tx, p.orderId, { type: "order.cancelled", message: "Anulată" });
+        await service.processDue();
+        expect(spy.reversed).toHaveLength(1);
+        expect(spy.reversed[0]?.context).toMatchObject({ restock: discharged });
+      });
+    },
+  );
+
+  it("un document emis cu un program care nu mai e disponibil nu ajunge la furnizor: mesaj clar", async () => {
+    await withInvoicing(async ({ h, spy, service }) => {
+      spy.code = "smartbill" as "demo";
+      const p = await issued(h, service);
+      await markRefundedAndFire(h, p.orderId);
+      await service.processDue();
+      expect(spy.reversed).toHaveLength(0);
+      const total = (await docs(h, p.orderId)).find((d) => d.docKey === "storno:total")!;
+      expect(total).toMatchObject({ status: "failed", lastErrorCode: "INVOICE_PROVIDER_GONE" });
+      expect(total.lastError).toContain("direct acolo");
     });
   });
 

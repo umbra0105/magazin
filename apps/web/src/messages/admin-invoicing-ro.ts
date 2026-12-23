@@ -70,7 +70,7 @@ export const adminInvoicingRo = {
   settings: {
     title: "Facturare",
     description:
-      "SmartBill emite facturile, proformele și stornourile; seria și numărul le dă SmartBill, aplicația nu numerotează. Cheile se păstrează criptat și nu se afișează după salvare.",
+      "Oblio emite facturile, proformele și stornourile; seria și numărul le dă Oblio, aplicația nu numerotează. Cheile se păstrează criptat și nu se afișează după salvare.",
     readOnly: "Doar Owner poate vedea sau modifica cheile furnizorului de facturare.",
     selectedTitle: "Furnizorul folosit de magazin",
     selectedHelp:
@@ -108,23 +108,43 @@ export const adminInvoicingRo = {
     testing: "Se testează…",
     confirmVerified: "Confirm testul cu cont real",
     confirmVerifiedHelp:
-      "Apasă doar după ce ai rulat verificarea rotunjirii într-un cont de test SmartBill și raportul a ieșit fără diferențe (vezi ghidul din docs/FACTURARE-VERIFICARE-ROTUNJIRE.md). Conexiunea de test trebuie să reușească acum.",
+      "Apasă doar după ce ai rulat verificarea rotunjirii într-un cont de test Oblio și raportul a ieșit fără diferențe (vezi ghidul din docs/FACTURARE-VERIFICARE-ROTUNJIRE.md). Conexiunea de test trebuie să reușească acum.",
     confirmVerifiedDone: "Testul cu cont real a fost înregistrat.",
     goLive: "Treci în LIVE",
     backToTest: "Înapoi în test",
     liveTitle: "Treci în LIVE?",
     liveBody:
-      "În LIVE, facturile se emit în contul real SmartBill și sunt documente fiscale (se transmit la e-Factura). Continui doar după ce raportul de rotunjire a ieșit fără diferențe.",
+      "În LIVE, facturile se emit în contul real Oblio și sunt documente fiscale. Continui doar după ce raportul de rotunjire a ieșit fără diferențe.",
     liveConfirm: "Da, treci în LIVE",
     cancel: "Anulează",
     demoNote:
       "Furnizor simulat (doar dezvoltare): nu contactează niciun serviciu. Documentele sunt marcate «SIMULAT, nu este document fiscal», pe ecran și în PDF.",
     testWarning:
-      "SmartBill nu are mediu de test separat: în modul «test», documentele se emit în contul ale cărui chei le-ai introdus. Folosește un cont de test sau de probă.",
+      "Oblio nu are mediu de test separat: în modul «test», documentele se emit în contul ale cărui chei le-ai introdus. Folosește un cont de test sau de probă.",
     notes: "Ce nu e confirmat",
+    oblio: {
+      title: "Contul Oblio: firmă, serii și gestiune",
+      help: "După ce ai salvat emailul și cheia API, citește din cont firmele, seriile și gestiunile și alege-le de aici. Citirea nu emite nimic.",
+      read: "Citește din contul Oblio",
+      reading: "Se citește…",
+      company: "Firma",
+      invoiceSeries: "Seria facturilor",
+      proformaSeries: "Seria proformelor",
+      none: "Nimic în cont",
+      discharge: "Gestiunea din care descarcă facturile",
+      dischargeOff: "Fără descărcare de gestiune",
+      dischargeHelp:
+        "Factura descarcă stocul în Oblio doar când toate produsele ei au stoc suficient în această gestiune; altfel se emite fără descărcare.",
+      dischargeNow: (name: string) => `Acum facturile descarcă din gestiunea «${name}».`,
+      dischargeNone: "Acum facturile se emit fără descărcare de gestiune.",
+      gone: (name: string) => `${name} (nu mai e în cont)`,
+      save: "Salvează alegerile",
+      saved: "Salvat.",
+      saveFailed: "Salvarea nu a reușit. Încearcă din nou.",
+    },
     quantity: {
       title: "Pași de vânzare cu mai mult de 2 zecimale",
-      help: "SmartBill acceptă cel mult 2 zecimale la cantitate. O comandă cu o cantitate mai precisă NU se poate factura: documentul eșuează cu alertă. Corectează pasul produsului (sau al variantei) înainte să se vândă.",
+      help: "Pe factură intră cel mult 2 zecimale la cantitate. O comandă cu o cantitate mai precisă NU se poate factura: documentul eșuează cu alertă. Corectează pasul produsului (sau al variantei) înainte să se vândă.",
       none: "Niciun produs nu are un pas de vânzare cu mai mult de 2 zecimale.",
       row: (sku: string, title: string, step: string) => `${title} (${sku}): pasul ${step}`,
       more: (n: number) => `…și încă ${n}`,
@@ -132,7 +152,7 @@ export const adminInvoicingRo = {
     texts: {
       title: "Texte și unități pe factură",
       description:
-        "Cum apar transportul și taxa de ramburs pe factură (linii separate) și ce nume au unitățile de măsură în contul SmartBill.",
+        "Cum apar transportul și taxa de ramburs pe factură (linii separate) și ce nume au unitățile de măsură în contul Oblio.",
       shippingLabel: "Denumirea liniei de transport",
       codFeeLabel: "Denumirea taxei de ramburs",
       pointsDiscountLabel: "Denumirea reducerii din puncte",
@@ -147,13 +167,13 @@ export const adminInvoicingRo = {
         "Pe rândul negativ de pe factură urmează ultimele 4 caractere ale codului și ce acoperă (produsul sau transportul).",
       serviceUnit: "Unitatea pentru transport și taxă",
       serviceUnitHelp:
-        "Numele unității din contul SmartBill (de exemplu «buc»), exact cu litere mici și mari.",
-      unitNames: "Numele unităților din SmartBill",
+        "Numele unității din contul Oblio (de exemplu «buc»), exact cu litere mici și mari.",
+      unitNames: "Numele unităților din Oblio",
       unitNamesHelp:
-        "O pereche pe rând, «simbol din magazin = nume în SmartBill» (de exemplu «mp = mp»). Unitățile care lipsesc se trimit cu simbolul din magazin.",
-      sendEmail: "SmartBill trimite factura clientului pe email",
+        "O pereche pe rând, «simbol din magazin = nume în Oblio» (de exemplu «mp = mp»). Unitățile care lipsesc se trimit cu simbolul din magazin.",
+      sendEmail: "Oblio trimite factura clientului pe email",
       sendEmailHelp:
-        "Cere un server de email configurat în contul SmartBill. Oprit implicit: magazinul nu trimite singur factura PDF (clientul o primește din contul lui).",
+        "După setările de email din contul Oblio. Oprit implicit: magazinul nu trimite singur factura PDF (clientul o primește din contul lui).",
       save: "Salvează textele",
       saved: "Salvat.",
       invalidUnits: "Fiecare rând are forma «simbol = nume», cu cel mult 40 de caractere.",
@@ -202,7 +222,7 @@ export const adminInvoicingRo = {
     } as Record<string, string>,
     efactura: {
       not_applicable: "Nu se aplică",
-      unknown: "Necunoscut (se vede în SmartBill)",
+      unknown: "Necunoscut (se vede în programul de facturare)",
       pending: "În așteptare",
       sent: "Trimisă",
       validated: "Validată",
@@ -216,7 +236,7 @@ export const adminInvoicingRo = {
     retrying: "Se retrimite…",
     retryConfirmTitle: "Reîncerci emiterea?",
     retryUncertain:
-      "Rezultatul emiterii anterioare e NESIGUR: documentul poate exista deja la furnizor. Verifică în contul SmartBill; dacă documentul NU există, bifează confirmarea și reîncearcă.",
+      "Rezultatul emiterii anterioare e NESIGUR: documentul poate exista deja la furnizor. Verifică în contul programului de facturare; dacă documentul NU există, bifează confirmarea și reîncearcă.",
     retryConfirmed: "Am verificat în contul furnizorului: documentul nu există",
     retryConfirm: "Reîncearcă emiterea",
     cancel: "Anulează",
@@ -230,6 +250,8 @@ export const adminInvoicingRo = {
       INVOICE_NOT_FOUND: "Documentul nu există.",
       INVOICE_STATE_INVALID: "Acțiunea nu se poate face în starea actuală a documentului.",
       INVOICE_NO_PROVIDER: "Alege și activează un furnizor de facturare în Setări → Facturare.",
+      INVOICE_PROVIDER_GONE:
+        "Documentul a fost emis cu un program de facturare care nu mai e disponibil în magazin: lucrează cu el direct acolo.",
       INVOICE_ORDER_NOT_ELIGIBLE: "Această comandă nu se poate factura din magazin.",
       INVOICE_OUTCOME_UNKNOWN:
         "Rezultatul emiterii anterioare e nesigur: confirmă că ai verificat în contul furnizorului că documentul nu există.",
@@ -258,7 +280,7 @@ export const adminInvoicingRo = {
     reverseDone: "Stornoul a fost pus în coadă.",
     efacturaTitle: "e-Factura",
     efacturaHelp:
-      "SmartBill transmite factura la e-Factura automat, dar nu expune statusul prin API: starea se vede în contul SmartBill. O poți marca aici după verificare. Retrimiterea la ANAF se face din SmartBill.",
+      "Magazinul nu trimite factura la e-Factura și nu citește starea ei: trimiterea se setează în contul Oblio și starea se vede acolo. O poți marca aici după verificare.",
     efacturaMark: "Marchează e-Factura ca",
     efacturaSave: "Salvează starea",
     efacturaSaved: "Starea e-Factura a fost salvată.",

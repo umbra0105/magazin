@@ -40,6 +40,7 @@ const request = (lines: InvoiceDocLine[]): InvoiceRequest => ({
   payment: null,
   fromProforma: null,
   sendEmail: false,
+  idempotencyKey: "doc-test",
 });
 
 describe("furnizorul DEMO de facturare: garda", () => {

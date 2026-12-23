@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from "@ecom/db";
 import {
+  INVOICE_PROVIDER_CODES,
   IntegrationError,
   isSafeToRetryInvoiceError,
   type DocumentRef,
@@ -68,6 +69,15 @@ export interface InvoiceServiceDeps {
 }
 
 const MINUTE = 60_000;
+
+/** Evenimentele după care marfa sigur n-a ajuns la client (anulare, colet întors): stornoul total o poate repune pe stoc. */
+const RESTOCK_EVENTS = ["order.cancelled", "order.auto_cancelled", "order.returned_to_sender"];
+
+const GONE_PROVIDER_MESSAGE =
+  "Documentul a fost emis cu un program de facturare care nu mai e disponibil în magazin: stornează-l sau anulează-l direct acolo";
+
+const isKnownProvider = (code: string | null): code is InvoiceProviderCode =>
+  (INVOICE_PROVIDER_CODES as readonly string[]).includes(code ?? "");
 
 /** Codurile după care documentul POATE exista deja la furnizor: reîncercarea cere confirmarea adminului. */
 const UNCERTAIN_CODES: ReadonlySet<string> = new Set([
@@ -256,7 +266,7 @@ export class InvoiceService {
         return "requeued";
       }
     }
-    const { request, lines, useStock } = await this.prepare(doc, settings);
+    const { request, lines, useStock } = await this.prepare(doc, settings, provider.code);
     await this.persistLines(doc, lines, useStock);
     const issued =
       doc.kind === "proforma"
@@ -330,8 +340,10 @@ export class InvoiceService {
         "Documentul de stornat nu e emis sau rezultatul lui e nesigur: verifică în contul furnizorului",
       );
     }
-    const providerCode = parent.provider as InvoiceProviderCode;
-    const provider = await this.source.provider(providerCode);
+    if (!isKnownProvider(parent.provider)) {
+      throw new InvoiceServiceError("INVOICE_PROVIDER_GONE", GONE_PROVIDER_MESSAGE);
+    }
+    const provider = await this.source.provider(parent.provider);
     if (!provider)
       throw new IntegrationError(
         "INVOICE_NOT_CONFIGURED",
@@ -409,10 +421,14 @@ export class InvoiceService {
       return this.finish(doc, provider, synthetic, {});
     }
     if (wholeDocument) {
-      const issued = await provider.reverseInvoice(ref, issueDate, reversal);
+      const issued = await provider.reverseInvoice(ref, issueDate, {
+        ...reversal,
+        idempotencyKey: doc.id,
+        restock: parent.useStock && (await this.goodsStayedInStore(doc.orderId)),
+      });
       return this.finish(doc, provider, issued, {});
     }
-    // storno parțial sau restul facturii: factură cu cantități negative (PRESUPUS pentru SmartBill: nedocumentat, vezi adaptorul)
+    // storno parțial sau restul facturii: factură cu cantități negative, cu referință la cea stornată, fără stoc
     const lines = await this.db.invoiceLine.findMany({
       where: { invoiceId: doc.id },
       orderBy: { position: "asc" },
@@ -442,6 +458,8 @@ export class InvoiceService {
       fromProforma: null,
       sendEmail: false,
       reversal,
+      reversalOf: ref,
+      idempotencyKey: doc.id,
     };
     const issued = await provider.issueInvoice(request);
     return this.finish(doc, provider, issued, { negative: true });
@@ -481,9 +499,17 @@ export class InvoiceService {
     };
   }
 
+  private async goodsStayedInStore(orderId: string): Promise<boolean> {
+    const found = await this.db.orderEvent.count({
+      where: { orderId, type: { in: RESTOCK_EVENTS } },
+    });
+    return found > 0;
+  }
+
   private async prepare(
     doc: DocRow,
     settings: InvoicingSettings,
+    providerCode: InvoiceProviderCode,
   ): Promise<{ request: InvoiceRequest; lines: DraftLine[]; useStock: boolean }> {
     const order = await this.db.order.findUnique({
       where: { id: doc.orderId },
@@ -568,9 +594,15 @@ export class InvoiceService {
     if (doc.kind === "invoice") {
       const proforma = await this.db.invoice.findUnique({
         where: { orderId_docKey: { orderId: order.id, docKey: "proforma" } },
-        select: { status: true, series: true, number: true },
+        select: { status: true, series: true, number: true, provider: true },
       });
-      if (proforma?.status === "issued" && proforma.series && proforma.number) {
+      // o proformă emisă de alt program nu există în contul celui de acum: factura se face din comandă
+      if (
+        proforma?.status === "issued" &&
+        proforma.provider === providerCode &&
+        proforma.series &&
+        proforma.number
+      ) {
         fromProforma = { series: proforma.series, number: proforma.number };
       }
     }
@@ -588,6 +620,7 @@ export class InvoiceService {
       payment: paymentType && paidMinor > 0 ? { type: paymentType, valueMinor: paidMinor } : null,
       fromProforma,
       sendEmail: settings.sendEmailByProvider,
+      idempotencyKey: doc.id,
     };
     return { request, lines, useStock };
   }
@@ -1007,7 +1040,7 @@ export class InvoiceService {
   }
 
   /**
-   * Starea e-Factura se poate marca manual (SmartBill nu o expune prin API): adminul a verificat în contul furnizorului.
+   * Starea e-Factura se marchează manual: magazinul nu o citește de la furnizor; adminul a verificat în contul lui.
    */
   async setEfacturaStatus(
     invoiceId: string,
@@ -1048,7 +1081,13 @@ export class InvoiceService {
     if (!doc || doc.status !== "issued" || !doc.series || !doc.number || !doc.provider) {
       throw new InvoiceServiceError("INVOICE_STATE_INVALID", "Documentul nu e emis");
     }
-    const provider = await this.source.provider(doc.provider as InvoiceProviderCode);
+    if (!isKnownProvider(doc.provider)) {
+      throw new InvoiceServiceError(
+        "INVOICE_PROVIDER_GONE",
+        "Documentul a fost emis cu un program de facturare care nu mai e disponibil în magazin: descarcă-l direct de acolo",
+      );
+    }
+    const provider = await this.source.provider(doc.provider);
     if (!provider)
       throw new InvoiceServiceError(
         "INVOICE_NO_PROVIDER",
@@ -1065,7 +1104,7 @@ export class InvoiceService {
     };
   }
 
-  /** Reîmprospătează starea e-Factura a documentelor la care furnizorul o raportează (SmartBill: niciodată). */
+  /** Reîmprospătează starea e-Factura a documentelor la care furnizorul o raportează (Oblio: niciodată). */
   async refreshEfactura(limit = 20): Promise<number> {
     const docs = await this.db.invoice.findMany({
       where: {

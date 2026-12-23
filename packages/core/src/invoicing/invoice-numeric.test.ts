@@ -133,6 +133,7 @@ async function emit(s: Scenario) {
     payment: null,
     fromProforma: null,
     sendEmail: false,
+    idempotencyKey: "doc-test",
   };
   const issued = await provider.issueInvoice(request);
   return { order, draft, issued, lineTotals };
@@ -401,6 +402,7 @@ describe("garda: factura nu se emite cu alt număr decât cel încasat", () => {
         payment: null,
         fromProforma: null,
         sendEmail: false,
+        idempotencyKey: "doc-test",
       }),
     ).rejects.toMatchObject({ code: "INVOICE_TOTAL_MISMATCH" });
   });
@@ -499,6 +501,7 @@ describe("storno parțial: suma stornourilor unei linii = totalul liniei, la 1 b
       payment: null,
       fromProforma: null,
       sendEmail: false,
+      idempotencyKey: "doc-test",
     });
     expect(issued.totalMinor).toBe(-24_690);
     expect(issued.taxMinor).toBe(-4_285);

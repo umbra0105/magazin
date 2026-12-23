@@ -19,6 +19,12 @@ import { SHIPPING_CLASSES } from "../shipping/types";
  * Cheia completă este `grup.nume` (ex. `tax.standardRate`). Valorile reale vin din tabela
  * `Setting`, editabile din admin; aici sunt doar valorile de pornire.
  */
+/** O gestiune Oblio: numele punctului de lucru și al gestiunii, exact ca în cont. */
+const oblioManagement = z.object({
+  workStation: z.string().trim().max(100),
+  management: z.string().trim().min(1).max(100),
+});
+
 export const settingGroups = {
   general: {
     storeName: z.string().min(1).default("Magazin online"),
@@ -109,6 +115,10 @@ export const settingGroups = {
      * litere). Goală = importul refuză să pornească; celelalte gestiuni din fișier se ignoră. Numele nu se scrie în cod.
      */
     smartbillWarehouses: z.array(z.string().trim().min(1).max(100)).max(20).default([]),
+    /** Gestiunile Oblio din care se citește stocul (alese în admin din lista din cont). Goală = nu se citește nimic. */
+    oblioReadManagements: z.array(oblioManagement).max(20).default([]),
+    /** Gestiunea Oblio din care descarcă facturile (cel mult una); goală = facturile se emit fără descărcare de gestiune. */
+    oblioDischargeManagement: z.array(oblioManagement).max(1).default([]),
   },
   catalog: {
     /**
@@ -396,11 +406,14 @@ export const settingGroups = {
   },
   invoicing: {
     /**
-     * Furnizorul de facturare activ (Faza 13): smartbill | demo (doar dezvoltare). Gol = nu se emite nimic automat; comenzile apar
+     * Furnizorul de facturare activ (Faza 13): oblio | demo (doar dezvoltare). O valoare veche «smartbill» se citește ca goală. Gol = nu se emite nimic automat; comenzile apar
      * în lista «comenzi confirmate fără factură». Un furnizor real se folosește doar dacă e activ, complet configurat și, în LIVE,
      * verificat cu un cont real.
      */
-    provider: z.enum(["", "smartbill", "demo"]).default(""),
+    provider: z.preprocess(
+      (value) => (value === "smartbill" ? "" : value),
+      z.enum(["", "oblio", "demo"]).default(""),
+    ),
     /** Numele unităților din contul furnizorului, după simbolul unității din magazin (ex. {"mp":"mp"}); lipsă = simbolul. */
     unitNames: z
       .record(z.string().trim().min(1).max(40), z.string().trim().min(1).max(40))
@@ -421,7 +434,7 @@ export const settingGroups = {
     /** Denumirea rândului de folosire a unui voucher cadou (Faza 15c); urmează «…XXXX» și numele rândului acoperit. */
     voucherUseLabel: z.string().trim().min(1).max(80).default("Utilizare voucher cadou"),
     serviceUnit: z.string().trim().min(1).max(40).default("buc"),
-    /** Furnizorul trimite factura clientului pe email (SmartBill: cere un server de email configurat în contul lor). */
+    /** Furnizorul trimite factura clientului pe email (Oblio: după setările contului lor). */
     sendEmailByProvider: z.boolean().default(false),
     /** Încercări de emitere înainte ca documentul să treacă în «eșuat» (cere decizia adminului). */
     maxAttempts: z.number().int().min(1).max(10).default(5),

@@ -1,3 +1,4 @@
+import { INVOICE_PROVIDER_CODES, type InvoiceProviderCode } from "@ecom/shared";
 import type { Db } from "../db-tx";
 import { notifyAdmins, orderContext } from "../notifications/admin-notifications";
 import { enqueueInvoiceAlertEmail } from "./invoice-alert";
@@ -38,9 +39,10 @@ export interface ScheduleEvent {
 }
 
 /** Furnizorul de facturare ales în setări, sau `null` dacă facturarea automată e oprită. */
-export async function selectedInvoiceProvider(tx: Db): Promise<"smartbill" | "demo" | null> {
+export async function selectedInvoiceProvider(tx: Db): Promise<InvoiceProviderCode | null> {
   const row = await tx.setting.findUnique({ where: { key: INVOICING_PROVIDER_SETTING } });
-  return row?.value === "smartbill" || row?.value === "demo" ? row.value : null;
+  // o valoare veche (de exemplu «smartbill») înseamnă «niciun furnizor», nu o eroare
+  return INVOICE_PROVIDER_CODES.find((code) => code === row?.value) ?? null;
 }
 
 export interface OrderInvoiceFacts extends InvoiceOrderFacts {

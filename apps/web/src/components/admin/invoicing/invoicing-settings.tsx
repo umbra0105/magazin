@@ -22,7 +22,7 @@ export interface InvoicingFieldDto {
 }
 
 export interface InvoicingCardDto {
-  code: "smartbill" | "demo";
+  code: "oblio" | "demo";
   label: string;
   real: boolean;
   fields: InvoicingFieldDto[];
@@ -37,7 +37,7 @@ export interface InvoicingCardDto {
   notes: string[];
 }
 
-/** Alegerea curierului folosit de magazin (`shipping.carrier`). */
+/** Alegerea furnizorului de facturare (`invoicing.provider`). */
 export function InvoicingChoice({
   initial,
   options,
@@ -119,7 +119,7 @@ export function InvoicingChoice({
   );
 }
 
-/** Configurarea unui curier: câmpuri de credențiale (niciodată pre-completate), mod, activare, test, confirmarea testului real, LIVE. */
+/** Configurarea unui furnizor de facturare: câmpuri de credențiale (niciodată pre-completate), mod, activare, test, confirmarea testului real, LIVE. */
 export function InvoicingCard({
   carrier,
   canWrite,

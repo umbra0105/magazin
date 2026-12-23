@@ -10,6 +10,7 @@ import {
   type InvoicingCardDto,
 } from "@/components/admin/invoicing/invoicing-settings";
 import { InvoicingTextsForm } from "@/components/admin/invoicing/invoicing-texts-form";
+import { OblioAccount } from "@/components/admin/invoicing/oblio-account";
 import { requireAdmin } from "@/lib/admin-page";
 import { formatDateTime } from "@/lib/format-date";
 import { getInvoicingConfig } from "@/lib/invoicing";
@@ -36,6 +37,7 @@ export default async function InvoicingSettingsPage() {
     getSettings().getGroup("regional"),
   ]);
   const canWrite = can(subject, "invoices.configure");
+  const discharge = await config.dischargeManagement();
   const warnings = await listInvoiceQuantityWarnings(getDb(), { limit: 30 });
 
   const cards: InvoicingCardDto[] = states.map((state) => ({
@@ -83,6 +85,13 @@ export default async function InvoicingSettingsPage() {
           <InvoicingCard key={card.code} carrier={card} canWrite={canWrite} />
         ))}
       </div>
+      <Section id="invoicing-oblio" title={m.oblio.title}>
+        <OblioAccount
+          canWrite={canWrite}
+          values={cards.find((card) => card.code === "oblio")?.values ?? {}}
+          discharge={discharge}
+        />
+      </Section>
       <Section id="invoicing-quantity" title={m.quantity.title}>
         <p className="text-body text-ink-secondary">{m.quantity.help}</p>
         {warnings.rows.length === 0 ? (
