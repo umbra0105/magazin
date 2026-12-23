@@ -187,6 +187,12 @@ Claude Code îl actualizează la finalul fiecărei sesiuni. Format fix:
 
 ---
 
+**Valorile de referință ale unui test** (decizia utilizatorului, 2026-12-23): după ce schimbi valorile de referință ale unui
+test (fixture, instantaneu, valori așteptate), îl rulezi separat, în mod normal (nu în modul de înregistrare, care nu compară
+nimic), **de două ori**, înainte de `verify:full`.
+
+---
+
 ## 6. Punctele unde TU trebuie să verifici manual
 
 Nu bifa nimic la încredere. La aceste momente, deschide browserul:

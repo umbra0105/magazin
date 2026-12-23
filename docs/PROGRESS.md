@@ -12,7 +12,11 @@
 
 **🛑 Întrebarea:** (1) a doua migrație: valorile `refund` și `refund_offset` în `invoice_line_kind_check` și `invoice_line_source_check` (ambele fără `orderLineId` și fără `sku`); (2) stornoul de rest după o rambursare parțială: A (recomandat) = liniile de marfă rămân și o linie «Deja rambursat» scade suma deja stornată; B = o singură linie «Rest storno», fără marfă.
 
-**De unde reiau:** după răspuns, pasul 5 cu testele întâi, apoi pasul 6.
+**Rezolvat (2026-12-23):** utilizatorul a aprobat a doua migrație și varianta A; pasul 5 e gata (`af749844`). Apoi `verify:full` a picat de două ori la rând pe testul de paritate cu `main` (voit schimbat în cele două fluxuri de rambursare parțială; la a doua rulare, id-ul rambursării rămas în fixture): reparat doar în test, 360/360 de două ori.
+
+**Deciziile utilizatorului (2026-12-23):** faza e aprobată fără verificare manuală acum (**verificarea e AMÂNATĂ pentru luna de test**, nu e făcută); linia «aprobat» o scrie el pe `main`; după CI verde se rulează poarta și se îmbină fără alt mesaj.
+
+**De unde reiau:** aștept linia «- Faza oblio: aprobat…» pe `origin/main`, `git merge origin/main`, `verify:full`, push, PR draft, CI, poarta în probă, apoi poarta. După îmbinare: CI pe `main`. Migrările pe `ecom` le rulează utilizatorul mai târziu.
 
 ## 2026-12-23 · Sesiunea 72 · Închiderea mini-fazei `woot` și înregistrarea mini-fazei `oblio` (modul B, ramura umbra0105-patch-24)
 

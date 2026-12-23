@@ -1023,9 +1023,9 @@ Motiv (intrarea S3 «Facturare, storno total după storno parțial», `docs/FINI
 
 ### Mini-fază `storno la rambursare parțială` (modul A, NEÎNCEPUTĂ; **OBLIGATORIE înainte de SmartBill LIVE**; răspunsul contabilului din 2026-11-23, întrebarea #14) — **2026-12-23: intră în mini-faza Oblio**
 Motiv: contabilul a răspuns că o rambursare parțială fără retur se stornează parțial pe factură (`docs/INTREBARI-CONTABIL.md` #14). Azi o rambursare parțială de bani din ecranul plăților (Faza 10) NU stornează nimic (vezi FINISAJE, «Facturare, retur parțial și rambursare parțială»). **Nu face parte din Faza 14b.** Se face ÎNAINTE de activarea LIVE a SmartBill, în modul A, cu aceleași reguli de bani ca `storno-total` (teste scrise întâi, concurență pe Postgres real, brut exact, TVA din brutul fiecărui document, refuz la orice depășire a totalului facturii).
-- [ ] `storno-rambursare-partiala` → «A» în `PHASE_MODES` (în primul commit al ramurii, cu test), secțiunea aceasta și lista modului A din `docs/20` §3
-- [ ] Teste scrise ÎNTÂI: rambursare parțială de bani din ecranul plăților → storno parțial pe factură (cu liniile și suma rambursată), idempotent la apăsare repetată și la două cereri simultane; interacțiunea cu retururile din Faza 14 (nu se stornează de două ori aceeași sumă) și cu `storno-total`; suma stornourilor nu depășește niciodată totalul facturii
-- [ ] Decizie de luat la început (🛑 dacă nu e deja în răspunsul contabilului): cum se împarte o sumă de bani liberă (nu pe produse) pe liniile facturii
+- [ ] `storno-rambursare-partiala` → «A» în `PHASE_MODES` (în primul commit al ramurii, cu test), secțiunea aceasta și lista modului A din `docs/20` §3 _(nu se mai aplică: lucrul a intrat în `oblio`, mod B)_
+- [x] Teste scrise ÎNTÂI: rambursare parțială de bani din ecranul plăților → storno parțial pe factură (cu liniile și suma rambursată), idempotent la apăsare repetată și la două cereri simultane; interacțiunea cu retururile din Faza 14 (nu se stornează de două ori aceeași sumă) și cu `storno-total`; suma stornourilor nu depășește niciodată totalul facturii _(făcut în `oblio`)_
+- [x] Decizie de luat la început (🛑 dacă nu e deja în răspunsul contabilului): cum se împarte o sumă de bani liberă (nu pe produse) pe liniile facturii _(decisă de utilizator, 2026-12-23: o singură linie cu suma rambursată, TVA din brut; stornoul de rest scade suma pe «Deja rambursat»; 🟡 de confirmat cu contabilul, #14)_
 - [ ] Mutanți, `verify:full` o singură dată pe codul final, PR draft, CI verde, `gate:merge --dry-run`
 
 ### Mini-fază `prisma-join-tema` (modul A, ramura `faza-prisma-join-tema`; cerută de utilizator, 2026-11-25, imediat după Faza 15)
@@ -1091,10 +1091,10 @@ Motiv (dovedit în test, `docs/FINISAJE.md`): `ShippingService` recunoaște refu
 - [ ] Probele cu un cont wootPRO real (`docs/VERIFICARI.md`, «Mini-faza woot», pașii 3–8): **nefăcute**
 
 ### Mini-fază Oblio (`oblio`, modul B, ramura `faza-oblio`; după `woot`; ÎN LUCRU din 2026-12-23, înregistrată la 2026-12-23)
-- [!] Oblio înlocuiește SmartBill la facturi și storno, inclusiv storno parțial la rambursare parțială _(totul scris și comis; 🛑 2026-12-23: verificarea completă a picat de două ori la rând la integrare, pe testul de paritate; cauza e reparată și dovedită pe fișierul lui, așteaptă acordul pentru reluare)_
-- [ ] Stocul vine din Oblio; dacă Oblio nu dă stoc la un produs: manual, când urmărirea stocului e activă; altfel doar «În stoc» / «Stoc epuizat»
-- [ ] e-Factura se setează în contul Oblio
-- [ ] De lămurit: importul prețurilor de achiziție (NIR), azi din exportul SmartBill
+- [x] Oblio înlocuiește SmartBill la facturi și storno, inclusiv storno parțial la rambursare parțială _(dovedit prin teste și E2E pe răspunsuri simulate, netestat cu un cont Oblio real; verificarea manuală AMÂNATĂ pentru luna de test, decizia utilizatorului, 2026-12-23; `docs/VERIFICARI.md` «Mini-faza Oblio»)_
+- [x] Stocul vine din Oblio; dacă Oblio nu dă stoc la un produs: manual, când urmărirea stocului e activă; altfel doar «În stoc» / «Stoc epuizat» _(dovedit prin teste și E2E pe răspunsuri simulate; verificarea manuală AMÂNATĂ pentru luna de test, decizia utilizatorului, 2026-12-23)_
+- [ ] e-Factura se setează în contul Oblio _(magazinul nu o trimite, dovedit prin test; că facturile emise prin API ajung în SPV se verifică doar cu un cont real)_
+- [x] De lămurit: importul prețurilor de achiziție (NIR) _(lămurit: rămâne importul cu șablonul magazinului; citirea directă a unui export Oblio se face mai târziu)_
 
 ## Documentație: puncte de reconciliat între `18` / `19` și documentele existente (2026-11-13)
 Verificare făcută la intrarea documentelor 18 și 19: fără credențiale sau date personale în ele, iar linkurile dintre ele sunt corecte. **Regula: documentul existent câștigă până decide utilizatorul.** Fiecare punct se reia la începutul fazei care folosește regula, iar 18 și 19 se ajustează atunci (nu înainte).
