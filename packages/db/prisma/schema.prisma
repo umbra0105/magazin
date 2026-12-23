@@ -2118,13 +2118,13 @@ model Invoice {
   parent            Invoice?       @relation("InvoiceStorno", fields: [parentId], references: [id], onDelete: Restrict)
   stornos           Invoice[]      @relation("InvoiceStorno")
   status            String         @default("queued")
-  /// smartbill | demo; setat doar la emitere.
+  /// oblio | demo (smartbill doar pe documentele vechi); setat doar la emitere.
   provider          String?
   /// Documentul emis de furnizorul DEMO: marcat «SIMULAT, nu este document fiscal» în interfață și în PDF.
   simulated         Boolean        @default(false)
   series            String?
   number            String?
-  /// Identificatorul documentului la furnizor (SmartBill: `documentId`).
+  /// Identificatorul documentului la furnizor.
   providerRef       String?
   /// Link de vizualizare dat de furnizor (poate conține un hash); doar pentru admin.
   pdfUrl            String?

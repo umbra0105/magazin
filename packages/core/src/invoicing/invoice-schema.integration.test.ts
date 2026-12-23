@@ -208,10 +208,20 @@ describe("factură: documentul emis ⇔ câmpurile lui (CHECK compus)", () => {
   it("furnizor necunoscut", async () => {
     await rejects(
       (tx, orderId) =>
-        tx.invoice.create({ data: invoiceData(orderId, { ...issuedFields, provider: "oblio" }) }),
+        tx.invoice.create({
+          data: invoiceData(orderId, { ...issuedFields, provider: "altprogram" }),
+        }),
       "invoice_provider_check",
     );
   });
+  // migrarea mini-fazei oblio: «oblio» intră; «smartbill» și «demo» rămân, pentru istoric
+  for (const provider of ["oblio", "smartbill", "demo"]) {
+    it(`furnizorul «${provider}» e acceptat`, async () => {
+      await accepts((tx, orderId) =>
+        tx.invoice.create({ data: invoiceData(orderId, { ...issuedFields, provider }) }),
+      );
+    });
+  }
 });
 
 describe("factură: sume și încercări", () => {
