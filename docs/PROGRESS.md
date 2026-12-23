@@ -1,5 +1,11 @@
 # Jurnal de progres
 
+## 2026-12-23 · Sesiunea 71 · Mini-faza `woot` (mod A, ramura `faza-woot`) — wootPRO rămâne singurul curier integrat
+
+**Închiderea înregistrării Fazei 21 (fapte verificate cu `git`, `gh` și `local-data/gate/verificare.json`):** PR #79 (`umbra0105-patch-23`, vârful `f212de6d`) e în `main` la `15ad90d` (`mergedAt` 2026-12-23 08:15:56Z; doi părinți: `bf2fe3e6` și `f212de6d`). `verify:full` pe `f212de6d`: unitare 6583, integrare 4722 pe `ecom_test` și 4722 pe baza doar migrată, E2E 854; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 8 din 8 joburi verzi; CI pe `main` la `15ad90d` (rularea 51284492590): 8 din 8 joburi verzi. Faza 21 nu e începută; o înregistrare nu are etichete de poartă.
+
+**Pornirea (verificată):** `main` adus la `15ad90d`; niciun PR deschis; nicio ramură `faza-woot`; CI pe `main` verde; `STOP.txt` lipsește; arbore curat. Ramura locală `faza-registru-verificari` nu se atinge. **Nicio comandă către `ecom`** (nici `db:backup`). Serverul de dezvoltare și worker-ul utilizatorului nu se ating.
+
 ## 2026-12-23 · Sesiunea 70 · Înregistrarea Fazei 21 (modul C, ramura umbra0105-patch-23)
 
 **Închiderea Fazei 20c (fapte verificate cu `git`, `gh` și `local-data/gate/verificare.json`):** PR #77 (`faza-20c`, vârful `9d074ff8`) e în `main` la `bf2fe3e6` (`mergedAt` 2026-12-22 22:33:55Z; doi părinți: `2bb2dff5` și `9d074ff8`), îmbinat prin poartă: etichetele adnotate `pre-faza-20c` (pe `2bb2dff5`) și `faza-20c-completa` (pe `bf2fe3e6`), cu mesajele porții, există local și pe origin. `verify:full` pe codul final (`headSha` `9d074ff8`): unitare 6581, integrare 4722 pe `ecom_test` și 4722 pe baza doar migrată, E2E 854; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 16 verificări verzi; CI pe `main` la `bf2fe3e6` (rularea 51187619504): 8 din 8 joburi verzi. **Verificarea manuală a utilizatorului e AMÂNATĂ pentru luna de test, nu e făcută** (aprobarea din PR #78 spune același lucru). Migrația `20261222120000_admin_two_factor` pe `ecom` o aplică utilizatorul; agentul nu a verificat-o (nicio comandă către `ecom`).
