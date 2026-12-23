@@ -907,6 +907,7 @@ Publicul poate comanda; toate funcțiile și grupurile de clienți pornite; Clou
 
 - [ ] Search Console, Analytics și Merchant
 - [ ] Lista de verificare adaptată pentru server (inclusiv verificările manuale amânate)
+- [ ] Verificare pe iOS Safari, Android Chrome și desktop
 - [ ] **Comandă reală** cu card real → livrare → retur → rambursare
 - [ ] ⚠️ **Plăți cu procesatori reali (din Faza 10), conform `05` §9:** comandă reală cu card prin Netopia ȘI prin EuPlătesc, urmată de rambursare parțială și totală; webhook-ul ajunge (IPN-uri respinse = 0); statusul 3/5 (Netopia) și acțiunea 0 (EuPlătesc) confirmă comanda; Netopia: dacă endpointul de status nu apare în specificația oficială, rămâne doar IPN-ul; notat și în `docs/FINISAJE.md`
 - [ ] Verificare emailuri (SPF/DKIM/DMARC, nu ajung în spam)
