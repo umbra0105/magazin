@@ -40,7 +40,7 @@ Doar citire din datele deja sincronizate (`Shipment`, `ShipmentEvent`). Nu se ap
 **Definiție.** Se iau expedierile `outbound`, cu `cancelledAt` nul, care nu sunt `delivered`. Două feluri:
 
 - **Neridicat** (`not_picked_up`): starea `created`. Ziua de start = ziua creării (`createdAt`, ziua locală).
-- **Nelivrat** (`not_delivered`): starea `picked_up` sau `in_transit`. Ziua de start = ziua primului eveniment de ridicare; dacă lipsește (expediere manuală sau curier fără eveniment de ridicare), ziua creării. Evenimentul de ridicare se recunoaște după curier: wootPRO codul de stare 3, Sameday eticheta «preluat»/«ridicat», DEMO codul `picked_up`.
+- **Nelivrat** (`not_delivered`): starea `picked_up` sau `in_transit`. Ziua de start = ziua primului eveniment de ridicare; dacă lipsește (expediere manuală sau curier fără eveniment de ridicare), ziua creării. Evenimentul de ridicare se recunoaște după curier: wootPRO codul de stare 3, o expediere veche Sameday direct folosește ziua creării.
 
 **«Peste prag».** Se folosește aceeași regulă ca rezervările prin transfer bancar (`addWorkdaysEndOfDay`, `packages/core/src/inventory/workdays.ts`): ziua de start **nu se numără**; termenul e **sfârșitul zilei (23:59:59.999, ora magazinului) celei de-a `shipping.lateAfterWorkdays`-a zile lucrătoare** de după ea; sâmbăta, duminica și zilele din `regional.nonWorkingDates` nu se numără. Coletul e întârziat de la prima clipă de după termen. Exemplu (prag 3): expediere creată luni → termen joi 23:59:59.999 → întârziat de vineri 00:00. Cu aceeași formulare: «au trecut cel puțin `prag` zile lucrătoare complete» (la prag 3, joi seara sunt 2 zile complete și joia încă curge, vineri dimineața sunt 3 complete).
 

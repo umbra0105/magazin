@@ -35,7 +35,7 @@ export interface LegalFacts {
   transfer: { workdays: number } | null;
   reservationMinutes: number;
   pickupEnabled: boolean;
-  carrier: "wootpro" | "sameday" | null;
+  carrier: "wootpro" | null;
   deliveryNotice: string;
   freeShippingThresholdMinor: number | null;
   guestCheckout: boolean;
@@ -129,7 +129,7 @@ export async function readLegalFacts(sources: LegalFactsSources): Promise<LegalF
       company.iban.trim() !== "" ? { workdays: inventory.transferReservationWorkdays } : null,
     reservationMinutes: inventory.reservationMinutes,
     pickupEnabled: shipping.pickupEnabled,
-    carrier: oneOf(shipping.carrier, ["wootpro", "sameday"]),
+    carrier: oneOf(shipping.carrier, ["wootpro"]),
     deliveryNotice: shipping.groundLevelNotice.trim(),
     freeShippingThresholdMinor: checkout.freeShippingThreshold,
     guestCheckout: checkout.guestCheckoutEnabled,

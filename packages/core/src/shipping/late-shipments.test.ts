@@ -194,14 +194,6 @@ describe("momentul de ridicare, din evenimentele curierului", () => {
     expect(pickupStartedAt("wootpro", events)).toEqual(new Date("2030-06-18T08:00:00.000Z"));
   });
 
-  it("Sameday: după eticheta «preluat» sau «ridicat»", () => {
-    const events = [
-      event("1", "AWB creat", "2030-06-17T08:00:00.000Z"),
-      event("4", "Colet preluat de curier", "2030-06-18T09:00:00.000Z"),
-    ];
-    expect(pickupStartedAt("sameday", events)).toEqual(new Date("2030-06-18T09:00:00.000Z"));
-  });
-
   it("DEMO: codul e numele stării", () => {
     expect(
       pickupStartedAt("demo", [event("picked_up", "Preluat (DEMO)", "2030-06-18T09:00:00.000Z")]),

@@ -23,6 +23,8 @@ export interface ShipmentDto {
   awb: string;
   trackingUrl: string | null;
   status: string;
+  /** Curierul expedierii nu mai e integrat: rămâne în istoric, fără etichetă și fără apeluri la curier. */
+  courierRemoved: boolean;
   /** Texte deja formatate pe server (sume și date în fusul magazinului). */
   codText: string | null;
   createdText: string;
@@ -277,9 +279,13 @@ export function ShipmentPanel({
               <p className="text-label text-ink-secondary">{m.noEvents}</p>
             ) : null}
 
+            {s.courierRemoved ? (
+              <p className="text-label text-tone-warning-fg">{m.courierRemoved}</p>
+            ) : null}
+
             {canFulfill ? (
               <div className="flex flex-wrap items-center gap-2">
-                {s.mode === "provider" && s.status !== "cancelled" ? (
+                {s.mode === "provider" && !s.courierRemoved && s.status !== "cancelled" ? (
                   <>
                     <a
                       className={buttonVariants({ variant: "outline" })}
@@ -464,7 +470,7 @@ export function ShipmentPanel({
         className="max-w-lg"
       >
         <div className="flex flex-col gap-3">
-          {returnFor?.mode === "provider" ? (
+          {returnFor?.mode === "provider" && !returnFor.courierRemoved ? (
             <div>
               <Button
                 type="button"

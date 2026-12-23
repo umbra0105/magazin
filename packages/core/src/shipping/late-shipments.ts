@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from "@ecom/db";
 import { localDateTime } from "@ecom/shared";
-import { samedayStatus, wootproStatus } from "@ecom/integrations";
+import { wootproStatus } from "@ecom/integrations";
 import { addWorkdaysEndOfDay, MAX_RESERVATION_WORKDAYS } from "../inventory/workdays";
 import {
   notifyAdmins,
@@ -110,7 +110,6 @@ function isPickupEvent(provider: string, event: TrackingEventLike): boolean {
     const id = Number(event.code);
     return event.code.trim() !== "" && Number.isInteger(id) && wootproStatus(id) === "picked_up";
   }
-  if (provider === "sameday") return samedayStatus(event.label) === "picked_up";
   if (provider === "demo") return event.code === "picked_up";
   return false;
 }

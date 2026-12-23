@@ -52,7 +52,7 @@ serverul are nevoie de un firewall de ieșire care să permită DOAR traficul de
 - **domeniul magazinului însuși**, pe 443: aplicația și worker-ul își apelează propriul `APP_URL` (invalidarea cache-ului vitrinei, linkurile semnate), deci ieșirea spre propriul IP public trebuie să meargă (fără ocolire NAT blocată);
 - Let's Encrypt: `acme-v02.api.letsencrypt.org` și `acme-staging-v02.api.letsencrypt.org`, pe 443 (Caddy);
 - plăți: `secure.mobilpay.ro` și `secure.sandbox.netopia-payments.com` (Netopia), `secure.euplatesc.ro` și `manager.euplatesc.ro` (EuPlătesc), doar ale furnizorului folosit;
-- curieri: `api.sameday.ro` (Sameday; `sameday-api.demo.zitec.com` doar în probe), `ws.woot.ro` (agregatorul wootPRO), doar ai celui folosit;
+- curieri: `ws.woot.ro` (agregatorul wootPRO), doar dacă e folosit;
 - facturare: `ws.smartbill.ro` și `api.smartbill.ro` (SmartBill);
 - verificarea CUI: `webservicesp.anaf.ro` (ANAF);
 - email: serverul SMTP ales în «Setări» → «Email», pe portul lui (587 sau 465);

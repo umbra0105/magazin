@@ -9,7 +9,7 @@ import type { ConnectionTestResult } from "./payment-provider";
  * notificări sau mesaje de eroare (un adaptor nu pune niciodată în mesaj corpul cererii sau al răspunsului).
  */
 
-export const SHIPPING_PROVIDER_CODES = ["wootpro", "sameday", "demo"] as const;
+export const SHIPPING_PROVIDER_CODES = ["wootpro", "demo"] as const;
 export type ShippingProviderCode = (typeof SHIPPING_PROVIDER_CODES)[number];
 
 export const SHIPMENT_STATUSES = [

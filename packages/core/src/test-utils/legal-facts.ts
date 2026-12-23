@@ -69,7 +69,7 @@ export function fullLegalFacts(over: Partial<LegalFacts> = {}): LegalFacts {
     returnWindowDays: 33,
     reservationMinutes: 27,
     cardProvider: "netopia",
-    carrier: "sameday",
+    carrier: "wootpro",
     pickupEnabled: true,
     deliveryNotice: "Livrare până la poartă.",
     freeShippingThresholdMinor: 123_400,

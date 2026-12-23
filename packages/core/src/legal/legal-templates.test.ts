@@ -118,7 +118,7 @@ describe("datele din setări ajung în text", () => {
     expect(on).toContain("Netopia");
     expect(on).toContain("Transfer bancar");
     expect(on).toContain("Ridicare personală");
-    expect(on).toContain("Sameday");
+    expect(on).toContain("wootPRO");
     const off = full("terms", {
       cardProvider: null,
       transfer: null,
@@ -130,7 +130,7 @@ describe("datele din setări ajung în text", () => {
       "Card online",
       "Transfer bancar",
       "Ridicare personală",
-      "Sameday",
+      "wootPRO",
     ]) {
       expect(off, word).not.toContain(word);
     }
