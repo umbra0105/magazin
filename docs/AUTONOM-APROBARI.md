@@ -40,7 +40,7 @@ Modul B:
 - Faza 18c: aprobat, 2026-12-16, asistentul de instalare verificat
 - Faza 19: aprobat, 2026-12-17, actualizări verificate
 - Faza 20c: aprobat, 2026-12-22, verificare manuală amânată pentru luna de test
-- Faza oblio: în așteptare
+- Faza oblio: aprobat, 2026-12-23, verificare manuală amânată pentru luna de test
 
 Modul C:
 
