@@ -1,5 +1,11 @@
 # Jurnal de progres
 
+## 2026-12-23 · Sesiunea 70 · Înregistrarea Fazei 21 (modul C, ramura umbra0105-patch-23)
+
+**Închiderea Fazei 20c (fapte verificate cu `git`, `gh` și `local-data/gate/verificare.json`):** PR #77 (`faza-20c`, vârful `9d074ff8`) e în `main` la `bf2fe3e6` (`mergedAt` 2026-12-22 22:33:55Z; doi părinți: `2bb2dff5` și `9d074ff8`), îmbinat prin poartă: etichetele adnotate `pre-faza-20c` (pe `2bb2dff5`) și `faza-20c-completa` (pe `bf2fe3e6`), cu mesajele porții, există local și pe origin. `verify:full` pe codul final (`headSha` `9d074ff8`): unitare 6581, integrare 4722 pe `ecom_test` și 4722 pe baza doar migrată, E2E 854; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 16 verificări verzi; CI pe `main` la `bf2fe3e6` (rularea 51187619504): 8 din 8 joburi verzi. **Verificarea manuală a utilizatorului e AMÂNATĂ pentru luna de test, nu e făcută** (aprobarea din PR #78 spune același lucru). Migrația `20261222120000_admin_two_factor` pe `ecom` o aplică utilizatorul; agentul nu a verificat-o (nicio comandă către `ecom`).
+
+**Mini-faza `registru-verificari`: oprită de utilizator, neterminată.** Ramura `faza-registru-verificari` e doar locală (`7ba7e2ab`, `9906341a`), nu e publicată și nu e îmbinată; nu se atinge. Lista de verificare se face în afara repo-ului.
+
 ## 2026-12-22 · Sesiunea 69 · Faza 20c (modul B, ramura `faza-20c`) — 2FA, jurnalul de audit, panoul de cozi
 
 **Înregistrarea 20c e îmbinată (fapte verificate cu `git` și `gh`):** PR #76 (`umbra0105-patch-21`) e în `main` la `f2af3e67`.

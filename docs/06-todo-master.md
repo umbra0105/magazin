@@ -814,6 +814,8 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 ### 20c — Audit, cozi și 2FA (mod B). Înregistrată: `PHASE_MODES` (B), `test/autonom/phases.test.ts` și linia din `docs/AUTONOM-APROBARI.md` (PR-ul meu), 2026-12-22
 
+> **Faza 20c e închisă (2026-12-23):** PR #77 îmbinat prin poartă în `main` la `bf2fe3e6`, etichetele `pre-faza-20c` și `faza-20c-completa`. **Verificarea manuală e AMÂNATĂ pentru luna de test, nu e făcută.** Mini-faza `registru-verificari` a fost oprită de utilizator; lista de verificare se face în afara repo-ului.
+
 - [x] Jurnal de audit + panou de cozi cu retry manual _(dovedit prin teste și E2E; `docs/COZI.md`; verificarea manuală: `docs/VERIFICARI.md` «Faza 20c», amânată pentru luna de test, decizia utilizatorului, 2026-12-22)_
 - [x] ⚠️ **Autentificare în doi pași (TOTP) pentru conturile admin** (nu e în Promptul 3; decizie utilizator) _(mutat aici din Faza 21; același punct cu «2FA pentru admini» din Faza 20, unit într-unul singur, 2026-12-21)_ _(dovedit prin teste și E2E; `docs/SECURITATE-2FA.md`; verificarea manuală amânată pentru luna de test)_
 
