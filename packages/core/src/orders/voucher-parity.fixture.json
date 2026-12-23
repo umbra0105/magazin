@@ -42653,6 +42653,8 @@
             "events": [
               "fulfillment.step",
               "invoice.invoice_issued",
+              "invoice.partial_storno_requested",
+              "invoice.reversed",
               "order.delivered",
               "order.placed",
               "order.shipped",
@@ -42729,6 +42731,29 @@
                   "lineTotalMinor": 2900,
                   "netMinor": 2397,
                   "taxMinor": 503,
+                  "taxRateBps": 2100,
+                  "dischargeStock": false
+                }
+              ]
+            },
+            {
+              "kind": "storno",
+              "docKey": "storno:refund-cmy0k8bg20yvfpgv9uxqtmyd5",
+              "status": "issued",
+              "totalMinor": 1234,
+              "taxMinor": 214,
+              "useStock": false,
+              "lastErrorCode": null,
+              "lines": [
+                {
+                  "kind": "refund",
+                  "hasOrderLine": false,
+                  "unitName": "buc",
+                  "quantityTicks": "10000",
+                  "unitPriceMinor": 1234,
+                  "lineTotalMinor": 1234,
+                  "netMinor": 1020,
+                  "taxMinor": 214,
                   "taxRateBps": 2100,
                   "dischargeStock": false
                 }
@@ -42835,6 +42860,8 @@
             "events": [
               "fulfillment.step",
               "invoice.invoice_issued",
+              "invoice.partial_storno_requested",
+              "invoice.reversed",
               "invoice.reversed",
               "order.delivered",
               "order.placed",
@@ -42922,10 +42949,33 @@
             },
             {
               "kind": "storno",
+              "docKey": "storno:refund-cmy0k8bg20yvfpgv9uxqtmyd5",
+              "status": "issued",
+              "totalMinor": 1234,
+              "taxMinor": 214,
+              "useStock": false,
+              "lastErrorCode": null,
+              "lines": [
+                {
+                  "kind": "refund",
+                  "hasOrderLine": false,
+                  "unitName": "buc",
+                  "quantityTicks": "10000",
+                  "unitPriceMinor": 1234,
+                  "lineTotalMinor": 1234,
+                  "netMinor": 1020,
+                  "taxMinor": 214,
+                  "taxRateBps": 2100,
+                  "dischargeStock": false
+                }
+              ]
+            },
+            {
+              "kind": "storno",
               "docKey": "storno:total",
               "status": "issued",
-              "totalMinor": 19011,
-              "taxMinor": 3300,
+              "totalMinor": 17777,
+              "taxMinor": 3086,
               "useStock": false,
               "lastErrorCode": null,
               "lines": [
@@ -42950,6 +43000,18 @@
                   "lineTotalMinor": 10000,
                   "netMinor": 8264,
                   "taxMinor": 1736,
+                  "taxRateBps": 2100,
+                  "dischargeStock": false
+                },
+                {
+                  "kind": "refund_offset",
+                  "hasOrderLine": false,
+                  "unitName": "buc",
+                  "quantityTicks": "10000",
+                  "unitPriceMinor": 1234,
+                  "lineTotalMinor": 1234,
+                  "netMinor": 1020,
+                  "taxMinor": 214,
                   "taxRateBps": 2100,
                   "dischargeStock": false
                 },
@@ -43039,7 +43101,70 @@
           ]
         },
         {
-          "kind": "reverseInvoice"
+          "kind": "issueInvoice",
+          "payment": null,
+          "useStock": false,
+          "currency": "RON",
+          "lines": [
+            {
+              "kind": "product",
+              "unitName": "buc",
+              "quantityTicks": "-10000",
+              "unitPriceMinor": 6111,
+              "lineTotalMinor": -6111,
+              "taxMinor": -1061,
+              "taxRateBps": 2100,
+              "dischargeStock": false
+            },
+            {
+              "kind": "product",
+              "unitName": "buc",
+              "quantityTicks": "-20000",
+              "unitPriceMinor": 5000,
+              "lineTotalMinor": -10000,
+              "taxMinor": -1736,
+              "taxRateBps": 2100,
+              "dischargeStock": false
+            },
+            {
+              "kind": "refund_offset",
+              "unitName": "buc",
+              "quantityTicks": "10000",
+              "unitPriceMinor": 1234,
+              "lineTotalMinor": 1234,
+              "taxMinor": 214,
+              "taxRateBps": 2100,
+              "dischargeStock": false
+            },
+            {
+              "kind": "shipping",
+              "unitName": "buc",
+              "quantityTicks": "-10000",
+              "unitPriceMinor": 2900,
+              "lineTotalMinor": -2900,
+              "taxMinor": -503,
+              "taxRateBps": 2100,
+              "dischargeStock": false
+            }
+          ]
+        },
+        {
+          "kind": "issueInvoice",
+          "payment": null,
+          "useStock": false,
+          "currency": "RON",
+          "lines": [
+            {
+              "kind": "refund",
+              "unitName": "buc",
+              "quantityTicks": "-10000",
+              "unitPriceMinor": 1234,
+              "lineTotalMinor": -1234,
+              "taxMinor": -214,
+              "taxRateBps": 2100,
+              "dischargeStock": false
+            }
+          ]
         }
       ]
     },
@@ -43624,6 +43749,8 @@
             "events": [
               "fulfillment.step",
               "invoice.invoice_issued",
+              "invoice.partial_storno_requested",
+              "invoice.reversed",
               "loyalty.redeemed",
               "order.delivered",
               "order.placed",
@@ -43725,6 +43852,29 @@
                   "lineTotalMinor": 2900,
                   "netMinor": 2397,
                   "taxMinor": 503,
+                  "taxRateBps": 2100,
+                  "dischargeStock": false
+                }
+              ]
+            },
+            {
+              "kind": "storno",
+              "docKey": "storno:refund-cmy0k8c0g0z05pgv9bh7tuni0",
+              "status": "issued",
+              "totalMinor": 1234,
+              "taxMinor": 214,
+              "useStock": false,
+              "lastErrorCode": null,
+              "lines": [
+                {
+                  "kind": "refund",
+                  "hasOrderLine": false,
+                  "unitName": "buc",
+                  "quantityTicks": "10000",
+                  "unitPriceMinor": 1234,
+                  "lineTotalMinor": 1234,
+                  "netMinor": 1020,
+                  "taxMinor": 214,
                   "taxRateBps": 2100,
                   "dischargeStock": false
                 }
@@ -43831,6 +43981,8 @@
             "events": [
               "fulfillment.step",
               "invoice.invoice_issued",
+              "invoice.partial_storno_requested",
+              "invoice.reversed",
               "invoice.reversed",
               "loyalty.points_returned",
               "loyalty.redeemed",
@@ -43944,10 +44096,33 @@
             },
             {
               "kind": "storno",
+              "docKey": "storno:refund-cmy0k8c0g0z05pgv9bh7tuni0",
+              "status": "issued",
+              "totalMinor": 1234,
+              "taxMinor": 214,
+              "useStock": false,
+              "lastErrorCode": null,
+              "lines": [
+                {
+                  "kind": "refund",
+                  "hasOrderLine": false,
+                  "unitName": "buc",
+                  "quantityTicks": "10000",
+                  "unitPriceMinor": 1234,
+                  "lineTotalMinor": 1234,
+                  "netMinor": 1020,
+                  "taxMinor": 214,
+                  "taxRateBps": 2100,
+                  "dischargeStock": false
+                }
+              ]
+            },
+            {
+              "kind": "storno",
               "docKey": "storno:total",
               "status": "issued",
-              "totalMinor": 10011,
-              "taxMinor": 1738,
+              "totalMinor": 8777,
+              "taxMinor": 1524,
               "useStock": false,
               "lastErrorCode": null,
               "lines": [
@@ -43996,6 +44171,18 @@
                   "lineTotalMinor": 10000,
                   "netMinor": 8264,
                   "taxMinor": 1736,
+                  "taxRateBps": 2100,
+                  "dischargeStock": false
+                },
+                {
+                  "kind": "refund_offset",
+                  "hasOrderLine": false,
+                  "unitName": "buc",
+                  "quantityTicks": "10000",
+                  "unitPriceMinor": 1234,
+                  "lineTotalMinor": 1234,
+                  "netMinor": 1020,
+                  "taxMinor": 214,
                   "taxRateBps": 2100,
                   "dischargeStock": false
                 },
@@ -44105,7 +44292,90 @@
           ]
         },
         {
-          "kind": "reverseInvoice"
+          "kind": "issueInvoice",
+          "payment": null,
+          "useStock": false,
+          "currency": "RON",
+          "lines": [
+            {
+              "kind": "discount",
+              "unitName": "buc",
+              "quantityTicks": "10000",
+              "unitPriceMinor": 3414,
+              "lineTotalMinor": 3414,
+              "taxMinor": 593,
+              "taxRateBps": 2100,
+              "dischargeStock": false
+            },
+            {
+              "kind": "discount",
+              "unitName": "buc",
+              "quantityTicks": "10000",
+              "unitPriceMinor": 5586,
+              "lineTotalMinor": 5586,
+              "taxMinor": 969,
+              "taxRateBps": 2100,
+              "dischargeStock": false
+            },
+            {
+              "kind": "product",
+              "unitName": "buc",
+              "quantityTicks": "-10000",
+              "unitPriceMinor": 6111,
+              "lineTotalMinor": -6111,
+              "taxMinor": -1061,
+              "taxRateBps": 2100,
+              "dischargeStock": false
+            },
+            {
+              "kind": "product",
+              "unitName": "buc",
+              "quantityTicks": "-20000",
+              "unitPriceMinor": 5000,
+              "lineTotalMinor": -10000,
+              "taxMinor": -1736,
+              "taxRateBps": 2100,
+              "dischargeStock": false
+            },
+            {
+              "kind": "refund_offset",
+              "unitName": "buc",
+              "quantityTicks": "10000",
+              "unitPriceMinor": 1234,
+              "lineTotalMinor": 1234,
+              "taxMinor": 214,
+              "taxRateBps": 2100,
+              "dischargeStock": false
+            },
+            {
+              "kind": "shipping",
+              "unitName": "buc",
+              "quantityTicks": "-10000",
+              "unitPriceMinor": 2900,
+              "lineTotalMinor": -2900,
+              "taxMinor": -503,
+              "taxRateBps": 2100,
+              "dischargeStock": false
+            }
+          ]
+        },
+        {
+          "kind": "issueInvoice",
+          "payment": null,
+          "useStock": false,
+          "currency": "RON",
+          "lines": [
+            {
+              "kind": "refund",
+              "unitName": "buc",
+              "quantityTicks": "-10000",
+              "unitPriceMinor": 1234,
+              "lineTotalMinor": -1234,
+              "taxMinor": -214,
+              "taxRateBps": 2100,
+              "dischargeStock": false
+            }
+          ]
         }
       ]
     },

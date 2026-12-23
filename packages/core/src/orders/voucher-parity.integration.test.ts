@@ -57,6 +57,10 @@ import { LOYALTY_PORTS, transitionOrder } from "./order-service";
  * Coșurile sunt cele 48 din `parity-scenarios.ts`. Variante: `guest`; `fara-puncte` (client cu cont și 500 de puncte, pe care nu
  * le folosește); `user`, `fidel`, `vip`, `partner` (folosesc maximul permis); `standard` (identic cu `user`).
  *
+ * O singură abatere de la `main`, voită (decizia 2026-12-23, mini-faza `oblio`): în cele două fluxuri «rambursare parțială, apoi
+ * restul», rambursarea de bani stornează o linie, iar stornoul total rămâne doar pe restul facturii. Doar aceste două intrări au
+ * fost reînregistrate; suma și TVA-ul celor două stornouri sunt exact ale facturii.
+ *
  * Înregistrare (doar pe cod neschimbat, de mână): `PARITY_RECORD=1`.
  */
 const db = getDb();
