@@ -493,7 +493,7 @@ describe("avertismente (ajustarea se aplică, dar utilizatorul trebuie să știe
   });
 });
 
-describe("poza SmartBill înlocuiește ajustările dinainte, le păstrează pe cele de după (D1.4)", () => {
+describe("poza Oblio înlocuiește ajustările dinainte, le păstrează pe cele de după (D1.4)", () => {
   it("cronologia din plan: vânzarea din magazin de la 11:00 trăiește până la poza care o conține", async () => {
     await withStock(async (h) => {
       const p = await h.product(null);
@@ -501,7 +501,7 @@ describe("poza SmartBill înlocuiește ajustările dinainte, le păstrează pe c
       await h.photo(p.id, at("10:00"), "4");
       expect((await h.item(p.id)).physical).toBe(q("4"));
 
-      // 11:05: notez vânzarea de la 11:00 (SmartBill încă nu o știe)
+      // 11:05: notez vânzarea de la 11:00 (Oblio încă nu o știe)
       h.setClock(at("11:05"));
       const sale = await h.adjust(p.id, "-1", {
         reason: "sale_in_store",
@@ -510,12 +510,12 @@ describe("poza SmartBill înlocuiește ajustările dinainte, le păstrează pe c
       expect(sale.warnings).toEqual([]);
       expect((await h.item(p.id)).physical).toBe(q("3"));
 
-      // o poză de la 10:30 (SmartBill: 4) apare după aceea: vânzarea e după ea, deci rămâne
+      // o poză de la 10:30 (Oblio: 4) apare după aceea: vânzarea e după ea, deci rămâne
       h.setClock(at("11:10"));
       await h.photo(p.id, at("10:30"), "4");
       expect((await h.item(p.id)).physical).toBe(q("3"));
 
-      // poza de la 12:00 (SmartBill: 3) conține vânzarea: o înlocuiește, nu se scade a doua oară
+      // poza de la 12:00 (Oblio: 3) conține vânzarea: o înlocuiește, nu se scade a doua oară
       h.setClock(at("12:05"));
       await h.photo(p.id, at("12:00"), "3");
       expect((await h.item(p.id)).physical).toBe(q("3"));

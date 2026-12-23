@@ -259,7 +259,7 @@ export const ro = {
           detail: "Au rămas doar cantități sub un pas de vânzare",
         },
         snapshot: {
-          title: "Sincronizare SmartBill",
+          title: "Sincronizare Oblio",
           action: "Vezi starea în pagina Stoc",
         },
       },
@@ -1275,10 +1275,10 @@ export const ro = {
     warehouses: {
       title: "Depozite",
       description:
-        "Locațiile în care se ține stocul. Rezervările, importul «stoc la zi» din SmartBill și disponibilitatea din magazin citesc din depozitul implicit.",
+        "Locațiile în care se ține stocul. Rezervările, stocul citit din Oblio și disponibilitatea din magazin citesc din depozitul implicit.",
       readOnly: "Poți vedea depozitele, dar nu le poți modifica.",
       defaultNote:
-        "Depozitul implicit se poate redenumi, dar nu se dezactivează și nu se schimbă: de el depind rezervările, importul din SmartBill și disponibilitatea afișată în magazin.",
+        "Depozitul implicit se poate redenumi, dar nu se dezactivează și nu se schimbă: de el depind rezervările, stocul din Oblio și disponibilitatea afișată în magazin.",
       create: "Depozit nou",
       empty: "Nu există niciun depozit.",
       listLabel: "Lista depozitelor",
@@ -1524,11 +1524,11 @@ export const ro = {
         AUTH_FORBIDDEN: "Nu ai dreptul să gestionezi grupurile de clienți.",
       } as Record<string, string>,
     },
-    /** Importul prețurilor de achiziție (NIR) din exportul SmartBill «mișcări produse» (Faza 15). */
+    /** Importul prețurilor de achiziție (NIR) din fișier (Faza 15). */
     nirImport: {
       title: "Import prețuri NIR",
       description:
-        "Încarci exportul «mișcări produse» din SmartBill: pentru fiecare cod (SKU) se ia ultima intrare, iar prețul de achiziție (fără TVA) și data ei se actualizează doar dacă data e mai nouă decât cea de acum. Prețul de partener se calculează din el.",
+        "Încarci fișierul cu intrările de marfă (după șablonul de mai jos): pentru fiecare cod (SKU) se ia ultima intrare, iar prețul de achiziție (fără TVA) și data ei se actualizează doar dacă data e mai nouă decât cea de acum. Prețul de partener se calculează din el.",
       noCostView:
         "Ai dreptul să imporți, dar nu și să vezi prețurile de achiziție: cere dreptul «Vede prețul de achiziție».",
       steps: {
@@ -1536,7 +1536,7 @@ export const ro = {
         preview: "2. Verifică previzualizarea",
         done: "3. Raportul",
       },
-      fileLabel: "Fișierul exportat din SmartBill (.xls, .xlsx sau .csv)",
+      fileLabel: "Fișierul cu intrările (.xls, .xlsx sau .csv)",
       fileHelp:
         "Antetul se găsește după nume (Gestiune, Produs, Cod, Data, Tip document, Document, U.M., Intrari, Iesiri, Cost unitar, …). Data trebuie să fie text zz/ll/aaaa. Contează doar rândurile cu Intrari mai mare ca zero. Costul unitar e fără TVA.",
       template: "Descarcă șablonul CSV",
@@ -1625,7 +1625,7 @@ export const ro = {
     measureUnits: {
       title: "Unități de măsură",
       description:
-        "Ce măsoară prețul și stocul produselor (bucată, metru, kilogram, litru …) și câte zecimale are voie cantitatea. Numele din SmartBill se folosește la importul stocului.",
+        "Ce măsoară prețul și stocul produselor (bucată, metru, kilogram, litru …) și câte zecimale are voie cantitatea. Numele din Oblio se folosește la citirea stocului și la facturare.",
       readOnly: "Poți vedea unitățile, dar nu le poți modifica.",
       defaultNote:
         "«buc» este unitatea implicită: un produs fără unitate aleasă se vinde la bucată. Nu poate fi dezactivată, nu își schimbă codul și rămâne fără zecimale.",
@@ -1637,7 +1637,7 @@ export const ro = {
         code: "Cod",
         symbol: "Simbol",
         decimals: "Zecimale",
-        smartbill: "Nume în SmartBill",
+        smartbill: "Nume în Oblio",
         usage: "Folosită de",
         status: "Stare",
         actions: "Acțiuni",
@@ -1678,8 +1678,8 @@ export const ro = {
           "Cantitățile și pasul de vânzare pot avea cel mult atâtea zecimale. Zecimalele nu pot scădea sub ce folosesc deja produsele sau stocul.",
         decimalsLocked: "Unitatea implicită rămâne fără zecimale.",
         decimalsOption: (n: number) => (n === 0 ? "0 — numere întregi" : String(n)),
-        smartbillName: "Numele în SmartBill",
-        smartbillHelp: "Cum se numește unitatea în SmartBill (opțional, îl adaugi când îl știi).",
+        smartbillName: "Numele în Oblio",
+        smartbillHelp: "Cum se numește unitatea în Oblio (opțional, îl adaugi când îl știi).",
         save: "Salvează",
         saving: "Se salvează…",
         cancel: "Anulează",
@@ -1738,267 +1738,105 @@ export const ro = {
       saleLabel: "Preț redus",
     },
     inventory: {
-      stockActivation: {
-        title: "Pornește gestionarea stocului din fișier",
-        description:
-          "Pornești gestionarea stocului pentru variantele din raportul SmartBill «Stoc la zi» și le dai cantitățile din același fișier, într-o singură tranzacție: nicio variantă nu apare «Indisponibilă» între pornire și cantități. Mai întâi se verifică fără nicio modificare, iar aplicarea e toată-sau-deloc. Produsele digitale și variantele oprite explicit pe variantă rămân neatinse.",
-        back: "Înapoi la import",
-        link: "Pornește gestionarea stocului",
-        linkHint:
-          "Pornește gestionarea stocului pentru variantele din raport, cu cantitățile din același fișier.",
-        upload: {
-          heading: "1. Fișierul",
-          file: "Raportul SmartBill (.xls sau .xlsx)",
-          help: (mb: number) =>
-            `Cel mult ${mb} MB. Se citește doar prima foaie, fără formule. Fișierul nu se păstrează pe server.`,
-        },
-        counters: {
-          heading: "Raportul verificării",
-          products: "Produse care se pornesc",
-          matched: "Variante potrivite (cu cantitatea din fișier)",
-          zero: "Variante pornite cu stoc 0",
-          alreadyManaged: "Deja gestionate (primesc doar cantitatea)",
-          explicitOff: "Oprite explicit pe variantă (neatinse)",
-          digital: "Digitale (neatinse)",
-          unmatchedEligible: "Fără potrivire în fișier (negestionate)",
-          unknown: "Coduri necunoscute",
-          errors: "Erori",
-          warnings: "Avertismente",
-        },
-        lists: {
-          changes: "Ce se schimbă",
-          matched: "Variante care pornesc cu cantitatea din fișier",
-          zero: "Variante care pornesc cu stoc 0 (opțiunea bifată)",
-          unmatched: "Variante negestionate fără potrivire în fișier",
-          untouched: "Din fișier, dar lăsate neatinse",
-          errors: "Erori (blochează aplicarea)",
-          warnings: "Avertismente",
-          unknown: "Coduri din fișier care nu există în catalog (nu se creează produse)",
-          product: "Produs",
-          level: "Nivel",
-          variants: "Variante",
-          sku: "SKU",
-          row: "Rând",
-          reason: "Motiv",
-          message: "Mesaj",
-          scope: {
-            product: "Produs întreg",
-            variant: "Doar varianta (suprascriere pe variantă)",
-          } as Record<string, string>,
-          reasons: {
-            explicit_off: "oprită explicit pe variantă",
-            digital: "produs digital",
-          } as Record<string, string>,
-        },
-        option: {
-          label: (count: number) =>
-            `Pornește și cele ${count} ${count === 1 ? "variantă" : "variante"} fără potrivire în fișier, cu stoc 0`,
-          hint: "Raportul SmartBill listează doar produsele cu stoc: o variantă lipsă din fișier poate fi, de fapt, la 0 în SmartBill, dar ar rămâne negestionată (afișată disponibilă). Nebifat implicit. Se aplică în aceeași tranzacție; digitalele și variantele oprite explicit rămân neatinse.",
-        },
-        apply: {
-          button: "Pornește gestionarea",
-          applying: "Se pornește…",
-          dialogTitle: "Pornești gestionarea stocului?",
-          dialogDescription:
-            "Se schimbă bifele și se aplică cantitățile deodată. Dacă ceva nu merge, nu se schimbă nimic. Calea înapoi: oprești bifa de gestionare pe produs (nu șterge cantitățile).",
-          summary: (products: number, variants: number, zero: number) =>
-            `${products} ${products === 1 ? "produs" : products % 100 >= 1 && products % 100 <= 19 ? "produse" : "de produse"}, ` +
-            `${variants} ${variants === 1 ? "variantă" : variants % 100 >= 1 && variants % 100 <= 19 ? "variante" : "de variante"} cu cantitatea din fișier` +
-            (zero > 0
-              ? `, ${zero} ${zero === 1 ? "variantă" : zero % 100 >= 1 && zero % 100 <= 19 ? "variante" : "de variante"} fără potrivire, cu stoc 0.`
-              : "."),
-          at: (when: string) => `Ora raportului: ${when}.`,
-          confirm: "Pornește",
-          cancel: "Renunță",
-          close: "Închide",
-        },
-        result: {
-          heading: "Gestionarea a fost pornită",
-          enabled: (n: number) => `${n} ${n === 1 ? "variantă pornită" : "variante pornite"}`,
-          products: (n: number) => `în ${n} ${n === 1 ? "produs" : "produse"}`,
-          zero: (n: number) =>
-            `${n} ${n === 1 ? "variantă pornită" : "variante pornite"} cu stoc 0`,
-          again: "Încarcă alt raport",
-          toStock: "Vezi stocul",
-        },
-      },
-      stockImport: {
-        title: "Import «stoc la zi» din SmartBill",
-        description:
-          "Încarci raportul «Stoc la zi» exportat din SmartBill (.xls sau .xlsx). Mai întâi se verifică fără nicio modificare; abia după ce vezi raportul îl aplici. Aplicarea e toată-sau-deloc: dacă ceva nu merge, nu se schimbă nimic.",
-        open: "Import stoc la zi",
-        activationLink: "Pornește gestionarea stocului",
+      oblioStock: {
+        title: "Stoc din Oblio",
+        open: "Stoc din Oblio",
         back: "Înapoi la Stoc",
-        readOnly: "Poți vedea istoricul pozelor, dar nu poți încărca un raport.",
-        upload: {
-          heading: "1. Fișierul",
-          file: "Raportul SmartBill (.xls sau .xlsx)",
-          help: (mb: number) =>
-            `Cel mult ${mb} MB. Se citește doar prima foaie, fără formule. Fișierul nu se păstrează pe server.`,
-          check: "Verifică fișierul",
-          checking: "Se verifică…",
-          noFile: "Alege mai întâi un fișier.",
+        description: (minutes: number, hours: number) =>
+          `Stocul se citește din Oblio automat, la ${minutes} minute. O citire incompletă nu se aplică deloc, iar un produs fără stoc în Oblio rămâne cu stocul din magazin. Dacă nu se reușește nicio citire ${hours} ore, primești o alertă, iar magazinul vinde în continuare după ultimul stoc cunoscut.`,
+        readOnly: "Poți vedea citirile, dar nu poți porni una și nu poți schimba gestiunile.",
+        last: {
+          heading: "Ultima citire",
+          never: "Stocul nu a fost încă citit din Oblio.",
+          success: (when: string, simulated: boolean) =>
+            `Ultima citire reușită: ${when}${simulated ? " (DEMO, stoc inventat)" : ""}.`,
+          failed: (when: string, message: string) =>
+            `Citirea din ${when} a eșuat: ${message}. Stocul a rămas cel dinainte.`,
+          counters: (c: {
+            products: number;
+            matched: number;
+            changed: number;
+            missing: number;
+            unknown: number;
+            unmanaged: number;
+            warnings: number;
+          }) =>
+            `Produse citite: ${c.products} · au primit stoc: ${c.matched} (schimbate: ${c.changed}) · fără stoc din Oblio: ${c.missing} · coduri care nu sunt în magazin: ${c.unknown} · negestionate (neatinse): ${c.unmanaged} · avertismente: ${c.warnings}`,
         },
-        time: {
-          heading: "2. Ora raportului",
-          hint: "Raportul SmartBill are doar data, fără oră. Ora hotărăște ce ajustări manuale înlocuiește raportul și ce comenzi rămân angajate. Implicit este ora de acum.",
-          date: "Data raportului (zz.ll.aaaa)",
-          time: "Ora raportului (hh:mm)",
-          zone: (zone: string) => `Ora magazinului (${zone}).`,
-          recheck: "Verifică din nou cu această oră",
-          changed: "Ora s-a schimbat: verifică din nou înainte de a aplica.",
-          acknowledge: "Am verificat ora și vreau să continui",
-          warningsHeading: "Avertismente despre oră",
-          lastSnapshot: (when: string) => `Ultima sincronizare aplicată: ${when}.`,
-          fileDate: (day: string) => `Data din raport: ${day}.`,
-          noFileDate: "Raportul nu conține o dată.",
-          errors: {
-            dateRequired: "Data este obligatorie.",
-            dateInvalid: "Scrie data așa: zz.ll.aaaa, de exemplu 28.10.2026.",
-            timeRequired: "Ora este obligatorie.",
-            timeInvalid: "Scrie ora așa: hh:mm, de exemplu 14:30.",
-          },
+        sync: {
+          button: "Sincronizează acum",
+          running: "Se citește…",
+          applied: (n: number) =>
+            `Stocul a fost citit și aplicat: ${n} ${n === 1 ? "variantă" : "variante"}.`,
+          busy: "O citire este deja în curs. Așteaptă puțin și reîncarcă pagina.",
+          notConfigured:
+            "Nu e nimic de citit: completează contul Oblio în Setări → Facturare și alege gestiunile mai jos.",
         },
-        warehouses: {
-          heading: "3. Gestiunile citite",
-          hint: "Doar gestiunile bifate se citesc; rândurile celorlalte se ignoră. Alegerea se păstrează în setări și o poate schimba oricine poate modifica stocul.",
-          inFile: (name: string, rows: number) =>
-            `${name} · ${rows} ${rows === 1 ? "rând" : "rânduri"}`,
-          chosen: "Aleasă",
-          notChosen: "Nealeasă",
-          notInFile: "aleasă în setări, dar nu apare în fișier",
-          none: "Nu am găsit nicio gestiune în fișier.",
+        managements: {
+          heading: "Gestiunile citite",
+          help: "Stocul unui produs este suma din gestiunile bifate. Produsele se potrivesc după cod (SKU).",
+          chosen: (names: string) => `Se citește din: ${names}.`,
+          none: "Nu ai ales nicio gestiune: stocul nu se citește.",
+          read: "Citește gestiunile din Oblio",
+          empty: "Contul Oblio nu are gestiuni (verifică dacă stocurile sunt activate în Oblio).",
           save: "Salvează gestiunile",
-          saving: "Se salvează…",
           saved: "Gestiunile au fost salvate.",
-          needed: "Alege cel puțin o gestiune, apoi salvează.",
-          selected: (names: string) => `Citită acum: ${names}.`,
+          saveFailed: "Gestiunile nu au putut fi salvate.",
+          discharge: "Gestiunea din care scad facturile se alege în Setări → Facturare.",
         },
-        counters: {
-          heading: "Raportul verificării",
-          rows: "Rânduri în fișier",
-          otherWarehouses: "Alte gestiuni (ignorate)",
-          services: "Servicii (ignorate)",
-          withoutQuantity: "Fără cantitate (ignorate)",
-          matched: "Variante potrivite",
-          changed: "Se schimbă",
-          unchanged: "Neschimbate",
-          unknown: "Coduri necunoscute",
-          unmanaged: "Negestionate – nu se aplică",
-          missing: "Lipsă din fișier",
-          errors: "Erori",
-          warnings: "Avertismente",
-        },
-        lists: {
-          showing: (shown: number, total: number) =>
-            shown < total ? `Se arată primele ${shown} din ${total}.` : `${total} în total.`,
-          lines: "Variante care se actualizează",
-          errors: "Erori (blochează aplicarea)",
-          warnings: "Avertismente",
-          unknown: "Coduri din fișier care nu există în catalog (nu se creează produse)",
-          unmanaged:
-            "Negestionate – nu se aplică (importul nu pornește gestionarea stocului; o pornești din produs)",
-          missing: "Variante gestionate care lipsesc din fișier",
-          row: "Rând",
+        missing: {
+          heading: (n: number) => `Fără stoc din Oblio (${n})`,
+          help: "Aceste produse au urmărirea stocului pornită, dar ultima citire nu a găsit stoc pentru ele. Rămân cu stocul din magazin, pe care îl poți ajusta din pagina Stoc.",
+          none: "Toate produsele gestionate au primit stoc din Oblio.",
           sku: "SKU",
           product: "Produs",
-          fileQuantity: "În fișier",
-          quantity: "De aplicat",
-          current: "Acum",
-          difference: "Diferență",
+          reason: "Motiv",
+          current: "Stoc în magazin",
           noStock: "neinventariat",
-          message: "Mesaj",
-        },
-        zero: {
-          label: (count: number) =>
-            `Pune pe 0 cele ${count} ${count === 1 ? "variantă lipsă" : "variante lipsă"} din fișier`,
-          hint: "Fără această bifă, variantele lipsă din fișier rămân neatinse. Cu ea, stocul lor devine 0 prin aceeași poză.",
-        },
-        apply: {
-          button: "Aplică raportul",
-          applying: "Se aplică…",
-          disabledErrors: "Raportul are erori: corectează fișierul și verifică din nou.",
-          dialogTitle: "Aplici raportul de stoc?",
-          dialogDescription:
-            "Se aplică toate variantele deodată. Dacă ceva nu merge, nu se schimbă nimic.",
-          summary: (changed: number, unchanged: number, zeroed: number) =>
-            `${changed} ${changed === 1 ? "variantă se schimbă" : "variante se schimbă"}, ${unchanged} neschimbate` +
-            (zeroed > 0 ? `, ${zeroed} puse pe 0.` : "."),
-          at: (when: string) => `Ora raportului: ${when}.`,
-          confirm: "Aplică",
-          cancel: "Renunță",
-          close: "Închide",
-        },
-        result: {
-          heading: "Raportul a fost aplicat",
-          applied: (n: number) =>
-            `${n} ${n === 1 ? "variantă actualizată" : "variante actualizate"}.`,
-          zeroed: (n: number) => `${n} ${n === 1 ? "variantă pusă pe 0" : "variante puse pe 0"}.`,
-          mirrored: (n: number) =>
-            `${n} ${n === 1 ? "angajare de comandă oglindită" : "angajări de comenzi oglindite"} de poză.`,
-          again: "Încarcă alt raport",
-          toStock: "Vezi stocul",
+          hadStock: "Avea stoc din Oblio: verifică ce s-a schimbat acolo.",
+          more: (shown: number, total: number) => `Se arată primele ${shown} din ${total}.`,
+          reasons: {
+            not_in_oblio: "Codul nu există în Oblio",
+            no_stock: "Oblio nu ține stoc pentru el",
+            not_in_management: "Nu are stoc în gestiunile alese",
+            duplicate_code: "Codul apare de mai multe ori în Oblio",
+            unit_mismatch: "Unitatea diferă între Oblio și magazin",
+            quantity_invalid: "Cantitate neînțeleasă din Oblio",
+          } as Record<string, string>,
         },
         history: {
-          heading: "Istoricul pozelor",
-          empty: "Nicio poză aplicată încă.",
-          takenAt: "Valabilă la",
-          uploadedAt: "Aplicată la",
-          file: "Fișier",
-          by: "De către",
+          heading: "Istoricul citirilor",
+          empty: "Nicio citire aplicată încă.",
+          when: "Valabilă la",
+          source: "Sursa",
+          who: "Cine",
           result: "Rezultat",
-          source: { import: "Import din fișier", api: "API" } as Record<string, string>,
-          changed: (
-            changed: number | null,
-            unchanged: number | null,
-            zeroed: number | null,
-            enabled: number | null,
-          ) =>
-            changed === null || unchanged === null
-              ? "—"
-              : `${changed} schimbate, ${unchanged} neschimbate` +
-                (zeroed ? `, ${zeroed} puse pe 0` : "") +
-                (enabled ? `, ${enabled} pornite` : ""),
-          label: "Istoricul pozelor SmartBill",
+          demo: "DEMO (stoc inventat)",
+          sources: { api: "Oblio", import: "Fișier (mai vechi)" } as Record<string, string>,
+          changed: (changed: number | null, unchanged: number | null) =>
+            changed === null ? "—" : `${changed} schimbate, ${unchanged ?? 0} neschimbate`,
         },
-        errors: {
-          generic: "Importul nu a putut fi făcut. Încearcă din nou.",
-          network: "Nu am putut trimite fișierul. Verifică conexiunea și încearcă din nou.",
-          STOCK_IMPORT_PLAN_CHANGED:
-            "Fișierul, setările sau stocul s-au schimbat de la verificare. Verifică din nou înainte de a aplica.",
-          STOCK_IMPORT_NOT_NEWER:
-            "Ora raportului nu este mai nouă decât a unei sincronizări deja aplicate. Nu s-a aplicat nimic.",
-          STOCK_IMPORT_PLAN_HAS_ERRORS:
-            "Raportul are erori. Corectează fișierul și verifică din nou. Nu s-a aplicat nimic.",
-          STOCK_IMPORT_WAREHOUSE_REQUIRED: "Alege gestiunea SmartBill din care se citește stocul.",
-          STOCK_IMPORT_TIME_NOT_ACKNOWLEDGED:
-            "Ora raportului are avertismente: confirmă că ai verificat-o.",
-          STOCK_IMPORT_TIME_INVALID: "Data și ora raportului nu sunt valide.",
-          STOCK_IMPORT_ZERO_COUNT_MISMATCH:
-            "Numărul variantelor lipsă din fișier s-a schimbat de la verificare. Verifică din nou.",
-          STOCK_IMPORT_ZERO_NOT_CONFIRMED:
-            "Punerea pe 0 a variantelor lipsă cere confirmare explicită.",
-          STOCK_IMPORT_WAREHOUSES_INVALID: "Gestiunile alese nu sunt valide.",
-          STOCK_ACTIVATION_COUNT_MISMATCH:
-            "Numerele din previzualizare s-au schimbat. Verifică din nou înainte de a aplica.",
-          STOCK_ACTIVATION_TOO_MANY:
-            "Fișierul pornește prea multe variante deodată. Împarte raportul sau lasă variantele fără potrivire nepornite.",
-          STOCK_ACTIVATION_NOT_APPLICABLE:
-            "Pornirea nu se poate aplica: raportul are erori sau nu are nimic de pornit. Nu s-a aplicat nimic.",
-          STOCK_ACTIVATION_NOTHING_TO_ENABLE:
-            "Nu e nimic de pornit: variantele din fișier sunt deja gestionate sau neatinse.",
-          STOCK_ACTIVATION_FAILED:
-            "Pornirea gestionării stocului nu a putut fi făcută. Încearcă din nou.",
-          STOCK_REPORT_FILE_TOO_LARGE: "Fișierul depășește mărimea maximă permisă.",
-          AUTH_FORBIDDEN: "Nu ai permisiunea să modifici stocul.",
-          AUTH_UNAUTHENTICATED: "Sesiunea a expirat. Autentifică-te din nou.",
-          AUTH_RATE_LIMITED: "Prea multe încercări. Așteaptă puțin și încearcă din nou.",
-          ORIGIN_INVALID: "Cererea nu a putut fi verificată. Reîncarcă pagina.",
-        } as Record<string, string>,
+        demo: {
+          heading: "Probă fără cont Oblio (doar în dezvoltare)",
+          help: "Stocul DEMO înlocuiește cantitățile produselor gestionate cu numere inventate (un produs rămâne intenționat fără stoc). Folosește-l doar pe o bază de probă.",
+          banner: "Stoc DEMO pornit: cantitățile sunt inventate, nu vin din Oblio.",
+          modes: {
+            off: "Oprit.",
+            on: "Pornit: apasă «Sincronizează acum».",
+            fail: "Se imită Oblio care nu răspunde: citirile eșuează.",
+          },
+          on: "Pornește stocul DEMO",
+          fail: "Imită: Oblio nu răspunde",
+          stale: "Imită: au trecut orele fără citire",
+          off: "Oprește DEMO",
+          alerted: "Alerta a fost trimisă: o vezi în jurnal și în email.",
+          noAlert:
+            "Nicio alertă nouă (există deja una pentru acest episod sau nu e nimic de citit).",
+        },
       },
       title: "Stoc",
       description:
-        "Cantitatea fizică, angajată și rezervată a fiecărei variante, disponibilul în unitate și în pași și restul nevandabil. Cantitatea fizică vine din sincronizarea cu SmartBill și din ajustările de aici.",
+        "Cantitatea fizică, angajată și rezervată a fiecărei variante, disponibilul în unitate și în pași și restul nevandabil. Cantitatea fizică vine din sincronizarea cu Oblio și din ajustările de aici.",
       readOnly: "Poți vedea stocul, dar nu îl poți modifica.",
       listLabel: "Stocul variantelor",
       empty: "Nicio variantă nu corespunde filtrelor.",
@@ -2111,7 +1949,7 @@ export const ro = {
         /** Rândul scurt din celulă: «la 09.11, 09:43»; cuvântul «valabilă» e doar pentru cititoare de ecran */
         asOfShort: (at: string) => `la ${at}`,
         asOfPrefix: "valabilă",
-        noSnapshot: "neimportat din SmartBill",
+        noSnapshot: "necitit din Oblio",
         noSnapshotShort: "neimportat",
         notInventoried: "neinventariat",
         manageHint: "Pornește gestionarea stocului din editorul produsului.",
@@ -2195,7 +2033,7 @@ export const ro = {
         fresh: (age: string) => `Actualizat ${age}.`,
         stale: (age: string) => `Ultima actualizare: ${age}. Cantitățile pot fi depășite.`,
         never:
-          "Stocul nu a fost încă importat din SmartBill. Cantitățile afișate sunt cele introduse manual.",
+          "Stocul nu a fost încă citit din Oblio. Cantitățile afișate sunt cele introduse manual.",
         none: "Nu există încă stoc gestionat în acest depozit.",
         age: {
           lessThanHour: "acum mai puțin de o oră",
@@ -2206,9 +2044,9 @@ export const ro = {
       warnings: {
         title: "Atenție",
         effective_before_snapshot: (asOf: string) =>
-          `Ora efectivă este dinaintea ultimei actualizări din SmartBill (${asOf}). Dacă evenimentul era deja în SmartBill la acea actualizare, va fi scăzut de două ori până la actualizarea următoare.`,
+          `Ora efectivă este dinaintea ultimei actualizări din Oblio (${asOf}). Dacă evenimentul era deja în Oblio la acea actualizare, va fi scăzut de două ori până la actualizarea următoare.`,
         effective_before_snapshot_unknown:
-          "Ora efectivă este dinaintea ultimei actualizări din SmartBill. Dacă evenimentul era deja în SmartBill la acea actualizare, va fi scăzut de două ori până la actualizarea următoare.",
+          "Ora efectivă este dinaintea ultimei actualizări din Oblio. Dacă evenimentul era deja în Oblio la acea actualizare, va fi scăzut de două ori până la actualizarea următoare.",
         below_commitments:
           "Stocul fizic a coborât sub cantitatea angajată și rezervată: disponibilul este acum 0.",
       },
@@ -2364,7 +2202,7 @@ export const ro = {
         },
         kinds: {
           adjustment: "Ajustare",
-          snapshot: "Sincronizare SmartBill",
+          snapshot: "Sincronizare Oblio",
           commit: "Angajare",
           release: "Eliberare",
           mirror: "Oglindire",
@@ -2677,7 +2515,7 @@ export const ro = {
             minInvalid: "Introdu un număr întreg de pași, cel puțin 1.",
             labelTooLong: "Denumirea poate avea cel mult 30 de caractere.",
             ratioInvalid: "Introdu raportul ca număr pozitiv, cu cel mult 4 zecimale (ex. 41,25).",
-            ratioMissing: "Introdu raportul: câte unități ale magazinului are o unitate SmartBill.",
+            ratioMissing: "Introdu raportul: câte unități ale magazinului are o unitate Oblio.",
           },
         },
         general: {
@@ -3107,18 +2945,18 @@ export const ro = {
           minField: "Minim (pași)",
           minFieldHelp: "Gol = moștenește de la produs.",
           smartbill: {
-            heading: "Stocul în SmartBill",
-            mode: "Cum ține SmartBill stocul",
+            heading: "Stocul în Oblio",
+            mode: "Cum ține Oblio stocul",
             modes: {
               none: "Nesetat (aceeași unitate)",
               same_unit: "În aceeași unitate",
-              steps: "1 bucată SmartBill = 1 pas",
+              steps: "1 bucată Oblio = 1 pas",
               ratio: "Cu raport",
             },
-            unitName: "Numele unității în SmartBill",
-            ratio: (symbol: string) => `O unitate SmartBill = … ${symbol}`,
+            unitName: "Numele unității în Oblio",
+            ratio: (symbol: string) => `O unitate Oblio = … ${symbol}`,
             ratioHelp:
-              "Câte unități ale magazinului are o unitate SmartBill (ex. rola de 41,25 mp). Orice comandă trebuie să se convertească exact.",
+              "Câte unități ale magazinului are o unitate Oblio (ex. rola de 41,25 mp). Orice comandă trebuie să se convertească exact.",
           },
           noOptions: "Fără opțiuni",
           defaultVariant: "implicită",

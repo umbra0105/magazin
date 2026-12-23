@@ -7,7 +7,7 @@ import { assertCan, type PermissionSubject } from "../rbac/can";
 /**
  * Depozitele (Faza 5, punctul 13): locațiile stocului, în spatele steagului `multiWarehouse`. Cu steagul OPRIT serviciul
  * refuză ORICE operație (`FEATURE_DISABLED`), înaintea oricărei citiri, scrieri sau verificări de drepturi: magazinul
- * rămâne cu singurul «Depozit principal», iar rezervările, importul SmartBill și disponibilitatea nu depind de acest cod.
+ * rămâne cu singurul «Depozit principal», iar rezervările, importul Oblio și disponibilitatea nu depind de acest cod.
  * Cere `inventory.read` pentru citire și `inventory.write` pentru scriere.
  *
  * Reguli:
@@ -240,7 +240,7 @@ export class WarehouseService {
     if (warehouse.isDefault) {
       throw new WarehouseError(
         "WAREHOUSE_DEFAULT_PROTECTED",
-        `«${warehouse.name}» este depozitul implicit (de aici citesc rezervările, importul SmartBill și disponibilitatea) și nu poate fi dezactivat.`,
+        `«${warehouse.name}» este depozitul implicit (de aici citesc rezervările, importul Oblio și disponibilitatea) și nu poate fi dezactivat.`,
       );
     }
     if (warehouse.stockedItems > 0) {

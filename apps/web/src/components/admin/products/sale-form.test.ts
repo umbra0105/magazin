@@ -101,7 +101,7 @@ describe("cantitatea minimă afișată", () => {
   });
 });
 
-describe("varianta: pas, minim și conversia SmartBill", () => {
+describe("varianta: pas, minim și conversia Oblio", () => {
   const base: VariantSaleValues = {
     saleStep: "",
     minSteps: "",
@@ -127,7 +127,7 @@ describe("varianta: pas, minim și conversia SmartBill", () => {
     });
   });
 
-  it("raport SmartBill: rolă = 41,25 mp; trece mereu modul și raportul împreună", () => {
+  it("raport Oblio: rolă = 41,25 mp; trece mereu modul și raportul împreună", () => {
     const values = {
       ...base,
       smartbillMode: "ratio",

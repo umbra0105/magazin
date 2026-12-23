@@ -541,7 +541,7 @@ describe("eliberarea angajării (comandă anulată înainte de oglindire)", () =
     });
   });
 
-  it("o angajare deja oglindită nu se mai atinge (stocul revine prin stornoul din SmartBill)", async () => {
+  it("o angajare deja oglindită nu se mai atinge (stocul revine prin stornoul din Oblio)", async () => {
     await withStock(async (h) => {
       const p = await h.product("5");
       await h.service.commitDirect(h.ref("o"), [h.line(p.id, "1")]);
@@ -565,7 +565,7 @@ describe("eliberarea angajării (comandă anulată înainte de oglindire)", () =
   });
 });
 
-describe("oglindire: poza SmartBill aplicată (cronologia din plan)", () => {
+describe("oglindire: poza Oblio aplicată (cronologia din plan)", () => {
   async function photo(h: Harness, takenAt: Date) {
     const row = await h.tx.stockSnapshot.create({
       data: { warehouseId: h.ctx.warehouseId, takenAt, source: "import" },
@@ -580,7 +580,7 @@ describe("oglindire: poza SmartBill aplicată (cronologia din plan)", () => {
       h.setClock(day("10:00"));
       await h.service.commitDirect(h.ref("o1"), [h.line(p.id, "1")]);
       await h.service.markInvoiced(h.ref("o1"), day("10:01"));
-      // vânzarea din magazin de la 11:00 (deja în SmartBill) se scrie ca ajustare cu ora efectivă 11:00
+      // vânzarea din magazin de la 11:00 (deja în Oblio) se scrie ca ajustare cu ora efectivă 11:00
       await h.tx.stockMovement.create({
         data: {
           variantId: p.id,

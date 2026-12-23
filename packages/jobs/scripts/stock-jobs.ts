@@ -80,7 +80,7 @@ try {
     for (const w of warehouses) {
       const age =
         w.ageHours === null
-          ? "neimportat din SmartBill"
+          ? "necitit niciodată"
           : `ultima actualizare ${w.takenAt?.toISOString()} (${hours.format(w.ageHours)} h)`;
       console.log(
         `Depozit «${w.name}»:`.padEnd(35) +

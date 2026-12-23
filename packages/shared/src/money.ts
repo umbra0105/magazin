@@ -5,7 +5,7 @@ import { QUANTITY_FACTOR, quantityFromTicks, type Quantity } from "./quantity";
  * Helperul `Money` (Faza 8): aritmetica EXACTĂ a prețurilor, peste primitivele din `quantity.ts`. Sumele finale sunt `int` în
  * bani (minor units); aici, înaintea rotunjirii, o valoare e o FRACȚIE EXACTĂ de bani (`bigint` / `bigint`), niciodată `float`.
  *
- * Regula de rotunjire (decisă 2026-11-17, de confirmat în sandbox-ul SmartBill, Faza 13): **o singură rotunjire pe linie, la
+ * Regula de rotunjire (decisă 2026-11-17, de confirmat cu un cont Oblio real): **o singură rotunjire pe linie, la
  * 2 zecimale (la bani), half-up, în magazin.** Totalul comenzii e suma liniilor rotunjite; nu se mai rotunjește nimic după.
  *  - R1 (preț pe UNITATE): linia = rotunjire(preț pe unitate × cantitate), o singură dată;
  *  - R2 (preț pe PAS): linia = preț pe pas × număr de pași, exact (pașii sunt întregi, deci nu rămâne nimic de rotunjit).

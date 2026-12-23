@@ -23,7 +23,7 @@ export const EMAIL_NOTE_LABELS: Readonly<Record<string, string>> = {
   "internal.order_new": "Notificare internă: comandă nouă",
   "internal.stock_out": "Notificare internă: stoc epuizat",
   "internal.installation_request": "Notificare internă: cerere de instalare",
-  "internal.stock_sync_stale": "Alertă internă: sincronizarea SmartBill e neactualizată",
+  "internal.stock_sync_stale": "Alertă internă: sincronizarea Oblio e neactualizată",
   "internal.contact_message": "Alertă internă: mesaj nou din formularul de contact",
   "internal.invoice_failed": "Alertă internă: factura nu s-a putut emite",
   "internal.report_sales": "Raport programat: vânzări",

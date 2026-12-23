@@ -32,7 +32,8 @@ const env = { NODE_ENV: "development", ECOM_DEMO_PAYMENTS: "1" };
 
 class Spy implements InvoiceProvider {
   readonly inner = new DemoInvoiceProvider({ env, now: () => NOW });
-  readonly code = "demo" as const;
+  /** Testele de descărcare a stocului îl pun «oblio». */
+  code = "demo" as const;
   readonly label = "spy";
   readonly simulated = true;
   readonly reportsEfactura = true;
@@ -40,6 +41,8 @@ class Spy implements InvoiceProvider {
   proformas: InvoiceRequest[] = [];
   reversed: DocumentRef[] = [];
   cancelled: DocumentRef[] = [];
+  /** Cheia de idempotență a fiecărui apel de emitere a facturii, și a celor care eșuează. */
+  keys: string[] = [];
   /** Erori de aruncat la următoarele emiteri (câte una pe apel). */
   failures: Array<{ code: string; message: string }> = [];
   counter = 0;
@@ -63,6 +66,7 @@ class Spy implements InvoiceProvider {
     return { ...doc, number: this.number() };
   }
   async issueInvoice(request: InvoiceRequest): Promise<IssuedDocument> {
+    this.keys.push(request.idempotencyKey ?? "");
     this.maybeFail();
     this.requests.push(request);
     const doc = await this.inner.issueInvoice(request);
@@ -947,6 +951,97 @@ describe("acțiunile manuale scriu OrderEvent (orice acțiune pe comandă)", () 
         where: { orderId, type: "invoice.retry" },
       });
       expect(retry.actorLabel).toBe("admin@test.ro");
+    });
+  });
+});
+
+describe("Oblio: descărcarea de gestiune se cere doar dacă ultima citire a văzut destul stoc", () => {
+  const management = { workStation: "Sediu", management: "Magazin" };
+
+  /** Plasează 3 bucăți, pune starea citirii cerută și întoarce ce s-a cerut furnizorului. */
+  async function issueWithStock(
+    seen: string | null,
+    { simulated = false }: { simulated?: boolean } = {},
+  ) {
+    return withInvoicing(async ({ h, spy, service }) => {
+      spy.code = "oblio" as "demo";
+      const { orderId, product } = await place(h);
+      const rows = {
+        "inventory.oblioDischargeManagement": [management],
+        "stockState.oblio.lastRead": {
+          attemptAt: NOW.toISOString(),
+          success:
+            seen === null
+              ? null
+              : {
+                  takenAt: NOW.toISOString(),
+                  simulated,
+                  counters: {
+                    products: 1,
+                    matched: 1,
+                    changed: 0,
+                    unchanged: 1,
+                    missing: 0,
+                    unknown: 0,
+                    unmanaged: 0,
+                    warnings: 0,
+                  },
+                  missing: [],
+                  discharge: management,
+                  dischargeable: { [product.variantId]: seen },
+                },
+        },
+      };
+      for (const [key, value] of Object.entries(rows)) {
+        await h.tx.setting.upsert({
+          where: { key },
+          create: { key, group: key.split(".")[0] as string, value },
+          update: { value },
+        });
+      }
+      await service.processDue();
+      const [doc] = await docs(h, orderId);
+      const commitments = await h.tx.stockCommitment.findMany({ where: { refId: orderId } });
+      return {
+        asked: spy.requests[0]?.useStock,
+        stored: doc?.useStock,
+        mirrored: commitments.every((c) => c.invoicedAt !== null),
+      };
+    });
+  }
+
+  it("stoc suficient (3 bucăți): descarcă, iar ora facturii intră pe angajare", async () => {
+    expect(await issueWithStock(String(q("3")))).toEqual({
+      asked: true,
+      stored: true,
+      mirrored: true,
+    });
+  });
+
+  it.each([
+    ["stoc insuficient (2 din 3)", String(q("2")), {}],
+    ["nicio citire reușită", null, {}],
+    ["citire DEMO (stoc inventat)", String(q("3")), { simulated: true }],
+  ] as const)("%s: fără descărcare, bucățile rămân «angajate»", async (_name, seen, options) => {
+    expect(await issueWithStock(seen, options)).toEqual({
+      asked: false,
+      stored: false,
+      mirrored: false,
+    });
+  });
+});
+
+describe("cheia de idempotență", () => {
+  it("este identificatorul documentului, aceeași la reîncercare", async () => {
+    await withInvoicing(async ({ h, spy, service, clock }) => {
+      const { orderId } = await place(h);
+      spy.failures = [{ code: "INVOICE_REJECTED", message: "Seria nu a fost gasita" }];
+      await service.processDue();
+      clock.now = new Date(clock.now.getTime() + 3_600_000);
+      await service.processDue();
+      const [doc] = await docs(h, orderId);
+      expect(doc?.status).toBe("issued");
+      expect(spy.keys).toEqual([doc!.id, doc!.id]);
     });
   });
 });

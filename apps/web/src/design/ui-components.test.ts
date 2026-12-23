@@ -962,7 +962,7 @@ describe("KpiCard (card de indicator)", () => {
     const out = html(
       h(KpiCard, {
         tone: "cyan",
-        label: "Sincronizare SmartBill",
+        label: "Sincronizare Oblio",
         value: h(Badge, { variant: "success" }, "La zi"),
       }),
     );

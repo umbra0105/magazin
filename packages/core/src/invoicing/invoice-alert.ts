@@ -4,7 +4,7 @@ import { can, hasAdminAccess } from "../rbac/can";
 import { PermissionService } from "../rbac/permission-service";
 
 /**
- * Alerta pe email «factura nu s-a putut emite» (Faza 13), ca alerta SmartBill din Faza 11. Destinatari: DOAR utilizatorii cu email
+ * Alerta pe email «factura nu s-a putut emite» (Faza 13), ca alerta de stoc din Faza 11. Destinatari: DOAR utilizatorii cu email
  * VERIFICAT și rol cu acces în admin și `invoices.write`; lista se calculează la punerea în coadă, iar eligibilitatea se REVERIFICĂ
  * la fiecare trimitere (`isInvoiceAlertRecipient`, în worker). Se trimite O SINGURĂ DATĂ PE DOCUMENT: cheia evenimentului conține
  * id-ul documentului, iar unicitatea (eveniment, șablon, destinatar) din `email_dispatch` o garantează. Emailul NU conține date

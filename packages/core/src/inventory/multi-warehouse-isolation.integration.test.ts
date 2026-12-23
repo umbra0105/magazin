@@ -1,7 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { getDb } from "@ecom/db";
 import { parseQuantity, parseSignedDelta } from "@ecom/shared";
-import { buildReport } from "../../../integrations/src/spreadsheet/test-utils/report-workbook";
 import { AuditService } from "../audit/audit-service";
 import type { PermissionSubject } from "../rbac/can";
 import { runBaseSeed } from "../seed/base-seed";
@@ -9,7 +8,7 @@ import { MemoryAudit } from "../test-utils/memory-audit";
 import { inRolledBackTransaction, type TestTx } from "../test-utils/rollback";
 import { addStockProduct, createStockContext } from "../test-utils/stock-fixtures";
 import { StockMaintenance } from "./stock-maintenance";
-import { StockReportImportService, type StockImportSettingsPort } from "./stock-report-import";
+import { OblioStockSync } from "./oblio-stock-sync";
 import { StockOverviewService, type StockOverviewServiceSettings } from "./stock-overview-service";
 import { createPrismaStockOverviewStore } from "./stock-overview-store";
 import { StockService } from "./stock-service";
@@ -17,7 +16,7 @@ import { StockService } from "./stock-service";
 /**
  * Faza 5, punctul 13, garanția principală: cât timp nu se cere explicit un depozit, un al doilea depozit (activ sau
  * dezactivat, cu stoc, poze și mișcări proprii) NU schimbă nimic din ce fac rezervările, angajările, ajustările,
- * importul «stoc la zi», disponibilitatea și ecranul Stoc. Aceeași poveste rulează pe o bază cu un singur depozit și pe una cu
+ * sincronizarea stocului din Oblio, disponibilitatea și ecranul Stoc. Aceeași poveste rulează pe o bază cu un singur depozit și pe una cu
  * încă două (rânduri de stoc DIFERITE, poze mai noi), iar rezultatele trebuie să fie identice. Nu depinde de steag: aceste
  * căi nu citesc steagul `multiWarehouse` și nu știu de alte depozite decât dacă li se dă `warehouseId`.
  */
@@ -32,7 +31,7 @@ const HOUR = 3_600_000;
 const NOW = new Date(Date.now() + 36_500 * 24 * HOUR);
 const TAKEN = new Date(NOW.getTime() - HOUR);
 const EXPIRES = new Date(NOW.getTime() + 15 * 60_000);
-const WAREHOUSE_NAME = "Gestiune Test";
+const GESTIUNE = { workStation: "Sediu", management: "Gestiune Test" };
 const settings: StockOverviewServiceSettings = {
   lowStockSteps: 2,
   defaultLeadTimeDays: 14,
@@ -50,8 +49,6 @@ const q = (text: string) => parseQuantity(text);
 /** Scoate din urmă tot ce diferă între două rulări chiar dacă nimic nu s-a schimbat: id-uri, ore de scriere, amprente */
 const VOLATILE = new Set([
   "id",
-  "planHash",
-  "fileHash",
   "snapshotId",
   "movementId",
   "mirroredIds",
@@ -146,19 +143,21 @@ async function story(extraWarehouses: boolean): Promise<unknown> {
       maintenance,
       readSettings: async () => settings,
     });
-    const importer = new StockReportImportService({
+    const sync = new OblioStockSync({
       db: tx,
       audit: new AuditService(new MemoryAudit()),
-      settings: {
+      now: () => TAKEN,
+      settings: async () => ({ managements: [GESTIUNE], discharge: null, safetyWindowMinutes: 30 }),
+      source: async () => ({
+        simulated: false,
         read: async () => ({
-          warehouses: [WAREHOUSE_NAME],
-          timeZone: "Europe/Bucharest",
-          safetyWindowMinutes: 30,
+          available: [GESTIUNE],
+          products: [
+            { code: va.sku, unit: "buc", stock: [{ ...GESTIUNE, quantity: "12" }] },
+            { code: vb.sku, unit: "buc", stock: [{ ...GESTIUNE, quantity: "6" }] },
+          ],
         }),
-        writeWarehouses: async (names) => [...names],
-      } satisfies StockImportSettingsPort,
-      now: () => NOW,
-      createStock: (inner, now) => new StockService({ db: inner, now }),
+      }),
     });
 
     const trace: Record<string, unknown> = {};
@@ -203,33 +202,11 @@ async function story(extraWarehouses: boolean): Promise<unknown> {
       );
     trace["threshold"] = await stock.setLowStockSteps({ variantId: va.id, steps: 3 });
 
-    const bytes = new Uint8Array(
-      buildReport({
-        format: "xlsx",
-        dateText: "Data: 01.01.2099",
-        rows: [
-          { warehouse: WAREHOUSE_NAME, code: va.sku, unit: "BUC", quantity: 12 },
-          { warehouse: WAREHOUSE_NAME, code: vb.sku, unit: "BUC", quantity: 6 },
-        ],
-      }),
-    );
-    const preview = await importer.preview(owner, {
-      bytes,
-      fileName: "raport.xlsx",
-      takenAt: TAKEN,
-    });
-    trace["importPreview"] = {
-      status: preview.status,
-      canApply: preview.canApply,
-      lines: preview.lines.items.map((l) => [l.quantity, l.current, l.difference]),
-    };
-    trace["importApply"] = await importer.apply(owner, {
-      bytes,
-      fileName: "raport.xlsx",
-      takenAt: TAKEN,
-      planHash: preview.planHash ?? "0".repeat(64),
-      acknowledgeTimeWarnings: true,
-    });
+    const synced = await sync.run(null);
+    trace["sync"] =
+      synced.status === "applied"
+        ? { status: synced.status, mirrored: synced.mirrored }
+        : { status: synced.status };
     trace["afterImport"] = [await read(va.id), await read(vb.id)];
     trace["release"] = await stock.releaseCommitment(refB);
     trace["expire"] = await stock.expireDue({ variantIds: [va.id, vb.id] });
@@ -262,17 +239,17 @@ async function story(extraWarehouses: boolean): Promise<unknown> {
 }
 
 describe("un depozit în plus nu schimbă nimic din ce nu îl cere explicit", () => {
-  it("povestea completă (rezervare, angajare, ajustare, import, citiri) dă aceleași rezultate cu un singur depozit și cu trei", async () => {
+  it("povestea completă (rezervare, angajare, ajustare, sincronizare, citiri) dă aceleași rezultate cu un singur depozit și cu trei", async () => {
     const alone = await story(false);
     const crowded = await story(true);
     expect(crowded).toEqual(alone);
   });
 
-  it("povestea chiar face ceva (nu e goală): rezervă, aplică importul și arată rânduri", async () => {
+  it("povestea chiar face ceva (nu e goală): rezervă, aplică stocul citit și arată rânduri", async () => {
     const alone = (await story(false)) as Record<string, unknown>;
     expect(alone["reserveTooMuch"]).toBe("STOCK_INSUFFICIENT");
     expect(alone["adjustBelowZero"]).toBe("STOCK_ADJUSTMENT_BELOW_ZERO");
-    expect((alone["importPreview"] as { canApply: boolean }).canApply).toBe(true);
+    expect(alone["sync"]).toMatchObject({ status: "applied" });
     expect((alone["overview"] as { rows: unknown[] }).rows).toHaveLength(3);
     expect((alone["movements"] as unknown[]).length).toBeGreaterThan(2);
   });

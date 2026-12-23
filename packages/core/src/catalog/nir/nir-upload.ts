@@ -12,7 +12,7 @@ import { NIR_FILE_MAX_BYTES } from "./nir-file";
 import { nirViewForClient, type NirImportService } from "./nir-service";
 
 /**
- * `POST /api/admin/nir-imports` (Faza 15) — încarcă exportul SmartBill «mișcări produse» (.xls / .xlsx / CSV) și întoarce
+ * `POST /api/admin/nir-imports` (Faza 15) — încarcă fișierul de intrări de marfă (.xls / .xlsx / CSV) și întoarce
  * PREVIZUALIZAREA (nu scrie nimic în catalog; confirmarea e o acțiune separată). Corpul cererii e fișierul (nu multipart), ca mărimea
  * să poată fi limitată cât curge fluxul; numele vine în `X-File-Name`. E o rută API, nu o server action, deci nu o acoperă
  * `withPermission`: își face singură verificările, cele ieftine primele: origine (CSRF) · sesiune · `products.cost.import` ȘI

@@ -1,5 +1,23 @@
 # Jurnal de progres
 
+## 2026-12-23 · Sesiunea 73 · Mini-faza `oblio` (mod B, ramura `faza-oblio`) — Oblio în locul SmartBill
+
+**Pornirea (verificată):** `main` la `6b7ca1d4` (PR #81), CI pe `main` verde; niciun PR deschis; nicio ramură `faza-oblio` înainte de aceasta; `phases.ts` are `oblio: "B"`; `AUTONOM-APROBARI` are «în așteptare»; `STOP.txt` lipsește; arbore curat. **Nicio comandă către `ecom`** (nici `db:backup`: promptul fazei o interzice). Serverul de dezvoltare și lucrătorul utilizatorului nu se ating.
+
+**Ordinea pașilor:** (1) documentația Oblio și `docs/OBLIO-API.md`; (2) migrația aprobată și adaptorul de facturare; (3) stocul din Oblio; (4) scoaterea SmartBill; (5) stornoul la rambursare parțială; (6) verificarea finală.
+
+**Decizie de cerut la pasul 5 (🛑):** o linie de factură cu suma rambursată nu are fel potrivit în `invoice_line_kind_check` / `invoice_line_source_check` fără o extindere aditivă a celor două constrângeri, pe care migrația aprobată nu o cuprinde.
+
+**Stare la 🛑 (2026-12-23):** pașii 1–4 gata și comisi (nimic publicat): documentația, migrația aprobată, facturarea prin Oblio, stocul din Oblio, scoaterea SmartBill; specurile de browser atinse sunt verzi, 10 mutanți prinși. **Nefăcute:** pasul 5 (stornoul rambursării parțiale), `verify:full`, integrarea pe baza doar migrată, push, PR, CI, poarta în probă.
+
+**🛑 Întrebarea:** (1) a doua migrație: valorile `refund` și `refund_offset` în `invoice_line_kind_check` și `invoice_line_source_check` (ambele fără `orderLineId` și fără `sku`); (2) stornoul de rest după o rambursare parțială: A (recomandat) = liniile de marfă rămân și o linie «Deja rambursat» scade suma deja stornată; B = o singură linie «Rest storno», fără marfă.
+
+**Rezolvat (2026-12-23):** utilizatorul a aprobat a doua migrație și varianta A; pasul 5 e gata (`af749844`). Apoi `verify:full` a picat de două ori la rând pe testul de paritate cu `main` (voit schimbat în cele două fluxuri de rambursare parțială; la a doua rulare, id-ul rambursării rămas în fixture): reparat doar în test, 360/360 de două ori.
+
+**Deciziile utilizatorului (2026-12-23):** faza e aprobată fără verificare manuală acum (**verificarea e AMÂNATĂ pentru luna de test**, nu e făcută); linia «aprobat» o scrie el pe `main`; după CI verde se rulează poarta și se îmbină fără alt mesaj.
+
+**De unde reiau:** aștept linia «- Faza oblio: aprobat…» pe `origin/main`, `git merge origin/main`, `verify:full`, push, PR draft, CI, poarta în probă, apoi poarta. După îmbinare: CI pe `main`. Migrările pe `ecom` le rulează utilizatorul mai târziu.
+
 ## 2026-12-23 · Sesiunea 72 · Închiderea mini-fazei `woot` și înregistrarea mini-fazei `oblio` (modul B, ramura umbra0105-patch-24)
 
 **Închiderea `woot` (fapte verificate cu `git` și `gh`):** utilizatorul a scris «am verificat, continuă» și «CI e verde»; poarta a îmbinat PR #80 (vârful `1df59d72`) în `main` la `89ebe91d`, cu etichetele `pre-faza-woot` și `faza-woot-completa`. `verify:full` pe `1df59d72`: unitare 6595, integrare 4728 pe `ecom_test` și 4728 pe baza doar migrată, E2E 854; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 16 din 16 verificări; CI pe `main` la `89ebe91d`: 8 din 8 joburi verzi. **Probele cu un cont wootPRO real NU sunt făcute** (`docs/VERIFICARI.md`, pașii 3–8).

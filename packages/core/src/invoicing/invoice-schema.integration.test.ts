@@ -208,10 +208,20 @@ describe("factură: documentul emis ⇔ câmpurile lui (CHECK compus)", () => {
   it("furnizor necunoscut", async () => {
     await rejects(
       (tx, orderId) =>
-        tx.invoice.create({ data: invoiceData(orderId, { ...issuedFields, provider: "oblio" }) }),
+        tx.invoice.create({
+          data: invoiceData(orderId, { ...issuedFields, provider: "altprogram" }),
+        }),
       "invoice_provider_check",
     );
   });
+  // migrarea mini-fazei oblio: «oblio» intră; «smartbill» și «demo» rămân, pentru istoric
+  for (const provider of ["oblio", "smartbill", "demo"]) {
+    it(`furnizorul «${provider}» e acceptat`, async () => {
+      await accepts((tx, orderId) =>
+        tx.invoice.create({ data: invoiceData(orderId, { ...issuedFields, provider }) }),
+      );
+    });
+  }
 });
 
 describe("factură: sume și încercări", () => {
@@ -306,6 +316,29 @@ describe("linie de factură", () => {
       tx.invoiceLine.create({ data: lineData(id, { sku: "SKU-1" }) }),
     );
     expect(String(error?.message)).toContain("invoice_line_source_check");
+  });
+
+  describe.each(["refund", "refund_offset"])("linia de bani «%s» (mini-faza oblio)", (kind) => {
+    it("se scrie fără linie de comandă și fără SKU", async () => {
+      const error = await withInvoice((tx, id) =>
+        tx.invoiceLine.create({ data: lineData(id, { kind }) }),
+      );
+      expect(error?.message).toBeUndefined();
+    });
+
+    it("cu SKU (una setată, una nulă) e respinsă", async () => {
+      const error = await withInvoice((tx, id) =>
+        tx.invoiceLine.create({ data: lineData(id, { kind, sku: "SKU-1" }) }),
+      );
+      expect(String(error?.message)).toContain("invoice_line_source_check");
+    });
+
+    it("cu linie de comandă (una setată, una nulă) e respinsă", async () => {
+      const error = await withInvoice((tx, id) =>
+        tx.invoiceLine.create({ data: lineData(id, { kind, orderLineId: "linie" }) }),
+      );
+      expect(String(error?.message)).toContain("invoice_line_source_check");
+    });
   });
 
   it("două linii pe aceeași poziție", async () => {

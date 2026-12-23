@@ -26,7 +26,7 @@ export interface InitialMeasureUnit {
 
 /**
  * Unitățile de pornire (D11): ambalaje fără zecimale și unități măsurate cu până la 4 zecimale. Sunt valori
- * inițiale editabile din admin; numele din SmartBill NU se inventează aici (rămâne gol până îl aduce utilizatorul).
+ * inițiale editabile din admin; numele din Oblio NU se inventează aici (rămâne gol până îl aduce utilizatorul).
  */
 export const INITIAL_MEASURE_UNITS: readonly InitialMeasureUnit[] = [
   { code: DEFAULT_MEASURE_UNIT_CODE, name: "Bucată", symbol: "buc", decimals: 0 },
@@ -45,7 +45,7 @@ export const INITIAL_MEASURE_UNITS: readonly InitialMeasureUnit[] = [
 export const PRICE_BASES = ["unit", "step"] as const;
 export type PriceBasis = (typeof PRICE_BASES)[number];
 
-/** Cum ține SmartBill stocul unei variante (D11.6, varianta S1) */
+/** Cum ține Oblio stocul unei variante (D11.6, varianta S1) */
 export const SMARTBILL_MODES = ["same_unit", "steps", "ratio"] as const;
 export type SmartbillMode = (typeof SMARTBILL_MODES)[number];
 

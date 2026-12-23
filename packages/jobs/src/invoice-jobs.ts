@@ -1,6 +1,11 @@
 import { Redis } from "ioredis";
 import { loadEnv } from "@ecom/config";
-import { InvoiceService, InvoicingConfigService, readDemoGuardEnv } from "@ecom/core";
+import {
+  InvoiceService,
+  InvoicingConfigService,
+  RedisOblioLimiter,
+  readDemoGuardEnv,
+} from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getLogger } from "@ecom/shared";
 import type { Queue, Worker } from "bullmq";
@@ -17,7 +22,7 @@ import { startPeriodicJob, type PeriodicJobHandle, type PeriodicJobLogger } from
  *  - `invoices` (BullMQ): emite documentul din outbox (preluare atomică; un singur lucrător, deci cel mult o emitere odată);
  *  - `invoice-sweep` (15 s): pune în coadă documentele scadente (în coadă, cu `nextAttemptAt` trecut) și trece în «eșuat»
  *    documentele rămase «în emitere» peste termen (proces căzut = rezultat nesigur, fără reîncercare automată);
- *  - `invoice-efactura` (5 minute): reîmprospătează starea e-Factura la furnizorii care o raportează (SmartBill: niciodată).
+ *  - `invoice-efactura` (5 minute): reîmprospătează starea e-Factura la furnizorii care o raportează (Oblio: niciodată).
  */
 export const INVOICE_JOB_SCHEDULES = {
   sweep: { everyMs: 15_000 },
@@ -31,10 +36,26 @@ export interface InvoiceJobsHandle {
   close(): Promise<void>;
 }
 
+let limiterRedis: Redis | null = null;
+
+/** Limitele de apeluri Oblio sunt comune cu aplicația, prin Redis. */
+function oblioLimiter(redisUrl: string): RedisOblioLimiter {
+  if (!limiterRedis) {
+    limiterRedis = new Redis(redisUrl, { maxRetriesPerRequest: 1, lazyConnect: true });
+    limiterRedis.on("error", () => undefined);
+  }
+  return new RedisOblioLimiter(limiterRedis);
+}
+
 export function createInvoiceServiceFromEnv(): InvoiceService {
   const env = loadEnv();
   const db = getDb();
-  const config = new InvoicingConfigService({ db, appKey: env.APP_KEY, env: readDemoGuardEnv() });
+  const config = new InvoicingConfigService({
+    db,
+    appKey: env.APP_KEY,
+    env: readDemoGuardEnv(),
+    limiter: oblioLimiter(env.REDIS_URL),
+  });
   return new InvoiceService({ db, source: config });
 }
 
@@ -93,6 +114,8 @@ export function startInvoiceJobsFromEnv(): InvoiceJobsHandle {
       await worker.close();
       await queue.close();
       redis.disconnect();
+      limiterRedis?.disconnect();
+      limiterRedis = null;
     },
   };
 }

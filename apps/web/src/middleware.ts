@@ -178,6 +178,6 @@ export const middleware = createMiddleware({
  */
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/media$|api/admin/product-imports$|api/admin/stock-imports$|api/admin/stock-activations$|api/admin/products/[^/]+/documents$|api/admin/products/[^/]+/digital$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/media$|api/admin/product-imports$|api/admin/products/[^/]+/documents$|api/admin/products/[^/]+/digital$).*)",
   ],
 };

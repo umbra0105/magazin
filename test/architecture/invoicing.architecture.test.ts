@@ -11,8 +11,8 @@ import { describe, expect, it } from "vitest";
  *     `cancelProforma`): nicio altă cale din producție nu emite, nu stornează și nu anulează.
  *  3. Seria și numărul se iau EXCLUSIV din răspunsul furnizorului: aplicația nu numerotează (niciun contor, nicio secvență).
  *  4. Adaptoarele de facturare apelează rețeaua DOAR prin `callInvoiceProvider` (`invoicing/http.ts`): cu timp limită, fără
- *     redirecturi, cu erori fără date personale. Niciun `fetch(`, `console.*` sau logger în adaptoare; adresa SmartBill apare doar în
- *     `smartbill.ts`.
+ *     redirecturi, cu erori fără date personale. Niciun `fetch(`, `console.*` sau logger în adaptoare; adresa Oblio apare doar în
+ *     `oblio-client.ts`, iar SmartBill nu mai apare deloc.
  *  5. Costul de achiziție (`costPrice`, `costNet`, NIR) nu apare nicăieri în facturare, nici în adaptoare.
  *  6. `markInvoiced` (ora facturii pe angajările de stoc) se apelează DOAR din `InvoiceService`, după emitere.
  *  7. Marca `verifiedInSandboxAt` a furnizorului de facturare se scrie DOAR în `invoicing/invoice-config.ts` (acțiunea explicită a unui
@@ -205,10 +205,11 @@ describe("facturarea respectă regulile (codul real)", () => {
     const base = adapters
       .filter(
         (f) =>
-          /smartbill\.ro/i.test(stripComments(f.content)) && f.path !== `${ADAPTERS}smartbill.ts`,
+          /oblio\.eu/i.test(stripComments(f.content)) && f.path !== `${ADAPTERS}oblio-client.ts`,
       )
       .map((f) => f.path);
     expect(base).toEqual([]);
+    expect(code.filter((f) => /smartbill\.ro/i.test(f.content)).map((f) => f.path)).toEqual([]);
   });
 
   it("5 · costul de achiziție nu apare în facturare", () => {

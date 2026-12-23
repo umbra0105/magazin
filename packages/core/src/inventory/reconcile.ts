@@ -1,10 +1,10 @@
 import { quantityFromTicks, sumQuantities, type Quantity, type QuantityDelta } from "@ecom/shared";
 
 /**
- * Regula «o bucată se scade o singură dată» (D1) și aplicarea unei poze SmartBill. Funcții PURE.
+ * Regula «o bucată se scade o singură dată» (D1) și aplicarea unei poze Oblio. Funcții PURE.
  *
- * SmartBill e sursa cantității fizice. O comandă online confirmată e «angajată» în aplicație până când poza o conține:
- * - factura emisă ÎNAINTE de poză (cu cel puțin fereastra de siguranță) → bucata e deja scăzută în SmartBill, deci
+ * Oblio e sursa cantității fizice. O comandă online confirmată e «angajată» în aplicație până când poza o conține:
+ * - factura emisă ÎNAINTE de poză (cu cel puțin fereastra de siguranță) → bucata e deja scăzută în Oblio, deci
  *   comanda este «oglindită» și încetează să fie angajată (altfel s-ar scădea a doua oară);
  * - factura emisă DUPĂ poză, în fereastra de siguranță din jurul pozei sau lipsă → bucata rămâne angajată. Fereastra
  *   acoperă diferențele de ceas și exporturile fără oră exactă: eroarea posibilă e o SUBVÂNZARE temporară (apare mai

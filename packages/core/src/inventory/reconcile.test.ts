@@ -83,10 +83,10 @@ describe("factura față de poză: oglindită sau încă angajată (fereastra de
 });
 
 describe("cronologia din plan: o bucată se scade o singură dată", () => {
-  // 09:00 poză 5 · 10:00 comandă online 1 buc · 10:01 factură (SmartBill: 4) · 11:00 vânzare în magazin (SmartBill: 3)
+  // 09:00 poză 5 · 10:00 comandă online 1 buc · 10:01 factură (Oblio: 4) · 11:00 vânzare în magazin (Oblio: 3)
   const order: CommitmentInput = { id: "comanda-1", quantity: q("1"), invoicedAt: at("10:01") };
 
-  it("poza de la 12:00 (SmartBill 3) conține deja factura: comanda încetează să mai fie angajată", () => {
+  it("poza de la 12:00 (Oblio 3) conține deja factura: comanda încetează să mai fie angajată", () => {
     const result = reconcileSnapshot({
       snapshot: { quantity: q("3"), takenAt: at("12:00") },
       safetyWindowMinutes: 30,
@@ -111,7 +111,7 @@ describe("cronologia din plan: o bucată se scade o singură dată", () => {
     expect(available(result.physical, result.committed)).toBe(4n);
   });
 
-  it("poza de la 10:20 (SmartBill 4) cu factura de la 10:01: în fereastra de 30 min rămâne angajată (subvânzare cu 1, nu supravânzare)", () => {
+  it("poza de la 10:20 (Oblio 4) cu factura de la 10:01: în fereastra de 30 min rămâne angajată (subvânzare cu 1, nu supravânzare)", () => {
     const result = reconcileSnapshot({
       snapshot: { quantity: q("4"), takenAt: at("10:20") },
       safetyWindowMinutes: 30,
@@ -130,7 +130,7 @@ describe("cronologia din plan: o bucată se scade o singură dată", () => {
     expect(available(exact.physical, exact.committed)).toBe(4n);
   });
 
-  it("comanda fără factură (SmartBill n-a răspuns) rămâne angajată, oricât de veche e poza", () => {
+  it("comanda fără factură (Oblio n-a răspuns) rămâne angajată, oricât de veche e poza", () => {
     const result = reconcileSnapshot({
       snapshot: { quantity: q("5"), takenAt: at("23:00") },
       safetyWindowMinutes: 30,
@@ -170,7 +170,7 @@ describe("ajustările cu ora efectivă: poza le înlocuiește pe cele dinainte",
     const result = reconcileSnapshot({
       ...base,
       adjustments: [
-        { effectiveAt: at("11:00"), delta: parseSignedDelta("-1") }, // vânzare în magazin ÎNAINTE de poză: deja în SmartBill
+        { effectiveAt: at("11:00"), delta: parseSignedDelta("-1") }, // vânzare în magazin ÎNAINTE de poză: deja în Oblio
         { effectiveAt: at("12:00"), delta: parseSignedDelta("-2") }, // exact la ora pozei: deja în poză
         { effectiveAt: at("12:00", 1), delta: parseSignedDelta("-3") }, // după poză: rămâne
         { effectiveAt: at("14:00"), delta: parseSignedDelta("0,5") }, // recepție după poză: rămâne
@@ -230,7 +230,7 @@ describe("ajustările cu ora efectivă: poza le înlocuiește pe cele dinainte",
 });
 
 describe("simulare: oricare ar fi cronologia, aplicația nu vinde niciodată de două ori", () => {
-  // Modelul de adevăr, independent: ce are SmartBill la ora pozei și ce comenzi nu sunt încă în el.
+  // Modelul de adevăr, independent: ce are Oblio la ora pozei și ce comenzi nu sunt încă în el.
   interface Order {
     id: string;
     qty: number; // zecimi de miime
@@ -261,7 +261,7 @@ describe("simulare: oricare ar fi cronologia, aplicația nu vinde niciodată de 
       qty: (1 + Math.floor(rnd() * 3)) * 3_000,
     }));
     const initial = 5_000_000;
-    // SmartBill la ora pozei: scade facturile și vânzările din magazin până atunci
+    // Oblio la ora pozei: scade facturile și vânzările din magazin până atunci
     const smartbillAtPhoto =
       initial -
       orders
@@ -320,7 +320,7 @@ describe("simulare: oricare ar fi cronologia, aplicația nu vinde niciodată de 
     expect(withDifference).toBeGreaterThan(30);
   });
 
-  it("modelul naiv (poza minus TOATE comenzile) scade de două ori ce SmartBill a scăzut deja; regula noastră nu", () => {
+  it("modelul naiv (poza minus TOATE comenzile) scade de două ori ce Oblio a scăzut deja; regula noastră nu", () => {
     let doubleSubtracted = 0;
     for (let seed = 1; seed <= 300; seed++) {
       const s = simulate(seed);

@@ -1,5 +1,7 @@
 # Întrebări pentru contabil — stoc, unități de măsură, cantități cu zecimale
 
+> **2026-12-23:** programul de facturare este **Oblio** (în locul SmartBill). Unde întrebările de mai jos scriu «SmartBill», se citește «Oblio».
+
 **Stare:** de trimis · **Actualizat:** 2026-10-21 · **11 întrebări**
 
 Magazinul online vinde echipamente și materiale pentru piscine, cu TVA 21% inclus în preț. Facturile le emite SmartBill. Unele produse
@@ -150,6 +152,12 @@ deteriorat, sau o diferență) cere storno parțial al facturii, notă de credit
 transportul în rambursările care nu sunt retururi? (Rambursarea din Faza 10 face doar banii; documentul fiscal vine în Faza 13.)
 
 Răspuns (2026-11-23, contabil): se emite STORNO PARȚIAL pe factură. (Implementarea: mini-faza «storno la rambursare parțială», înainte de LIVE.)
+
+**Implementat 2026-12-23 (decizia proprietarului), 🟡 DE CONFIRMAT CU CONTABILUL:**
+
+- La o rambursare parțială fără retur, pe storno apare **o singură linie** cu suma rambursată («Rambursare parțială», denumire editabilă), cu TVA extras din brut la cota facturii (50,00 lei → TVA 8,68 lei), fără mișcare de stoc. Suma stornourilor nu depășește niciodată totalul facturii.
+- Dacă apoi comanda se stornează total, pe stornoul de rest apar marfa întreagă și un rând **«Deja rambursat»** care scade suma stornată deja (exemplu: marfa −200,00, «Deja rambursat» +50,00, total −150,00 lei). Același rând apare dacă un retur, adunat cu banii rambursați, ar trece de totalul facturii.
+- De confirmat: este acceptată o linie de storno fără produs, și un rând cu plus pe un storno? Dacă rambursarea acoperă un anumit produs, trebuie numit pe linie?
 
 **15. Comisionul procesatorului (adăugată în Faza 10).** Procesatorii rețin un comision din fiecare încasare, iar la rambursare comisionul
 poate să nu se returneze. Cum se înregistrează: cheltuială lunară pe baza extrasului procesatorului, sau pe fiecare tranzacție? Avem nevoie

@@ -165,10 +165,17 @@ async function queueReturnStorno(
           );
           const doc = await inner.invoice.findUnique({
             where: { orderId_docKey: { orderId, docKey: `storno:${reference}` } },
-            select: { totalMinor: true },
+            select: {
+              totalMinor: true,
+              lines: { where: { kind: "refund_offset" }, select: { lineTotalMinor: true } },
+            },
           });
-          if (!doc || doc.totalMinor !== productsMinor) {
-            throw new StornoMismatch(productsMinor, doc?.totalMinor ?? -1);
+          // marfa stornată = totalul documentului plus ce s-a scăzut din el ca deja rambursat
+          const goodsMinor = doc
+            ? doc.lines.reduce((acc, l) => acc + l.lineTotalMinor, doc.totalMinor)
+            : -1;
+          if (goodsMinor !== productsMinor) {
+            throw new StornoMismatch(productsMinor, goodsMinor);
           }
         });
         state = "queued";

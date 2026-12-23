@@ -54,7 +54,7 @@ export const setLowStockThreshold = withPermission(
  * Transferul unei variante între două depozite (13d). Cere `inventory.write` (verificat aici și din nou în serviciu); steagul
  * steagul de multi-depozit oprit → `FEATURE_DISABLED`, înaintea drepturilor; regulile (disponibil, pas, unitate, depozite active),
  * cele două mișcări legate și auditul sunt în `StockTransferService` din `@ecom/core`. Rezultatul conține doar text
- * (serializabil), inclusiv avertismentul despre poza SmartBill.
+ * (serializabil), inclusiv avertismentul despre poza Oblio.
  */
 export const transferStock = withPermission(
   "inventory.write",

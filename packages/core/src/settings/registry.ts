@@ -19,6 +19,12 @@ import { SHIPPING_CLASSES } from "../shipping/types";
  * Cheia completă este `grup.nume` (ex. `tax.standardRate`). Valorile reale vin din tabela
  * `Setting`, editabile din admin; aici sunt doar valorile de pornire.
  */
+/** O gestiune Oblio: numele punctului de lucru și al gestiunii, exact ca în cont. */
+const oblioManagement = z.object({
+  workStation: z.string().trim().max(100),
+  management: z.string().trim().min(1).max(100),
+});
+
 export const settingGroups = {
   general: {
     storeName: z.string().min(1).default("Magazin online"),
@@ -94,21 +100,22 @@ export const settingGroups = {
     defaultLeadTimeDays: z.number().int().min(0).max(365).default(14),
     /** Pragul «stoc mic» / «Stoc limitat» în PAȘI de vânzare; o variantă îl poate suprascrie (D7). */
     lowStockSteps: z.number().int().min(0).max(1000).default(2),
-    /** Fereastra de siguranță în jurul orei pozei SmartBill: factură în această fereastră rămâne angajată (D1). */
+    /** Fereastra de siguranță în jurul orei pozei Oblio: factură în această fereastră rămâne angajată (D1). */
     snapshotSafetyWindowMinutes: z.number().int().min(0).max(1440).default(30),
-    /** După câte ore se avertizează că poza SmartBill e veche (D1). */
-    snapshotStaleHours: z.number().int().min(1).max(720).default(24),
+    /** După câte ore se avertizează că poza Oblio e veche (D1). */
+    snapshotStaleHours: z.number().int().min(1).max(720).default(2),
+    /** La câte minute se citește automat stocul din Oblio. */
+    oblioSyncMinutes: z.number().int().min(5).max(1440).default(15),
     /** Cât se păstrează o cerere «Anunță-mă când revine» netrimisă, în zile (D12). */
     backInStockRetentionDays: z.number().int().min(1).max(365).default(90),
     /** Cererile «Anunță-mă» în așteptare pe o singură adresă (plafon împotriva abuzului, D12). */
     backInStockMaxPerEmail: z.number().int().min(1).max(100).default(10),
     /** Cererile «Anunță-mă» în așteptare pe o singură variantă (plafon împotriva abuzului, D12). */
     backInStockMaxPerVariant: z.number().int().min(1).max(100_000).default(1000),
-    /**
-     * Gestiunile SmartBill din care importul «stoc la zi» citește cantitățile (numele exact din raport, fără deosebire de
-     * litere). Goală = importul refuză să pornească; celelalte gestiuni din fișier se ignoră. Numele nu se scrie în cod.
-     */
-    smartbillWarehouses: z.array(z.string().trim().min(1).max(100)).max(20).default([]),
+    /** Gestiunile Oblio din care se citește stocul (alese în admin din lista din cont). Goală = nu se citește nimic. */
+    oblioReadManagements: z.array(oblioManagement).max(20).default([]),
+    /** Gestiunea Oblio din care descarcă facturile (cel mult una); goală = facturile se emit fără descărcare de gestiune. */
+    oblioDischargeManagement: z.array(oblioManagement).max(1).default([]),
   },
   catalog: {
     /**
@@ -387,7 +394,7 @@ export const settingGroups = {
     replyTo: z.string().default(""),
     /**
      * Destinatarii notificărilor interne (comandă nouă, stoc epuizat), adrese de email. Gol = fără notificări interne. Alertele
-     * pe permisiune (de exemplu sincronizarea SmartBill) se trimit utilizatorilor cu permisiunea, nu acestei liste.
+     * pe permisiune (de exemplu sincronizarea Oblio) se trimit utilizatorilor cu permisiunea, nu acestei liste.
      */
     internalRecipients: z
       .array(z.string().trim().toLowerCase().email().max(200))
@@ -396,11 +403,14 @@ export const settingGroups = {
   },
   invoicing: {
     /**
-     * Furnizorul de facturare activ (Faza 13): smartbill | demo (doar dezvoltare). Gol = nu se emite nimic automat; comenzile apar
+     * Furnizorul de facturare activ (Faza 13): oblio | demo (doar dezvoltare). O valoare veche «smartbill» se citește ca goală. Gol = nu se emite nimic automat; comenzile apar
      * în lista «comenzi confirmate fără factură». Un furnizor real se folosește doar dacă e activ, complet configurat și, în LIVE,
      * verificat cu un cont real.
      */
-    provider: z.enum(["", "smartbill", "demo"]).default(""),
+    provider: z.preprocess(
+      (value) => (value === "smartbill" ? "" : value),
+      z.enum(["", "oblio", "demo"]).default(""),
+    ),
     /** Numele unităților din contul furnizorului, după simbolul unității din magazin (ex. {"mp":"mp"}); lipsă = simbolul. */
     unitNames: z
       .record(z.string().trim().min(1).max(40), z.string().trim().min(1).max(40))
@@ -421,7 +431,11 @@ export const settingGroups = {
     /** Denumirea rândului de folosire a unui voucher cadou (Faza 15c); urmează «…XXXX» și numele rândului acoperit. */
     voucherUseLabel: z.string().trim().min(1).max(80).default("Utilizare voucher cadou"),
     serviceUnit: z.string().trim().min(1).max(40).default("buc"),
-    /** Furnizorul trimite factura clientului pe email (SmartBill: cere un server de email configurat în contul lor). */
+    /** Linia de pe stornoul unei rambursări parțiale de bani, fără retur. */
+    refundLabel: z.string().trim().min(1).max(80).default("Rambursare parțială"),
+    /** Linia care scade, de pe un storno de marfă, banii deja stornați printr-o rambursare. */
+    refundOffsetLabel: z.string().trim().min(1).max(80).default("Deja rambursat"),
+    /** Furnizorul trimite factura clientului pe email (Oblio: după setările contului lor). */
     sendEmailByProvider: z.boolean().default(false),
     /** Încercări de emitere înainte ca documentul să treacă în «eșuat» (cere decizia adminului). */
     maxAttempts: z.number().int().min(1).max(10).default(5),

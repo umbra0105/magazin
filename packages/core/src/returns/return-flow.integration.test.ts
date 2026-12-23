@@ -5,7 +5,7 @@ import { DemoInvoiceProvider } from "@ecom/integrations";
 import { NOW, codeOf, harness, q, type Harness } from "../test-utils/checkout-fixtures";
 import type { AccountUser } from "../account/order-ownership";
 import { InvoiceService, type InvoiceProviderSource } from "../invoicing/invoice-service";
-import { confirmManualRefund } from "../payments/refund-service";
+import { confirmManualRefund, requestRefund } from "../payments/refund-service";
 import type { OrderRefundDeps } from "../payments/order-refund";
 import {
   approveReturn,
@@ -678,6 +678,50 @@ describe("stornoul parțial la rambursare: aceleași sume, la ban", () => {
         }),
       );
       expect(code).toBe("RETURN_REFUND_COMPLETES_ORDER");
+    });
+  });
+
+  it("după o rambursare de bani, returul care completează suma plătită trece; totalul stornat = factura", async () => {
+    await withInvoicing(async (h, service) => {
+      const p = await placed(h);
+      await service.processDue();
+      const order = await h.tx.order.findUniqueOrThrow({ where: { id: p.orderId } });
+      await h.tx.payment.updateMany({
+        where: { orderId: p.orderId },
+        data: {
+          amountMinor: p.lineTotalMinor + order.shippingMinor,
+          capturedAmountMinor: p.lineTotalMinor + order.shippingMinor,
+        },
+      });
+      const payment = await h.tx.payment.findFirstOrThrow({ where: { orderId: p.orderId } });
+      const goodwill = await requestRefund(refundDeps(h), {
+        paymentId: payment.id,
+        amountMinor: 500,
+        reason: "Gest comercial",
+        idempotencyKey: "gest-1",
+        actorLabel: ADMIN.label,
+      });
+      await confirmManualRefund(refundDeps(h), {
+        refundId: goodwill.refundId,
+        reference: "ext-gest",
+        actorLabel: ADMIN.label,
+      });
+      const all = await init(h, p, "3");
+      await toInspected(h, all.returnId);
+      await refundAndConfirm(h, all.returnId, {
+        shippingMinor: order.shippingMinor - 500,
+        shippingReason: "Produs defect",
+      });
+      await service.processDue();
+      const invoice = await h.tx.invoice.findUniqueOrThrow({
+        where: { orderId_docKey: { orderId: p.orderId, docKey: "invoice" } },
+      });
+      const stornos = await h.tx.invoice.findMany({
+        where: { orderId: p.orderId, kind: "storno", status: { not: "skipped" } },
+      });
+      expect(stornos.reduce((acc, s) => acc + s.totalMinor, 0)).toBe(invoice.totalMinor);
+      const ret = await h.tx.returnRequest.findUniqueOrThrow({ where: { id: all.returnId } });
+      expect(ret.stornoState).toBe("covered_by_total");
     });
   });
 

@@ -139,7 +139,7 @@ Vezi `09-preturi-si-parteneri.md`. Pe scurt: un preț public unic, cu TVA inclus
 pentru toți · Client fidel/VIP văd același preț minus un procent · Partenerii văd prețul de achiziție + adaos,
 plafonat la prețul public · niciun preț nu se ascunde · regulă configurabilă de cumulare cu promoțiile publice ·
 produse și categorii excludabile din prețul de grup · atribuire de grup în masă din admin · import săptămânal
-al prețurilor de achiziție (NIR) din SmartBill.
+al prețurilor de achiziție (NIR), din șablonul magazinului.
 
 ---
 
@@ -188,7 +188,7 @@ al prețurilor de achiziție (NIR) din SmartBill.
 ## B5. Conturi și servicii externe (le deschizi TU, nu se scriu în cod)
 - [ ] Procesator de plăți: cont + contract + chei test și live + webhook URL declarat
 - [ ] Cont curier (Sameday / FAN / Cargus / DPD) + credențiale API + contract
-- [ ] Furnizor de facturare: **SmartBill** (principal; Oblio posibil mai târziu) + cont cu acces API (seria o definește SmartBill)
+- [ ] Furnizor de facturare: **Oblio** + cont cu acces API (seria o definește Oblio)
 - [ ] **e-Factura ANAF**: certificat digital calificat + înrolare SPV + aplicație OAuth
 - [ ] Domeniu + DNS + certificat SSL
 - [ ] Serviciu de email tranzacțional + **SPF, DKIM, DMARC configurate** (altfel ajungi în spam)

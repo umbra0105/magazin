@@ -24,7 +24,7 @@ const money = z.number().int().min(0).max(MAX_MONEY);
 
 /**
  * Configurarea de vânzare (D11). Pasul e în zecimi de miime de unitate (25000 = 2,5) și încape în coloana `INT`;
- * regulile care depind de unitate (zecimale) și de conversia SmartBill se verifică în serviciu, pe valorile efective.
+ * regulile care depind de unitate (zecimale) și de conversia Oblio se verifică în serviciu, pe valorile efective.
  */
 const INT4_MAX = 2_147_483_647;
 const entityRef = z.string().min(1).max(40);
@@ -84,7 +84,7 @@ const variantFields = {
   smartbillUnitName: z
     .string()
     .trim()
-    .min(1, "Numele unității SmartBill nu poate fi gol")
+    .min(1, "Numele unității Oblio nu poate fi gol")
     .max(40)
     .nullable()
     .optional(),

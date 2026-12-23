@@ -1,3 +1,4 @@
+import { INVOICE_PROVIDER_CODES, type InvoiceProviderCode } from "@ecom/shared";
 import type { Db } from "../db-tx";
 import { notifyAdmins, orderContext } from "../notifications/admin-notifications";
 import { enqueueInvoiceAlertEmail } from "./invoice-alert";
@@ -15,6 +16,7 @@ import {
   type InvoiceOrderFacts,
   type InvoicePaymentMethod,
 } from "./invoice-rules";
+import { readInvoicingSettings } from "./invoice-settings";
 
 /**
  * Outbox-ul facturării (Faza 13): se apelează din `addOrderEvent`, în aceeași tranzacție cu evenimentul comenzii. Scrie DOAR rânduri
@@ -31,6 +33,8 @@ export const DOC_KEY_PROFORMA = "proforma";
 export const DOC_KEY_INVOICE = "invoice";
 export const DOC_KEY_STORNO_TOTAL = "storno:total";
 export const DOC_KEY_STORNO_PROFORMA = "storno:proforma";
+/** Stornoul unei rambursări de bani fără retur; urmează id-ul rambursării. */
+export const DOC_KEY_STORNO_REFUND_PREFIX = "storno:refund-";
 
 export interface ScheduleEvent {
   id: string;
@@ -38,9 +42,10 @@ export interface ScheduleEvent {
 }
 
 /** Furnizorul de facturare ales în setări, sau `null` dacă facturarea automată e oprită. */
-export async function selectedInvoiceProvider(tx: Db): Promise<"smartbill" | "demo" | null> {
+export async function selectedInvoiceProvider(tx: Db): Promise<InvoiceProviderCode | null> {
   const row = await tx.setting.findUnique({ where: { key: INVOICING_PROVIDER_SETTING } });
-  return row?.value === "smartbill" || row?.value === "demo" ? row.value : null;
+  // o valoare veche (de exemplu «smartbill») înseamnă «niciun furnizor», nu o eroare
+  return INVOICE_PROVIDER_CODES.find((code) => code === row?.value) ?? null;
 }
 
 export interface OrderInvoiceFacts extends InvoiceOrderFacts {
@@ -116,13 +121,21 @@ export async function queueIssue(
 const REMAINDER_EVENT = "reverse_not_needed";
 const REFUSED_EVENT = "storno_refused";
 
+/** Denumirea și unitatea rândului «Deja rambursat», din setări. */
+export async function offsetLabels(tx: Db): Promise<{ title: string; unitName: string }> {
+  const settings = await readInvoicingSettings(tx);
+  return { title: settings.refundOffsetLabel, unitName: settings.serviceUnit };
+}
+
 /** Un storno refuzat la punerea în coadă NU blochează comanda: eveniment pe factură și alertă în admin (clopoțel, email intern). */
-async function refuseStorno(
+export async function refuseStorno(
   tx: Db,
   parent: { id: string; orderId: string },
   reason: string,
-  meta: { trigger: string },
+  /** `dedupKey`: un refuz separat (de exemplu fiecare rambursare) are alerta lui. */
+  meta: { trigger: string; dedupKey?: string; context?: string },
 ): Promise<void> {
+  const context = meta.context ?? "Stornourile depășesc factura";
   const already = await tx.invoiceEvent.count({
     where: { invoiceId: parent.id, type: REFUSED_EVENT },
   });
@@ -136,16 +149,16 @@ async function refuseStorno(
   const created = await notifyAdmins(tx, {
     kind: "invoice_failed",
     title: "Stornoul nu s-a putut pune în coadă",
-    context: orderContext(order?.number ?? "", "Stornourile depășesc factura"),
+    context: orderContext(order?.number ?? "", context),
     href: `/admin/comenzi/${parent.orderId}`,
     permission: "invoices.read",
-    dedupKey: `storno-refused:${parent.id}`,
+    dedupKey: `storno-refused:${meta.dedupKey ?? parent.id}`,
   });
   if (created) {
     await enqueueInvoiceAlertEmail(tx, {
       invoiceId: parent.id,
       orderId: parent.orderId,
-      reason: "Stornourile depășesc factura",
+      reason: context,
     });
   }
 }
@@ -249,6 +262,7 @@ export async function queueReverse(
               taxMinor: l.taxMinor,
             })),
           ),
+          await offsetLabels(tx),
         );
         const earlierHeaders = earlier.reduce((acc, e) => acc + e.totalMinor, 0);
         if (earlierHeaders + rest.totalMinor !== invoice.totalMinor) {

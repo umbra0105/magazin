@@ -149,20 +149,18 @@ await scenario(
       });
     };
     await photo(hour(base, 0), "4");
-    lines.push(
-      `poza de la ${clock(hour(base, 0))} (SmartBill: 4) → stoc ${await physicalOf(ctx, id)}`,
-    );
+    lines.push(`poza de la ${clock(hour(base, 0))} (Oblio: 4) → stoc ${await physicalOf(ctx, id)}`);
     await adjust(ctx, id, "-1", "sale_in_store", hour(base, 1));
     lines.push(
       `vânzare în magazin la ${clock(hour(base, 1))}, notată după → stoc ${await physicalOf(ctx, id)}`,
     );
     await photo(hour(base, 0.5), "4");
     lines.push(
-      `poza de la ${clock(hour(base, 0.5))} (SmartBill: 4, dinaintea vânzării) → stoc ${await physicalOf(ctx, id)} (vânzarea rămâne)`,
+      `poza de la ${clock(hour(base, 0.5))} (Oblio: 4, dinaintea vânzării) → stoc ${await physicalOf(ctx, id)} (vânzarea rămâne)`,
     );
     await photo(hour(base, 2), "3");
     lines.push(
-      `poza de la ${clock(hour(base, 2))} (SmartBill: 3, conține vânzarea) → stoc ${await physicalOf(ctx, id)} (nu 2: nu se scade de două ori)`,
+      `poza de la ${clock(hour(base, 2))} (Oblio: 3, conține vânzarea) → stoc ${await physicalOf(ctx, id)} (nu 2: nu se scade de două ori)`,
     );
     return lines;
   },

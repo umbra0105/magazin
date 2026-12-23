@@ -2,6 +2,7 @@ import type { PrismaClient } from "@ecom/db";
 import {
   DomainError,
   INVOICE_PROVIDER_CODES,
+  type ApiRateLimiter,
   type ConnectionTestResult,
   type InvoiceMode,
   type InvoiceProvider,
@@ -10,9 +11,12 @@ import {
 import {
   buildInvoiceProvider,
   isDemoPaymentAllowed,
+  type OblioProvider,
   type DemoGuardEnv,
   type FetchLike,
+  type OblioManagement,
 } from "@ecom/integrations";
+import { readOblioStockSettings } from "./oblio-stock-runtime";
 import { IntegrationService } from "../integrations/integration-service";
 import { createPrismaIntegrationStore } from "../integrations/prisma-store";
 import type { InvoiceProviderSource } from "./invoice-service";
@@ -27,8 +31,8 @@ import { selectedInvoiceProvider } from "./invoice-schedule";
  *    credențialelor șterge marca și readuce modul în test;
  *  - un furnizor se folosește doar dacă e ales în `invoicing.provider`, activ, complet configurat și (în LIVE) verificat;
  *  - furnizorul DEMO există doar dacă garda `isDemoPaymentAllowed` o permite.
- * SmartBill nu are un mediu de test separat: «test» înseamnă credențialele unui cont de test sau de probă al SmartBill (documentele
- * emise acolo sunt reale în acel cont). Adaptorul e «încă netestat cu un cont real» până la confirmarea utilizatorului.
+ * Oblio nu are un mediu de test separat: «test» înseamnă un cont de probă (documentele emise acolo sunt reale în acel cont).
+ * Adaptorul e «încă netestat cu un cont real» până la confirmarea utilizatorului.
  */
 export const INVOICING_INTEGRATION_TYPE = "invoicing";
 
@@ -67,32 +71,32 @@ export interface InvoicingProviderInfo {
 }
 
 export const INVOICING_PROVIDERS: Readonly<Record<InvoiceProviderCode, InvoicingProviderInfo>> = {
-  smartbill: {
-    code: "smartbill",
-    label: "SmartBill",
+  oblio: {
+    code: "oblio",
+    label: "Oblio",
     real: true,
     fields: [
-      { key: "email", label: "Email-ul contului SmartBill", required: true, secret: false },
+      { key: "email", label: "Email-ul contului Oblio", required: true, secret: false },
       {
-        key: "token",
-        label: "Token API",
+        key: "apiKey",
+        label: "Cheia API (secret)",
         required: true,
         secret: true,
-        hint: "Din SmartBill Cloud, pagina «Integrări» (Contul meu → Integrări).",
+        hint: "Din Oblio, pagina «Setări» → «Date cont».",
       },
       {
-        key: "companyVatCode",
+        key: "cif",
         label: "CIF-ul firmei",
         required: true,
         secret: false,
-        hint: "Exact cum e în SmartBill Cloud (cu RO, dacă firma e plătitoare de TVA).",
+        hint: "Exact cum apare în Oblio (cu RO, dacă firma e plătitoare de TVA).",
       },
       {
         key: "invoiceSeries",
         label: "Seria facturilor",
         required: true,
         secret: false,
-        hint: "Seria o definești în SmartBill; numărul îl dă SmartBill (aplicația nu numerotează).",
+        hint: "Seria o definești în Oblio; numărul îl dă Oblio (aplicația nu numerotează).",
       },
       {
         key: "proformaSeries",
@@ -106,20 +110,13 @@ export const INVOICING_PROVIDERS: Readonly<Record<InvoiceProviderCode, Invoicing
         label: "Numele cotei de TVA din cont",
         required: true,
         secret: false,
-        hint: "De exemplu «Normala» (cota de 21%), exact ca în SmartBill Cloud.",
-      },
-      {
-        key: "warehouseName",
-        label: "Numele gestiunii pentru descărcare",
-        required: false,
-        secret: false,
-        hint: "Opțional. Fără gestiune, facturile se emit fără descărcare de gestiune; cu litere mari/mici exact ca în cont.",
+        hint: "De exemplu «Normala» (cota de 21%), exact ca în Oblio.",
       },
     ],
     notes: [
-      "Încă netestat cu un cont real: construit după specificația OpenAPI publică și verificat doar cu răspunsuri simulate.",
-      "SmartBill nu expune statusul e-Factura prin API: starea se vede în contul lor (poți marca manual aici).",
-      "Stornoul parțial se emite ca factură cu cantități negative (presupus, nedocumentat); stornoul total e documentat.",
+      "Încă netestat cu un cont real: construit după documentația publică și verificat doar cu răspunsuri simulate.",
+      "e-Factura se trimite din setările contului Oblio, nu din magazin; verifică la primul cont real că facturile ajung în SPV.",
+      "Magazinul nu citește starea e-Factura: o vezi în Oblio (poți marca manual aici).",
     ],
   },
   demo: {
@@ -185,6 +182,8 @@ export interface InvoicingConfigDeps {
   env: DemoGuardEnv;
   now?: () => Date;
   fetch?: FetchLike;
+  /** Limitatorul comun al apelurilor către furnizor (în aplicație și lucrător: cel din Redis). */
+  limiter?: ApiRateLimiter;
 }
 
 interface Row {
@@ -312,8 +311,45 @@ export class InvoicingConfigService implements InvoiceProviderSource {
       credentials: row.credentials ?? {},
       env: this.deps.env,
       ...(this.deps.fetch ? { fetch: this.deps.fetch } : {}),
+      ...(this.deps.limiter ? { limiter: this.deps.limiter } : {}),
+      ...(codeInput === "oblio" ? { stock: await this.dischargeManagement() } : {}),
       now: this.now,
     });
+  }
+
+  /**
+   * Gestiunea din care descarcă facturile, sau `null`. Numai una dintre gestiunile CITITE: dacă s-ar descărca din alta, citirea
+   * de stoc ar elibera «angajatul» fără ca stocul citit să fi scăzut (aceeași bucată vândută de două ori).
+   */
+  async dischargeManagement(): Promise<OblioManagement | null> {
+    const { managements, discharge } = await readOblioStockSettings(this.deps.db);
+    if (!discharge) return null;
+    const read = managements.some(
+      (item) =>
+        item.management === discharge.management && item.workStation === discharge.workStation,
+    );
+    return read ? discharge : null;
+  }
+
+  /**
+   * Cititorul contului Oblio (firme, serii, gestiuni), și cu date incomplete: ajunge emailul și cheia salvate. `cif` poate fi ales
+   * din lista firmelor. `null` fără email și cheie.
+   */
+  async oblioAccount(
+    cif?: string,
+    options: { maxWaitMs?: number } = {},
+  ): Promise<OblioProvider | null> {
+    const c = (await this.row("oblio")).credentials;
+    if (!c?.["email"] || !c["apiKey"]) return null;
+    return buildInvoiceProvider({
+      code: "oblio",
+      credentials: cif ? { ...c, cif } : c,
+      env: this.deps.env,
+      ...(this.deps.fetch ? { fetch: this.deps.fetch } : {}),
+      ...(this.deps.limiter ? { limiter: this.deps.limiter } : {}),
+      ...(options.maxWaitMs !== undefined ? { maxWaitMs: options.maxWaitMs } : {}),
+      now: this.now,
+    }) as OblioProvider;
   }
 
   async save(codeInput: string, input: SaveInvoicingInput): Promise<SaveInvoicingResult> {
@@ -338,13 +374,13 @@ export class InvoicingConfigService implements InvoiceProviderSource {
       }
     }
     if (
-      code === "smartbill" &&
+      code === "oblio" &&
       merged["email"] &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(merged["email"])
     ) {
       throw new InvoicingConfigError(
         "INVOICING_CREDENTIALS_INVALID",
-        "Email-ul contului SmartBill nu e valid.",
+        "Email-ul contului Oblio nu e valid.",
       );
     }
 

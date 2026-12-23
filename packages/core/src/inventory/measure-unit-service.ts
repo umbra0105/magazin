@@ -7,13 +7,13 @@ import { DEFAULT_MEASURE_UNIT_CODE } from "./constants";
 
 /**
  * Unitățile de măsură (D11): ce măsoară prețul și stocul (buc, ml, mp, kg, l …), câte zecimale are voie cantitatea
- * (0–4) și cum se numește unitatea în SmartBill. Cere `products.read` pentru citire și `products.write` pentru scriere
+ * (0–4) și cum se numește unitatea în Oblio. Cere `products.read` pentru citire și `products.write` pentru scriere
  * (aceeași structură de catalog ca brandurile și categoriile).
  *
  * Reguli:
  * - **Codul nu se schimbă niciodată** după creare (produsele și importurile îl referă).
  * - **«buc» este unitatea implicită** (o unitate nulă pe produs sau variantă înseamnă «buc»): nu poate fi dezactivată,
- *   nu i se schimbă codul și rămâne FĂRĂ zecimale. Numele, simbolul și numele din SmartBill se pot edita. Baza de date
+ *   nu i se schimbă codul și rămâne FĂRĂ zecimale. Numele, simbolul și numele din Oblio se pot edita. Baza de date
  *   nu o lasă ștearsă (unitate de sistem).
  * - **Zecimalele nu pot scădea** sub ce folosesc deja pașii de vânzare și cantitățile de stoc ale produselor care
  *   o folosesc; mărirea e mereu permisă.

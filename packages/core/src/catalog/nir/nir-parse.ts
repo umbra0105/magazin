@@ -2,7 +2,7 @@ import { DomainError, exactFraction, roundHalfUp } from "@ecom/shared";
 import { MAX_MONEY } from "../product-schemas";
 
 /**
- * Citirea fișierului de mișcări de produse din SmartBill («lista de mișcări produse»), pentru importul prețurilor de achiziție
+ * Citirea fișierului de mișcări de produse (formatul șablonului magazinului), pentru importul prețurilor de achiziție
  * (NIR, Faza 15, decizii 2026-11-24). Funcții PURE: primesc o grilă de texte (din .xls/.xlsx sau CSV), nu știu de baza de date.
  *
  * Formatul (din exportul real, folosit doar ca referință): rânduri de titlu, apoi antetul (rândul cu «Gestiune», «Produs», «Cod»,
@@ -160,7 +160,7 @@ function findHeader(rows: readonly NirGridRow[]): Header {
   }
   throw new NirFileError(
     "NIR_FILE_HEADER_NOT_FOUND",
-    `Nu am găsit antetul fișierului (coloanele «Gestiune», «Produs», «Cod» și «Data») în primele ${HEADER_SCAN_ROWS} de rânduri. Folosește exportul «mișcări produse» din SmartBill sau șablonul din această pagină.`,
+    `Nu am găsit antetul fișierului (coloanele «Gestiune», «Produs», «Cod» și «Data») în primele ${HEADER_SCAN_ROWS} de rânduri. Folosește șablonul din această pagină.`,
   );
 }
 

@@ -37,7 +37,7 @@ export interface AdjustTarget {
   unit: { symbol: string; decimals: number };
   /** Stocul fizic de acum, deja formatat (cu unitate) */
   physicalText: string;
-  /** Data ultimei sincronizări SmartBill (ISO), pentru avertismentul «ora efectivă dinaintea ultimei actualizări» */
+  /** Data ultimei sincronizări Oblio (ISO), pentru avertismentul «ora efectivă dinaintea ultimei actualizări» */
   asOf: string | null;
 }
 

@@ -48,7 +48,7 @@ describe("pasul față de zecimalele unității", () => {
   });
 });
 
-describe("conversia SmartBill: orice comandă valabilă se convertește exact", () => {
+describe("conversia Oblio: orice comandă valabilă se convertește exact", () => {
   const check = (
     unitDecimals: number,
     step: string,
@@ -56,22 +56,22 @@ describe("conversia SmartBill: orice comandă valabilă se convertește exact", 
     smartbillRatio: number | null,
   ) => checkSaleConfig({ unitDecimals, step: ticks(step), smartbillMode, smartbillRatio });
 
-  it("fără conversie, aceeași unitate și «1 bucată SmartBill = 1 pas» sunt mereu exacte", () => {
+  it("fără conversie, aceeași unitate și «1 bucată Oblio = 1 pas» sunt mereu exacte", () => {
     for (const mode of [null, "same_unit", "steps"]) {
       expect(check(2, "41,25", mode, null)).toEqual([]);
     }
   });
 
-  it("raport: rola de 41,25 mp (1 rolă SmartBill = 41,25 mp) cu pasul de 41,25 e exactă", () => {
+  it("raport: rola de 41,25 mp (1 rolă Oblio = 41,25 mp) cu pasul de 41,25 e exactă", () => {
     expect(check(2, "41,25", "ratio", 412_500)).toEqual([]);
-    // pasul de 2 role (82,5 mp) la același raport: 2 role SmartBill, tot exact
+    // pasul de 2 role (82,5 mp) la același raport: 2 role Oblio, tot exact
     expect(smartbillConversionExact(ticks("82,5"), 412_500)).toBe(true);
     // o jumătate de rolă (20,625 mp) cu raportul 41,25: 0,5 rolă, exact (4 zecimale)
     expect(smartbillConversionExact(ticks("20,625"), 412_500)).toBe(true);
   });
 
   it("raport care nu împarte pasul: refuzat, cu explicația pe câmpul raportului", () => {
-    // 2,5 ml, 1 bucată SmartBill = 3 ml: 2,5 / 3 = 0,8333… bucăți: nu e exact
+    // 2,5 ml, 1 bucată Oblio = 3 ml: 2,5 / 3 = 0,8333… bucăți: nu e exact
     const issues = check(1, "2,5", "ratio", 30_000);
     expect(issues).toHaveLength(1);
     expect(issues[0]?.path).toBe("smartbillRatio");

@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { IntegrationError } from "@ecom/shared";
 import { getSettingSchema, isInvoiceProviderCode, type SettingKey } from "@ecom/core";
 import { errorCodeOf } from "@/lib/error-code";
 import { getAdminWrites, getAudit } from "@/lib/admin-writes";
@@ -136,7 +137,7 @@ export const confirmInvoicingVerified = withPermission(
   { action: "invoicing.provider.confirm-verified", entity: "invoicing_provider" },
 );
 
-const choiceForm = z.strictObject({ provider: z.enum(["", "smartbill", "demo"]) });
+const choiceForm = z.strictObject({ provider: z.enum(["", "oblio", "demo"]) });
 
 export type SaveInvoicingChoiceResult = { ok: true } | { ok: false; code: string };
 
@@ -158,6 +159,70 @@ export const saveInvoicingChoice = withPermission(
   { action: "invoicing.provider.choose", entity: "setting" },
 );
 
+const accountForm = z.strictObject({ cif: z.string().trim().max(40).default("") });
+
+export type OblioAccountResult =
+  | {
+      ok: true;
+      cif: string;
+      companies: Array<{ cif: string; name: string }>;
+      series: { invoice: string[]; proforma: string[] };
+      managements: Array<{ workStation: string; management: string }>;
+    }
+  | { ok: false; message: string };
+
+/** Firmele, seriile și gestiunile din contul Oblio (doar citire), pentru alegerea lor în formular. */
+export const readOblioAccount = withPermission(
+  PERMISSION,
+  async (raw: unknown): Promise<OblioAccountResult> => {
+    const parsed = accountForm.safeParse(raw);
+    if (!parsed.success) return { ok: false, message: "Date invalide." };
+    const config = getInvoicingConfig();
+    try {
+      const account = await config.oblioAccount();
+      if (!account) return { ok: false, message: "Salvează întâi emailul și cheia API." };
+      const companies = await account.listCompanies();
+      const saved = (await config.state("oblio")).values["cif"] ?? "";
+      const wanted = parsed.data.cif || saved;
+      const cif =
+        companies.find((company) => company.cif === wanted)?.cif ?? companies[0]?.cif ?? "";
+      if (!cif) return { ok: false, message: "Contul Oblio nu are nicio firmă." };
+      const reader = (await config.oblioAccount(cif))!;
+      const series = await reader.listSeries();
+      // gestiunile există doar cu stocurile activate în cont: fără ele, lista rămâne goală
+      const managements = await reader.listManagements().catch(() => []);
+      return { ok: true, cif, companies, series, managements };
+    } catch (error) {
+      return {
+        ok: false,
+        message: error instanceof IntegrationError ? error.message : "Citirea din Oblio a eșuat.",
+      };
+    }
+  },
+  { action: "invoicing.oblio.read", entity: "invoicing_provider" },
+);
+
+const dischargeForm = z.strictObject({
+  management: z
+    .strictObject({ workStation: z.string().max(100), management: z.string().min(1).max(100) })
+    .nullable(),
+});
+
+export const saveOblioDischargeManagement = withPermission(
+  PERMISSION,
+  async (raw: unknown, subject): Promise<{ ok: boolean }> => {
+    const parsed = dischargeForm.safeParse(raw);
+    if (!parsed.success) return { ok: false };
+    const { management } = parsed.data;
+    await getAdminWrites().updateSetting(
+      { key: "inventory.oblioDischargeManagement", value: management ? [management] : [] },
+      { id: subject.userId, label: subject.email },
+    );
+    return { ok: true };
+  },
+  { action: "invoicing.oblio.discharge", entity: "setting" },
+);
+
 const textsForm = z.strictObject({
   shippingLabel: z.string().max(200),
   codFeeLabel: z.string().max(200),
@@ -165,6 +230,8 @@ const textsForm = z.strictObject({
   couponDiscountLabel: z.string().max(200),
   couponAndPointsLabel: z.string().max(200),
   voucherUseLabel: z.string().max(200),
+  refundLabel: z.string().max(200),
+  refundOffsetLabel: z.string().max(200),
   serviceUnit: z.string().max(200),
   unitNames: z.string().max(4000),
   sendEmailByProvider: z.boolean(),
@@ -188,6 +255,8 @@ export const saveInvoicingTexts = withPermission(
       ["invoicing.couponDiscountLabel", data.couponDiscountLabel.trim(), "couponDiscountLabel"],
       ["invoicing.couponAndPointsLabel", data.couponAndPointsLabel.trim(), "couponAndPointsLabel"],
       ["invoicing.voucherUseLabel", data.voucherUseLabel.trim(), "voucherUseLabel"],
+      ["invoicing.refundLabel", data.refundLabel.trim(), "refundLabel"],
+      ["invoicing.refundOffsetLabel", data.refundOffsetLabel.trim(), "refundOffsetLabel"],
       ["invoicing.serviceUnit", data.serviceUnit.trim(), "serviceUnit"],
       ["invoicing.unitNames", unitNames ?? {}, "unitNames"],
       ["invoicing.sendEmailByProvider", data.sendEmailByProvider, "sendEmailByProvider"],

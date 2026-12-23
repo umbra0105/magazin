@@ -184,7 +184,7 @@ export function parseQuantity(input: string, options: ParseOptions = {}): Quanti
 
 /**
  * Ca `parseQuantity`, dar zecimalele în plus se taie ÎN JOS (niciodată în sus) și rezultatul spune dacă s-a pierdut ceva
- * (importul „stoc la zi” din SmartBill: pierderea apare în raport).
+ * (importul „stoc la zi” din Oblio: pierderea apare în raport).
  */
 export function parseQuantityDetailed(
   input: string,
@@ -408,7 +408,7 @@ export function assertOrderQuantity(value: Quantity, rules: OrderQuantityRules):
 }
 
 // ---------------------------------------------------------------------------
-// Conversii de unitate (SmartBill ↔ unitatea noastră): în JOS, cu semnal de pierdere
+// Conversii de unitate (Oblio ↔ unitatea noastră): în JOS, cu semnal de pierdere
 // ---------------------------------------------------------------------------
 
 export interface ScaledQuantity {

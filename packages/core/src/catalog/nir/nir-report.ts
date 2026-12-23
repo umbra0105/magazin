@@ -12,7 +12,7 @@ export function lei(minor: number): string {
   return `${whole},${String(minor % 100).padStart(2, "0")}`;
 }
 
-/** `aaaa-ll-zz` → `zz/ll/aaaa`, ca în fișierele SmartBill. */
+/** `aaaa-ll-zz` → `zz/ll/aaaa`, ca în șablon. */
 export function dateText(iso: string): string {
   const [year, month, day] = iso.split("-");
   return `${day}/${month}/${year}`;
@@ -125,7 +125,7 @@ export function nirReportRows(report: NirReport): string[][] {
   return rows;
 }
 
-/** Antetul exportului SmartBill «mișcări produse» (aceleași coloane, în aceeași ordine). */
+/** Antetul șablonului de intrări (coloanele și ordinea lor). */
 export const NIR_TEMPLATE_HEADER: readonly string[] = [
   "Gestiune",
   "Produs",
@@ -144,7 +144,7 @@ export const NIR_TEMPLATE_HEADER: readonly string[] = [
 const pad = (value: number): string => String(value).padStart(2, "0");
 
 /**
- * Șablonul de import: antetul exportului SmartBill și trei rânduri-exemplu cu coduri INVENTATE (de înlocuit cu SKU-urile din
+ * Șablonul de import: antetul de mai sus și trei rânduri-exemplu cu coduri INVENTATE (de înlocuit cu SKU-urile din
  * catalog), cu datele calculate față de ziua curentă (nu date fixe). Costul unitar e FĂRĂ TVA, cu până la 4 zecimale.
  */
 export function nirTemplateRows(now: Date): string[][] {

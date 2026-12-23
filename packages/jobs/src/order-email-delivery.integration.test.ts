@@ -504,7 +504,7 @@ describe("suprascrierea și notificările interne", () => {
   });
 });
 
-describe("alerta «sincronizarea SmartBill e neactualizată»: reverificarea la trimitere", () => {
+describe("alerta «sincronizarea Oblio e neactualizată»: reverificarea la trimitere", () => {
   const TEMPLATE = "internal.stock_sync_stale";
   let seq = 0;
 
@@ -544,7 +544,7 @@ describe("alerta «sincronizarea SmartBill e neactualizată»: reverificarea la 
       await run(row.id);
       expect(sent).toHaveLength(1);
       expect(sent[0]?.message.to).toBe(email);
-      expect(sent[0]?.message.subject).toContain("Sincronizarea stocului din SmartBill");
+      expect(sent[0]?.message.subject).toContain("Sincronizarea stocului din Oblio");
       expect((await h.tx.emailDispatch.findUniqueOrThrow({ where: { id: row.id } })).status).toBe(
         "sent",
       );

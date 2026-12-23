@@ -536,7 +536,11 @@ describe("retur cu voucher", () => {
       expect((await returnRow(s.h, id)).stornoState).toBe("covered_by_total");
       await issueDue(s);
       const { invoice, stornos } = await docsOf(s.h, p.orderId);
-      expect(stornos.map((d) => d.totalMinor)).toEqual([invoice.totalMinor]);
+      // rambursarea liberă stornează banii ei (decizia 2026-12-23), iar stornoul total doar restul
+      expect(stornos.map((d) => d.totalMinor)).toEqual([
+        cashOf(p.lines[0]!),
+        invoice.totalMinor - cashOf(p.lines[0]!),
+      ]);
     });
   });
 

@@ -7,6 +7,8 @@ export const INVOICE_SERVICE_CODES = [
   "INVOICE_ORDER_NOT_ELIGIBLE",
   "INVOICE_OUTCOME_UNKNOWN",
   "INVOICE_PARENT_UNRESOLVED",
+  /** Documentul-părinte e al unui program de facturare care nu mai e disponibil (de exemplu SmartBill). */
+  "INVOICE_PROVIDER_GONE",
   /** Un storno ar duce suma stornată peste totalul facturii: nu se creează și nu se trimite la furnizor. */
   "INVOICE_STORNO_EXCEEDS_TOTAL",
 ] as const;

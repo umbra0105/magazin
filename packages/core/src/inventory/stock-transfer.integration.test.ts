@@ -509,7 +509,7 @@ describe("orice eroare anulează tot", () => {
   });
 });
 
-describe("avertismentul despre poza SmartBill", () => {
+describe("avertismentul despre poza Oblio", () => {
   it("fără poze în niciun depozit → fără avertismente", async () => {
     await withTransfer(async (h) => {
       const v = await h.product({ variants: [{ physical: "10" }] });
@@ -517,7 +517,7 @@ describe("avertismentul despre poza SmartBill", () => {
     });
   });
 
-  it("depozitul sursă primește poze SmartBill → avertisment pe sursă, cu numele depozitului", async () => {
+  it("depozitul sursă primește poze Oblio → avertisment pe sursă, cu numele depozitului", async () => {
     await withTransfer(async (h) => {
       const v = await h.product({ variants: [{ physical: "10" }] });
       await h.tx.stockSnapshot.create({

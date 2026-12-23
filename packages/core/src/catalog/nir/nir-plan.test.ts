@@ -259,7 +259,7 @@ describe("unitatea: nicio conversie ghicită", () => {
     expect(out.report.unitDifferent[0]).toMatchObject({ code: "A", fileUnit: unit });
   });
 
-  it("unitatea scrisă altfel în SmartBill (BUC, bucată, M2 = mp) se potrivește prin tabel", () => {
+  it("unitatea scrisă altfel în Oblio (BUC, bucată, M2 = mp) se potrivește prin tabel", () => {
     expect(unitMatches("BUC", "buc")).toBe(true);
     expect(unitMatches("Bucata", "buc")).toBe(true);
     expect(unitMatches("M2", "mp")).toBe(true);

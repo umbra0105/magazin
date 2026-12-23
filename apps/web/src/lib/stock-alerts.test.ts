@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { StockAlerts, WarehouseFreshness } from "@ecom/core";
 import { alertCardsView } from "./stock-alerts";
 
-/** Cardurile de stoc din Panou: numere, legături spre vederea «Stoc mic» și starea pozei SmartBill. */
+/** Cardurile de stoc din Panou: numere, legături spre vederea «Stoc mic» și starea pozei Oblio. */
 
 const settings = {
   lowStockSteps: 2,
@@ -54,7 +54,7 @@ describe("alertCardsView", () => {
     expect(view.remainder.href).toContain("motiv=rest-nevandabil");
   });
 
-  it("sincronizarea SmartBill: la zi (ton ok), neactualizat (Atenție), neimportat (Problemă) sau fără stoc în depozit (informativ)", () => {
+  it("sincronizarea Oblio: la zi (ton ok), neactualizat (Atenție), neimportat (Problemă) sau fără stoc în depozit (informativ)", () => {
     const fresh = alertCardsView(alerts()).snapshot;
     expect(fresh).toMatchObject({
       status: "fresh",
@@ -75,7 +75,7 @@ describe("alertCardsView", () => {
     ).snapshot;
     expect(never).toMatchObject({ status: "never", tone: "danger", label: "Neimportat" });
     expect(never.text).toBe(
-      "Stocul nu a fost încă importat din SmartBill. Cantitățile afișate sunt cele introduse manual.",
+      "Stocul nu a fost încă citit din Oblio. Cantitățile afișate sunt cele introduse manual.",
     );
 
     const none = alertCardsView(alerts({ freshness: null })).snapshot;

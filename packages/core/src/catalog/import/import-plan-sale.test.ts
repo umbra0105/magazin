@@ -12,7 +12,7 @@ import {
 import { emptyExistingSale, type ExistingSale, type ImportUnit } from "./import-sale";
 
 /**
- * Faza 5, punctul 9b: coloanele de vânzare la import (unitate, bază, pas, minim, denumire, conversie SmartBill, stare stoc,
+ * Faza 5, punctul 9b: coloanele de vânzare la import (unitate, bază, pas, minim, denumire, conversie Oblio, stare stoc,
  * termen). Regula: aceeași valoare la TOATE rândurile unui produs (și fișierul conține toate variantele lui) → pe produs;
  * valori diferite sau fișier parțial → pe variantă. «Stare stoc» doar la variantele negestionate. Produsele noi se creează cu
  * `manageStock = false` explicit (inventarul îl face utilizatorul).
@@ -125,7 +125,7 @@ function updateOf(plan: ReturnType<typeof run>, i: number) {
 }
 
 describe("produse noi", () => {
-  it("toate coloanele: pe produs unitatea, baza, pasul, minimul, denumirea, starea, termenul; conversia SmartBill pe variantă; manageStock explicit false", () => {
+  it("toate coloanele: pe produs unitatea, baza, pasul, minimul, denumirea, starea, termenul; conversia Oblio pe variantă; manageStock explicit false", () => {
     const plan = run(
       [
         "title",
@@ -220,9 +220,9 @@ describe("produse noi", () => {
     );
     expect(plan.rows.map((r) => r.outcome)).toEqual(["error", "error", "error", "error"]);
     expect(messages(plan, 0).join(" ")).toContain("Pas de vânzare");
-    expect(messages(plan, 1).join(" ")).toContain("Raport SmartBill");
-    expect(messages(plan, 2).join(" ")).toContain("Raport SmartBill");
-    expect(messages(plan, 3).join(" ")).toContain("Raport SmartBill");
+    expect(messages(plan, 1).join(" ")).toContain("Raport Oblio");
+    expect(messages(plan, 2).join(" ")).toContain("Raport Oblio");
+    expect(messages(plan, 3).join(" ")).toContain("Raport Oblio");
   });
 
   it("unitate necunoscută sau dezactivată și termen peste 365: eroare cu câmpul numit", () => {
@@ -514,7 +514,7 @@ describe("denumirea pasului și termenul de livrare (pe produs)", () => {
   });
 });
 
-describe("conversia SmartBill (pe variantă)", () => {
+describe("conversia Oblio (pe variantă)", () => {
   const withProduct = (over: SaleOverride = {}) =>
     variant("S-1", {
       ...over,
@@ -545,7 +545,7 @@ describe("conversia SmartBill (pe variantă)", () => {
     );
     expect(plan.rows.map((r) => r.outcome)).toEqual(["error", "error", "error", "error"]);
     for (const i of [0, 1, 2, 3])
-      expect(messages(plan, i).join(" "), String(i)).toContain("Raport SmartBill");
+      expect(messages(plan, i).join(" "), String(i)).toContain("Raport Oblio");
     // mesajele numesc cauza exactă
     expect(messages(plan, 1).join(" ")).toContain("se folosește doar cu modul «Raport»");
     expect(messages(plan, 2).join(" ")).toContain("modul «Raport» cere raportul");

@@ -1,17 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
-import { buildReport } from "../packages/integrations/src/spreadsheet/test-utils/report-workbook";
 import {
-  E2E_STOCK_IMPORT_FILE,
   createE2eRole,
   promoteE2eUser,
-  readE2eAuditByEntity,
   readE2eStock,
-  readE2eManageFlags,
-  readE2eStockImports,
   readE2eStockAudit,
   removeE2eStock,
-  removeE2eStockImports,
   removeE2eStockShared,
   seedE2eStock,
   setE2eStockSnapshot,
@@ -126,7 +120,7 @@ test.beforeAll(async () => {
     ],
     { asOfHoursAgo: 3 },
   );
-  await setE2eStockSnapshot(3);
+  await setE2eStockSnapshot(1);
 });
 
 test.afterAll(async () => {
@@ -156,7 +150,7 @@ test.describe("ecranul de stoc", () => {
     await login(page, manager, `/admin/produse/stoc?q=${encodeURIComponent(search)}`);
     await expect(page.getByRole("heading", { level: 1, name: "Stoc" })).toBeVisible();
     await expect(page.locator("[data-result-count]")).toHaveAttribute("data-result-count", "6");
-    await expect(page.locator('[data-banner="fresh"]')).toContainText("Actualizat acum 3 ore");
+    await expect(page.locator('[data-banner="fresh"]')).toContainText("Actualizat acum 1 oră");
 
     // liner: 100 mp, rola de 41,25 mp → 2 pași, rest 17,5 mp (exact la pragul «Stoc limitat»)
     const liner = row(page, skus[LINER] as string);
@@ -213,7 +207,7 @@ test.describe("ecranul de stoc", () => {
     await expect(page).toHaveURL(/\/admin\/produse\/stoc$/);
   });
 
-  test("banner-ul «Sincronizare SmartBill»: neimportat, neactualizat, la zi", async ({
+  test("banner-ul «Sincronizare Oblio»: neimportat, neactualizat, la zi", async ({
     page,
     request,
     baseURL,
@@ -233,10 +227,15 @@ test.describe("ecranul de stoc", () => {
     await setE2eStockSnapshot(null);
     await page.reload();
     const never = page.locator('[data-banner="never"]');
-    await expect(never).toContainText("Stocul nu a fost încă importat din SmartBill");
+    await expect(never).toContainText("Stocul nu a fost încă citit din Oblio");
     await expect(never).toHaveAttribute("role", "alert");
     await expect(never.locator("span").first()).toHaveText("Neimportat");
     const neverColor = await pillColor("never");
+
+    // pragul implicit e de 2 ore: o citire de acum 3 ore e deja veche
+    await setE2eStockSnapshot(3);
+    await page.reload();
+    await expect(page.locator('[data-banner="stale"]')).toContainText("acum 3 ore");
 
     await setE2eStockSnapshot(30);
     await page.reload();
@@ -250,13 +249,13 @@ test.describe("ecranul de stoc", () => {
     const staleColor = await pillColor("stale");
     expect(new Set([freshColor, staleColor, neverColor]).size).toBe(3);
 
-    await setE2eStockSnapshot(3);
+    await setE2eStockSnapshot(1);
     await page.reload();
-    await expect(page.locator('[data-banner="fresh"]')).toContainText("Actualizat acum 3 ore");
+    await expect(page.locator('[data-banner="fresh"]')).toContainText("Actualizat acum 1 oră");
   });
 });
 
-test.describe("Panoul: cardul «Sincronizare SmartBill»", () => {
+test.describe("Panoul: cardul «Sincronizare Oblio»", () => {
   test("urmează starea sincronizării: la zi, neimportat, neactualizat, apoi la zi; cardul duce în pagina Stoc, unde e banner-ul", async ({
     page,
     request,
@@ -266,12 +265,12 @@ test.describe("Panoul: cardul «Sincronizare SmartBill»", () => {
     await login(page, manager, "/admin");
     const card = page.locator('[data-alert="snapshot"]');
     try {
-      // la zi (3 h)
+      // la zi (1 h; pragul implicit e 2 h)
       await expect(card).toHaveAttribute("data-status", "fresh");
       await expect(card).toHaveAttribute("data-tone", "ok");
-      await expect(card).toContainText("Sincronizare SmartBill");
+      await expect(card).toContainText("Sincronizare Oblio");
       await expect(card).toContainText("La zi");
-      await expect(card).toContainText("Actualizat acum 3 ore");
+      await expect(card).toContainText("Actualizat acum 1 oră");
 
       // niciun import
       await setE2eStockSnapshot(null);
@@ -279,9 +278,9 @@ test.describe("Panoul: cardul «Sincronizare SmartBill»", () => {
       await expect(card).toHaveAttribute("data-status", "never");
       await expect(card).toHaveAttribute("data-tone", "danger");
       await expect(card).toContainText("Neimportat");
-      await expect(card).toContainText("Stocul nu a fost încă importat din SmartBill");
+      await expect(card).toContainText("Stocul nu a fost încă citit din Oblio");
 
-      // ora ultimei actualizări mutată înapoi (30 h, pragul e 24 h): avertisment
+      // ora ultimei actualizări mutată înapoi (30 h, pragul implicit e 2 h): avertisment
       await setE2eStockSnapshot(30);
       await page.reload();
       await expect(card).toHaveAttribute("data-status", "stale");
@@ -295,11 +294,11 @@ test.describe("Panoul: cardul «Sincronizare SmartBill»", () => {
       await expect(page).toHaveURL(/\/admin\/produse\/stoc$/);
       await expect(page.locator('[data-banner="stale"]')).toBeVisible();
     } finally {
-      await setE2eStockSnapshot(3);
+      await setE2eStockSnapshot(1);
     }
     await page.goto("/admin");
     await expect(card).toHaveAttribute("data-status", "fresh");
-    await expect(card).toContainText("Actualizat acum 3 ore");
+    await expect(card).toContainText("Actualizat acum 1 oră");
   });
 });
 
@@ -471,7 +470,7 @@ test.describe("ajustarea stocului", () => {
     const warnings = dialog.locator("[data-warnings]");
     await expect(warnings).toContainText("Atenție");
     await expect(warnings).toContainText(
-      "Ora efectivă este dinaintea ultimei actualizări din SmartBill",
+      "Ora efectivă este dinaintea ultimei actualizări din Oblio",
     );
     await dialog.getByRole("button", { name: "Închide" }).last().click();
     await expect(dialog).toBeHidden();
@@ -575,595 +574,5 @@ test.describe("drepturi", () => {
   test("anonim: trimis la autentificare", async ({ page }) => {
     await page.goto("/admin/produse/stoc");
     await expect(page).toHaveURL(/\/autentificare/);
-  });
-});
-
-/**
- * Faza 5, punctul 12c: importul «stoc la zi» din SmartBill în browser (`/admin/produse/stoc/import`). Fișiere FABRICATE
- * (rânduri inventate, cu structura raportului). Stau în fișierul care deține starea pozei de stoc: testele de aici creează
- * poze pe depozitul implicit și le șterg la final (la fel și alegerea gestiunilor), iar fișierul rulează serial.
- */
-const tagImport = randomBytes(3).toString("hex");
-const GEST = `Gestiune E2E ${tagImport}`;
-let importSkus: string[] = [];
-
-function reportFile(
-  rows: Array<{ warehouse?: string; code: string; unit: string; quantity: number }>,
-): { name: string; mimeType: string; buffer: Buffer } {
-  return {
-    name: E2E_STOCK_IMPORT_FILE,
-    mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    buffer: buildReport({
-      format: "xlsx",
-      // o dată veche, fixă: raportul nu e niciodată «de azi», deci ora are mereu avertismente
-      dateText: "Data: 15.03.2020",
-      rows: rows.map((r) => ({ warehouse: GEST, ...r })),
-    }),
-  };
-}
-
-test.describe("importul «stoc la zi»", () => {
-  test.beforeAll(async () => {
-    importSkus = await seedE2eStock(tagImport, [
-      { title: `Import A E2E ${tagImport}`, variants: [{ sku: "IA", physical: "0" }] },
-      { title: `Import B E2E ${tagImport}`, variants: [{ sku: "IB", physical: "2" }] },
-    ]);
-  });
-
-  test.afterAll(async () => {
-    await removeE2eStock({ tag: tagImport });
-    await removeE2eStockImports();
-    // pozele mutate de import nu trebuie să schimbe starea așteptată de restul fișierului
-    await setE2eStockSnapshot(3);
-  });
-
-  test("Manager: alege gestiunea, verifică, bifează ora și aplică; stocul, istoricul și auditul se schimbă", async ({
-    page,
-    request,
-    baseURL,
-  }) => {
-    failOnNativeDialog(page);
-    const manager = await createAccount(request, baseURL as string, "manager");
-    await login(page, manager, "/admin/produse/stoc");
-    await page.getByRole("link", { name: "Import stoc la zi" }).click();
-    await expect(page).toHaveURL(/\/admin\/produse\/stoc\/import$/);
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Import «stoc la zi» din SmartBill" }),
-    ).toBeVisible();
-    // «Stoc» rămâne evidențiat în meniu: ecranul nu are element propriu
-    await expect(
-      page
-        .getByRole("navigation", { name: "Navigare principală" })
-        .getByRole("link", { name: "Stoc", exact: true }),
-    ).toHaveAttribute("aria-current", "page");
-
-    const [A, B] = importSkus as [string, string];
-    const file = reportFile([
-      { code: A, unit: "BUC", quantity: 7 },
-      { code: B, unit: "BUC", quantity: 5 },
-      { code: skus[UNMANAGED] as string, unit: "BUC", quantity: 3 },
-      { code: `NECUNOSCUT-${tagImport}`, unit: "BUC", quantity: 1 },
-      { warehouse: "Alta gestiune E2E", code: A, unit: "BUC", quantity: 99 },
-    ]);
-    await page.locator("#stock-import-file").setInputFiles(file);
-    await page.getByRole("button", { name: "Verifică fișierul" }).click();
-
-    // gestiunea nu e aleasă: se listează cele din fișier, nealese, și nu se poate aplica
-    const warehouse = page.locator(`[data-warehouse="${GEST}"]`);
-    await expect(warehouse).toBeVisible();
-    await expect(warehouse).toContainText("Nealeasă");
-    await expect(page.getByText("Nu este aleasă nicio gestiune SmartBill")).toBeVisible();
-    await expect(page.locator('[data-warehouse="Alta gestiune E2E"]')).toBeVisible();
-    await expect(page.getByRole("button", { name: "Aplică raportul" })).toBeDisabled();
-    await expect(page.locator("[data-counters]")).toHaveCount(0);
-
-    // alege gestiunea și salvează: raportul apare (contoarele există doar după verificarea cu gestiunea aleasă)
-    await warehouse.getByRole("checkbox").check();
-    await page.getByRole("button", { name: "Salvează gestiunile" }).click();
-    await expect(page.locator('[data-counter="matched"]')).toHaveText("2");
-    await expect(page.locator('[data-counter="unknown"]')).toHaveText("1");
-    await expect(page.locator('[data-counter="unmanaged"]')).toHaveText("1");
-    await expect(page.locator('[data-counter="otherWarehouses"]')).toHaveText("1");
-    await expect(page.locator('[data-counter="errors"]')).toHaveText("0");
-    await expect(page.locator(`[data-warehouse="${GEST}"]`)).toContainText("Aleasă");
-
-    // negestionata nu se aplică (și nu i se pornește gestionarea)
-    await expect(page.locator('[data-list="unmanaged"]')).toContainText(skus[UNMANAGED] as string);
-    await expect(page.locator('[data-list="unknown"]')).toContainText(`NECUNOSCUT-${tagImport}`);
-    // variantele lipsă din fișier: bifa «pune pe 0» există și NU este bifată
-    const zero = page.locator("[data-zero-block]").getByRole("checkbox");
-    await expect(zero).not.toBeChecked();
-
-    // capturi (desktop și telefon) și verificarea că pe telefon pagina nu are derulare orizontală
-    await page.screenshot({ path: "test-results/stock-import-desktop.png", fullPage: true });
-    await page.setViewportSize({ width: 390, height: 844 });
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-    await page.screenshot({ path: "test-results/stock-import-phone.png", fullPage: true });
-    await page.setViewportSize({ width: 1280, height: 720 });
-
-    // raportul din fișier are altă dată decât azi: avertisment și bifă obligatorie
-    const apply = page.getByRole("button", { name: "Aplică raportul" });
-    await expect(page.getByText("Avertismente despre oră")).toBeVisible();
-    await expect(apply).toBeDisabled();
-    await page.getByLabel("Am verificat ora și vreau să continui").check();
-    await expect(apply).toBeEnabled();
-
-    // nimic nu s-a schimbat până aici
-    expect((await readE2eStock(A))?.physical).toBe("0");
-    expect((await readE2eStockImports()).length).toBe(0);
-
-    await apply.click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toContainText("2 variante se schimbă");
-    await dialog.getByRole("button", { name: "Aplică", exact: true }).click();
-    await expect(page.locator("[data-import-result]")).toContainText("2 variante actualizate");
-    await page.screenshot({ path: "test-results/stock-import-result.png", fullPage: true });
-
-    // stocul s-a schimbat exact cu ce era în fișier; negestionata a rămas neatinsă
-    expect((await readE2eStock(A))?.physical).toBe("70000");
-    expect((await readE2eStock(B))?.physical).toBe("50000");
-    expect((await readE2eStock(skus[UNMANAGED] as string))?.physical ?? null).toBeNull();
-    expect((await readE2eStock(A))?.movements.map((m) => m.kind)).toContain("snapshot");
-
-    // poza, istoricul și auditul
-    const snapshots = await readE2eStockImports();
-    expect(snapshots).toHaveLength(1);
-    expect(snapshots[0]?.fileHash).toMatch(/^[0-9a-f]{64}$/);
-    const snapshotId = snapshots[0]?.id as string;
-    await expect(page.locator(`[data-snapshot="${snapshotId}"]`)).toContainText(
-      E2E_STOCK_IMPORT_FILE,
-    );
-    await expect(page.locator(`[data-snapshot="${snapshotId}"]`)).toContainText("2 schimbate");
-    const audit = await readE2eAuditByEntity("stock.import.apply", snapshotId);
-    expect(audit.map((r) => r.outcome)).toEqual(["success"]);
-    expect(audit[0]?.after).toMatchObject({ applied: 2, zeroedMissing: 0 });
-  });
-
-  test("același fișier încă o dată: «neschimbate», fără mișcări noi", async ({
-    page,
-    request,
-    baseURL,
-  }) => {
-    failOnNativeDialog(page);
-    const manager = await createAccount(request, baseURL as string, "manager");
-    await login(page, manager, "/admin/produse/stoc/import");
-    const [A, B] = importSkus as [string, string];
-    const before = (await readE2eStock(A))?.movements.length;
-    await page.locator("#stock-import-file").setInputFiles(
-      reportFile([
-        { code: A, unit: "BUC", quantity: 7 },
-        { code: B, unit: "BUC", quantity: 5 },
-      ]),
-    );
-    await page.getByRole("button", { name: "Verifică fișierul" }).click();
-    await expect(page.locator('[data-counter="unchanged"]')).toHaveText("2");
-    await expect(page.locator('[data-counter="changed"]')).toHaveText("0");
-    expect((await readE2eStock(A))?.movements.length).toBe(before);
-  });
-
-  test("fișier cu unitate greșită: erori listate, aplicarea blocată, nimic modificat", async ({
-    page,
-    request,
-    baseURL,
-  }) => {
-    failOnNativeDialog(page);
-    const manager = await createAccount(request, baseURL as string, "manager");
-    await login(page, manager, "/admin/produse/stoc/import");
-    const [A] = importSkus as [string];
-    await page
-      .locator("#stock-import-file")
-      .setInputFiles(reportFile([{ code: A, unit: "KG", quantity: 9 }]));
-    await page.getByRole("button", { name: "Verifică fișierul" }).click();
-    await expect(page.locator('[data-counter="errors"]')).toHaveText("1");
-    await expect(page.locator('[data-list="errors"]')).toBeVisible();
-    await expect(page.getByRole("button", { name: "Aplică raportul" })).toBeDisabled();
-    await expect(
-      page.getByText("Raportul are erori: corectează fișierul și verifică din nou."),
-    ).toBeVisible();
-    expect((await readE2eStock(A))?.physical).toBe("70000");
-  });
-
-  test("un fișier care nu e Excel e refuzat cu mesaj în română", async ({
-    page,
-    request,
-    baseURL,
-  }) => {
-    failOnNativeDialog(page);
-    const manager = await createAccount(request, baseURL as string, "manager");
-    await login(page, manager, "/admin/produse/stoc/import");
-    await page.locator("#stock-import-file").setInputFiles({
-      name: "raport.xls",
-      mimeType: "application/vnd.ms-excel",
-      buffer: Buffer.from("Gestiune;Cod;U.M.;Stoc final\nA;B;C;1\n"),
-    });
-    await page.getByRole("button", { name: "Verifică fișierul" }).click();
-    await expect(page.locator("[data-problem]")).toContainText("nu este un registru Excel");
-    await expect(page.locator("[data-counters]")).toHaveCount(0);
-  });
-
-  test("fără fișier ales: mesaj propriu, fără baloane native", async ({
-    page,
-    request,
-    baseURL,
-  }) => {
-    failOnNativeDialog(page);
-    const manager = await createAccount(request, baseURL as string, "manager");
-    await login(page, manager, "/admin/produse/stoc/import");
-    await page.getByRole("button", { name: "Verifică fișierul" }).click();
-    await expect(page.locator("[data-problem]")).toHaveText("Alege mai întâi un fișier.");
-  });
-
-  test("doar inventory.read: vede istoricul, dar nu poate încărca; fără drepturi: acces interzis", async ({
-    page,
-    request,
-    baseURL,
-    browser,
-  }) => {
-    failOnNativeDialog(page);
-    await createE2eRole("e2e-stoc-citire", ["admin.access", "inventory.read"]);
-    const reader = await createAccount(request, baseURL as string, "e2e-stoc-citire");
-    await login(page, reader, "/admin/produse/stoc/import");
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Import «stoc la zi» din SmartBill" }),
-    ).toBeVisible();
-    await expect(page.getByText("Poți vedea istoricul pozelor, dar nu poți încărca")).toBeVisible();
-    await expect(page.locator("#stock-import-file")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Istoricul pozelor" })).toBeVisible();
-
-    // ruta de încărcare refuză și forțată, fără permisiune
-    const forced = await page.request.post("/api/admin/stock-imports?mode=preview", {
-      headers: { origin: baseURL as string },
-      data: "x",
-    });
-    expect(forced.status()).toBe(403);
-
-    const other = await browser.newContext({ baseURL: baseURL as string });
-    try {
-      const editorPage = await other.newPage();
-      const editor = await createAccount(request, baseURL as string, "editor");
-      await login(editorPage, editor, "/admin/produse/stoc/import");
-      await expect(editorPage).not.toHaveURL(/\/stoc\/import/);
-    } finally {
-      await other.close();
-    }
-  });
-
-  test("anonim: trimis la autentificare; ruta de încărcare refuză cu 401", async ({
-    page,
-    request,
-    baseURL,
-  }) => {
-    await page.goto("/admin/produse/stoc/import");
-    await expect(page).toHaveURL(/\/autentificare/);
-    const res = await request.post(`${baseURL}/api/admin/stock-imports?mode=preview`, {
-      headers: { origin: baseURL as string, "x-forwarded-for": uniqueClientIp() },
-      data: "x",
-    });
-    expect(res.status()).toBe(401);
-  });
-});
-
-/**
- * Faza 5, punctul 12e: pornirea în masă a gestionării stocului din fișierul SmartBill, în browser
- * (`/admin/produse/stoc/pornire`). Fișiere FABRICATE. Stau în același fișier (starea pozei de stoc). Opțiunea «cu stoc 0» se
- * verifică în previzualizare și în dialog, dar NU se aplică aici: ar porni și produsele altor fișiere de teste, rulate în paralel
- * (aplicarea ei e acoperită în testele de integrare și de concurență, pe depozit propriu).
- */
-const tagAct = randomBytes(3).toString("hex");
-let actSkus: string[] = [];
-const [W1A, W1B, P1A, P1B, N1, D1, M1] = [0, 1, 2, 3, 4, 5, 6];
-
-test.describe("pornirea gestionării stocului", () => {
-  test.beforeAll(async () => {
-    actSkus = await seedE2eStock(tagAct, [
-      {
-        title: `Pornire întreg ${tagAct}`,
-        manageStock: false,
-        variants: [
-          { sku: "W1A", physical: null },
-          { sku: "W1B", physical: null },
-        ],
-      },
-      {
-        title: `Pornire parțial ${tagAct}`,
-        manageStock: false,
-        variants: [
-          { sku: "P1A", physical: null },
-          { sku: "P1B", physical: null },
-        ],
-      },
-      {
-        title: `Pornire fără potrivire ${tagAct}`,
-        manageStock: false,
-        variants: [{ sku: "N1", physical: null }],
-      },
-      {
-        title: `Pornire digital ${tagAct}`,
-        type: "digital",
-        manageStock: false,
-        variants: [{ sku: "D1", physical: null }],
-      },
-      { title: `Pornire deja gestionat ${tagAct}`, variants: [{ sku: "M1", physical: "1" }] },
-    ]);
-  });
-
-  test.afterAll(async () => {
-    await removeE2eStock({ tag: tagAct });
-    await removeE2eStockImports();
-    await setE2eStockSnapshot(3);
-  });
-
-  test("Manager: previzualizare cu nivelurile, opțiunea «cu stoc 0» cu numărul exact, apoi aplicare; bifele, stocul, istoricul și auditul", async ({
-    page,
-    request,
-    baseURL,
-  }) => {
-    failOnNativeDialog(page);
-    const manager = await createAccount(request, baseURL as string, "manager");
-    await login(page, manager, "/admin/produse/stoc/import");
-    await page.getByRole("link", { name: "Pornește gestionarea stocului" }).click();
-    await expect(page).toHaveURL(/\/admin\/produse\/stoc\/pornire$/);
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Pornește gestionarea stocului din fișier" }),
-    ).toBeVisible();
-    // «Stoc» rămâne evidențiat în meniu: ecranul nu are element propriu
-    await expect(
-      page
-        .getByRole("navigation", { name: "Navigare principală" })
-        .getByRole("link", { name: "Stoc", exact: true }),
-    ).toHaveAttribute("aria-current", "page");
-
-    const file = reportFile([
-      { code: actSkus[W1A] as string, unit: "BUC", quantity: 7 },
-      { code: actSkus[W1B] as string, unit: "BUC", quantity: 3 },
-      { code: actSkus[P1A] as string, unit: "BUC", quantity: 5 },
-      { code: actSkus[D1] as string, unit: "BUC", quantity: 2 },
-      { code: actSkus[M1] as string, unit: "BUC", quantity: 9 },
-      { code: `NECUNOSCUT-${tagAct}`, unit: "BUC", quantity: 1 },
-    ]);
-    await page.locator("#stock-activation-file").setInputFiles(file);
-    await page.getByRole("button", { name: "Verifică fișierul" }).click();
-
-    // gestiunea (aleasă de testele de import sau nu): se asigură că e aleasă
-    const warehouse = page.locator(`[data-warehouse="${GEST}"]`);
-    await expect(warehouse).toBeVisible();
-    const box = warehouse.getByRole("checkbox");
-    if (!(await box.isChecked()) || (await warehouse.textContent())?.includes("Nealeasă")) {
-      await box.check();
-      await page.getByRole("button", { name: "Salvează gestiunile" }).click();
-    }
-    await expect(page.locator('[data-counter="matched"]')).toHaveText("3");
-
-    // niveluri: întreg = produs; parțial = doar varianta din fișier
-    await expect(page.locator('[data-counter="products"]')).toHaveText("2");
-    await expect(page.locator('[data-counter="alreadyManaged"]')).toHaveText("1");
-    await expect(page.locator('[data-counter="zero"]')).toHaveText("0");
-    const changes = page.locator('[data-list="changes"]');
-    await expect(changes.locator('[data-scope="product"]')).toContainText(
-      `Pornire întreg ${tagAct}`,
-    );
-    await expect(changes.locator('[data-scope="variant"]')).toContainText(
-      `Pornire parțial ${tagAct}`,
-    );
-    await expect(page.locator('[data-list="untouched"]')).toContainText(actSkus[D1] as string);
-    await expect(page.locator('[data-list="unmatched"]')).toContainText(actSkus[P1B] as string);
-    await expect(page.locator('[data-list="unmatched"]')).toContainText(actSkus[N1] as string);
-    await expect(page.locator('[data-list="unknown"]')).toContainText(`NECUNOSCUT-${tagAct}`);
-
-    // nimic nu s-a schimbat până aici
-    expect((await readE2eManageFlags(actSkus[W1A] as string))?.productManage).toBe(false);
-    expect((await readE2eStockImports()).length).toBe(0);
-
-    // opțiunea explicită «cu stoc 0»: nebifată implicit; bifată arată numărul exact, același în contor și în dialog
-    const option = page.locator("[data-start-unmatched]").getByRole("checkbox");
-    await expect(option).not.toBeChecked();
-    const unmatchedCount = Number.parseInt(
-      (await page.locator('[data-counter="unmatchedEligible"]').textContent()) ?? "0",
-      10,
-    );
-    expect(unmatchedCount).toBeGreaterThanOrEqual(2);
-    await option.check();
-    await expect(page.locator('[data-counter="zero"]')).toHaveText(String(unmatchedCount));
-    await expect(page.locator("[data-start-unmatched]")).toContainText(String(unmatchedCount));
-    await page.getByLabel("Am verificat ora și vreau să continui").check();
-    const apply = page.getByRole("button", { name: "Pornește gestionarea" });
-    await expect(apply).toBeEnabled();
-    await apply.click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toContainText(`${unmatchedCount} variante fără potrivire, cu stoc 0`);
-    await dialog.getByRole("button", { name: "Renunță" }).click();
-    await expect(dialog).toHaveCount(0);
-    expect((await readE2eManageFlags(actSkus[W1A] as string))?.productManage).toBe(false);
-
-    // fără opțiune: comportamentul rămâne cel de bază
-    await option.uncheck();
-    await expect(page.locator('[data-counter="zero"]')).toHaveText("0");
-
-    // capturi (desktop și telefon) și verificarea că pe telefon pagina nu are derulare orizontală
-    await page.screenshot({ path: "test-results/stock-activation-desktop.png", fullPage: true });
-    await page.setViewportSize({ width: 390, height: 844 });
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-    await page.screenshot({ path: "test-results/stock-activation-phone.png", fullPage: true });
-    await page.setViewportSize({ width: 1280, height: 720 });
-
-    // aplicare fără opțiune: dialog cu numerele, apoi rezultatul
-    await page.getByLabel("Am verificat ora și vreau să continui").check();
-    await apply.click();
-    await expect(dialog).toContainText("2 produse");
-    await expect(dialog).toContainText("3 variante");
-    await dialog.getByRole("button", { name: "Pornește", exact: true }).click();
-    await expect(page.locator("[data-activation-result]")).toContainText("3 variante pornite");
-    await page.screenshot({ path: "test-results/stock-activation-result.png", fullPage: true });
-
-    // bifele și stocul, în baza de date
-    const w1a = await readE2eManageFlags(actSkus[W1A] as string);
-    const p1a = await readE2eManageFlags(actSkus[P1A] as string);
-    const p1b = await readE2eManageFlags(actSkus[P1B] as string);
-    expect(w1a).toMatchObject({ productManage: true, variantManage: null });
-    expect(p1a).toMatchObject({ productManage: false, variantManage: true });
-    expect(p1b).toMatchObject({ productManage: false, variantManage: null });
-    expect((await readE2eManageFlags(actSkus[N1] as string))?.productManage).toBe(false);
-    expect((await readE2eManageFlags(actSkus[D1] as string))?.productManage).toBe(false);
-    expect((await readE2eStock(actSkus[W1A] as string))?.physical).toBe("70000");
-    expect((await readE2eStock(actSkus[W1B] as string))?.physical).toBe("30000");
-    expect((await readE2eStock(actSkus[P1A] as string))?.physical).toBe("50000");
-    expect((await readE2eStock(actSkus[M1] as string))?.physical).toBe("90000");
-    expect((await readE2eStock(actSkus[P1B] as string))?.physical ?? null).toBeNull();
-    expect((await readE2eStock(actSkus[N1] as string))?.physical ?? null).toBeNull();
-
-    // poza, auditul agregat și câte un rând per produs / variantă pornită
-    const snapshots = await readE2eStockImports();
-    expect(snapshots).toHaveLength(1);
-    const snapshotId = snapshots[0]?.id as string;
-    const aggregate = await readE2eAuditByEntity("stock.activation.apply", snapshotId);
-    expect(aggregate.map((r) => r.outcome)).toEqual(["success"]);
-    expect(aggregate[0]?.after).toMatchObject({
-      enabledProducts: 2,
-      enabledVariants: 3,
-      startedAtZero: 0,
-      startUnmatched: false,
-    });
-    const productAudit = await readE2eAuditByEntity(
-      "stock.activation.enable",
-      w1a?.productId as string,
-    );
-    expect(productAudit[0]?.after).toMatchObject({
-      manageStock: true,
-      scope: "product",
-      variants: 2,
-    });
-    const variantAudit = await readE2eAuditByEntity(
-      "stock.activation.enable",
-      p1a?.variantId as string,
-    );
-    expect(variantAudit[0]?.after).toMatchObject({ manageStock: true, scope: "variant" });
-
-    // istoricul pozelor (pagina de import) arată câte variante s-au pornit
-    await page.goto("/admin/produse/stoc/import");
-    await expect(page.locator(`[data-snapshot="${snapshotId}"]`)).toContainText("3 pornite");
-  });
-
-  test("a doua rulare cu același fișier: nu mai e nimic de pornit, aplicarea blocată", async ({
-    page,
-    request,
-    baseURL,
-  }) => {
-    failOnNativeDialog(page);
-    const manager = await createAccount(request, baseURL as string, "manager");
-    await login(page, manager, "/admin/produse/stoc/pornire");
-    await page.locator("#stock-activation-file").setInputFiles(
-      reportFile([
-        { code: actSkus[W1A] as string, unit: "BUC", quantity: 7 },
-        { code: actSkus[W1B] as string, unit: "BUC", quantity: 3 },
-      ]),
-    );
-    await page.getByRole("button", { name: "Verifică fișierul" }).click();
-    await expect(page.locator('[data-counter="matched"]')).toHaveText("0");
-    await expect(page.getByText("Nu e nimic de pornit")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Pornește gestionarea" })).toBeDisabled();
-  });
-
-  test("fișier cu unitate greșită: erori listate, aplicarea blocată, nimic modificat", async ({
-    page,
-    request,
-    baseURL,
-  }) => {
-    failOnNativeDialog(page);
-    const manager = await createAccount(request, baseURL as string, "manager");
-    await login(page, manager, "/admin/produse/stoc/pornire");
-    await page
-      .locator("#stock-activation-file")
-      .setInputFiles(reportFile([{ code: actSkus[N1] as string, unit: "KG", quantity: 9 }]));
-    await page.getByRole("button", { name: "Verifică fișierul" }).click();
-    await expect(page.locator('[data-counter="errors"]')).toHaveText("1");
-    await expect(page.locator('[data-list="errors"]')).toBeVisible();
-    await expect(page.getByRole("button", { name: "Pornește gestionarea" })).toBeDisabled();
-    expect((await readE2eManageFlags(actSkus[N1] as string))?.productManage).toBe(false);
-  });
-
-  test("un fișier care nu e Excel e refuzat; fără fișier ales: mesaj propriu", async ({
-    page,
-    request,
-    baseURL,
-  }) => {
-    failOnNativeDialog(page);
-    const manager = await createAccount(request, baseURL as string, "manager");
-    await login(page, manager, "/admin/produse/stoc/pornire");
-    await page.getByRole("button", { name: "Verifică fișierul" }).click();
-    await expect(page.locator("[data-problem]")).toHaveText("Alege mai întâi un fișier.");
-    await page.locator("#stock-activation-file").setInputFiles({
-      name: "raport.xls",
-      mimeType: "application/vnd.ms-excel",
-      buffer: Buffer.from("Gestiune;Cod;U.M.;Stoc final\nA;B;C;1\n"),
-    });
-    await page.getByRole("button", { name: "Verifică fișierul" }).click();
-    await expect(page.locator("[data-problem]")).toContainText("nu este un registru Excel");
-    await expect(page.locator("[data-counters]")).toHaveCount(0);
-  });
-
-  test("drepturi: cer products.write ȘI inventory.write; legătura din import apare doar cu ambele", async ({
-    page,
-    request,
-    baseURL,
-    browser,
-  }) => {
-    failOnNativeDialog(page);
-    await createE2eRole("e2e-stoc-doar-inventar", [
-      "admin.access",
-      "inventory.read",
-      "inventory.write",
-    ]);
-    await createE2eRole("e2e-stoc-doar-produse", [
-      "admin.access",
-      "inventory.read",
-      "products.read",
-      "products.write",
-    ]);
-    const onlyInventory = await createAccount(request, baseURL as string, "e2e-stoc-doar-inventar");
-    await login(page, onlyInventory, "/admin/produse/stoc/import");
-    await expect(page.locator("#stock-import-file")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Pornește gestionarea stocului" })).toHaveCount(0);
-    await page.goto("/admin/produse/stoc/pornire");
-    await expect(page).toHaveURL(/\/admin\/acces-interzis/);
-    const forced = await page.request.post("/api/admin/stock-activations?mode=preview", {
-      headers: { origin: baseURL as string },
-      data: "x",
-    });
-    expect(forced.status()).toBe(403);
-
-    const other = await browser.newContext({ baseURL: baseURL as string });
-    try {
-      const onlyProducts = await createAccount(request, baseURL as string, "e2e-stoc-doar-produse");
-      const productsPage = await other.newPage();
-      await login(productsPage, onlyProducts, "/admin/produse/stoc/pornire");
-      await expect(productsPage).toHaveURL(/\/admin\/acces-interzis/);
-      const forcedProducts = await productsPage.request.post(
-        "/api/admin/stock-activations?mode=preview",
-        { headers: { origin: baseURL as string }, data: "x" },
-      );
-      expect(forcedProducts.status()).toBe(403);
-    } finally {
-      await other.close();
-    }
-  });
-
-  test("anonim: trimis la autentificare; ruta refuză cu 401", async ({
-    page,
-    request,
-    baseURL,
-  }) => {
-    await page.goto("/admin/produse/stoc/pornire");
-    await expect(page).toHaveURL(/\/autentificare/);
-    const res = await request.post(`${baseURL}/api/admin/stock-activations?mode=preview`, {
-      headers: { origin: baseURL as string, "x-forwarded-for": uniqueClientIp() },
-      data: "x",
-    });
-    expect(res.status()).toBe(401);
   });
 });

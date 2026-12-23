@@ -86,7 +86,7 @@ Un test de arhitectură respinge o migrare nouă cu `DROP`, `TRUNCATE` sau `DELE
 Dacă în rădăcina proiectului există un fișier numit `STOP.txt` (necomis, în `.gitignore`), Claude Code termină pasul curent, comite, notează starea și se oprește. Utilizatorul îl poate crea de oriunde (acces la distanță). Claude Code verifică fișierul la începutul fiecărui pas.
 
 ### 6.5 Ce nu se face niciodată
-`--force`, `reset --hard` pe ramuri publicate, scrieri pe orice bază în afară de cele de dezvoltare și de test, parole în comenzi sau în conversație, secrete în loguri, audit-log oprit manual, date reale (WooCommerce, SmartBill, `local-data/`) comise, tipărite sau folosite ca fixture-uri.
+`--force`, `reset --hard` pe ramuri publicate, scrieri pe orice bază în afară de cele de dezvoltare și de test, parole în comenzi sau în conversație, secrete în loguri, audit-log oprit manual, date reale (WooCommerce, Oblio, `local-data/`) comise, tipărite sau folosite ca fixture-uri.
 
 ## 7. Verificare pe niveluri de risc
 

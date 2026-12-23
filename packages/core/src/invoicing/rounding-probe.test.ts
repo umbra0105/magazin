@@ -8,7 +8,7 @@ import {
 } from "./rounding-probe";
 
 /**
- * Comenzile de probă pentru verificarea rotunjirii în SmartBill: cifrele așteptate sunt cele din docs/06 și docs/09 §2, iar raportul
+ * Comenzile de probă pentru verificarea rotunjirii în Oblio: cifrele așteptate sunt cele din docs/06 și docs/09 §2, iar raportul
  * spune clar «identic» sau «diferență de N bani». Logică pură; nu se contactează niciun serviciu.
  */
 describe("comenzile de probă", () => {
@@ -95,9 +95,25 @@ describe("raportul", () => {
     const plural = renderProbeReport([result(0, probes[0]!.totalMinor - 2)]);
     expect(plural.text).toContain("DIFERENȚĂ de 2 bani");
     expect(renderProbeReport([result(0, null)]).allIdentical).toBe(false);
-    const failed = renderProbeReport([result(0, null, "SmartBill a refuzat documentul")]);
+    const failed = renderProbeReport([result(0, null, "Oblio a refuzat documentul")]);
     expect(failed.allIdentical).toBe(false);
     expect(failed.text).toContain("NU s-a putut emite documentul");
+  });
+
+  it("proforme fără total citit: nu spune «identic», cere comparația cu ochiul, cu linkul când PDF-ul lipsește", () => {
+    const { text, allIdentical } = renderProbeReport(
+      probes.map((_, i) => ({
+        ...result(i, null),
+        pdfPath: null,
+        viewUrl: `https://www.oblio.eu/proba-${i + 1}`,
+      })),
+    );
+    expect(allIdentical).toBe(false);
+    expect(text).toContain("DE COMPARAT DE TINE");
+    expect(text).toContain("compară cu ochiul");
+    expect(text).toContain("https://www.oblio.eu/proba-2");
+    expect(text).not.toContain("IDENTIC");
+    expect(text).not.toContain("documente neemise");
   });
 
   it("fără niciun rezultat nu se poate trece drept «identic»", () => {

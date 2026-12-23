@@ -74,7 +74,7 @@ Altfel la noi: fază separată (`09-preturi-si-parteneri.md`), cu cont de parten
 - Efectele secundare la COMPLETED (puncte, factură) sunt într-un singur serviciu de „efecte la finalizare", apelat și din admin, și din livrarea automată.
 
 Preluăm: un singur punct de efecte la finalizare, idempotență pe numărul de factură.
-Altfel la noi: SmartBill e integrarea principală (`05-integrari-romania.md`); regulile de rotunjire și TVA așteaptă răspunsurile din `INTREBARI-CONTABIL.md`.
+Altfel la noi: Oblio e integrarea de facturare (`05-integrari-romania.md`); regulile de rotunjire și TVA așteaptă răspunsurile din `INTREBARI-CONTABIL.md`.
 
 ### 2.6 Coș abandonat
 
@@ -108,7 +108,7 @@ Constatări de curățat înainte de orice import:
 | # | Constatare | Efect / regulă |
 |---|---|---|
 | 1 | **15 produse au prețul > 100.000 RON** (de ex. două produse „Spa" cu zeci de milioane, o pompă de căldură cu ~4,5 milioane). Pare o eroare de scară (unitate sau factor), nu un preț real. | **Nu se importă nicio valoare din coloana `price` fără confirmarea utilizatorului**; prețurile reale se iau din sursa lui de adevăr. |
-| 2 | 83 de produse „out of stock", 1.244 „in stock" | Stocul real vine din SmartBill (Faza 5), nu din export. |
+| 2 | 83 de produse „out of stock", 1.244 „in stock" | Stocul real vine din Oblio, nu din export. |
 | 3 | 198 de produse au `salePrice` | Reducerile se modelează ca promoții, nu ca preț suprascris. |
 | 4 | **5 SKU-uri duplicate** | SKU unic la noi: se rezolvă manual înainte de import. |
 | 5 | 42 de produse fără brand, 29 fără categorie | De completat sau marcat. |

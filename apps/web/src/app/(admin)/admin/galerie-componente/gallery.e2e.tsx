@@ -73,7 +73,7 @@ function ToastButtons() {
           toast.notify({
             tone: "info",
             title: "Sincronizare în curs",
-            description: "Stocul din SmartBill se actualizează.",
+            description: "Stocul din Oblio se actualizează.",
           })
         }
       >
@@ -571,7 +571,7 @@ export function Gallery() {
             />
             <KpiCard
               tone="cyan"
-              label="Sincronizare SmartBill"
+              label="Sincronizare Oblio"
               value={
                 <Badge variant="success" dot>
                   La zi

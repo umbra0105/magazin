@@ -13,7 +13,7 @@ Unde apare **(adăugată de Claude)**, întrebarea nu era în planul inițial: a
   la cerere** în magazinul online.
 - Se vând și produse **comandate la furnizor după comandă** („la comandă”), cu termen de livrare afișat; în comenzi mixte, livrarea se face
   **toată odată**.
-- Facturile le emite SmartBill; magazinul fizic, cel online și depozitul sunt în aceeași locație.
+- Facturile se emit prin Oblio; magazinul fizic, cel online și depozitul sunt în aceeași locație.
 
 **Cum răspunzi:** scrie sub fiecare întrebare, în „Răspuns”. „Nu e nevoie” sau „depinde de …” sunt răspunsuri bune.
 

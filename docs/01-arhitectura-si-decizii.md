@@ -52,7 +52,7 @@ Nu adăuga `tenantId`. Dar **ține tot accesul la date în `packages/core`**, î
 | Search | Postgres FTS + `pg_trgm` → Meilisearch peste ~5.000 produse | Meilisearch opțional, activabil din setări |
 | Plăți | **Netopia + EuPlătesc** | Confirmat |
 | Curieri | **Sameday + FAN Courier** | Confirmat |
-| Facturare | **SmartBill** (cu e-Factura); Oblio posibil mai târziu | Confirmat |
+| Facturare | **Oblio** (e-Factura se setează în contul Oblio) | Confirmat (2026-12-23; înlocuiește SmartBill) |
 | Erori | **Sentry** (opțional, DSN din setări) | |
 | Teste | **Vitest** + **Playwright** | |
 | Distribuție | **Docker Compose** | Vezi fișierul 08 |
@@ -115,7 +115,7 @@ ecom-package/
 | `NODE_ENV` | SMTP / provider email + expeditor |
 | `STORAGE_DRIVER` (local\|s3) + credențiale | Chei Netopia/EuPlătesc (criptate) |
 | `SENTRY_DSN` (opțional) | Chei Sameday/FAN (criptate) |
-| | Chei SmartBill (criptate) |
+| | Chei Oblio (criptate) |
 | | TVA (cota standard, implicit 21%), monedă, limbă, fus orar, țări permise la vânzare |
 | | Metode de plată și livrare active |
 | | Texte legale, meniuri, pagini |
@@ -196,4 +196,4 @@ Deciziile deja luate:
 - ✅ Fără prețuri ascunse: vizitatorul vede prețul complet
 - ✅ Grupuri de clienți cu trei tipuri de preț (standard, discount Fidel/VIP, cost + adaos Partener 1/2/3) — vezi `09`
 - ✅ **Fără modul B2B clasic** (fără liste de prețuri, tranșe, conturi de firmă multi-utilizator)
-- ✅ Integrări: Netopia / EuPlătesc · Sameday / FAN Courier · SmartBill (Oblio posibil mai târziu)
+- ✅ Integrări: Netopia / EuPlătesc · Sameday / FAN Courier · Oblio

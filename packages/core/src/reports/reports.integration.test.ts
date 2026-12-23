@@ -505,7 +505,8 @@ describe("TVA de raportat: sumele stocate pe facturi", () => {
     },
   ) {
     const lines = options.lines.map((l) => ({ ...l, total: l.net + l.tax }));
-    const sign = (kind: string) => (kind === "discount" || kind === "voucher" ? -1 : 1);
+    const sign = (kind: string) =>
+      kind === "discount" || kind === "voucher" || kind === "refund_offset" ? -1 : 1;
     const total = lines.reduce((s, l) => s + sign(l.kind) * l.total, 0);
     const tax = lines.reduce((s, l) => s + sign(l.kind) * l.tax, 0);
     const created = await h.tx.invoice.create({
@@ -536,7 +537,7 @@ describe("TVA de raportat: sumele stocate pe facturi", () => {
     await h.tx.invoiceLine.createMany({
       data: lines.map((l, i) => ({
         invoiceId: created.id,
-        ...(l.kind === "shipping"
+        ...(l.kind === "shipping" || l.kind === "refund" || l.kind === "refund_offset"
           ? {}
           : { orderLineId: orderLine.id, ...(l.kind === "product" ? { sku: orderLine.sku } : {}) }),
         position: i + 1,
@@ -587,6 +588,31 @@ describe("TVA de raportat: sumele stocate pe facturi", () => {
       // paritate: TVA pe cote = TVA din antetele facturilor, la ban
       expect(report.table.totals?.["vat"]).toBe(report.documentTaxMinor);
       expect(report.documentTaxMinor).toBe(2_100 + 210 + 450 - 105 - 420);
+    });
+  });
+
+  it("rambursarea parțială și stornoul de rest: banii deja stornați nu se scad a doua oară", async () => {
+    await harness(async (h) => {
+      const a = await order(h, { placedAt: day(5) });
+      const parent = await invoice(h, a, {
+        lines: [{ kind: "product", net: 10_000, tax: 2_100, bps: 2100 }],
+      });
+      const storno = { kind: "storno", parentId: parent.id, issuedAt: day(15) };
+      await invoice(h, a, {
+        ...storno,
+        lines: [{ kind: "refund", net: 1_000, tax: 210, bps: 2100 }],
+      });
+      await invoice(h, a, {
+        ...storno,
+        lines: [
+          { kind: "product", net: 10_000, tax: 2_100, bps: 2100 },
+          { kind: "refund_offset", net: 1_000, tax: 210, bps: 2100 },
+        ],
+      });
+      const report = await vatReport(h.tx, FINANCIAL, { period: PERIOD });
+      // factura stornată integral: nimic de raportat
+      expect(report.table.rows[0]).toMatchObject({ base: 0, vat: 0, total: 0 });
+      expect(report.documentTaxMinor).toBe(0);
     });
   });
 });

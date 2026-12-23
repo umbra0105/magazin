@@ -19,13 +19,15 @@ const SOURCE_DIRS = [
 
 /** Poarta: verifică permisiunea. */
 const GATE = "packages/core/src/admin/admin-writes.ts";
-/** Scriu setări, dar niciodată chei de securitate: magazinul lor, seed-urile și importul de stoc. */
+/** Scriu setări, dar niciodată chei de securitate: magazinul lor, seed-urile și citirea stocului. */
 const OTHER_WRITERS = [
   "packages/core/src/settings/prisma-store.ts",
   "packages/core/src/seed/base-seed.ts",
   "packages/core/src/loyalty/store-loyalty.ts",
   "packages/core/src/vouchers/store-vouchers.ts",
-  "apps/web/src/lib/stock-imports.ts",
+  // citirea stocului din Oblio: scrie doar rânduri de stare `stockState.oblio.*` (ultima citire; modul DEMO, doar în dezvoltare)
+  "packages/core/src/inventory/oblio-stock-state.ts",
+  "packages/core/src/invoicing/oblio-stock-runtime.ts",
   // starea asistentului /install (Faza 18c): scrie doar chei de sistem `install.*` (tipul nu permite altele)
   "packages/core/src/install/state.ts",
   // starea checklistului «Primii pași» (Faza 18d): scrie doar chei de sistem `onboarding.*`, doar Owner, cu audit
@@ -95,7 +97,7 @@ describe("scrierile de setări trec prin poarta cu permisiune", () => {
         { path: "apps/web/src/lib/x.ts", content: "getSettings().set(key, value);" },
         { path: "apps/web/src/lib/y.ts", content: "await db.setting.update({});" },
         {
-          path: "apps/web/src/lib/stock-imports.ts",
+          path: "packages/core/src/inventory/oblio-stock-state.ts",
           content: 'settings.set("auth.trustedProxyHops", 1);',
         },
       ]),

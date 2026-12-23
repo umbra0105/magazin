@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { INVOICING_PROVIDERS, can, listInvoiceQuantityWarnings } from "@ecom/core";
+import {
+  INVOICING_PROVIDERS,
+  can,
+  listInvoiceQuantityWarnings,
+  readOblioStockSettings,
+} from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { formatQuantity, quantityFromTicks } from "@ecom/shared";
 import { Section } from "@ecom/ui";
@@ -10,6 +15,7 @@ import {
   type InvoicingCardDto,
 } from "@/components/admin/invoicing/invoicing-settings";
 import { InvoicingTextsForm } from "@/components/admin/invoicing/invoicing-texts-form";
+import { OblioAccount } from "@/components/admin/invoicing/oblio-account";
 import { requireAdmin } from "@/lib/admin-page";
 import { formatDateTime } from "@/lib/format-date";
 import { getInvoicingConfig } from "@/lib/invoicing";
@@ -36,6 +42,11 @@ export default async function InvoicingSettingsPage() {
     getSettings().getGroup("regional"),
   ]);
   const canWrite = can(subject, "invoices.configure");
+  // alegerea salvată și dacă are efect (descărcarea cere ca din gestiune să se și citească stocul)
+  const [{ discharge }, effectiveDischarge] = await Promise.all([
+    readOblioStockSettings(getDb()),
+    config.dischargeManagement(),
+  ]);
   const warnings = await listInvoiceQuantityWarnings(getDb(), { limit: 30 });
 
   const cards: InvoicingCardDto[] = states.map((state) => ({
@@ -83,6 +94,14 @@ export default async function InvoicingSettingsPage() {
           <InvoicingCard key={card.code} carrier={card} canWrite={canWrite} />
         ))}
       </div>
+      <Section id="invoicing-oblio" title={m.oblio.title}>
+        <OblioAccount
+          canWrite={canWrite}
+          values={cards.find((card) => card.code === "oblio")?.values ?? {}}
+          discharge={discharge}
+          dischargeNotRead={discharge !== null && effectiveDischarge === null}
+        />
+      </Section>
       <Section id="invoicing-quantity" title={m.quantity.title}>
         <p className="text-body text-ink-secondary">{m.quantity.help}</p>
         {warnings.rows.length === 0 ? (
@@ -116,6 +135,8 @@ export default async function InvoicingSettingsPage() {
             couponDiscountLabel: invoicing.couponDiscountLabel,
             couponAndPointsLabel: invoicing.couponAndPointsLabel,
             voucherUseLabel: invoicing.voucherUseLabel,
+            refundLabel: invoicing.refundLabel,
+            refundOffsetLabel: invoicing.refundOffsetLabel,
             serviceUnit: invoicing.serviceUnit,
             unitNames: formatUnitNames(invoicing.unitNames),
             sendEmailByProvider: invoicing.sendEmailByProvider,

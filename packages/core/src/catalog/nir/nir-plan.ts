@@ -18,7 +18,7 @@ import {
  *  - «Cost unitar» = cost NET (fără TVA), rotunjit O SINGURĂ DATĂ, half-up, la bani; 0, negativ sau nenumeric = rând invalid;
  *  - pe același cod câștigă data cea mai recentă; la aceeași dată, ultimul rând din fișier (intrările multiple din aceeași zi se
  *    raportează ca informație);
- *  - unitate diferită (varianta ținută în SmartBill pe pași sau cu raport, prețul variantei pe pas, sau unitatea din fișier nu e a
+ *  - unitate diferită (varianta ținută în Oblio pe pași sau cu raport, prețul variantei pe pas, sau unitatea din fișier nu e a
  *    variantei): rândul se SARE și se raportează; nu se ghicește nicio conversie;
  *  - actualizarea reală (cu «doar dacă data e STRICT mai nouă») o face depozitul, atomic; aici se estimează după datele curente.
  *
@@ -30,11 +30,11 @@ export interface NirVariant {
   sku: string;
   /** Data intrării curente (`costPriceDate`), ca zi calendaristică `aaaa-ll-zz`; `null` = fără preț NIR. */
   currentDate: string | null;
-  /** Cum ține SmartBill stocul: doar «same_unit» e sigur pentru cost. */
+  /** Cum ține Oblio stocul: doar «same_unit» e sigur pentru cost. */
   smartbillMode: "same_unit" | "steps" | "ratio";
   /** Prețul variantei e pe unitate (`unit`) sau pe pas (`step`). */
   priceBasis: "unit" | "step";
-  /** Unitatea variantei în SmartBill (numele din setarea variantei sau al unității de măsură). */
+  /** Unitatea variantei în Oblio (numele din setarea variantei sau al unității de măsură). */
   expectedUnit: string;
 }
 
@@ -233,7 +233,7 @@ export function planNirImport(input: PlanNirInput): NirPlan {
         code,
         fileUnit: row.unit,
         reason:
-          "varianta e ținută în SmartBill pe pași sau cu raport de conversie: de verificat manual",
+          "varianta e ținută în Oblio pe pași sau cu raport de conversie: de verificat manual",
       });
       continue;
     }
@@ -243,7 +243,7 @@ export function planNirImport(input: PlanNirInput): NirPlan {
         code,
         fileUnit: row.unit,
         reason:
-          "prețul variantei e pe pas, iar costul din fișier e pe unitatea SmartBill: de verificat manual",
+          "prețul variantei e pe pas, iar costul din fișier e pe unitatea Oblio: de verificat manual",
       });
       continue;
     }

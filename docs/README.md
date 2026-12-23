@@ -5,7 +5,7 @@ Plan complet de arhitectură, liste, TODO și prompturi pentru Claude Code.
 **Model:** pachet instalabil — o instalare = un magazin, branding 100% din panoul de admin.
 **Piață:** România. **Nișă:** echipamente și accesorii pentru piscine. **Produse:** fizice + digitale (tutoriale video).
 **Prețuri:** un preț public unic, **cu TVA inclus (21%, o singură cotă)**, identic pentru toți. Trei tipuri de grup: *standard*; *Client fidel/VIP* (același preț minus 5% / 7%); *Partener 1/2/3* (preț de achiziție + adaos 12% / 17% / 21%, plafonat la prețul public). Procentele sunt editabile din admin. Niciun preț nu se ascunde. Vânzare doar în România.
-**Integrări:** Netopia + EuPlătesc · wootPRO (Sameday doar prin el) · SmartBill (se înlocuiește cu Oblio) · Bunny Stream (nefolosit: fără video) · ~~eMAG (ulterior)~~ **anulat (decizia utilizatorului, 2026-12-17)**.
+**Integrări:** Netopia + EuPlătesc · wootPRO (Sameday doar prin el) · Oblio (facturare și stoc) · Bunny Stream (nefolosit: fără video) · ~~eMAG (ulterior)~~ **anulat (decizia utilizatorului, 2026-12-17)**.
 
 ## Fișiere
 

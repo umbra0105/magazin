@@ -156,7 +156,7 @@ Dacă adminul setează un plafon procentual, se aplică și acela (cel mai restr
 - **«La promoție»** pentru `earnOnDiscountedItems` = linia cu preț promoțional aplicat.
 - **Cumpărătorul comenzii** pentru puncte e `Order.loyaltyCustomerId`, pus la plasare doar pentru cumpărătorul autentificat; o comandă de oaspete legată ulterior de un cont nu aduce puncte. Valoarea punctului, rata și tratamentul TVA se păstrează pe comandă.
 - **Interfață:** cursorul de puncte e la pasul de plată din checkout (maximul depinde de transport); coșul arată doar câte puncte se pot folosi. Pagina de produs cere textul pe loc, în afara cache-ului. Motivul ajustărilor manuale nu se arată clientului.
-- **Factura SmartBill:** rândul de reducere se trimite ca serviciu cu cantitate negativă. Formatul NU e documentat de furnizor și e probat doar pe răspunsuri simulate; se verifică în contul SmartBill înainte de lansare.
+- **Factura:** rândul de reducere se trimite ca serviciu cu cantitate negativă. Formatul NU e documentat de furnizor și e probat doar pe răspunsuri simulate; se verifică în contul Oblio înainte de lansare.
 - **De confirmat cu contabilul:** TVA pe reducere calculat pe fiecare rând (exemplu: produs 100,00 lei cu reducere 33,33 lei → TVA 11,58 lei).
 
 ---
@@ -260,4 +260,4 @@ Textul complet, numerotat D1–D22, e în `06` Faza 15c. Ce diferă de §1–§6
 - **Codul:** 16 caractere aleatorii din 32 de simboluri (plus prefix opțional); apare doar în emailul destinatarului și la «Arată codul» (permisiune proprie, audit fără cod). Nu intră în loguri, audit, adrese, coada de emailuri sau ciorna din browser. Încercările de coduri greșite sunt limitate pe IP și pe sesiune.
 - **Puncte sau voucher:** pe aceeași comandă una singură; punctele de primit se calculează pe banii plătiți pentru produse. Combinația e amânată.
 - **Cu funcția oprită sau `taxMode` gol** voucherele nu se pot cumpăra și nu se pot folosi; crearea celor deja plătite, expirarea, eliberările și restituirile merg în continuare.
-- **De confirmat înainte de LIVE:** tratamentul fiscal (în scris, de contabil), formatul rândului negativ și al facturii cu total 0,00 în SmartBill real (probate doar pe răspunsuri simulate) și textul bifei de la cumpărare (avocat).
+- **De confirmat înainte de LIVE:** tratamentul fiscal (în scris, de contabil), formatul rândului negativ și al facturii cu total 0,00 în Oblio real (probate doar pe răspunsuri simulate) și textul bifei de la cumpărare (avocat).

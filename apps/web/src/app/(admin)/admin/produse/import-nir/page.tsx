@@ -23,7 +23,7 @@ const TONE = {
 } as const;
 
 /**
- * Importul prețurilor de achiziție (NIR) din SmartBill (Faza 15). Cere `products.cost.import`; previzualizarea, raportul și lista
+ * Importul prețurilor de achiziție (NIR) din fișier (Faza 15). Cere `products.cost.import`; previzualizarea, raportul și lista
  * importurilor cer și `products.cost.view` (conțin costuri). Fără acest drept, pagina spune ce lipsește și nu arată nimic.
  */
 export default async function NirImportPage() {

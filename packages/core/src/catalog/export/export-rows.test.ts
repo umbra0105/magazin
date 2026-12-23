@@ -11,7 +11,7 @@ import {
   type ExportVariantSale,
 } from "./export-rows";
 
-/** Produs la bucată: nimic setat (unitate «buc», pe unitate, un pas, fără conversie SmartBill). */
+/** Produs la bucată: nimic setat (unitate «buc», pe unitate, un pas, fără conversie Oblio). */
 const DEFAULT_SALE: ExportVariantSale = {
   unitSymbol: null,
   priceBasis: "unit",
@@ -162,9 +162,9 @@ describe("coloanele de vânzare (9b)", () => {
     expect(cell(row, "Pas de vânzare")).toBe("41,25");
     expect(cell(row, "Minim (pași)")).toBe("2");
     expect(cell(row, "Denumire pas")).toBe("rolă");
-    expect(cell(row, "Mod conversie SmartBill")).toBe("Raport");
-    expect(cell(row, "Unitate SmartBill")).toBe("rola");
-    expect(cell(row, "Raport SmartBill")).toBe("41,25");
+    expect(cell(row, "Mod conversie Oblio")).toBe("Raport");
+    expect(cell(row, "Unitate Oblio")).toBe("rola");
+    expect(cell(row, "Raport Oblio")).toBe("41,25");
     expect(cell(row, "Stare stoc")).toBe("");
     expect(cell(row, "Termen livrare (zile)")).toBe("7");
   });
@@ -177,9 +177,9 @@ describe("coloanele de vânzare (9b)", () => {
     for (const label of [
       "Minim (pași)",
       "Denumire pas",
-      "Mod conversie SmartBill",
-      "Unitate SmartBill",
-      "Raport SmartBill",
+      "Mod conversie Oblio",
+      "Unitate Oblio",
+      "Raport Oblio",
       "Stare stoc",
       "Termen livrare (zile)",
     ]) {
@@ -187,7 +187,7 @@ describe("coloanele de vânzare (9b)", () => {
     }
   });
 
-  it("baza «pe pas» și toate modurile SmartBill au etichete; starea apare doar la negestionate", () => {
+  it("baza «pe pas» și toate modurile Oblio au etichete; starea apare doar la negestionate", () => {
     const base = product.variants[0] as ExportProductData["variants"][number];
     const make = (sale: Partial<ExportVariantSale>): ExportProductData => ({
       ...product,
@@ -196,10 +196,10 @@ describe("coloanele de vânzare (9b)", () => {
     const read = (p: ExportProductData, label: string) =>
       cell(productRows(p, stamp).map((r) => r.map(cellToCsvText))[0], label);
     expect(read(make({ priceBasis: "step" }), "Baza prețului")).toBe("Pe pas");
-    expect(read(make({ smartbillMode: "same_unit" }), "Mod conversie SmartBill")).toBe(
+    expect(read(make({ smartbillMode: "same_unit" }), "Mod conversie Oblio")).toBe(
       "Aceeași unitate",
     );
-    expect(read(make({ smartbillMode: "steps" }), "Mod conversie SmartBill")).toBe("Pași");
+    expect(read(make({ smartbillMode: "steps" }), "Mod conversie Oblio")).toBe("Pași");
     for (const [status, label] of [
       ["instock", "În stoc"],
       ["outofstock", "Stoc epuizat"],

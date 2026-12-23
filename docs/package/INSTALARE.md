@@ -53,7 +53,7 @@ serverul are nevoie de un firewall de ieșire care să permită DOAR traficul de
 - Let's Encrypt: `acme-v02.api.letsencrypt.org` și `acme-staging-v02.api.letsencrypt.org`, pe 443 (Caddy);
 - plăți: `secure.mobilpay.ro` și `secure.sandbox.netopia-payments.com` (Netopia), `secure.euplatesc.ro` și `manager.euplatesc.ro` (EuPlătesc), doar ale furnizorului folosit;
 - curieri: `ws.woot.ro` (agregatorul wootPRO), doar dacă e folosit;
-- facturare: `ws.smartbill.ro` și `api.smartbill.ro` (SmartBill);
+- facturare și stoc: `www.oblio.eu` (Oblio);
 - verificarea CUI: `webservicesp.anaf.ro` (ANAF);
 - email: serverul SMTP ales în «Setări» → «Email», pe portul lui (587 sau 465);
 - opțional: DSN-ul Sentry (gazda din DSN), `video.bunnycdn.com` și `iframe.mediadelivery.net` (video), gazdele puse în «Setări» pentru importul de imagini din adrese.
@@ -95,7 +95,7 @@ Deschide `https://<domeniu>/install` imediat după `install.sh`. Cât nu există
 7. **Conținut:** ciornele paginilor legale (rămân nepublicate; consultă un avocat), meniurile implicite și, dacă bifezi, date demo (se șterg din «Setări» → «Date demo»).
 8. **Administrator:** contul Owner. După el instalarea se închide definitiv: `/install` dă 404.
 
-**Ce NU face asistentul:** nu cere și nu arată parole de bază de date, nu rulează migrații (le rulează serviciul `migrate` al pachetului), nu configurează plăți, curieri sau SmartBill (se fac după, în administrare), nu afișează `APP_KEY`.
+**Ce NU face asistentul:** nu cere și nu arată parole de bază de date, nu rulează migrații (le rulează serviciul `migrate` al pachetului), nu configurează plăți, curieri sau facturarea Oblio (se fac după, în administrare), nu afișează `APP_KEY`.
 
 După finalizare poți șterge linia `INSTALL_CODE` din `docker/.env`.
 

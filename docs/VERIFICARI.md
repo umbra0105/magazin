@@ -39,6 +39,73 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza Oblio — facturi, storno și stoc prin Oblio
+
+**Amânată pentru luna de test** (decizia utilizatorului, 2026-12-23): faza s-a îmbinat fără verificare manuală; niciun pas nu e făcut.
+
+**Pornire (PowerShell, în folderul proiectului).** Are o migrație. Oprește întâi serverul de dezvoltare și workerul (Ctrl+C în terminalele lor), apoi, pe rând:
+
+```powershell
+npm.cmd run db:backup
+```
+
+```powershell
+cd X:\360\magazin\packages\db
+```
+
+```powershell
+npm.cmd run db:deploy
+```
+
+```powershell
+cd X:\360\magazin
+```
+
+```powershell
+$env:ECOM_DEMO_PAYMENTS = "1"; npm.cmd run dev:web
+```
+
+Într-un al doilea terminal (workerul emite facturile și citește stocul automat):
+
+```powershell
+$env:ECOM_DEMO_PAYMENTS = "1"; npm.cmd run worker
+```
+
+Adresa: `http://localhost:3000`.
+
+Sunt **două** migrații, amândouă aplicate de `db:deploy`.
+
+⚠️ Stocul DEMO **înlocuiește cantitățile** tuturor produselor cu stoc urmărit cu numere inventate. Fă pașii 5–9 doar pe baza de dezvoltare, cu produse de probă.
+
+### Acum, cu DEMO (fără cont Oblio)
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | Ca proprietar: «Setări» → «Facturare». Rezultat: apar cardurile «Oblio» (cu «Încă netestat cu un cont real») și «DEMO»; nicăieri nu apare «SmartBill». | Dacă ai timp | de verificat în luna de probă |
+| 2 | La cardul Oblio completează un email și o cheie inventate, salvează, apoi «Treci în LIVE». Rezultat: e refuzat («adaptorul nu a fost încă testat cu un cont real») și rămâne «Mod test». Cheia nu se mai afișează după salvare. | Esențial | de verificat în luna de probă |
+| 3 | La cardul DEMO bifează «Furnizor activ», salvează, apoi alege-l la «Furnizor». Plasează o comandă de probă cu ramburs. Rezultat: în comandă, la «Facturare», apare în scurt timp factura emisă, marcată «SIMULAT», cu PDF. | Dacă ai timp | de verificat în luna de probă |
+| 4 | În aceeași comandă stornează factura din panoul «Facturare». Rezultat: apare un singur storno, cu aceeași sumă ca factura; butonul nu mai permite încă unul. | Esențial | de verificat în luna de probă |
+| 5 | «Stoc» → «Stoc din Oblio» → «Pornește stocul DEMO» → «Sincronizează acum». Rezultat: apare bannerul «cantitățile sunt inventate», ora ultimei citiri, câte produse au primit stoc și lista «Fără stoc din Oblio», cu cel puțin un produs. | Dacă ai timp | de verificat în luna de probă |
+| 6 | La produsul din lista «Fără stoc din Oblio», uită-te în pagina «Stoc». Rezultat: are cantitatea dinainte, **nu zero**. | Esențial | de verificat în luna de probă |
+| 7 | «Imită: Oblio nu răspunde» → «Sincronizează acum». Rezultat: mesaj că citirea a eșuat; cantitățile din pagina «Stoc» au rămas cele de la pasul 5; în vitrină produsele se pot cumpăra în continuare. | Esențial | de verificat în luna de probă |
+| 8 | «Imită: au trecut orele fără citire». Rezultat: apare alerta (în jurnal și în email), o singură dată; a doua apăsare spune că nu e nicio alertă nouă. | Dacă ai timp | de verificat în luna de probă |
+| 9 | «Oprește DEMO». Rezultat: bannerul dispare. Cantitățile rămân cele inventate până le corectezi din «Stoc». | Dacă ai timp | de verificat în luna de probă |
+| 10 | «Catalog» → «Produse» → «Export» în CSV; deschide fișierul cu dublu-click în Excel. Rezultat: coloane separate, diacritice corecte, coloanele se numesc «Mod conversie Oblio», «Unitate Oblio», «Raport Oblio». | Dacă ai timp | de verificat în luna de probă |
+| 15 | Cu DEMO activ la facturare: plasează o comandă cu cardul DEMO (plata reușită), așteaptă factura, apoi «Comenzi» → «Plăți» (sau din comandă) rambursează o parte mică, fără retur. Rezultat: la «Facturare» apare un storno doar pe suma rambursată; factura rămâne. | Esențial | de verificat în luna de probă |
+| 16 | În aceeași comandă stornează factura din panoul «Facturare». Rezultat: apare un al doilea storno pe **restul** sumei (factura minus ce ai rambursat); cele două stornouri adunate dau exact totalul facturii. | Esențial | de verificat în luna de probă |
+| 17 | La o altă comandă facturată, rambursează **toată** suma dintr-o singură dată. Rezultat: un singur storno, pe totalul facturii. | Esențial | de verificat în luna de probă |
+| 18 | «Setări» → «Facturare» → «Texte și unități pe factură». Rezultat: apar «Denumirea rambursării parțiale» și «Denumirea sumei deja rambursate»; schimbă una, salvează și vezi că rămâne. | Dacă ai timp | de verificat în luna de probă |
+
+### Mai târziu, cu un cont Oblio real (de test)
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 11 | «Setări» → «Facturare»: pune emailul, cheia API (din contul Oblio → Setări → Date cont), CIF-ul, seriile de factură și de proformă și numele cotei de TVA; rămâi în «Mod test», apasă testul conexiunii. | Esențial | de verificat în luna de probă (cu cont real) |
+| 12 | Rulează verificarea rotunjirii, cu proforme, după `docs/FACTURARE-VERIFICARE-ROTUNJIRE.md`. Rezultat: la fiecare comandă de probă, totalul și TVA-ul din Oblio sunt identice cu cele din raport. | Esențial | de verificat în luna de probă (cu cont real) |
+| 13 | «Stoc» → «Stoc din Oblio» → citește și bifează gestiunile; rulează `npm.cmd run facturare:citeste-oblio -- --citeste` și compară cum apar un produs cu stoc zero, unul fără stoc și un serviciu. | Esențial | de verificat în luna de probă (cu cont real) |
+| 14 | Emite o factură reală de probă pentru o comandă mică, verifică în Oblio totalul, TVA-ul, încasarea și descărcarea de gestiune, apoi stornează-o. Verifică și că factura ajunge în SPV (e-Factura din setările contului). | Esențial | de verificat în luna de probă (cu cont real) |
+| 19 | Pe o factură de probă care a descărcat stocul: rambursează o parte, apoi anulează comanda. Verifică în Oblio că stornoul de rest are rândul «Deja rambursat», totalul corect și că **marfa a revenit în gestiune**. | Esențial | de verificat în luna de probă (cu cont real) |
+
 ## Mini-faza `woot` — wootPRO singurul curier integrat
 
 **Pornire (PowerShell, în folderul proiectului).** Nu are migrație. Oprește serverul de dezvoltare (Ctrl+C în terminalul lui) și workerul, dacă îl rulezi separat, apoi pornește-l din nou (codul din nucleu s-a schimbat):

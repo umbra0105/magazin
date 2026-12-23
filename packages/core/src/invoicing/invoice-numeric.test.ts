@@ -18,7 +18,7 @@ import {
 /**
  * Cele 20 de cazuri numerice ale Fazei 13 (docs/06): total încasat = total factură, la 1 ban; TVA factură = suma TVA-urilor pe
  * linii. Cazurile trec prin MOTORUL DE PREȚURI real și prin `computeOrderTotals` (aceleași funcții ca la checkout), apoi prin
- * construirea facturii și prin furnizorul DEMO, care respinge orice diferență. Rezultatul nu spune nimic despre SmartBill real:
+ * construirea facturii și prin furnizorul DEMO, care respinge orice diferență. Rezultatul nu spune nimic despre Oblio real:
  * verificarea în contul lor e pasul separat al utilizatorului (`scripts/facturare/verifica-rotunjirea.mjs`).
  */
 const NOW = new Date("2026-06-01T10:00:00.000Z");
@@ -133,6 +133,7 @@ async function emit(s: Scenario) {
     payment: null,
     fromProforma: null,
     sendEmail: false,
+    idempotencyKey: "doc-test",
   };
   const issued = await provider.issueInvoice(request);
   return { order, draft, issued, lineTotals };
@@ -401,6 +402,7 @@ describe("garda: factura nu se emite cu alt număr decât cel încasat", () => {
         payment: null,
         fromProforma: null,
         sendEmail: false,
+        idempotencyKey: "doc-test",
       }),
     ).rejects.toMatchObject({ code: "INVOICE_TOTAL_MISMATCH" });
   });
@@ -499,6 +501,7 @@ describe("storno parțial: suma stornourilor unei linii = totalul liniei, la 1 b
       payment: null,
       fromProforma: null,
       sendEmail: false,
+      idempotencyKey: "doc-test",
     });
     expect(issued.totalMinor).toBe(-24_690);
     expect(issued.taxMinor).toBe(-4_285);

@@ -125,15 +125,17 @@ test.describe("datele firmei", () => {
 });
 
 test.describe("configurarea facturării", () => {
-  test("DEMO apare cu garda de dezvoltare, se alege și se activează; LIVE la SmartBill e refuzat de server", async ({
+  test("DEMO apare cu garda de dezvoltare, se alege și se activează; LIVE la Oblio e refuzat de server", async ({
     page,
   }) => {
     await login(page, owner, "/admin/setari/facturare");
     await expect(page.getByRole("heading", { name: "Facturare", level: 1 })).toBeVisible();
-    const smartbill = page.locator('[data-invoicing-provider="smartbill"]');
-    await expect(smartbill).toContainText("Încă netestat cu un cont real");
-    // cheile nu se afișează niciodată după salvare: câmpul de token e de tip parolă
-    await expect(smartbill.getByLabel(/Token API/)).toHaveAttribute("type", "password");
+    const oblio = page.locator('[data-invoicing-provider="oblio"]');
+    await expect(oblio).toContainText("Încă netestat cu un cont real");
+    // SmartBill a fost scos: nu mai are card
+    await expect(page.locator('[data-invoicing-provider="smartbill"]')).toHaveCount(0);
+    // cheile nu se afișează niciodată după salvare: câmpul de cheie e de tip parolă
+    await expect(oblio.getByLabel(/Cheia API/)).toHaveAttribute("type", "password");
 
     // DEMO: se alege și se activează
     const demo = page.locator('[data-invoicing-provider="demo"]');
@@ -148,21 +150,21 @@ test.describe("configurarea facturării", () => {
     await expect(page.getByText("Alegerea a fost salvată.")).toBeVisible();
     expect(await readE2eSetting("invoicing.provider")).toBe("demo");
 
-    // SmartBill: date fictive; trecerea în LIVE e refuzată pe server (nu s-a testat cu un cont real)
-    await smartbill.getByLabel(/Email-ul contului SmartBill/).fill("cont@exemplu.invalid");
-    await smartbill.getByLabel(/Token API/).fill("token-fals-de-test");
-    await smartbill.getByLabel(/CIF-ul firmei/).fill("RO12345678");
-    await smartbill.getByLabel(/Seria facturilor/).fill("FCT");
-    await smartbill.getByLabel(/Seria proformelor/).fill("PRF");
-    await smartbill.getByLabel(/Numele cotei de TVA/).fill("Normala");
-    await smartbill.getByRole("button", { name: "Salvează", exact: true }).click();
-    await expect(smartbill.getByText("Salvat.", { exact: true }).first()).toBeVisible();
-    await smartbill.getByRole("button", { name: "Treci în LIVE" }).click();
+    // Oblio: date fictive; trecerea în LIVE e refuzată pe server (nu s-a testat cu un cont real)
+    await oblio.getByLabel(/Email-ul contului Oblio/).fill("cont@exemplu.invalid");
+    await oblio.getByLabel(/Cheia API/).fill("cheie-falsa-de-test");
+    await oblio.getByLabel(/CIF-ul firmei/).fill("RO12345678");
+    await oblio.getByLabel(/Seria facturilor/).fill("FCT");
+    await oblio.getByLabel(/Seria proformelor/).fill("PRF");
+    await oblio.getByLabel(/Numele cotei de TVA/).fill("Normala");
+    await oblio.getByRole("button", { name: "Salvează", exact: true }).click();
+    await expect(oblio.getByText("Salvat.", { exact: true }).first()).toBeVisible();
+    await oblio.getByRole("button", { name: "Treci în LIVE" }).click();
     await page.getByRole("button", { name: "Da, treci în LIVE" }).click();
     await expect(
-      smartbill.getByRole("alert").filter({ hasText: "nu a fost încă testat cu un cont real" }),
+      oblio.getByRole("alert").filter({ hasText: "nu a fost încă testat cu un cont real" }),
     ).toBeVisible();
-    await expect(smartbill).toContainText("Mod test");
+    await expect(oblio).toContainText("Mod test");
   });
 });
 
@@ -268,7 +270,7 @@ test.describe("comandă cu ramburs și ridicare, cu facturare activă", () => {
     expect(body.startsWith("%PDF")).toBe(true);
     expect(body).toContain("SIMULAT");
 
-    // e-Factura se poate marca manual (SmartBill nu o expune prin API)
+    // e-Factura se poate marca manual (magazinul nu o trimite și nu o citește)
     await doc.getByLabel("Marchează e-Factura ca").selectOption({ label: "Validată" });
     await doc.getByRole("button", { name: "Salvează starea" }).click();
     await expect(page.getByText("Starea e-Factura a fost salvată.")).toBeVisible();

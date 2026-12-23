@@ -2,7 +2,7 @@
  * Utilitar DOAR pentru dezvoltare (nu face parte din pachetul distribuit; se mută odată cu celelalte scripturi dev-only la
  * Faza 21): creează produse FICTIVE de stoc, ca să încerci ecranul `/admin/produse/stoc`: cele 6 produse-model din plan (țeavă,
  * liner, bisulfat, furtun, mozaic, abachi cu 4 variante) plus cazurile speciale (stoc mic, «La comandă», negestionat,
- * digital) și o poză SmartBill pentru banner.
+ * digital) și o poză Oblio pentru banner.
  *
  *   npm.cmd run dev:seed-stock                  # creează (idempotent: dacă există, nu face nimic); poza e de acum 3 ore
  *   npm.cmd run dev:seed-stock -- --poza=veche  # poza e de acum 30 de ore (banner roșu)
@@ -325,8 +325,8 @@ async function seed(): Promise<void> {
   console.log(`Au fost create ${PRODUCTS.length} produse de stoc fictive (adresa demo-stoc-…).`);
   console.log(
     takenAt
-      ? `Sincronizare SmartBill: ultima actualizare acum ${snapshotAgeHours} ore (${takenAt.toISOString()}).`
-      : "Fără nicio poză SmartBill.",
+      ? `Sincronizare Oblio: ultima actualizare acum ${snapshotAgeHours} ore (${takenAt.toISOString()}).`
+      : "Fără nicio poză Oblio.",
   );
   console.log(
     "Deschide /admin/produse/stoc. Șterge-le cu `npm.cmd run dev:seed-stock -- --remove`.",

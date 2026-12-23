@@ -3,7 +3,7 @@ import type { Db } from "../db-tx";
 
 /** Setările facturării (`invoicing.*`), citite direct din tabelă, cu valorile implicite din registru pentru cheile lipsă. */
 export interface InvoicingSettings {
-  provider: "" | "smartbill" | "demo";
+  provider: "" | "oblio" | "demo";
   unitNames: Record<string, string>;
   shippingLabel: string;
   codFeeLabel: string;
@@ -11,6 +11,8 @@ export interface InvoicingSettings {
   couponDiscountLabel: string;
   couponAndPointsLabel: string;
   voucherUseLabel: string;
+  refundLabel: string;
+  refundOffsetLabel: string;
   serviceUnit: string;
   sendEmailByProvider: boolean;
   maxAttempts: number;

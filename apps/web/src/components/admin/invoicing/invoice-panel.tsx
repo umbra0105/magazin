@@ -156,7 +156,7 @@ export function StatusBadges({ doc }: { doc: InvoiceDocDto }) {
 
 /**
  * Panoul «Facturare» din detaliul comenzii: documentele (proformă, factură, storno), cu starea, jurnalul și liniile lor; «Emite
- * factura acum», «Stornează factura», «Reîncearcă» și marcarea manuală a stării e-Factura (SmartBill nu o expune prin API).
+ * factura acum», «Stornează factura», «Reîncearcă» și marcarea manuală a stării e-Factura (magazinul nu o trimite și nu o citește).
  */
 export function InvoicePanel({
   orderId,

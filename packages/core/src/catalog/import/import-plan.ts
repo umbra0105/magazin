@@ -70,7 +70,7 @@ export interface ExistingVariant {
   lengthMm: number | null;
   widthMm: number | null;
   heightMm: number | null;
-  /** Configurarea de vânzare actuală (unitate, bază, pas, minim, conversie SmartBill, stare, termen). */
+  /** Configurarea de vânzare actuală (unitate, bază, pas, minim, conversie Oblio, stare, termen). */
   sale: ExistingSale;
   product: {
     title: string;

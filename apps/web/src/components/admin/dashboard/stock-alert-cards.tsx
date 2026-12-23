@@ -9,7 +9,7 @@ import { StockHealth } from "../inventory/stock-parts";
 const m = getMessages().admin.dashboard.stock;
 
 /**
- * Cardurile de stoc din Panou (docs/17 §4.4): «Stoc mic», «Doar rest nevandabil» și «Sincronizare SmartBill» ca carduri de
+ * Cardurile de stoc din Panou (docs/17 §4.4): «Stoc mic», «Doar rest nevandabil» și «Sincronizare Oblio» ca carduri de
  * indicator, fiecare o legătură spre vederea «Stoc mic» (sau spre pagina Stoc, pentru sincronizare), și dedesubt bara de stoc
  * segmentată. Se afișează doar cu `inventory.read`: pagina Panou nici nu citește stocul fără acest drept. Starea nu stă în culoarea
  * fundalului: «Sincronizare» are pastilă cu cuvântul (La zi / Neactualizat / Neimportat), «Stoc mic» are cifra și explicația.

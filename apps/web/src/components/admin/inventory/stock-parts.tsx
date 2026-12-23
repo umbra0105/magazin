@@ -24,7 +24,7 @@ import { PageSizeSelect } from "./page-size-select";
 
 const m = getMessages().admin.inventory;
 
-/** Banner-ul «Sincronizare SmartBill»: pastila stării (La zi / Neactualizat / Neimportat) și explicația. Alertă când nu s-a importat nimic. */
+/** Banner-ul «Sincronizare Oblio»: pastila stării (La zi / Neactualizat / Neimportat) și explicația. Alertă când nu s-a importat nimic. */
 export function FreshnessBanner({ freshness }: { freshness: WarehouseFreshness | null }) {
   const view = snapshotView(freshness);
   return (

@@ -317,7 +317,7 @@ describe("expirarea rezervărilor", () => {
   });
 });
 
-describe("prospețimea pozei SmartBill", () => {
+describe("prospețimea pozei Oblio", () => {
   async function alertRows(h: Harness) {
     return h.audit.for(h.ctx.warehouseId);
   }
@@ -640,7 +640,7 @@ describe("curățarea cererilor «Anunță-mă când revine»", () => {
   });
 });
 
-describe("emailul alertei «sincronizarea SmartBill e neactualizată» (Faza 11)", () => {
+describe("emailul alertei «sincronizarea Oblio e neactualizată» (Faza 11)", () => {
   const TEMPLATE = "internal.stock_sync_stale";
   let seq = 0;
 

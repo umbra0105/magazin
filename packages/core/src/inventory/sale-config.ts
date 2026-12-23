@@ -2,7 +2,7 @@ import { QUANTITY_FACTOR, QuantityError, assertSaleStep, formatQuantity } from "
 import type { Quantity } from "@ecom/shared";
 
 /**
- * Validarea configurării de vânzare (unitate, pas, conversie SmartBill): funcții PURE, fără acces la date. Serviciul
+ * Validarea configurării de vânzare (unitate, pas, conversie Oblio): funcții PURE, fără acces la date. Serviciul
  * de produse le cheamă cu valorile EFECTIVE (varianta, apoi produsul, apoi o unitate) și transformă problemele în
  * `ValidationError` cu calea câmpului, ca formularul să arate mesajul sub câmpul greșit.
  */
@@ -36,9 +36,9 @@ export interface SaleConfigInput {
 }
 
 /**
- * Orice comandă valabilă (n × pas) se convertește EXACT în unitatea SmartBill, cu cantitatea SmartBill de cel mult
+ * Orice comandă valabilă (n × pas) se convertește EXACT în unitatea Oblio, cu cantitatea Oblio de cel mult
  * 4 zecimale, ⇔ pasul convertit e exact (n = 1; multiplii urmează). `ratio` = zecimi de miime din unitatea noastră
- * într-o unitate SmartBill.
+ * într-o unitate Oblio.
  */
 export function smartbillConversionExact(step: bigint, ratio: number): boolean {
   return ratio > 0 && (step * QUANTITY_FACTOR) % BigInt(ratio) === 0n;
@@ -66,19 +66,19 @@ export function checkSaleConfig(input: SaleConfigInput): SaleConfigIssue[] {
     if (input.smartbillRatio === null || input.smartbillRatio <= 0) {
       issues.push({
         path: "smartbillRatio",
-        message: "Raportul față de unitatea SmartBill trebuie să fie un număr mai mare ca zero.",
+        message: "Raportul față de unitatea Oblio trebuie să fie un număr mai mare ca zero.",
       });
     } else if (!smartbillConversionExact(input.step, input.smartbillRatio)) {
       const ratioText = formatQuantity(BigInt(input.smartbillRatio) as Quantity);
       issues.push({
         path: "smartbillRatio",
-        message: `Cu pasul ${stepText} și raportul ${ratioText}, o comandă nu se convertește exact în unitatea SmartBill (ar rezulta cantități cu mai mult de 4 zecimale). Alege un raport care împarte exact pasul.`,
+        message: `Cu pasul ${stepText} și raportul ${ratioText}, o comandă nu se convertește exact în unitatea Oblio (ar rezulta cantități cu mai mult de 4 zecimale). Alege un raport care împarte exact pasul.`,
       });
     }
   } else if (input.smartbillRatio !== null) {
     issues.push({
       path: "smartbillRatio",
-      message: "Raportul se folosește doar când stocul SmartBill e ținut «cu raport».",
+      message: "Raportul se folosește doar când stocul Oblio e ținut «cu raport».",
     });
   }
   return issues;

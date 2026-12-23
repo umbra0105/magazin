@@ -212,3 +212,60 @@ describe("mai mulți lucrători", () => {
     expect(new Set(provider.cancelled.map((c) => c.number)).size).toBe(6);
   });
 });
+
+describe("sarcina de emitere livrată de mai multe ori (processById)", () => {
+  /** O proformă emisă și anularea ei, în starea cerută: sarcina de emitere cea mai scurtă care trece prin furnizor. */
+  async function cancellation(extra: { status?: string; lastErrorCode?: string } = {}) {
+    const orderId = await newOrder("bank_transfer");
+    const proforma = await pool.invoice.create({
+      data: {
+        orderId,
+        kind: "proforma",
+        docKey: "proforma",
+        totalMinor: 10_000,
+        taxMinor: 1_735,
+        status: "issued",
+        provider: "demo",
+        simulated: true,
+        series: "DEMO",
+        number: `P-${randomUUID().slice(0, 8)}`,
+        providerRef: "demo-bis",
+        issuedAt: new Date(),
+      },
+    });
+    const storno = await pool.invoice.create({
+      data: {
+        orderId,
+        kind: "storno",
+        docKey: "storno:proforma",
+        parentId: proforma.id,
+        totalMinor: 10_000,
+        taxMinor: 1_735,
+        ...extra,
+      },
+    });
+    return storno.id;
+  }
+
+  it("un document în coadă e emis o singură dată; unul eșuat (rezultat nesigur) nu se emite din nou", async () => {
+    await ensureProviderSetting();
+    const provider = new CountingProvider({ env });
+    const source = {
+      active: async () => "demo" as const,
+      provider: async () => provider as InvoiceProvider,
+    };
+    const workers = [0, 1, 2, 3].map(() => new InvoiceService({ db: pool, source }));
+
+    const queued = await cancellation();
+    const results = await Promise.all(workers.map((w) => w.processById(queued)));
+    expect(results.filter((r) => r !== "ignored")).toEqual(["issued"]);
+    expect(provider.cancelled).toHaveLength(1);
+
+    const failed = await cancellation({
+      status: "failed",
+      lastErrorCode: "INVOICE_PROVIDER_TIMEOUT",
+    });
+    expect(await workers[0]!.processById(failed)).toBe("ignored");
+    expect(provider.cancelled).toHaveLength(1);
+  });
+});

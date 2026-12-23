@@ -293,9 +293,9 @@ describe("exportul de produse pe baza reală", () => {
         "Pas de vânzare",
         "Minim (pași)",
         "Denumire pas",
-        "Mod conversie SmartBill",
-        "Unitate SmartBill",
-        "Raport SmartBill",
+        "Mod conversie Oblio",
+        "Unitate Oblio",
+        "Raport Oblio",
         "Stare stoc",
         "Termen livrare (zile)",
       ]);
@@ -528,7 +528,7 @@ describe("exportul de produse pe baza reală", () => {
     });
   });
 
-  it("dus-întors cu configurare de vânzare reală: unitate, pas, suprascrieri pe variantă, conversie SmartBill, negestionat, digital → tot «neschimbat», iar celulele exportate sunt cele efective", async () => {
+  it("dus-întors cu configurare de vânzare reală: unitate, pas, suprascrieri pe variantă, conversie Oblio, negestionat, digital → tot «neschimbat», iar celulele exportate sunt cele efective", async () => {
     await withExport(async ({ tx, exporter, importer, as, tag }) => {
       const manager = await as("manager");
       const mp = await tx.measureUnit.create({
@@ -561,7 +561,7 @@ describe("exportul de produse pe baza reală", () => {
         tx.productVariant.create({
           data: { productId, sku, price: 8_735, position, isDefault: position === 0, ...data },
         });
-      // P1: liner (unitate și pas pe produs, denumire), a doua variantă cu pasul ei; conversie SmartBill pe prima
+      // P1: liner (unitate și pas pe produs, denumire), a doua variantă cu pasul ei; conversie Oblio pe prima
       const p1 = await product("P1", {
         measureUnitId: mp.id,
         saleStep: 412_500,
@@ -605,9 +605,9 @@ describe("exportul de produse pe baza reală", () => {
       expect(at(`P1B-${tag}`, "Pas de vânzare")).toBe("82,5");
       expect(at(`P1B-${tag}`, "Minim (pași)")).toBe("2");
       expect(at(`P1A-${tag}`, "Denumire pas")).toBe("rolă");
-      expect(at(`P1A-${tag}`, "Mod conversie SmartBill")).toBe("Raport");
-      expect(at(`P1A-${tag}`, "Raport SmartBill")).toBe("41,25");
-      expect(at(`P1B-${tag}`, "Mod conversie SmartBill")).toBe("");
+      expect(at(`P1A-${tag}`, "Mod conversie Oblio")).toBe("Raport");
+      expect(at(`P1A-${tag}`, "Raport Oblio")).toBe("41,25");
+      expect(at(`P1B-${tag}`, "Mod conversie Oblio")).toBe("");
       expect(at(`P1A-${tag}`, "Termen livrare (zile)")).toBe("9");
       expect(at(`P1A-${tag}`, "Stare stoc")).toBe("");
       expect(at(`P2A-${tag}`, "Baza prețului")).toBe("Pe pas");

@@ -14,7 +14,7 @@ import { MeasureUnitService } from "./measure-unit-service";
 import { createPrismaMeasureUnitStore } from "./measure-unit-store";
 
 /**
- * Faza 5, punctul 3: configurarea de vânzare (unitate, bază de preț, pas, minim, conversie SmartBill) validată în
+ * Faza 5, punctul 3: configurarea de vânzare (unitate, bază de preț, pas, minim, conversie Oblio) validată în
  * serviciu, pe baza reală. Cele 6 produse ale proprietarului sunt cazurile de lucru.
  */
 const db = getDb();
@@ -340,8 +340,8 @@ describe("varianta: pas propriu (abachi 1,5 / 1,8 / 2,1 / 2,6 ml) și moștenire
   });
 });
 
-describe("conversia SmartBill: orice comandă valabilă se convertește exact", () => {
-  it("liner: rola de 41,25 mp, 1 rolă SmartBill = 41,25 mp, acceptată", async () => {
+describe("conversia Oblio: orice comandă valabilă se convertește exact", () => {
+  it("liner: rola de 41,25 mp, 1 rolă Oblio = 41,25 mp, acceptată", async () => {
     await withServices(async ({ products, units, as, unit, newProduct }) => {
       const manager = await as("manager");
       const mp = await unit("mp");

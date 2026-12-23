@@ -9,8 +9,8 @@
  *  - «La comandă» plătit în avans: la plată, ca orice comandă plătită;
  *  - anulare după emitere / refuz de ramburs / rambursare TOTALĂ: STORNO total; anulare cu doar proformă: proforma se anulează;
  *    anulare cu documentul încă în coadă: nu se mai emite.
- * O rambursare PARȚIALĂ de bani nu stornează nimic (documentul la rambursarea parțială = întrebarea #14 din INTREBARI-CONTABIL,
- * 🟡): stornoul parțial se cere explicit, pe produse (retur parțial, Faza 14).
+ * O rambursare PARȚIALĂ de bani fără retur se stornează cu o singură linie, din tranzacția care o confirmă (`partial-storno.ts`,
+ * decizia 2026-12-23), nu de aici: evenimentul nu spune de unde vin banii. Returul stornează pe produse (Faza 14).
  */
 /** `voucher` (Faza 15c): comanda acoperită integral de un voucher cadou; facturată la plasare, odată cu «plata confirmată». */
 export type InvoicePaymentMethod = "cod" | "bank_transfer" | "card" | "voucher";
@@ -66,7 +66,7 @@ export function invoiceActionsFor(eventType: string, facts: InvoiceOrderFacts): 
   }
 }
 
-/** Tipul de încasare trecut pe factură la emitere (SmartBill: lista fixă de tipuri), după metoda de plată; ramburs: neîncasat încă. */
+/** Tipul de încasare trecut pe factură la emitere (lista fixă de tipuri a programului de facturare), după metoda de plată; ramburs: neîncasat încă. */
 export function invoicePaymentType(
   method: InvoicePaymentMethod,
 ): "Card online" | "Ordin plata" | null {

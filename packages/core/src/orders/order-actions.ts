@@ -12,8 +12,8 @@ import { addOrderEvent, lockOrder, transitionOrder } from "./order-service";
  *
  * ANULAREA unei comenzi PLĂTITE nu rambursează nimic automat (invariantul «niciun ban fără stare»): comanda devine «anulată», plata
  * rămâne «plătită» și intră în «necesită atenție» (`order_cancelled_paid`) până la rambursare; cere o decizie explicită
- * (`acknowledgePaid`). Stocul: rezervarea se eliberează, angajarea deschisă se eliberează (cea deja oglindită în SmartBill nu se
- * atinge: revine prin stornoul din SmartBill). Emailul «comandă anulată» pleacă din regula eveniment → email.
+ * (`acknowledgePaid`). Stocul: rezervarea se eliberează, angajarea deschisă se eliberează (cea deja oglindită în Oblio nu se
+ * atinge: revine prin stornoul din Oblio). Emailul «comandă anulată» pleacă din regula eveniment → email.
  */
 export const CANCEL_REASON_MIN = 3;
 export const CANCEL_REASON_MAX = 300;

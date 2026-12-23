@@ -1,11 +1,17 @@
 import { loadEnv } from "@ecom/config";
 import {
   AuditService,
+  InvoicingConfigService,
+  RedisOblioLimiter,
   SettingsService,
   StockMaintenance,
   createPrismaAuditStore,
+  createOblioStockSync,
   createPrismaSettingsStore,
+  isOblioStockSyncConfigured,
+  readDemoGuardEnv,
   type CheckSnapshotFreshnessResult,
+  type OblioSyncResult,
   type ExpireReservationsResult,
   type PurgeBackInStockResult,
 } from "@ecom/core";
@@ -29,7 +35,8 @@ import {
  * |-----------------------------|--------------------------------|-------------------------------------------------------------|
  * | `stock-expire-reservations` | la 60 de secunde               | eliberează rezervările cu termenul trecut (card, transfer)   |
  * | `stock-back-in-stock`      | la 60 de secunde               | pune în coadă emailul «Anunță-mă» al variantelor revenite    |
- * | `stock-snapshot-freshness`  | la 15 minute                   | alertă în audit când poza SmartBill e veche; memento la 24 h |
+ * | `stock-oblio-sync`          | la 15 minute (setare)          | citește stocul din Oblio și îl aplică (toată lista sau nimic) |
+ * | `stock-snapshot-freshness`  | la 15 minute                   | alertă când nu s-a mai reușit o citire; memento la 24 h      |
  * | `stock-alerts-cleanup`      | zilnic la 03:30, ora magazinului | șterge cererile «Anunță-mă» vechi (GDPR)                    |
  *
  * Toate sunt de sistem (fără utilizator, deci nimic de reverificat la permisiuni), idempotente și sigure la mai multe
@@ -45,6 +52,7 @@ export const STOCK_JOB_SCHEDULES = {
 
 export type StockJobName =
   | "stock-expire-reservations"
+  | "stock-oblio-sync"
   | "stock-snapshot-freshness"
   | "stock-alerts-cleanup"
   | "stock-back-in-stock";
@@ -106,7 +114,15 @@ export interface StockJobsMaintenance {
   purgeBackInStockAlerts(options: { retentionDays: number }): Promise<PurgeBackInStockResult>;
 }
 
+/** Citirea stocului din Oblio, cum o vede jobul (și ce se înlocuiește în teste). */
+export interface OblioStockJob {
+  /** Există de unde citi? Fără asta nu are rost nici alerta de stoc neactualizat. */
+  isConfigured(): Promise<boolean>;
+  run(): Promise<OblioSyncResult>;
+}
+
 export interface StockJobsSettings {
+  oblioSyncMinutes: number;
   snapshotStaleHours: number;
   backInStockRetentionDays: number;
   timeZone: string;
@@ -115,6 +131,8 @@ export interface StockJobsSettings {
 export interface StockJobDefinition {
   name: StockJobName;
   schedule: ScheduleSource;
+  /** Prima rulare după pornire; implicit cea comună. */
+  initialDelayMs?: number;
   run: () => Promise<unknown>;
   summarize?: (result: unknown) => object | null;
 }
@@ -122,13 +140,34 @@ export interface StockJobDefinition {
 export interface BuildStockJobsOptions {
   maintenance: StockJobsMaintenance;
   backInStock: BackInStockDispatcher;
+  oblio?: OblioStockJob;
   readSettings: () => Promise<StockJobsSettings>;
   logger: PeriodicJobLogger;
 }
 
 export function buildStockJobs(options: BuildStockJobsOptions): StockJobDefinition[] {
-  const { maintenance, readSettings, backInStock } = options;
+  const { maintenance, readSettings, backInStock, oblio } = options;
+  const sync: StockJobDefinition[] = oblio
+    ? [
+        {
+          name: "stock-oblio-sync",
+          schedule: async (): Promise<JobSchedule> => ({
+            everyMs: (await readSettings()).oblioSyncMinutes * 60_000,
+          }),
+          // înaintea primei verificări de prospețime
+          initialDelayMs: 10_000,
+          run: () => oblio.run(),
+          summarize: (result) => {
+            const r = result as OblioSyncResult;
+            if (r.status === "not_configured") return null;
+            if (r.status === "applied") return { status: r.status, ...r.counters };
+            return r.status === "failed" ? { status: r.status, message: r.message } : null;
+          },
+        },
+      ]
+    : [];
   return [
+    ...sync,
     {
       name: "stock-expire-reservations",
       schedule: STOCK_JOB_SCHEDULES.expireReservations,
@@ -144,6 +183,9 @@ export function buildStockJobs(options: BuildStockJobsOptions): StockJobDefiniti
       name: "stock-snapshot-freshness",
       schedule: STOCK_JOB_SCHEDULES.snapshotFreshness,
       run: async () => {
+        if (oblio && !(await oblio.isConfigured())) {
+          return { checked: 0, alerts: 0, recoveries: 0, reminders: 0, skipped: false };
+        }
         const settings = await readSettings();
         return maintenance.checkSnapshotFreshness({ staleHours: settings.snapshotStaleHours });
       },
@@ -204,7 +246,7 @@ export function startStockJobs(
       run: definition.run,
       ...(definition.summarize && { summarize: definition.summarize }),
       logger: options.logger,
-      initialDelayMs: options.initialDelayMs ?? 30_000,
+      initialDelayMs: definition.initialDelayMs ?? options.initialDelayMs ?? 30_000,
     }),
   );
   return {
@@ -238,16 +280,29 @@ export function createStockJobsFromEnv() {
       settings.getGroup("regional"),
     ]);
     return {
+      oblioSyncMinutes: inventory.oblioSyncMinutes,
       snapshotStaleHours: inventory.snapshotStaleHours,
       backInStockRetentionDays: inventory.backInStockRetentionDays,
       timeZone: regional.timezone,
     };
   };
   const logger = getLogger();
+  const guard = readDemoGuardEnv();
+  const config = new InvoicingConfigService({
+    db,
+    appKey: env.APP_KEY,
+    env: guard,
+    limiter: new RedisOblioLimiter(redis),
+  });
+  const oblioSync = createOblioStockSync({ db, env: guard, config, redis });
+  const oblio: OblioStockJob = {
+    isConfigured: () => isOblioStockSyncConfigured({ db, env: guard, config }),
+    run: () => oblioSync.run(null),
+  };
   return {
     maintenance,
     readSettings,
-    definitions: buildStockJobs({ maintenance, readSettings, backInStock, logger }),
+    definitions: buildStockJobs({ maintenance, readSettings, backInStock, oblio, logger }),
     logger,
     close() {
       redis.disconnect();

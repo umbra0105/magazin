@@ -147,7 +147,7 @@ const TABLES: TableScreen[] = [
     columns: {
       primary: ["Nume", "Simbol", "Stare", "Acțiuni"],
       secondary: ["Cod", "Zecimale"],
-      tertiary: ["Nume în SmartBill"],
+      tertiary: ["Nume în Oblio"],
       detail: ["Folosită de"],
     },
     actions: [/^Editează unitatea/, /^(Dezactivează|Activează) unitatea/],

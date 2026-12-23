@@ -68,7 +68,7 @@ export interface EditorVariant {
   isDefault: boolean;
   weightGrams: number | null;
   manufacturerPartNumber: string | null;
-  /** Unitate, bază de preț, pas și minim proprii (`null` = moștenește de la produs) și conversia SmartBill. */
+  /** Unitate, bază de preț, pas și minim proprii (`null` = moștenește de la produs) și conversia Oblio. */
   measureUnitId: string | null;
   priceBasis: string | null;
   saleStep: number | null;

@@ -14,8 +14,8 @@ import { decodeUtf16le, encodeUtf16le, head } from "../packages/core/test/utf-16
 import { createAccount, login, type Account } from "./support/card-flow";
 
 /**
- * Importul prețurilor de achiziție (NIR) din exportul SmartBill «mișcări produse» (Faza 15), din browser, cu un fișier SINTETIC
- * (coduri inventate pe tag, costuri inventate; fișierul real SmartBill nu intră în teste): previzualizare fără scriere (dry-run) →
+ * Importul prețurilor de achiziție (NIR) din exportul Oblio «mișcări produse» (Faza 15), din browser, cu un fișier SINTETIC
+ * (coduri inventate pe tag, costuri inventate; fișierul real Oblio nu intră în teste): previzualizare fără scriere (dry-run) →
  * confirmare → procesare în fundal → raport descărcat (CSV pentru Excel: UTF-16LE cu BOM, TAB, fără linia de separator, diacritice
  * corecte). Repetarea aceluiași fișier nu schimbă nimic; o dată mai veche e «neschimbat»; un cod inexistent apare la «coduri necunoscute».
  * Filtrul «fără preț NIR». Permisiuni: fără `products.cost.import` nu se vede ecranul, iar rutele refuză pe server.

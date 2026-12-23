@@ -499,7 +499,11 @@ export async function refundReturn(
             orderId: head.orderId,
             kind: "storno",
             status: { not: "skipped" },
-            NOT: { docKey: { in: ["storno:total", "storno:proforma"] } },
+            // stornourile rambursărilor de bani nu se numără: restul le scade singur
+            NOT: [
+              { docKey: { in: ["storno:total", "storno:proforma"] } },
+              { docKey: { startsWith: "storno:refund-" } },
+            ],
           },
         });
         if (partials > 0) {

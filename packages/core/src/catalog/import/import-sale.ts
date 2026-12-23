@@ -11,7 +11,7 @@ import { foldText, importField, type ImportFieldKey } from "./import-fields";
 
 /**
  * Coloanele de vânzare ale importului (Faza 5, punctul 9b): unitate de măsură, baza prețului, pas, minim, denumirea pasului,
- * conversia SmartBill, starea stocului și termenul de livrare. Funcții PURE, fără acces la date: citesc textul din celule și îl
+ * conversia Oblio, starea stocului și termenul de livrare. Funcții PURE, fără acces la date: citesc textul din celule și îl
  * transformă în valori exacte (pasul și raportul trec doar prin `Quantity`, fără `float`); mesajele sunt în română și numesc
  * câmpul. Decizia «pe produs sau pe variantă» și verificările pe configurația EFECTIVĂ sunt în planificator (vezi mai jos).
  */
@@ -365,7 +365,7 @@ const ONE_UNIT = Number(QUANTITY_FACTOR);
 export interface SaleDecision {
   /** Coloanele produsului care se schimbă (se adaugă la `productPatch` al rândului) */
   productPatch: Record<string, unknown>;
-  /** Coloanele variantei (suprascrieri și conversie SmartBill) */
+  /** Coloanele variantei (suprascrieri și conversie Oblio) */
   variantPatch: Record<string, unknown>;
   /** Etichetele câmpurilor care se schimbă (pentru raport) */
   changed: string[];
@@ -397,7 +397,7 @@ function emptyDecision(): SaleDecision {
   return { productPatch: {}, variantPatch: {}, changed: [], warnings: [], errors: [] };
 }
 
-/** Conversia SmartBill după rând: modul, raportul și numele unității, coerente (CHECK: «una setată, una nulă»). */
+/** Conversia Oblio după rând: modul, raportul și numele unității, coerente (CHECK: «una setată, una nulă»). */
 function nextSmartbill(
   current: ExistingSale["variant"],
   given: SaleValues,
@@ -428,7 +428,7 @@ function nextSmartbill(
   return { mode, ratio, name, touched, error };
 }
 
-/** Verifică configurația FINALĂ (zecimalele unității, pasul, conversia SmartBill) și întoarce mesajele. */
+/** Verifică configurația FINALĂ (zecimalele unității, pasul, conversia Oblio) și întoarce mesajele. */
 function checkFinal(
   units: readonly ImportUnit[],
   unitId: string | null,
@@ -518,7 +518,7 @@ function decide<T>(
 
 /**
  * Planul coloanelor de vânzare pentru rândurile care vizează variante ale ACELUIAȘI produs existent. Regula «pe produs sau pe
- * variantă», denumirea pasului și termenul (pe produs), conversia SmartBill (pe variantă), «Stare stoc» doar la negestionate,
+ * variantă», denumirea pasului și termenul (pe produs), conversia Oblio (pe variantă), «Stare stoc» doar la negestionate,
  * apoi verificarea configurației finale (zecimalele unității, pasul, raportul exact). Pură: nu citește nimic din bază.
  */
 export function planExistingSale(
@@ -635,7 +635,7 @@ export function planExistingSale(
       d.productPatch["leadTimeDays"] = v.leadTimeDays;
       d.changed.push(label("leadTimeDays"));
     }
-    // pe variantă: conversia SmartBill
+    // pe variantă: conversia Oblio
     const sb = nextSmartbill(row.sale.variant, v);
     if (sb.error) d.errors.push(sb.error);
     const current = row.sale.variant;
@@ -680,7 +680,7 @@ export interface NewSalePlan {
 }
 
 /**
- * Un produs NOU (o singură variantă): valorile merg pe produs, conversia SmartBill pe variantă. Importul creează produsele
+ * Un produs NOU (o singură variantă): valorile merg pe produs, conversia Oblio pe variantă. Importul creează produsele
  * NEGESTIONATE (`manageStock = false`, explicit): inventarul îl face utilizatorul; «Stare stoc» se aplică direct.
  */
 export function planNewSale(sale: SaleValues, units: readonly ImportUnit[]): NewSalePlan {

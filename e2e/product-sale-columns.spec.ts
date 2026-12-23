@@ -14,7 +14,7 @@ import { uniqueClientIp } from "./support/client-ip";
 import { expectResponseOk } from "./support/diagnostics";
 
 /**
- * Faza 5, punctul 9b, în browser: coloanele noi la import și export (unitate, bază, pas, minim, denumire, conversie SmartBill,
+ * Faza 5, punctul 9b, în browser: coloanele noi la import și export (unitate, bază, pas, minim, denumire, conversie Oblio,
  * stare stoc, termen). Exportul: CSV pentru Excel (BOM UTF-16LE + TAB, antete în română, virgulă zecimală, fără cost); fișierul
  * exportat și reimportat = «neschimbat». Importul: regula «aceeași valoare la toate rândurile → pe produs; diferite → pe
  * variantă», «Stare stoc» doar la negestionate, produsele noi create NEGESTIONATE. Produsele de probă au adresa `e2e-stoc-…`.
@@ -102,8 +102,8 @@ const SKU = { liner: 0, abachiA: 1, abachiB: 2, cartus: 3, simplu: 4 } as const;
 const sku = (key: keyof typeof SKU) => skus[SKU[key]] as string;
 
 const NEW_COLUMNS =
-  "Unitate de măsură;Baza prețului;Pas de vânzare;Minim (pași);Denumire pas;Mod conversie SmartBill;" +
-  "Unitate SmartBill;Raport SmartBill;Stare stoc;Termen livrare (zile)";
+  "Unitate de măsură;Baza prețului;Pas de vânzare;Minim (pași);Denumire pas;Mod conversie Oblio;" +
+  "Unitate Oblio;Raport Oblio;Stare stoc;Termen livrare (zile)";
 
 /** Aceleași coloane, cu TAB: așa le scrie exportul (UTF-16LE + TAB). */
 const TAB_COLUMNS = NEW_COLUMNS.split(";").join("\t");
@@ -286,7 +286,7 @@ test.describe("import cu coloanele de vânzare", () => {
     await login(page, owner, "/admin/produse/import");
     const before = await readE2eSale(sku("liner"));
     const file = csvFile([
-      ["SKU", "Unitate de măsură", "Pas de vânzare", "Mod conversie SmartBill", "Raport SmartBill"],
+      ["SKU", "Unitate de măsură", "Pas de vânzare", "Mod conversie Oblio", "Raport Oblio"],
       [sku("simplu"), "litri neexistenți", "", "", ""],
       [sku("liner"), "", "2,033", "", ""],
       [sku("cartus"), "", "", "Raport", "0,3"],

@@ -15,10 +15,11 @@ import {
 } from "./invoice-draft";
 
 /**
- * Verificarea rotunjirii în contul SmartBill (punctul ⚠️ din docs/06, decizia 2026-11-22): cele 3 comenzi de probă cu linii zecimale,
+ * Verificarea rotunjirii în contul Oblio (punctul ⚠️ din docs/06, decizia 2026-11-22), cu PROFORME (fără document fiscal): cele 3 comenzi de probă cu linii zecimale,
  * calculate cu aceleași funcții exacte ca la facturare (o rotunjire pe linie, TVA din brutul liniei; prețuri întregi, fără reduceri, deci egale cu ce dă motorul de prețuri), și raportul «identic / diferență de N bani». Doar logică
  * pură (fără rețea, fără bază de date): scriptul `scripts/facturare/verifica-rotunjirea.ts` o folosește, dar îl pornește OMUL, într-un
- * cont de test; nicio rulare automată nu emite documente. Rezultatul NU dovedește nimic despre SmartBill până nu se rulează acolo.
+ * cont de test; nicio rulare automată nu emite documente. Oblio nu dă totalul unei proforme prin API, deci comparația o face omul pe
+ * PDF. Rezultatul NU dovedește nimic despre Oblio până nu se rulează acolo.
  */
 const RATE_BPS = 2100;
 
@@ -205,10 +206,12 @@ export interface ProbeResult {
   expectation: ProbeExpectation;
   /** SERIA și numărul documentului emis, sau `null` dacă emiterea a eșuat. */
   document: { series: string; number: string } | null;
-  /** Totalul citit de la SmartBill (bani), sau `null`. */
+  /** Totalul citit de la furnizor (bani), sau `null` (la proforme nu se poate citi). */
   providerTotalMinor: number | null;
-  /** Calea PDF-ului salvat, pentru compararea TVA-ului pe linii cu ochiul. */
+  /** Calea PDF-ului salvat, pentru comparația cu ochiul. */
   pdfPath: string | null;
+  /** Linkul documentului în Oblio, când PDF-ul nu s-a putut salva (îl vede doar cine rulează proba). */
+  viewUrl?: string | null;
   /** Eroarea (fără date personale) dacă emiterea a eșuat. */
   error: string | null;
 }
@@ -216,14 +219,16 @@ export interface ProbeResult {
 const qtyText = (ticks: bigint): string =>
   formatQuantity(quantityFromTicks(ticks), { maxDecimals: 2 });
 
-/** Raportul în limbaj simplu: ce a încasat magazinul, ce arată SmartBill, «identic» sau «diferență de N bani», și ce se verifică în PDF. */
+/** Raportul în limbaj simplu: ce a încasat magazinul, ce arată Oblio («identic», «diferență de N bani» sau de comparat) și ce se verifică. */
 export function renderProbeReport(results: readonly ProbeResult[]): {
   text: string;
   allIdentical: boolean;
 } {
   const out: string[] = [];
   let allIdentical = results.length > 0;
-  out.push("RAPORT: verificarea rotunjirii în contul SmartBill de test");
+  // o diferență dovedită sau un document neemis; un total necitit nu e nici una, nici alta
+  let broken = results.length === 0;
+  out.push("RAPORT: verificarea rotunjirii în contul Oblio de test (proforme)");
   out.push("=".repeat(60));
   for (const result of results) {
     const { expectation: e } = result;
@@ -240,32 +245,36 @@ export function renderProbeReport(results: readonly ProbeResult[]): {
     );
     if (result.error) {
       allIdentical = false;
+      broken = true;
       out.push(`NU s-a putut emite documentul: ${result.error}`);
       continue;
     }
     const total = compareMinor(e.totalMinor, result.providerTotalMinor);
     if (total.verdict !== "identic") allIdentical = false;
+    if (total.verdict === "diferență") broken = true;
     out.push(
       `Document emis: ${result.document ? `${result.document.series} ${result.document.number}` : "?"}`,
     );
     out.push(
-      `Total pe factura SmartBill: ${result.providerTotalMinor === null ? "necitit" : lei(result.providerTotalMinor)} → ${
+      `Total citit din Oblio: ${result.providerTotalMinor === null ? "nu se poate citi la proforme" : lei(result.providerTotalMinor)} → ${
         total.verdict === "identic"
           ? "IDENTIC"
           : total.verdict === "necitit"
-            ? "NECITIT (verifică în SmartBill)"
+            ? "DE COMPARAT DE TINE"
             : `DIFERENȚĂ de ${Math.abs(total.diffMinor ?? 0)} ${Math.abs(total.diffMinor ?? 0) === 1 ? "ban" : "bani"}`
       }`,
     );
     out.push(
-      `TVA și liniile: API-ul SmartBill nu le dă înapoi. Deschide PDF-ul (${result.pdfPath ?? "nesalvat"}) și compară fiecare linie și TVA-ul cu cifrele de mai sus; pe fiecare linie TVA trebuie să fie exact cel din paranteză, iar TVA total ${lei(e.taxMinor)}.`,
+      `Deschide documentul (${result.pdfPath ?? result.viewUrl ?? "din contul Oblio"}) și compară: fiecare linie și TVA-ul ei trebuie să fie exact cele de mai sus, TOTALUL ${lei(e.totalMinor)}, iar TVA total ${lei(e.taxMinor)}.`,
     );
   }
   out.push("");
   out.push(
-    allIdentical
-      ? "REZULTAT: totalurile sunt IDENTICE. Dacă și TVA-ul de pe PDF-uri coincide pe fiecare linie, poți confirma testul cu cont real în Setări → Facturare."
-      : "REZULTAT: există diferențe sau documente neemise. NU trece în LIVE. Trimite acest raport (fără chei) înainte de orice altceva.",
+    broken
+      ? "REZULTAT: există diferențe sau documente neemise. NU trece în LIVE. Trimite acest raport (fără chei) înainte de orice altceva."
+      : allIdentical
+        ? "REZULTAT: totalurile sunt IDENTICE. Dacă și TVA-ul de pe documente coincide pe fiecare linie, poți confirma testul cu cont real în Setări → Facturare."
+        : "REZULTAT: documentele s-au emis; compară cu ochiul totalul, liniile și TVA-ul de pe fiecare. Doar dacă toate coincid la ban poți confirma testul cu cont real; la orice diferență NU trece în LIVE.",
   );
   return { text: out.join("\n"), allIdentical };
 }
