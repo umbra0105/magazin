@@ -311,7 +311,7 @@ describe("findMultiWarehouseViolations pe fișiere sintetice (testul pică când
         content: `import { WarehouseService } from "./warehouse-service";`,
       },
       {
-        path: "packages/core/src/inventory/stock-report-import.ts",
+        path: "packages/core/src/inventory/oblio-stock-sync.ts",
         content: `import { createPrismaWarehouseStore } from "./warehouse-store";`,
       },
     ]);
@@ -336,7 +336,7 @@ describe("findMultiWarehouseViolations pe fișiere sintetice (testul pică când
         content: `await getDb().warehouse.update({ where: { id }, data: { name } });`,
       },
       {
-        path: "packages/core/src/inventory/stock-activation.ts",
+        path: "packages/core/src/inventory/oblio-stock-state.ts",
         content: `await tx.warehouse.create({ data });`,
       },
     ]);

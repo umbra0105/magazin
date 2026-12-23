@@ -5,15 +5,12 @@ import { describe, expect, it } from "vitest";
 import { GLOBAL_STATE_SPEC_FILES, globalStateSpecPattern } from "../support/e2e-projects";
 
 /**
- * Specurile E2E care calculează un plan pe TOT catalogul rulează singure, după restul suitei.
+ * Specurile E2E care rescriu stocul pe TOT catalogul rulează singure, după restul suitei.
  *
- * Importul «stoc la zi» și pornirea gestionării stocului arată un plan (previzualizare) și îl aplică după confirmare, iar
- * serverul refuză aplicarea dacă amprenta planului s-a schimbat (`STOCK_IMPORT_PLAN_CHANGED`). Amprenta cuprinde TOATE
- * variantele gestionate care lipsesc din fișier, cu stocul lor fizic: orice alt fișier E2E care, în paralel, creează sau
- * șterge un produs gestionat ori mișcă stoc în depozitul implicit o schimbă între previzualizare și aplicare. Incidentul CI
- * din 2026-11-06 (`stock.spec.ts:884`, «Fișierul, setările sau stocul s-au schimbat de la verificare»), reprodus local cu un
- * proces care mișcă stocul unei alte variante în timpul testului. De aceea aceste specuri stau într-un proiect Playwright
- * propriu, care pornește abia după ce proiectul principal s-a terminat (`dependencies`), nu printr-un timeout sau o reîncercare.
+ * «Sincronizează acum» (și stocul DEMO) rescrie cantitățile TUTUROR produselor gestionate din depozitul implicit: orice alt
+ * fișier E2E care, în paralel, verifică sau mișcă stoc ar vedea cantitățile schimbate sub el. De aceea specurile care o pornesc
+ * stau într-un proiect Playwright propriu, care pornește abia după ce proiectul principal s-a terminat (`dependencies`), nu
+ * printr-un timeout sau o reîncercare.
  *
  * Citește sursa ca text; `findGlobalStateViolations` e pură și testată pe intrări sintetice.
  */
@@ -25,9 +22,8 @@ export interface SpecFile {
   content: string;
 }
 
-/** Specul trimite un fișier de stoc la ecranele de import / pornire, deci aplică un plan calculat pe tot catalogul. */
-const WHOLE_CATALOG_PLAN =
-  /#stock-(?:import|activation)-file|\/admin\/produse\/stoc\/(?:import|pornire)\b/;
+/** Specul pornește o citire de stoc (sau stocul DEMO), care rescrie cantitățile pe tot catalogul. */
+const WHOLE_CATALOG_PLAN = /data-oblio-sync|Sincronizează acum|Pornește stocul DEMO/;
 
 export function findGlobalStateViolations(input: {
   specs: readonly SpecFile[];
@@ -39,7 +35,7 @@ export function findGlobalStateViolations(input: {
   for (const spec of input.specs) {
     if (WHOLE_CATALOG_PLAN.test(spec.content) && !input.isolated.includes(spec.name)) {
       problems.push(
-        `${spec.name}: aplică un plan calculat pe tot catalogul, dar nu e în GLOBAL_STATE_SPEC_FILES (ar rula în paralel cu alte specuri)`,
+        `${spec.name}: rescrie stocul pe tot catalogul, dar nu e în GLOBAL_STATE_SPEC_FILES (ar rula în paralel cu alte specuri)`,
       );
     }
   }
@@ -76,9 +72,9 @@ const GOOD_CONFIG = [
 ].join("\n");
 
 describe("specurile cu plan pe tot catalogul rulează izolat (cazuri sintetice)", () => {
-  const upload = 'await page.locator("#stock-import-file").setInputFiles(file);';
+  const upload = 'await page.locator("[data-oblio-sync]").click();';
 
-  it("prinde un spec care încarcă un fișier de stoc și nu e în lista izolată", () => {
+  it("prinde un spec care pornește o citire de stoc și nu e în lista izolată", () => {
     const problems = findGlobalStateViolations({
       specs: [spec("nou.spec.ts", upload)],
       isolated: [],
@@ -87,9 +83,9 @@ describe("specurile cu plan pe tot catalogul rulează izolat (cazuri sintetice)"
     expect(problems.join("\n")).toContain("nou.spec.ts");
   });
 
-  it("prinde și navigarea spre ecranul de pornire a gestionării", () => {
+  it("prinde și pornirea stocului DEMO", () => {
     const problems = findGlobalStateViolations({
-      specs: [spec("nou.spec.ts", 'await login(page, m, "/admin/produse/stoc/pornire");')],
+      specs: [spec("nou.spec.ts", 'await button(page, "Pornește stocul DEMO").click();')],
       isolated: [],
       config: GOOD_CONFIG,
     });

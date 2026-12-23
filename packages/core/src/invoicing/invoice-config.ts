@@ -16,7 +16,7 @@ import {
   type FetchLike,
   type OblioManagement,
 } from "@ecom/integrations";
-import { settingGroups } from "../settings/registry";
+import { readOblioStockSettings } from "./oblio-stock-runtime";
 import { IntegrationService } from "../integrations/integration-service";
 import { createPrismaIntegrationStore } from "../integrations/prisma-store";
 import type { InvoiceProviderSource } from "./invoice-service";
@@ -317,20 +317,28 @@ export class InvoicingConfigService implements InvoiceProviderSource {
     });
   }
 
-  /** Gestiunea din care descarcă facturile (setarea `inventory.oblioDischargeManagement`), sau `null`. */
+  /**
+   * Gestiunea din care descarcă facturile, sau `null`. Numai una dintre gestiunile CITITE: dacă s-ar descărca din alta, citirea
+   * de stoc ar elibera «angajatul» fără ca stocul citit să fi scăzut (aceeași bucată vândută de două ori).
+   */
   async dischargeManagement(): Promise<OblioManagement | null> {
-    const row = await this.deps.db.setting.findUnique({
-      where: { key: "inventory.oblioDischargeManagement" },
-    });
-    const parsed = settingGroups.inventory.oblioDischargeManagement.safeParse(row?.value);
-    return (parsed.success ? parsed.data[0] : undefined) ?? null;
+    const { managements, discharge } = await readOblioStockSettings(this.deps.db);
+    if (!discharge) return null;
+    const read = managements.some(
+      (item) =>
+        item.management === discharge.management && item.workStation === discharge.workStation,
+    );
+    return read ? discharge : null;
   }
 
   /**
    * Cititorul contului Oblio (firme, serii, gestiuni), și cu date incomplete: ajunge emailul și cheia salvate. `cif` poate fi ales
    * din lista firmelor. `null` fără email și cheie.
    */
-  async oblioAccount(cif?: string): Promise<OblioProvider | null> {
+  async oblioAccount(
+    cif?: string,
+    options: { maxWaitMs?: number } = {},
+  ): Promise<OblioProvider | null> {
     const c = (await this.row("oblio")).credentials;
     if (!c?.["email"] || !c["apiKey"]) return null;
     return buildInvoiceProvider({
@@ -339,6 +347,7 @@ export class InvoicingConfigService implements InvoiceProviderSource {
       env: this.deps.env,
       ...(this.deps.fetch ? { fetch: this.deps.fetch } : {}),
       ...(this.deps.limiter ? { limiter: this.deps.limiter } : {}),
+      ...(options.maxWaitMs !== undefined ? { maxWaitMs: options.maxWaitMs } : {}),
       now: this.now,
     }) as OblioProvider;
   }

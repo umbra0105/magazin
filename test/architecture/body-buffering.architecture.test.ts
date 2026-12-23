@@ -17,8 +17,6 @@ const read = (path: string) => readFileSync(`${root}${path}`, "utf8");
 export const UPLOAD_ROUTES = [
   "/api/media",
   "/api/admin/product-imports",
-  "/api/admin/stock-imports",
-  "/api/admin/stock-activations",
   "/api/admin/products/abc123/documents",
   "/api/admin/products/abc123/digital",
 ] as const;

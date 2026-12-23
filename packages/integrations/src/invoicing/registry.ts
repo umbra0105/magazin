@@ -14,6 +14,8 @@ export interface BuildInvoiceProviderInput {
   /** Oblio: limitatorul comun al apelurilor și gestiunea din care descarcă facturile (`null` = fără descărcare). */
   limiter?: ApiRateLimiter;
   stock?: OblioManagement | null;
+  /** Oblio: cât se poate aștepta limita de apeluri (citirea de stoc poate aștepta mai mult). */
+  maxWaitMs?: number;
   /** Doar teste: emiterea DEMO eșuează cu acest cod. */
   demoFailWith?: { code: string; message: string } | null;
 }
@@ -32,6 +34,7 @@ export function buildInvoiceProvider(input: BuildInvoiceProviderInput): InvoiceP
           taxName: c["taxName"] ?? "",
         },
         stock: input.stock ?? null,
+        ...(input.maxWaitMs !== undefined ? { maxWaitMs: input.maxWaitMs } : {}),
         ...(input.limiter ? { limiter: input.limiter } : {}),
         ...(input.fetch ? { fetch: input.fetch } : {}),
         ...(input.now ? { now: input.now } : {}),

@@ -103,14 +103,14 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
               ({page.total.toLocaleString("ro-RO")})
             </span>
           </h1>
-          {/* importul «stoc la zi» lucrează pe depozitul implicit: într-un alt depozit ales nu se arată */}
+          {/* citirea din Oblio lucrează pe depozitul implicit: într-un alt depozit ales nu se arată */}
           {!choice.urlCode && (
             <Link
-              href="/admin/produse/stoc/import"
+              href="/admin/produse/stoc/sincronizare"
               className={buttonVariants({ variant: "outline" })}
-              data-stock-import-link
+              data-stock-sync-link
             >
-              {m.stockImport.open}
+              {m.oblioStock.open}
             </Link>
           )}
         </div>

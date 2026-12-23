@@ -1,12 +1,13 @@
 /**
- * Specurile E2E care aplică un plan calculat pe TOT catalogul (import «stoc la zi», pornirea gestionării stocului): rulează
- * într-un proiect Playwright propriu, după proiectul principal, ca alte fișiere să nu schimbe catalogul între previzualizare
- * și aplicare. Tot aici: `appearance-editor.spec.ts`, care schimbă setări comune întregii aplicații (tema, variantele de pagină,
+ * Specurile E2E care rescriu stocul pe TOT catalogul (citirea din Oblio, aici cu stoc DEMO) sau schimbă starea comună a
+ * stocului: rulează într-un proiect Playwright propriu, după proiectul principal, ca alte fișiere să nu vadă cantitățile
+ * schimbate sub ele. Tot aici: `appearance-editor.spec.ts`, care schimbă setări comune întregii aplicații (tema, variantele de pagină,
  * modul de mentenanță, care face ca ORICE pagină a vitrinei să răspundă 503): alte specuri care vizitează vitrina nu au voie să ruleze
  * în paralel cu el. `cart-free-shipping.spec.ts` schimbă pragul de transport gratuit, vizibil în coșul oricărui client.
  */
 export const GLOBAL_STATE_SPEC_FILES: readonly string[] = [
   "stock.spec.ts",
+  "oblio-stock.spec.ts",
   "appearance-editor.spec.ts",
   "cart-free-shipping.spec.ts",
 ];

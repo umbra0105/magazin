@@ -26,10 +26,13 @@ export function OblioAccount({
   canWrite,
   values,
   discharge,
+  dischargeNotRead,
 }: {
   canWrite: boolean;
   values: Record<string, string>;
   discharge: Management | null;
+  /** Gestiunea salvată nu e printre cele din care se citește stocul, deci facturile nu descarcă. */
+  dischargeNotRead: boolean;
 }) {
   const router = useRouter();
   const id = useId();
@@ -115,6 +118,15 @@ export function OblioAccount({
       <p className="text-body" data-oblio-discharge>
         {discharge ? m.dischargeNow(labelOf(discharge)) : m.dischargeNone}
       </p>
+      {dischargeNotRead && (
+        <p
+          role="alert"
+          data-oblio-discharge-not-read
+          className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+        >
+          {m.dischargeNotRead}
+        </p>
+      )}
       <div>
         <Button
           type="button"

@@ -129,7 +129,6 @@ const DOMAIN_CODES = new Set([
   "STOCK_ADJUSTMENT_AMBIGUOUS_QUANTITY",
   "STOCK_NOT_MANAGED",
   "STOCK_THRESHOLD_INVALID",
-  "STOCK_IMPORT_WAREHOUSES_INVALID",
   "STOCK_VARIANT_NOT_FOUND",
   "STOCK_NO_WAREHOUSE",
   // depozitele (13c): mesajele din nucleu sunt în română și se arată ca atare

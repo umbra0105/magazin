@@ -3,7 +3,7 @@
  * dezvoltare). Pornește joburile REALE din `stock-jobs.ts`, doar cu intervale scurte, și arată în timp real că:
  *
  *   1. o rezervare cu termen scurt se eliberează SINGURĂ și disponibilitatea revine (proba din plan);
- *   2. o poză SmartBill veche produce o alertă (o singură dată), iar una nouă produce refacerea;
+ *   2. o citire de stoc veche produce o alertă (o singură dată), iar una nouă produce refacerea;
  *   3. cererile «Anunță-mă» vechi se șterg.
  *
  *   npm.cmd run dev:stock-jobs            # rezervarea expiră în 12 secunde
@@ -85,7 +85,7 @@ try {
     },
   });
   ctx.snapshotIds.push(oldSnapshot.id);
-  say("ultima actualizare din SmartBill a depozitului e de acum 30 h (pragul e de 24 h)");
+  say("ultima citire a stocului pentru depozit e de acum 30 h (pragul demonstrației e de 24 h)");
 
   // 3) cereri «Anunță-mă» vechi
   await db.backInStockAlert.createMany({
@@ -107,6 +107,7 @@ try {
     // această demonstrație nu trimite emailuri: trimiterea «Anunță-mă» se probează cu `dev:back-in-stock`
     backInStock: { dispatch: async () => ({ found: 0, enqueued: 0, failed: 0 }) },
     readSettings: async () => ({
+      oblioSyncMinutes: 15,
       snapshotStaleHours: 24,
       backInStockRetentionDays: 90,
       timeZone: "Europe/Bucharest",

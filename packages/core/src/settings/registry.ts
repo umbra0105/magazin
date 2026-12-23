@@ -103,18 +103,15 @@ export const settingGroups = {
     /** Fereastra de siguranță în jurul orei pozei SmartBill: factură în această fereastră rămâne angajată (D1). */
     snapshotSafetyWindowMinutes: z.number().int().min(0).max(1440).default(30),
     /** După câte ore se avertizează că poza SmartBill e veche (D1). */
-    snapshotStaleHours: z.number().int().min(1).max(720).default(24),
+    snapshotStaleHours: z.number().int().min(1).max(720).default(2),
+    /** La câte minute se citește automat stocul din Oblio. */
+    oblioSyncMinutes: z.number().int().min(5).max(1440).default(15),
     /** Cât se păstrează o cerere «Anunță-mă când revine» netrimisă, în zile (D12). */
     backInStockRetentionDays: z.number().int().min(1).max(365).default(90),
     /** Cererile «Anunță-mă» în așteptare pe o singură adresă (plafon împotriva abuzului, D12). */
     backInStockMaxPerEmail: z.number().int().min(1).max(100).default(10),
     /** Cererile «Anunță-mă» în așteptare pe o singură variantă (plafon împotriva abuzului, D12). */
     backInStockMaxPerVariant: z.number().int().min(1).max(100_000).default(1000),
-    /**
-     * Gestiunile SmartBill din care importul «stoc la zi» citește cantitățile (numele exact din raport, fără deosebire de
-     * litere). Goală = importul refuză să pornească; celelalte gestiuni din fișier se ignoră. Numele nu se scrie în cod.
-     */
-    smartbillWarehouses: z.array(z.string().trim().min(1).max(100)).max(20).default([]),
     /** Gestiunile Oblio din care se citește stocul (alese în admin din lista din cont). Goală = nu se citește nimic. */
     oblioReadManagements: z.array(oblioManagement).max(20).default([]),
     /** Gestiunea Oblio din care descarcă facturile (cel mult una); goală = facturile se emit fără descărcare de gestiune. */

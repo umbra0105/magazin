@@ -147,8 +147,8 @@ export default defineConfig({
           use: { ...devices["Desktop Chrome"] },
         },
         {
-          // Specurile cu plan pe tot catalogul (import «stoc la zi», pornirea gestionării): amprenta planului cuprinde toate
-          // variantele gestionate, deci rulează singure, după proiectul principal (vezi
+          // Specurile care rescriu stocul pe tot catalogul (citirea din Oblio, aici cu stoc DEMO) rulează singure, după
+          // proiectul principal (vezi
           // test/architecture/e2e-global-state.architecture.test.ts).
           name: "chromium-global-state",
           testMatch: globalStateSpecPattern,

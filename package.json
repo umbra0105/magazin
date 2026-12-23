@@ -64,7 +64,8 @@
     "verify:full": "node --import tsx scripts/autonom/verify-full.ts",
     "autonom:stop-check": "node --import tsx scripts/autonom/stop-check.ts",
     "db:backup": "node --import tsx scripts/autonom/db-backup.ts",
-    "facturare:verifica-rotunjirea": "node --import tsx scripts/facturare/verifica-rotunjirea.ts"
+    "facturare:verifica-rotunjirea": "node --import tsx scripts/facturare/verifica-rotunjirea.ts",
+    "facturare:citeste-oblio": "node --import tsx scripts/facturare/citeste-oblio.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.3",

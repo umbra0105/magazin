@@ -20,6 +20,7 @@ import {
   ticksToDecimal,
 } from "./http";
 import { isOblioLink, OblioClient, type OblioClientOptions } from "./oblio-client";
+import { readOblioProducts, type OblioProduct } from "../stock/oblio-stock";
 
 /**
  * Adaptorul Oblio de facturare. ÎNCĂ NETESTAT CU UN CONT REAL: construit după documentația publică (https://www.oblio.eu/api) și
@@ -415,6 +416,24 @@ export class OblioProvider implements InvoiceProvider {
         workStation: text(item["workStation"]),
       }))
       .filter((item) => item.management !== "");
+  }
+
+  /** O pagină din nomenclator, exact cum o întoarce Oblio: doar pentru scriptul de citire pornit de om (GET). */
+  async readProductPage(offset: number): Promise<unknown[]> {
+    this.assertConfigured("document");
+    const data = await this.client.request({
+      method: "GET",
+      path: "/nomenclature/products",
+      bucket: "other",
+      query: { cif: this.creds.cif, includeUnsalable: "1", offset: String(offset) },
+    });
+    return Array.isArray(data) ? data : [];
+  }
+
+  /** Tot nomenclatorul de produse cu stocurile (doar citire, totul sau nimic). */
+  async readProducts(): Promise<OblioProduct[]> {
+    this.assertConfigured("document");
+    return readOblioProducts(this.client, this.creds.cif);
   }
 
   /** Citește seriile: dovedește contul, cheia, CIF-ul și existența seriilor. Nu emite nimic. */

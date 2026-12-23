@@ -43,12 +43,14 @@ function setup(overrides: Partial<StockJobsSettings> = {}) {
     purgeBackInStockAlerts: vi.fn(async () => ({ unsent: 0, sent: 0 })),
   } satisfies StockJobsMaintenance;
   const state = {
+    oblioSyncMinutes: 15,
     snapshotStaleHours: 24,
     backInStockRetentionDays: 90,
     timeZone: "Europe/Bucharest",
     ...overrides,
   };
   const settings: StockJobsSettings = {
+    oblioSyncMinutes: state.oblioSyncMinutes,
     snapshotStaleHours: state.snapshotStaleHours,
     backInStockRetentionDays: state.backInStockRetentionDays,
     timeZone: state.timeZone,
@@ -245,5 +247,46 @@ describe("jobul «Anunță-mă când revine» (stock-back-in-stock)", () => {
     };
     const dispatcher = createBackInStockDispatcher({ service, enqueue: async () => undefined });
     await expect(dispatcher.dispatch()).rejects.toThrow("baza e jos");
+  });
+});
+
+describe("citirea stocului din Oblio", () => {
+  const oblioJob = (configured: boolean) => ({
+    isConfigured: vi.fn(async () => configured),
+    run: vi.fn(async () => ({ status: "failed" as const, message: "Oblio nu răspunde" })),
+  });
+
+  it("rulează la intervalul din setări, citit de fiecare dată, și înaintea verificării de prospețime", async () => {
+    const { maintenance, read, state, log } = setup();
+    const oblio = oblioJob(true);
+    const job = build({ maintenance, oblio, readSettings: read, logger: log }).find(
+      (j) => j.name === "stock-oblio-sync",
+    )!;
+    const schedule = job.schedule as () => Promise<unknown>;
+    expect(await schedule()).toEqual({ everyMs: 15 * 60_000 });
+    state.oblioSyncMinutes = 30;
+    expect(await schedule()).toEqual({ everyMs: 30 * 60_000 });
+    expect(job.initialDelayMs).toBeLessThan(30_000);
+    expect(job.summarize?.(await job.run())).toEqual({
+      status: "failed",
+      message: "Oblio nu răspunde",
+    });
+    expect(job.summarize?.({ status: "not_configured" })).toBeNull();
+    expect(oblio.run).toHaveBeenCalledTimes(1);
+  });
+
+  it("fără Oblio configurat nu există alertă de stoc neactualizat", async () => {
+    const { maintenance, read, log } = setup();
+    const freshness = (configured: boolean) =>
+      build({
+        maintenance,
+        oblio: oblioJob(configured),
+        readSettings: read,
+        logger: log,
+      }).find((j) => j.name === "stock-snapshot-freshness")!;
+    await freshness(false).run();
+    expect(maintenance.checkSnapshotFreshness).not.toHaveBeenCalled();
+    await freshness(true).run();
+    expect(maintenance.checkSnapshotFreshness).toHaveBeenCalledWith({ staleHours: 24 });
   });
 });

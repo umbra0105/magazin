@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { INVOICING_PROVIDERS, can, listInvoiceQuantityWarnings } from "@ecom/core";
+import {
+  INVOICING_PROVIDERS,
+  can,
+  listInvoiceQuantityWarnings,
+  readOblioStockSettings,
+} from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { formatQuantity, quantityFromTicks } from "@ecom/shared";
 import { Section } from "@ecom/ui";
@@ -37,7 +42,11 @@ export default async function InvoicingSettingsPage() {
     getSettings().getGroup("regional"),
   ]);
   const canWrite = can(subject, "invoices.configure");
-  const discharge = await config.dischargeManagement();
+  // alegerea salvată și dacă are efect (descărcarea cere ca din gestiune să se și citească stocul)
+  const [{ discharge }, effectiveDischarge] = await Promise.all([
+    readOblioStockSettings(getDb()),
+    config.dischargeManagement(),
+  ]);
   const warnings = await listInvoiceQuantityWarnings(getDb(), { limit: 30 });
 
   const cards: InvoicingCardDto[] = states.map((state) => ({
@@ -90,6 +99,7 @@ export default async function InvoicingSettingsPage() {
           canWrite={canWrite}
           values={cards.find((card) => card.code === "oblio")?.values ?? {}}
           discharge={discharge}
+          dischargeNotRead={discharge !== null && effectiveDischarge === null}
         />
       </Section>
       <Section id="invoicing-quantity" title={m.quantity.title}>

@@ -137,6 +137,8 @@ export const adminInvoicingRo = {
         "Factura descarcă stocul în Oblio doar când toate produsele ei au stoc suficient în această gestiune; altfel se emite fără descărcare.",
       dischargeNow: (name: string) => `Acum facturile descarcă din gestiunea «${name}».`,
       dischargeNone: "Acum facturile se emit fără descărcare de gestiune.",
+      dischargeNotRead:
+        "Gestiunea aleasă pentru descărcare nu e printre cele din care se citește stocul, deci facturile se emit fără descărcare. Bifeaz-o în Stoc → Stoc din Oblio sau alege alta.",
       gone: (name: string) => `${name} (nu mai e în cont)`,
       save: "Salvează alegerile",
       saved: "Salvat.",

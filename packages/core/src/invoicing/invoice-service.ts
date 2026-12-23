@@ -1,3 +1,5 @@
+import { oblioCanDischarge, readOblioStockState } from "../inventory/oblio-stock-state";
+import { readOblioStockSettings } from "./oblio-stock-runtime";
 import { Prisma, type PrismaClient } from "@ecom/db";
 import {
   INVOICE_PROVIDER_CODES,
@@ -589,6 +591,10 @@ export class InvoiceService {
       );
       lines = draft.lines;
       useStock = doc.kind === "invoice" && draft.useStock;
+      // hotărât O SINGURĂ DATĂ, la prima încercare: o reluare trimite exact aceeași cerere (cheia de idempotență)
+      if (useStock && providerCode === "oblio") {
+        useStock = await this.oblioHasStock(order.lines);
+      }
     }
     let fromProforma: DocumentRef | null = null;
     if (doc.kind === "invoice") {
@@ -623,6 +629,23 @@ export class InvoiceService {
       idempotencyKey: doc.id,
     };
     return { request, lines, useStock };
+  }
+
+  /** Ultima citire din Oblio a văzut în gestiunea de descărcare cât cer liniile de marfă? */
+  private async oblioHasStock(
+    orderLines: ReadonlyArray<{ variantId: string | null; quantity: bigint; isDigital: boolean }>,
+  ): Promise<boolean> {
+    const needs = new Map<string, bigint>();
+    for (const line of orderLines) {
+      if (line.isDigital) continue;
+      if (line.variantId === null) return false;
+      needs.set(line.variantId, (needs.get(line.variantId) ?? 0n) + line.quantity);
+    }
+    const [state, stock] = await Promise.all([
+      readOblioStockState(this.db),
+      readOblioStockSettings(this.db),
+    ]);
+    return oblioCanDischarge(state, stock.discharge, needs);
   }
 
   private async persistLines(doc: DocRow, lines: DraftLine[], useStock: boolean): Promise<void> {

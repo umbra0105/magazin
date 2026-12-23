@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { Redis } from "ioredis";
 import { getDb } from "@ecom/db";
-import { removeE2eStockImports } from "../../test/e2e-support";
+import { restoreE2eOblioStock } from "../../test/e2e-support";
 import { createPrismaSettingsStore } from "./prisma-store";
 import { SETTINGS_CACHE_KEY, SettingsService } from "./settings-service";
 
@@ -45,22 +45,32 @@ describe("SettingsService (Postgres + Redis reale)", () => {
   });
 
   /**
-   * Incidentul CI din 2026-11-06: `removeE2eStockImports` șterge din SQL alegerea gestiunilor SmartBill, iar serverul E2E
-   * continua s-o citească din cache-ul Redis al setărilor (TTL 300 s). La o reîncercare Playwright (CI are 2), testul
-   * «import stoc la zi» vedea gestiunea ÎNCERCĂRII ANTERIOARE (tag aleator nou per worker) și pica, iar restul fișierului
-   * serial rămânea nerulat. Ajutorul trebuie să invalideze cache-ul, ca `setE2eFeatureFlag` pentru flag-uri. Stă în acest
-   * fișier pentru că folosește aceeași cheie Redis ca testele de mai sus (fișiere paralele ar șterge cheia una altuia).
+   * Incidentul CI din 2026-11-06: un ajutor E2E ștergea o setare din SQL, iar serverul E2E continua s-o citească din cache-ul
+   * Redis al setărilor (TTL 300 s), deci reîncercarea vedea valoarea încercării anterioare. Ajutorul trebuie să invalideze
+   * cache-ul, ca `setE2eFeatureFlag` pentru flag-uri. Stă în acest fișier pentru că folosește aceeași cheie Redis ca testele
+   * de mai sus (fișiere paralele ar șterge cheia una altuia).
    */
   it("setarea ștearsă direct din bază de ajutorul E2E nu mai e servită din cache", async () => {
-    await service.set("inventory.smartbillWarehouses", ["Gestiune dintr-o încercare anterioară"]);
-    expect(await service.get("inventory.smartbillWarehouses")).toEqual([
-      "Gestiune dintr-o încercare anterioară",
-    ]);
+    const chosen = [{ workStation: "Sediu", management: "Dintr-o încercare anterioară" }];
+    await service.set("inventory.oblioReadManagements", chosen);
+    expect(await service.get("inventory.oblioReadManagements")).toEqual(chosen);
     expect(await redis.exists(SETTINGS_CACHE_KEY)).toBe(1);
 
-    await removeE2eStockImports();
+    await restoreE2eOblioStock([]);
 
-    expect(await db.setting.count({ where: { key: "inventory.smartbillWarehouses" } })).toBe(0);
-    expect(await service.get("inventory.smartbillWarehouses")).toEqual([]);
+    expect(await db.setting.count({ where: { key: "inventory.oblioReadManagements" } })).toBe(0);
+    expect(await service.get("inventory.oblioReadManagements")).toEqual([]);
+  });
+
+  it("setări rămase de la SmartBill în bază nu strică nimic", async () => {
+    await db.setting.createMany({
+      data: [
+        { key: "inventory.smartbillWarehouses", group: "inventory", value: ["Gestiune veche"] },
+        { key: "invoicing.provider", group: "invoicing", value: "smartbill" },
+      ],
+    });
+    await service.invalidate();
+    expect((await service.getGroup("inventory")).oblioSyncMinutes).toBe(15);
+    expect((await service.getGroup("invoicing")).provider).toBe("");
   });
 });

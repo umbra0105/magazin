@@ -216,12 +216,33 @@ describe("gestiunea de descărcare Oblio", () => {
   it("se citește din setare; fără ea sau cu o valoare stricată nu există descărcare", async () => {
     await withConfig(async (config, tx) => {
       const key = "inventory.oblioDischargeManagement";
-      await tx.setting.deleteMany({ where: { key } });
+      const readKey = "inventory.oblioReadManagements";
+      await tx.setting.deleteMany({ where: { key: { in: [key, readKey] } } });
       expect(await config.dischargeManagement()).toBeNull();
       const chosen = { workStation: "Sediu", management: "Magazin" };
+      await tx.setting.create({ data: { key: readKey, group: "inventory", value: [chosen] } });
       await tx.setting.create({ data: { key, group: "inventory", value: [chosen] } });
       expect(await config.dischargeManagement()).toEqual(chosen);
       await tx.setting.update({ where: { key }, data: { value: "Magazin" } });
+      expect(await config.dischargeManagement()).toBeNull();
+    });
+  });
+
+  it("o gestiune din care nu se citește stocul nu se descarcă (bucata ar fi vândută de două ori)", async () => {
+    await withConfig(async (config, tx) => {
+      const key = "inventory.oblioDischargeManagement";
+      const readKey = "inventory.oblioReadManagements";
+      await tx.setting.deleteMany({ where: { key: { in: [key, readKey] } } });
+      const value = [{ workStation: "Sediu", management: "Magazin" }];
+      await tx.setting.create({ data: { key, group: "inventory", value } });
+      expect(await config.dischargeManagement()).toBeNull();
+      await tx.setting.create({
+        data: {
+          key: readKey,
+          group: "inventory",
+          value: [{ workStation: "Alt punct", management: "Magazin" }],
+        },
+      });
       expect(await config.dischargeManagement()).toBeNull();
     });
   });

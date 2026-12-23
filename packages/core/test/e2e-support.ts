@@ -1435,8 +1435,6 @@ export interface E2eStockProduct {
 
 const E2E_STOCK_SKU_PREFIX = "E2ESTOC";
 const E2E_STOCK_SNAPSHOT = "e2e-stoc";
-/** Numele fișierului trimis de testele importului «stoc la zi»: după el se găsesc și se șterg pozele lor. */
-export const E2E_STOCK_IMPORT_FILE = "e2e-stoc-import.xlsx";
 
 /** Text cu virgulă → zecimi de miime (ca șir pentru `bigint` din Postgres), fără `float`. */
 function e2eTicks(text: string): string {
@@ -1719,12 +1717,12 @@ export async function removeE2eStock(options: { tag?: string } = {}): Promise<nu
   });
 }
 
-/** Rolurile `e2e-…` și poza SmartBill de test: comune tuturor fișierelor, deci se șterg separat de produsele unui tag. */
+/** Rolurile `e2e-…` și poza de stoc de test: comune tuturor fișierelor, deci se șterg separat de produsele unui tag. */
 async function removeSharedStockRows(db: {
   query: (sql: string, values?: unknown[]) => Promise<unknown>;
 }): Promise<void> {
   await db.query(`delete from stock_snapshot where "fileName" = $1`, [E2E_STOCK_SNAPSHOT]);
-  await removeStockImportSnapshots(db);
+  await removeSimulatedSnapshots(db);
   await db.query(
     `delete from user_role where "roleId" in (select id from role where key like 'e2e-%' and key not like 'e2e-depozite-%')`,
   );
@@ -1735,19 +1733,56 @@ async function removeSharedStockRows(db: {
 }
 
 /**
- * Pozele create de testele importului «stoc la zi» (după numele fișierului). Mișcările lor sunt ale variantelor de test și se
- * șterg înainte, odată cu produsele; dacă au rămas, triggerul de imuabilitate se oprește doar cât durează ștergerea.
+ * Pozele create de citirea cu stoc DEMO (`e2e/oblio-stock.spec.ts`). Mișcările lor sunt ale variantelor din catalog; triggerul
+ * de imuabilitate se oprește doar cât durează ștergerea.
  */
-async function removeStockImportSnapshots(db: {
+async function removeSimulatedSnapshots(db: {
   query: (sql: string, values?: unknown[]) => Promise<unknown>;
 }): Promise<void> {
+  const simulated = `select id from stock_snapshot where source = 'api' and report->>'simulated' = 'true'`;
   await db.query('ALTER TABLE "stock_movement" DISABLE TRIGGER "stock_movement_no_update_delete"');
-  await db.query(
-    `delete from stock_movement where "snapshotId" in (select id from stock_snapshot where "fileName" = $1)`,
-    [E2E_STOCK_IMPORT_FILE],
-  );
+  await db.query(`delete from stock_movement where "snapshotId" in (${simulated})`);
   await db.query('ALTER TABLE "stock_movement" ENABLE TRIGGER "stock_movement_no_update_delete"');
-  await db.query(`delete from stock_snapshot where "fileName" = $1`, [E2E_STOCK_IMPORT_FILE]);
+  await db.query(`delete from stock_snapshot where id in (${simulated})`);
+}
+
+/** Cantitățile fizice ale întregului stoc, ca să poată fi puse la loc după citirea DEMO (care le rescrie pe toate). */
+export async function readE2eStockLevels(): Promise<
+  Array<{ id: string; physical: string; physicalAsOf: Date | null }>
+> {
+  return withClient(async (db) => {
+    const result = await db.query(
+      `select id, physical::text as physical, "physicalAsOf" from inventory_item`,
+    );
+    return result.rows as never;
+  });
+}
+
+/** Pune la loc cantitățile, șterge pozele DEMO și starea citirii (și invalidează cache-ul setărilor). */
+export async function restoreE2eOblioStock(
+  levels: Awaited<ReturnType<typeof readE2eStockLevels>>,
+): Promise<void> {
+  await withClient(async (db) => {
+    await db.query("BEGIN");
+    try {
+      await removeSimulatedSnapshots(db);
+      for (const level of levels) {
+        await db.query(
+          `update inventory_item set physical = $2::bigint, "physicalAsOf" = $3 where id = $1`,
+          [level.id, level.physical, level.physicalAsOf],
+        );
+      }
+      await db.query(
+        `delete from setting where key in ('stockState.oblio.lastRead', 'stockState.oblio.demo', 'inventory.oblioReadManagements')`,
+      );
+      await db.query("COMMIT");
+    } catch (error) {
+      await db.query("ROLLBACK");
+      throw error;
+    }
+  });
+  // cheia `SETTINGS_CACHE_KEY`, literal ca în `setE2eFeatureFlag`
+  await withRedis((redis) => redis.del("ecom:settings:v1"));
 }
 
 /** Bifele de gestionare ale unei variante (după SKU): a produsului și suprascrierea de pe variantă. */
@@ -1765,37 +1800,6 @@ export async function readE2eManageFlags(sku: string): Promise<{
     );
     return (result.rows[0] as never) ?? null;
   });
-}
-
-/** Pozele importului de test, cele mai noi primele: ora, numărul de rânduri, amprenta fișierului și raportul păstrat. */
-export async function readE2eStockImports(): Promise<
-  Array<{ id: string; takenAt: Date; rowCount: number; fileHash: string | null; report: unknown }>
-> {
-  return withClient(async (db) => {
-    const result = await db.query(
-      `select id, "takenAt", "rowCount", "fileHash", report from stock_snapshot where "fileName" = $1 order by "takenAt" desc`,
-      [E2E_STOCK_IMPORT_FILE],
-    );
-    return result.rows as never;
-  });
-}
-
-/** Șterge pozele importului de test (și mișcările lor) și alegerea gestiunilor făcută de test (și invalidează cache-ul setărilor). */
-export async function removeE2eStockImports(): Promise<void> {
-  await withClient(async (db) => {
-    await db.query("BEGIN");
-    try {
-      await removeStockImportSnapshots(db);
-      await db.query(`delete from setting where key = 'inventory.smartbillWarehouses'`);
-      await db.query("COMMIT");
-    } catch (error) {
-      await db.query("ROLLBACK");
-      throw error;
-    }
-  });
-  // Serverul citește setările din cache-ul Redis (TTL 300 s): fără invalidare ar servi gestiunea încercării anterioare
-  // (cheia `SETTINGS_CACHE_KEY`; literal aici, ca `setE2eFeatureFlag`, fiindcă fișierul nu importă din `src`).
-  await withRedis((redis) => redis.del("ecom:settings:v1"));
 }
 
 /** Șterge rolurile `e2e-…` și poza de test (comune); folosită de fișierul care le creează, după curățarea pe tag. */

@@ -152,11 +152,14 @@ describe("registrul de setări", () => {
       expect(inv.defaultLeadTimeDays.parse(undefined)).toBe(14);
       expect(inv.lowStockSteps.parse(undefined)).toBe(2);
       expect(inv.snapshotSafetyWindowMinutes.parse(undefined)).toBe(30);
-      expect(inv.snapshotStaleHours.parse(undefined)).toBe(24);
+      // mini-faza Oblio: alerta după 2 ore fără citire, citire la 15 minute
+      expect(inv.snapshotStaleHours.parse(undefined)).toBe(2);
+      expect(inv.oblioSyncMinutes.parse(undefined)).toBe(15);
+      expect(inv.oblioReadManagements.parse(undefined)).toEqual([]);
+      expect(inv.oblioDischargeManagement.parse(undefined)).toEqual([]);
       expect(inv.backInStockRetentionDays.parse(undefined)).toBe(90);
       expect(inv.backInStockMaxPerEmail.parse(undefined)).toBe(10);
       expect(inv.backInStockMaxPerVariant.parse(undefined)).toBe(1000);
-      expect(inv.smartbillWarehouses.parse(undefined)).toEqual([]);
     });
 
     it("stoc (Faza 5): întregi în limite", () => {
@@ -166,6 +169,7 @@ describe("registrul de setări", () => {
         ["inventory.lowStockSteps", [0, 2, 1000], [-1, 1001, 0.5, "2"]],
         ["inventory.snapshotSafetyWindowMinutes", [0, 30, 1440], [-1, 1441, 1.5]],
         ["inventory.snapshotStaleHours", [1, 24, 720], [0, 721, 1.5]],
+        ["inventory.oblioSyncMinutes", [5, 15, 1440], [4, 1441, 7.5, "15"]],
         ["inventory.backInStockRetentionDays", [1, 90, 365], [0, 366, 1.5]],
         ["inventory.backInStockMaxPerEmail", [1, 10, 100], [0, 101, 1.5, "10"]],
         ["inventory.backInStockMaxPerVariant", [1, 1000, 100000], [0, 100001, 1.5, "1000"]],
@@ -176,26 +180,19 @@ describe("registrul de setări", () => {
       }
     });
 
-    it("gestiunile SmartBill citite la import: listă de nume nevide, cel mult 20", () => {
-      for (const value of [
-        [],
-        ["Gestiune"],
-        ["A", "B"],
-        Array.from({ length: 20 }, (_, i) => `G${i}`),
-      ]) {
-        expect(ok("inventory.smartbillWarehouses", value), JSON.stringify(value)).toBe(true);
+    it("gestiunile Oblio citite: perechi cu nume nevid, cel mult 20; descărcarea, una", () => {
+      const one = { workStation: "Sediu", management: "Magazin" };
+      const many = (n: number) =>
+        Array.from({ length: n }, (_, i) => ({ workStation: "", management: `G${i}` }));
+      for (const value of [[], [one], many(20)]) {
+        expect(ok("inventory.oblioReadManagements", value), JSON.stringify(value)).toBe(true);
       }
-      const bad: unknown[] = [
-        [""],
-        ["  "],
-        "Gestiune",
-        [1],
-        Array.from({ length: 21 }, (_, i) => `G${i}`),
-        [`${"x".repeat(101)}`],
-      ];
+      const bad: unknown[] = [[{ workStation: "", management: " " }], ["Magazin"], many(21)];
       for (const value of bad) {
-        expect(ok("inventory.smartbillWarehouses", value), JSON.stringify(value)).toBe(false);
+        expect(ok("inventory.oblioReadManagements", value), JSON.stringify(value)).toBe(false);
       }
+      expect(ok("inventory.oblioDischargeManagement", [one])).toBe(true);
+      expect(ok("inventory.oblioDischargeManagement", [one, one])).toBe(false);
     });
 
     it("DSN Sentry: gol sau URL http(s); nimic altceva", () => {

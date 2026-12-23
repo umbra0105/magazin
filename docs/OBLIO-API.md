@@ -54,6 +54,15 @@
 10. **Cantitate:** cel mult 2 zecimale (regula dinainte, păstrată). Documentația nu spune câte zecimale acceptă Oblio.
 11. **Limita de apeluri:** la depășire, forma răspunsului nu e documentată; magazinul tratează `429` sau un mesaj de limită ca «prea multe cereri».
 
+## Cum citește magazinul stocul
+
+- `GET nomenclature/products`, pagini de 250, cu `includeUnsalable=1`, **fără** `management`; gestiunile alese în admin se filtrează în magazin.
+- **Totul sau nimic:** o pagină eșuată, limita de apeluri, un răspuns neînțeles, o pagină repetată, peste 200 de pagini, o listă goală sau o gestiune aleasă care nu mai există opresc citirea fără nicio scriere de stoc.
+- Ora pozei este **începutul** citirii; regulile «angajat / oglindit în poză» sunt cele dinainte.
+- Potrivirea: `code` = SKU. Cantitățile gestiunilor alese se adună; un total negativ devine 0, cu avertisment; o conversie care nu iese exact se rotunjește în jos, cu avertisment.
+- Automat la `inventory.oblioSyncMinutes` (implicit 15), plus butonul «Sincronizează acum»; alerta de stoc vechi după `inventory.snapshotStaleHours` (implicit 2 ore).
+- Stocul **DEMO** (doar în dezvoltare) folosește același drum, cu cantități inventate și un produs lăsat intenționat fără stoc.
+
 ## Ce nu se folosește
 
 Webhook-uri, anulare, restaurare și ștergere de facturi, avize, `clients`, `languages`, trimiterea și descărcarea e-Facturii.
