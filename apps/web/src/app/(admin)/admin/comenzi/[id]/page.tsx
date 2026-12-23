@@ -139,6 +139,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
     awb: s.awb,
     trackingUrl: s.trackingUrl,
     status: s.status,
+    courierRemoved: s.courierRemoved,
     codText: s.codAmountMinor > 0 ? money(s.codAmountMinor) : null,
     createdText: when(s.createdAt),
     deliveredText: s.deliveredAt ? when(s.deliveredAt) : null,

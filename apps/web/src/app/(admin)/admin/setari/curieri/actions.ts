@@ -132,7 +132,7 @@ export const confirmCarrierVerified = withPermission(
   { action: "shipping.carrier.confirm-verified", entity: "shipping_carrier" },
 );
 
-const choiceForm = z.strictObject({ provider: z.enum(["", "wootpro", "sameday", "demo"]) });
+const choiceForm = z.strictObject({ provider: z.enum(["", "wootpro", "demo"]) });
 
 export type SaveCarrierChoiceResult = { ok: true } | { ok: false; code: string };
 

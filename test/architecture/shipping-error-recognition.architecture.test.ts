@@ -28,7 +28,6 @@ describe("recunoașterea erorilor în zona de livrare", () => {
       "packages/core/src/shipping/carrier-guard.ts",
       "packages/core/src/shipping/shipment-service.ts",
       "packages/integrations/src/shipping/wootpro.ts",
-      "packages/integrations/src/shipping/sameday.ts",
     ]) {
       expect(
         files.map((file) => file.path),

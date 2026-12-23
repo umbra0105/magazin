@@ -6,6 +6,27 @@ Toate deciziile proiectului, într-un singur loc. ✅ = decis · 🔴 = blocheaz
 
 # PARTEA I — Decizii luate
 
+## Planul din 2026-12-23 (decizia utilizatorului)
+**Înlocuiește ordinea veche a fazelor și deciziile vechi care îl contrazic.** Rândurile înlocuite de mai jos rămân ca istoric, cu nota «Înlocuit la 2026-12-23».
+
+**Ordinea, înainte de server:** (1) mini-faza `woot`; (2) Oblio în locul SmartBill; (3) Faza 22, reparațiile în cod; (4) Faza 21, pachetul de instalare.
+**Apoi:** (5) utilizatorul cumpără VPS-ul și se instalează; (6) testul de 30 de zile calendaristice; (7) LIVE; (8) fază nouă, vânzarea către alți clienți; apoi întreținerea (Faza 23).
+
+| | Decizie |
+|---|---|
+| ✅ | **Curier:** wootPRO e singurul curier integrat prin API (plus DEMO în dezvoltare). Adaptorul Sameday direct se scoate; Sameday rămâne disponibil ca serviciu de curierat DOAR prin wootPRO. Facturarea automată din contul wootPRO (la fiecare AWB) nu se pornește din magazin: ar ieși facturi duble |
+| ✅ | **Oblio în locul SmartBill** (mini-fază separată, după `woot`): facturi, storno (și parțial, la rambursare parțială) și stoc. Stocul vine din Oblio; dacă Oblio nu dă stoc la un produs: manual, când urmărirea stocului e activă; altfel doar «În stoc» / «Stoc epuizat». e-Factura se setează în contul Oblio |
+| ✅ | **Faza 22 (reparații în cod, înainte de pachet):** toate reparațiile deschise «înainte de lansare»; firma neplătitoare de TVA (vitrina, factura și emailurile țin cont de bifa «Firmă plătitoare de TVA»); importul din xlsx/csv obișnuit a 3 linkuri de poze (una principală, două secundare; fără link, produsul se importă fără poze). «La comandă» = produs fără stoc, ales pe produs, plătit doar cu cardul sau prin transfer |
+| ✅ | **Faza 21 (pachetul):** numele pachetului e «website-LUMBRA-2027», fără cod sursă în el; separat, fișierul «instructiuni-LUMBRA-2027.txt», doar citire, pas cu pas pentru un începător; copiile de siguranță se descarcă pe PC și se restaurează prin dublu-clic, cu cheia de criptare păstrată separat; instrucțiuni de email (Brevo pentru trimitere, redirecționare Cloudflare pentru primire); probă pe 4 GB RAM și 2 nuclee cu 1000 de produse; proba Docker a actualizării, rămasă de la Faza 19 |
+| ✅ | **Testul de 30 de zile** e o fază distinctă: publicul poate comanda, toate funcțiile și grupurile de clienți pornite, Cloudflare gratuit, Search Console, Analytics și Merchant, lista de verificare adaptată pentru server. În paralel se lucrează la kiturile de temă, fără a le instala pe server în timpul testului. LIVE poate aluneca; testul rămâne de 30 de zile |
+| ✅ | **La LIVE:** ramburs, transfer (OP) și Netopia, configurabil; EuPlătesc rămâne oprit |
+| ✅ | **După LIVE:** easybox (plătit doar cu cardul sau prin OP: alegerea easybox ascunde rambursul și invers) și căutarea globală din admin |
+| ✅ | Proiectul e **white label** |
+| ✅ | **Depozitul GitHub devine privat** DUPĂ urcarea pe VPS |
+| ✅ | **Fără produse video** (codul rămâne, nefolosit) |
+
+**De lămurit la mini-faza Oblio** (planul nu spune): importul prețurilor de achiziție (NIR) se face azi din exportul SmartBill «lista de mișcări produse»; trebuie ales dacă rămâne așa sau se face din Oblio.
+
 ## Model de produs
 | | Decizie |
 |---|---|
@@ -15,7 +36,7 @@ Toate deciziile proiectului, într-un singur loc. ✅ = decis · 🔴 = blocheaz
 | ⛔ | **Extensii (`/extensions`, hook-uri, înlocuiri de componente, blocuri CMS din extensii): scoase (decizia utilizatorului, 2026-12-18).** Niciun client nu le cere; nevoile reale (alerte la plată, expediere, întârzieri) se rezolvă ca funcții ale platformei. Codul construit în Faza 19 e arhivat în ramura `arhiva-extensii-19`. Rămân actualizările |
 | ✅ | Livrare prin **Docker Compose** (pachet software, nu are legătură cu curierii) |
 | ✅ | **TU faci instalarea la client**, nu clientul singur. Instalatorul poate fi mai simplu: verificări de bază, fără „prost-rezistență" extremă. |
-| ✅ | **Primul magazin lansat e al tău.** Deci: construiești întâi magazinul funcțional, îl lansezi, abia apoi îl transformi în pachet instalabil |
+| ✅ | **Primul magazin lansat e al tău.** Deci: construiești întâi magazinul funcțional, îl lansezi, abia apoi îl transformi în pachet instalabil _(Înlocuit la 2026-12-23: pachetul (Faza 21) se face acum înainte de VPS și de LIVE; vezi «Planul din 2026-12-23».)_ |
 | ✅ | **Migrare din WordPress/WooCommerce (nu din OpenCart): doar produsele**, prin import CSV/XLSX, cu profil dedicat WooCommerce peste formatul generic. Fără clienți, fără comenzi. **Redirecționări 301 din adresele vechi la lansare: DA** (decizie utilizator, Faza 4): produsele, categoriile și brandurile păstrează `legacyId` și `legacyUrl` (implementare în Faza 17). Prețurile din WooCommerce pot fi cu sau fără TVA: importul convertește cu cota din setări. Eșantion real de 20 de produse și clarificări (TVA, plugin-uri brand/EAN/SEO) vin de la utilizator înainte de punctul 12 |
 | ✅ | Catalog: **~500 de produse publicate** (din portofoliu de ~1.000) → **Postgres FTS e suficient**, fără Meilisearch în Val 1 |
 
@@ -51,7 +72,7 @@ Toate deciziile proiectului, într-un singur loc. ✅ = decis · 🔴 = blocheaz
 | ✅ | **Transfer bancar (OP):** proformă, apoi factură după confirmarea plății (confirmată de admin) |
 | ✅ | **Ramburs:** factură la plasarea comenzii, cu storno dacă se întoarce. Plata se consideră încasată când curierul virează banii (reconciliere în admin) |
 | ✅ | **Retur parțial:** storno parțial |
-| ✅ | **Seria și numărul facturii** le definește SmartBill (nu avem numerotare proprie). **e-Factura o transmite SmartBill automat** |
+| ✅ | **Seria și numărul facturii** le definește SmartBill (nu avem numerotare proprie). **e-Factura o transmite SmartBill automat** _(Înlocuit la 2026-12-23: Oblio în locul SmartBill.)_ |
 | ✅ | **Ramburs: limită de valoare 10.000 lei pentru persoane fizice și 5.000 lei pentru persoane juridice**, ambele configurabile în setări. „Persoană juridică" = are CUI la facturare **sau** e într-un grup `cost_plus` (Partener). Peste limită, metoda de plată se ascunde |
 | ✅ | **Puncte de loialitate: transportul se plătește mereu în bani.** Regula dură: **suma de plătit în bani nu poate fi mai mică decât costul transportului**; la comenzi fără transport (ridicare personală, doar digital) se aplică un **minim configurabil, implicit 1 leu**. Comanda de 0 lei nu poate apărea, iar ramura `loyalty_points` nu există |
 
@@ -59,7 +80,7 @@ Toate deciziile proiectului, într-un singur loc. ✅ = decis · 🔴 = blocheaz
 | | Decizie |
 |---|---|
 | ✅ | **Variante de produs** (mărime, culoare) — DA |
-| ✅ | Produse **fizice ȘI digitale** (tutoriale video) |
+| ✅ | Produse **fizice ȘI digitale** (tutoriale video) _(Înlocuit la 2026-12-23: fără produse video; codul rămâne, nefolosit.)_ |
 | ✅ | **Bifă `manageStock`, exact ca în WooCommerce**: setare globală (implicit ON) + suprascriere per produs și, la produsele cu variante, per variantă |
 | ✅ | `manageStock = true` → cantități reale, rezervare la **inițierea plății** cu expirare **15 minute**, decrement la confirmare, alerte de stoc mic |
 | ✅ | `manageStock = false` → doar dropdown `stockStatus` (în stoc / stoc epuizat / la comandă). Zero inventar, zero rezervări. Ramură explicită în cod |
@@ -67,10 +88,10 @@ Toate deciziile proiectului, într-un singur loc. ✅ = decis · 🔴 = blocheaz
 ## Integrări
 | | Decizie |
 |---|---|
-| ✅ | Plăți: **Netopia + EuPlătesc**, ambele, plus ramburs și transfer bancar |
-| ✅ | Curieri: **wootPRO** ca agregator principal + **Sameday direct** ca al doilea adaptor |
+| ✅ | Plăți: **Netopia + EuPlătesc**, ambele, plus ramburs și transfer bancar _(Înlocuit la 2026-12-23: la LIVE ramburs, transfer și Netopia; EuPlătesc rămâne oprit.)_ |
+| ✅ | Curieri: **wootPRO** ca agregator principal + **Sameday direct** ca al doilea adaptor _(Înlocuit la 2026-12-23: wootPRO e singurul curier integrat; Sameday direct se scoate.)_ |
 | ✅ | ⚠️ **Fără integrare Cargus separată** — Sameday a achiziționat Cargus în august 2026, sistemele se unifică |
-| ✅ | Video tutoriale: **Bunny Stream** în producție, driver `local` pe localhost |
+| ✅ | Video tutoriale: **Bunny Stream** în producție, driver `local` pe localhost _(Înlocuit la 2026-12-23: fără produse video.)_ |
 | ✅ | **Produs digital în comandă mixtă cu ramburs (decizia utilizatorului, 2026-11-23):** accesul se acordă la **livrare confirmată** (`fulfillmentStatus = delivered`, toate liniile fizice), nu la virarea banilor de către curier; regula se explică clientului în checkout, confirmare și email. La card: la plata confirmată; la transfer bancar: la «Marchează plătit»; la comenzile doar digitale, rambursul se ascunde |
 | ✅ | Produse digitale: **acces pe viață** · vânzare **doar în România** (ca toate produsele, fără OSS) · TVA 21% · **lecție de preview gratuită** pe pagina de produs |
 | ✅ | Texte legale: **template-uri generate de instalator**, revizuite de avocat înainte de lansare |
@@ -94,7 +115,7 @@ Toate deciziile proiectului, într-un singur loc. ✅ = decis · 🔴 = blocheaz
 | ✅ | **Comparare produse: Val 2** |
 | ✅ | Programarea instalării: **apel telefonic**, fără calendar |
 | ✅ | Vinzi **piese de schimb cu coduri de producător** → căutare exactă pe cod, cu index trigram |
-| ✅ | Facturare: **SmartBill** furnizor principal (cu e-Factura). *Propusă de Claude, confirmată de utilizator.* Oblio rămâne posibil mai târziu, prin aceeași interfață `InvoiceProvider`. Înainte de Faza 13 se citește documentația API curentă și se verifică (de utilizator, cu SmartBill) că abonamentul include acces API |
+| ✅ | Facturare: **SmartBill** furnizor principal (cu e-Factura). *Propusă de Claude, confirmată de utilizator.* Oblio rămâne posibil mai târziu, prin aceeași interfață `InvoiceProvider`. Înainte de Faza 13 se citește documentația API curentă și se verifică (de utilizator, cu SmartBill) că abonamentul include acces API _(Înlocuit la 2026-12-23: Oblio în locul SmartBill.)_ |
 | ⛔ | **eMAG Marketplace**: era «DA, dar după lansarea magazinului propriu»; acum **anulat (decizia utilizatorului, 2026-12-17)**. Modelul de date pregătit din Faza 4 rămâne în schemă |
 
 ## Loialitate și vouchere: decizii din 2026-11-25
@@ -157,8 +178,8 @@ Nu mai sunt decizii de luat. Astea sunt verificări externe — nu ține de cod,
 | 11 | **Jurnalul de audit vs. dreptul la ștergere (GDPR).** `audit_log.actorLabel` conține emailul unei persoane, iar jurnalul e doar de adăugare (trigger în DB, nu se poate șterge). Verifică temeiul legal, termenul de păstrare și ce se răspunde la o cerere de ștergere | Avocat | Înainte de lansare |
 | 5 | **Cele 14 întrebări de mai jos**: 11 au răspuns, 2 rămân 🟡 (#8, #9), #10 e rezolvată prin decizie de produs | Contabil | Faza 0 și Faza 13 |
 | 6 | **Suport pentru plăți recurente / tokenizare card** — cere-l explicit în contract, chiar dacă abonamentele vin în Val 2 | Netopia / EuPlătesc | La semnarea contractului |
-| 7 | **VPS cu IP fix** — motivul eMAG (whitelist) a fost **anulat (decizia utilizatorului, 2026-12-17)**; rămâne o decizie pentru alte motive | Furnizor VPS | Înainte de Faza 21 |
-| 9 | **Acces API SmartBill.** Verifică cu SmartBill că abonamentul tău include acces API (fără el, nu putem emite facturi din magazin); citim documentația curentă înainte de implementare | Utilizator, cu SmartBill | Înainte de Faza 13 |
+| 7 | **VPS cu IP fix** — motivul eMAG (whitelist) a fost **anulat (decizia utilizatorului, 2026-12-17)**; rămâne o decizie pentru alte motive | Furnizor VPS | Înainte de Faza 21 _(Înlocuit la 2026-12-23: VPS-ul se cumpără după Faza 21, la pasul 5 din plan.)_ |
+| 9 | **Acces API SmartBill.** Verifică cu SmartBill că abonamentul tău include acces API (fără el, nu putem emite facturi din magazin); citim documentația curentă înainte de implementare | Utilizator, cu SmartBill | Înainte de Faza 13 _(Înlocuit la 2026-12-23: Oblio în locul SmartBill; accesul API se verifică la mini-faza Oblio.)_ |
 | 10 | ✅ **Fișier exemplu de export SmartBill** („lista de mișcări produse"), pentru formatul importului de prețuri NIR (coloane, format dată, preț cu/fără TVA, mai multe intrări în aceeași zi). **Răspuns (2026-11-24):** fișier primit (`local-data/smartbill-miscari-produse.xls`, doar de referință). Coloane: Gestiune, Produs, Cod, Data, Tip document, Document, U.M., Intrari, Iesiri, Cost unitar, Intrari (valoare), Iesiri (valoare); data e text `zz/ll/aaaa`; «Cost unitar» e FĂRĂ TVA, cu 4 zecimale; contează doar rândurile cu Intrari > 0 (recepții); la mai multe intrări câștigă data cea mai recentă, iar la aceeași dată ultimul rând din fișier. Regulile complete: `06` Faza 15 | Utilizator | Înainte de Faza 15 |
 | 8 | ~~Documentația API eMAG curentă~~ — **anulat (decizia utilizatorului, 2026-12-17)**, Faza 22b a fost scoasă din plan | eMAG | — |
 

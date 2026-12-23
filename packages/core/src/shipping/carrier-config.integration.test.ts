@@ -81,18 +81,6 @@ describe("credențialele curierilor", () => {
           config.save("wootpro", { credentials: { ...wootpro(), senderAddressId: "abc" } }),
         ),
       ).toBe("SHIPPING_CREDENTIALS_INVALID");
-      expect(
-        await codeOf(
-          config.save("sameday", {
-            credentials: {
-              username: "u",
-              password: "p",
-              pickupPointId: "x1",
-              defaultServiceId: "7",
-            },
-          }),
-        ),
-      ).toBe("SHIPPING_CREDENTIALS_INVALID");
     });
   });
 
@@ -206,7 +194,7 @@ describe("ce curier se poate folosi", () => {
 
   it("curierul DEMO: doar cu garda; altfel nu apare, nu se salvează, nu se construiește", async () => {
     await withConfig(async (config) => {
-      expect(config.visibleCodes()).toEqual(["wootpro", "sameday"]);
+      expect(config.visibleCodes()).toEqual(["wootpro"]);
       expect(await codeOf(config.save("demo", { isActive: true }))).toBe("SHIPPING_DEMO_FORBIDDEN");
       expect(await config.getCarrier("demo")).toBeNull();
       expect(await config.activeCarrier()).toBeNull();

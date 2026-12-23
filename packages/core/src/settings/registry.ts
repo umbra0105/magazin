@@ -315,11 +315,16 @@ export const settingGroups = {
     /** Cât așteptăm tarifele furnizorului (ms) înainte să cădem pe tarifele pe zonă. */
     quoteTimeoutMs: z.number().int().min(500).max(15_000).default(4000),
     /**
-     * Curierul/agregatorul activ (Faza 12): wootpro | sameday | demo (doar dezvoltare). Gol = tarifele vin din furnizorul DEMO de
+     * Curierul/agregatorul activ (Faza 12): wootpro | demo (doar dezvoltare). Gol = tarifele vin din furnizorul DEMO de
      * tarife (marcat «DEMO») și din rezerva pe zone, iar AWB-ul se introduce manual. Un curier real se folosește doar dacă e activ,
      * complet configurat și, în LIVE, verificat în sandbox.
+     * «sameday» (adaptorul direct, scos la 2026-12-23) poate fi încă salvat în bază: se citește ca «niciun curier», ca să nu
+     * strice citirea setărilor de livrare.
      */
-    carrier: z.enum(["", "wootpro", "sameday", "demo"]).default(""),
+    carrier: z.preprocess(
+      (value) => (value === "sameday" ? "" : value),
+      z.enum(["", "wootpro", "demo"]).default(""),
+    ),
     /** Faza 12: cât timp se păstrează în cache tariful cerut aceluiași furnizor pentru aceleași colete și aceeași destinație. */
     rateCacheSeconds: z.number().int().min(0).max(3600).default(120),
     /**

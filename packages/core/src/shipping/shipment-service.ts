@@ -3,6 +3,7 @@ import {
   DomainError,
   isErrorWithCode,
   quantityFromTicks,
+  SHIPPING_PROVIDER_CODES,
   type CarrierAwbRequest,
   type CarrierLabel,
   type CarrierTracking,
@@ -16,6 +17,11 @@ import { OrderError } from "../orders/order-errors";
 import { addOrderEvent, lockOrder, transitionOrder } from "../orders/order-service";
 import type { FulfillmentStatus } from "../orders/order-state";
 import { buildParcel } from "./parcels";
+
+/** Expediere prin API al cărei curier nu mai există în cod. */
+const isRemovedCourier = (shipment: { mode: string; provider: string | null }): boolean =>
+  shipment.mode === "provider" &&
+  !(SHIPPING_PROVIDER_CODES as readonly string[]).includes(shipment.provider ?? "");
 
 /**
  * Expedierile unei comenzi (Faza 12): AWB creat prin API la un curier SAU introdus manual (transportul paletizat), etichete,
@@ -603,12 +609,17 @@ export async function cancelShipment(
   if (shipment.status === "delivered" || shipment.status === "returned") {
     throw new ShipmentError("SHIPMENT_CANNOT_CANCEL", "Expedierea e deja livrată sau returnată");
   }
-  if (shipment.mode === "provider") {
+  // un curier scos din cod nu are adaptor: AWB-ul se închide doar aici, ca să nu blocheze comanda
+  const removedCourier = isRemovedCourier(shipment);
+  if (shipment.mode === "provider" && !removedCourier) {
     if (!input.carrier || input.carrier.code !== shipment.provider) {
       throw new ShipmentError("SHIPMENT_CANNOT_CANCEL", "Curierul expedierii nu e configurat");
     }
     await input.carrier.cancel({ awb: shipment.awb, providerRef: shipment.providerRef });
   }
+  const localOnly = removedCourier
+    ? " AWB-ul e anulat doar în magazin: anulează-l și din contul curierului."
+    : "";
   return inTx(db, async (tx) => {
     const states = await lockOrder(tx, shipment.orderId);
     const fresh = await tx.shipment.findUniqueOrThrow({ where: { id: shipmentId } });
@@ -631,7 +642,7 @@ export async function cancelShipment(
         { fulfillmentStatus: "unfulfilled" },
         {
           type: "shipment.cancelled",
-          message: `AWB ${shipment.awb} (${shipment.carrier}) a fost anulat; comanda se poate expedia din nou`,
+          message: `AWB ${shipment.awb} (${shipment.carrier}) a fost anulat; comanda se poate expedia din nou.${localOnly}`,
           data: { awb: shipment.awb, carrier: shipment.carrier },
           actorLabel: input.actorLabel,
         },
@@ -640,7 +651,7 @@ export async function cancelShipment(
     } else {
       await addOrderEvent(tx, shipment.orderId, {
         type: "shipment.cancelled",
-        message: `AWB ${shipment.awb} (${shipment.carrier}) a fost anulat`,
+        message: `AWB ${shipment.awb} (${shipment.carrier}) a fost anulat.${localOnly}`,
         data: { awb: shipment.awb, carrier: shipment.carrier },
         actorLabel: input.actorLabel,
       });
@@ -905,7 +916,12 @@ export async function syncShipmentStatuses(
 ): Promise<SyncResult> {
   const limit = options.limit ?? 100;
   const open = await db.shipment.findMany({
-    where: { mode: "provider", status: { in: ["created", "picked_up", "in_transit"] } },
+    // un curier scos din cod nu mai poate fi întrebat: rândurile lui ar ocupa lotul la fiecare rulare
+    where: {
+      mode: "provider",
+      provider: { in: [...SHIPPING_PROVIDER_CODES] },
+      status: { in: ["created", "picked_up", "in_transit"] },
+    },
     orderBy: [{ lastSyncedAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
     take: limit + 1,
   });
@@ -952,6 +968,8 @@ export interface ShipmentView {
   deliveredAt: Date | null;
   cancelledAt: Date | null;
   creatorLabel: string | null;
+  /** AWB creat prin API la un curier care nu mai e integrat (de exemplu Sameday direct): rămâne doar istoric. */
+  courierRemoved: boolean;
   events: Array<{ code: string; label: string; occurredAt: Date }>;
 }
 
@@ -977,6 +995,7 @@ export async function listOrderShipments(db: Db, orderId: string): Promise<Shipm
     deliveredAt: row.deliveredAt,
     cancelledAt: row.cancelledAt,
     creatorLabel: row.creatorLabel,
+    courierRemoved: isRemovedCourier(row),
     events: row.events.map((event) => ({
       code: event.code,
       label: event.label,

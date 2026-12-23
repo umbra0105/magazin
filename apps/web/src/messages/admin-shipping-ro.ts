@@ -38,7 +38,7 @@ export const adminShippingRo = {
   carriers: {
     title: "Curieri",
     description:
-      "Wootpro (agregator) și Sameday direct. Cheile se păstrează criptat și nu se afișează după salvare.",
+      "wootPRO, agregator cu mai mulți curieri (inclusiv Sameday). Cheile se păstrează criptat și nu se afișează după salvare.",
     readOnly: "Doar Owner poate vedea sau modifica cheile curierilor.",
     selectedTitle: "Curierul folosit de magazin",
     selectedHelp:
@@ -144,6 +144,8 @@ export const adminShippingRo = {
     returnKind: "Retur",
     events: "Urmărire",
     noEvents: "Încă niciun eveniment de la curier.",
+    courierRemoved:
+      "Curierul acestei expedieri nu mai e integrat: rămâne doar în istoric. Dacă anulezi AWB-ul aici, anulează-l și din contul curierului.",
     lastSynced: (when: string) => `Ultima sincronizare: ${when}`,
     mode: { provider: "prin curier", manual: "manual" } as Record<string, string>,
     statuses: {

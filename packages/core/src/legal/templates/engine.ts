@@ -55,7 +55,6 @@ const workdays = (n: number) =>
 const PROVIDERS = {
   netopia: "Netopia",
   euplatesc: "EuPlătesc",
-  sameday: "Sameday",
   wootpro: "wootPRO",
   smartbill: "SmartBill",
   bunny: "Bunny Stream",

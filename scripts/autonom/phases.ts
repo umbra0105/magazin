@@ -32,6 +32,7 @@ export const PHASE_MODES: Readonly<Record<string, Mode>> = {
   "corectie-19": "A",
   "actualizare-next": "A",
   "ci-limita-integrare": "A",
+  woot: "A",
   "8": "B",
   "9": "B",
   "10": "B",

@@ -22,7 +22,7 @@ export interface CarrierFieldDto {
 }
 
 export interface CarrierCardDto {
-  code: "wootpro" | "sameday" | "demo";
+  code: "wootpro" | "demo";
   label: string;
   real: boolean;
   fields: CarrierFieldDto[];

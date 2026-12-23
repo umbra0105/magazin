@@ -156,7 +156,16 @@ describe("livrarea respectă regulile (codul real)", () => {
     );
     expect(files.map((f) => f.path)).toEqual([]);
     const registry = readFileSync(join(root, "packages/shared/src/shipping-provider.ts"), "utf8");
-    expect(registry).toMatch(/SHIPPING_PROVIDER_CODES = \["wootpro", "sameday", "demo"\]/);
+    expect(registry).toMatch(/SHIPPING_PROVIDER_CODES = \["wootpro", "demo"\]/);
+  });
+
+  it("Sameday nu are adaptor propriu: se folosește doar prin wootPRO", () => {
+    const files = code.filter(
+      (f) =>
+        /shipping\/sameday\b/i.test(f.path) ||
+        /SamedayCarrier|samedayStatus|["']\.\/sameday["']/.test(stripComments(f.content)),
+    );
+    expect(files.map((f) => f.path)).toEqual([]);
   });
 
   it("marca «testat cu cont real» se scrie doar în serviciul de configurare a curierilor", () => {

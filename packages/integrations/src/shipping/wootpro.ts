@@ -30,12 +30,13 @@ import {
 
 /**
  * Adaptorul wootPRO (woot.ro), agregator de curieri. ⚠️ ÎNCĂ NETESTAT CU CONT REAL: construit după specificația publică
- * OpenAPI (`https://ws.woot.ro/latest/assets/webservice.json`, citită pe 2026-11-22) și verificat DOAR cu răspunsuri simulate
- * (teste de contract pe fixture-uri). Ce NU e confirmat în documentație și e PRESUPUS aici, de verificat în sandbox:
- *  - forma obiectului inline `receiver` (name, phone, city_id, zipcode, address) și parametrii listelor `/general/cities`,
- *    `/general/counties` (nume și structură);
- *  - motivul de anulare implicit (`reason_id` 5, «altul»);
+ * OpenAPI (`https://ws.woot.ro/latest/assets/webservice.json`, recitită pe 2026-12-23) și verificat DOAR cu răspunsuri simulate
+ * (teste de contract pe fixture-uri). Ce NU se poate confirma fără un cont real, de verificat la prima probă:
+ *  - la tarif, specificația cere persoana de contact, telefonul și adresa destinatarului, pe care magazinul nu le are încă:
+ *    se trimit valori neutre (`QUOTE_RECEIVER`), fără date personale;
+ *  - fusul orar al datelor din istoric (vin fără fus);
  *  - maparea codurilor de stare dincolo de exemplele din specificație (0 anulată, 1 primită, 2 procesată, 3 ridicată, 10 livrată);
+ *  - serviciile cu predare la locker (`service_pickup: "location"`) ar cere `sender.location_id`, pe care nu îl trimitem;
  *  - nu există AWB de retur în API (`createReturnAwb` refuză cu «nesuportat»; returul se introduce manual) și nici etichetă ZPL;
  *  - nu există taxă de ramburs în răspunsul de tarife (`codFeeMinor` = 0);
  *  - nu există webhook-uri: starea se citește prin sondare (jobul de sincronizare).
@@ -44,6 +45,15 @@ export const WOOTPRO_PRODUCTION_URL = "https://ws.woot.ro/latest";
 export const WOOTPRO_STAGING_URL = "https://ws.woot.ro/test";
 const ROMANIA_COUNTRY_ID = 189;
 const CANCEL_REASON_OTHER = 5;
+/** Obligatoriu pe fiecare colet; magazinul nu trimite numele produselor la curier. */
+const PARCEL_CONTENT = "Produse";
+/** Câmpuri obligatorii la tarif, înainte să existe o comandă: valori neutre, nu datele clientului. */
+const QUOTE_RECEIVER = {
+  company: 0,
+  contact: "Client",
+  phone: "+40700000000",
+  address: "Adresa de livrare",
+} as const;
 
 export interface WootproCredentials {
   publicKey: string;
@@ -72,8 +82,18 @@ function parcelBody(p: CarrierParcel): Record<string, unknown> {
     length: centimeters(p.lengthMm),
     width: centimeters(p.widthMm),
     height: centimeters(p.heightMm),
+    content: PARCEL_CONTENT,
   };
 }
+
+/** Magazinul numește sectoarele «București Sectorul 1»; wootPRO le numește «Sectorul 1» în județul «Bucuresti». */
+function localityId(cities: Map<string, number>, localityName: string): number | undefined {
+  const key = normalizePlaceName(localityName);
+  return cities.get(key) ?? cities.get(key.replace(/^bucuresti (?=sector)/, ""));
+}
+
+const samePlace = (cityName: string, wanted: string): boolean =>
+  localityId(new Map([[normalizePlaceName(cityName), 1]]), wanted) === 1;
 
 /** Starea normalizată din codul wootPRO (exemplele din specificație; necunoscut = în tranzit). */
 export function wootproStatus(statusId: number): ShipmentStatus {
@@ -112,6 +132,12 @@ export class WootproCarrier implements ShippingCarrier {
       }),
     });
     const json = result.json;
+    if (result.status === 429) {
+      throw new IntegrationError(
+        "SHIPPING_PROVIDER_UNREACHABLE",
+        "wootPRO a oprit temporar autentificarea (prea multe încercări); încearcă peste câteva minute",
+      );
+    }
     if (!result.ok || !isRecord(json) || typeof json["token"] !== "string") {
       throw new IntegrationError(
         "SHIPPING_AUTH_FAILED",
@@ -204,7 +230,7 @@ export class WootproCarrier implements ShippingCarrier {
       map = WootproCarrier.idMap(result.json);
       this.cities.set(countyKey, map);
     }
-    const id = map.get(normalizePlaceName(localityName));
+    const id = localityId(map, localityName);
     if (id === undefined) {
       throw new IntegrationError(
         "SHIPPING_LOCATION_UNMAPPED",
@@ -228,7 +254,12 @@ export class WootproCarrier implements ShippingCarrier {
       "/orders/prices",
       {
         sender: this.sender(),
-        receiver: { city_id: cityId, zipcode: request.destination.postalCode },
+        receiver: {
+          ...QUOTE_RECEIVER,
+          country_id: ROMANIA_COUNTRY_ID,
+          city_id: cityId,
+          zipcode: request.destination.postalCode,
+        },
         parcels: request.parcels.map(parcelBody),
         ...(request.codAmountMinor > 0
           ? { repayment: minorToDecimal(request.codAmountMinor) }
@@ -281,10 +312,13 @@ export class WootproCarrier implements ShippingCarrier {
       service_id: Number(request.serviceCode),
       sender: this.sender(),
       receiver: {
-        name: request.recipient.name,
-        ...(request.recipient.company ? { company: request.recipient.company } : {}),
+        ...(request.recipient.company
+          ? { company: 1, company_name: request.recipient.company }
+          : { company: 0 }),
+        contact: request.recipient.name,
         phone: request.recipient.phone,
         ...(request.recipient.email ? { email: request.recipient.email } : {}),
+        country_id: ROMANIA_COUNTRY_ID,
         city_id: cityId,
         zipcode: request.recipient.postalCode,
         address: request.recipient.street,
@@ -390,18 +424,18 @@ export class WootproCarrier implements ShippingCarrier {
     if (!result.ok || !Array.isArray(result.json)) {
       this.fail(result, "punctele de ridicare nu au putut fi citite");
     }
-    const wanted = filter.localityName ? normalizePlaceName(filter.localityName) : null;
+    const wanted = filter.localityName ?? null;
     const points: CarrierPickupPoint[] = [];
     for (const row of result.json as unknown[]) {
       if (!isRecord(row)) continue;
       const id = asNumber(row["id"]);
-      const city = asString(row["city"]);
+      const city = asString(row["city_name"]);
       if (id === null) continue;
-      if (wanted !== null && normalizePlaceName(city) !== wanted) continue;
+      if (wanted !== null && !samePlace(city, wanted)) continue;
       points.push({
         id: String(id),
         name: asString(row["name"]),
-        countyName: asString(row["county"]) || filter.countyName,
+        countyName: asString(row["county_name"]) || filter.countyName,
         localityName: city,
         address: asString(row["address"]),
       });

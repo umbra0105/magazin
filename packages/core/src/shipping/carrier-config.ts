@@ -82,33 +82,7 @@ export const CARRIERS: Readonly<Record<ShippingProviderCode, CarrierInfo>> = {
     notes: [
       "Încă netestat cu un cont real: construit după specificația publică și verificat doar cu răspunsuri simulate.",
       "Fără AWB de retur și fără etichetă ZPL în API; fără taxă de ramburs în răspunsul de tarife; starea se citește prin sondare.",
-    ],
-  },
-  sameday: {
-    code: "sameday",
-    label: "Sameday (direct, easybox)",
-    real: true,
-    fields: [
-      { key: "username", label: "Utilizator API", required: true, secret: false },
-      { key: "password", label: "Parolă API", required: true, secret: true },
-      {
-        key: "pickupPointId",
-        label: "ID punct de ridicare",
-        required: true,
-        secret: false,
-        hint: "Din lista punctelor de ridicare ale contului (diferă între demo și producție).",
-      },
-      {
-        key: "defaultServiceId",
-        label: "ID serviciu implicit",
-        required: true,
-        secret: false,
-        hint: "Din lista serviciilor contului (diferă între demo și producție).",
-      },
-    ],
-    notes: [
-      "Încă netestat cu un cont real; documentația oficială nu a putut fi citită integral: căile și răspunsurile din afara autentificării sunt presupuse.",
-      "Fără AWB de retur prin API și fără etichetă ZPL; punctele easybox vin dintr-un endpoint presupus.",
+      "Nu conecta facturarea automată (SmartBill, Oblio etc.) din contul wootPRO: magazinul emite facturile și ar ieși duble.",
     ],
   },
   demo: {
@@ -324,16 +298,6 @@ export class CarrierConfigService {
         "SHIPPING_CREDENTIALS_INVALID",
         "ID-ul adresei de expeditor wootPRO trebuie să fie un număr.",
       );
-    }
-    if (code === "sameday") {
-      for (const key of ["pickupPointId", "defaultServiceId"] as const) {
-        if (merged[key] && !/^\d{1,12}$/.test(merged[key])) {
-          throw new ShippingConfigError(
-            "SHIPPING_CREDENTIALS_INVALID",
-            "ID-urile Sameday (punct de ridicare, serviciu) trebuie să fie numere.",
-          );
-        }
-      }
     }
 
     const credentialsChanged = changedFields.length > 0;

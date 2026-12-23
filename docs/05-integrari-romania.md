@@ -149,7 +149,7 @@ Pentru un **pachet vândut mai multor clienți**, agregatorul e aproape sigur al
 ### Arhitectura recomandată
 Două adaptoare în spatele interfeței `ShippingProvider`, nu cinci:
 1. **Agregator** (wootPRO sau Innoship) — acoperă majoritatea curierilor
-2. **Sameday direct** — pentru clienții care au deja contract Sameday și vor easybox nativ
+2. ~~**Sameday direct** — pentru clienții care au deja contract Sameday și vor easybox nativ~~ **scos (decizia utilizatorului, 2026-12-23):** Sameday se folosește doar prin agregatorul wootPRO
 
 **Funcționalități necesare**: generare AWB individual și în masă · etichetă PDF + ZPL pentru imprimante termice · selectare easybox/punct de ridicare cu hartă în checkout · calcul cost livrare · ramburs transmis către curier și reconciliat · sincronizare status la 5-10 min cu email automat · AWB de retur · anulare AWB.
 

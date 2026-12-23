@@ -351,16 +351,14 @@ test.describe("AWB prin curierul DEMO (simulat)", () => {
 });
 
 test.describe("configurarea curierilor", () => {
-  test("wootPRO și Sameday sunt «încă netestate cu un cont real»; LIVE e refuzat de server", async ({
+  test("wootPRO e singurul curier real, «încă netestat cu un cont real»; LIVE e refuzat de server", async ({
     page,
   }) => {
     await login(page, owner, "/admin/setari/curieri");
     const woot = page.locator('[data-carrier="wootpro"]');
     await expect(woot).toBeVisible();
     await expect(woot).toContainText("Încă netestat cu un cont real");
-    await expect(page.locator('[data-carrier="sameday"]')).toContainText(
-      "Încă netestat cu un cont real",
-    );
+    await expect(page.locator('[data-carrier="sameday"]')).toHaveCount(0);
     // DEMO nu apare fără garda de dezvoltare? În E2E (E2E_HARNESS=1) apare; aici contează doar cardurile reale
     await woot.getByRole("button", { name: "Treci în LIVE" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Da, treci în LIVE" }).click();
