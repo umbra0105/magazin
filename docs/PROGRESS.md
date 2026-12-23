@@ -1,5 +1,13 @@
 # Jurnal de progres
 
+## 2026-12-23 · Sesiunea 73 · Mini-faza `oblio` (mod B, ramura `faza-oblio`) — Oblio în locul SmartBill
+
+**Pornirea (verificată):** `main` la `6b7ca1d4` (PR #81), CI pe `main` verde; niciun PR deschis; nicio ramură `faza-oblio` înainte de aceasta; `phases.ts` are `oblio: "B"`; `AUTONOM-APROBARI` are «în așteptare»; `STOP.txt` lipsește; arbore curat. **Nicio comandă către `ecom`** (nici `db:backup`: promptul fazei o interzice). Serverul de dezvoltare și lucrătorul utilizatorului nu se ating.
+
+**Ordinea pașilor:** (1) documentația Oblio și `docs/OBLIO-API.md`; (2) migrația aprobată și adaptorul de facturare; (3) stocul din Oblio; (4) scoaterea SmartBill; (5) stornoul la rambursare parțială; (6) verificarea finală.
+
+**Decizie de cerut la pasul 5 (🛑):** o linie de factură cu suma rambursată nu are fel potrivit în `invoice_line_kind_check` / `invoice_line_source_check` fără o extindere aditivă a celor două constrângeri, pe care migrația aprobată nu o cuprinde.
+
 ## 2026-12-23 · Sesiunea 72 · Închiderea mini-fazei `woot` și înregistrarea mini-fazei `oblio` (modul B, ramura umbra0105-patch-24)
 
 **Închiderea `woot` (fapte verificate cu `git` și `gh`):** utilizatorul a scris «am verificat, continuă» și «CI e verde»; poarta a îmbinat PR #80 (vârful `1df59d72`) în `main` la `89ebe91d`, cu etichetele `pre-faza-woot` și `faza-woot-completa`. `verify:full` pe `1df59d72`: unitare 6595, integrare 4728 pe `ecom_test` și 4728 pe baza doar migrată, E2E 854; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 16 din 16 verificări; CI pe `main` la `89ebe91d`: 8 din 8 joburi verzi. **Probele cu un cont wootPRO real NU sunt făcute** (`docs/VERIFICARI.md`, pașii 3–8).
