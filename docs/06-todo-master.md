@@ -1091,7 +1091,7 @@ Motiv (dovedit în test, `docs/FINISAJE.md`): `ShippingService` recunoaște refu
 - [ ] Probele cu un cont wootPRO real (`docs/VERIFICARI.md`, «Mini-faza woot», pașii 3–8): **nefăcute**
 
 ### Mini-fază Oblio (`oblio`, modul B, ramura `faza-oblio`; după `woot`; ÎN LUCRU din 2026-12-23, înregistrată la 2026-12-23)
-- [~] Oblio înlocuiește SmartBill la facturi și storno, inclusiv storno parțial la rambursare parțială
+- [!] Oblio înlocuiește SmartBill la facturi și storno, inclusiv storno parțial la rambursare parțială _(facturarea, stocul și scoaterea SmartBill sunt scrise și testate; 🛑 2026-12-23 la stornoul rambursării parțiale: migrația pentru linia de rambursare și forma stornoului de rest, vezi PROGRESS)_
 - [ ] Stocul vine din Oblio; dacă Oblio nu dă stoc la un produs: manual, când urmărirea stocului e activă; altfel doar «În stoc» / «Stoc epuizat»
 - [ ] e-Factura se setează în contul Oblio
 - [ ] De lămurit: importul prețurilor de achiziție (NIR), azi din exportul SmartBill
