@@ -1081,8 +1081,8 @@ Motiv (dovedit în test, `docs/FINISAJE.md`): `ShippingService` recunoaște refu
 ### Mini-fază `woot` (mod A, ramura `faza-woot`; cerută de utilizator, 2026-12-23)
 **Scopul:** wootPRO e singurul curier integrat prin API (plus DEMO în dezvoltare); Sameday rămâne disponibil doar prin wootPRO. Fără migrații, fără dependențe noi, fără `.github/`; calculul prețurilor, al transportului și al rambursului nu se schimbă în afara scoaterii Sameday; easybox nu se construiește; facturarea din contul wootPRO nu se pornește; nicio cheie reală.
 - [x] Închiderea înregistrării Fazei 21 în evidență și planul din 2026-12-23
-- [~] `woot` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [ ] Scoaterea adaptorului Sameday direct; expedierile și configurările vechi cu `sameday` nu strică nimic (cu test)
+- [x] `woot` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3 _(testele întâi: 13 din 133 picate, apoi `test/autonom` 268 din 268)_
+- [~] Scoaterea adaptorului Sameday direct; expedierile și configurările vechi cu `sameday` nu strică nimic (cu test)
 - [ ] Adaptorul wootPRO verificat cu documentația publică; reparate doar nepotrivirile dovedite
 - [ ] `verify:full`, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
 

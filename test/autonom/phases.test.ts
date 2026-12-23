@@ -40,6 +40,7 @@ const MODE_A = [
   "corectie-19",
   "actualizare-next",
   "ci-limita-integrare",
+  "woot",
 ];
 const MODE_B = [
   "8",
@@ -1015,5 +1016,57 @@ describe("faza 21 (împachetare și distribuție, modul C)", () => {
     });
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("mini-faza woot (wootPRO singurul curier integrat, modul A)", () => {
+  it("modul A; ramura faza-woot, etichetele pre-faza-woot și faza-woot-completa", () => {
+    expect(modeOf("woot")).toBe("A");
+    expect(branchOf("woot")).toBe("faza-woot");
+    expect(tagsOf("woot")).toEqual({ pre: "pre-faza-woot", done: "faza-woot-completa" });
+    expect(isValidPhaseId("woot")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("woot");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei woot", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split("\n")
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`woot` (")[1] ?? "";
+
+  it("descrie poarta mini-fazei: după confirmări, fără linie de aprobare", () => {
+    expect(entry).toContain("«am verificat, continuă» și «CI e verde»");
+    expect(entry).toContain("fără linie în `docs/AUTONOM-APROBARI.md`");
+  });
+
+  it("numește scopul: Sameday direct scos, wootPRO rămâne", () => {
+    expect(entry).toContain("Sameday direct");
+    expect(entry).toContain("wootPRO");
+  });
+
+  it.each([
+    "🛑 S1",
+    "o migrație sau o modificare de schemă",
+    "o dependență nouă",
+    "`.github/` atins",
+    "`docs/AUTONOM-APROBARI.md` sau `audit_log` atinse",
+    "al prețurilor, al transportului sau al rambursului în afara scoaterii Sameday",
+    "un test existent slăbit",
+    "o cheie reală cerută",
+  ])("lista 🛑 S1 numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
   });
 });
