@@ -71,6 +71,8 @@ $env:ECOM_DEMO_PAYMENTS = "1"; npm.cmd run worker
 
 Adresa: `http://localhost:3000`.
 
+Sunt **două** migrații, amândouă aplicate de `db:deploy`.
+
 ⚠️ Stocul DEMO **înlocuiește cantitățile** tuturor produselor cu stoc urmărit cu numere inventate. Fă pașii 5–9 doar pe baza de dezvoltare, cu produse de probă.
 
 ### Acum, cu DEMO (fără cont Oblio)
@@ -87,6 +89,10 @@ Adresa: `http://localhost:3000`.
 | 8 | «Imită: au trecut orele fără citire». Rezultat: apare alerta (în jurnal și în email), o singură dată; a doua apăsare spune că nu e nicio alertă nouă. | Dacă ai timp | de verificat |
 | 9 | «Oprește DEMO». Rezultat: bannerul dispare. Cantitățile rămân cele inventate până le corectezi din «Stoc». | Dacă ai timp | de verificat |
 | 10 | «Catalog» → «Produse» → «Export» în CSV; deschide fișierul cu dublu-click în Excel. Rezultat: coloane separate, diacritice corecte, coloanele se numesc «Mod conversie Oblio», «Unitate Oblio», «Raport Oblio». | Dacă ai timp | de verificat |
+| 15 | Cu DEMO activ la facturare: plasează o comandă cu cardul DEMO (plata reușită), așteaptă factura, apoi «Comenzi» → «Plăți» (sau din comandă) rambursează o parte mică, fără retur. Rezultat: la «Facturare» apare un storno doar pe suma rambursată; factura rămâne. | Esențial | de verificat |
+| 16 | În aceeași comandă stornează factura din panoul «Facturare». Rezultat: apare un al doilea storno pe **restul** sumei (factura minus ce ai rambursat); cele două stornouri adunate dau exact totalul facturii. | Esențial | de verificat |
+| 17 | La o altă comandă facturată, rambursează **toată** suma dintr-o singură dată. Rezultat: un singur storno, pe totalul facturii. | Esențial | de verificat |
+| 18 | «Setări» → «Facturare» → «Texte și unități pe factură». Rezultat: apar «Denumirea rambursării parțiale» și «Denumirea sumei deja rambursate»; schimbă una, salvează și vezi că rămâne. | Dacă ai timp | de verificat |
 
 ### Mai târziu, cu un cont Oblio real (de test)
 
@@ -96,6 +102,7 @@ Adresa: `http://localhost:3000`.
 | 12 | Rulează verificarea rotunjirii, cu proforme, după `docs/FACTURARE-VERIFICARE-ROTUNJIRE.md`. Rezultat: la fiecare comandă de probă, totalul și TVA-ul din Oblio sunt identice cu cele din raport. | Esențial | de verificat cu cont real |
 | 13 | «Stoc» → «Stoc din Oblio» → citește și bifează gestiunile; rulează `npm.cmd run facturare:citeste-oblio -- --citeste` și compară cum apar un produs cu stoc zero, unul fără stoc și un serviciu. | Esențial | de verificat cu cont real |
 | 14 | Emite o factură reală de probă pentru o comandă mică, verifică în Oblio totalul, TVA-ul, încasarea și descărcarea de gestiune, apoi stornează-o. Verifică și că factura ajunge în SPV (e-Factura din setările contului). | Esențial | de verificat cu cont real |
+| 19 | Pe o factură de probă care a descărcat stocul: rambursează o parte, apoi anulează comanda. Verifică în Oblio că stornoul de rest are rândul «Deja rambursat», totalul corect și că **marfa a revenit în gestiune**. | Esențial | de verificat cu cont real |
 
 ## Mini-faza `woot` — wootPRO singurul curier integrat
 

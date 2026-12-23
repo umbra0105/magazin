@@ -478,6 +478,48 @@ describe("storno", () => {
   });
 });
 
+describe("storno de rest care repune marfa (mini-faza oblio)", () => {
+  it("cere useStock, punctul de lucru și gestiunea pe marfă; rândul de bani rămâne fără gestiune", async () => {
+    const f = fake((call) => (call.url.includes("/invoice/list") ? listed("-150.00") : issued));
+    await build(f).issueInvoice(
+      request({
+        lines: [
+          {
+            ...shipping,
+            kind: "product",
+            name: "Pompă",
+            code: "A",
+            quantityTicks: -20_000n,
+            unitPriceMinor: 10_000,
+            lineTotalMinor: -20_000,
+            taxMinor: -3_471,
+            dischargeStock: true,
+          },
+          {
+            ...shipping,
+            kind: "refund_offset",
+            name: "Deja rambursat",
+            quantityTicks: 10_000n,
+            unitPriceMinor: 5_000,
+            lineTotalMinor: 5_000,
+            taxMinor: 868,
+          },
+        ],
+        useStock: true,
+        reversalOf: { series: "FCT", number: "0001" },
+        idempotencyKey: "st-3",
+      }),
+    );
+    const body = json(issueCall(f));
+    expect(body["useStock"]).toBe(1);
+    expect(body["workStation"]).toBe("Sediu");
+    const lines = body["products"] as Record<string, unknown>[];
+    expect(lines[0]).toMatchObject({ quantity: -2, management: "Magazin" });
+    expect(lines[1]).toMatchObject({ quantity: 1, price: 50, productType: "Serviciu" });
+    expect(lines[1]).not.toHaveProperty("management");
+  });
+});
+
 describe("refuzuri", () => {
   const refuse = (statusMessage: string, status = 400) =>
     fake(() => ({ status, body: { status, statusMessage } }));

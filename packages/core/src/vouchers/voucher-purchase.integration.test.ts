@@ -464,8 +464,12 @@ describe("retragerea în 14 zile", () => {
       await issueDue();
       const result = await withdraw(h, made.voucher.id);
       expect(result.amountMinor).toBe(20_000);
+      const alerts = () => h.tx.adminNotification.count({ where: { kind: "invoice_failed" } });
+      const alertsBefore = await alerts();
       await confirm(h, result.refundId);
       await issueDue();
+      // banii retragerii au deja stornoul pe linia voucherului: niciun al doilea storno și nicio alertă
+      expect(await alerts()).toBe(alertsBefore);
       const docs = await h.tx.invoice.findMany({
         where: { orderId: made.orderId, kind: "storno" },
         include: { lines: true },

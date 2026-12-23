@@ -265,15 +265,17 @@ describe("scenariul de bază: 1000 lei, transport gratuit, două retururi (400 +
         });
       };
       await refund(40_000, "m1");
-      expect((await stornos(h, p.orderId)).length).toBe(0); // rambursarea parțială nu stornează nimic
+      // rambursarea parțială de bani stornează o singură linie (decizia 2026-12-23)
+      expect((await stornos(h, p.orderId)).map((s) => s.totalMinor)).toEqual([40_000]);
       await partial(service, p, "ret-1", 20_000n);
       await service.processDue();
       await refund(60_000, "m2"); // completează rambursarea totală: payment.refunded → storno
       await service.processDue();
       const done = await stornos(h, p.orderId);
-      expect(done.map((s) => s.status)).toEqual(["issued", "issued"]);
+      expect(done.map((s) => s.status)).toEqual(["issued", "issued", "issued"]);
       expect(sum(done.map((s) => s.totalMinor))).toBe(100_000);
-      expect(done.find((s) => s.docKey === "storno:total")?.totalMinor).toBe(60_000);
+      // restul: 600 de lei de marfă minus cei 400 deja stornați în bani
+      expect(done.find((s) => s.docKey === "storno:total")?.totalMinor).toBe(20_000);
     });
   });
 
@@ -673,6 +675,284 @@ describe("apărarea în plus: refuzul unui storno care ar depăși totalul", () 
       await expect(partial(service, p, "ret-1", 10_000n)).rejects.toMatchObject({
         code: "INVOICE_STATE_INVALID",
       });
+    });
+  });
+});
+
+/** Plata cardului devine încasată, ca rambursarea din ecranul plăților să fie posibilă. */
+async function payments(h: Harness, orderId: string) {
+  const order = await h.tx.order.findUniqueOrThrow({ where: { id: orderId } });
+  const payment =
+    (await h.tx.payment.findFirst({ where: { orderId } })) ??
+    (await h.tx.payment.create({
+      data: { orderId, provider: "cod", method: "cod", amountMinor: order.totalMinor },
+    }));
+  await h.tx.payment.update({
+    where: { id: payment.id },
+    data: {
+      status: "paid",
+      capturedAt: new Date(NOW.getTime() - 86_400_000),
+      capturedAmountMinor: payment.amountMinor,
+      capturedCurrency: "RON",
+    },
+  });
+  await h.tx.order.update({ where: { id: orderId }, data: { paymentStatus: "paid" } });
+  const deps = { db: h.tx, getProvider: async () => null, now: () => NOW };
+  const refund = async (amountMinor: number, key: string, paymentId = payment.id) => {
+    const r = await requestRefund(deps, {
+      paymentId,
+      amountMinor,
+      reason: "Gest comercial",
+      idempotencyKey: key,
+      actorLabel: "admin@test.ro",
+    });
+    await confirmManualRefund(deps, {
+      refundId: r.refundId,
+      reference: `ext-${key}`,
+      actorLabel: "admin@test.ro",
+    });
+    return r.refundId;
+  };
+  return { payment, deps, refund };
+}
+
+const refundStornos = async (h: Harness, orderId: string) =>
+  (await docs(h, orderId)).filter((d) => d.docKey.startsWith("storno:refund-"));
+
+const linesOf = (h: Harness, invoiceId: string) =>
+  h.tx.invoiceLine.findMany({ where: { invoiceId }, orderBy: { position: "asc" } });
+
+const cancel = (h: Harness, orderId: string) =>
+  transitionOrder(
+    h.tx,
+    orderId,
+    { status: "cancelled" },
+    { type: "order.cancelled", message: "Anulată" },
+    NOW,
+  );
+
+describe("rambursare parțială fără retur: storno cu o singură linie", () => {
+  it("suma rambursată, TVA din brut la cota facturii, fără stoc; o singură dată", async () => {
+    await withInvoicing(async ({ h, spy, service }) => {
+      const p = await issued(h, service);
+      const { deps, refund } = await payments(h, p.orderId);
+      const refundId = await refund(5_000, "g1");
+
+      const [storno] = await refundStornos(h, p.orderId);
+      expect(storno).toMatchObject({
+        docKey: `storno:refund-${refundId}`,
+        status: "queued",
+        totalMinor: 5_000,
+        taxMinor: vatFromGross(5_000, 2100),
+      });
+      expect(await linesOf(h, storno!.id)).toMatchObject([
+        { kind: "refund", title: "Rambursare parțială", sku: null, lineTotalMinor: 5_000 },
+      ]);
+
+      // aceeași cerere încă o dată nu rambursează și nu stornează a doua oară
+      const again = await requestRefund(deps, {
+        paymentId: (await h.tx.payment.findFirstOrThrow({ where: { orderId: p.orderId } })).id,
+        amountMinor: 5_000,
+        reason: "Gest comercial",
+        idempotencyKey: "g1",
+        actorLabel: "admin@test.ro",
+      });
+      expect(again.created).toBe(false);
+      expect(await refundStornos(h, p.orderId)).toHaveLength(1);
+
+      await service.processDue();
+      const sent = spy.requests.at(-1)!;
+      expect(sent.lines.map((l) => [l.quantityTicks, l.lineTotalMinor, l.code])).toEqual([
+        [-10_000n, -5_000, null],
+      ]);
+      expect(sent.useStock).toBe(false);
+      expect(sent.reversalOf).toBeDefined();
+      expect(sent.reversal).toEqual({ invoiceTotalMinor: 100_000, alreadyReversedMinor: 0 });
+      expect((await refundStornos(h, p.orderId))[0]?.status).toBe("issued");
+    });
+  });
+
+  it("denumirea liniei vine din setări", async () => {
+    await withInvoicing(async ({ h, service }) => {
+      await h.tx.setting.upsert({
+        where: { key: "invoicing.refundLabel" },
+        create: { key: "invoicing.refundLabel", group: "invoicing", value: "Bani înapoi" },
+        update: { value: "Bani înapoi" },
+      });
+      const p = await issued(h, service);
+      const { refund } = await payments(h, p.orderId);
+      await refund(1_000, "g1");
+      const [storno] = await refundStornos(h, p.orderId);
+      expect((await linesOf(h, storno!.id))[0]?.title).toBe("Bani înapoi");
+    });
+  });
+
+  it("apoi anulare: restul păstrează marfa, scade banii și repune stocul; sumele închid factura exact", async () => {
+    await withInvoicing(async ({ h, spy, service }) => {
+      // ramburs: stocul e angajat de la plasare, deci factura chiar îl descarcă
+      const p = await issued(h, service, { method: "cod", shipping: false });
+      const { refund } = await payments(h, p.orderId);
+      await refund(5_000, "g1");
+      await service.processDue();
+      await cancel(h, p.orderId);
+      await service.processDue();
+
+      const sent = spy.requests.at(-1)!;
+      expect(sent.useStock).toBe(true);
+      const of = (kind: string) => sent.lines.find((l) => l.kind === kind);
+      expect(of("product")).toMatchObject({
+        quantityTicks: -50_000n,
+        lineTotalMinor: -100_000,
+        dischargeStock: true,
+      });
+      expect(of("refund_offset")).toMatchObject({
+        quantityTicks: 10_000n,
+        lineTotalMinor: 5_000,
+        dischargeStock: false,
+      });
+      expect(spy.reversed).toHaveLength(0);
+
+      const done = await stornos(h, p.orderId);
+      expect(done.map((s) => s.status)).toEqual(["issued", "issued"]);
+      expect(sum(done.map((s) => s.totalMinor))).toBe(p.invoiceTotalMinor);
+      expect(sum(done.map((s) => s.taxMinor))).toBe(p.invoiceTaxMinor);
+    });
+  });
+
+  it("apoi restul banilor (rambursare totală): stornoul de rest, fără repunere în stoc", async () => {
+    await withInvoicing(async ({ h, spy, service }) => {
+      spy.discharges = true;
+      const p = await issued(h, service);
+      const { refund } = await payments(h, p.orderId);
+      await refund(40_000, "g1");
+      await refund(60_000, "g2");
+      await service.processDue();
+      const done = await stornos(h, p.orderId);
+      expect(done.map((s) => s.totalMinor).sort()).toEqual([40_000, 60_000]);
+      expect(await refundStornos(h, p.orderId)).toHaveLength(1);
+      expect(spy.requests.at(-1)!.useStock).toBe(false);
+    });
+  });
+
+  it("după un storno de marfă, banii peste ce a rămas: niciun document, alertă în admin", async () => {
+    await withInvoicing(async ({ h, service }) => {
+      const p = await issued(h, service);
+      const { refund } = await payments(h, p.orderId);
+      await partial(service, p, "ret-1", 40_000n); // 800 din 1000 de lei
+      const alerts = () => h.tx.adminNotification.count({ where: { kind: "invoice_failed" } });
+      const before = await alerts();
+      await refund(30_000, "g1");
+      expect(await refundStornos(h, p.orderId)).toHaveLength(0);
+      expect((await alerts()) - before).toBe(1);
+    });
+  });
+
+  it("un storno de marfă care, adunat cu banii rambursați, ar trece de factură scade doar ce e în plus", async () => {
+    await withInvoicing(async ({ h, spy, service }) => {
+      const p = await issued(h, service);
+      const { refund } = await payments(h, p.orderId);
+      await refund(30_000, "g1");
+      await service.processDue();
+      await partial(service, p, "ret-1", 40_000n); // 800 de lei, cu 100 peste ce a rămas
+      await service.processDue();
+      const sent = spy.requests.at(-1)!;
+      expect(sent.lines.map((l) => [l.kind, l.lineTotalMinor])).toEqual([
+        ["product", -80_000],
+        ["refund_offset", 10_000],
+      ]);
+      await partial(service, p, "ret-2", 10_000n); // ultima bucată: banii ei sunt deja înapoi
+      await service.processDue();
+      const done = await stornos(h, p.orderId);
+      expect(sum(done.map((s) => s.totalMinor))).toBe(p.invoiceTotalMinor);
+      expect(sum(done.map((s) => s.taxMinor))).toBe(p.invoiceTaxMinor);
+    });
+  });
+
+  it("factura încă neemisă: stornoul rambursării așteaptă, nu se sare", async () => {
+    await withInvoicing(async ({ h, spy, service }) => {
+      const product = await h.product();
+      const owner = await h.fill([{ variantId: product.variantId, quantity: q("3") }]);
+      const { orderId } = await h.checkout.place(
+        owner,
+        await h.input(owner, { paymentMethod: "card", shippingOfferCode: "pickup" }),
+      );
+      await addOrderEvent(h.tx, orderId, { type: "payment.confirmed", message: "Plată" });
+      const { refund } = await payments(h, orderId);
+      await refund(1_000, "g1");
+      const [storno] = await refundStornos(h, orderId);
+      expect(await service.processById(storno!.id)).toBe("requeued");
+      expect((await refundStornos(h, orderId))[0]?.status).toBe("queued");
+      expect(spy.requests).toHaveLength(0);
+    });
+  });
+
+  it("returnarea unei plăți DUBLE nu stornează nimic", async () => {
+    await withInvoicing(async ({ h, service }) => {
+      const p = await issued(h, service);
+      const { payment, refund } = await payments(h, p.orderId);
+      const second = await h.tx.payment.create({
+        data: {
+          orderId: p.orderId,
+          provider: payment.provider,
+          method: payment.method,
+          attemptNo: payment.attemptNo + 1,
+          amountMinor: payment.amountMinor,
+          status: "paid",
+          capturedAt: NOW,
+          capturedAmountMinor: payment.amountMinor,
+          capturedCurrency: "RON",
+        },
+      });
+      await refund(5_000, "dup", second.id);
+      expect(await stornos(h, p.orderId)).toHaveLength(0);
+    });
+  });
+
+  it("rambursare totală după stornarea întregii mărfi: niciun document nou și nicio alertă falsă", async () => {
+    await withInvoicing(async ({ h, service }) => {
+      const p = await issued(h, service);
+      const { refund } = await payments(h, p.orderId);
+      await partial(service, p, "ret-1", 50_000n); // toată marfa
+      const alerts = () => h.tx.adminNotification.count({ where: { kind: "invoice_failed" } });
+      const before = await alerts();
+      await refund(p.invoiceTotalMinor, "g1");
+      expect((await stornos(h, p.orderId)).map((d) => d.docKey)).toEqual(["storno:ret-1"]);
+      expect(await alerts()).toBe(before);
+    });
+  });
+
+  it("un storno de marfă peste factură cu mai mult decât banii rambursați e refuzat, nu micșorat", async () => {
+    await withInvoicing(async ({ h, service }) => {
+      const p = await issued(h, service);
+      const { refund } = await payments(h, p.orderId);
+      await refund(1_000, "g1");
+      const invoice = await h.tx.invoice.findUniqueOrThrow({
+        where: { orderId_docKey: { orderId: p.orderId, docKey: "invoice" } },
+      });
+      // un storno «moștenit», fără linii (date greșite, nu produse de cod): aproape toată factura
+      await h.tx.invoice.create({
+        data: {
+          orderId: p.orderId,
+          kind: "storno",
+          docKey: "storno:forged",
+          parentId: invoice.id,
+          totalMinor: 90_000,
+          taxMinor: 15_620,
+        },
+      });
+      await expect(partial(service, p, "ret-1", 10_000n)).rejects.toMatchObject({
+        code: "INVOICE_STORNO_EXCEEDS_TOTAL",
+      });
+    });
+  });
+
+  it("comanda deja stornată total: rambursarea de după nu mai adaugă nimic", async () => {
+    await withInvoicing(async ({ h, service }) => {
+      const p = await issued(h, service);
+      const { refund } = await payments(h, p.orderId);
+      await cancel(h, p.orderId);
+      await refund(5_000, "g1");
+      expect((await stornos(h, p.orderId)).map((s) => s.docKey)).toEqual(["storno:total"]);
     });
   });
 });

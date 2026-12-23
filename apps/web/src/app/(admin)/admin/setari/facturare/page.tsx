@@ -135,6 +135,8 @@ export default async function InvoicingSettingsPage() {
             couponDiscountLabel: invoicing.couponDiscountLabel,
             couponAndPointsLabel: invoicing.couponAndPointsLabel,
             voucherUseLabel: invoicing.voucherUseLabel,
+            refundLabel: invoicing.refundLabel,
+            refundOffsetLabel: invoicing.refundOffsetLabel,
             serviceUnit: invoicing.serviceUnit,
             unitNames: formatUnitNames(invoicing.unitNames),
             sendEmailByProvider: invoicing.sendEmailByProvider,

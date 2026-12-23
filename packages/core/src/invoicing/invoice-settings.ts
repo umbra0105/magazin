@@ -11,6 +11,8 @@ export interface InvoicingSettings {
   couponDiscountLabel: string;
   couponAndPointsLabel: string;
   voucherUseLabel: string;
+  refundLabel: string;
+  refundOffsetLabel: string;
   serviceUnit: string;
   sendEmailByProvider: boolean;
   maxAttempts: number;

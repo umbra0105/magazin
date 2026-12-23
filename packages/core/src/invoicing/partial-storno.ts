@@ -1,12 +1,26 @@
+import { vatFromGross } from "@ecom/shared";
 import { inTx, type Db } from "../db-tx";
 import { addOrderEvent } from "../orders/order-service";
 import {
+  InvoiceDraftError,
   buildPartialStorno,
+  buildRefundStorno,
+  openRefunds,
+  refundOffsetLine,
+  singleTaxRate,
   type StornoRequestLine,
   type StornoReturned,
   type StornoSourceLine,
 } from "./invoice-draft";
+import {
+  DOC_KEY_INVOICE,
+  DOC_KEY_STORNO_REFUND_PREFIX,
+  DOC_KEY_STORNO_TOTAL,
+  offsetLabels,
+  refuseStorno,
+} from "./invoice-schedule";
 import { InvoiceServiceError } from "./invoice-service-error";
+import { readInvoicingSettings } from "./invoice-settings";
 
 /**
  * Storno PARȚIAL pe produse (retur parțial), mutat din `InvoiceService.requestPartialStorno` fără nicio schimbare de logică, ca să
@@ -104,13 +118,31 @@ export async function queuePartialStorno(
         };
       });
     const storno = buildPartialStorno(source, returned, returns);
-    // apărare în plus: suma stornourilor (brut) nu depășește niciodată totalul facturii
+    // suma stornourilor (brut) nu depășește niciodată totalul facturii: ce s-a stornat deja în bani (rambursare fără retur) se
+    // scade, pe un rând separat; orice altă depășire se refuză
+    let { lines, totalMinor, taxMinor } = storno;
     const earlierMinor = earlier.reduce((acc, s) => acc + s.totalMinor, 0);
-    if (earlierMinor + storno.totalMinor > parent.totalMinor) {
-      throw new InvoiceServiceError(
-        "INVOICE_STORNO_EXCEEDS_TOTAL",
-        "Stornoul ar duce suma stornată peste totalul facturii",
+    const excess = earlierMinor + totalMinor - parent.totalMinor;
+    if (excess > 0) {
+      const money = openRefunds(earlier.flatMap((s) => s.lines));
+      if (excess > money.totalMinor) {
+        throw new InvoiceServiceError(
+          "INVOICE_STORNO_EXCEEDS_TOTAL",
+          "Stornoul ar duce suma stornată peste totalul facturii",
+        );
+      }
+      const rate = singleTaxRate(lines);
+      const tax = excess === money.totalMinor ? money.taxMinor : vatFromGross(excess, rate);
+      const offset = refundOffsetLine(
+        { totalMinor: excess, taxMinor: tax },
+        rate,
+        await offsetLabels(tx),
       );
+      lines = [...lines, offset];
+      totalMinor -= excess;
+      taxMinor -= tax;
+      // banii acoperă deja toată marfa cerută: nu mai e nimic de stornat
+      if (totalMinor === 0) return null;
     }
     const created = await tx.invoice.createManyAndReturn({
       data: [
@@ -119,8 +151,8 @@ export async function queuePartialStorno(
           kind: "storno",
           docKey: `storno:${reference}`,
           parentId: parent.id,
-          totalMinor: storno.totalMinor,
-          taxMinor: storno.taxMinor,
+          totalMinor,
+          taxMinor,
           requestedBy: actorLabel,
         },
       ],
@@ -130,7 +162,7 @@ export async function queuePartialStorno(
     const id = created[0]?.id ?? null;
     if (!id) return null;
     await tx.invoiceLine.createMany({
-      data: storno.lines.map((l, index) => ({
+      data: lines.map((l, index) => ({
         invoiceId: id,
         position: index + 1,
         kind: l.kind,
@@ -160,6 +192,92 @@ export async function queuePartialStorno(
       message: `Stornoul parțial a fost cerut de ${actorLabel} (în coadă)`,
       actorLabel,
       data: { invoiceId: id, reference },
+    });
+    return id;
+  });
+}
+
+/**
+ * Storno pentru o rambursare PARȚIALĂ de bani fără retur (decizia 2026-12-23): o singură linie cu suma rambursată, TVA extras din
+ * brut la cota facturii, fără stoc. Se apelează din tranzacția care confirmă rambursarea. Un document pe rambursare (cheia poartă
+ * id-ul ei). Nu se creează nimic dacă nu există factură sau dacă stornoul total o acoperă deja; o sumă peste ce a rămas
+ * nestornat se refuză cu alertă, fără să blocheze rambursarea (banii s-au întors deja).
+ */
+export async function queueRefundStorno(
+  db: Db,
+  orderId: string,
+  refund: { refundId: string; amountMinor: number },
+): Promise<string | null> {
+  return inTx(db, async (tx) => {
+    await tx.$queryRaw`SELECT id FROM customer_order WHERE id = ${orderId} FOR UPDATE`;
+    const parent = await tx.invoice.findUnique({
+      where: { orderId_docKey: { orderId, docKey: DOC_KEY_INVOICE } },
+      select: { id: true, status: true, totalMinor: true },
+    });
+    if (!parent || parent.status === "skipped") return null;
+    await tx.$queryRaw`SELECT id FROM invoice WHERE id = ${parent.id} FOR UPDATE`;
+    const docKey = `${DOC_KEY_STORNO_REFUND_PREFIX}${refund.refundId}`;
+    const stornos = await tx.invoice.findMany({
+      where: { orderId, kind: "storno", parentId: parent.id, status: { not: "skipped" } },
+      select: { docKey: true, totalMinor: true },
+    });
+    if (stornos.some((s) => s.docKey === docKey || s.docKey === DOC_KEY_STORNO_TOTAL)) return null;
+
+    const order = await tx.order.findUniqueOrThrow({
+      where: { id: orderId },
+      select: { taxRateBps: true, lines: { select: { taxRateBps: true } } },
+    });
+    const settings = await readInvoicingSettings(tx);
+    let storno;
+    try {
+      storno = buildRefundStorno({
+        amountMinor: refund.amountMinor,
+        stornoedMinor: stornos.reduce((acc, s) => acc + s.totalMinor, 0),
+        invoiceTotalMinor: parent.totalMinor,
+        taxRateBps: singleTaxRate([order, ...order.lines]),
+        title: settings.refundLabel,
+        unitName: settings.serviceUnit,
+      });
+    } catch (error) {
+      if (!(error instanceof InvoiceDraftError)) throw error;
+      await refuseStorno(tx, { id: parent.id, orderId }, error.message, {
+        trigger: "payment.refunded",
+        dedupKey: `${parent.id}:${refund.refundId}`,
+        context: "Rambursare fără storno",
+      });
+      return null;
+    }
+    const created = await tx.invoice.createManyAndReturn({
+      data: [
+        {
+          orderId,
+          kind: "storno",
+          docKey,
+          parentId: parent.id,
+          totalMinor: storno.totalMinor,
+          taxMinor: storno.taxMinor,
+        },
+      ],
+      skipDuplicates: true,
+      select: { id: true },
+    });
+    const id = created[0]?.id ?? null;
+    if (!id) return null;
+    await tx.invoiceLine.createMany({
+      data: storno.lines.map((l, index) => ({ invoiceId: id, position: index + 1, ...l })),
+    });
+    await tx.invoiceEvent.create({
+      data: {
+        invoiceId: id,
+        type: "queued",
+        message: "Stornoul rambursării parțiale a fost pus în coadă",
+        data: { refundId: refund.refundId },
+      },
+    });
+    await addOrderEvent(tx, orderId, {
+      type: "invoice.partial_storno_requested",
+      message: "Stornoul rambursării parțiale a fost pus în coadă",
+      data: { invoiceId: id, refundId: refund.refundId },
     });
     return id;
   });

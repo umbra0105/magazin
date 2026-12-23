@@ -109,12 +109,14 @@ function clientSecrets(request: InvoiceRequest): string[] {
   );
 }
 
-/** Descarcă stocul: cere serviciul, există gestiune și toate liniile de marfă se descarcă; niciodată la un storno. */
+/**
+ * Mișcă stocul: cere serviciul, există gestiune și toate liniile de marfă au stoc de mișcat. La un storno (cantități negative)
+ * serviciul o cere doar când marfa trebuie repusă.
+ */
 function discharges(request: InvoiceRequest, stock: OblioManagement | null): boolean {
   return (
     request.useStock &&
     stock !== null &&
-    !request.reversalOf &&
     request.lines.filter((l) => l.kind === "product").every((l) => l.dischargeStock)
   );
 }
@@ -144,7 +146,7 @@ export function buildOblioBody(
     mentions: `Comanda ${request.orderNumber}`,
     idempotencyKey: request.idempotencyKey,
     sendEmail: request.sendEmail && request.client.email !== null ? 1 : 0,
-    ...(stock && !request.reversalOf ? { workStation: stock.workStation } : {}),
+    ...(stock && (!request.reversalOf || useStock) ? { workStation: stock.workStation } : {}),
     ...(sendsClient ? { client: clientBody(request) } : {}),
     ...(sendsLines
       ? { products: request.lines.map((line) => productBody(line, creds, management)) }

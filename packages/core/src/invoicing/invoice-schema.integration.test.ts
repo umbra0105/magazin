@@ -318,6 +318,29 @@ describe("linie de factură", () => {
     expect(String(error?.message)).toContain("invoice_line_source_check");
   });
 
+  describe.each(["refund", "refund_offset"])("linia de bani «%s» (mini-faza oblio)", (kind) => {
+    it("se scrie fără linie de comandă și fără SKU", async () => {
+      const error = await withInvoice((tx, id) =>
+        tx.invoiceLine.create({ data: lineData(id, { kind }) }),
+      );
+      expect(error?.message).toBeUndefined();
+    });
+
+    it("cu SKU (una setată, una nulă) e respinsă", async () => {
+      const error = await withInvoice((tx, id) =>
+        tx.invoiceLine.create({ data: lineData(id, { kind, sku: "SKU-1" }) }),
+      );
+      expect(String(error?.message)).toContain("invoice_line_source_check");
+    });
+
+    it("cu linie de comandă (una setată, una nulă) e respinsă", async () => {
+      const error = await withInvoice((tx, id) =>
+        tx.invoiceLine.create({ data: lineData(id, { kind, orderLineId: "linie" }) }),
+      );
+      expect(String(error?.message)).toContain("invoice_line_source_check");
+    });
+  });
+
   it("două linii pe aceeași poziție", async () => {
     const error = await withInvoice(async (tx, id) => {
       await tx.invoiceLine.create({ data: lineData(id) });

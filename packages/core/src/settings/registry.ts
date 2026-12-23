@@ -431,6 +431,10 @@ export const settingGroups = {
     /** Denumirea rândului de folosire a unui voucher cadou (Faza 15c); urmează «…XXXX» și numele rândului acoperit. */
     voucherUseLabel: z.string().trim().min(1).max(80).default("Utilizare voucher cadou"),
     serviceUnit: z.string().trim().min(1).max(40).default("buc"),
+    /** Linia de pe stornoul unei rambursări parțiale de bani, fără retur. */
+    refundLabel: z.string().trim().min(1).max(80).default("Rambursare parțială"),
+    /** Linia care scade, de pe un storno de marfă, banii deja stornați printr-o rambursare. */
+    refundOffsetLabel: z.string().trim().min(1).max(80).default("Deja rambursat"),
     /** Furnizorul trimite factura clientului pe email (Oblio: după setările contului lor). */
     sendEmailByProvider: z.boolean().default(false),
     /** Încercări de emitere înainte ca documentul să treacă în «eșuat» (cere decizia adminului). */

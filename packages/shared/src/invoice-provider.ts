@@ -48,7 +48,16 @@ export interface InvoiceClient {
  * `voucher` = folosirea unui voucher cadou (Faza 15c): tot negativ spre furnizor, câte un rând pentru fiecare rând acoperit
  * (produs sau transport), cu TVA-ul extras din suma lui.
  */
-export type InvoiceLineKind = "product" | "shipping" | "cod_fee" | "discount" | "voucher";
+export type InvoiceLineKind =
+  | "product"
+  | "shipping"
+  | "cod_fee"
+  | "discount"
+  | "voucher"
+  /** Banii rambursați fără retur, pe stornoul rambursării. */
+  | "refund"
+  /** Pe un storno de marfă: scade ce s-a stornat deja în bani. */
+  | "refund_offset";
 
 export interface InvoiceDocLine {
   kind: InvoiceLineKind;

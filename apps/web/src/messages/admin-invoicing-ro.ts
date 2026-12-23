@@ -167,6 +167,11 @@ export const adminInvoicingRo = {
       voucherUseLabel: "Denumirea rândului de voucher cadou",
       voucherUseHelp:
         "Pe rândul negativ de pe factură urmează ultimele 4 caractere ale codului și ce acoperă (produsul sau transportul).",
+      refundLabel: "Denumirea rambursării parțiale",
+      refundHelp: "Singurul rând de pe stornoul făcut când rambursezi bani fără retur de marfă.",
+      refundOffsetLabel: "Denumirea sumei deja rambursate",
+      refundOffsetHelp:
+        "Când se stornează apoi marfa, acest rând scade banii rambursați deja, ca să nu fie stornați de două ori.",
       serviceUnit: "Unitatea pentru transport și taxă",
       serviceUnitHelp:
         "Numele unității din contul Oblio (de exemplu «buc»), exact cu litere mici și mari.",

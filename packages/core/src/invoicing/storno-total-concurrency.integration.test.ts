@@ -3,6 +3,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { getDb } from "@ecom/db";
 import { queuePartialStorno } from "./partial-storno";
 import { queueReverse } from "./invoice-schedule";
+import { queueRefundStorno } from "./partial-storno";
 
 /**
  * Mini-faza `storno-total`, concurența pe Postgres REAL, cu date COMISE și conexiuni separate (pool): un storno parțial și unul
@@ -178,6 +179,45 @@ describe("storno parțial și storno «total» cerute simultan", () => {
         rows.reduce((acc, x) => acc + x.totalMinor, 0),
         `runda ${round}`,
       ).toBeLessThanOrEqual(TOTAL);
+    }
+  });
+});
+
+describe("stornoul rambursărilor de bani, cereri simultane", () => {
+  const stornosOf = (orderId: string) =>
+    pool.invoice.findMany({ where: { orderId, kind: "storno", status: { not: "skipped" } } });
+
+  it("aceeași rambursare confirmată de două ori: un singur document", async () => {
+    for (let i = 0; i < 5; i += 1) {
+      const { orderId } = await invoicedOrder();
+      const refund = { refundId: randomUUID(), amountMinor: 3_000 };
+      await Promise.all([1, 2, 3].map(() => queueRefundStorno(pool, orderId, refund)));
+      expect(await stornosOf(orderId)).toHaveLength(1);
+    }
+  });
+
+  it("două rambursări care împreună depășesc factura: doar una trece", async () => {
+    for (let i = 0; i < 5; i += 1) {
+      const { orderId } = await invoicedOrder();
+      await Promise.all(
+        [1, 2].map(() =>
+          queueRefundStorno(pool, orderId, { refundId: randomUUID(), amountMinor: 6_000 }),
+        ),
+      );
+      const done = await stornosOf(orderId);
+      expect(done.map((s) => s.totalMinor)).toEqual([6_000]);
+    }
+  });
+
+  it("rambursare și anulare în același timp: stornat exact totalul facturii, cel mult", async () => {
+    for (let i = 0; i < 6; i += 1) {
+      const { orderId } = await invoicedOrder();
+      await Promise.all([
+        queueRefundStorno(pool, orderId, { refundId: randomUUID(), amountMinor: 3_000 }),
+        pool.$transaction((tx) => queueReverse(tx, orderId, { trigger: "order.cancelled" })),
+      ]);
+      const done = await stornosOf(orderId);
+      expect(done.reduce((acc, s) => acc + s.totalMinor, 0)).toBe(TOTAL);
     }
   });
 });

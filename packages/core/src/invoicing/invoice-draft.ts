@@ -82,11 +82,16 @@ export interface DraftOrder {
   voucher?: { amountMinor: number; shippingMinor: number; lastFour: string };
 }
 
-/** `discount` și `voucher`: sume POZITIVE aici și în `invoice_line`; în totaluri se SCAD (semnul îl dă tipul). */
-export type DraftLineKind = "product" | "shipping" | "cod_fee" | "discount" | "voucher";
+/** `discount`, `voucher` și `refund_offset`: sume POZITIVE aici și în `invoice_line`; în totaluri se SCAD (semnul îl dă tipul). */
+export type DraftLineKind = InvoiceDocLine["kind"];
 
-/** Rândurile care se scad din total. Se stornează după VALOARE, nu după cantitate. */
-const isDeduction = (kind: string): boolean => kind === "discount" || kind === "voucher";
+/** Rândurile care se scad din total. Cele de reducere și de voucher se stornează după VALOARE, nu după cantitate. */
+export const isInvoiceDeduction = (kind: string): boolean =>
+  kind === "discount" || kind === "voucher" || kind === "refund_offset";
+const isDeduction = isInvoiceDeduction;
+
+/** Rândurile care poartă doar bani (fără marfă): stornoul unei rambursări și scăderea lui de pe un storno de marfă. */
+const isMoneyKind = (kind: string): boolean => kind === "refund" || kind === "refund_offset";
 
 /** TVA-ul conținut în partea plătită cu voucher: extras din fiecare sumă, pe rândul ei. */
 export function voucherTaxMinor(order: {
@@ -158,8 +163,8 @@ const signedTax = (lines: ReadonlyArray<{ kind: string; taxMinor: number }>): nu
 
 /** Un rând care se scade (reducere din puncte sau voucher): o bucată de serviciu, cu valoarea lui și TVA-ul ei. */
 function deductionLine(input: {
-  kind: "discount" | "voucher";
-  /** `null` doar la voucherul care acoperă transportul. */
+  kind: "discount" | "voucher" | "refund_offset";
+  /** `null` la voucherul care acoperă transportul și la scăderea banilor deja stornați. */
   orderLineId: string | null;
   title: string;
   unitName: string;
@@ -593,6 +598,95 @@ export interface StornoEarlierLine {
   taxMinor: number;
 }
 
+/** Denumirea și unitatea rândului prin care un storno de marfă scade banii deja stornați. */
+export interface RefundOffsetLabels {
+  title: string;
+  unitName: string;
+}
+
+/** Banii stornați prin rambursări și încă nescăzuți de pe un storno de marfă, cu TVA-ul lor. */
+export function openRefunds(
+  earlier: ReadonlyArray<{ kind: string; lineTotalMinor: number; taxMinor: number }>,
+): { totalMinor: number; taxMinor: number } {
+  const money = earlier.filter((l) => isMoneyKind(l.kind));
+  const signed = (value: "lineTotalMinor" | "taxMinor"): number =>
+    money.reduce((acc, l) => acc + signOf(l) * l[value], 0);
+  return { totalMinor: signed("lineTotalMinor"), taxMinor: signed("taxMinor") };
+}
+
+/** Cota comună a liniilor; o factură cu mai multe cote nu are o cotă sigură pentru un rând doar de bani. */
+export function singleTaxRate(lines: ReadonlyArray<{ taxRateBps: number }>): number {
+  const [first, ...rest] = new Set(lines.map((l) => l.taxRateBps));
+  if (first === undefined || rest.length > 0) {
+    throw new InvoiceDraftError(
+      "INVOICE_RETURN_INVALID",
+      "Factura are mai multe cote de TVA: suma de bani nu se poate storna automat",
+    );
+  }
+  return first;
+}
+
+/** Rândul care scade, de pe un storno de marfă, banii deja stornați. TVA-ul e cel al stornourilor de bani, la ban. */
+export function refundOffsetLine(
+  amount: { totalMinor: number; taxMinor: number },
+  taxRateBps: number,
+  labels: RefundOffsetLabels,
+): DraftLine {
+  return deductionLine({
+    kind: "refund_offset",
+    orderLineId: null,
+    title: labels.title,
+    unitName: labels.unitName,
+    amountMinor: amount.totalMinor,
+    taxMinor: amount.taxMinor,
+    taxRateBps,
+  });
+}
+
+/**
+ * Stornoul unei rambursări de bani fără retur: o singură linie cu suma rambursată, TVA extras din brut la cota facturii, fără
+ * stoc. Refuză orice sumă care ar duce stornourile peste totalul facturii.
+ */
+export function buildRefundStorno(input: {
+  amountMinor: number;
+  /** Suma celorlalte stornouri ale facturii. */
+  stornoedMinor: number;
+  invoiceTotalMinor: number;
+  taxRateBps: number;
+  title: string;
+  unitName: string;
+}): PartialStorno {
+  const { amountMinor } = input;
+  if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0) {
+    throw new InvoiceDraftError(
+      "INVOICE_RETURN_INVALID",
+      "Suma de stornat trebuie să fie pozitivă",
+    );
+  }
+  if (input.stornoedMinor + amountMinor > input.invoiceTotalMinor) {
+    throw new InvoiceDraftError(
+      "INVOICE_STORNO_EXCEEDS_TOTAL",
+      `Rambursarea (${amountMinor} bani) depășește ce a rămas nestornat din factură`,
+    );
+  }
+  const taxMinor = vatFromGross(amountMinor, input.taxRateBps);
+  const line: DraftLine = {
+    kind: "refund",
+    orderLineId: null,
+    sku: null,
+    title: input.title,
+    unitName: input.unitName,
+    quantityTicks: ONE_UNIT_TICKS,
+    unitPriceMinor: amountMinor,
+    lineTotalMinor: amountMinor,
+    netMinor: amountMinor - taxMinor,
+    taxMinor,
+    taxRateBps: input.taxRateBps,
+    dischargeStock: false,
+  };
+  return { lines: [line], totalMinor: amountMinor, taxMinor };
+}
+
 /**
  * Restul nestornat al unei facturi: pe fiecare linie, cantitatea și brutul rămase după toate stornourile existente (ultima bucată ia
  * restul EXACT al brutului liniei). Liniile neatinse de stornouri se copiază cu valorile lor din factură (inclusiv TVA); liniile
@@ -605,13 +699,14 @@ export interface StornoEarlierLine {
 export function buildRemainderStorno(
   parent: readonly StornoParentLine[],
   earlier: readonly StornoEarlierLine[],
+  offset: RefundOffsetLabels = { title: "", unitName: "" },
 ): PartialStorno {
   // rândurile de reducere și de voucher au aceeași linie de comandă ca produsul: cheia îi ține separați (voucherul de pe
   // transport nu are linie de comandă, deci are și el cheia lui)
   const keyOf = (l: { kind: string; orderLineId: string | null }): string =>
     isDeduction(l.kind) ? `${l.kind}:${l.orderLineId}` : (l.orderLineId ?? `kind:${l.kind}`);
   const done = new Map<string, { quantityTicks: bigint; lineTotalMinor: number }>();
-  for (const e of earlier) {
+  for (const e of earlier.filter((l) => !isMoneyKind(l.kind))) {
     const prev = done.get(keyOf(e)) ?? { quantityTicks: 0n, lineTotalMinor: 0 };
     done.set(keyOf(e), {
       quantityTicks: prev.quantityTicks + e.quantityTicks,
@@ -671,6 +766,20 @@ export function buildRemainderStorno(
       taxRateBps: p.taxRateBps,
       dischargeStock: false,
     });
+  }
+  // banii deja stornați fără marfă se scad din restul de marfă; când acoperă tot, nu mai e nimic de stornat
+  const money = openRefunds(earlier);
+  if (money.totalMinor > 0) {
+    const goodsMinor = signedTotal(lines);
+    if (money.totalMinor > goodsMinor) {
+      throw new InvoiceDraftError(
+        "INVOICE_STORNO_EXCEEDS_TOTAL",
+        "Banii deja stornați depășesc ce a mai rămas din factură",
+        { moneyMinor: money.totalMinor, goodsMinor },
+      );
+    }
+    if (money.totalMinor === goodsMinor) lines.length = 0;
+    else lines.push(refundOffsetLine(money, singleTaxRate(parent), offset));
   }
   const totalMinor = signedTotal(lines);
   const earlierMinor = signedTotal(earlier);

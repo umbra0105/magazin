@@ -197,7 +197,7 @@ export interface VatReport {
 
 /**
  * TVA-ul DEJA STOCAT pe facturile emise în perioadă (`invoice.issuedAt`), pe cotă: baza (net), TVA-ul și totalul din liniile
- * documentelor. Facturile numără cu +, stornourile cu −; rândurile de reducere (`discount`, `voucher`) se scad (aceeași regulă ca la
+ * documentelor. Facturile numără cu +, stornourile cu −; rândurile care se scad (`discount`, `voucher`, `refund_offset`) se scad (aceeași regulă ca la
  * emitere). Proformele și documentele SIMULATE (DEMO) nu intră. **Nimic nu se recalculează**: dacă suma pe cote nu coincide cu
  * TVA-ul din antetele facturilor, raportul nu e de încredere și paritatea (testul de integrare) pică. Cere `reports.financial`;
  * Informativ: nu este document fiscal; sursa de adevăr este programul de facturare.
@@ -214,11 +214,11 @@ export async function vatReport(
     db.$queryRaw<Array<{ bps: number; net: bigint; tax: bigint; total: bigint }>>`
       SELECT il."taxRateBps" AS bps,
              COALESCE(SUM((CASE WHEN i.kind = 'storno' THEN -1 ELSE 1 END)
-               * (CASE WHEN il.kind IN ('discount', 'voucher') THEN -1 ELSE 1 END) * il."netMinor"), 0)::bigint AS net,
+               * (CASE WHEN il.kind IN ('discount', 'voucher', 'refund_offset') THEN -1 ELSE 1 END) * il."netMinor"), 0)::bigint AS net,
              COALESCE(SUM((CASE WHEN i.kind = 'storno' THEN -1 ELSE 1 END)
-               * (CASE WHEN il.kind IN ('discount', 'voucher') THEN -1 ELSE 1 END) * il."taxMinor"), 0)::bigint AS tax,
+               * (CASE WHEN il.kind IN ('discount', 'voucher', 'refund_offset') THEN -1 ELSE 1 END) * il."taxMinor"), 0)::bigint AS tax,
              COALESCE(SUM((CASE WHEN i.kind = 'storno' THEN -1 ELSE 1 END)
-               * (CASE WHEN il.kind IN ('discount', 'voucher') THEN -1 ELSE 1 END) * il."lineTotalMinor"), 0)::bigint AS total
+               * (CASE WHEN il.kind IN ('discount', 'voucher', 'refund_offset') THEN -1 ELSE 1 END) * il."lineTotalMinor"), 0)::bigint AS total
       FROM invoice_line il JOIN invoice i ON i.id = il."invoiceId"
       WHERE i.status = 'issued' AND i.kind IN ('invoice', 'storno') AND i.simulated = false
         AND i."issuedAt" >= ${from} AND i."issuedAt" < ${to}

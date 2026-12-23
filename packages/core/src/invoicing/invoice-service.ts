@@ -38,6 +38,7 @@ import {
   queueIssue,
   queueReverse,
   selectedInvoiceProvider,
+  DOC_KEY_STORNO_REFUND_PREFIX,
 } from "./invoice-schedule";
 
 /**
@@ -312,8 +313,10 @@ export class InvoiceService {
     if (!parent)
       throw new InvoiceServiceError("INVOICE_PARENT_UNRESOLVED", "Documentul-părinte nu există");
 
+    // stornoul unei rambursări parțiale nu anulează factura: așteaptă emiterea ei
+    const isRefundStorno = doc.docKey.startsWith(DOC_KEY_STORNO_REFUND_PREFIX);
     // părintele nu a fost emis încă
-    if (parent.status === "queued" && parent.attempts === 0) {
+    if (parent.status === "queued" && parent.attempts === 0 && !isRefundStorno) {
       await this.skipPair(
         doc.id,
         parent.id,
@@ -358,6 +361,7 @@ export class InvoiceService {
     // documentul NU ajunge la furnizor, ci trece în «eșuat», cu alertă (comanda nu se blochează)
     let alreadyReversedMinor = 0;
     let hasPartials = false;
+    let hasGoodsPartials = false;
     if (doc.docKey !== "storno:proforma") {
       const others = await this.db.invoice.findMany({
         where: {
@@ -372,6 +376,9 @@ export class InvoiceService {
       });
       alreadyReversedMinor = others.reduce((acc, o) => acc + o.totalMinor, 0);
       hasPartials = others.some((o) => o.docKey !== "storno:total");
+      hasGoodsPartials = others.some(
+        (o) => o.docKey !== "storno:total" && !o.docKey.startsWith(DOC_KEY_STORNO_REFUND_PREFIX),
+      );
       if (alreadyReversedMinor + doc.totalMinor > parent.totalMinor) {
         throw new InvoiceServiceError(
           "INVOICE_STORNO_EXCEEDS_TOTAL",
@@ -430,7 +437,13 @@ export class InvoiceService {
       });
       return this.finish(doc, provider, issued, {});
     }
-    // storno parțial sau restul facturii: factură cu cantități negative, cu referință la cea stornată, fără stoc
+    // storno parțial sau restul facturii: factură cu cantități negative, cu referință la cea stornată. Stoc se repune doar la
+    // restul care cuprinde TOATĂ marfa (înainte s-au stornat numai bani), pentru o comandă anulată sau refuzată
+    const restock =
+      doc.docKey === "storno:total" &&
+      !hasGoodsPartials &&
+      parent.useStock &&
+      (await this.goodsStayedInStore(doc.orderId));
     const lines = await this.db.invoiceLine.findMany({
       where: { invoiceId: doc.id },
       orderBy: { position: "asc" },
@@ -445,17 +458,30 @@ export class InvoiceService {
     });
     const stored: DraftLine[] = lines.map(toDraftLine);
     // restul facturii: brutul liniei e cel rămas EXACT, deci preț × cantitate poate diferi cu 1 ban: linia pleacă «1 × brut»
-    const draftLines =
+    const collapsed =
       doc.docKey === "storno:total"
         ? collapseInexactLines(stored, (await readInvoicingSettings(this.db)).serviceUnit)
         : stored;
+    const discharged = new Set(
+      parent.lines.filter((l) => l.dischargeStock).map((l) => l.orderLineId),
+    );
+    const draftLines = restock
+      ? collapsed.map((l, i) => ({
+          ...l,
+          // o linie trimisă «1 × brut» nu mai poartă cantitatea reală: nu se repune
+          dischargeStock:
+            l.kind === "product" &&
+            l.quantityTicks === stored[i]!.quantityTicks &&
+            discharged.has(l.orderLineId),
+        }))
+      : collapsed;
     const request: InvoiceRequest = {
-      orderNumber: `${order?.number ?? ""} (${doc.docKey === "storno:total" ? "storno rest" : "storno parțial"})`,
+      orderNumber: `${order?.number ?? ""} (${doc.docKey === "storno:total" ? "storno rest" : isRefundStorno ? "storno rambursare" : "storno parțial"})`,
       client,
       lines: toDocLines(negateLines(draftLines)),
       currency: "RON",
       issueDate,
-      useStock: false,
+      useStock: restock,
       payment: null,
       fromProforma: null,
       sendEmail: false,

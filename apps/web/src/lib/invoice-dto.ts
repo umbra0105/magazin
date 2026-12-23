@@ -1,5 +1,10 @@
 import { formatQuantity, quantityFromTicks } from "@ecom/shared";
-import { isUncertainInvoiceCode, type InvoiceDetailDto, type InvoiceDto } from "@ecom/core";
+import {
+  isInvoiceDeduction,
+  isUncertainInvoiceCode,
+  type InvoiceDetailDto,
+  type InvoiceDto,
+} from "@ecom/core";
 import type { InvoiceDocDto } from "@/components/admin/invoicing/invoice-panel";
 import { formatDateTime } from "@/lib/format-date";
 import { formatMoney } from "@/lib/money-input";
@@ -49,9 +54,9 @@ export function toInvoiceDocDto(
       kind: line.kind,
       quantityText: formatQuantity(quantityFromTicks(line.quantityTicks), { maxDecimals: 2 }),
       unitName: line.unitName,
-      // rândul de reducere din puncte se păstrează cu sume pozitive; semnul îl dă tipul
-      totalText: money(line.kind === "discount" ? -line.lineTotalMinor : line.lineTotalMinor),
-      taxText: money(line.kind === "discount" ? -line.taxMinor : line.taxMinor),
+      // rândurile care se scad se păstrează cu sume pozitive; semnul îl dă tipul
+      totalText: money(isInvoiceDeduction(line.kind) ? -line.lineTotalMinor : line.lineTotalMinor),
+      taxText: money(isInvoiceDeduction(line.kind) ? -line.taxMinor : line.taxMinor),
     })),
   };
 }

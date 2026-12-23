@@ -2,6 +2,9 @@ import type { Prisma } from "@ecom/db";
 import type { PaymentProvider, RefundOutcome } from "@ecom/shared";
 import { inTx, type Db } from "../db-tx";
 import { returnIdOfRefundKey, voucherPortionKept } from "../vouchers/order-vouchers";
+import { VOUCHER_WITHDRAWAL_KEY_PREFIX } from "../vouchers/voucher-purchase-guards";
+import { queueRefundStorno } from "../invoicing/partial-storno";
+import { selectedInvoiceProvider } from "../invoicing/invoice-schedule";
 import { liveGiftValueMinor } from "../vouchers/voucher-purchase-guards";
 import { addOrderEvent, lockOrder, transitionOrder } from "../orders/order-service";
 import { notifyAdmins, orderContext } from "../notifications/admin-notifications";
@@ -213,6 +216,22 @@ async function applyRefundConfirmed(tx: Db, refund: RefundRow, now: Date): Promi
       },
       now,
     );
+  }
+  // bani întorși parțial, fără retur: storno parțial pe factură (retururile și retragerea unui voucher au stornoul lor, iar
+  // rambursarea totală a comenzii trece prin stornoul total de mai sus)
+  if (
+    states &&
+    !isDuplicate &&
+    !orderFull &&
+    refund.kind === "admin" &&
+    returnIdOfRefundKey(refund.idempotencyKey) === null &&
+    !refund.idempotencyKey.startsWith(VOUCHER_WITHDRAWAL_KEY_PREFIX) &&
+    (await selectedInvoiceProvider(tx)) !== null
+  ) {
+    await queueRefundStorno(tx, refund.orderId, {
+      refundId: refund.id,
+      amountMinor: refund.amountMinor,
+    });
   }
   // nicio altă rambursare în așteptare sau eșuată: se închide și alerta plății
   const open = await tx.refund.count({
