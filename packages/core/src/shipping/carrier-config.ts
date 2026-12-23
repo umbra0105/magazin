@@ -82,7 +82,7 @@ export const CARRIERS: Readonly<Record<ShippingProviderCode, CarrierInfo>> = {
     notes: [
       "Încă netestat cu un cont real: construit după specificația publică și verificat doar cu răspunsuri simulate.",
       "Fără AWB de retur și fără etichetă ZPL în API; fără taxă de ramburs în răspunsul de tarife; starea se citește prin sondare.",
-      "Nu conecta facturarea automată (SmartBill, Oblio etc.) din contul wootPRO: magazinul emite facturile și ar ieși duble.",
+      "Nu conecta facturarea automată (Oblio sau alt program) din contul wootPRO: magazinul emite facturile și ar ieși duble.",
     ],
   },
   demo: {

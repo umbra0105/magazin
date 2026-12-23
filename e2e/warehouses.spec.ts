@@ -569,7 +569,7 @@ test.describe("Stoc cu mai multe depozite (13d)", () => {
     await putE2eStockInWarehouse(W1, skuPcs, "77");
   });
 
-  test("transfer: dialogul arată sursa, disponibilul și pasul; mută marfa în două mișcări legate, cu audit și avertismentul despre poza SmartBill", async ({
+  test("transfer: dialogul arată sursa, disponibilul și pasul; mută marfa în două mișcări legate, cu audit și avertismentul despre poza Oblio", async ({
     page,
     request,
     baseURL,
@@ -601,9 +601,9 @@ test.describe("Stoc cu mai multe depozite (13d)", () => {
     await expect(dialog.locator("[data-saved]")).toContainText(
       `Am mutat 2 buc din «${defaultName}» în «${W2}»`,
     );
-    // avertismentul vine din rezultatul serviciului: W2 primește poze SmartBill
+    // avertismentul vine din rezultatul serviciului: W2 primește poze Oblio
     await expect(dialog.locator("[data-warnings]")).toContainText(
-      `Depozitul «${W2}» primește poze SmartBill`,
+      `Depozitul «${W2}» primește poze Oblio`,
     );
     await dialog.getByRole("button", { name: "Închide" }).last().click();
     await expect(dialog).toBeHidden();

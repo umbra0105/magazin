@@ -147,7 +147,7 @@ export class ProductService {
 
   /**
    * Configurarea de vânzare după o schimbare pe PRODUS (unitate sau pas): se verifică fiecare variantă cu valorile
-   * ei efective (pas față de zecimalele unității, conversie SmartBill exactă) și, la schimbarea unității, stocul existent.
+   * ei efective (pas față de zecimalele unității, conversie Oblio exactă) și, la schimbarea unității, stocul existent.
    */
   private async assertProductSaleSetup(
     before: ProductRecord,
@@ -173,7 +173,7 @@ export class ProductService {
     if (unitChanged) await validator.validateStockPrecision(product, variants);
   }
 
-  /** Configurarea de vânzare după o schimbare pe VARIANTĂ (unitate, pas sau conversie SmartBill). */
+  /** Configurarea de vânzare după o schimbare pe VARIANTĂ (unitate, pas sau conversie Oblio). */
   private async assertVariantSaleSetup(
     before: VariantRecord,
     patch: VariantUpdateInput,

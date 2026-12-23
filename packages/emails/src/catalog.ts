@@ -256,7 +256,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     key: "order.proforma",
     label: "Proformă (transfer bancar)",
     description:
-      "Trimis la plasarea unei comenzi cu transfer bancar: datele de plată și termenul până la care ținem produsele rezervate. Factura PDF vine din SmartBill (Faza 13).",
+      "Trimis la plasarea unei comenzi cu transfer bancar: datele de plată și termenul până la care ținem produsele rezervate. Factura PDF vine din Oblio.",
     audience: "customer",
     wired: true,
     phaseNote: null,
@@ -803,7 +803,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
   },
   {
     key: "internal.stock_sync_stale",
-    label: "Alertă internă: sincronizarea SmartBill e neactualizată",
+    label: "Alertă internă: sincronizarea Oblio e neactualizată",
     description:
       "Trimis o singură dată pe episod, către utilizatorii activi cu email verificat și permisiunea de stoc (reverificați la fiecare trimitere).",
     audience: "internal",
@@ -814,11 +814,11 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       v("ultima", "Ultima sincronizare reușită", "ieri, 03:30"),
       v("linkAdmin", "Linkul stocului în admin", "https://magazin.exemplu/admin/produse/stoc"),
     ],
-    defaultSubject: "Sincronizarea stocului din SmartBill e neactualizată – {{magazin}}",
-    heading: "Sincronizarea SmartBill e neactualizată",
-    preview: "Stocul nu s-a mai sincronizat din SmartBill.",
+    defaultSubject: "Sincronizarea stocului din Oblio e neactualizată – {{magazin}}",
+    heading: "Sincronizarea Oblio e neactualizată",
+    preview: "Stocul nu s-a mai sincronizat din Oblio.",
     defaultIntro:
-      "Stocul nu s-a mai sincronizat din SmartBill de la {{ultima}}. Disponibilitatea din magazin poate fi depășită până la următoarea sincronizare.",
+      "Stocul nu s-a mai sincronizat din Oblio de la {{ultima}}. Disponibilitatea din magazin poate fi depășită până la următoarea sincronizare.",
     build: (context) =>
       context.vars["linkAdmin"]
         ? [{ type: "button", label: "Vezi stocul", link: context.vars["linkAdmin"] }]

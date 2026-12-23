@@ -207,7 +207,7 @@ test.describe("ecranul de stoc", () => {
     await expect(page).toHaveURL(/\/admin\/produse\/stoc$/);
   });
 
-  test("banner-ul «Sincronizare SmartBill»: neimportat, neactualizat, la zi", async ({
+  test("banner-ul «Sincronizare Oblio»: neimportat, neactualizat, la zi", async ({
     page,
     request,
     baseURL,
@@ -227,7 +227,7 @@ test.describe("ecranul de stoc", () => {
     await setE2eStockSnapshot(null);
     await page.reload();
     const never = page.locator('[data-banner="never"]');
-    await expect(never).toContainText("Stocul nu a fost încă importat din SmartBill");
+    await expect(never).toContainText("Stocul nu a fost încă citit din Oblio");
     await expect(never).toHaveAttribute("role", "alert");
     await expect(never.locator("span").first()).toHaveText("Neimportat");
     const neverColor = await pillColor("never");
@@ -250,7 +250,7 @@ test.describe("ecranul de stoc", () => {
   });
 });
 
-test.describe("Panoul: cardul «Sincronizare SmartBill»", () => {
+test.describe("Panoul: cardul «Sincronizare Oblio»", () => {
   test("urmează starea sincronizării: la zi, neimportat, neactualizat, apoi la zi; cardul duce în pagina Stoc, unde e banner-ul", async ({
     page,
     request,
@@ -263,7 +263,7 @@ test.describe("Panoul: cardul «Sincronizare SmartBill»", () => {
       // la zi (3 h)
       await expect(card).toHaveAttribute("data-status", "fresh");
       await expect(card).toHaveAttribute("data-tone", "ok");
-      await expect(card).toContainText("Sincronizare SmartBill");
+      await expect(card).toContainText("Sincronizare Oblio");
       await expect(card).toContainText("La zi");
       await expect(card).toContainText("Actualizat acum 3 ore");
 
@@ -273,7 +273,7 @@ test.describe("Panoul: cardul «Sincronizare SmartBill»", () => {
       await expect(card).toHaveAttribute("data-status", "never");
       await expect(card).toHaveAttribute("data-tone", "danger");
       await expect(card).toContainText("Neimportat");
-      await expect(card).toContainText("Stocul nu a fost încă importat din SmartBill");
+      await expect(card).toContainText("Stocul nu a fost încă citit din Oblio");
 
       // ora ultimei actualizări mutată înapoi (30 h, pragul e 24 h): avertisment
       await setE2eStockSnapshot(30);
@@ -465,7 +465,7 @@ test.describe("ajustarea stocului", () => {
     const warnings = dialog.locator("[data-warnings]");
     await expect(warnings).toContainText("Atenție");
     await expect(warnings).toContainText(
-      "Ora efectivă este dinaintea ultimei actualizări din SmartBill",
+      "Ora efectivă este dinaintea ultimei actualizări din Oblio",
     );
     await dialog.getByRole("button", { name: "Închide" }).last().click();
     await expect(dialog).toBeHidden();

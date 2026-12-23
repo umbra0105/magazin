@@ -107,7 +107,7 @@ export interface StockOverviewPage {
   managedVariants: number;
 }
 
-/** Ce arată Panoul despre stoc: câte variante sunt la stoc mic, pe motiv, și cât de proaspătă e poza SmartBill. */
+/** Ce arată Panoul despre stoc: câte variante sunt la stoc mic, pe motiv, și cât de proaspătă e poza Oblio. */
 export interface StockAlerts {
   warehouse: StockWarehouseRef;
   freshness: WarehouseFreshness | null;
@@ -297,7 +297,7 @@ export class StockOverviewService {
 
   /**
    * Alertele din Panou: numărătorile «Stoc mic» pe motiv (aceleași ca în vederea paginii Stoc, calculate pe același depozit și cu
-   * aceeași regulă) și prospețimea pozei SmartBill. Cere `inventory.read`. Citește variantele ca lista (până la `maxRows`).
+   * aceeași regulă) și prospețimea pozei Oblio. Cere `inventory.read`. Citește variantele ca lista (până la `maxRows`).
    */
   async alerts(
     subject: PermissionSubject | null,

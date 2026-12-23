@@ -1544,7 +1544,7 @@ export async function seedE2eStock(
 }
 
 /**
- * Pune (sau scoate) poza SmartBill a depozitului implicit, `hoursAgo` ore în urmă; `null` = nicio poză. Doar pozele create de
+ * Pune (sau scoate) poza Oblio a depozitului implicit, `hoursAgo` ore în urmă; `null` = nicio poză. Doar pozele create de
  * test (`fileName = e2e-stoc`) se ating.
  */
 export async function setE2eStockSnapshot(hoursAgo: number | null): Promise<void> {
@@ -2024,7 +2024,7 @@ export async function keepOnlyE2eWarehousesActive(keepNames: readonly string[]):
   });
 }
 
-/** O poză SmartBill pentru un depozit al testelor (ca transferul să arate avertismentul despre poza SmartBill) */
+/** O poză Oblio pentru un depozit al testelor (ca transferul să arate avertismentul despre poza Oblio) */
 export async function putE2eWarehouseSnapshot(warehouseName: string): Promise<void> {
   if (!warehouseName.startsWith(E2E_WAREHOUSE_PREFIX)) {
     throw new Error("Doar depozitele «E2E Depozit …» se ating");

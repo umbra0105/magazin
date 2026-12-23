@@ -259,7 +259,7 @@ export const ro = {
           detail: "Au rămas doar cantități sub un pas de vânzare",
         },
         snapshot: {
-          title: "Sincronizare SmartBill",
+          title: "Sincronizare Oblio",
           action: "Vezi starea în pagina Stoc",
         },
       },
@@ -1275,10 +1275,10 @@ export const ro = {
     warehouses: {
       title: "Depozite",
       description:
-        "Locațiile în care se ține stocul. Rezervările, importul «stoc la zi» din SmartBill și disponibilitatea din magazin citesc din depozitul implicit.",
+        "Locațiile în care se ține stocul. Rezervările, stocul citit din Oblio și disponibilitatea din magazin citesc din depozitul implicit.",
       readOnly: "Poți vedea depozitele, dar nu le poți modifica.",
       defaultNote:
-        "Depozitul implicit se poate redenumi, dar nu se dezactivează și nu se schimbă: de el depind rezervările, importul din SmartBill și disponibilitatea afișată în magazin.",
+        "Depozitul implicit se poate redenumi, dar nu se dezactivează și nu se schimbă: de el depind rezervările, stocul din Oblio și disponibilitatea afișată în magazin.",
       create: "Depozit nou",
       empty: "Nu există niciun depozit.",
       listLabel: "Lista depozitelor",
@@ -1524,11 +1524,11 @@ export const ro = {
         AUTH_FORBIDDEN: "Nu ai dreptul să gestionezi grupurile de clienți.",
       } as Record<string, string>,
     },
-    /** Importul prețurilor de achiziție (NIR) din exportul SmartBill «mișcări produse» (Faza 15). */
+    /** Importul prețurilor de achiziție (NIR) din fișier (Faza 15). */
     nirImport: {
       title: "Import prețuri NIR",
       description:
-        "Încarci exportul «mișcări produse» din SmartBill: pentru fiecare cod (SKU) se ia ultima intrare, iar prețul de achiziție (fără TVA) și data ei se actualizează doar dacă data e mai nouă decât cea de acum. Prețul de partener se calculează din el.",
+        "Încarci fișierul cu intrările de marfă (după șablonul de mai jos): pentru fiecare cod (SKU) se ia ultima intrare, iar prețul de achiziție (fără TVA) și data ei se actualizează doar dacă data e mai nouă decât cea de acum. Prețul de partener se calculează din el.",
       noCostView:
         "Ai dreptul să imporți, dar nu și să vezi prețurile de achiziție: cere dreptul «Vede prețul de achiziție».",
       steps: {
@@ -1536,7 +1536,7 @@ export const ro = {
         preview: "2. Verifică previzualizarea",
         done: "3. Raportul",
       },
-      fileLabel: "Fișierul exportat din SmartBill (.xls, .xlsx sau .csv)",
+      fileLabel: "Fișierul cu intrările (.xls, .xlsx sau .csv)",
       fileHelp:
         "Antetul se găsește după nume (Gestiune, Produs, Cod, Data, Tip document, Document, U.M., Intrari, Iesiri, Cost unitar, …). Data trebuie să fie text zz/ll/aaaa. Contează doar rândurile cu Intrari mai mare ca zero. Costul unitar e fără TVA.",
       template: "Descarcă șablonul CSV",
@@ -1625,7 +1625,7 @@ export const ro = {
     measureUnits: {
       title: "Unități de măsură",
       description:
-        "Ce măsoară prețul și stocul produselor (bucată, metru, kilogram, litru …) și câte zecimale are voie cantitatea. Numele din SmartBill se folosește la importul stocului.",
+        "Ce măsoară prețul și stocul produselor (bucată, metru, kilogram, litru …) și câte zecimale are voie cantitatea. Numele din Oblio se folosește la citirea stocului și la facturare.",
       readOnly: "Poți vedea unitățile, dar nu le poți modifica.",
       defaultNote:
         "«buc» este unitatea implicită: un produs fără unitate aleasă se vinde la bucată. Nu poate fi dezactivată, nu își schimbă codul și rămâne fără zecimale.",
@@ -1637,7 +1637,7 @@ export const ro = {
         code: "Cod",
         symbol: "Simbol",
         decimals: "Zecimale",
-        smartbill: "Nume în SmartBill",
+        smartbill: "Nume în Oblio",
         usage: "Folosită de",
         status: "Stare",
         actions: "Acțiuni",
@@ -1678,8 +1678,8 @@ export const ro = {
           "Cantitățile și pasul de vânzare pot avea cel mult atâtea zecimale. Zecimalele nu pot scădea sub ce folosesc deja produsele sau stocul.",
         decimalsLocked: "Unitatea implicită rămâne fără zecimale.",
         decimalsOption: (n: number) => (n === 0 ? "0 — numere întregi" : String(n)),
-        smartbillName: "Numele în SmartBill",
-        smartbillHelp: "Cum se numește unitatea în SmartBill (opțional, îl adaugi când îl știi).",
+        smartbillName: "Numele în Oblio",
+        smartbillHelp: "Cum se numește unitatea în Oblio (opțional, îl adaugi când îl știi).",
         save: "Salvează",
         saving: "Se salvează…",
         cancel: "Anulează",
@@ -1836,7 +1836,7 @@ export const ro = {
       },
       title: "Stoc",
       description:
-        "Cantitatea fizică, angajată și rezervată a fiecărei variante, disponibilul în unitate și în pași și restul nevandabil. Cantitatea fizică vine din sincronizarea cu SmartBill și din ajustările de aici.",
+        "Cantitatea fizică, angajată și rezervată a fiecărei variante, disponibilul în unitate și în pași și restul nevandabil. Cantitatea fizică vine din sincronizarea cu Oblio și din ajustările de aici.",
       readOnly: "Poți vedea stocul, dar nu îl poți modifica.",
       listLabel: "Stocul variantelor",
       empty: "Nicio variantă nu corespunde filtrelor.",
@@ -1949,7 +1949,7 @@ export const ro = {
         /** Rândul scurt din celulă: «la 09.11, 09:43»; cuvântul «valabilă» e doar pentru cititoare de ecran */
         asOfShort: (at: string) => `la ${at}`,
         asOfPrefix: "valabilă",
-        noSnapshot: "neimportat din SmartBill",
+        noSnapshot: "necitit din Oblio",
         noSnapshotShort: "neimportat",
         notInventoried: "neinventariat",
         manageHint: "Pornește gestionarea stocului din editorul produsului.",
@@ -2033,7 +2033,7 @@ export const ro = {
         fresh: (age: string) => `Actualizat ${age}.`,
         stale: (age: string) => `Ultima actualizare: ${age}. Cantitățile pot fi depășite.`,
         never:
-          "Stocul nu a fost încă importat din SmartBill. Cantitățile afișate sunt cele introduse manual.",
+          "Stocul nu a fost încă citit din Oblio. Cantitățile afișate sunt cele introduse manual.",
         none: "Nu există încă stoc gestionat în acest depozit.",
         age: {
           lessThanHour: "acum mai puțin de o oră",
@@ -2044,9 +2044,9 @@ export const ro = {
       warnings: {
         title: "Atenție",
         effective_before_snapshot: (asOf: string) =>
-          `Ora efectivă este dinaintea ultimei actualizări din SmartBill (${asOf}). Dacă evenimentul era deja în SmartBill la acea actualizare, va fi scăzut de două ori până la actualizarea următoare.`,
+          `Ora efectivă este dinaintea ultimei actualizări din Oblio (${asOf}). Dacă evenimentul era deja în Oblio la acea actualizare, va fi scăzut de două ori până la actualizarea următoare.`,
         effective_before_snapshot_unknown:
-          "Ora efectivă este dinaintea ultimei actualizări din SmartBill. Dacă evenimentul era deja în SmartBill la acea actualizare, va fi scăzut de două ori până la actualizarea următoare.",
+          "Ora efectivă este dinaintea ultimei actualizări din Oblio. Dacă evenimentul era deja în Oblio la acea actualizare, va fi scăzut de două ori până la actualizarea următoare.",
         below_commitments:
           "Stocul fizic a coborât sub cantitatea angajată și rezervată: disponibilul este acum 0.",
       },
@@ -2202,7 +2202,7 @@ export const ro = {
         },
         kinds: {
           adjustment: "Ajustare",
-          snapshot: "Sincronizare SmartBill",
+          snapshot: "Sincronizare Oblio",
           commit: "Angajare",
           release: "Eliberare",
           mirror: "Oglindire",
@@ -2515,7 +2515,7 @@ export const ro = {
             minInvalid: "Introdu un număr întreg de pași, cel puțin 1.",
             labelTooLong: "Denumirea poate avea cel mult 30 de caractere.",
             ratioInvalid: "Introdu raportul ca număr pozitiv, cu cel mult 4 zecimale (ex. 41,25).",
-            ratioMissing: "Introdu raportul: câte unități ale magazinului are o unitate SmartBill.",
+            ratioMissing: "Introdu raportul: câte unități ale magazinului are o unitate Oblio.",
           },
         },
         general: {
@@ -2945,18 +2945,18 @@ export const ro = {
           minField: "Minim (pași)",
           minFieldHelp: "Gol = moștenește de la produs.",
           smartbill: {
-            heading: "Stocul în SmartBill",
-            mode: "Cum ține SmartBill stocul",
+            heading: "Stocul în Oblio",
+            mode: "Cum ține Oblio stocul",
             modes: {
               none: "Nesetat (aceeași unitate)",
               same_unit: "În aceeași unitate",
-              steps: "1 bucată SmartBill = 1 pas",
+              steps: "1 bucată Oblio = 1 pas",
               ratio: "Cu raport",
             },
-            unitName: "Numele unității în SmartBill",
-            ratio: (symbol: string) => `O unitate SmartBill = … ${symbol}`,
+            unitName: "Numele unității în Oblio",
+            ratio: (symbol: string) => `O unitate Oblio = … ${symbol}`,
             ratioHelp:
-              "Câte unități ale magazinului are o unitate SmartBill (ex. rola de 41,25 mp). Orice comandă trebuie să se convertească exact.",
+              "Câte unități ale magazinului are o unitate Oblio (ex. rola de 41,25 mp). Orice comandă trebuie să se convertească exact.",
           },
           noOptions: "Fără opțiuni",
           defaultVariant: "implicită",

@@ -199,7 +199,7 @@ describe("citire: virgulă sau punct, exact, fără float", () => {
     expect(code(() => parseQuantity("1", { maxDecimals: -1 }))).toBe("QUANTITY_INVALID_ARGUMENT");
   });
 
-  it("citirea cu rotunjire în jos (SmartBill, conversii) spune dacă a pierdut ceva", () => {
+  it("citirea cu rotunjire în jos (Oblio, conversii) spune dacă a pierdut ceva", () => {
     expect(parseQuantityDetailed("1,23456")).toEqual({ quantity: 12_345n, truncated: true });
     expect(parseQuantityDetailed("1,23450")).toEqual({ quantity: 12_345n, truncated: false });
     expect(parseQuantityDetailed("1,239", { maxDecimals: 2 })).toEqual({
@@ -517,8 +517,8 @@ describe("aritmetică pe cantități: fără negativ, fără depășire", () => 
   });
 });
 
-describe("factori de conversie (SmartBill ↔ unitatea noastră): în jos, cu semnal de pierdere", () => {
-  it("1 rolă SmartBill = 41,25 mp: înmulțire exactă", () => {
+describe("factori de conversie (Oblio ↔ unitatea noastră): în jos, cu semnal de pierdere", () => {
+  it("1 rolă Oblio = 41,25 mp: înmulțire exactă", () => {
     expect(multiplyByFactor(q("2"), q("41,25"))).toEqual({ quantity: q("82,5"), lossy: false });
     expect(multiplyByFactor(q("0,5"), q("41,25"))).toEqual({
       quantity: q("20,625"),

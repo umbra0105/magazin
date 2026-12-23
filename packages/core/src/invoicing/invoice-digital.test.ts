@@ -3,7 +3,7 @@ import { buildInvoiceDraft, type DraftOrder, type DraftOrderLine } from "./invoi
 
 /**
  * Faza 14b, D8: o linie digitală intră pe factură ca orice linie (cu TVA-ul ei, în total), dar fără descărcare de gestiune și fără
- * stoc. SmartBill are O SINGURĂ bifă `useStock` pe factură: liniile digitale NU o opresc pentru produsele fizice din aceeași
+ * stoc. Oblio are O SINGURĂ bifă `useStock` pe factură: liniile digitale NU o opresc pentru produsele fizice din aceeași
  * comandă (altfel un curs în coș ar anula descărcarea șurubelniței), iar o comandă DOAR digitală nu cere descărcare deloc.
  */
 const RATE = 2100;

@@ -35,15 +35,15 @@ const startsWith = (bytes: Uint8Array, magic: readonly number[]): boolean =>
 
 const SHEET_ERRORS: Readonly<Record<string, string>> = {
   STOCK_REPORT_FILE_TOO_LARGE:
-    "Fișierul depășește 5 MB. Exportul «mișcări produse» încape cu mult sub această limită.",
+    "Fișierul depășește 5 MB. Fișierul de intrări încape cu mult sub această limită.",
   STOCK_REPORT_FILE_NOT_SPREADSHEET:
-    "Fișierul nu este un registru Excel (.xls sau .xlsx) valid. Exportă «mișcări produse» din SmartBill ca Excel sau folosește șablonul.",
+    "Fișierul nu este un registru Excel (.xls sau .xlsx) valid. Folosește șablonul din această pagină.",
   STOCK_REPORT_FILE_UNSAFE:
     "Fișierul .xlsx are o structură neobișnuită (arhivă cu prea multe părți, cu conținut disproporționat sau protejată) și nu a fost citit.",
   STOCK_REPORT_FILE_PASSWORD:
     "Fișierul este protejat cu parolă. Salvează-l fără parolă și încarcă-l din nou.",
   STOCK_REPORT_FILE_UNREADABLE:
-    "Fișierul nu a putut fi citit; poate fi stricat sau incomplet. Exportă-l din nou din SmartBill.",
+    "Fișierul nu a putut fi citit; poate fi stricat sau incomplet. Salvează-l din nou și încarcă-l.",
   STOCK_REPORT_FILE_EMPTY: "Prima foaie a fișierului este goală.",
   STOCK_REPORT_FILE_TOO_MANY_ROWS: `Prima foaie are mai mult de ${NIR_FILE_MAX_ROWS} de rânduri.`,
 };

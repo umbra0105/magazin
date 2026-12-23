@@ -9,9 +9,9 @@ import {
 } from "@ecom/shared/quantity";
 
 /**
- * Logica pură a câmpurilor de vânzare (pas, minim, conversie SmartBill): citirea textului tastat (virgulă sau punct,
+ * Logica pură a câmpurilor de vânzare (pas, minim, conversie Oblio): citirea textului tastat (virgulă sau punct,
  * exact, fără `float`), mesaje în română și cererea către server cu DOAR câmpurile modificate. Serverul rămâne
- * autoritatea: validează din nou, inclusiv față de unitatea efectivă și de conversia SmartBill.
+ * autoritatea: validează din nou, inclusiv față de unitatea efectivă și de conversia Oblio.
  */
 
 export interface SaleTexts {

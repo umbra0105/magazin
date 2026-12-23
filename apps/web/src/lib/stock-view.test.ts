@@ -205,7 +205,7 @@ describe("starea vizibilă și tipul", () => {
   });
 });
 
-describe("banner-ul «Sincronizare SmartBill»", () => {
+describe("banner-ul «Sincronizare Oblio»", () => {
   const at = new Date("2026-10-23T07:00:00Z"); // 10:00 la București
   const base: WarehouseFreshness = {
     warehouseId: "w",
@@ -238,7 +238,7 @@ describe("banner-ul «Sincronizare SmartBill»", () => {
       tone: "danger",
       status: "never",
       label: "Neimportat",
-      text: "Stocul nu a fost încă importat din SmartBill. Cantitățile afișate sunt cele introduse manual.",
+      text: "Stocul nu a fost încă citit din Oblio. Cantitățile afișate sunt cele introduse manual.",
     });
   });
 
@@ -269,12 +269,12 @@ describe("avertismentele ajustării", () => {
   const asOf = new Date("2026-10-23T07:00:00Z");
   it("ora efectivă dinaintea ultimei actualizări, cu data ei", () => {
     expect(warningText("effective_before_snapshot", { asOf, timeZone: TZ })).toBe(
-      "Ora efectivă este dinaintea ultimei actualizări din SmartBill (23.10.2026, 10:00). Dacă evenimentul era deja în SmartBill la acea actualizare, va fi scăzut de două ori până la actualizarea următoare.",
+      "Ora efectivă este dinaintea ultimei actualizări din Oblio (23.10.2026, 10:00). Dacă evenimentul era deja în Oblio la acea actualizare, va fi scăzut de două ori până la actualizarea următoare.",
     );
   });
   it("fără data actualizării (nu ar trebui să se întâmple) mesajul rămâne corect", () => {
     expect(warningText("effective_before_snapshot", { asOf: null, timeZone: TZ })).toContain(
-      "dinaintea ultimei actualizări din SmartBill",
+      "dinaintea ultimei actualizări din Oblio",
     );
   });
   it("sub angajat și rezervat", () => {

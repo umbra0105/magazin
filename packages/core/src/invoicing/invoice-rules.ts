@@ -66,7 +66,7 @@ export function invoiceActionsFor(eventType: string, facts: InvoiceOrderFacts): 
   }
 }
 
-/** Tipul de încasare trecut pe factură la emitere (SmartBill: lista fixă de tipuri), după metoda de plată; ramburs: neîncasat încă. */
+/** Tipul de încasare trecut pe factură la emitere (lista fixă de tipuri a programului de facturare), după metoda de plată; ramburs: neîncasat încă. */
 export function invoicePaymentType(
   method: InvoicePaymentMethod,
 ): "Card online" | "Ordin plata" | null {

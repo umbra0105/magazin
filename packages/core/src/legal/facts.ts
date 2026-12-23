@@ -39,7 +39,7 @@ export interface LegalFacts {
   deliveryNotice: string;
   freeShippingThresholdMinor: number | null;
   guestCheckout: boolean;
-  invoicingProvider: "smartbill" | null;
+  invoicingProvider: "oblio" | null;
   videoProvider: "bunny" | null;
   vouchers: { validityDays: number; withdrawalDays: number } | null;
   loyalty: { expiryMonths: number } | null;
@@ -133,7 +133,7 @@ export async function readLegalFacts(sources: LegalFactsSources): Promise<LegalF
     deliveryNotice: shipping.groundLevelNotice.trim(),
     freeShippingThresholdMinor: checkout.freeShippingThreshold,
     guestCheckout: checkout.guestCheckoutEnabled,
-    invoicingProvider: oneOf(invoicing.provider, ["smartbill"]),
+    invoicingProvider: oneOf(invoicing.provider, ["oblio"]),
     videoProvider: oneOf(digital.videoProvider, ["bunny"]),
     vouchers:
       vouchersOn && vouchers.taxMode !== null

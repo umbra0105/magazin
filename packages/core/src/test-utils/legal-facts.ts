@@ -73,7 +73,7 @@ export function fullLegalFacts(over: Partial<LegalFacts> = {}): LegalFacts {
     pickupEnabled: true,
     deliveryNotice: "Livrare până la poartă.",
     freeShippingThresholdMinor: 123_400,
-    invoicingProvider: "smartbill",
+    invoicingProvider: "oblio",
     videoProvider: "bunny",
     vouchers: { validityDays: 365, withdrawalDays: 14 },
     loyalty: { expiryMonths: 18 },

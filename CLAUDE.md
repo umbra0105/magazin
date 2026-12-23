@@ -81,11 +81,11 @@ există `tenantId`. În schimb:
   `tax.standardRate`. Niciodată hardcodată; `TaxClass`/`TaxRate` rămân generice.
 - Vânzare DOAR în România, pentru orice produs (`regional.allowedCountries`, implicit
   `["RO"]`). Fără OSS și fără taxare inversă în Val 1.
-- Facturare: SmartBill (principal, prin `InvoiceProvider`; Oblio posibil mai târziu).
-  Seria și numărul le definește SmartBill; e-Factura o transmite SmartBill.
+- Facturare: Oblio (prin `InvoiceProvider`; `docs/OBLIO-API.md`).
+  Seria și numărul le definește Oblio; e-Factura se setează în contul Oblio (magazinul nu o trimite).
   Emitere: card = la plata confirmată; transfer bancar = proformă, apoi factură după
   confirmarea adminului; ramburs = la plasare, cu storno dacă se întoarce; retur
-  parțial = storno parțial. Înainte de Faza 13 citește documentația API SmartBill.
+  parțial = storno parțial. Înainte de a atinge facturarea citește documentația API Oblio.
 - Ramburs: limită 10.000 lei persoane fizice, 5.000 lei persoane juridice (CUI la
   facturare sau grup `cost_plus`), ambele configurabile în setări. Peste limită, metoda
   se ascunde.
@@ -99,11 +99,11 @@ există `tenantId`. În schimb:
   «negestionat până la inventar».
 - `manageStock = true`: cantități reale, istoric imuabil de mișcări, alerte de stoc mic.
   **Disponibil = Fizică − Angajat − Rezervat** (niciodată sub 0). Cantitatea fizică vine
-  din SmartBill (sincronizare periodică, la început importul «stoc la zi»); aplicația ține
+  din Oblio (citire periodică prin API); aplicația ține
   «angajat» (comenzi online confirmate, încă neoglindite în ultima sincronizare) și
   «rezervat» (plăți în curs). **O bucată se scade o singură dată** (factură emisă
   înaintea ultimei sincronizări = oglindită, după ea = încă angajată). În interfață
-  se spune «Sincronizare SmartBill» (La zi / Neactualizat / Neimportat), niciodată
+  se spune «Sincronizare Oblio» (La zi / Neactualizat / Neimportat), niciodată
   «poză»; «snapshot» rămâne doar numele tehnic din cod și din audit.
 - **Rezervarea (D4):** coșul NU rezervă nimic. Card: rezervare la inițierea plății, expirare
   15 minute (`inventory.reservationMinutes`). Ramburs: scade imediat la plasare. Transfer
@@ -123,7 +123,7 @@ există `tenantId`. În schimb:
   `packages/shared` (test de arhitectură). Cantitatea comandată e mereu multiplu EXACT
   al pasului de vânzare (pe produs sau pe variantă); disponibilitatea și pragurile se
   exprimă în pași; restul nevandabil se vede doar în admin. Regula de rotunjire (R1 pe
-  unitate / R2 pe pas, decisă 2026-11-17, de confirmat în sandbox-ul SmartBill, Faza 13) aparține motorului de prețuri;
+  unitate / R2 pe pas, decisă 2026-11-17, de confirmat cu un cont Oblio real) aparține motorului de prețuri;
   în `packages/shared` stă doar primitiva exactă preț × cantitate, fără rotunjire.
 - **O unitate nulă pe produs sau variantă înseamnă EXACT «buc»** (unitatea implicită, fără zecimale, de sistem):
   rezolvarea unității și comparațiile trec prin `effectiveMeasureUnit` / `sameMeasureUnit` (`inventory/units.ts`),

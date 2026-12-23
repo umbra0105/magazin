@@ -9,7 +9,7 @@ import {
   type NirGridRow,
 } from "./nir-parse";
 
-/** Fișiere SINTETICE: coduri, produse și valori inventate (fișierul real SmartBill nu intră în teste). */
+/** Fișiere SINTETICE: coduri, produse și valori inventate (fișierul real Oblio nu intră în teste). */
 const HEADER = [
   "Gestiune",
   "Produs",

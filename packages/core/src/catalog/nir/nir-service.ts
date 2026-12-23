@@ -8,7 +8,7 @@ import { nirReportRows, nirTemplateRows } from "./nir-report";
 import type { NirImportRecord, NirStore } from "./nir-store";
 
 /**
- * Importul prețurilor de achiziție (NIR) din exportul SmartBill «mișcări produse» (Faza 15, docs/09 §4): previzualizare fără scriere
+ * Importul prețurilor de achiziție (NIR) din fișierul de intrări de marfă (Faza 15, docs/09 §4): previzualizare fără scriere
  * (dry-run), confirmare, procesare în coadă, raport. Permisiuni, verificate pe server la fiecare pas:
  *  - încărcarea și confirmarea cer `products.cost.import` ȘI `products.cost.view` (altfel ar fi un oracol: scrii costuri fără să le vezi);
  *  - raportul, lista importurilor și șablonul cer `products.cost.view`.

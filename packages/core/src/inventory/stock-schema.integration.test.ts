@@ -244,7 +244,7 @@ describe("unitate, pas și bază de preț pe produs și variantă", () => {
     });
   });
 
-  it("conversia SmartBill: matricea completă (una setată, una nulă)", async () => {
+  it("conversia Oblio: matricea completă (una setată, una nulă)", async () => {
     const set =
       (data: Record<string, unknown>) => (tx: TestTx, b: Awaited<ReturnType<typeof base>>) =>
         tx.productVariant.update({ where: { id: b.variant.id }, data });
@@ -263,7 +263,7 @@ describe("unitate, pas și bază de preț pe produs și variantă", () => {
     await rejects(base, set({ smartbillMode: "same_unit", smartbillRatio: 10_000 }), name);
     await rejects(base, set({ smartbillMode: "steps", smartbillRatio: 10_000 }), name);
     await rejects(base, set({ smartbillMode: "altceva" }), name);
-    // numele unității din SmartBill nu poate fi gol
+    // numele unității din Oblio nu poate fi gol
     await rejects(
       base,
       set({ smartbillMode: "same_unit", smartbillUnitName: " " }),
@@ -965,7 +965,7 @@ describe("BackInStockAlert", () => {
 });
 
 describe("constantele din cod oglindesc constrângerile din bază", () => {
-  it("baza de preț, modul SmartBill și sursa pozei", async () => {
+  it("baza de preț, modul Oblio și sursa pozei", async () => {
     for (const priceBasis of PRICE_BASES) {
       await accepts(base, (tx, b) =>
         tx.product.update({ where: { id: b.product.id }, data: { priceBasis } }),

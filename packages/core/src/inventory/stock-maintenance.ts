@@ -11,7 +11,7 @@ import { StockService } from "./stock-service";
  * - `expireReservations`: eliberează rezervările cu termenul trecut, în loturi (un rând de stoc pe tranzacție, prin
  *   `StockService.expireDue`, care blochează rândul și face tranziția o singură dată). Un lot făcut rămâne făcut dacă urmează
  *   o eroare; reluarea continuă de unde a rămas.
- * - `checkSnapshotFreshness`: alertă (rând în audit) când poza SmartBill a unui depozit cu stoc e mai veche decât pragul sau
+ * - `checkSnapshotFreshness`: alertă (rând în audit) când poza Oblio a unui depozit cu stoc e mai veche decât pragul sau
  *   lipsește. Starea se citește din audit (ultimul rând «stale»/«recovered»), deci alerta se scrie la TRECERE, nu la fiecare
  *   rulare, cu memento la 24 h cât timp rămâne veche. O instanță care găsește lock-ul advisory luat de alta sare peste rulare.
  * - `purgeBackInStockAlerts`: șterge cererile «Anunță-mă» netrimise mai vechi decât retenția și, ca plasă de siguranță GDPR,
@@ -145,7 +145,7 @@ export class StockMaintenance {
   }
 
   // -------------------------------------------------------------------------------------------------------------------
-  // Prospețimea pozei SmartBill
+  // Prospețimea pozei Oblio
   // -------------------------------------------------------------------------------------------------------------------
 
   /**

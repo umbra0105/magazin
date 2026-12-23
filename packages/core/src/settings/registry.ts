@@ -100,9 +100,9 @@ export const settingGroups = {
     defaultLeadTimeDays: z.number().int().min(0).max(365).default(14),
     /** Pragul «stoc mic» / «Stoc limitat» în PAȘI de vânzare; o variantă îl poate suprascrie (D7). */
     lowStockSteps: z.number().int().min(0).max(1000).default(2),
-    /** Fereastra de siguranță în jurul orei pozei SmartBill: factură în această fereastră rămâne angajată (D1). */
+    /** Fereastra de siguranță în jurul orei pozei Oblio: factură în această fereastră rămâne angajată (D1). */
     snapshotSafetyWindowMinutes: z.number().int().min(0).max(1440).default(30),
-    /** După câte ore se avertizează că poza SmartBill e veche (D1). */
+    /** După câte ore se avertizează că poza Oblio e veche (D1). */
     snapshotStaleHours: z.number().int().min(1).max(720).default(2),
     /** La câte minute se citește automat stocul din Oblio. */
     oblioSyncMinutes: z.number().int().min(5).max(1440).default(15),
@@ -394,7 +394,7 @@ export const settingGroups = {
     replyTo: z.string().default(""),
     /**
      * Destinatarii notificărilor interne (comandă nouă, stoc epuizat), adrese de email. Gol = fără notificări interne. Alertele
-     * pe permisiune (de exemplu sincronizarea SmartBill) se trimit utilizatorilor cu permisiunea, nu acestei liste.
+     * pe permisiune (de exemplu sincronizarea Oblio) se trimit utilizatorilor cu permisiunea, nu acestei liste.
      */
     internalRecipients: z
       .array(z.string().trim().toLowerCase().email().max(200))

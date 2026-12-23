@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 /**
  * Test de arhitectură pentru flag-ul `multiWarehouse` (Faza 5, punctul 13). Cu flag-ul oprit magazinul rămâne cu un singur
- * depozit, iar rezervările, importul SmartBill, disponibilitatea și ecranul Stoc nu trebuie să depindă de codul de multi-depozit:
+ * depozit, iar rezervările, importul Oblio, disponibilitatea și ecranul Stoc nu trebuie să depindă de codul de multi-depozit:
  *  1. codul de multi-depozit (`warehouse-service`, `warehouse-store`) și flag-ul `multiWarehouse` apar DOAR în fișierele
  *     din lista de mai jos: orice altă sursă (rezervări, import, disponibilitate …) care le atinge pică;
  *  2. tabela de depozite se scrie DOAR prin `warehouse-store` (și seed-ul de bază): nicio sursă nu ocolește serviciul, care

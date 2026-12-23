@@ -75,16 +75,16 @@ Situația cunoscută:
 
 | Furnizor | Observații |
 |---|---|
-| **SmartBill** | ✅ **Ales ca furnizor principal.** Cel mai răspândit, contabilii îl cunosc, API decent, e-Factura inclusă. Seria și numărul facturii le definește SmartBill |
-| **Oblio** | API modern, documentație bună, e-Factura inclusă. Posibil mai târziu, prin aceeași interfață |
+| **Oblio** | ✅ **Ales ca furnizor** (2026-12-23, în locul SmartBill). API documentat (`docs/OBLIO-API.md`); seria și numărul facturii le definește Oblio; e-Factura se setează în cont |
+| **SmartBill** | Folosit inițial (Faza 13), scos la 2026-12-23 |
 | **FGO** | Ieftin, API simplu |
 | **Facturis / Keez** | Alternative viabile |
 
 Astfel emiți factura printr-un apel API, iar furnizorul se ocupă de XML + SPV + statusuri. Îți rămâne doar: stochează `providerRef`, `pdfUrl`, `efacturaStatus` și afișează-le în admin și în contul clientului.
 
-Lasă o interfață `InvoiceProvider` ca să poți adăuga mai târziu Oblio sau integrarea directă ANAF.
+Lasă o interfață `InvoiceProvider` ca să poți adăuga mai târziu alt furnizor sau integrarea directă ANAF.
 
-> ✅ **Decis: SmartBill** (propus de Claude, confirmat de utilizator). Înainte de Faza 13: se citește documentația API curentă a SmartBill și utilizatorul verifică, cu SmartBill, că abonamentul include acces API. Regulile de emitere pe metodă de plată (card, OP cu proformă, ramburs, storno parțial) sunt în `10`, Partea I.
+> ✅ **Decis (2026-12-23): Oblio**, în locul SmartBill. Regulile de emitere pe metodă de plată (card, OP cu proformă, ramburs, storno parțial) sunt în `10`, Partea I, și nu se schimbă cu furnizorul.
 
 ---
 

@@ -17,7 +17,7 @@ import { expectResponseOk } from "./support/diagnostics";
 /**
  * Faza 5, punctul 3, în browser: pagina «Unități de măsură» (creare, editare, dezactivare, «buc» protejată), tabul
  * «Unitate și pas» al produsului (cele 6 produse-model), pasul pe fiecare variantă cu moștenire din produs și conversia
- * SmartBill. Unitățile și produsele de probă au codul/adresa `e2e…` și se șterg la final.
+ * Oblio. Unitățile și produsele de probă au codul/adresa `e2e…` și se șterg la final.
  */
 
 interface Account {
@@ -96,7 +96,7 @@ test.describe("pagina «Unități de măsură»", () => {
     await expect(dialog.getByText(/Codul poate conține doar litere mici/).last()).toBeVisible();
     await dialog.getByLabel("Cod", { exact: true }).fill(code);
     await dialog.getByLabel("Zecimale permise la cantitate").selectOption("2");
-    await dialog.getByLabel("Numele în SmartBill").fill("palet.");
+    await dialog.getByLabel("Numele în Oblio").fill("palet.");
     await dialog.getByRole("button", { name: "Salvează" }).click();
     await expect(dialog).toBeHidden();
     await expect(unitRow(page, code)).toContainText(`E2E Palet ${tag}`);
@@ -329,7 +329,7 @@ test.describe("produsul: unitate, pas și minim (cele 6 produse-model)", () => {
   });
 });
 
-test.describe("variantele: pas propriu (abachi) și conversia SmartBill", () => {
+test.describe("variantele: pas propriu (abachi) și conversia Oblio", () => {
   test("abachi 1,5 / 1,8 / 2,1 / 2,6 ml: pasul propriu, moștenirea și refuzul cu prea multe zecimale", async ({
     page,
     request,
@@ -401,7 +401,7 @@ test.describe("variantele: pas propriu (abachi) și conversia SmartBill", () => 
     await expect(page.locator(`[data-variant-step="${skuBase}-18"]`)).toContainText("de la produs");
   });
 
-  test("conversia SmartBill: raport care nu împarte pasul e refuzat de server, cu explicația; raportul bun se salvează", async ({
+  test("conversia Oblio: raport care nu împarte pasul e refuzat de server, cu explicația; raportul bun se salvează", async ({
     page,
     request,
     baseURL,
@@ -426,23 +426,23 @@ test.describe("variantele: pas propriu (abachi) și conversia SmartBill", () => 
     await tab(page, "Variante").click();
     await page.getByRole("button", { name: `Editează varianta ${sku}` }).click();
     const edit = page.locator(`[data-variant-edit="${sku}"]`);
-    await edit.getByLabel("Cum ține SmartBill stocul").selectOption("ratio");
+    await edit.getByLabel("Cum ține Oblio stocul").selectOption("ratio");
     // fără raport: mesaj local, în română
     await edit.getByRole("button", { name: "Salvează varianta" }).click();
     await expect(
-      edit.getByText("Introdu raportul: câte unități ale magazinului are o unitate SmartBill."),
+      edit.getByText("Introdu raportul: câte unități ale magazinului are o unitate Oblio."),
     ).toBeVisible();
-    // raport care nu împarte pasul (1 unitate SmartBill = 40 mp, pasul 41,25): refuz de la server
-    await edit.getByLabel("O unitate SmartBill = … e2mp").fill("40");
+    // raport care nu împarte pasul (1 unitate Oblio = 40 mp, pasul 41,25): refuz de la server
+    await edit.getByLabel("O unitate Oblio = … e2mp").fill("40");
     await edit.getByRole("button", { name: "Salvează varianta" }).click();
-    await expect(edit.getByText(/nu se convertește exact în unitatea SmartBill/)).toBeVisible();
+    await expect(edit.getByText(/nu se convertește exact în unitatea Oblio/)).toBeVisible();
     expect((await readE2eProductSale(slug))?.variants[0]).toMatchObject({
       smartbillMode: null,
       smartbillRatio: null,
     });
     // raportul corect: rola de 41,25 mp
-    await edit.getByLabel("O unitate SmartBill = … e2mp").fill("41,25");
-    await edit.getByLabel("Numele unității în SmartBill").fill("rolă");
+    await edit.getByLabel("O unitate Oblio = … e2mp").fill("41,25");
+    await edit.getByLabel("Numele unității în Oblio").fill("rolă");
     await edit.getByRole("button", { name: "Salvează varianta" }).click();
     await expect(edit).toBeHidden();
     expect((await readE2eProductSale(slug))?.variants[0]).toMatchObject({

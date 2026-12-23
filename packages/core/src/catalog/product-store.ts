@@ -75,7 +75,7 @@ export interface VariantRecord {
   priceBasis: string | null;
   saleStep: number | null;
   minSteps: number | null;
-  /** Cum ține SmartBill stocul: «same_unit» | «steps» | «ratio»; nul = aceeași unitate. */
+  /** Cum ține Oblio stocul: «same_unit» | «steps» | «ratio»; nul = aceeași unitate. */
   smartbillMode: string | null;
   smartbillUnitName: string | null;
   smartbillRatio: number | null;

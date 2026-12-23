@@ -3,7 +3,7 @@ import { parseSaleValues, type ImportUnit } from "./import-sale";
 
 /**
  * Faza 5, punctul 9b: citirea coloanelor de vânzare din fișierul de import (unitate, bază, pas, minim, denumire, conversie
- * SmartBill, stare stoc, termen). Funcții PURE; mesajele sunt în română și numesc câmpul. Fără `float`: pasul și raportul trec
+ * Oblio, stare stoc, termen). Funcții PURE; mesajele sunt în română și numesc câmpul. Fără `float`: pasul și raportul trec
  * doar prin `Quantity`.
  */
 
@@ -115,7 +115,7 @@ describe("denumirea pasului", () => {
   });
 });
 
-describe("conversia SmartBill", () => {
+describe("conversia Oblio", () => {
   it("modul: «Aceeași unitate», «Pași», «Raport»; «-» îl șterge", () => {
     expect(parse({ smartbillMode: "Aceeași unitate" }).sale.smartbillMode).toBe("same_unit");
     expect(parse({ smartbillMode: "aceeasi unitate" }).sale.smartbillMode).toBe("same_unit");
@@ -138,7 +138,7 @@ describe("conversia SmartBill", () => {
     }
   });
 
-  it("numele unității SmartBill: cel mult 40 de caractere", () => {
+  it("numele unității Oblio: cel mult 40 de caractere", () => {
     expect(parse({ smartbillUnitName: " rola " }).sale.smartbillUnitName).toBe("rola");
     expect(parse({ smartbillUnitName: null }).sale.smartbillUnitName).toBeNull();
     expect(errorsOf({ smartbillUnitName: "x".repeat(41) })).toEqual([

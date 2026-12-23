@@ -161,7 +161,7 @@ rezultat  = min(pret_brut, prețul public curent)        ← PLAFON
 **Cel mai recent preț de intrare** din lista de recepții (NIR). Poate scădea sau crește; câștigă mereu cel mai recent, nu minimul sau maximul.
 
 ### Cum ajunge în sistem
-Săptămânal, utilizatorul importă un fișier exportat din SmartBill („lista de mișcări produse", cu preț și dată de intrare). Un API SmartBill poate înlocui importul mai târziu.
+Săptămânal, utilizatorul importă prețurile de intrare (cu preț și dată) prin șablonul magazinului, completat cu datele exportate din Oblio. Citirea directă a unui export Oblio vine mai târziu.
 
 **Instrumentul de import (Faza 15, odată cu grupurile):**
 1. Upload în admin + **dry-run** cu previzualizare, apoi confirmare. Procesare în queue.

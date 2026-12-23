@@ -880,7 +880,7 @@ describe("alertele din Panou: StockOverviewService.alerts (punctul 10b)", () => 
     });
   });
 
-  it("prospețimea pozei SmartBill pe un depozit propriu: fără poză, veche, apoi proaspătă (cea mai nouă poză contează)", async () => {
+  it("prospețimea pozei Oblio pe un depozit propriu: fără poză, veche, apoi proaspătă (cea mai nouă poză contează)", async () => {
     await withStock(async (h) => {
       const warehouse = await h.tx.warehouse.create({
         data: { code: "w_alert_" + Math.random().toString(16).slice(2, 8), name: "Depozit alerte" },

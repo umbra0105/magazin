@@ -90,7 +90,7 @@ test("Panou: numele accesibil al cardurilor de stoc și al meniului de cont con�
   await login(page, owner, "/admin");
   await expect(page.getByRole("link", { name: /Stoc mic.*Vezi variantele/ }).first()).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /Sincronizare SmartBill.*Vezi starea în pagina Stoc/ }),
+    page.getByRole("link", { name: /Sincronizare Oblio.*Vezi starea în pagina Stoc/ }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: `Meniul utilizatorului: ${owner.email}` }),

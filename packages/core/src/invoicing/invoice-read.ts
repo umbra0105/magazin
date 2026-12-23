@@ -241,7 +241,7 @@ export interface InvoiceQuantityWarningDto {
 }
 
 /**
- * Produsele al căror pas de vânzare dă cantități cu MAI MULT de 2 zecimale pe factură (SmartBill acceptă cel mult 2, cu rotunjire la
+ * Produsele al căror pas de vânzare dă cantități cu MAI MULT de 2 zecimale pe factură (regula magazinului: cel mult 2, ca programul de facturare să nu rotunjească la
  * cea mai apropiată cifră; răspunsul contabilului din 2026-10-28). Pasul efectiv = al variantei, altfel al produsului. O comandă cu
  * o astfel de cantitate NU se emite: construirea facturii o refuză (`INVOICE_QUANTITY_PRECISION`), deci pasul se corectează înainte.
  * Avertizare la configurare, în ecranul Facturare; produsele arhivate nu intră.

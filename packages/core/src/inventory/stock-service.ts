@@ -122,7 +122,7 @@ export interface AdjustPhysicalInput {
 
 /**
  * - `effective_before_snapshot`: ora efectivă e cel târziu la ora pozei deja aplicate; dacă evenimentul era deja în
- *   SmartBill la acea poză, e scăzut de două ori până la poza următoare (subvânzare temporară, nu supravânzare).
+ *   Oblio la acea poză, e scăzut de două ori până la poza următoare (subvânzare temporară, nu supravânzare).
  * - `below_commitments`: stocul fizic a coborât sub ce e angajat + rezervat (disponibilul devine 0).
  */
 export interface SetLowStockStepsInput {
@@ -882,7 +882,7 @@ export class StockService {
 
   /**
    * Comanda anulată înainte de oglindire: angajările DESCHISE se eliberează (o dată). Cele deja oglindite nu se ating:
-   * stocul revine prin stornoul din SmartBill.
+   * stocul revine prin stornoul din Oblio.
    */
   async releaseCommitment(ref: StockRef): Promise<{ released: number; alreadyMirrored: number }> {
     assertRef(ref);
@@ -945,7 +945,7 @@ export class StockService {
   }
 
   /**
-   * Aplică poza SmartBill pe un rând de stoc: fizicul devine poza plus ajustările cu ora efectivă după ea; angajările pe
+   * Aplică poza Oblio pe un rând de stoc: fizicul devine poza plus ajustările cu ora efectivă după ea; angajările pe
    * care poza le conține devin «oglindite» (nu se mai scad a doua oară). O poză mai veche sau identică cu ultima aplicată
    * se ignoră. Creează rândul de stoc dacă lipsește.
    */

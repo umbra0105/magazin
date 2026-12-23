@@ -7,7 +7,7 @@ import type { JobLogger } from "./email-processor";
  * (nicio sumă, niciun nume, nicio cheie în Redis); `jobId` = documentul și încercarea lui, deci același document nu se pune de două ori
  * în coadă. Reîncercările cu backoff, alerta și rezultatul nesigur le ține baza de date (outbox-ul), nu BullMQ: un job eșuat
  * din BullMQ nu retrimite singur o emitere (risc de document dublu), de aceea `attempts: 1`. Un SINGUR lucrător, o emitere o
- * dată: și protecția față de limita SmartBill (30 de apeluri la 10 secunde per token; la depășire accesul se blochează 10 minute).
+ * dată: și protecția față de limitele de apeluri Oblio (respectate de limitatorul comun din Redis).
  */
 export const INVOICE_QUEUE_NAME = "invoices";
 

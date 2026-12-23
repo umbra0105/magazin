@@ -18,7 +18,7 @@ import {
 /**
  * Cele 20 de cazuri numerice ale Fazei 13 (docs/06): total încasat = total factură, la 1 ban; TVA factură = suma TVA-urilor pe
  * linii. Cazurile trec prin MOTORUL DE PREȚURI real și prin `computeOrderTotals` (aceleași funcții ca la checkout), apoi prin
- * construirea facturii și prin furnizorul DEMO, care respinge orice diferență. Rezultatul nu spune nimic despre SmartBill real:
+ * construirea facturii și prin furnizorul DEMO, care respinge orice diferență. Rezultatul nu spune nimic despre Oblio real:
  * verificarea în contul lor e pasul separat al utilizatorului (`scripts/facturare/verifica-rotunjirea.mjs`).
  */
 const NOW = new Date("2026-06-01T10:00:00.000Z");

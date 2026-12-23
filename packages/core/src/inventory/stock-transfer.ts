@@ -45,8 +45,8 @@ import { MultiWarehouseDisabledError } from "./warehouse-service";
  * - ordinea de blocare e cea fixă a rezervărilor (`variantId`, `warehouseId`, ambele rânduri într-o singură comandă), deci
  *   transferurile în sens opus și rezervările nu se blochează reciproc.
  *
- * Poza SmartBill: următoarea poză aplicată unui depozit îi rescrie cantitatea fizică, ca la orice ajustare. Un transfer care
- * atinge un depozit ce primește poze se pierde acolo dacă nu e făcut și în SmartBill; rezultatul poartă avertismentul.
+ * Poza Oblio: următoarea poză aplicată unui depozit îi rescrie cantitatea fizică, ca la orice ajustare. Un transfer care
+ * atinge un depozit ce primește poze se pierde acolo dacă nu e făcut și în Oblio; rezultatul poartă avertismentul.
  */
 
 /** Tipul referinței comune a celor două mișcări (se potrivește cu CHECK-ul `^[a-z][a-z0-9_]*$`) */
@@ -73,9 +73,9 @@ export interface TransferWarning {
   warehouseName: string;
 }
 
-/** Textul avertismentului despre poza SmartBill, pentru interfață și mesaje */
+/** Textul avertismentului despre poza Oblio, pentru interfață și mesaje */
 export function transferWarningMessage(warning: TransferWarning): string {
-  return `Depozitul «${warning.warehouseName}» primește poze SmartBill: următoarea poză îi rescrie cantitatea, deci transferul se pierde acolo dacă nu e făcut și în SmartBill.`;
+  return `Depozitul «${warning.warehouseName}» primește poze Oblio: următoarea poză îi rescrie cantitatea, deci transferul se pierde acolo dacă nu e făcut și în Oblio.`;
 }
 
 export interface TransferSide {
@@ -354,7 +354,7 @@ export class StockTransferService {
     const outId = await movement(source, "transfer_out", -quantity, afterSource);
     const inId = await movement(target, "transfer_in", quantity, afterTarget);
 
-    // 7. avertismentul despre poza SmartBill: depozitele care primesc poze își rescriu cantitatea la următoarea poză
+    // 7. avertismentul despre poza Oblio: depozitele care primesc poze își rescriu cantitatea la următoarea poză
     const withSnapshots = new Set(
       (
         await tx.stockSnapshot.findMany({

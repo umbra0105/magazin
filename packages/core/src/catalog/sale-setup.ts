@@ -3,9 +3,9 @@ import { checkSaleConfig, effectiveSaleStep } from "../inventory/sale-config";
 import type { ProductStore, SaleUnitRecord } from "./product-store";
 
 /**
- * Validarea configurării de vânzare (unitate, pas, conversie SmartBill) a produselor și variantelor, pe valorile
+ * Validarea configurării de vânzare (unitate, pas, conversie Oblio) a produselor și variantelor, pe valorile
  * EFECTIVE: unitatea și pasul unei variante vin de la ea, altfel de la produs, altfel «buc» și o unitate. Regulile
- * (pasul încape în zecimalele unității; orice comandă se convertește exact către SmartBill; stocul existent nu are
+ * (pasul încape în zecimalele unității; orice comandă se convertește exact către Oblio; stocul existent nu are
  * mai multe zecimale decât unitatea) sunt în `inventory/sale-config.ts`; aici se aplică pe date și se transformă în
  * `ValidationError` cu calea câmpului, ca formularul să arate mesajul sub câmpul greșit.
  */

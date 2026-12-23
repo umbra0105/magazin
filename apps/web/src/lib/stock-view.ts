@@ -276,7 +276,7 @@ export interface SnapshotView {
 }
 
 /**
- * Starea sincronizării cu SmartBill, în cuvinte simple (banner și card): la zi, neactualizat (Atenție), neimportat (Problemă)
+ * Starea sincronizării cu Oblio, în cuvinte simple (banner și card): la zi, neactualizat (Atenție), neimportat (Problemă)
  * sau depozit fără stoc gestionat.
  */
 export function snapshotView(freshness: WarehouseFreshness | null): SnapshotView {

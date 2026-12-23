@@ -1,5 +1,5 @@
 /**
- * Unitățile din raportul SmartBill «Stoc la zi», normalizate printr-un TABEL EXPLICIT (nu prin ghicire). SmartBill lasă
+ * Unitățile din raportul Oblio «Stoc la zi», normalizate printr-un TABEL EXPLICIT (nu prin ghicire). Oblio lasă
  * unitatea ca text liber, deci aceeași unitate apare scrisă în mai multe feluri (BUC / buc / bucata / UNIT; MP / M2 …).
  * Comparația nu ține seama de litere mari/mici, de diacritice și de spații în plus. O unitate care nu e în tabel NU se
  * ghicește: sincronizarea o raportează (vezi `oblio-stock-plan.ts`).

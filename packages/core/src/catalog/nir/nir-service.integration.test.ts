@@ -14,7 +14,7 @@ import { NirImportService, nirViewForClient, type NirJobQueue } from "./nir-serv
 
 /**
  * Importul prețurilor NIR pe Postgres real, în tranzacție anulată, cu fișiere SINTETICE (coduri, produse și costuri inventate;
- * fișierul real SmartBill nu intră în teste). Ceasul e injectat, iar datele fișierelor se calculează față de el.
+ * fișierul real Oblio nu intră în teste). Ceasul e injectat, iar datele fișierelor se calculează față de el.
  */
 const db = getDb();
 afterAll(() => db.$disconnect());

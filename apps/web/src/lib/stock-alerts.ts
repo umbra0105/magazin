@@ -4,7 +4,7 @@ import { stockHref } from "./stock-url";
 
 /**
  * Cardurile de stoc din Panou (funcții PURE): numerele vin de la serviciu (`StockOverviewService.alerts`), legăturile duc la
- * vederea «Stoc mic» a paginii Stoc (cu motivul pentru «Doar rest nevandabil»), iar starea sincronizării SmartBill
+ * vederea «Stoc mic» a paginii Stoc (cu motivul pentru «Doar rest nevandabil»), iar starea sincronizării Oblio
  * folosește aceleași texte ca banner-ul paginii Stoc.
  */
 

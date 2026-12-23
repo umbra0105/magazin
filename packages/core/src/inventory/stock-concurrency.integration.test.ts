@@ -399,7 +399,7 @@ describe("angajare directă (ramburs: scade imediat la plasare)", () => {
   });
 });
 
-describe("poza SmartBill față de rezervări și facturi", () => {
+describe("poza Oblio față de rezervări și facturi", () => {
   async function snapshot(takenAt: Date) {
     const row = await db.stockSnapshot.create({
       data: { warehouseId: ctx.warehouseId, takenAt, source: "import" },
@@ -449,7 +449,7 @@ describe("poza SmartBill față de rezervări și facturi", () => {
               variantId: v.id,
               warehouseId: ctx.warehouseId,
               snapshotId,
-              quantity: q("4"), // SmartBill: 5 − 1 facturată
+              quantity: q("4"), // Oblio: 5 − 1 facturată
               takenAt: photoAt,
               safetyWindowMinutes: 30,
             }),

@@ -16,7 +16,7 @@ import { createProductImportService } from "./import-runtime";
 /**
  * Faza 5, punctul 9b: coloanele de vânzare la import, pe baza reală (tranzacție anulată): produse noi create NEGESTIONATE
  * explicit, unitate, pas și stare aplicate pe produs sau pe variantă după regula uniform/diferit/parțial, conversia
- * SmartBill pe variantă, «Stare stoc» doar la negestionate, cu verificări pe configurația efectivă.
+ * Oblio pe variantă, «Stare stoc» doar la negestionate, cu verificări pe configurația efectivă.
  */
 const db = getDb();
 
@@ -145,7 +145,7 @@ async function productWith(
 }
 
 describe("produse noi din import", () => {
-  it("se creează NEGESTIONATE (explicit), cu unitatea, pasul, starea și termenul din fișier; conversia SmartBill pe variantă", async () => {
+  it("se creează NEGESTIONATE (explicit), cu unitatea, pasul, starea și termenul din fișier; conversia Oblio pe variantă", async () => {
     await withImport(async ({ tx, service, as, tag }) => {
       const manager = await as("manager");
       const mp = await unit(tx, tag, "mp", 2);
@@ -160,8 +160,8 @@ describe("produse noi din import", () => {
             "Unitate de măsură",
             "Pas de vânzare",
             "Denumire pas",
-            "Mod conversie SmartBill",
-            "Raport SmartBill",
+            "Mod conversie Oblio",
+            "Raport Oblio",
             "Stare stoc",
             "Termen livrare (zile)",
           ],
@@ -242,8 +242,8 @@ describe("produse noi din import", () => {
             "Preț",
             "Unitate de măsură",
             "Pas de vânzare",
-            "Mod conversie SmartBill",
-            "Raport SmartBill",
+            "Mod conversie Oblio",
+            "Raport Oblio",
           ],
           [`E1-${tag}`, "A", "1", "litri", "", "", ""],
           [`E2-${tag}`, "B", "1", `mp${tag}`, "2,033", "", ""],
@@ -369,7 +369,7 @@ describe("produse existente: pe produs sau pe variantă", () => {
     });
   });
 
-  it("conversia SmartBill pe variantă; raportul care nu convertește exact pasul e refuzat în verificare, nimic scris", async () => {
+  it("conversia Oblio pe variantă; raportul care nu convertește exact pasul e refuzat în verificare, nimic scris", async () => {
     await withImport(async ({ tx, service, as, tag }) => {
       const manager = await as("manager");
       const mp = await unit(tx, tag, "mp", 2);
@@ -384,7 +384,7 @@ describe("produse existente: pe produs sau pe variantă", () => {
       const analysis = await service.register(
         manager,
         file([
-          ["SKU", "Mod conversie SmartBill", "Unitate SmartBill", "Raport SmartBill"],
+          ["SKU", "Mod conversie Oblio", "Unitate Oblio", "Raport Oblio"],
           [`SB-${tag}`, "Raport", "rola", "41,25"],
           [`SX-${tag}`, "Raport", "rola", "0,7"],
         ]),

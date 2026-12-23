@@ -188,7 +188,7 @@ describe("unități de măsură: creare", () => {
 });
 
 describe("unități de măsură: editare", () => {
-  it("redenumește (nume, simbol, numele din SmartBill) cu audit pe diferențe", async () => {
+  it("redenumește (nume, simbol, numele din Oblio) cu audit pe diferențe", async () => {
     const { service, auditRows } = setup();
     const updated = await service.update(manager(), "mu-mp", {
       name: "Metru pătrat (placare)",
@@ -201,7 +201,7 @@ describe("unități de măsură: editare", () => {
       before: { name: "Metru pătrat", smartbillName: null },
       after: { name: "Metru pătrat (placare)", smartbillName: "mp." },
     });
-    // golirea numelui din SmartBill îl pune pe nul
+    // golirea numelui din Oblio îl pune pe nul
     const cleared = await service.update(manager(), "mu-mp", { smartbillName: "  " });
     expect(cleared.smartbillName).toBeNull();
   });
@@ -277,7 +277,7 @@ describe("«buc» este unitatea implicită (unitatea nulă): protejată", () => 
     expect(auditRows).toHaveLength(0);
   });
 
-  it("numele, simbolul, numele din SmartBill și ordinea se pot schimba; «activă» rămâne adevărat", async () => {
+  it("numele, simbolul, numele din Oblio și ordinea se pot schimba; «activă» rămâne adevărat", async () => {
     const { service } = setup();
     const updated = await service.update(manager(), id, {
       name: "Bucăți",

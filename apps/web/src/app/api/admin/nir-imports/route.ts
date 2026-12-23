@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
- * Încărcarea exportului SmartBill «mișcări produse» pentru importul prețurilor de achiziție (previzualizare, fără modificări în
+ * Încărcarea fișierului de mișcări de produse pentru importul prețurilor de achiziție (previzualizare, fără modificări în
  * catalog). Toată logica (origine, sesiune, `products.cost.import` și `products.cost.view`, rate limit, mărime, format real) e în
  * `handleNirUpload` din `@ecom/core`; confirmarea e o acțiune de server separată.
  */

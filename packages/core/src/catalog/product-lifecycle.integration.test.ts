@@ -315,7 +315,7 @@ describe("duplicare pe baza reală", () => {
         orderBy: { position: "asc" },
       });
       expect(copied).toHaveLength(2);
-      // configurarea de vânzare a variantelor (pas, minim, conversie SmartBill) se copiază
+      // configurarea de vânzare a variantelor (pas, minim, conversie Oblio) se copiază
       expect(copied[0]).toMatchObject({
         saleStep: 412_500,
         minSteps: 1,

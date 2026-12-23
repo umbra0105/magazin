@@ -586,8 +586,8 @@ model ProductVariant {
   priceBasis             String?
   saleStep               Int?
   minSteps               Int?
-  /// Cum ține SmartBill stocul acestei variante: "same_unit" (aceeași unitate) | "steps" (1 bucată SmartBill = 1 pas)
-  /// | "ratio" (1 unitate SmartBill = `smartbillRatio` zecimi de miime din unitatea noastră); gol = aceeași unitate
+  /// Cum ține Oblio stocul acestei variante: "same_unit" (aceeași unitate) | "steps" (1 bucată Oblio = 1 pas)
+  /// | "ratio" (1 unitate Oblio = `smartbillRatio` zecimi de miime din unitatea noastră); gol = aceeași unitate
   smartbillMode          String?
   smartbillUnitName      String?
   smartbillRatio         Int?
@@ -618,7 +618,7 @@ model ProductVariant {
   @@map("product_variant")
 }
 
-/// Importul prețurilor de achiziție (NIR) din exportul SmartBill «mișcări produse» (Faza 15, docs/09 §4): previzualizare fără scriere,
+/// Importul prețurilor de achiziție (NIR) din exportul Oblio «mișcări produse» (Faza 15, docs/09 §4): previzualizare fără scriere,
 /// confirmare, procesare în coadă, raport. `plan` = ce se aplică (câștigătorul fiecărui cod) și `report` = raportul complet.
 /// ⚠️ Conțin prețuri de achiziție: DOAR admin, cu `products.cost.view`; nu se pun în audit sau în loguri. `status`: previewed | queued
 /// | running | completed | failed (CHECK în migrație); `format`: csv | xls | xlsx. Previzualizarea expiră la `expiresAt`.
@@ -1142,7 +1142,7 @@ model ProductImportImage {
 // ---------------------------------------------------------------------------
 
 /// Unitate de măsură a vânzării și a stocului (buc, ml, mp, kg …). `decimals` = câte zecimale are voie cantitatea
-/// (0–4). `smartbillName` = cum se numește unitatea în SmartBill. Unitățile de sistem nu se șterg; una folosită nici atât.
+/// (0–4). `smartbillName` = cum se numește unitatea în Oblio. Unitățile de sistem nu se șterg; una folosită nici atât.
 model MeasureUnit {
   id            String           @id @default(cuid())
   code          String           @unique
@@ -1178,7 +1178,7 @@ model Warehouse {
   @@map("warehouse")
 }
 
-/// Stocul unei variante gestionate într-un depozit. `physical` = cantitatea fizică din ultima poză SmartBill (plus
+/// Stocul unei variante gestionate într-un depozit. `physical` = cantitatea fizică din ultima poză Oblio (plus
 /// ajustările de după ea), valabilă la `physicalAsOf`; `committed` = „angajat” (comenzi confirmate, încă neoglindite în
 /// poză); `reserved` = ținut pentru plăți în curs. Disponibil = physical − committed − reserved (niciodată sub 0).
 /// ZERO rânduri pentru produsele cu `manageStock = false`. Toate cantitățile ≥ 0 (D5), garantat de CHECK.
@@ -1206,7 +1206,7 @@ model InventoryItem {
   @@map("inventory_item")
 }
 
-/// „Poza” periodică a stocului din SmartBill (import acum, API mai târziu): data valabilității, fișierul, numărul de
+/// „Poza” periodică a stocului din Oblio (import acum, API mai târziu): data valabilității, fișierul, numărul de
 /// rânduri și raportul. Se aplică toată sau deloc. `actorId` nu e cheie străină (istoricul supraviețuiește utilizatorului).
 model StockSnapshot {
   id          String          @id @default(cuid())
@@ -1295,7 +1295,7 @@ model StockReservation {
   @@map("stock_reservation")
 }
 
-/// „Angajat”: cantitate dintr-o comandă confirmată, încă neoglindită în poza SmartBill (D1). Referință generică
+/// „Angajat”: cantitate dintr-o comandă confirmată, încă neoglindită în poza Oblio (D1). Referință generică
 /// (tip + id) în locul unei chei străine spre `Order` (tabela apare în Faza 9, unde se înlocuiește cu cheie străină,
 /// cu validarea datelor existente). Unic per comandă și linie: aceeași comandă nu poate angaja de două ori, nici
 /// după eliberare. `invoicedAt` = ora facturii (se compară cu ora pozei). Stări: "open" | "mirrored" | "released".
@@ -2105,7 +2105,7 @@ model FreeShippingExclusion {
 /// Document fiscal al unei comenzi (Faza 13), ȘI rând de outbox: creat «în coadă» la evenimentul comenzii, în aceeași tranzacție,
 /// emis de worker prin `InvoiceProvider`. `kind`: proforma | invoice | storno. `docKey` (unic pe comandă) face emiterea
 /// idempotentă: `proforma`, `invoice`, `storno:total` sau `storno:<referință>` (storno parțial). Seria și numărul le definește
-/// furnizorul (SmartBill): aplicația nu numerotează. `status`: queued | issuing | issued | failed | skipped. `failed` = epuizat sau
+/// furnizorul (Oblio): aplicația nu numerotează. `status`: queued | issuing | issued | failed | skipped. `failed` = epuizat sau
 /// cu rezultat nesigur (cere decizia adminului), `skipped` = nu mai e nevoie (comanda anulată înainte de emitere). Un document emis
 /// nu își mai schimbă câmpurile fiscale (trigger); nimic din costul de achiziție nu intră aici.
 model Invoice {
@@ -2128,7 +2128,7 @@ model Invoice {
   providerRef       String?
   /// Link de vizualizare dat de furnizor (poate conține un hash); doar pentru admin.
   pdfUrl            String?
-  /// not_applicable | unknown | pending | sent | validated | error. SmartBill nu expune statusul prin API: `unknown`.
+  /// not_applicable | unknown | pending | sent | validated | error. magazinul nu trimite e-Factura și nu îi citește statusul: `unknown`.
   efacturaStatus    String         @default("not_applicable")
   efacturaCheckedAt DateTime?
   currency          String         @default("RON")
@@ -2159,7 +2159,7 @@ model Invoice {
 
 /// Linia unui document, înghețată la crearea lui (snapshot): produs (din linia comenzii), transport sau taxă de ramburs. Sumele
 /// sunt cu TVA inclus, ca pe comandă; `netMinor + taxMinor = lineTotalMinor`. Cantitatea e în zecimi de miime, cu cel mult 2
-/// zecimale (SmartBill). La stornoul parțial, linia poartă cantitatea returnată.
+/// zecimale (Oblio). La stornoul parțial, linia poartă cantitatea returnată.
 model InvoiceLine {
   id             String   @id @default(cuid())
   invoiceId      String

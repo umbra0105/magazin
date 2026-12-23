@@ -139,7 +139,7 @@ export interface InvoiceDraft {
   lines: DraftLine[];
   totalMinor: number;
   taxMinor: number;
-  /** Factura cere descărcarea de gestiune: există produse și TOATE se descarcă (SmartBill: o singură bifă pe factură). */
+  /** Factura cere descărcarea de gestiune: există produse și TOATE se descarcă (o singură bifă pe factură). */
   useStock: boolean;
   /** Pozițiile (de la 1) liniilor emise «cantitate 1», fiindcă prețul unitar rotunjit × cantitatea nu dă totalul încasat. */
   collapsedPositions: number[];
@@ -183,7 +183,7 @@ function deductionLine(input: {
   };
 }
 
-/** Cantitatea are cel mult 2 zecimale (multiplu de 100 de zecimi de miime): altfel SmartBill ar rotunji în tăcere. */
+/** Cantitatea are cel mult 2 zecimale (multiplu de 100 de zecimi de miime): altfel programul de facturare ar putea rotunji în tăcere. */
 export function isInvoiceQuantity(ticks: bigint): boolean {
   const abs = ticks < 0n ? -ticks : ticks;
   return abs % INVOICE_QUANTITY_TICK_MULTIPLE === 0n;

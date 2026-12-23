@@ -3,7 +3,7 @@
  * rulează funcțiile PURE din `inventory/availability.ts` și `inventory/reconcile.ts` și tipărește rezultatul.
  *
  *   npm.cmd run dev:availability
- *       tabel cu cele 6 produse-model, la mai multe niveluri de stoc, plus cronologia SmartBill din plan
+ *       tabel cu cele 6 produse-model, la mai multe niveluri de stoc, plus cronologia Oblio din plan
  *   npm.cmd run dev:availability -- <pas> <stoc> [angajat] [rezervat] [tampon] [da]
  *       un singur caz cu valorile tale (virgulă sau punct), ex.: `-- 41,25 100` sau `-- 0,3 1 0 0 0 da`
  *       (ultimul argument «da» pornește «La comandă» la epuizare)
@@ -150,7 +150,7 @@ for (const [label, photoAt, smartbill] of [
   });
   const decision = mirrorDecision(order.invoicedAt, day(photoAt), 30);
   console.log(
-    `  ${label}: SmartBill ${smartbill} → fizic ${formatQuantity(result.physical)}, angajat ${formatQuantity(result.committed)} (${decision}) → disponibil ${formatQuantity(
+    `  ${label}: Oblio ${smartbill} → fizic ${formatQuantity(result.physical)}, angajat ${formatQuantity(result.committed)} (${decision}) → disponibil ${formatQuantity(
       subtractQuantity(result.physical, result.committed),
     )}`,
   );

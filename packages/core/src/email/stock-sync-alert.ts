@@ -4,7 +4,7 @@ import { PermissionService } from "../rbac/permission-service";
 import { enqueueDispatches } from "./dispatch";
 
 /**
- * Alerta pe email «sincronizarea SmartBill e neactualizată» (Faza 11, pasul 7). Destinatari: DOAR utilizatorii cu email VERIFICAT
+ * Alerta pe email «sincronizarea Oblio e neactualizată» (Faza 11, pasul 7). Destinatari: DOAR utilizatorii cu email VERIFICAT
  * și rol cu acces în admin și `inventory.write` («activ» = are rolul care îi dă accesul; conturile nu au alt comutator de
  * dezactivare, iar fără rol nu intră în admin). Lista se calculează la punerea în coadă, iar eligibilitatea se REVERIFICĂ la fiecare
  * trimitere (`isStockAlertRecipient`, în worker): un rol retras sau un email schimbat între timp scoate destinatarul.

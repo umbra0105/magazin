@@ -56,7 +56,7 @@ const PROVIDERS = {
   netopia: "Netopia",
   euplatesc: "EuPlătesc",
   wootpro: "wootPRO",
-  smartbill: "SmartBill",
+  oblio: "Oblio",
   bunny: "Bunny Stream",
 } as const;
 
