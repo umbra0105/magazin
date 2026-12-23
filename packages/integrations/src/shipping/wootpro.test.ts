@@ -195,6 +195,7 @@ describe("wootPRO: tarife în timp real", () => {
       sender: { address_id: 77 },
       receiver: { city_id: 10, zipcode: "510005" },
       parcels: [{ type: "package", weight: 12.5, length: 30, width: 30, height: 20 }],
+      // și nimic personal: la tarif avem doar localitatea
       repayment: 250,
     });
   });
@@ -252,7 +253,7 @@ describe("wootPRO: AWB, etichetă, urmărire, anulare", () => {
       insurance: 123.45,
       payment_method: "credit",
       receiver: {
-        name: "Ion Popescu",
+        contact: "Ion Popescu",
         phone: "0722123456",
         city_id: 10,
         address: "Str. Exemplu 1",
@@ -378,13 +379,20 @@ describe("wootPRO: AWB, etichetă, urmărire, anulare", () => {
     const { carrier } = make({
       "GET /general/locations": () => ({
         body: [
-          { id: 5, name: "Locker 1", city: "Alba Iulia", county: "Alba", address: "Str. A" },
-          { id: 6, name: "Locker 2", city: "Sebeș", county: "Alba", address: "Str. B" },
+          {
+            id: 5,
+            name: "Locker 1",
+            city_name: "Alba Iulia",
+            county_name: "Alba",
+            address: "Str. A",
+          },
+          { id: 6, name: "Locker 2", city_name: "Sebeș", county_name: "Alba", address: "Str. B" },
         ],
       }),
     });
     const points = await carrier.listPickupPoints({ countyName: "Alba", localityName: "Sebes" });
     expect(points.map((p) => p.id)).toEqual(["6"]);
+    expect(points[0]).toMatchObject({ localityName: "Sebeș", countyName: "Alba" });
   });
 });
 
@@ -398,5 +406,164 @@ describe("wootPRO: stările", () => {
       "delivered",
       "in_transit",
     ]);
+  });
+});
+
+/**
+ * Forma cererilor, după specificația publică citită pe 2026-12-23 (`POST /orders`, `POST /orders/prices`, `/general/cities`,
+ * `/general/locations`, `/account/authorize`). Tot răspunsuri simulate: un cont real poate confirma doar restul.
+ */
+const sentTo = (calls: Call[], suffix: string) =>
+  JSON.parse(calls.find((c) => c.method === "POST" && c.url.endsWith(suffix))?.body ?? "{}");
+
+const ORDER_OK = {
+  "POST /orders": () => ({ body: { success: true, order_id: 1, awb_number: "A1" } }),
+};
+const PARCEL = {
+  type: "package",
+  weight: 12.5,
+  length: 30,
+  width: 30,
+  height: 20,
+  content: "Produse",
+};
+
+describe("wootPRO: forma cererilor, după specificație", () => {
+  it("AWB, corpul întreg: receptorul cu contact, company 0 și country_id; coletul cu conținut; nimic de facturare", async () => {
+    const { carrier, calls } = make(ORDER_OK);
+    await carrier.createAwb(awbRequest);
+    expect(sentTo(calls, "/orders")).toEqual({
+      service_id: 42,
+      sender: { address_id: 77 },
+      receiver: {
+        company: 0,
+        contact: "Ion Popescu",
+        phone: "0722123456",
+        email: "ion@exemplu.ro",
+        country_id: 189,
+        city_id: 10,
+        zipcode: "510005",
+        address: "Str. Exemplu 1",
+      },
+      parcels: [PARCEL],
+      repayment: 123.45,
+      insurance: 123.45,
+      payment_method: "credit",
+    });
+  });
+
+  it("AWB pentru o firmă: company 1, company_name și persoana de contact; punct de ridicare ca location_id", async () => {
+    const { carrier, calls } = make(ORDER_OK);
+    await carrier.createAwb({
+      ...awbRequest,
+      recipient: { ...awbRequest.recipient, company: "Piscine Test SRL", email: null },
+      pickupPointId: "55",
+    });
+    expect(sentTo(calls, "/orders").receiver).toEqual({
+      company: 1,
+      company_name: "Piscine Test SRL",
+      contact: "Ion Popescu",
+      phone: "0722123456",
+      country_id: 189,
+      city_id: 10,
+      zipcode: "510005",
+      address: "Str. Exemplu 1",
+      location_id: 55,
+    });
+  });
+
+  it("tarif, corpul întreg: câmpurile obligatorii ale receptorului cu valori neutre, fără date personale", async () => {
+    const { carrier, calls } = make({ "POST /orders/prices": () => ({ body: [] }) });
+    await carrier.quote({ parcels, destination, codAmountMinor: 0 });
+    expect(sentTo(calls, "/orders/prices")).toEqual({
+      sender: { address_id: 77 },
+      receiver: {
+        company: 0,
+        contact: "Client",
+        phone: "+40700000000",
+        country_id: 189,
+        city_id: 10,
+        zipcode: "510005",
+        address: "Adresa de livrare",
+      },
+      parcels: [PARCEL],
+    });
+  });
+});
+
+describe("wootPRO: sectoarele Bucureștiului", () => {
+  const bucharest = {
+    "GET /general/counties": () => ({ body: [{ id: 2, name: "Bucuresti" }] }),
+    "GET /general/cities": () => ({
+      body: [
+        { id: 5678, name: "Sectorul 1" },
+        { id: 5679, name: "Sectorul 2" },
+      ],
+    }),
+  };
+  const sector = (n: number) => ({
+    countyName: "București",
+    localityName: `București Sectorul ${n}`,
+    postalCode: "010011",
+  });
+
+  it("«București Sectorul N» din magazin e «Sectorul N» la wootPRO, la tarif și la AWB", async () => {
+    const quoted = make({ ...bucharest, "POST /orders/prices": () => ({ body: [] }) });
+    await quoted.carrier.quote({ parcels, destination: sector(2), codAmountMinor: 0 });
+    expect(sentTo(quoted.calls, "/orders/prices").receiver.city_id).toBe(5679);
+
+    const shipped = make({ ...bucharest, ...ORDER_OK });
+    await shipped.carrier.createAwb({
+      ...awbRequest,
+      recipient: { ...awbRequest.recipient, ...sector(1) },
+    });
+    expect(sentTo(shipped.calls, "/orders").receiver.city_id).toBe(5678);
+  });
+
+  it("un sector care nu există rămâne «localitate negăsită»", async () => {
+    const { carrier } = make(bucharest);
+    await expect(
+      carrier.quote({ parcels, destination: sector(9), codAmountMinor: 0 }),
+    ).rejects.toMatchObject({ code: "SHIPPING_LOCATION_UNMAPPED" });
+  });
+
+  it("punctele de ridicare se filtrează și ele pe sector", async () => {
+    const { carrier } = make({
+      ...bucharest,
+      "GET /general/locations": () => ({
+        body: [
+          { id: 1, name: "L1", city_name: "Sectorul 1", county_name: "Bucuresti", address: "A" },
+          { id: 2, name: "L2", city_name: "Sectorul 2", county_name: "Bucuresti", address: "B" },
+        ],
+      }),
+    });
+    const points = await carrier.listPickupPoints({
+      countyName: "București",
+      localityName: "București Sectorul 2",
+    });
+    expect(points.map((p) => p.id)).toEqual(["2"]);
+  });
+});
+
+describe("wootPRO: prea multe autentificări (429)", () => {
+  it("nu spune că cheile sunt greșite", async () => {
+    const f = fakeFetch({
+      "POST /account/authorize": () => ({
+        status: 429,
+        body: { error: "Prea multe incercari de autentificare. Te rugam sa astepti" },
+      }),
+    });
+    const carrier = new WootproCarrier({
+      credentials: { publicKey: "a", secretKey: "b", senderAddressId: "1" },
+      mode: "test",
+      fetch: f.fetchImpl,
+    });
+    const result = await carrier.testConnection();
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("prea multe încercări");
+    expect(result.message).not.toContain("cheile");
+    await expect(carrier.quote({ parcels, destination, codAmountMinor: 0 })).rejects.toMatchObject({
+      code: "SHIPPING_PROVIDER_UNREACHABLE",
+    });
   });
 });

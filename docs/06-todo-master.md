@@ -1083,8 +1083,8 @@ Motiv (dovedit în test, `docs/FINISAJE.md`): `ShippingService` recunoaște refu
 - [x] Închiderea înregistrării Fazei 21 în evidență și planul din 2026-12-23
 - [x] `woot` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3 _(testele întâi: 13 din 133 picate, apoi `test/autonom` 268 din 268)_
 - [x] Scoaterea adaptorului Sameday direct; expedierile și configurările vechi cu `sameday` nu strică nimic (cu test) _(testele întâi: 8 din 11 picate; panoul: 1 din 2 picat; 6 mutanți, toți uciși)_
-- [~] Adaptorul wootPRO verificat cu documentația publică; reparate doar nepotrivirile dovedite
-- [ ] `verify:full`, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
+- [x] Adaptorul wootPRO verificat cu documentația publică; reparate doar nepotrivirile dovedite _(testele întâi: 8 din 25 picate; 6 mutanți, toți uciși; receptorul, coletul, sectoarele Bucureștiului, punctele de ridicare și mesajul 429)_
+- [~] `verify:full`, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
 
 ### Mini-fază Oblio (după `woot`; NEÎNCEPUTĂ, neînregistrată)
 - [ ] Oblio înlocuiește SmartBill la facturi și storno, inclusiv storno parțial la rambursare parțială
