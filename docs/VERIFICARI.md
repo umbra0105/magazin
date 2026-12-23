@@ -39,6 +39,32 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `woot` — wootPRO singurul curier integrat
+
+**Pornire (PowerShell, în folderul proiectului).** Nu are migrație. Oprește serverul de dezvoltare (Ctrl+C în terminalul lui) și workerul, dacă îl rulezi separat, apoi pornește-l din nou (codul din nucleu s-a schimbat):
+
+```powershell
+npm.cmd run dev:web
+```
+
+Adresa: `http://localhost:3000`.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | Ca proprietar: «Setări» → «Curieri». Rezultat: apare cardul «wootPRO (agregator)», fără card «Sameday»; lista «Curier» de sus are «Niciunul», «wootPRO» și, în dezvoltare, «DEMO». | Esențial | de verificat |
+| 2 | Deschide checkout-ul cu un produs fizic și alege o adresă din București, Sectorul 2, apoi una din alt județ. Rezultat: transportul se calculează ca înainte (cu un curier DEMO sau rezerva pe zone), fără eroare. | Dacă ai timp | de verificat |
+
+**Proba cu un cont wootPRO real** (când ai contul; cheile le introduci doar tu, în admin; nu le trimite nimănui):
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 3 | În contul wootPRO: pornește curierii pe care îi vrei, adaugă adresa de ridicare, NU conecta facturarea automată (SmartBill, Oblio etc.). Notează ID-ul adresei și cheile API. Verifică și că ai credit. | Esențial | de verificat cu cont real |
+| 4 | «Setări» → «Curieri» → cardul wootPRO: completează cele trei câmpuri, activează, lasă «Mod test», apasă testul conexiunii. Rezultat: «Conectat la wootPRO». | Esențial | de verificat cu cont real |
+| 5 | Alege «wootPRO» la «Curier», apoi în checkout pune un produs fizic și o adresă din București, apoi una din alt județ. Rezultat: apar tarife cu numele curierilor (de exemplu Sameday, DPD). Dacă nu apar, notează mesajul: la tarif se trimit nume, telefon și adresă de formă, pe care contul real trebuie să le accepte. | Esențial | de verificat cu cont real |
+| 6 | Din detaliul unei comenzi de probă: «Creează AWB», «Etichetă PDF», apoi «Anulează AWB». Verifică în contul wootPRO că apare și că se anulează; că nu s-a emis nicio factură acolo. **Mediul de test wootPRO nu are toți curierii; documentația lor recomandă probe reale, anulate imediat.** | Esențial | de verificat cu cont real |
+| 7 | Verifică ora evenimentelor de urmărire (documentația nu spune fusul orar) și că stările «predat curierului», «livrat» și «returnat» ajung corect pe comandă. | Dacă ai timp | de verificat cu cont real |
+| 8 | Verifică în contul wootPRO costul real al unui AWB față de prețul din checkout: magazinul trimite valoarea comenzii ca asigurare, iar curierul o poate taxa separat. | Dacă ai timp | de verificat cu cont real |
+
 ## Faza 20c — 2FA pentru administratori, jurnalul de audit și panoul de cozi
 
 **Verificarea manuală e amânată pentru luna de test** (decizia utilizatorului, 2026-12-22, în `docs/AUTONOM-APROBARI.md`). Pașii de mai jos rămân «de verificat»: faza a fost îmbinată pe baza testelor automate.

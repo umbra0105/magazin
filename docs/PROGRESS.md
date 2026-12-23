@@ -8,6 +8,10 @@
 
 **Planul utilizatorului din 2026-12-23** (înlocuiește ordinea veche a fazelor; detalii în `10`, Partea I, și în `06`): înainte de server, în ordine: (1) mini-faza `woot`, (2) Oblio în locul SmartBill, (3) Faza 22, reparațiile în cod, (4) Faza 21, pachetul «website-LUMBRA-2027» fără cod sursă; apoi (5) VPS și instalare, (6) testul de 30 de zile, (7) LIVE (ramburs, OP, Netopia; EuPlătesc oprit), (8) vânzarea către alți clienți, apoi întreținerea (Faza 23). Planul e scris, nu executat.
 
+**Ce s-a făcut:** adaptorul Sameday direct scos, fără migrații (configurările și expedierile vechi cu «sameday» nu strică nimic: rămân în istoric, se pot închide doar în magazin); adaptorul wootPRO potrivit cu specificația publică din 2026-12-23 (receptorul, conținutul coletului, sectoarele Bucureștiului, punctele de ridicare, mesajul pentru 429). Prețurile și rambursul nu s-au schimbat. Pașii de verificare: `docs/VERIFICARI.md`, «Mini-faza woot».
+
+**De unde reiau:** `verify:full` pe codul final, push pe `faza-woot`, PR draft, CI, `gate:merge -- --faza woot --dry-run`, apoi 🏁 și aștept «am verificat, continuă» și «CI e verde».
+
 ## 2026-12-23 · Sesiunea 70 · Înregistrarea Fazei 21 (modul C, ramura umbra0105-patch-23)
 
 **Închiderea Fazei 20c (fapte verificate cu `git`, `gh` și `local-data/gate/verificare.json`):** PR #77 (`faza-20c`, vârful `9d074ff8`) e în `main` la `bf2fe3e6` (`mergedAt` 2026-12-22 22:33:55Z; doi părinți: `2bb2dff5` și `9d074ff8`), îmbinat prin poartă: etichetele adnotate `pre-faza-20c` (pe `2bb2dff5`) și `faza-20c-completa` (pe `bf2fe3e6`), cu mesajele porții, există local și pe origin. `verify:full` pe codul final (`headSha` `9d074ff8`): unitare 6581, integrare 4722 pe `ecom_test` și 4722 pe baza doar migrată, E2E 854; 0 picate, sărite, nerulate sau intermitente. CI pe PR: 16 verificări verzi; CI pe `main` la `bf2fe3e6` (rularea 51187619504): 8 din 8 joburi verzi. **Verificarea manuală a utilizatorului e AMÂNATĂ pentru luna de test, nu e făcută** (aprobarea din PR #78 spune același lucru). Migrația `20261222120000_admin_two_factor` pe `ecom` o aplică utilizatorul; agentul nu a verificat-o (nicio comandă către `ecom`).
