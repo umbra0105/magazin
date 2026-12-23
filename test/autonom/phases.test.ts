@@ -59,7 +59,7 @@ const MODE_B = [
   "19",
   "20c",
 ];
-const MODE_C = ["6", "7", "18b", "22"];
+const MODE_C = ["6", "7", "18b", "21", "22"];
 
 describe("modurile fazelor (docs/20 §3)", () => {
   it("fiecare fază din tabel are modul ei", () => {
@@ -993,5 +993,27 @@ describe("docs/20 §3: rândul mini-fazei ci-limita-integrare", () => {
     "un test intermitent ascuns cu reîncercări",
   ])("lista 🛑 S1 numește: %s", (phrase) => {
     expect(entry).toContain(phrase);
+  });
+});
+
+describe("faza 21 (împachetare și distribuție, modul C)", () => {
+  it("modul C (punct de control și aprobare); ramura faza-21, etichetele pre-faza-21 și faza-21-completa", () => {
+    expect(modeOf("21")).toBe("C");
+    expect(branchOf("21")).toBe("faza-21");
+    expect(tagsOf("21")).toEqual({ pre: "pre-faza-21", done: "faza-21-completa" });
+    expect(isValidPhaseId("21")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("21");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
   });
 });

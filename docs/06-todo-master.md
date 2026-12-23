@@ -814,6 +814,8 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 ### 20c — Audit, cozi și 2FA (mod B). Înregistrată: `PHASE_MODES` (B), `test/autonom/phases.test.ts` și linia din `docs/AUTONOM-APROBARI.md` (PR-ul meu), 2026-12-22
 
+> **Faza 20c e închisă (2026-12-23):** PR #77 îmbinat prin poartă în `main` la `bf2fe3e6`, etichetele `pre-faza-20c` și `faza-20c-completa`. **Verificarea manuală e AMÂNATĂ pentru luna de test, nu e făcută.** Mini-faza `registru-verificari` a fost oprită de utilizator; lista de verificare se face în afara repo-ului.
+
 - [x] Jurnal de audit + panou de cozi cu retry manual _(dovedit prin teste și E2E; `docs/COZI.md`; verificarea manuală: `docs/VERIFICARI.md` «Faza 20c», amânată pentru luna de test, decizia utilizatorului, 2026-12-22)_
 - [x] ⚠️ **Autentificare în doi pași (TOTP) pentru conturile admin** (nu e în Promptul 3; decizie utilizator) _(mutat aici din Faza 21; același punct cu «2FA pentru admini» din Faza 20, unit într-unul singur, 2026-12-21)_ _(dovedit prin teste și E2E; `docs/SECURITATE-2FA.md`; verificarea manuală amânată pentru luna de test)_
 
@@ -828,6 +830,9 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] *(din Redesign admin, 2026-11-09)* **Căutarea globală** din bara de sus (produse, comenzi, clienți) _(nedecisă: nu face parte din 20a, 20b sau 20c; o decide utilizatorul separat)_
 
 ## FAZA 21 — Împachetare și distribuție 🔑
+
+> ID `21`, mod C, ramura `faza-21`. Înregistrată: `PHASE_MODES` (C), `test/autonom/phases.test.ts` și linia din `docs/AUTONOM-APROBARI.md` (PR-ul meu), 2026-12-23. Faza nu e începută.
+
 - [ ] *(din Redesign admin, 2026-11-09)* **Fontul Inter:** dacă build-ul rulează la client sau fără rețea, trecem de la `next/font/google` la fișiere woff2 locale cu `next/font/local` (subseturile `latin` + `latin-ext`, ~131 KB) și `OFL.txt` în pachet; până atunci nu se schimbă nimic
 - [ ] *(din Redesign admin, 2026-11-09)* **Pagina de exemplu a componentelor** (`*.e2e.tsx`, doar dezvoltare) **nu intră în pachet**, ca scripturile dev-only (`dev:*`, `dev:seed-products`); testul `design-gallery` din Lot 0 dovedește că nu există într-un build de producție
 - [ ] (C-26) Filtrul de conținut activ din PDF nu vede obiecte comprimate (`/ObjStm`) și lasă `/OpenAction`, `/URI`, `/SubmitForm`, `/AA`, `/GoToR`, `/ImportData`: adaugă marcajele și respinge `/ObjStm` cu conținut activ. Fișierele se servesc doar ca `attachment` cu `nosniff` și CSP `sandbox` (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
