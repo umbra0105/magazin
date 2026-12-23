@@ -42738,7 +42738,7 @@
             },
             {
               "kind": "storno",
-              "docKey": "storno:refund-cmy0k8bg20yvfpgv9uxqtmyd5",
+              "docKey": "storno:refund-#",
               "status": "issued",
               "totalMinor": 1234,
               "taxMinor": 214,
@@ -42949,7 +42949,7 @@
             },
             {
               "kind": "storno",
-              "docKey": "storno:refund-cmy0k8bg20yvfpgv9uxqtmyd5",
+              "docKey": "storno:refund-#",
               "status": "issued",
               "totalMinor": 1234,
               "taxMinor": 214,
@@ -43859,7 +43859,7 @@
             },
             {
               "kind": "storno",
-              "docKey": "storno:refund-cmy0k8c0g0z05pgv9bh7tuni0",
+              "docKey": "storno:refund-#",
               "status": "issued",
               "totalMinor": 1234,
               "taxMinor": 214,
@@ -44096,7 +44096,7 @@
             },
             {
               "kind": "storno",
-              "docKey": "storno:refund-cmy0k8c0g0z05pgv9bh7tuni0",
+              "docKey": "storno:refund-#",
               "status": "issued",
               "totalMinor": 1234,
               "taxMinor": 214,

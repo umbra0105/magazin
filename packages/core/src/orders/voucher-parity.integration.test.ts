@@ -179,8 +179,8 @@ async function invoicesOf(h: Harness, orderId: string) {
   return byContent(
     docs.map((doc) => ({
       kind: doc.kind,
-      // numărul returului vine dintr-o secvență: se păstrează doar forma cheii
-      docKey: doc.docKey.replace(/ret-\d+$/, "ret-#"),
+      // numărul returului vine dintr-o secvență, iar cheia unei rambursări poartă id-ul ei: se păstrează doar forma cheii
+      docKey: doc.docKey.replace(/ret-\d+$/, "ret-#").replace(/refund-[a-z0-9]+$/, "refund-#"),
       status: doc.status,
       totalMinor: doc.totalMinor,
       taxMinor: doc.taxMinor,
