@@ -4,7 +4,21 @@ Model: **pachet instalabil, o instalare = un magazin** · Piață: **România, B
 Produse: **fizice + digitale (tutoriale video)** · Canale: **site propriu** (eMAG anulat, decizia utilizatorului, 2026-12-17)
 Nișă: **echipamente pentru piscine** — produse grele, tehnice, sezoniere (vezi `15`)
 Prețuri: **cu TVA inclus (21%, o singură cotă), identice pentru toți** + grupuri de clienți cu trei tipuri de preț: `none` (standard), `discount` (Fidel 5%, VIP 7%), `cost_plus` (Partener 1/2/3: preț NIR + adaos 12% / 17% / 21%, plafonat la prețul public). Vânzare doar în România
-Integrări confirmate: **Netopia + EuPlătesc** · **wootPRO + Sameday direct** · **SmartBill** (Oblio posibil mai târziu) · **Bunny Stream**
+Integrări (planul din 2026-12-23): **Netopia** (EuPlătesc rămâne oprit la LIVE) · **wootPRO**, singurul curier integrat · **Oblio** în locul SmartBill (mini-faza următoare) · fără produse video
+
+## Planul din 2026-12-23 (decizia utilizatorului; textul complet al deciziilor: `10`, Partea I)
+
+**Înlocuiește ordinea veche a fazelor și deciziile vechi care îl contrazic** (inclusiv ordinea din «Kituri» și «Strategie de ordonare»).
+
+1. Mini-faza `woot` (wootPRO rămâne singurul curier integrat).
+2. Mini-faza Oblio (Oblio în locul SmartBill: facturi, storno, stoc).
+3. Faza 22: reparațiile în cod.
+4. Faza 21: pachetul de instalare «website-LUMBRA-2027».
+5. VPS-ul (cumpărat de utilizator) și instalarea.
+6. Testul de 30 de zile calendaristice (kiturile de temă se lucrează în paralel).
+7. LIVE. După LIVE: easybox și căutarea globală din admin.
+8. Fază nouă: vânzarea către alți clienți.
+9. Întreținerea (Faza 23).
 
 Bifează pe măsură ce termini. Acest fișier e memoria proiectului între sesiunile de Claude Code.
 
@@ -16,8 +30,8 @@ Bifează pe măsură ce termini. Acest fișier e memoria proiectului între sesi
 - [x] ⚠️ **Primul magazin e al tău.** Fazele 18, 19 și 21 (instalator, actualizări, împachetare) se fac DUPĂ lansarea magazinului tău, nu înainte. Vezi nota de strategie de la finalul fișierului.
 - [x] Confirmă convenția de prețuri: **brut, cu TVA inclus, `int` în bani** (documentat în CLAUDE.md)
 - [x] Definește grupurile de clienți și procentele: Client standard (`none`), Client fidel 5% și Client VIP 7% (`discount`), Partener 1/2/3 cu adaos 12% / 17% / 21% (`cost_plus`). Valori inițiale, editabile din admin
-- [ ] Deschide conturi de test: Netopia, EuPlătesc, **wootPRO**, Sameday, **SmartBill** _(necesare pe parcurs: Netopia + EuPlătesc în Faza 10; wootPRO + Sameday în Faza 12; SmartBill în Faza 13)_
-- [ ] **Verifică cu SmartBill că abonamentul tău include acces API** _(necesar înainte de Faza 13; fără acces API nu putem emite facturi din magazin)_
+- [ ] Deschide conturi de test: Netopia, EuPlătesc, **wootPRO**, Sameday, **SmartBill** _(necesare pe parcurs: Netopia + EuPlătesc în Faza 10; wootPRO + Sameday în Faza 12; SmartBill în Faza 13)_ _(2026-12-23: fără cont Sameday direct; Oblio în locul SmartBill.)_
+- [ ] **Verifică cu SmartBill că abonamentul tău include acces API** _(necesar înainte de Faza 13; fără acces API nu putem emite facturi din magazin)_ _(2026-12-23: Oblio în locul SmartBill.)_
 - [x] **Furnizează un fișier exemplu de export SmartBill** („lista de mișcări produse", cu preț și dată de intrare) _(primit 2026-11-24: `local-data/smartbill-miscari-produse.xls`, doar de referință; importul din Faza 15 a fost testat pe fișiere sintetice, nu cu fișierul real)_
 - [ ] Creează cont Bunny Stream pentru tutoriale video (poți amâna — driverul `local` funcționează pe localhost) _(necesar în Faza 14b; doar pentru producție)_
 - [ ] **Cere VPS cu IP fix** — _(necesar înainte de Faza 21; motivul inițial, whitelist-ul eMAG, a fost **anulat** la 2026-12-17 odată cu integrarea eMAG; un IP fix rămâne o decizie a utilizatorului pentru alte motive)_
@@ -280,6 +294,7 @@ Bifează pe măsură ce termini. Acest fișier e memoria proiectului între sesi
 - [ ] **Pas 2 (emailuri), în lucru, starea la 2026-11-19:** infrastructura (outbox `email_dispatch`, unicitate `(eventKey, template, recipient)`, coadă BullMQ `emails` cu retry/backoff, dead-letter = rânduri `failed`, măturător la 10 s, suprascrieri `email_template_override`), catalogul de 23 de șabloane (`packages/emails/src/catalog.ts`), regulile eveniment → email (`packages/core/src/email/order-email-triggers.ts`) și livrarea (`packages/jobs/src/order-email-delivery.ts`) sunt făcute și testate; **ecranele de admin (SMTP, șabloane, jurnalul de trimiteri) vin după grupul «Comenzi»**. **Șabloane înregistrate, cu declanșatorul în altă fază (previzualizare și trimitere de test, nelegate):** retur primit / aprobat / respins și bun venit (Faza 14); coș abandonat ×3, cerere de recenzie și newsletter (Faza 17). **Legate acum la OrderEvent:** confirmare, proformă, plată primită, plată eșuată, în procesare, expediată (`order.shipped`, AWB din Faza 12), livrată (`order.delivered`, Faza 12), anulată, rambursare confirmată, STOCK_RESERVATION_LOST, notificările interne (comandă nouă, stoc epuizat, cerere de instalare), `offer.payment_link` (linkul ofertei de plată, prin coadă cu payload sigilat) și `internal.stock_sync_stale` (alerta SmartBill: utilizatori cu email verificat și `inventory.write`, reverificați la trimitere, o dată pe episod). Șabloanele de autentificare existente (verificare email, resetare parolă, «anunță-mă») NU s-au mutat pe sistemul de suprascriere (vezi FINISAJE).
 
 ## FAZA 12 — Livrare și AWB (agregator + Sameday)
+> **2026-12-23:** adaptorul Sameday direct se scoate (mini-faza `woot`); wootPRO e singurul curier integrat. Deciziile D1 și D6 de mai jos rămân ca istoric.
 **Deciziile utilizatorului (2026-11-22; nu se rediscută, orice abatere = 🛑; sursa: `local-data/prompt-faza-12.md` §3):**
 - **D1 Agregator:** wootPRO principal (tarife în timp real, AWB, etichetă, tracking, anulare, puncte de ridicare); Sameday direct ca al doilea adaptor (clienți cu contract propriu, easybox). NU se construiește integrare Cargus separată. Greutatea liniei = greutate pe unitate × cantitate, exact cu `Quantity`; greutatea volumetrică și cea reală se compară pe LINIE.
 - **D2 Transport paletizat:** preț FIX de 350 lei per palet, cu TVA inclus (`shipping.palletPriceMinor`, implicit 35000), NU din API; TVA extras din brut, cota din `tax.standardRate`. (a) Dacă în coș e o linie `shippingClass = pallet`: DOAR transport paletizat (fără curier standard și fără easybox). (b) Altfel: dacă transportul cu curierul pe TOATE produsele fizice (prețul furnizorului sau rezerva pe zone, cu TVA, înainte de scutirea de transport gratuit) DEPĂȘEȘTE `shipping.palletSwitchThresholdMinor` (implicit 40000) ȘI paletizatul costă MAI PUȚIN SAU EGAL cu curierul, curierul și easybox-ul se ascund; dacă paletizatul ar costa mai mult, curierul rămâne. (c) Furnizorul refuză tariful și rezerva nu poate prețui: se oferă paletizatul. Ridicarea personală rămâne MEREU. Un singur mod de transport pe comandă, calculat pe toate liniile fizice. Numărul de paleți = ⌈max(greutate totală ÷ `shipping.palletMaxWeight…` (600 kg), volum total ÷ `shipping.palletMaxVolume…` (1,2 m³))⌉, minim 1, cu `Quantity`, fără `float` (capacitățile se stochează în grame și cm³); produsele se amestecă pe palet, fără împachetare reală (simplificare declarată). Date lipsă: fără clasă `pallet` → curier standard, linia «incomplet»; produs `pallet` fără date → 1 palet pe bucată. Pragul de transport gratuit rămâne ca acum; `oversized` și `pallet` ascund easybox-ul.
@@ -295,7 +310,7 @@ Bifează pe măsură ce termini. Acest fișier e memoria proiectului între sesi
 - [x] ⚠️ **Din corecția ridicării (faza-10):** o comandă cu `shippingSnapshot.kind = "pickup"` NU primește AWB și nu are destinație de livrare; adresa de ridicare e `shippingSnapshot.pickupAddress` (adresa magazinului la momentul comenzii). Rândul `Address` de tip `shipping` al unei comenzi cu ridicare este adresa CLIENTULUI (contact, zonă, factură), nu o destinație: AWB-ul și emailurile nu trebuie să o folosească pentru ridicare *(`ready-to-ship.ts` exclude `pickup` și `pallet`)*
 - [x] Interfață `ShippingProvider` *(contractul în `packages/shared/src/shipping-provider.ts`)*
 - [x] **Adaptor wootPRO**: AWB, etichetă, tracking, anulare, puncte de ridicare, tarife în timp real *(doar pe răspunsuri simulate din specificația OpenAPI; fără AWB de retur și fără ZPL prin API; încă netestat cu cont real)*
-- [ ] **Adaptor Sameday direct**: pentru clienții cu contract propriu + **easybox cu hartă în checkout** *(adaptorul Sameday există, doar pe răspunsuri simulate; **easybox cu hartă în checkout: amânat până la cont Sameday real (decizia utilizatorului, 2026-11-22)**; rămâne nebifat)*
+- [ ] ~~**Adaptor Sameday direct**: pentru clienții cu contract propriu + **easybox cu hartă în checkout** *(adaptorul Sameday există, doar pe răspunsuri simulate; **easybox cu hartă în checkout: amânat până la cont Sameday real (decizia utilizatorului, 2026-11-22)**; rămâne nebifat)*~~ **anulat (decizia utilizatorului, 2026-12-23):** adaptorul direct se scoate în mini-faza `woot`; easybox vine după LIVE, prin wootPRO
 - [ ] ⚠️ NU construi integrare Cargus separată — Sameday a achiziționat Cargus în august 2026, sistemele se unifică
 - [x] Mapare județe/localități către nomenclatoarele curierilor *(după nume normalizat, nu după SIRUTA: vezi FINISAJE)*
 - [ ] Admin: generare AWB individual și în masă, etichete PDF + ZPL, AWB de retur *(AWB individual și în masă și etichetele PDF/ZPL sunt făcute; **AWB de retur prin API nefăcut**; rămâne nebifat)*
@@ -304,6 +319,7 @@ Bifează pe măsură ce termini. Acest fișier e memoria proiectului între sesi
 - [x] Circuit breaker: curier picat ≠ comandă pierdută
 
 ## FAZA 13 — Facturare și e-Factura (SmartBill)
+> **2026-12-23:** SmartBill se înlocuiește cu **Oblio** într-o mini-fază proprie (vezi «Mini-fază Oblio»). Faza rămâne ca istoric al regulilor de facturare.
 **Deciziile utilizatorului (2026-11-22; nu se rediscută, orice abatere = 🛑; sursa: `local-data/prompt-faza-13.md` §3):**
 - **D1 Acces SmartBill:** utilizatorul NU are încă acces API. `InvoiceProvider` și adaptorul SmartBill se construiesc și se testează cu RĂSPUNSURI SIMULATE (teste de contract pe fixture-uri după documentația API), marcate «încă netestat cu cont real», cu garda `verifiedInSandboxAt` ca la plăți și curieri: LIVE e blocat pe server până îl confirmă utilizatorul. Cheile le pune doar Owner, direct în admin, criptate; niciodată în chat, comenzi, loguri sau teste. Furnizorul DEMO produce documente marcate vizibil «SIMULAT, nu este document fiscal». NICIUN test automat nu emite o factură reală.
 - **D2 Rotunjirea în SmartBill = PAS SEPARAT al utilizatorului:** un script documentat, nepornit de Claude, emite într-un cont de test cele 3 comenzi de probă și raportează «identic / diferență de N bani». Până atunci, regula din magazin (R1, o rotunjire pe linie, half-up la 2 zecimale, TVA = suma TVA-urilor pe linii) se verifică pe 20 de cazuri în teste automate, cu adaptorul simulat care respinge orice diferență. Faza se poate îmbina cu LIVE blocat; LIVE se activează abia după raportul fără diferențe.
@@ -827,33 +843,39 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 ### Căutarea globală — nedecisă
 
-- [ ] *(din Redesign admin, 2026-11-09)* **Căutarea globală** din bara de sus (produse, comenzi, clienți) _(nedecisă: nu face parte din 20a, 20b sau 20c; o decide utilizatorul separat)_
+- [ ] *(din Redesign admin, 2026-11-09)* **Căutarea globală** din bara de sus (produse, comenzi, clienți) _(nedecisă: nu face parte din 20a, 20b sau 20c; o decide utilizatorul separat)_ **Hotărât (2026-12-23): după LIVE.**
 
 ## FAZA 21 — Împachetare și distribuție 🔑
 
 > ID `21`, mod C, ramura `faza-21`. Înregistrată: `PHASE_MODES` (C), `test/autonom/phases.test.ts` și linia din `docs/AUTONOM-APROBARI.md` (PR-ul meu), 2026-12-23. Faza nu e începută.
+> **Planul din 2026-12-23:** Faza 21 vine DUPĂ `woot`, Oblio și Faza 22. Punctele care țin doar de vânzarea către alți clienți au trecut la «Vânzarea către alți clienți»; probele care cer un server real, la «VPS și instalare».
 
-- [ ] *(din Redesign admin, 2026-11-09)* **Fontul Inter:** dacă build-ul rulează la client sau fără rețea, trecem de la `next/font/google` la fișiere woff2 locale cu `next/font/local` (subseturile `latin` + `latin-ext`, ~131 KB) și `OFL.txt` în pachet; până atunci nu se schimbă nimic
+- [ ] Pachet numit **«website-LUMBRA-2027»** care NU conține cod sursă (azi imaginea worker-ului copiază TypeScript-ul din `packages`)
+- [ ] Fișier separat **«instructiuni-LUMBRA-2027.txt»**, doar citire, pas cu pas pentru un începător
+- [ ] Descărcarea copiilor de siguranță pe PC și restaurarea lor prin dublu-clic, cu cheia de criptare păstrată separat
+- [ ] Instrucțiuni de email: Brevo pentru trimitere, redirecționare Cloudflare pentru primire
+- [ ] Probă pe 4 GB RAM și 2 nuclee, cu 1000 de produse
+- [ ] Proba Docker a actualizării, rămasă de la Faza 19
 - [ ] *(din Redesign admin, 2026-11-09)* **Pagina de exemplu a componentelor** (`*.e2e.tsx`, doar dezvoltare) **nu intră în pachet**, ca scripturile dev-only (`dev:*`, `dev:seed-products`); testul `design-gallery` din Lot 0 dovedește că nu există într-un build de producție
-- [ ] (C-26) Filtrul de conținut activ din PDF nu vede obiecte comprimate (`/ObjStm`) și lasă `/OpenAction`, `/URI`, `/SubmitForm`, `/AA`, `/GoToR`, `/ImportData`: adaugă marcajele și respinge `/ObjStm` cu conținut activ. Fișierele se servesc doar ca `attachment` cu `nosniff` și CSP `sandbox` (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
-- [ ] (C-38) Audit pentru resetarea/schimbarea parolei și conectare; mascarea `auth.*Password*` păstrează diferența (nu «[ascuns]» la ambele valori); `documents.reorder`, încărcarea/anularea importului și scripturile CLI nu lasă urmă — rezolvat odată cu auditul în aceeași tranzacție (outbox) de mai jos (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
-- [ ] ⚠️ **Licențe ale dependențelor, înainte de vânzare** (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`): produsul se distribuie către clienți, deci `THIRD-PARTY-NOTICES.md` (generat cu `node scripts/generate-third-party-notices.mjs`) se livrează cu pachetul și se arată unui avocat înainte de prima vânzare: LGPL (libvips / `@img/sharp-*`), CC-BY-4.0 (`caniuse-lite`), FSL-1.1-Apache-2.0 (`sentry` = Sentry CLI, doar la build; se exclude din instalarea de producție dacă nu se încarcă source maps). Dependențe cu avize `pnpm audit` (postcss din `next@15.5.28` nereparat, reparat doar în `next@16`): reevaluate la saltul de versiune major.
-- [ ] ⚠️ **Audit în aceeași tranzacție cu modificarea**, acolo unde datele sunt în Postgres: acum auditul și scrierea sunt stores separate (la eșecul auditului, modificarea rămâne, iar apelantul primește `AUDIT_WRITE_FAILED`). Servicii cu `tx` comun sau outbox; integrări cu stare externă rămân best-effort, cu alertă
-- [ ] `install.sh`, `update.sh` și `backup.sh` testate pe un VPS curat _(`update.sh` scris și probat în Faza 19 cu un docker simulat; cu imagini reale, pe stiva de probă, la verificarea Fazei 19; pe un VPS real rămâne aici)_ _(scrierea și proba locală a `install.sh` și `backup.sh` sunt în 18b, mutate la 2026-12-14)_
 - [ ] *(de la 18b/18c, 2026-12-16)* **Ghid pas cu pas pentru un om care nu știe deloc SSH sau Linux:** conectarea din Windows, cheia SSH, prima autentificare, actualizarea serverului, Docker, firewall (80, 443, SSH), swap, înregistrarea DNS, `install.sh`, asistentul `/install`, copiile de siguranță și actualizarea; fiecare comandă copiabilă și fiecare ecran descris
 - [ ] *(de la 18c, 2026-12-16)* **Script de pregătire a serverului** (Docker, firewall, swap, utilizator), de evaluat
 - [ ] *(de la 18b, 2026-12-16)* **Imaginile construite în CI și publicate într-un registru privat** (build-ul nu încape pe 4–6 GB), ca instalarea să nu construiască nimic
 - [ ] *(de la 18b, 2026-12-16)* `MSYS_NO_PATHCONV=1` în `backup.sh` și `restore.sh`, pentru Git Bash pe Windows
 - [ ] *(de la 18b, 2026-12-16)* `install.sh` creează folderul părinte al fișierului `.env`
-- [ ] *(de la 18b, 2026-12-16)* **Nedovedit în 18b:** Let's Encrypt real, VPS real, transferul imaginilor între două mașini, copia de siguranță în afara serverului
 - [ ] ⚠️ **Runbook: utilizator de DB al aplicației FĂRĂ drept de `UPDATE`/`DELETE`/`TRUNCATE` pe `audit_log`** (nu owner al tabelei). Triggerul din migrație nu oprește owner-ul/superuserul; migrațiile rulează cu alt utilizator decât aplicația
 - [ ] Backup zilnic off-site + **restore testat**
-- [ ] Uptime monitoring + alerte
-- [ ] Documentația de livrat: README, MANUAL-ADMIN, CHANGELOG, RUNBOOK, LEGAL
-- [ ] **Instalare de la zero pe un VPS gol, cronometrată** — țintă sub 15 minute
-- [ ] Mediu de staging identic cu producția
 
 ## FAZA 22 — Testare finală și lansare
+> **Planul din 2026-12-23:** Faza 22 = reparațiile în cod, DUPĂ Oblio și ÎNAINTE de Faza 21. Verificările care cer serverul real, conturi reale, avocatul sau contabilul au trecut la «Testul de 30 de zile» și «LIVE».
+
+- [ ] Limita de încercări de parolă dintr-o sesiune deja deschisă (FINISAJE: 2FA «Configurează» și «Generează coduri noi»; C-42, `change-password`)
+- [ ] Istoricul de preț Omnibus (C-18, punctul din Faza 7)
+- [ ] Listele lungi de județ și localitate: cu căutare
+- [ ] Textele de admin ajunse în JavaScript-ul vitrinei
+- [ ] «RON» afișat în loc de «lei»
+- [ ] **Firma neplătitoare de TVA:** vitrina, factura și emailurile țin cont de bifa «Firmă plătitoare de TVA»
+- [ ] **Importul din xlsx/csv obișnuit a 3 linkuri de poze:** una principală și două secundare; fără link, produsul se importă fără poze
+- [ ] **«La comandă»:** produs fără stoc, ales pe produs, plătit doar cu cardul sau prin transfer
 - [ ] ⚠️ **Retragerea accesului în timpul unei cereri, ÎNAINTE de lansare** (mini-faza utilizatori-roluri; atinge criteriul S1 (c) «cerere în curs»; amânat prin decizia utilizatorului, 2026-12-07): o acțiune de admin trecută deja de verificarea permisiunii se poate termina după «Retrage accesul» (următoarele sunt refuzate; scrierile pe conturi și roluri recitesc drepturile sub blocare). Dedus din cod, nereprodus cu test. De făcut într-o mini-fază proprie: drepturile recitite din bază, în tranzacție, la scrierile sensibile (bani, plăți, prețuri), cu test care pică întâi
 - [x] ⚠️ **Mini-fază dedicată pentru curieri, ÎNAINTE de activarea oricărui curier real** (risc S3 deschis din Faza 16d, `docs/FINISAJE.md`; vezi «Mini-fază `curieri`»): refuzul unui colet se recunoaște după clasa erorii, iar copiile separate ale claselor din build-ul de producție l-ar putea pierde și ar oferi transport mai ieftin (probat în test: 30,00 lei în loc de 350,00 lei). Decizia utilizatorului, 2026-12-14: transportul se repară complet (refuz, întrerupător, AWB în masă), iar restul locurilor din proiect care recunosc erorile după clasă doar se inventariază _(gata: PR #57, `f612cb0`; confirmat de utilizator la 2026-12-14)_
 - [ ] ⚠️ **Repararea celor 12 locuri cu risc real din inventarul `instanceof`** (mini-faza `curieri`, `docs/FINISAJE.md`, rândurile «Inventar 1»–«Inventar 5»), într-o mini-fază proprie înainte de lansare: coș (3), plata ofertei (3), acces digital (1), puncte și vouchere în admin (4), motivul din jurnalul notificărilor de plată (1). Tot atunci se reexaminează cele 3 cu risc teoretic și defectul adaptorului Sameday (token fără `expire_at`)
@@ -870,6 +892,21 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] E2E complet: guest cu ramburs · logat cu card sandbox · client partener cu discount · cu cupon · retur · admin creează produs → apare în storefront · AWB + factură
  unitare: pricing, TVA, promoții, discount de grup, transport, state machines, stoc
  de concurență și de idempotență
+
+## PASUL 5 — VPS și instalare (după Faza 21)
+
+- [ ] Utilizatorul cumpără VPS-ul; instalare cu pachetul
+- [ ] `install.sh`, `update.sh` și `backup.sh` testate pe un VPS curat _(`update.sh` scris și probat în Faza 19 cu un docker simulat; cu imagini reale, pe stiva de probă, la verificarea Fazei 19; pe un VPS real rămâne aici)_ _(scrierea și proba locală a `install.sh` și `backup.sh` sunt în 18b, mutate la 2026-12-14)_
+- [ ] *(de la 18b, 2026-12-16)* **Nedovedit în 18b:** Let's Encrypt real, VPS real, transferul imaginilor între două mașini, copia de siguranță în afara serverului
+- [ ] Uptime monitoring + alerte
+- [ ] Mediu de staging identic cu producția
+
+## TESTUL DE 30 DE ZILE (fază distinctă, neînregistrată)
+
+Publicul poate comanda; toate funcțiile și grupurile de clienți pornite; Cloudflare gratuit. LIVE poate aluneca, testul rămâne de 30 de zile calendaristice. În paralel se lucrează la kiturile de temă, fără a le instala pe server în timpul testului.
+
+- [ ] Search Console, Analytics și Merchant
+- [ ] Lista de verificare adaptată pentru server (inclusiv verificările manuale amânate)
 - [ ] **Comandă reală** cu card real → livrare → retur → rambursare
 - [ ] ⚠️ **Plăți cu procesatori reali (din Faza 10), conform `05` §9:** comandă reală cu card prin Netopia ȘI prin EuPlătesc, urmată de rambursare parțială și totală; webhook-ul ajunge (IPN-uri respinse = 0); statusul 3/5 (Netopia) și acțiunea 0 (EuPlătesc) confirmă comanda; Netopia: dacă endpointul de status nu apare în specificația oficială, rămâne doar IPN-ul; notat și în `docs/FINISAJE.md`
 - [ ] Verificare emailuri (SPF/DKIM/DMARC, nu ajung în spam)
@@ -877,14 +914,36 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] Checklist legal complet din `05-integrari-romania.md` §9
 - [ ] ⚠️ **Pentru avocat:** `audit_log.actorLabel` conține emailul unei persoane, iar jurnalul nu se poate șterge (trigger în DB). Verifică compatibilitatea cu dreptul la ștergere din GDPR (temei legal, termen de păstrare, anonimizare, ce se răspunde la o cerere de ștergere) și documentează decizia în politica de confidențialitate
 - [ ] Verificare cu contabilul: TVA, facturi, e-Factura, proforme
- pe iOS Safari, Android Chrome, desktop
 - [ ] Search Console + sitemap + Merchant Center
 - [ ] Instruirea clientului + video de onboarding
 - [ ] Plan de rollback
 
+## LIVE
+
+- [ ] Ramburs, transfer (OP) și Netopia, configurabil; EuPlătesc rămâne oprit
+- [ ] Depozitul GitHub devine privat (după urcarea pe VPS)
+
+### După LIVE
+- [ ] Easybox, doar cu cardul sau OP (alegerea easybox ascunde rambursul și invers)
+- [ ] Căutarea globală din admin
+
+## VÂNZAREA CĂTRE ALȚI CLIENȚI (fază nouă, neînregistrată; după LIVE)
+
+Puncte mutate din Faza 21 (2026-12-23):
+
+- [ ] *(din Redesign admin, 2026-11-09)* **Fontul Inter:** dacă build-ul rulează la client sau fără rețea, trecem de la `next/font/google` la fișiere woff2 locale cu `next/font/local` (subseturile `latin` + `latin-ext`, ~131 KB) și `OFL.txt` în pachet; până atunci nu se schimbă nimic
+- [ ] (C-26) Filtrul de conținut activ din PDF nu vede obiecte comprimate (`/ObjStm`) și lasă `/OpenAction`, `/URI`, `/SubmitForm`, `/AA`, `/GoToR`, `/ImportData`: adaugă marcajele și respinge `/ObjStm` cu conținut activ. Fișierele se servesc doar ca `attachment` cu `nosniff` și CSP `sandbox` (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
+- [ ] (C-38) Audit pentru resetarea/schimbarea parolei și conectare; mascarea `auth.*Password*` păstrează diferența (nu «[ascuns]» la ambele valori); `documents.reorder`, încărcarea/anularea importului și scripturile CLI nu lasă urmă — rezolvat odată cu auditul în aceeași tranzacție (outbox) de mai jos (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
+- [ ] ⚠️ **Licențe ale dependențelor, înainte de vânzare** (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`): produsul se distribuie către clienți, deci `THIRD-PARTY-NOTICES.md` (generat cu `node scripts/generate-third-party-notices.mjs`) se livrează cu pachetul și se arată unui avocat înainte de prima vânzare: LGPL (libvips / `@img/sharp-*`), CC-BY-4.0 (`caniuse-lite`), FSL-1.1-Apache-2.0 (`sentry` = Sentry CLI, doar la build; se exclude din instalarea de producție dacă nu se încarcă source maps). Dependențe cu avize `pnpm audit` (postcss din `next@15.5.28` nereparat, reparat doar în `next@16`): reevaluate la saltul de versiune major.
+- [ ] ⚠️ **Audit în aceeași tranzacție cu modificarea**, acolo unde datele sunt în Postgres: acum auditul și scrierea sunt stores separate (la eșecul auditului, modificarea rămâne, iar apelantul primește `AUDIT_WRITE_FAILED`). Servicii cu `tx` comun sau outbox; integrări cu stare externă rămân best-effort, cu alertă
+- [ ] Documentația de livrat: README, MANUAL-ADMIN, CHANGELOG, RUNBOOK, LEGAL
+- [ ] **Instalare de la zero pe un VPS gol, cronometrată** — țintă sub 15 minute
+
 ## FAZA KITURI — Template kits (kituri de temă pe tematici; se înregistrează la pregătirea ei)
 
 **Ordinea (decizia utilizatorului, 2026-12-13): kiturile se fac la final, după lansare; infrastructura pentru kituri se pregătește atunci.** Ordinea fazelor: mini-faza `ci-memorie` → mini-faza «curieri» → 18 → 19 → 20 → 21 → 22 → Kituri → 23 (**decizia utilizatorului, 2026-12-17:** Faza 22b, eMAG, a fost scoasă din plan; kiturile vin înainte de 23, după lansarea din 22).
+
+> **2026-12-23:** kiturile se lucrează în paralel cu testul de 30 de zile, fără a fi instalate pe server în timpul testului. Ordinea de mai sus e istorică; cea valabilă e în «Planul din 2026-12-23».
 
 Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest, care schimbă tot aspectul: culori, butoane, fonturi, grafică, structura paginilor; tematici de exemplu piscine, construcții, medical, marketplace. Dependențe: șabloanele de pagină din Faza 16b, presetele din Faza 6, editorul de temă din Faza 6; faza vine după lansare (Faza 22). Faza nu e încă înregistrată în `PHASE_MODES`.
 
@@ -959,7 +1018,7 @@ Motiv (intrarea S3 «Facturare, storno total după storno parțial», `docs/FINI
 - [x] Returul din Faza 14 NU se modifică (refuzul rambursării care ar completa totalul rămâne); «de reevaluat după `storno-total`» în FINISAJE
 - [x] Mutanți (cel puțin 4), `verify:full` o singură dată pe codul final, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» _(închisă: 13 mutanți rulați manual, 11 uciși, doi neutri documentați; `verify:full` pe `5527cd7` cu 4611 / 1850×2 / 614 și 0 picate; PR #24, CI 16/16; îmbinată prin poartă la `8aa1d22`, 2026-11-23, etichetele `pre-faza-storno-total` și `faza-storno-total-completa`)_
 
-### Mini-fază `storno la rambursare parțială` (modul A, NEÎNCEPUTĂ; **OBLIGATORIE înainte de SmartBill LIVE**; răspunsul contabilului din 2026-11-23, întrebarea #14)
+### Mini-fază `storno la rambursare parțială` (modul A, NEÎNCEPUTĂ; **OBLIGATORIE înainte de SmartBill LIVE**; răspunsul contabilului din 2026-11-23, întrebarea #14) — **2026-12-23: intră în mini-faza Oblio**
 Motiv: contabilul a răspuns că o rambursare parțială fără retur se stornează parțial pe factură (`docs/INTREBARI-CONTABIL.md` #14). Azi o rambursare parțială de bani din ecranul plăților (Faza 10) NU stornează nimic (vezi FINISAJE, «Facturare, retur parțial și rambursare parțială»). **Nu face parte din Faza 14b.** Se face ÎNAINTE de activarea LIVE a SmartBill, în modul A, cu aceleași reguli de bani ca `storno-total` (teste scrise întâi, concurență pe Postgres real, brut exact, TVA din brutul fiecărui document, refuz la orice depășire a totalului facturii).
 - [ ] `storno-rambursare-partiala` → «A» în `PHASE_MODES` (în primul commit al ramurii, cu test), secțiunea aceasta și lista modului A din `docs/20` §3
 - [ ] Teste scrise ÎNTÂI: rambursare parțială de bani din ecranul plăților → storno parțial pe factură (cu liniile și suma rambursată), idempotent la apăsare repetată și la două cereri simultane; interacțiunea cu retururile din Faza 14 (nu se stornează de două ori aceeași sumă) și cu `storno-total`; suma stornourilor nu depășește niciodată totalul facturii
@@ -1019,6 +1078,20 @@ Motiv (dovedit în test, `docs/FINISAJE.md`): `ShippingService` recunoaște refu
 - [x] Inventarul celorlalte locuri cu `instanceof` pe clase de eroare ale proiectului, în `docs/FINISAJE.md`, fără modificări de cod _(`b762ed3`: 120 de verificări; 12 risc real, 3 teoretic, 105 fără risc; reparațiile celor 12 locuri sunt un punct nou în Faza 22)_
 - [x] Verificarea finală: proba pe build de producție, `verify:full` o singură dată pe codul final, PR draft, CI verde la push și la cerere, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde» _(confirmat de utilizator la 2026-12-14; PR #57 îmbinat prin poartă la `f612cb0`)_
 
+### Mini-fază `woot` (mod A, ramura `faza-woot`; cerută de utilizator, 2026-12-23)
+**Scopul:** wootPRO e singurul curier integrat prin API (plus DEMO în dezvoltare); Sameday rămâne disponibil doar prin wootPRO. Fără migrații, fără dependențe noi, fără `.github/`; calculul prețurilor, al transportului și al rambursului nu se schimbă în afara scoaterii Sameday; easybox nu se construiește; facturarea din contul wootPRO nu se pornește; nicio cheie reală.
+- [x] Închiderea înregistrării Fazei 21 în evidență și planul din 2026-12-23
+- [~] `woot` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [ ] Scoaterea adaptorului Sameday direct; expedierile și configurările vechi cu `sameday` nu strică nimic (cu test)
+- [ ] Adaptorul wootPRO verificat cu documentația publică; reparate doar nepotrivirile dovedite
+- [ ] `verify:full`, PR draft, CI verde, `gate:merge --dry-run`; poarta reală abia după «am verificat, continuă» și «CI e verde»
+
+### Mini-fază Oblio (după `woot`; NEÎNCEPUTĂ, neînregistrată)
+- [ ] Oblio înlocuiește SmartBill la facturi și storno, inclusiv storno parțial la rambursare parțială
+- [ ] Stocul vine din Oblio; dacă Oblio nu dă stoc la un produs: manual, când urmărirea stocului e activă; altfel doar «În stoc» / «Stoc epuizat»
+- [ ] e-Factura se setează în contul Oblio
+- [ ] De lămurit: importul prețurilor de achiziție (NIR), azi din exportul SmartBill
+
 ## Documentație: puncte de reconciliat între `18` / `19` și documentele existente (2026-11-13)
 Verificare făcută la intrarea documentelor 18 și 19: fără credențiale sau date personale în ele, iar linkurile dintre ele sunt corecte. **Regula: documentul existent câștigă până decide utilizatorul.** Fiecare punct se reia la începutul fazei care folosește regula, iar 18 și 19 se ajustează atunci (nu înainte).
 - [ ] 1. **Loialitate** (`18` §2.3 vs `14`): rata implicită 2% (în 14: 1 punct la 100 de lei, adică 1%, la fel și în README); puncte acordate la COMPLETED (în 14: automat la expirarea ferestrei de retur, 14 zile de la livrare, cu puncte «în așteptare»); răscumpărare limitată la min(cerute, sold, sumă răscumpărabilă) (în 14: regula dură, suma în bani ≥ max(transport, `minCashAmount`)); puncte returnate la anulare într-un lot nou cu expirare nouă (14 nu o spune). Rămân compatibile: 1 punct = 1 leu, expirare 12 luni, baza fără transport, registru de tranzacții. Câștigă 14 (Faza 15b)
@@ -1036,6 +1109,8 @@ Verificare făcută la intrarea documentelor 18 și 19: fără credențiale sau 
 - [ ] **Resturi vechi «Produs stoc st-…» fără spațiu de nume în `ecom_test`:** după (15e) nu le mai curăță nimeni (curățarea șterge doar spațiul de nume al fișierului apelant). Se șterg doar separat, cu rândurile exacte cerute ÎNTÂI utilizatorului (regula registrelor imuabile)
 
 ## ⚠️ Strategie de ordonare — citește asta
+
+> **Înlocuită la 2026-12-23** de «Planul din 2026-12-23» (la începutul fișierului): pachetul se face acum înainte de VPS și de LIVE. Textul de mai jos rămâne ca istoric.
 
 **Primul magazin lansat e al tău.** Asta schimbă ordinea optimă:
 
