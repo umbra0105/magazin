@@ -830,6 +830,9 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] *(din Redesign admin, 2026-11-09)* **Căutarea globală** din bara de sus (produse, comenzi, clienți) _(nedecisă: nu face parte din 20a, 20b sau 20c; o decide utilizatorul separat)_
 
 ## FAZA 21 — Împachetare și distribuție 🔑
+
+> ID `21`, mod C, ramura `faza-21`. Înregistrată: `PHASE_MODES` (C), `test/autonom/phases.test.ts` și linia din `docs/AUTONOM-APROBARI.md` (PR-ul meu), 2026-12-23. Faza nu e începută.
+
 - [ ] *(din Redesign admin, 2026-11-09)* **Fontul Inter:** dacă build-ul rulează la client sau fără rețea, trecem de la `next/font/google` la fișiere woff2 locale cu `next/font/local` (subseturile `latin` + `latin-ext`, ~131 KB) și `OFL.txt` în pachet; până atunci nu se schimbă nimic
 - [ ] *(din Redesign admin, 2026-11-09)* **Pagina de exemplu a componentelor** (`*.e2e.tsx`, doar dezvoltare) **nu intră în pachet**, ca scripturile dev-only (`dev:*`, `dev:seed-products`); testul `design-gallery` din Lot 0 dovedește că nu există într-un build de producție
 - [ ] (C-26) Filtrul de conținut activ din PDF nu vede obiecte comprimate (`/ObjStm`) și lasă `/OpenAction`, `/URI`, `/SubmitForm`, `/AA`, `/GoToR`, `/ImportData`: adaugă marcajele și respinge `/ObjStm` cu conținut activ. Fișierele se servesc doar ca `attachment` cu `nosniff` și CSP `sandbox` (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).

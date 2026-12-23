@@ -6,6 +6,10 @@
 
 **Mini-faza `registru-verificari`: oprită de utilizator, neterminată.** Ramura `faza-registru-verificari` e doar locală (`7ba7e2ab`, `9906341a`), nu e publicată și nu e îmbinată; nu se atinge. Lista de verificare se face în afara repo-ului.
 
+**Intervenția de acum (nu e mod autonom):** utilizatorul a pus linia `- Faza 21: în așteptare` în `docs/AUTONOM-APROBARI.md`, pe `umbra0105-patch-23` (PR #79); în aceeași ramură se adaugă restul înregistrării (`"21": "C"` în `PHASE_MODES`, testele, `docs/20`, `docs/06`), ca cele două să intre împreună. `docs/AUTONOM-APROBARI.md` nu se atinge de către agent. Testele au fost scrise întâi (4 picate în `test/autonom`). **Nicio comandă către `ecom`.**
+
+**De unde reiau:** `verify:full`, push pe `umbra0105-patch-23`, CI. PR #79 îl îmbină utilizatorul; Faza 21 nu e începută.
+
 ## 2026-12-22 · Sesiunea 69 · Faza 20c (modul B, ramura `faza-20c`) — 2FA, jurnalul de audit, panoul de cozi
 
 **Înregistrarea 20c e îmbinată (fapte verificate cu `git` și `gh`):** PR #76 (`umbra0105-patch-21`) e în `main` la `f2af3e67`.
