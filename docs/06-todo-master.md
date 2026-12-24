@@ -865,6 +865,31 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] ⚠️ **Runbook: utilizator de DB al aplicației FĂRĂ drept de `UPDATE`/`DELETE`/`TRUNCATE` pe `audit_log`** (nu owner al tabelei). Triggerul din migrație nu oprește owner-ul/superuserul; migrațiile rulează cu alt utilizator decât aplicația
 - [ ] Backup zilnic off-site + **restore testat**
 
+## Faza 22, reparațiile — mini-faza `reparatii` (decizia utilizatorului, 2026-12-24)
+> O singură mini-fază în modul **A**, ramura `faza-reparatii`, un singur PR și o singură verificare completă; poarta după confirmările date dinainte; verificarea manuală e AMÂNATĂ pentru luna de test. Migrații: doar aditive (tabel nou, coloană nouă cu valoare implicită, listă permisă lărgită într-un CHECK). Un punct care nu poate fi făcut curat se scoate complet din ramură. Linia «Faza 22» din aprobări rămâne cum e.
+
+- [x] `reparatii` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+
+**Blocul A — securitate**
+- [ ] A1 (C-42) Limita de încercări de parolă dintr-o sesiune deschisă (2FA «Configurează» și «Generează coduri noi», `change-password`)
+- [ ] A2 Retragerea accesului în timpul unei cereri: drepturile recitite din bază, în tranzacție, la scrierile sensibile
+- [ ] A3 (C-26) Filtrul de conținut activ din PDF
+- [ ] A4 (C-38) Audit pentru resetarea și schimbarea parolei și pentru conectare
+- [ ] A5 Cele 12 locuri cu risc real din inventarul `instanceof` și reexaminarea celor 3 teoretice
+
+**Blocul B — magazin și admin**
+- [ ] B1 «lei» în loc de «RON» în vitrină și emailuri (codul de monedă rămâne «RON» în plăți, facturi, feed, date structurate, GA4 și exporturi)
+- [ ] B2 Județ și localitate: liste cu căutare (accesibile, 390 px)
+- [ ] B3 Textele de admin nu mai ajung în JavaScript-ul vitrinei (măsurat înainte și după)
+- [ ] B4 Trei coloane cu linkuri de poze în importul xlsx/csv
+- [ ] B5 «La comandă»: dovedit (ales pe produs, plată doar cu cardul sau prin transfer)
+- [ ] B6 Asigurarea coletului la AWB: bifă în admin, implicit oprită
+
+**Blocul C — bani și reguli comerciale**
+- [ ] C1 Firma neplătitoare de TVA (`company.isVatPayer`)
+- [ ] C2 (C-18) Omnibus: istoric zilnic de preț și «cel mai mic preț din ultimele 30 de zile»
+- [ ] C3 Stoc: tamponul de siguranță, procedura de supravânzare, lista «înainte de lansare» adusă la zi pentru Oblio
+
 ## FAZA 22 — Testare finală și lansare
 > **Planul din 2026-12-23:** Faza 22 = reparațiile în cod, DUPĂ Oblio și ÎNAINTE de Faza 21. Verificările care cer serverul real, conturi reale, avocatul sau contabilul au trecut la «Testul de 30 de zile» și «LIVE».
 

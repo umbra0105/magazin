@@ -1,5 +1,11 @@
 # Jurnal de progres
 
+## 2026-12-24 · Sesiunea 74 · Faza 22, reparațiile — mini-faza `reparatii` (mod A, ramura `faza-reparatii`)
+
+**Închiderea mini-fazei `oblio` (fapte verificate cu `git`, `gh` și `local-data/gate/verificare.json`):** PR #83 (vârful `7c27cd92`) e în `main` la `356b2a8e` (`mergedAt` 2026-12-23 23:15:28Z), îmbinat prin poartă: etichetele `pre-faza-oblio` și `faza-oblio-completa`. `verify:full` pe `7c27cd92`: unitare 6490, integrare 4706 pe `ecom_test` și 4706 pe baza doar migrată, E2E 843, 0 picate. CI pe `main` la `356b2a8e` (rularea 51461507465): 8 din 8 joburi verzi. **Verificarea manuală a utilizatorului e AMÂNATĂ pentru luna de test.** Migrările Oblio pe `ecom` le aplică utilizatorul.
+
+**Deciziile utilizatorului (2026-12-24):** reparațiile Fazei 22 într-o singură mini-fază de mod A, `reparatii`, cu un singur PR și o singură `verify:full`, cu poartă după CI verde; confirmările «am verificat, continuă» și «CI e verde» sunt date dinainte; migrații doar aditive; firma neplătitoare de TVA păstrează prețurile și are TVA 0 la comenzile noi; un punct care nu poate fi făcut curat se scoate complet din ramură.
+
 ## 2026-12-23 · Sesiunea 73 · Mini-faza `oblio` (mod B, ramura `faza-oblio`) — Oblio în locul SmartBill
 
 **Pornirea (verificată):** `main` la `6b7ca1d4` (PR #81), CI pe `main` verde; niciun PR deschis; nicio ramură `faza-oblio` înainte de aceasta; `phases.ts` are `oblio: "B"`; `AUTONOM-APROBARI` are «în așteptare»; `STOP.txt` lipsește; arbore curat. **Nicio comandă către `ecom`** (nici `db:backup`: promptul fazei o interzice). Serverul de dezvoltare și lucrătorul utilizatorului nu se ating.
