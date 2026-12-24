@@ -344,3 +344,14 @@ describe("ce are voie în folderul de instalare și în imagini", () => {
     expect(suffixOf("pachet")).toBe("pachet");
   });
 });
+
+describe("scripturile de pe PC (dublu-clic)", () => {
+  // Găsit la proba reală: Windows PowerShell 5.1 pornit dintr-un mediu cu module de PowerShell 7 nu are `Get-FileHash`,
+  // iar copia descărcată rămânea neverificată, cu eroare. Suma de control se calculează direct cu .NET.
+  it("nu depind de comenzi din module care pot lipsi", () => {
+    for (const file of ["comun.ps1", "descarca-copia.ps1", "restaureaza-copia.ps1"]) {
+      expect(read(`scripts/package/pc/${file}`), file).not.toMatch(/\bGet-FileHash\b/);
+    }
+    expect(read("scripts/package/pc/comun.ps1")).toContain("Security.Cryptography.SHA256");
+  });
+});

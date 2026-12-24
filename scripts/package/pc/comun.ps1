@@ -81,11 +81,24 @@ function Copy-PeServer($Config, [string]$Fisier, [string]$DosarRelativ) {
     finally { Pop-Location }
 }
 
+# Direct cu .NET: comanda PowerShell pentru sume lipsește când Windows PowerShell 5.1 moștenește modulele lui PowerShell 7.
+function Get-Sha256([string]$Cale) {
+    $algoritm = [System.Security.Cryptography.SHA256]::Create()
+    $flux = [System.IO.File]::OpenRead($Cale)
+    try {
+        return ([System.BitConverter]::ToString($algoritm.ComputeHash($flux)) -replace "-", "").ToLowerInvariant()
+    }
+    finally {
+        $flux.Dispose()
+        $algoritm.Dispose()
+    }
+}
+
 function Test-SumaDeControl([string]$Arhiva) {
     $fisierSuma = "$Arhiva.sha256"
     if (-not (Test-Path -LiteralPath $fisierSuma)) { throw "lipsește $fisierSuma" }
     $asteptat = ((Get-Content -LiteralPath $fisierSuma -TotalCount 1) -split "\s+")[0].ToLowerInvariant()
-    $gasit = (Get-FileHash -LiteralPath $Arhiva -Algorithm SHA256).Hash.ToLowerInvariant()
+    $gasit = Get-Sha256 $Arhiva
     if ($asteptat -ne $gasit) { throw "copia $Arhiva este alterată sau incompletă (suma de control nu se potrivește)." }
 }
 
