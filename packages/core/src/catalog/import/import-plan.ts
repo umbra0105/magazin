@@ -37,7 +37,17 @@ import {
   type SaleValues,
 } from "./import-sale";
 import type { ParsedTable } from "./import-file";
-import type { WooOperation, WooPlanExtras } from "./woo/woo-types";
+import {
+  IMAGE_FIELD_KEYS,
+  emptyImagePlan,
+  imageCells,
+  isImageFieldKey,
+  newProductImageState,
+  planImageLinks,
+  type ImageImportContext,
+  type ProductImageState,
+} from "./import-images";
+import type { WooImagePlan, WooOperation, WooPlanExtras } from "./woo/woo-types";
 
 /**
  * Planificarea unui import: pentru fiecare rând din fișier decide ce s-ar întâmpla (produs nou,
@@ -147,6 +157,8 @@ export interface ImportPlan {
   fingerprint: string;
   /** Doar la profilul WooCommerce: ce se creează, id-urile existente referite, statistici. */
   woo?: WooPlanExtras;
+  /** Importul obișnuit cu coloane de poze mapate (la WooCommerce pozele stau în `woo.images`). */
+  images?: WooImagePlan;
 }
 
 export class ImportMappingError extends Error {
@@ -293,7 +305,8 @@ function readRowValues(
 ): RowValues {
   const values: RowValues = {};
   mapping.columns.forEach((field, index) => {
-    if (!field) return;
+    // coloanele de poze se citesc separat: un link greșit nu trebuie să strice rândul
+    if (!field || isImageFieldKey(field)) return;
     const raw = (cells[index] ?? "").trim();
     if (raw === "") return;
     // un apostrof pus de export în fața unui text periculos (=, +, -, @) se scoate; valoarea rămâne text
@@ -766,10 +779,10 @@ export function assertMappingValid(table: ParsedTable, mapping: ImportMapping): 
         `Coloana «${shortValue(header)}» pare să conțină prețul de achiziție sau date de furnizor. Prețul de achiziție nu se importă; lasă coloana nemapată.`,
       );
     }
-    if (isImageHeader(header)) {
+    if (isImageHeader(header) && !isImageFieldKey(field)) {
       throw new ImportMappingError(
         "IMPORT_MAPPING_INVALID",
-        `Coloana «${shortValue(header)}» conține imagini; importul de imagini nu face parte din acest import. Lasă coloana nemapată.`,
+        `Coloana «${shortValue(header)}» conține imagini: se poate pune doar pe una din coloanele de link pentru poze. Altfel, las-o nemapată.`,
       );
     }
     if (seen.has(field)) {
@@ -847,8 +860,55 @@ export function planImport(
   table: ParsedTable,
   mapping: ImportMapping,
   snapshot: ImportSnapshot,
+  images?: ImageImportContext,
 ): ImportPlan {
   assertMappingValid(table, mapping);
+  // fără coloane de poze mapate, planul nu conține nimic despre imagini
+  const imagePlan =
+    images && mapping.columns.some((field) => field && isImageFieldKey(field))
+      ? emptyImagePlan(images.policy !== null)
+      : undefined;
+  const productImages = new Map<string, ProductImageState>();
+  const planRowImages = (
+    cells: readonly string[],
+    row: number,
+    sku: string,
+    productId: string | undefined,
+    messages: ImportMessage[],
+  ): void => {
+    if (!imagePlan || !images) return;
+    const links: { raw: string; label: string; position: number }[] = [];
+    for (const { key, raw } of imageCells(cells, mapping.columns)) {
+      if (raw === CLEAR_MARKER) {
+        messages.push({
+          level: "warning",
+          text: `${labelOf(key)}: «${CLEAR_MARKER}» nu șterge pozele; se scot din pagina produsului`,
+        });
+        continue;
+      }
+      links.push({ raw, label: labelOf(key), position: IMAGE_FIELD_KEYS.indexOf(key) });
+    }
+    if (links.length === 0) return;
+    if (!images.policy) {
+      imagePlan.stats.total += links.length;
+      return;
+    }
+    const key = productId ?? sku.toLowerCase();
+    const state = productImages.get(key) ?? newProductImageState();
+    productImages.set(key, state);
+    planImageLinks(
+      links,
+      { row, sku },
+      state,
+      imagePlan,
+      {
+        policy: images.policy,
+        mediaBySourceHash: images.mediaBySourceHash,
+        attached: productId ? images.productMedia.get(productId) : undefined,
+      },
+      (text) => messages.push({ level: "warning", text }),
+    );
+  };
   const skuColumn = mapping.columns.indexOf("sku");
   const seenSkus = new Map<string, number>();
   const claimedSlugs = new Map<string, number>();
@@ -910,6 +970,7 @@ export function planImport(
 
     messages.push(...errors);
     if (errors.some((e) => e.level === "error")) return rows.push(planned("error"));
+    planRowImages(cells, row, sku, existing?.productId, messages);
     if (!result.op) return rows.push(planned("unchanged"));
     return rows.push(planned(existing ? "updated" : "new", result.op, result.changed));
   });
@@ -934,10 +995,13 @@ export function planImport(
   const fileWarnings = [
     ...table.warnings,
     ...table.headers
-      .filter((header) => isImageHeader(header))
+      .filter((header, i) => {
+        const field = mapping.columns[i];
+        return isImageHeader(header) && !(field && isImageFieldKey(field));
+      })
       .map(
         (header) =>
-          `Coloana «${shortValue(header)}» (imagini) a fost ignorată: importul de imagini nu face parte din acest import.`,
+          `Coloana «${shortValue(header)}» (imagini) a fost ignorată: pozele se importă din cele trei coloane de link (vezi șablonul).`,
       ),
     ...table.headers
       .filter((header, i) => isCostLikeHeader(header) && !mapping.columns[i])
@@ -947,8 +1011,30 @@ export function planImport(
       ),
   ];
 
+  if (imagePlan && images && imagePlan.stats.total > 0) {
+    if (!images.policy) {
+      fileWarnings.push(
+        "Pozele din fișier nu se aduc: contul tău nu are drept asupra bibliotecii media.",
+      );
+    } else if (images.policy.allowedHosts.length === 0) {
+      fileWarnings.push(
+        "Lista de domenii permise este goală, deci nicio poză nu se descarcă. O completează Proprietarul în Setări → Securitate.",
+      );
+    }
+  }
+  const planned = rows.map((r) => [r.row, r.sku, r.outcome, r.op]);
   const fingerprint = createHash("sha256")
-    .update(JSON.stringify(rows.map((r) => [r.row, r.sku, r.outcome, r.op])))
+    .update(
+      JSON.stringify(
+        imagePlan
+          ? [
+              planned,
+              imagePlan.tasks,
+              imagePlan.issues.map((i) => [i.row, i.position, i.reason, i.rawHash]),
+            ]
+          : planned,
+      ),
+    )
     .digest("hex");
-  return { rows, counts, fileWarnings, fingerprint };
+  return { rows, counts, fileWarnings, fingerprint, ...(imagePlan && { images: imagePlan }) };
 }

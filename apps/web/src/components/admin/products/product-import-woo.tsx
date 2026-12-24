@@ -449,7 +449,8 @@ function withoutKey<V extends string>(
 }
 
 /** Imaginile din fișier, fără nicio adresă completă: câte, de pe ce domenii, ce se respinge și de ce. */
-function WooImageReport({ images }: { images: NonNullable<WooReportSection["images"]> }) {
+/** Raportul pozelor verificate, la ambele importuri. */
+export function ImportImageReport({ images }: { images: NonNullable<WooReportSection["images"]> }) {
   const r = m.report.images;
   const { stats } = images;
   const extra = Object.entries(stats).filter(
@@ -641,7 +642,7 @@ export function WooReportExtras({ woo }: { woo: WooReportSection }) {
           )}
         </>
       )}
-      {woo.images && woo.images.stats.total > 0 && <WooImageReport images={woo.images} />}
+      {woo.images && woo.images.stats.total > 0 && <ImportImageReport images={woo.images} />}
       {woo.images?.description?.enabled && (
         <WooDescriptionImagesReport images={woo.images.description} />
       )}

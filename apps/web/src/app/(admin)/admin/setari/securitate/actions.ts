@@ -11,7 +11,8 @@ import { withPermission } from "@/lib/session";
  * Salvarea ecranului «Securitate», cu `settings.security.write`. Validarea și regulile sunt în `@ecom/core`; scrierea trece
  * prin `AdminWrites` (verifică din nou permisiunea și scrie în jurnal valoarea veche și pe cea nouă).
  */
-const input = z.record(z.string().max(80), z.union([z.string().max(20), z.boolean()]));
+// lista de domenii e singurul câmp lung (cel mult 50 de nume de câte 253 de caractere)
+const input = z.record(z.string().max(80), z.union([z.string().max(14_000), z.boolean()]));
 
 export const saveSecurity = withPermission(
   "settings.security.write",

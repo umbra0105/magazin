@@ -35,7 +35,7 @@ import {
 } from "@/app/(admin)/admin/produse/import/actions";
 import { getMessages } from "@/messages";
 import { ImageProgress, RetryImagesButton } from "./product-import-images";
-import { WooOptionsPanel, WooReportExtras } from "./product-import-woo";
+import { ImportImageReport, WooOptionsPanel, WooReportExtras } from "./product-import-woo";
 
 const m = getMessages().admin.productImport;
 
@@ -288,7 +288,8 @@ export function ProductImportWizard({
 
   const wooProfile = profile === "woocommerce" && analysis?.woo != null && wooOptions != null;
   const skuMapped = wooProfile || columns.includes("sku");
-  const imageStats = validation?.report.woo?.images?.stats;
+  const reportImages = validation?.report.woo?.images ?? validation?.report.images;
+  const imageStats = reportImages?.stats;
   // imaginile încă neatașate (acceptate minus cele deja în produs) sunt de lucru chiar dacă produsele nu se schimbă
   const imageWork = imageStats ? imageStats.accepted - imageStats.alreadyAttached : 0;
   const nothingToApply =
@@ -601,7 +602,7 @@ export function ProductImportWizard({
                     validation.report.woo.attributesToCreate.length,
                   )}`
                 : ""}
-              {validation.report.woo?.images?.enabled ? m.woo.imagesApply(imageWork) : ""}
+              {reportImages?.enabled && imageWork > 0 ? m.woo.imagesApply(imageWork) : ""}
             </p>
             <div className="flex flex-wrap justify-end gap-2">
               <Button variant="outline" onClick={() => setConfirmOpen(false)}>
@@ -721,6 +722,9 @@ function ReportView({ report, importId }: { report: ImportReport; importId: stri
         ))}
       </dl>
       {report.woo && <WooReportExtras woo={report.woo} />}
+      {report.images && report.images.stats.total > 0 && (
+        <ImportImageReport images={report.images} />
+      )}
       {report.fileWarnings.length > 0 && (
         <div>
           <h3 className="text-body font-semibold">{c.fileWarnings}</h3>

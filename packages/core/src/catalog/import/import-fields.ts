@@ -35,6 +35,9 @@ export const IMPORT_FIELD_KEYS = [
   "smartbillRatio",
   "stockStatus",
   "leadTimeDays",
+  "imageMain",
+  "image2",
+  "image3",
 ] as const;
 export type ImportFieldKey = (typeof IMPORT_FIELD_KEYS)[number];
 
@@ -71,7 +74,8 @@ export type ImportFieldKind =
   | "brand"
   | "ean"
   | "unit"
-  | "quantity";
+  | "quantity"
+  | "imageUrl";
 
 export interface ImportFieldDef {
   key: ImportFieldKey;
@@ -384,6 +388,36 @@ export const IMPORT_FIELDS: readonly ImportFieldDef[] = [
     examples: ["14", ""],
     help: "Termenul «La comandă», în zile (0–365). Se aplică produsului. Gol = neschimbat; „-” = se folosește termenul brandului, apoi cel al magazinului.",
   },
+  {
+    key: "imageMain",
+    label: "Poza principală (link)",
+    aliases: ["poza principala", "link poza principala", "imagine principala", "image url"],
+    kind: "imageUrl",
+    required: "no",
+    clearable: false,
+    examples: ["https://exemplu.ro/imagini/pompa-fata.jpg", ""],
+    help: "Link https către o poză de pe un domeniu permis (Setări → Securitate). Gol = fără poză.",
+  },
+  {
+    key: "image2",
+    label: "Poza 2 (link)",
+    aliases: ["poza secundara 1", "poza secundara", "link poza 2", "imagine 2", "image url 2"],
+    kind: "imageUrl",
+    required: "no",
+    clearable: false,
+    examples: ["https://exemplu.ro/imagini/pompa-lateral.jpg", ""],
+    help: "Link https către o poză de pe un domeniu permis (Setări → Securitate). Gol = fără poză.",
+  },
+  {
+    key: "image3",
+    label: "Poza 3 (link)",
+    aliases: ["poza secundara 2", "link poza 3", "imagine 3", "image url 3"],
+    kind: "imageUrl",
+    required: "no",
+    clearable: false,
+    examples: ["https://exemplu.ro/imagini/pompa-detaliu.jpg", ""],
+    help: "Link https către o poză de pe un domeniu permis (Setări → Securitate). Gol = fără poză.",
+  },
 ];
 
 const BY_KEY = new Map<ImportFieldKey, ImportFieldDef>(IMPORT_FIELDS.map((f) => [f.key, f]));
@@ -444,6 +478,9 @@ const READONLY_HEADERS = new Set(EXPORT_READONLY_COLUMNS.map((c) => foldText(c.l
 export const isReadonlyExportHeader = (header: string): boolean =>
   READONLY_HEADERS.has(foldText(header));
 
+const isImageField = (key: ImportFieldKey | null): boolean =>
+  IMPORT_FIELDS.find((f) => f.key === key)?.kind === "imageUrl";
+
 export interface SuggestedColumn {
   /** Câmpul propus (`null` = ignoră coloana). */
   field: ImportFieldKey | null;
@@ -459,9 +496,10 @@ export function suggestMapping(headers: readonly string[]): SuggestedColumn[] {
   const used = new Set<ImportFieldKey>();
   return headers.map((header) => {
     if (isCostLikeHeader(header)) return { field: null, blocked: "cost" };
-    if (isImageHeader(header)) return { field: null, blocked: "images" };
-    if (isReadonlyExportHeader(header)) return { field: null, blocked: "readonly" };
     const field = ALIAS_INDEX.get(foldText(header)) ?? null;
+    // o coloană «Imagini» (de exemplu lista din alt magazin) rămâne blocată; cele trei coloane de link se recunosc
+    if (isImageHeader(header) && !isImageField(field)) return { field: null, blocked: "images" };
+    if (isReadonlyExportHeader(header)) return { field: null, blocked: "readonly" };
     if (field && !used.has(field)) {
       used.add(field);
       return { field, blocked: null };

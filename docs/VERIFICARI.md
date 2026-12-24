@@ -41,7 +41,19 @@ sesiunea fazei din `docs/PROGRESS.md`).
 
 ## Faza 22, reparațiile (mini-faza `reparatii`)
 
-_(pașii se completează până la finalul mini-fazei)_
+**Amânată pentru luna de test** (decizia utilizatorului, 2026-12-24). Pornești aplicația (`npm.cmd run dev:web`) și, într-un al doilea terminal, workerul (`npm.cmd run worker`). Intri cu contul de Proprietar.
+
+_(pașii celorlalte puncte se completează până la finalul mini-fazei)_
+
+### Poze din linkuri în importul obișnuit
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| P1 | «Setări» → «Securitate», jos la «Poze din linkuri»: scrie pe o linie domeniul de pe care ai pozele (doar numele, de exemplu `magazinul-meu.ro`) și apasă «Salvează». Dacă scrii un link întreg, primești un mesaj că nu e un nume de domeniu. | Esențial |
+| P2 | «Catalog» → «Produse» → «Import»: descarcă șablonul XLSX. Rezultat: la capăt sunt trei coloane noi, «Poza principală (link)», «Poza 2 (link)» și «Poza 3 (link)», explicate în foaia «Instrucțiuni». | Esențial |
+| P3 | Fă un fișier cu 3 produse noi (SKU, titlu, preț): primul cu două linkuri de poze de pe domeniul tău, al doilea fără poze, al treilea cu un link de pe alt domeniu. Verifică importul. Rezultat: la al treilea apare «domeniu nepermis»; nimic nu s-a schimbat încă în catalog. | Esențial |
+| P4 | Aplică importul și așteaptă un minut. Rezultat: toate cele trei produse există; primul are pozele, în ordinea coloanelor; celelalte două nu au poze. | Esențial |
+| P5 | Descarcă șablonul CSV și deschide-l cu dublu-click în Excel. Rezultat: coloanele sunt separate și diacriticele corecte (de exemplu «Preț», «Lățime», «Înălțime», «Poza principală (link)»). | Recomandat |
 
 ## Mini-faza Oblio — facturi, storno și stoc prin Oblio
 

@@ -3146,7 +3146,8 @@ export const ro = {
           "Un rând = un produs, identificat prin SKU: SKU existent se actualizează, SKU nou creează un produs nou (ciornă, o singură variantă).",
           "Se modifică doar coloanele pe care le mapezi. O celulă goală lasă valoarea neschimbată; „-” (o liniuță singură) șterge valoarea, unde se poate.",
           "Produsele arhivate sau din coșul de gunoi nu se actualizează: apar în raport ca „ignorate”.",
-          "Imaginile nu se importă. Prețul de achiziție nu se importă niciodată.",
+          "Poze: trei coloane cu linkuri https (principală și două secundare), de pe domeniile permise (Setări → Securitate). Se descarcă în fundal; un link respins nu oprește importul, apare în raport. Fără link, produsul se importă fără poze.",
+          "Prețul de achiziție nu se importă niciodată.",
         ],
         noFile: "Alege mai întâi un fișier.",
         failed: "Fișierul nu a putut fi încărcat.",
@@ -3235,7 +3236,7 @@ export const ro = {
           descriptionNoHosts:
             "Lista de domenii permise e goală, deci nicio imagine din descrieri nu se va aduce.",
           noHosts:
-            "Lista de domenii permise este goală, deci nicio imagine nu se va descărca. Lista este o setare de securitate: o poate completa doar un Administrator sau Proprietar, din setări (nu din acest formular).",
+            "Lista de domenii permise este goală, deci nicio imagine nu se va descărca. Lista este o setare de securitate: o completează Proprietarul, în Setări → Securitate (nu din acest formular).",
           checkbox: "Aduce imaginile din adrese, în fundal, după ce produsele sunt create",
           help: "La verificare NU se face nicio cerere în rețea. Descărcarea pornește după aplicare, nu blochează produsele și are progres vizibil. Imaginile deja aduse nu se descarcă din nou; imaginile existente ale produsului nu se șterg (cele noi se adaugă la sfârșit; prima devine principală doar dacă produsul n-are imagini).",
         },
@@ -3349,7 +3350,8 @@ export const ro = {
         ignore: "— Ignoră coloana —",
         blockedCost:
           "Pare să conțină prețul de achiziție sau date de furnizor. Nu se importă niciodată.",
-        blockedImages: "Imaginile nu se importă în acest import.",
+        blockedImages:
+          "Pozele se importă din coloanele «Poza principală (link)», «Poza 2 (link)» și «Poza 3 (link)».",
         blockedReadonly:
           "Coloană informativă din export (doar pentru citire): se ignoră la import.",
         required: "SKU este obligatoriu: fără el nu se știe ce produs se actualizează.",

@@ -33,6 +33,8 @@ export interface WooQueries {
   listAttributes(): Promise<WooAttributeDef[]>;
   loadExtras(base: ImportSnapshot, lookups: WooLookups): Promise<WooSnapshotExtras>;
   findProductIdsBySku(skus: readonly string[]): Promise<Map<string, string>>;
+  /** Fișierele atașate produselor (fără cele ale variantelor). */
+  findProductMedia(productIds: readonly string[]): Promise<Map<string, Set<string>>>;
   findProductIdsByLegacyId(ids: readonly string[]): Promise<Map<string, string>>;
   /** `false` dacă ID-ul e deja al altui produs (indexul unic). */
   setProductLegacyId(productId: string, legacyId: string): Promise<boolean>;
@@ -43,6 +45,23 @@ const isUniqueViolation = (error: unknown): boolean =>
   (error as { code?: unknown } | null)?.code === "P2002";
 
 export function createWooQueries(db: Db): WooQueries {
+  async function findProductMedia(
+    productIds: readonly string[],
+  ): Promise<Map<string, Set<string>>> {
+    const productMedia = new Map<string, Set<string>>();
+    for (const part of chunks([...new Set(productIds)], LOOKUP_CHUNK)) {
+      for (const row of await db.productMedia.findMany({
+        where: { productId: { in: part }, variantId: null },
+        select: { productId: true, mediaId: true },
+      })) {
+        const set = productMedia.get(row.productId) ?? new Set<string>();
+        set.add(row.mediaId);
+        productMedia.set(row.productId, set);
+      }
+    }
+    return productMedia;
+  }
+
   async function findProductIdsBySku(skus: readonly string[]): Promise<Map<string, string>> {
     const out = new Map<string, string>();
     const lower = [...new Set(skus.map((s) => s.toLowerCase()))];
@@ -128,6 +147,7 @@ export function createWooQueries(db: Db): WooQueries {
   return {
     listAttributes,
     findProductIdsBySku,
+    findProductMedia,
     findProductIdsByLegacyId,
 
     async loadExtras(base, lookups) {
@@ -223,17 +243,7 @@ export function createWooQueries(db: Db): WooQueries {
           if (row.sourceHash) mediaBySourceHash.set(row.sourceHash, row.id);
         }
       }
-      const productMedia = new Map<string, Set<string>>();
-      for (const part of chunks(productIds, LOOKUP_CHUNK)) {
-        for (const row of await db.productMedia.findMany({
-          where: { productId: { in: part }, variantId: null },
-          select: { productId: true, mediaId: true },
-        })) {
-          const set = productMedia.get(row.productId) ?? new Set<string>();
-          set.add(row.mediaId);
-          productMedia.set(row.productId, set);
-        }
-      }
+      const productMedia = await findProductMedia(productIds);
 
       const productIdBySku = new Map<string, string>();
       for (const [sku, variant] of base.variantsBySku) productIdBySku.set(sku, variant.productId);

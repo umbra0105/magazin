@@ -32,6 +32,7 @@ import {
   planImport,
   type ImportCounts,
   type ImportMapping,
+  type ImportSnapshot,
   type ImportPlan,
   type PlannedRow,
 } from "./import-plan";
@@ -43,7 +44,14 @@ import { collectWooLookups, planWoo } from "./woo/woo-plan";
 import { imageFailureMessage, type ImageImportPolicy } from "./woo/image-importer";
 import type { ImageFailure, ImageProgress } from "./woo/image-store";
 import { WOO_IMAGE_MESSAGES } from "./woo/woo-plan";
-import { REPORT_IMAGE_ISSUES, type WooOptions } from "./woo/woo-types";
+import {
+  REPORT_IMAGE_ISSUES,
+  type ImportImagesSection,
+  type WooImagePlan,
+  type WooImagePolicy,
+  type WooOptions,
+} from "./woo/woo-types";
+import { collectImageLinks, imageCells, type ImageImportContext } from "./import-images";
 import {
   APPLIED_STATUSES,
   REPORT_ENTRY_LIMIT,
@@ -305,6 +313,23 @@ const OUTCOME_LABEL: Record<ImportReportEntry["outcome"], string> = {
   error: "eroare",
 };
 
+/** Planul pozelor, oricare ar fi profilul. */
+const imagesOf = (plan: ImportPlan): WooImagePlan | undefined => plan.woo?.images ?? plan.images;
+
+function imagesSection(images: WooImagePlan): ImportImagesSection {
+  return {
+    enabled: images.enabled,
+    stats: images.stats,
+    issues: images.issues.slice(0, REPORT_IMAGE_ISSUES).map((issue) => ({
+      row: issue.row,
+      sku: issue.sku,
+      host: issue.host,
+      message: WOO_IMAGE_MESSAGES[issue.reason] ?? "adresă respinsă",
+    })),
+    issuesTruncated: images.issues.length > REPORT_IMAGE_ISSUES,
+  };
+}
+
 /** Raportul unui plan (sau al unui plan aplicat, cu rezultatele finale pe rând). */
 export function buildReport(
   plan: ImportPlan,
@@ -330,21 +355,14 @@ export function buildReport(
     fileWarnings: plan.fileWarnings,
     entries: ordered.slice(0, REPORT_ENTRY_LIMIT),
     truncated: ordered.length > REPORT_ENTRY_LIMIT,
+    ...(plan.images && { images: imagesSection(plan.images) }),
     ...(plan.woo && {
       woo: {
         categoriesToCreate: plan.woo.creations.categories.map((c) => c.names.join(" > ")),
         brandsToCreate: plan.woo.creations.brands.map((b) => b.name),
         attributesToCreate: plan.woo.creations.attributes.map((a) => a.name),
         images: {
-          enabled: plan.woo.images.enabled,
-          stats: plan.woo.images.stats,
-          issues: plan.woo.images.issues.slice(0, REPORT_IMAGE_ISSUES).map((issue) => ({
-            row: issue.row,
-            sku: issue.sku,
-            host: issue.host,
-            message: WOO_IMAGE_MESSAGES[issue.reason] ?? "adresă respinsă",
-          })),
-          issuesTruncated: plan.woo.images.issues.length > REPORT_IMAGE_ISSUES,
+          ...imagesSection(plan.woo.images),
           ...(plan.woo.images.description && {
             description: {
               enabled: plan.woo.images.description.enabled,
@@ -665,10 +683,7 @@ export class ProductImportService {
         );
       }
       // mapările salvate înainte de pasul 8 din 15c nu au `mode`: lipsa înseamnă importul obișnuit
-      const imageSettings =
-        can(subject, "media.write") && this.deps.getImageSettings
-          ? await this.deps.getImageSettings()
-          : null;
+      const { policy: imagePolicy } = await this.imagePolicyFor(subject);
       if (mapping.options.mode === "descriptionsOnly") {
         const snapshot = await this.deps.store.loadWooSnapshot({
           ...collectWooLookups(table),
@@ -676,24 +691,12 @@ export class ProductImportService {
         });
         return {
           table,
-          plan: planWooDescriptions(table, mapping.options, snapshot, {
-            images: imageSettings && {
-              allowedHosts: imageSettings.allowedHosts,
-              maxUrlLength: imageSettings.maxUrlLength,
-              maxImagesPerProduct: imageSettings.maxImagesPerProduct,
-              maxImagesPerImport: imageSettings.maxImagesPerImport,
-            },
-          }),
+          plan: planWooDescriptions(table, mapping.options, snapshot, { images: imagePolicy }),
         };
       }
       const snapshot = await this.deps.store.loadWooSnapshot(collectWooLookups(table));
       const plan = planWoo(table, mapping.options, snapshot, {
-        images: imageSettings && {
-          allowedHosts: imageSettings.allowedHosts,
-          maxUrlLength: imageSettings.maxUrlLength,
-          maxImagesPerProduct: imageSettings.maxImagesPerProduct,
-          maxImagesPerImport: imageSettings.maxImagesPerImport,
-        },
+        images: imagePolicy,
         timezone: await this.deps.woo.getTimezone(),
         canSetLegacy: can(subject, "catalog.legacy.edit"),
       });
@@ -701,7 +704,52 @@ export class ProductImportService {
     }
     const generic = this.mappingOf(mapping);
     const snapshot = await this.deps.store.loadSnapshot(collectLookups(table, generic));
-    return { table, plan: planImport(table, generic, snapshot) };
+    // fără nicio celulă de poză completată (de exemplu un export reimportat) nu se citesc nici setările pozelor
+    const images = table.rows.some((cells) => imageCells(cells, generic.columns).length > 0)
+      ? await this.imageContext(table, generic, snapshot, subject)
+      : undefined;
+    return { table, plan: planImport(table, generic, snapshot, images) };
+  }
+
+  /** Regulile pozelor pentru cont: `null` fără dreptul asupra bibliotecii media (aceleași la ambele importuri). */
+  private async imagePolicyFor(
+    subject: PermissionSubject,
+  ): Promise<{ policy: WooImagePolicy | null }> {
+    const settings =
+      can(subject, "media.write") && this.deps.getImageSettings
+        ? await this.deps.getImageSettings()
+        : null;
+    return {
+      policy: settings && {
+        allowedHosts: settings.allowedHosts,
+        maxUrlLength: settings.maxUrlLength,
+        maxImagesPerProduct: settings.maxImagesPerProduct,
+        maxImagesPerImport: settings.maxImagesPerImport,
+      },
+    };
+  }
+
+  /** Ce e deja în bibliotecă și pe produse, pentru linkurile din fișier (importul obișnuit). */
+  private async imageContext(
+    table: ParsedTable,
+    mapping: ImportMapping,
+    snapshot: ImportSnapshot,
+    subject: PermissionSubject,
+  ): Promise<ImageImportContext> {
+    const { policy } = await this.imagePolicyFor(subject);
+    const empty = { policy, mediaBySourceHash: new Map(), productMedia: new Map() };
+    if (!policy) return empty;
+    const { skus, hashes } = collectImageLinks(table, mapping, policy.maxUrlLength);
+    if (hashes.length === 0) return empty;
+    const media = await this.deps.store.images.findMediaBySourceHashes(hashes);
+    const productIds = skus.flatMap(
+      (sku) => snapshot.variantsBySku.get(sku.toLowerCase())?.productId ?? [],
+    );
+    return {
+      policy,
+      mediaBySourceHash: new Map([...media].map(([hash, file]) => [hash, file.id])),
+      productMedia: await this.deps.store.woo.findProductMedia(productIds),
+    };
   }
 
   /** Pasul 3 (dry-run): planifică fără să scrie nimic în catalog și salvează maparea și amprenta. */
@@ -783,7 +831,7 @@ export class ProductImportService {
         "Catalogul s-a schimbat de la verificare (sau fișierul nu mai corespunde). Reia verificarea, apoi aplică.",
       );
     }
-    if (plan.counts.new + plan.counts.updated === 0 && (plan.woo?.images.tasks.length ?? 0) === 0) {
+    if (plan.counts.new + plan.counts.updated === 0 && (imagesOf(plan)?.tasks.length ?? 0) === 0) {
       throw new ImportError(
         "IMPORT_NOTHING_TO_APPLY",
         "Nu există nimic de aplicat: niciun rând nou sau modificat",
@@ -958,7 +1006,7 @@ export class ProductImportService {
               .length,
           }
         : null;
-    const imageStats = plan.woo?.images.stats;
+    const imageStats = imagesOf(plan)?.stats;
     const images =
       imageStats && imageStats.total > 0
         ? {
@@ -1028,7 +1076,7 @@ export class ProductImportService {
     plan: ImportPlan,
     finalRows: readonly PlannedRow[],
   ): Promise<number> {
-    const tasks = plan.woo?.images.tasks ?? [];
+    const tasks = imagesOf(plan)?.tasks ?? [];
     if (tasks.length === 0) return 0;
     try {
       const existing = await this.deps.store.images.progress([importId]);

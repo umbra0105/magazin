@@ -2,6 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
+import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -16,6 +17,7 @@ import {
 import { assertTestBucket } from "../../../../../../test/support/test-env";
 import { createLogger } from "@ecom/shared";
 import { wooCsv, type WooFixtureRow } from "../../../../test/woo-fixture";
+import { toCsv } from "../import-csv";
 import { AuditService } from "../../../audit/audit-service";
 import { RowAuditCollector } from "../row-audit";
 import { createPrismaAuditStore } from "../../../audit/prisma-store";
@@ -1204,5 +1206,102 @@ describe("mesaje", () => {
       expect(message).not.toMatch(/https?:|\d+\.\d+\.\d+\.\d+/);
     }
     expect(imageFailureMessage("cod-necunoscut")).toBe("descărcare eșuată");
+  });
+});
+
+describe("importul obișnuit cu cele trei coloane de poze", () => {
+  const headers = [
+    "SKU",
+    "Titlu",
+    "Preț",
+    "Poza principală (link)",
+    "Poza 2 (link)",
+    "Poza 3 (link)",
+  ];
+  const columns = ["sku", "title", "price", "imageMain", "image2", "image3"];
+  const file = (rows: string[][]) => toCsv([headers, ...rows]);
+
+  async function checkGeneric(
+    service: ReturnType<typeof createProductImportService>,
+    subject: Subject,
+    rows: string[][],
+  ) {
+    const analysis = await service.register(subject, { bytes: file(rows), fileName: "p.csv" });
+    expect(analysis.columns.map((c) => c.field)).toEqual(columns);
+    return service.validate(subject, { importId: analysis.importId, columns });
+  }
+
+  it("verificare fără rețea, apoi pozele ajung pe produs în ordinea coloanelor; linkul rău doar se raportează", async () => {
+    await withImages(async ({ tx, world, queued, service, importer, as, page }) => {
+      const owner = await as("owner");
+      page("/poze/principala.png", await png(200, 10, 10));
+      page("/poze/lateral.png", await png(10, 200, 10));
+      const rows = [
+        [
+          "SIMPLU-1",
+          "Pompă",
+          "100",
+          url("principala"),
+          "https://alt-domeniu.invalid/x.png",
+          url("lateral"),
+        ],
+        ["SIMPLU-2", "Filtru", "50", "", "", ""],
+      ];
+      const validation = await checkGeneric(service, owner, rows);
+      expect(world.net.resolves + world.net.connects).toBe(0);
+      expect(validation.report.counts).toMatchObject({ new: 2, errors: 0 });
+      expect(validation.report.images?.stats).toMatchObject({
+        total: 3,
+        accepted: 2,
+        rejected: 1,
+      });
+      expect(validation.report.images?.issues).toEqual([
+        { row: 2, sku: "SIMPLU-1", host: "alt-domeniu.invalid", message: "domeniu nepermis" },
+      ]);
+
+      await apply(service, owner, validation);
+      expect(queued).toEqual([validation.importId]);
+      await importer.run(validation.importId);
+      const first = await mediaOf(tx, "SIMPLU-1");
+      expect(first.links.map((l) => l.media.status)).toEqual(["ready", "ready"]);
+      expect(first.links.map((l) => l.media.sourceHash)).toEqual(
+        [url("principala"), url("lateral")].map((u) =>
+          createHash("sha256").update(u).digest("hex"),
+        ),
+      );
+      expect((await mediaOf(tx, "SIMPLU-2")).links).toEqual([]);
+
+      // a doua oară, aceleași linkuri: nimic de adus, nimic de aplicat
+      const again = await checkGeneric(service, owner, rows.slice(0, 1));
+      expect(again.report.images?.stats).toMatchObject({ accepted: 2, alreadyAttached: 2 });
+      await expect(apply(service, owner, again)).rejects.toMatchObject({
+        code: "IMPORT_NOTHING_TO_APPLY",
+      });
+
+      // produs neschimbat cu o poză nouă: se poate aplica și se adaugă la sfârșit
+      page("/poze/detaliu.png", await png(10, 10, 200));
+      const more = await checkGeneric(service, owner, [
+        ["SIMPLU-1", "Pompă", "100", "", "", url("detaliu")],
+      ]);
+      expect(more.report.counts).toMatchObject({ unchanged: 1 });
+      await apply(service, owner, more);
+      await importer.run(more.importId);
+      expect((await mediaOf(tx, "SIMPLU-1")).links).toHaveLength(3);
+    });
+  });
+
+  it("fără drept asupra bibliotecii media: produsele se importă, pozele nu, cu mențiune", async () => {
+    await withImages(async ({ tx, world, queued, service, as }) => {
+      await createRoleWithoutMediaWrite(tx);
+      const subject = await as(NO_MEDIA_ROLE);
+      const validation = await checkGeneric(service, subject, [
+        ["SIMPLU-3", "Robinet", "10", url("principala"), "", ""],
+      ]);
+      expect(validation.report.fileWarnings.join(" ")).toContain("bibliotecii media");
+      await apply(service, subject, validation);
+      expect(queued).toEqual([]);
+      expect(world.net.connects).toBe(0);
+      expect((await mediaOf(tx, "SIMPLU-3")).links).toEqual([]);
+    });
   });
 });

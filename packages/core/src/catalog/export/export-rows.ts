@@ -139,6 +139,10 @@ export function productRows(
 ): ExportRow[] {
   return product.variants.map((variant): ExportRow => {
     const byKey: Record<ImportFieldKey, ExportCell> = {
+      // pozele nu se exportă ca linkuri: celula goală, la reimport, le lasă neschimbate
+      imageMain: text(null),
+      image2: text(null),
+      image3: text(null),
       sku: text(variant.sku),
       title: text(product.title),
       subtitle: text(product.subtitle),

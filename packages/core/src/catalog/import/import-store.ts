@@ -9,7 +9,12 @@ import {
 } from "./import-plan";
 import type { ExistingSale } from "./import-sale";
 import type { ImportFormat } from "./import-file";
-import type { WooPlanExtras, WooOptions, WooReportSection } from "./woo/woo-types";
+import type {
+  WooPlanExtras,
+  WooOptions,
+  ImportImagesSection,
+  WooReportSection,
+} from "./woo/woo-types";
 import { createImageTaskStore, type ImageTaskStore } from "./woo/image-store";
 import { createWooQueries, type WooLookups, type WooQueries } from "./woo/woo-store";
 import type { WooSnapshot } from "./woo/woo-plan";
@@ -39,6 +44,8 @@ export interface ImportReport {
   truncated: boolean;
   /** Doar la profilul WooCommerce: ce se creează, statistici, coloane ignorate. */
   woo?: WooReportSection;
+  /** Importul obișnuit cu coloane de poze (la WooCommerce stau în `woo.images`). */
+  images?: ImportImagesSection;
 }
 
 export const REPORT_ENTRY_LIMIT = 2000;

@@ -28,6 +28,7 @@ test.beforeAll(async ({ request, baseURL }) => {
 test.afterAll(async () => {
   await setE2eSettings({ "auth.trustedProxyHops": 1 });
   await clearE2eSettings(["auth.adminInviteRetentionDays", "auth.loginMaxAttempts"]);
+  await clearE2eSettings(["imageImport.allowedHosts"]);
 });
 
 const field = (page: Page, key: string) => page.locator(`[data-setting="${key}"]`);
@@ -83,6 +84,31 @@ test("o limită de încercări nu poate fi 0: mesaj, focus pe câmp, nimic salva
   ).toBeVisible();
   await expect(field(page, "auth.loginMaxAttempts")).toBeFocused();
   expect(await readE2eSetting("auth.loginMaxAttempts")).toEqual(before);
+});
+
+test("domeniile permise pentru poze se editează aici: cel greșit e numit, cele bune se normalizează", async ({
+  page,
+}) => {
+  await clearE2eSettings(["imageImport.allowedHosts"]);
+  await login(page, owner, PATH);
+  const hosts = field(page, "imageImport.allowedHosts");
+  await expect(hosts).toHaveValue("");
+
+  await hosts.fill("cdn.exemplu.ro\nhttps://alt.exemplu.ro");
+  await save(page).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Nu sunt nume de domeniu: https://alt.exemplu.ro." }),
+  ).toBeVisible();
+  await expect(hosts).toBeFocused();
+  expect(await readE2eSetting("imageImport.allowedHosts")).toBeFalsy();
+
+  await hosts.fill("CDN.exemplu.ro\nmagazin-vechi.exemplu.ro");
+  await save(page).click();
+  await expect(saved(page)).toBeVisible();
+  expect(await readE2eSetting("imageImport.allowedHosts")).toEqual([
+    "cdn.exemplu.ro",
+    "magazin-vechi.exemplu.ro",
+  ]);
 });
 
 test("Admin, fără permisiunea nouă: nu vede intrarea și nu deschide ecranul", async ({ page }) => {

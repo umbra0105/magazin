@@ -22,7 +22,8 @@ const GENERAL_NOTES: readonly string[] = [
   "Se modifică DOAR coloanele pe care le mapezi. O celulă goală lasă valoarea neschimbată.",
   `Pentru a șterge o valoare, scrie ${CLEAR_MARKER} (o liniuță singură) în celulă; merge doar la câmpurile marcate „se poate șterge”.`,
   "Produsele arhivate sau din coșul de gunoi nu se actualizează: apar în raport ca „ignorate”.",
-  "Imaginile nu se importă din acest fișier. Prețul de achiziție nu se importă niciodată.",
+  "Pozele: cel mult trei linkuri https pe rând (principală și două secundare), doar de pe domeniile permise (Setări → Securitate). Se descarcă în fundal, după aplicare. Un link respins nu oprește importul: apare în raport. Pozele existente ale produsului nu se șterg (cele noi se adaugă la sfârșit).",
+  "Prețul de achiziție nu se importă niciodată.",
   "Mai întâi se face o verificare (fără nicio modificare), apoi aplici importul.",
 ];
 

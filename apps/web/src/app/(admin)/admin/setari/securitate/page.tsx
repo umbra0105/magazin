@@ -20,13 +20,16 @@ export const dynamic = "force-dynamic";
 export default async function SecuritySettingsPage() {
   await requireAdmin({ permission: "settings.security.write" });
   const settings = getSettings();
-  const [auth, imports] = await Promise.all([
+  const [auth, imports, images] = await Promise.all([
     settings.getGroup("auth"),
     settings.getGroup("import"),
+    // ca la import: citită fără cache, ca ecranul să arate exact ce se aplică
+    settings.getGroupUncached("imageImport"),
   ]);
   const stored: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(auth)) stored[`auth.${name}`] = value;
   for (const [name, value] of Object.entries(imports)) stored[`import.${name}`] = value;
+  stored["imageImport.allowedHosts"] = images.allowedHosts;
 
   const sections = SECURITY_SCREEN_SECTIONS.map((section) => ({
     id: section.id,
