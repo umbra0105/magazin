@@ -1,4 +1,5 @@
 import type { Readable } from "node:stream";
+import { deflateSync } from "node:zlib";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import type {
@@ -39,6 +40,33 @@ const pdf = (extra = ""): Buffer =>
     `%PDF-1.7\n1 0 obj\n<< /Type /Catalog ${extra} >>\nendobj\ntrailer\n%%EOF\n`,
     "latin1",
   );
+
+/** Un PDF cu un flux de obiecte (`/ObjStm`), cum scriu programele moderne: obiectele stau comprimate, nu la vedere. */
+function objStmPdf(
+  objects: readonly string[],
+  options: { dictionary?: string; trailer?: string; raw?: Buffer; catalog?: string } = {},
+): Buffer {
+  let offset = 0;
+  const pairs = objects.map((body, index) => {
+    const pair = `${10 + index} ${offset}`;
+    offset += body.length + 1;
+    return pair;
+  });
+  const header = `${pairs.join(" ")} `;
+  const content = Buffer.from(header + objects.map((body) => `${body} `).join(""), "latin1");
+  const data = options.raw ?? deflateSync(content);
+  const dictionary =
+    options.dictionary ??
+    `<< /Type /ObjStm /N ${objects.length} /First ${header.length} /Filter /FlateDecode /Length ${data.length} >>`;
+  return Buffer.concat([
+    Buffer.from(
+      `%PDF-1.7\n1 0 obj\n<< /Type /Catalog ${options.catalog ?? ""} >>\nendobj\n2 0 obj\n${dictionary}\nstream\n`,
+      "latin1",
+    ),
+    data,
+    Buffer.from(`\nendstream\nendobj\ntrailer\n<< ${options.trailer ?? ""} >>\n%%EOF\n`, "latin1"),
+  ]);
+}
 
 async function png(): Promise<Buffer> {
   return sharp({
@@ -228,6 +256,102 @@ describe("detecția PDF și a conținutului activ", () => {
       findPdfActiveContent(pdf("/OpenAction [ 0 /Fit ] /JSX /Launcher /EmbeddedFilesX")),
     ).toEqual([]);
     expect(findPdfActiveContent(pdf("/Title (Manual JavaScript pentru începători)"))).toEqual([]);
+  });
+
+  it.each([
+    ["/OpenAction << /S /Named /N /Print >>", "OpenAction"],
+    ["/OpenAction 9 0 R", "OpenAction"],
+    ["/AA << /O 5 0 R >>", "AA"],
+    ["/AA 7 0 R", "AA"],
+    ["/A << /S /URI /URI (https://exemplu.test/x) >>", "URI"],
+    ["/A << /URI <68747470> >>", "URI"],
+    ["/A << /S /SubmitForm /F (https://exemplu.test) >>", "SubmitForm"],
+    ["/A << /S /GoToR /F (alt.pdf) >>", "GoToR"],
+    ["/A << /S /ImportData /F (date.fdf) >>", "ImportData"],
+    ["/A << /S /Go#54oR /F (alt.pdf) >>", "GoToR"],
+  ])("C-26: %s e conținut activ", (extra, marker) => {
+    expect(findPdfActiveContent(pdf(extra))).toContain(marker);
+  });
+
+  it("C-26: deschiderea la o pagină anume nu e acțiune (destinație, inline sau indirectă, ori /GoTo)", () => {
+    for (const extra of [
+      "/OpenAction [ 3 0 R /XYZ null null 0 ]",
+      "/OpenAction << /S /GoTo /D [ 3 0 R /Fit ] >>",
+    ]) {
+      expect(findPdfActiveContent(pdf(extra)), extra).toEqual([]);
+    }
+    const indirect = Buffer.from(
+      "%PDF-1.7\n1 0 obj\n<< /Type /Catalog /OpenAction 4 0 R >>\nendobj\n4 0 obj\n[ 3 0 R /Fit ]\nendobj\n%%EOF\n",
+      "latin1",
+    );
+    expect(findPdfActiveContent(indirect)).toEqual([]);
+  });
+
+  it("C-26: octeți întâmplători dintr-un flux comprimat care seamănă cu nume scurte nu sunt conținut activ", () => {
+    expect(findPdfActiveContent(pdf("/AA& /URI) /AAx"))).toEqual([]);
+  });
+
+  it("C-26: vede conținutul activ ascuns într-un flux de obiecte comprimat", () => {
+    for (const [body, marker] of [
+      ["<< /S /JavaScript /JS (x) >>", "JavaScript"],
+      ["<< /S /Launch /F (cmd.exe) >>", "Launch"],
+      ["<< /AA << /O 5 0 R >> >>", "AA"],
+      ["<< /S /J#61vaScript >>", "JavaScript"],
+    ] as const) {
+      const file = objStmPdf(["<< /Type /Pages >>", body]);
+      expect(file.toString("latin1")).not.toContain("JavaScript");
+      expect(findPdfActiveContent(file), body).toContain(marker);
+    }
+  });
+
+  it("C-26: un PDF modern, cu flux de obiecte fără nimic activ, trece; la fel o destinație din flux", () => {
+    expect(findPdfActiveContent(objStmPdf(["<< /Type /Pages /Count 1 >>"]))).toEqual([]);
+    expect(
+      findPdfActiveContent(objStmPdf(["[ 3 0 R /Fit ]"], { catalog: "/OpenAction 10 0 R" })),
+    ).toEqual([]);
+    expect(
+      findPdfActiveContent(
+        objStmPdf(["<< /S /GoTo /D (p1) >>"], { catalog: "/OpenAction 10 0 R" }),
+      ),
+    ).toEqual([]);
+    expect(
+      findPdfActiveContent(
+        objStmPdf(["<< /S /Named /N /Print >>"], { catalog: "/OpenAction 10 0 R" }),
+      ),
+    ).toEqual(["OpenAction"]);
+  });
+
+  it("C-26: un flux de obiecte care nu se poate citi e refuzat (criptat, alt filtru, stricat sau uriaș)", () => {
+    const cases: Buffer[] = [
+      // date care nu se decomprimă (de exemplu criptate)
+      objStmPdf(["<< >>"], {
+        raw: Buffer.from("nu e zlib deloc", "latin1"),
+        trailer: "/Encrypt 8 0 R",
+      }),
+      // filtru pe care nu îl citim
+      objStmPdf(["<< >>"], {
+        dictionary: "<< /Type /ObjStm /N 1 /First 5 /Filter /LZWDecode /Length 15 >>",
+      }),
+      // predictor: conținutul ar fi altul decât cel citit
+      objStmPdf(["<< >>"], {
+        dictionary:
+          "<< /Type /ObjStm /N 1 /First 5 /Filter /FlateDecode /DecodeParms << /Predictor 12 >> /Length 15 >>",
+      }),
+      // se umflă peste plafon
+      objStmPdf([`(${"a".repeat(30 * 1024 * 1024)})`]),
+      // declarat, dar fără flux
+      pdf("/Type /ObjStm"),
+    ];
+    for (const file of cases) expect(findPdfActiveContent(file)).toContain("ObjStm");
+  });
+
+  it("C-26: un flux de obiecte necomprimat e citit ca atare", () => {
+    const body = "10 0 << /S /Launch >>";
+    const file = objStmPdf([], {
+      raw: Buffer.from(body, "latin1"),
+      dictionary: `<< /Type /ObjStm /N 1 /First 5 /Length ${body.length} >>`,
+    });
+    expect(findPdfActiveContent(file)).toContain("Launch");
   });
 });
 

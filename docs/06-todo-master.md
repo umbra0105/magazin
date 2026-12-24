@@ -873,8 +873,8 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 **Blocul A — securitate**
 - [x] A1 (C-42) Limita de încercări de parolă dintr-o sesiune deschisă (2FA «Configurează» și «Generează coduri noi», `change-password`, C-42) _(dovedit: integrare pe Postgres și Redis reale, 9 teste, 8 roșii înainte; 5 mutanți uciși; verificarea manuală amânată)_
 - [x] A2 Retragerea accesului în timpul unei cereri: drepturile recitite din bază, în tranzacție, la scrierile sensibile _(dovedit: integrare cu date comise, 10 cazuri, din care 6 picau pe codul fără pază; 6 mutanți uciși din 6)_
-- [~] A3 (C-26) Filtrul de conținut activ din PDF
-- [ ] A4 (C-38) Audit pentru resetarea și schimbarea parolei și pentru conectare
+- [x] A3 (C-26) Filtrul de conținut activ din PDF _(dovedit: teste întâi, 13 roșii; marcaje noi, fluxurile `/ObjStm` despachetate și verificate, un flux necitit refuză fișierul; 8 mutanți uciși din 8)_
+- [~] A4 (C-38) Audit pentru resetarea și schimbarea parolei și pentru conectare
 - [ ] A5 Cele 12 locuri cu risc real din inventarul `instanceof` și reexaminarea celor 3 teoretice
 
 **Blocul B — magazin și admin**
@@ -903,7 +903,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] **«La comandă»:** produs fără stoc, ales pe produs, plătit doar cu cardul sau prin transfer
 - [ ] **Asigurarea coletului la AWB:** bifă în admin, implicit OPRITĂ (decizia utilizatorului, 2026-12-23; azi valoarea comenzii pleacă drept asigurare la fiecare AWB)
 _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorului, 2026-12-23); fontul local rămâne la faza de vânzare:_
-- [ ] (C-26) Filtrul de conținut activ din PDF nu vede obiecte comprimate (`/ObjStm`) și lasă `/OpenAction`, `/URI`, `/SubmitForm`, `/AA`, `/GoToR`, `/ImportData`: adaugă marcajele și respinge `/ObjStm` cu conținut activ. Fișierele se servesc doar ca `attachment` cu `nosniff` și CSP `sandbox` (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
+- [x] _(făcut în `reparatii`, A3)_ (C-26) Filtrul de conținut activ din PDF nu vede obiecte comprimate (`/ObjStm`) și lasă `/OpenAction`, `/URI`, `/SubmitForm`, `/AA`, `/GoToR`, `/ImportData`: adaugă marcajele și respinge `/ObjStm` cu conținut activ. Fișierele se servesc doar ca `attachment` cu `nosniff` și CSP `sandbox` (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
 - [ ] (C-38) Audit pentru resetarea/schimbarea parolei și conectare; mascarea `auth.*Password*` păstrează diferența (nu «[ascuns]» la ambele valori); `documents.reorder`, încărcarea/anularea importului și scripturile CLI nu lasă urmă — rezolvat odată cu auditul în aceeași tranzacție (outbox) de mai jos (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
 - [x] _(făcut în `reparatii`, A2)_ ⚠️ **Retragerea accesului în timpul unei cereri, ÎNAINTE de lansare** (mini-faza utilizatori-roluri; atinge criteriul S1 (c) «cerere în curs»; amânat prin decizia utilizatorului, 2026-12-07): o acțiune de admin trecută deja de verificarea permisiunii se poate termina după «Retrage accesul» (următoarele sunt refuzate; scrierile pe conturi și roluri recitesc drepturile sub blocare). Dedus din cod, nereprodus cu test. De făcut într-o mini-fază proprie: drepturile recitite din bază, în tranzacție, la scrierile sensibile (bani, plăți, prețuri), cu test care pică întâi
 - [x] ⚠️ **Mini-fază dedicată pentru curieri, ÎNAINTE de activarea oricărui curier real** (risc S3 deschis din Faza 16d, `docs/FINISAJE.md`; vezi «Mini-fază `curieri`»): refuzul unui colet se recunoaște după clasa erorii, iar copiile separate ale claselor din build-ul de producție l-ar putea pierde și ar oferi transport mai ieftin (probat în test: 30,00 lei în loc de 350,00 lei). Decizia utilizatorului, 2026-12-14: transportul se repară complet (refuz, întrerupător, AWB în masă), iar restul locurilor din proiect care recunosc erorile după clasă doar se inventariază _(gata: PR #57, `f612cb0`; confirmat de utilizator la 2026-12-14)_

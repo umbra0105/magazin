@@ -111,7 +111,7 @@ Legendă: **reparată** = test care pica înainte + remediere în commit separat
 | C-22 | reparată (documentație) | `20fd689` | `products.archive` rămâne rezervată; docs aliniate la ce se aplică (arhivarea și purge cer `products.write`); **permisiunile nu s-au schimbat** |
 | C-23 | reparată | `203741c` | Jobul de import folosește `can()` |
 | C-24…C-25 | datorie | Faza 20 (curățare) | Gardă de coș pe scrierile la variantă; istoric de exporturi fără actorii altora |
-| C-26 | datorie | Faza 21 | Filtrul PDF pentru conținut activ (`/ObjStm`, `/OpenAction`…) |
+| C-26 | reparată | Faza 22 `reparatii` | Marcajele lipsă și fluxurile `/ObjStm` despachetate; un flux necitit refuză fișierul. `/URI` (linkuri) e refuzat, ca în constatare; destinația de deschidere (`/OpenAction [..]`, `/GoTo`) trece |
 | C-27…C-33 | datorie | Faza 20 (curățare) | `error.message` în raport; `validate`/`cancel` condiționate; test AST de rețea; index `lower(sku)`; `isDefault` în `updateVariant`; `mapDbError`; timeout-uri de pool |
 | C-34 | reparată | `c23cfbd` | Relațiile imbricate șterse în timpul citirii nu mai dau `TypeError` |
 | C-35 | datorie | Faza 7 | «Mută mai sus» cu index absolut: doar propunere (`beforeId`/`afterId`), după ce stabilești semantica. **Dovadă măsurată (2026-10-21):** 13 din 14 eșecuri intermitente ale testului E2E «Owner…» au ca cauză acest index (vezi PROGRESS); testul a fost mutat pe frați proprii |

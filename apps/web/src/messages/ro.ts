@@ -2781,7 +2781,7 @@ export const ro = {
           heading: "Documente",
           help: "Fișe tehnice, manuale, declarații de conformitate, etichete energetice. Se păstrează privat și se descarcă prin linkuri cu expirare scurtă; nu intră în biblioteca media.",
           accepted: (mb: number) =>
-            `PDF, PNG, JPEG sau WebP, cel mult ${mb} MB. Tipul se verifică din conținut, nu din extensie. PDF-urile cu JavaScript sau fișiere atașate sunt refuzate.`,
+            `PDF, PNG, JPEG sau WebP, cel mult ${mb} MB. Tipul se verifică din conținut, nu din extensie. PDF-urile cu scripturi, fișiere atașate, acțiuni automate sau linkuri sunt refuzate.`,
           upload: "Încarcă document",
           file: "Fișier",
           type: "Tip de document",
@@ -2831,7 +2831,7 @@ export const ro = {
             DOCUMENT_TYPE_UNSUPPORTED:
               "Tipul fișierului nu este acceptat. Poți încărca PDF, PNG, JPEG sau WebP (tipul se verifică din conținut, nu din extensie).",
             DOCUMENT_ACTIVE_CONTENT:
-              "PDF-ul conține elemente active (JavaScript, fișiere atașate sau acțiuni de lansare) și nu poate fi încărcat. Deschide-l într-un cititor PDF, alege „Tipărește” → „Salvează ca PDF”, apoi încarcă fișierul nou.",
+              "PDF-ul conține elemente active (scripturi, fișiere atașate, acțiuni automate sau linkuri) ori părți care nu pot fi verificate și nu poate fi încărcat. Deschide-l într-un cititor PDF, alege „Tipărește” → „Salvează ca PDF”, apoi încarcă fișierul nou.",
             DOCUMENT_CORRUPT: "Fișierul nu poate fi citit. Încearcă un alt fișier.",
             DOCUMENT_LIMIT: "Un produs poate avea cel mult 50 de documente.",
             DOCUMENT_NOT_FOUND: "Documentul nu mai există. Reîncarcă pagina.",

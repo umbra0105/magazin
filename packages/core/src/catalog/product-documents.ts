@@ -10,6 +10,7 @@ import { sanitizeImage } from "../media/image";
 import { assertCan, type PermissionSubject } from "../rbac/can";
 import { CATALOG_TAG, CatalogError, productCacheTags } from "./catalog-support";
 import { PRODUCT_DOCUMENT_TYPES, type ProductDocumentType } from "./constants";
+import { findPdfActiveContent } from "./pdf-active-content";
 import { ProductUpdateGuard } from "./product-write";
 
 /**
@@ -20,11 +21,10 @@ import { ProductUpdateGuard } from "./product-write";
  * Garanții (toate verificate de teste):
  * - **tipul vine din octeți**, nu din extensie sau `Content-Type`: PDF (`%PDF-` la început) sau
  *   PNG/JPEG/WebP (cu `file-type`, apoi re-codificate fără EXIF, ca la biblioteca media);
- * - **PDF cu conținut activ se refuză** (`/JavaScript`, `/JS`, `/Launch`, `/EmbeddedFile`,
- *   `/RichMedia`, `/XFA`). Detectarea e PARȚIALĂ: caută marcajele în structura brută (inclusiv cu
- *   nume ofuscate prin `#xx`), dar nu vede marcajele din fluxuri comprimate. Sanitizarea completă
- *   (rescriere cu qpdf/ghostscript) e datorie notată; până atunci nimic nu execută PDF-ul: se
- *   servește doar ca descărcare (`attachment`, `nosniff`, CSP `sandbox`);
+ * - **PDF cu conținut activ se refuză** (scripturi, lansări, fișiere atașate, acțiuni la deschidere, linkuri, trimiteri de
+ *   formulare; vezi `pdf-active-content`), inclusiv din fluxurile de obiecte comprimate (`/ObjStm`); un flux pe care nu îl
+ *   putem citi refuză fișierul. Nu e o sanitizare (rescrierea cu qpdf/ghostscript e datorie notată): PDF-ul se servește
+ *   oricum doar ca descărcare (`attachment`, `nosniff`, CSP `sandbox`);
  * - **fără orfani:** la eroare după scrierea fișierului, fișierul se șterge; la ștergere/înlocuire,
  *   rândul din bază e sursa adevărului, iar fișierul vechi se șterge după aceea. Un obiect rămas
  *   totuși fără rând (cădere între pași, storage indisponibil) îl găsește `sweepOrphanDocuments`;
@@ -74,32 +74,10 @@ export function isDocumentError(error: unknown): error is DocumentError {
 
 const PDF_MAGIC = Buffer.from("%PDF-", "latin1");
 
-/** Markerii de conținut activ dintr-un PDF. Numele sunt normalizate (fără `#xx`) înainte de căutare. */
-const ACTIVE_MARKERS: readonly { name: string; pattern: RegExp }[] = [
-  { name: "JavaScript", pattern: /\/JavaScript(?![A-Za-z0-9])/ },
-  { name: "JS", pattern: /\/JS(?![A-Za-z0-9])/ },
-  { name: "Launch", pattern: /\/Launch(?![A-Za-z0-9])/ },
-  { name: "EmbeddedFile", pattern: /\/EmbeddedFiles?(?![A-Za-z0-9])/ },
-  { name: "RichMedia", pattern: /\/RichMedia(?![A-Za-z0-9])/ },
-  { name: "XFA", pattern: /\/XFA(?![A-Za-z0-9])/ },
-];
+export { findPdfActiveContent };
 
 export function isPdf(bytes: Buffer): boolean {
   return bytes.length >= PDF_MAGIC.length && bytes.subarray(0, PDF_MAGIC.length).equals(PDF_MAGIC);
-}
-
-/**
- * Marcajele de conținut activ găsite în structura BRUTĂ a unui PDF (listă goală = nimic găsit; NU
- * înseamnă „curat”: marcajele din fluxuri comprimate nu se văd fără un parser PDF).
- */
-export function findPdfActiveContent(bytes: Buffer): string[] {
-  // `latin1` păstrează 1 octet = 1 caracter; `#xx` din nume (ofuscare, ex. `/J#61vaScript`) se decodează.
-  const text = bytes
-    .toString("latin1")
-    .replace(/#([0-9a-fA-F]{2})/g, (_, hex: string) =>
-      String.fromCharCode(Number.parseInt(hex, 16)),
-    );
-  return ACTIVE_MARKERS.filter((m) => m.pattern.test(text)).map((m) => m.name);
 }
 
 export interface DocumentRecord {
@@ -265,7 +243,7 @@ export class ProductDocumentsService {
       if (markers.length > 0) {
         throw new DocumentError(
           "DOCUMENT_ACTIVE_CONTENT",
-          "PDF-ul conține elemente active (JavaScript, fișiere atașate sau acțiuni de lansare) și nu poate fi încărcat. " +
+          "PDF-ul conține elemente active (scripturi, fișiere atașate, acțiuni automate sau linkuri) ori părți care nu pot fi verificate și nu poate fi încărcat. " +
             "Deschide-l într-un cititor PDF, alege „Tipărește” → „Salvează ca PDF”, apoi încarcă fișierul nou.",
           { markers },
         );
