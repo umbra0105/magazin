@@ -121,7 +121,7 @@ Legendă: **reparată** = test care pica înainte + remediere în commit separat
 | C-39 | datorie | Faza 20 (curățare) | Emailul e validat în hook (C-07); `name`/`image` rămân de limitat |
 | C-40 | reparată | `93a1384`, `979b2ae` | 20/h pe adresă, 5/h pe email, IPv6 /64, contoare separate la resetare și retrimitere; setări în registru (fără UI de administrare încă) |
 | C-41 | datorie | Faza 18 | `settings.security.write`, când apare UI-ul de setări |
-| C-42 | datorie | Faza 20 (curățare) | Tokenuri de resetare anterioare; limitare la `change-password` |
+| C-42 | **parțial** | Faza 22 `reparatii` | Limită la parola cerută din sesiune (`change-password`, 2FA). **Datorie:** tokenurile de resetare anterioare rămân valide până la expirare |
 | C-43 | datorie | Faza 7 | Slugul produsului: istoric/redirecționări înainte de storefront |
 | C-44 | datorie | Faza 20 (curățare) | CHECK pereche cost/dată, limite, `ILIKE`, OFFSET |
 | C-45 | datorie | Faza 20 (curățare) | Descrierile rolurilor, teste mai strânse |

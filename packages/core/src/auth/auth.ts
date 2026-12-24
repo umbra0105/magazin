@@ -7,6 +7,7 @@ import { RateLimitedError, type AuthGuard } from "./auth-guard";
 import { resolveClientIp } from "./client-ip";
 import { hashPassword, isPasswordWorkSaturated, verifyPassword } from "./password";
 import type { AuthSecondaryStorage } from "./redis-storage";
+import { SESSION_PASSWORD_CLOSED_PATHS, sessionPasswordPlugin } from "./session-password";
 import {
   TWO_FACTOR_CLOSED_PATHS,
   TWO_FACTOR_HASHING_PATHS,
@@ -53,6 +54,11 @@ export interface CreateAuthDeps {
   onLoginLock?: (data: {
     kind: "pair" | "ip" | "email_alert";
     email: string;
+    lockoutMinutes: number;
+  }) => Promise<void> | void;
+  /** Contul s-a blocat după prea multe parole greșite date dintr-o sesiune deschisă. Pentru audit. */
+  onSessionPasswordLock?: (data: {
+    userId: string;
     lockoutMinutes: number;
   }) => Promise<void> | void;
   /** Trimiterea emailurilor (coadă) se leagă în punctul de emailuri; până atunci lipsește. */
@@ -116,18 +122,25 @@ export function createAuth(deps: CreateAuthDeps) {
     verification: { storeIdentifier: "hashed" },
     // Pagina de eroare a Better Auth afișează (în dezvoltare) sau pune în adresă (în producție) text din cerere, pe
     // originea magazinului (C-20). Nu o folosim: erorile se afișează în formularele proprii.
-    disabledPaths: ["/error", ...TWO_FACTOR_CLOSED_PATHS],
-    plugins: twoFactorPlugins({
-      db: deps.db,
-      guard: deps.guard,
-      trustedProxyHops: settings.trustedProxyHops,
-      issuer: deps.totpIssuer ?? (async () => new URL(deps.appUrl).host),
-      isRequired: deps.isTwoFactorRequired ?? (async () => false),
-      onEvent: deps.onTwoFactorEvent ?? (() => undefined),
-      sendLockAlert: async (data) => {
-        await email?.sendTwoFactorLockAlert?.(data);
-      },
-    }),
+    disabledPaths: ["/error", ...TWO_FACTOR_CLOSED_PATHS, ...SESSION_PASSWORD_CLOSED_PATHS],
+    plugins: [
+      // primul: un cont blocat nu mai ajunge nici la verificarea codului de la dezactivare
+      sessionPasswordPlugin({
+        guard: deps.guard,
+        onLock: deps.onSessionPasswordLock ?? (() => undefined),
+      }),
+      ...twoFactorPlugins({
+        db: deps.db,
+        guard: deps.guard,
+        trustedProxyHops: settings.trustedProxyHops,
+        issuer: deps.totpIssuer ?? (async () => new URL(deps.appUrl).host),
+        isRequired: deps.isTwoFactorRequired ?? (async () => false),
+        onEvent: deps.onTwoFactorEvent ?? (() => undefined),
+        sendLockAlert: async (data) => {
+          await email?.sendTwoFactorLockAlert?.(data);
+        },
+      }),
+    ],
     // Sesiune refuzată implicit pentru un cont cu 2FA, pe orice cale care nu e în lista din `two-factor.ts`.
     databaseHooks: {
       session: {

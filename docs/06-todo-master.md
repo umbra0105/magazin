@@ -871,8 +871,8 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [x] `reparatii` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
 
 **Blocul A — securitate**
-- [ ] A1 (C-42) Limita de încercări de parolă dintr-o sesiune deschisă (2FA «Configurează» și «Generează coduri noi», `change-password`)
-- [ ] A2 Retragerea accesului în timpul unei cereri: drepturile recitite din bază, în tranzacție, la scrierile sensibile
+- [x] A1 (C-42) Limita de încercări de parolă dintr-o sesiune deschisă (2FA «Configurează» și «Generează coduri noi», `change-password`, C-42) _(dovedit: integrare pe Postgres și Redis reale, 9 teste, 8 roșii înainte; 5 mutanți uciși; verificarea manuală amânată)_
+- [~] A2 Retragerea accesului în timpul unei cereri: drepturile recitite din bază, în tranzacție, la scrierile sensibile
 - [ ] A3 (C-26) Filtrul de conținut activ din PDF
 - [ ] A4 (C-38) Audit pentru resetarea și schimbarea parolei și pentru conectare
 - [ ] A5 Cele 12 locuri cu risc real din inventarul `instanceof` și reexaminarea celor 3 teoretice
@@ -893,7 +893,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 ## FAZA 22 — Testare finală și lansare
 > **Planul din 2026-12-23:** Faza 22 = reparațiile în cod, DUPĂ Oblio și ÎNAINTE de Faza 21. Verificările care cer serverul real, conturi reale, avocatul sau contabilul au trecut la «Testul de 30 de zile» și «LIVE».
 
-- [ ] Limita de încercări de parolă dintr-o sesiune deja deschisă (FINISAJE: 2FA «Configurează» și «Generează coduri noi»; C-42, `change-password`)
+- [x] Limita de încercări de parolă dintr-o sesiune deja deschisă _(făcut în `reparatii`)_ (FINISAJE: 2FA «Configurează» și «Generează coduri noi»; C-42, `change-password`)
 - [ ] Istoricul de preț Omnibus (C-18, punctul din Faza 7)
 - [ ] Listele lungi de județ și localitate: cu căutare
 - [ ] Textele de admin ajunse în JavaScript-ul vitrinei

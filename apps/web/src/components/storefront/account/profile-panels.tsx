@@ -161,7 +161,12 @@ export function PasswordPanel({ minLength }: { minLength: number }) {
         setMessage(m.passwordChanged);
       } else {
         setMessage(
-          result.status === 400 || result.status === 401 ? m.passwordWrong : m.passwordFailed,
+          // prea multe parole greșite: se spune cât de așteptat, nu «încearcă din nou»
+          result.status === 429
+            ? getMessages().auth.common.rateLimited(result.retryAfterSeconds)
+            : result.status === 400 || result.status === 401
+              ? m.passwordWrong
+              : m.passwordFailed,
         );
       }
     } finally {
