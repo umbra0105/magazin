@@ -888,7 +888,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 **Blocul C — bani și reguli comerciale**
 - [x] C1 Firma neplătitoare de TVA (`company.isVatPayer`) _(dovedit: o singură funcție de cotă efectivă, folosită de coș, checkout, rapoarte și editorul de produs; aceleași sume de plată, TVA 0 pe comandă și linii, partenerul fără TVA adăugat; vitrina, comanda, oferta, contul și emailurile nu mai scriu TVA; Oblio primește numele separat al cotei 0% (fără el, documentul așteaptă); texte pentru prețul de achiziție și șablonul NIR; 7 mutanți uciși. Cu firma plătitoare nimic nu se schimbă: testele de paritate existente)_
 - [x] C2 (C-18) Omnibus: istoric zilnic de preț și «cel mai mic preț din ultimele 30 de zile» _(istoricul zilnic exista deja (jobul `price-history-snapshot`); acum, lângă prețul redus de pe pagină și card, apare cel mai mic preț din cele 30 de zile dinaintea reducerii; fără istoric, rândul lipsește; `catalog.showSalePricing` rămâne oprit; teste întâi roșii, mutanți)_
-- [ ] C3 Stoc: tamponul de siguranță, procedura de supravânzare, lista «înainte de lansare» adusă la zi pentru Oblio
+- [x] C3 Stoc: tamponul de siguranță, procedura de supravânzare, lista «înainte de lansare» adusă la zi pentru Oblio _(dovedit: buton «Tampon» pe rândul de stoc (`inventory.write`, audit), implicit 0, respectat deja la disponibil și rezervare; integrare întâi roșie, 7 mutanți uciși; procedura în `docs/PROCEDURA-SUPRAVANZARE.md`; ce ține de operare a trecut la testul de 30 de zile)_
 
 ## FAZA 22 — Testare finală și lansare
 > **Planul din 2026-12-23:** Faza 22 = reparațiile în cod, DUPĂ Oblio și ÎNAINTE de Faza 21. Verificările care cer serverul real, conturi reale, avocatul sau contabilul au trecut la «Testul de 30 de zile» și «LIVE».
@@ -908,16 +908,13 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] _(făcut în `reparatii`, A2)_ ⚠️ **Retragerea accesului în timpul unei cereri, ÎNAINTE de lansare** (mini-faza utilizatori-roluri; atinge criteriul S1 (c) «cerere în curs»; amânat prin decizia utilizatorului, 2026-12-07): o acțiune de admin trecută deja de verificarea permisiunii se poate termina după «Retrage accesul» (următoarele sunt refuzate; scrierile pe conturi și roluri recitesc drepturile sub blocare). Dedus din cod, nereprodus cu test. De făcut într-o mini-fază proprie: drepturile recitite din bază, în tranzacție, la scrierile sensibile (bani, plăți, prețuri), cu test care pică întâi
 - [x] ⚠️ **Mini-fază dedicată pentru curieri, ÎNAINTE de activarea oricărui curier real** (risc S3 deschis din Faza 16d, `docs/FINISAJE.md`; vezi «Mini-fază `curieri`»): refuzul unui colet se recunoaște după clasa erorii, iar copiile separate ale claselor din build-ul de producție l-ar putea pierde și ar oferi transport mai ieftin (probat în test: 30,00 lei în loc de 350,00 lei). Decizia utilizatorului, 2026-12-14: transportul se repară complet (refuz, întrerupător, AWB în masă), iar restul locurilor din proiect care recunosc erorile după clasă doar se inventariază _(gata: PR #57, `f612cb0`; confirmat de utilizator la 2026-12-14)_
 - [x] _(făcut în `reparatii`, A5)_ ⚠️ **Repararea celor 12 locuri cu risc real din inventarul `instanceof`** (mini-faza `curieri`, `docs/FINISAJE.md`, rândurile «Inventar 1»–«Inventar 5»), într-o mini-fază proprie înainte de lansare: coș (3), plata ofertei (3), acces digital (1), puncte și vouchere în admin (4), motivul din jurnalul notificărilor de plată (1). Tot atunci se reexaminează cele 3 cu risc teoretic și defectul adaptorului Sameday (token fără `expire_at`) _(2026-12-23: defectul Sameday nu mai există, adaptorul a fost scos)_
-- [ ] ⚠️ **Stoc — «înainte de lansare» (D1.5, din Faza 5, punctul 14).** Fără acestea stocul se îndepărtează de realitate:
-  - [ ] **Sincronizare regulată:** minim zilnică (la o oră fixă) până apare API-ul; **cineva anume e responsabil** (tu / contabilul) și există o listă de verificare
-  - [ ] **Indicatorul de prospețime** funcționează: bannerul «Sincronizare SmartBill» și cardul din Panou, avertisment după X ore (setarea `inventory.snapshotStaleHours`, implicit 24), alertă pe email când e «Neactualizat» (Faza 11)
-  - [ ] **SKU = cod SmartBill, verificat 100%** cu raportul de import (zero necunoscute la produsele active)
-  - [ ] **Tamponul de siguranță** pentru produsele cu stoc mic: decizi valoarea implicită și se adaugă setarea/ecranul (azi există doar coloana `safetyBuffer`)
-  - [ ] **Procedura de supravânzare** scrisă: contactezi clientul, oferi «la comandă» (D6) sau anulezi cu rambursare
-  - [ ] **Lista «comenzi confirmate fără factură»** există (Faza 13)
-  - [ ] **Inventariere fizică** periodică (cel puțin la început de sezon, februarie) și **raport săptămânal de diferențe** aplicație ↔ SmartBill (Faza 20)
-  - [ ] **Retururile și anulările** se fac prin storno în SmartBill; nu se adaugă stoc local manual (D13)
-  - [ ] **Test de realitate:** numărăm fizic 20 de produse și comparăm cu aplicația (unități, pași și resturi incluse)
+- [x] ⚠️ **Stoc — «înainte de lansare» (D1.5, din Faza 5, punctul 14), ce ține de cod** (adus la zi pentru Oblio în `reparatii`, C3):
+  - [x] **Sincronizarea cu Oblio** rulează singură, la intervalul din setări (implicit 15 minute), cu toată lista sau nimic
+  - [x] **Indicatorul de prospețime**: bannerul «Sincronizare Oblio», cardul din Panou și alerta pe email, după `inventory.snapshotStaleHours`
+  - [x] **Tamponul de siguranță**: se pune pe rândul de stoc, implicit 0
+  - [x] **Procedura de supravânzare**: `docs/PROCEDURA-SUPRAVANZARE.md`
+  - [x] **Lista «comenzi fără factură»** (Faza 13)
+  - _Ce ține de operare (responsabil numit, verificarea SKU = cod Oblio, inventarierea fizică, testul pe 20 de produse, retururile prin storno) e la «Testul de 30 de zile»._
 - [ ] E2E complet: guest cu ramburs · logat cu card sandbox · client partener cu discount · cu cupon · retur · admin creează produs → apare în storefront · AWB + factură
  unitare: pricing, TVA, promoții, discount de grup, transport, state machines, stoc
  de concurență și de idempotență
@@ -935,6 +932,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 Publicul poate comanda; toate funcțiile și grupurile de clienți pornite; Cloudflare gratuit. LIVE poate aluneca, testul rămâne de 30 de zile calendaristice. În paralel se lucrează la kiturile de temă, fără a le instala pe server în timpul testului.
 
 - [ ] Search Console, Analytics și Merchant
+- [ ] ⚠️ **Stoc, operare (din D1.5):** cine răspunde de sincronizarea cu Oblio; raportul de sincronizare fără coduri necunoscute la produsele active (SKU = cod Oblio); inventariere fizică periodică (cel puțin la început de sezon) și raportul de diferențe; retururile și anulările prin storno, fără stoc adăugat de mână; numărăm fizic 20 de produse și comparăm cu aplicația
 - [ ] Lista de verificare adaptată pentru server (inclusiv verificările manuale amânate)
 - [ ] Verificare pe iOS Safari, Android Chrome și desktop
 - [ ] **Comandă reală** cu card real → livrare → retur → rambursare

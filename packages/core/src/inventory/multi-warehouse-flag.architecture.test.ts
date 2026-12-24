@@ -266,6 +266,7 @@ describe("Stoc cu mai multe depozite (13d): selectorul și transferul sunt ascun
     expect(exported.map((m) => m[1])).toEqual([
       "adjustStock",
       "setLowStockThreshold",
+      "setSafetyBuffer",
       "transferStock",
     ]);
     for (const [, name, permission] of exported) expect(permission, name).toBe("inventory.write");

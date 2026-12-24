@@ -1829,6 +1829,31 @@ export const ro = {
         manageHint: "Pornește gestionarea stocului din editorul produsului.",
         digitalHint: "Fără stoc",
         remainderNone: "—",
+        buffer: (quantity: string) => `tampon ${quantity}`,
+      },
+      buffer: {
+        button: "Tampon",
+        aria: (name: string) => `Setează tamponul de siguranță: ${name}`,
+        title: (name: string) => `Tampon de siguranță: ${name}`,
+        label: (unit: string) => `Tampon de siguranță (${unit})`,
+        help: "Cantitatea ținută deoparte: magazinul online nu o vinde (disponibil = fizic − angajat − rezervat − tampon). Gol sau 0 = fără tampon. Comenzile deja plasate nu se schimbă.",
+        save: "Salvează",
+        saving: "Se salvează…",
+        cancel: "Renunță",
+        close: "Închide",
+        saved: (name: string, quantity: string) => `Tamponul pentru ${name} este acum ${quantity}.`,
+        unchanged: "Tamponul era deja acesta; nimic nu s-a schimbat.",
+        errors: {
+          STOCK_BUFFER_INVALID:
+            "Scrie o cantitate de cel puțin 0 (de exemplu 2 sau 1,5), sau lasă gol.",
+          STOCK_ADJUSTMENT_PRECISION: "Cantitatea are mai multe zecimale decât permite unitatea.",
+          STOCK_NOT_MANAGED:
+            "Produsul nu are stoc gestionat: pornește gestionarea stocului înainte să setezi tamponul.",
+          STOCK_VARIANT_NOT_FOUND: "Varianta nu mai există.",
+          STOCK_NO_WAREHOUSE: "Depozitul nu există.",
+          AUTH_FORBIDDEN: "Nu ai permisiunea să modifici stocul.",
+          generic: "Tamponul nu a putut fi salvat. Încearcă din nou.",
+        },
       },
       total: {
         label: "Total produs",

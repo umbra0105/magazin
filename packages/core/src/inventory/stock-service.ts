@@ -142,6 +142,19 @@ export interface SetLowStockStepsResult {
 
 export type AdjustmentWarning = "effective_before_snapshot" | "below_commitments";
 
+export interface SetSafetyBufferInput {
+  variantId: string;
+  warehouseId?: string;
+  quantity: Quantity;
+}
+
+export interface SetSafetyBufferResult {
+  variantId: string;
+  warehouseId: string;
+  before: Quantity;
+  after: Quantity;
+}
+
 export interface AdjustPhysicalResult {
   variantId: string;
   warehouseId: string;
@@ -1258,6 +1271,78 @@ export class StockService {
           WHERE "variantId" = ${key.variantId} AND "warehouseId" = ${key.warehouseId}`);
       }
       return { variantId: key.variantId, warehouseId, before: row.lowStockSteps, after: steps };
+    });
+  }
+
+  /**
+   * «Tamponul de siguranță» al unei variante într-un depozit: cantitatea ținută deoparte, pe care vânzarea online nu o poate
+   * folosi (disponibil = fizic − angajat − rezervat − tampon). Nu mută cantități și nu scrie în registrul de mișcări; rezervările
+   * și angajările deja făcute rămân. Doar variante gestionate, în precizia unității; rândul se creează doar pentru o valoare
+   * nenulă și se blochează ca la orice altă operație.
+   */
+  async setSafetyBuffer(input: SetSafetyBufferInput): Promise<SetSafetyBufferResult> {
+    const { quantity } = input;
+    const now = this.now();
+    return this.atomic(async (tx) => {
+      const warehouseId = input.warehouseId ?? (await this.defaultWarehouseId(tx));
+      const key: ItemKey = { variantId: input.variantId, warehouseId };
+      const variant = await tx.productVariant.findUnique({
+        where: { id: key.variantId },
+        select: {
+          manageStock: true,
+          measureUnit: { select: { decimals: true } },
+          product: {
+            select: {
+              type: true,
+              manageStock: true,
+              measureUnit: { select: { decimals: true } },
+            },
+          },
+        },
+      });
+      if (!variant) {
+        throw new StockError("STOCK_VARIANT_NOT_FOUND", "Varianta nu există", {
+          variantId: key.variantId,
+        });
+      }
+      if (!isManagedVariant(variant)) {
+        throw new StockError(
+          "STOCK_NOT_MANAGED",
+          "Produsul nu are stoc gestionat: pornește gestionarea stocului înainte să setezi tamponul",
+          { variantId: key.variantId },
+        );
+      }
+      const { decimals } = effectiveMeasureUnit(variant.measureUnit, variant.product.measureUnit, {
+        decimals: 0,
+      });
+      if (!fitsUnitPrecision(quantity as bigint as QuantityDelta, decimals)) {
+        throw new StockError(
+          "STOCK_ADJUSTMENT_PRECISION",
+          decimals === 0
+            ? "Unitatea acestui produs nu are zecimale: introdu o cantitate întreagă"
+            : `Unitatea acestui produs are cel mult ${decimals} ${decimals === 1 ? "zecimală" : "zecimale"}`,
+          { decimals },
+        );
+      }
+      if (!(await tx.warehouse.findUnique({ where: { id: warehouseId }, select: { id: true } }))) {
+        throw new StockError("STOCK_NO_WAREHOUSE", "Depozitul nu există", { warehouseId });
+      }
+      if (quantity > 0n) {
+        await tx.$executeRaw(Prisma.sql`
+          INSERT INTO inventory_item (id, "variantId", "warehouseId", "updatedAt")
+          VALUES (${randomUUID()}, ${key.variantId}, ${key.warehouseId}, ${now})
+          ON CONFLICT ("variantId", "warehouseId") DO NOTHING`);
+      }
+      const row = (await lockItems(tx, [key])).get(keyId(key));
+      if (!row) return { variantId: key.variantId, warehouseId, before: ZERO, after: ZERO };
+      const before = quantityFromTicks(row.safetyBuffer);
+      if (before !== quantity) {
+        await tx.$executeRaw(Prisma.sql`
+          UPDATE inventory_item
+          SET "safetyBuffer" = ${quantity}, "updatedAt" = ${now}
+          WHERE "variantId" = ${key.variantId} AND "warehouseId" = ${key.warehouseId}`);
+      }
+      return { variantId: key.variantId, warehouseId, before, after: quantity };
     });
   }
 

@@ -77,6 +77,15 @@ _(pașii celorlalte puncte se completează până la finalul mini-fazei)_
 | O2 | Dacă le pornești: la un produs cu preț redus, sub preț scrie «Cel mai mic preț din ultimele 30 de zile: …», iar suma e cea de dinaintea reducerii, nu cea redusă. La un produs fără istoric dinaintea reducerii, rândul lipsește. | La pornire |
 | O3 | Istoricul de preț se scrie singur: la fiecare salvare de preț și zilnic, de procesul de fundal (`worker`), care trebuie să ruleze. | Info |
 
+### Tamponul de siguranță (bucăți ținute deoparte)
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| T1 | «Catalog» → «Stoc»: pe rândul unui produs cu stoc apasă butonul «Tampon» (scutul), scrie 2 și salvează. Disponibilul scade cu 2, iar dedesubt scrie «tampon 2 buc». | Esențial |
+| T2 | În magazin, produsul nu se mai poate cumpăra peste cantitatea rămasă. | Esențial |
+| T3 | Deschide din nou, șterge numărul și salvează: disponibilul revine. | Util |
+| T4 | Citește `docs/PROCEDURA-SUPRAVANZARE.md` (ce faci dacă ai vândut ceva ce nu mai ai) și spune dacă lipsește ceva. | Util |
+
 ### Poze din linkuri în importul obișnuit
 
 | Nr. | Pas | Importanță |

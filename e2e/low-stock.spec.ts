@@ -514,6 +514,58 @@ test.describe("dialogul «Prag stoc mic»", () => {
   });
 });
 
+test.describe("tamponul de siguranță", () => {
+  test("se setează din rândul de stoc (scade disponibilul), se golește, cu audit; textul greșit se refuză în română", async ({
+    page,
+    request,
+    baseURL,
+  }) => {
+    failOnNativeDialog(page);
+    const owner = await createAccount(request, baseURL as string, "owner");
+    await login(page, owner, ALL_URL);
+    const variantId = (await readE2eStock(sku(CAPAC)))?.variantId as string;
+    const row = allRow(page, sku(CAPAC));
+    const dialog = page.getByRole("dialog", { name: /^Tampon de siguranță:/ });
+    const field = dialog.getByLabel("Tampon de siguranță (buc)", { exact: true });
+    const open = async () => {
+      await expect(async () => {
+        if (!(await dialog.isVisible())) {
+          await row.getByRole("button", { name: /^Setează tamponul de siguranță:/ }).click();
+        }
+        await expect(dialog).toBeVisible({ timeout: 2_000 });
+      }).toPass({ timeout: 15_000 });
+    };
+    const close = () =>
+      dialog.getByRole("button", { name: "Închide", exact: true }).first().click();
+
+    await open();
+    await expect(field).toHaveValue("");
+    await field.fill("-1");
+    await dialog.getByRole("button", { name: "Salvează" }).click();
+    await expect(dialog.locator("[data-problem]")).toContainText("cel puțin 0");
+    await field.fill("5");
+    await dialog.getByRole("button", { name: "Salvează" }).click();
+    await expect(dialog.locator("[data-saved]")).toContainText("este acum 5 buc");
+    await expect.poll(async () => (await readE2eStock(sku(CAPAC)))?.safetyBuffer).toBe("50000");
+    await close();
+    await expect(row.locator("[data-buffer]")).toHaveText("tampon 5 buc");
+    await expect(row.locator('[data-cell="available"]')).toContainText("45 buc");
+
+    await open();
+    await expect(field).toHaveValue("5");
+    await field.fill("");
+    await dialog.getByRole("button", { name: "Salvează" }).click();
+    await expect(dialog.locator("[data-saved]")).toContainText("este acum 0 buc");
+    await close();
+    await expect(row.locator("[data-buffer]")).toHaveCount(0);
+    const audit = await readE2eStockAudit(variantId, "stock.buffer.update");
+    expect(audit.map((entry) => entry.after)).toEqual([
+      { safetyBuffer: "5" },
+      { safetyBuffer: "0" },
+    ]);
+  });
+});
+
 test.describe("«Ajustează» din vederea «Stoc mic»", () => {
   test("confirmarea rămâne vizibilă după salvare; la închidere lista se reîmprospătează și rândul iese din vedere", async ({
     page,

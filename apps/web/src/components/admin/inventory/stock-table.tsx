@@ -27,6 +27,7 @@ import {
 } from "@/lib/stock-view";
 import { getMessages } from "@/messages";
 import { AdjustStockButton, type ReasonOption } from "./adjust-stock-dialog";
+import { SafetyBufferButton } from "./safety-buffer-dialog";
 import { SetThresholdButton } from "./threshold-dialog";
 import { TransferStockButton, type TransferDestination } from "./transfer-stock-dialog";
 
@@ -239,6 +240,11 @@ function StockRow({
                 <span className="block text-label text-ink-secondary group-data-[stacked]/table:@max-2xl/table:ml-1.5 group-data-[stacked]/table:@max-2xl/table:inline">
                   = {availability.steps}
                 </span>
+                {row.safetyBuffer !== null && row.safetyBuffer > 0n && (
+                  <span className="block text-label text-ink-secondary" data-buffer>
+                    {m.cell.buffer(quantityText(row.safetyBuffer, row.unit))}
+                  </span>
+                )}
               </>
             )}
           </Td>
@@ -276,6 +282,20 @@ function StockRow({
         <div className="flex justify-end gap-1 group-data-[stacked]/table:@max-2xl/table:justify-start">
           {thresholdData && threshold && (
             <SetThresholdButton target={thresholdData} max={threshold.max} />
+          )}
+          {canWrite && row.kind === "managed" && (
+            <SafetyBufferButton
+              target={{
+                variantId: row.variantId,
+                warehouseId,
+                name,
+                unitSymbol: row.unit.symbol,
+                current:
+                  row.safetyBuffer !== null && row.safetyBuffer > 0n
+                    ? formatQuantity(row.safetyBuffer)
+                    : "",
+              }}
+            />
           )}
           {canWrite && row.kind === "managed" && (
             <AdjustStockButton
