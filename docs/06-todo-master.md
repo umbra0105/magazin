@@ -882,8 +882,8 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [x] B2 Județ și localitate: liste cu căutare (accesibile, 390 px) _(dovedit: checkout, agenda de adrese și oferta din admin; 5 teste pentru căutare, E2E la 390 px cu tastatura, E2E afectate 675 trecute)_
 - [x] B3 Textele de admin nu mai ajung în JavaScript-ul vitrinei (măsurat înainte și după) _(măsurat pe build de producție: paginile vitrinei de la circa 900 KB / 270 KB gzip la circa 590 KB / 178 KB gzip; checkout 940 → 630 KB; texte de admin în ele: înainte da, acum niciunul; test de arhitectură)_
 - [x] B4 Trei coloane cu linkuri de poze în importul xlsx/csv _(dovedit: aceeași verificare a linkurilor ca la WooCommerce (funcție comună), fără rețea la verificare; link respins = avertisment, nu eroare; integrare cap-coadă cu descărcare și atașare în ordine; lista de domenii se editează acum în «Securitate», doar de Proprietar; șablon și ajutor actualizate)_
-- [~] B5 «La comandă»: dovedit (ales pe produs, plată doar cu cardul sau prin transfer)
-- [ ] B6 Asigurarea coletului la AWB: bifă în admin, implicit oprită
+- [x] B5 «La comandă»: dovedit (ales pe produs, plată doar cu cardul sau prin transfer) _(exista deja, nimic de schimbat: se alege în fila «Stoc» a produsului (stare «La comandă» la produsele negestionate, sau «Vinde «La comandă» când stocul se epuizează»); regula fixă din payment-rules scoate rambursul la afișare și la plasare; teste unitare, integrare la plasare și E2E în checkout)_
+- [~] B6 Asigurarea coletului la AWB: bifă în admin, implicit oprită
 
 **Blocul C — bani și reguli comerciale**
 - [ ] C1 Firma neplătitoare de TVA (`company.isVatPayer`)

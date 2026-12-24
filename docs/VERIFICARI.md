@@ -45,6 +45,13 @@ sesiunea fazei din `docs/PROGRESS.md`).
 
 _(pașii celorlalte puncte se completează până la finalul mini-fazei)_
 
+### «La comandă» (exista deja)
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| L1 | Deschide un produs fără stoc urmărit, la fila «Stoc» alege starea «La comandă» și scrie termenul în zile. Rezultat: pe pagina produsului scrie «La comandă», cu termenul. | Recomandat |
+| L2 | Pune produsul în coș și mergi la plată. Rezultat: rambursul e dezactivat, cu explicația că nu e disponibil pentru produsele «La comandă»; transferul bancar (și cardul, dacă e activ) rămân. | Esențial |
+
 ### Poze din linkuri în importul obișnuit
 
 | Nr. | Pas | Importanță |
