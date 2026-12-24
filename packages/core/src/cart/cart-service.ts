@@ -3,6 +3,7 @@ import type { StorageDriver } from "@ecom/integrations";
 import {
   DomainError,
   MoneyError,
+  isErrorWithCode,
   QuantityError,
   minimumOrderQuantity,
   percentToBasisPoints,
@@ -127,6 +128,12 @@ const MESSAGES: Record<CartRejection["reason"], string> = {
 };
 
 /** Refuzul unei operații pe coș, cu cod stabil `CART_<MOTIV>` (ex. `CART_EXCEEDS_AVAILABLE`). */
+export function isCartError(error: unknown): error is CartError {
+  return (
+    isErrorWithCode(error) && error.code.startsWith("CART_") && Object.hasOwn(error, "rejection")
+  );
+}
+
 export class CartError extends DomainError {
   readonly rejection: CartRejection;
 

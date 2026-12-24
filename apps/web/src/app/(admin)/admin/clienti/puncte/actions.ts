@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { DomainError } from "@ecom/shared";
+import { isErrorWithCode } from "@ecom/shared";
 import { getLoyaltyAdminService } from "@/lib/loyalty-admin";
 import { getFeatureFlags } from "@/lib/services";
 import { withPermission } from "@/lib/session";
@@ -30,7 +30,7 @@ export const adjustLoyaltyPoints = withPermission(
       const result = await getLoyaltyAdminService().adjust(subject, parsed.data);
       return { ok: true, balance: result.balance };
     } catch (error) {
-      if (error instanceof DomainError) {
+      if (isErrorWithCode(error)) {
         if (error.code === "LOYALTY_INSUFFICIENT_POINTS")
           return { ok: false, code: "insufficient" };
         if (error.code === "VALIDATION_ERROR") return { ok: false, code: "invalid" };

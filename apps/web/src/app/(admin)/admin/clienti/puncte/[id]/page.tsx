@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { can } from "@ecom/core";
-import { DomainError, pluralRo } from "@ecom/shared";
+import { pluralRo, isErrorWithCode } from "@ecom/shared";
 import { TBody, THead, Table, Td, Th, Tr } from "@ecom/ui";
 import { AdjustPointsForm } from "@/components/admin/loyalty/adjust-form";
 import { PageHeader } from "@/components/admin/page-header";
@@ -31,7 +31,7 @@ export default async function LoyaltyCustomerPage({ params }: { params: Promise<
   const customer = await getLoyaltyAdminService()
     .customer(subject, id)
     .catch((error: unknown) => {
-      if (error instanceof DomainError && error.code === "VALIDATION_ERROR") return null;
+      if (isErrorWithCode(error, "VALIDATION_ERROR")) return null;
       throw error;
     });
   if (!customer) notFound();

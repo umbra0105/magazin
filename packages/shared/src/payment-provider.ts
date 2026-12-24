@@ -118,6 +118,15 @@ export class WebhookRejectedError extends Error {
   }
 }
 
+/** `WebhookRejectedError` de la orice copie a modulului (adaptorul poate veni din alta decât cea care o prinde). */
+export function isWebhookRejected(error: unknown): error is WebhookRejectedError {
+  return (
+    error instanceof Error &&
+    error.name === "WebhookRejectedError" &&
+    (WEBHOOK_REJECT_REASONS as readonly unknown[]).includes((error as { reason?: unknown }).reason)
+  );
+}
+
 export interface RefundRequest {
   providerRef: string;
   paymentRef: string;

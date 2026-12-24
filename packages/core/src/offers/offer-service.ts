@@ -6,10 +6,11 @@ import {
   formatQuantity,
   parseQuantity,
   quantityFromTicks,
+  isErrorWithCode,
 } from "@ecom/shared";
 import { z } from "zod";
 import type { CartOwner, CartService } from "../cart/cart-service";
-import { CartError } from "../cart/cart-service";
+import { isCartError } from "../cart/cart-service";
 import { inTx, type Db } from "../db-tx";
 import { notifyAdmins, offerContext } from "../notifications/admin-notifications";
 import { assertCheckoutConsent, readCheckoutConsent } from "../orders/consent";
@@ -781,7 +782,7 @@ export class OfferService {
         }
         throw error;
       }
-      if (error instanceof CartError) {
+      if (isCartError(error)) {
         throw await this.markStale(
           offer.id,
           error.rejection.reason === "unavailable" ||
@@ -878,7 +879,7 @@ export class OfferService {
         consent: { accepted: true, version: data.consentVersion },
       });
     } catch (error) {
-      if (error instanceof OrderError) {
+      if (isErrorWithCode(error)) {
         if (error.code === "ORDER_CARD_UNAVAILABLE") {
           throw new OfferError(
             "OFFER_CARD_UNAVAILABLE",
@@ -892,7 +893,7 @@ export class OfferService {
           throw await this.markStale(offer.id, "shipping");
         }
       }
-      if (error instanceof DomainError && error.code === "STOCK_INSUFFICIENT") {
+      if (isErrorWithCode(error, "STOCK_INSUFFICIENT")) {
         throw await this.markStale(offer.id, "stock");
       }
       throw error;

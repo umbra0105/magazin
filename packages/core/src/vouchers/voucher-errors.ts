@@ -1,4 +1,4 @@
-import { DomainError } from "@ecom/shared";
+import { DomainError, isErrorWithCode } from "@ecom/shared";
 
 /**
  * Erorile voucherelor, cu coduri stabile. ⚠️ Mesajele și detaliile NU conțin niciodată codul voucherului, emailul sau mesajul.
@@ -24,6 +24,10 @@ export const VOUCHER_ERROR_CODES = [
   "VOUCHER_RECIPIENT_REQUIRED",
 ] as const;
 export type VoucherErrorCode = (typeof VOUCHER_ERROR_CODES)[number];
+
+export function isVoucherError(error: unknown): error is VoucherError {
+  return isErrorWithCode(error) && error.code.startsWith("VOUCHER_");
+}
 
 export class VoucherError extends DomainError {
   constructor(code: VoucherErrorCode, message: string, details?: unknown) {

@@ -2,12 +2,12 @@ import { randomUUID } from "node:crypto";
 import type { Prisma } from "@ecom/db";
 import { sha256Hex } from "@ecom/integrations";
 import {
-  WebhookRejectedError,
   type PaymentEvent,
   type PaymentProvider,
   type PaymentProviderCode,
   type WebhookRejectReason,
   type WebhookRequest,
+  isWebhookRejected,
 } from "@ecom/shared";
 import { inTx, type Db } from "../db-tx";
 import { ORDER_REF_TYPE } from "../inventory/constants";
@@ -134,7 +134,7 @@ export async function ingestPaymentWebhook(
   try {
     verified = await provider.verifyWebhook(request);
   } catch (error) {
-    if (error instanceof WebhookRejectedError) return rejected(error.reason);
+    if (isWebhookRejected(error)) return rejected(error.reason);
     return rejected("body_invalid");
   }
 

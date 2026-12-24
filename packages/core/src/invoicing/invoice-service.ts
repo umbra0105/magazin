@@ -13,6 +13,8 @@ import {
   type InvoiceProviderCode,
   type InvoiceRequest,
   type IssuedDocument,
+  isErrorWithCode,
+  isIntegrationError,
 } from "@ecom/shared";
 import { inTx, type Db } from "../db-tx";
 import { ORDER_REF_TYPE } from "../inventory/constants";
@@ -780,7 +782,7 @@ export class InvoiceService {
 
   private async handleError(doc: DocRow, error: unknown): Promise<"failed" | "requeued"> {
     const settings = await readInvoicingSettings(this.db);
-    if (error instanceof IntegrationError && error.code === "INVOICE_NOT_CONFIGURED") {
+    if (isErrorWithCode(error, "INVOICE_NOT_CONFIGURED")) {
       // nu e o încercare: furnizorul nu e (încă) configurat; documentul așteaptă
       await this.requeue(doc.id, settings.backoffMinutes[0]! * MINUTE, error.message, error.code);
       return "requeued";
@@ -792,7 +794,7 @@ export class InvoiceService {
       });
       return "failed";
     }
-    if (error instanceof IntegrationError) {
+    if (isIntegrationError(error)) {
       if (
         error.code === "INVOICE_TOTAL_MISMATCH" ||
         error.code === "INVOICE_STORNO_EXCEEDS_TOTAL"
