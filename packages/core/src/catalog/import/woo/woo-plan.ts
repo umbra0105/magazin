@@ -1,14 +1,15 @@
 import { createHash } from "node:crypto";
-import {
-  IMAGE_URL_REJECTION_MESSAGES,
-  checkImageUrl,
-  parseImageUrl,
-  splitImageCell,
-} from "../../../media/image-url";
+import { parseImageUrl, splitImageCell } from "../../../media/image-url";
 import { ValidationError } from "@ecom/shared";
 import { parseDecimalInput } from "@ecom/shared/decimal";
 import { MAX_CATEGORY_DEPTH } from "../../category-tree";
 import { SHIPPING_CLASSES, type ShippingClass } from "../../constants";
+import {
+  IMPORT_IMAGE_MESSAGES,
+  emptyImagePlan,
+  newProductImageState,
+  planImageLinks,
+} from "../import-images";
 import {
   MAX_MONEY,
   MAX_PRODUCT_CATEGORIES,
@@ -52,7 +53,6 @@ import type {
   WooAttributeDef,
   WooAttributeDraft,
   WooContext,
-  WooImagePlan,
   WooCreateOp,
   WooCreations,
   WooOptions,
@@ -134,13 +134,7 @@ export const DEFAULT_WOO_OPTIONS: WooOptions = {
 };
 
 /** Motivele respingerii unei imagini la verificare (fără rețea), în română. */
-export const WOO_IMAGE_MESSAGES: Readonly<Record<string, string>> = {
-  ...IMAGE_URL_REJECTION_MESSAGES,
-  too_many_for_product: "prea multe imagini pe produs",
-  too_many_for_import: "prea multe imagini în import",
-};
-
-const sha256Hex = (value: string): string => createHash("sha256").update(value).digest("hex");
+export const WOO_IMAGE_MESSAGES = IMPORT_IMAGE_MESSAGES;
 
 const shortValue = (raw: string): string => (raw.length > 30 ? `${raw.slice(0, 30)}…` : raw);
 
@@ -254,21 +248,7 @@ export function planWoo(
   }
   // imaginile se descarcă în fundal, după produse, doar la cerere și doar cu dreptul de media
   const imagePolicy = options.importImages ? ctx.images : null;
-  const imagePlan: WooImagePlan = {
-    enabled: imagePolicy !== null && columns.roles.images !== undefined,
-    tasks: [],
-    issues: [],
-    stats: {
-      total: 0,
-      accepted: 0,
-      rejected: 0,
-      alreadyInLibrary: 0,
-      alreadyAttached: 0,
-      ignoredOnVariations: 0,
-      byHost: {},
-      rejectedByReason: {},
-    },
-  };
+  const imagePlan = emptyImagePlan(imagePolicy !== null && columns.roles.images !== undefined);
   // imaginile din descrieri (15d): aceeași politică și același drept (media.write) ca imaginile produsului
   const descriptionImagePolicy = options.importDescriptionImages ? ctx.images : null;
   const descriptionBudget = { accepted: 0 };
@@ -808,59 +788,22 @@ export function planWoo(
     if (!imagePolicy || columns.roles.images === undefined) return;
     const cell = at(r.cells, "images");
     if (!cell) return;
-    const attached = productId ? extras.productMedia.get(productId) : undefined;
-    const seen = new Set<string>();
-    let accepted = 0;
-    const stats = imagePlan.stats;
-    const reject = (reason: string, host: string | null, index: number, raw: string): void => {
-      stats.rejected += 1;
-      stats.rejectedByReason[reason] = (stats.rejectedByReason[reason] ?? 0) + 1;
-      imagePlan.issues.push({
-        row: r.row,
-        sku: productSku,
+    planImageLinks(
+      splitImageCell(cell).map((raw, index) => ({
+        raw,
+        label: `Imagine ${index + 1}`,
         position: index,
-        host,
-        reason,
-        rawHash: sha256Hex(raw),
-      });
-      // lista goală de domenii se spune o singură dată (mesaj de fișier), nu pe fiecare imagine
-      if (reason !== "no_hosts_configured") {
-        warn(
-          r,
-          `Imagine ${index + 1}${host ? ` (${host})` : ""}: ${WOO_IMAGE_MESSAGES[reason] ?? "adresă respinsă"}`,
-        );
-      }
-    };
-    splitImageCell(cell).forEach((raw, index) => {
-      stats.total += 1;
-      if (accepted >= imagePolicy.maxImagesPerProduct) {
-        return reject("too_many_for_product", null, index, raw);
-      }
-      if (stats.accepted >= imagePolicy.maxImagesPerImport) {
-        return reject("too_many_for_import", null, index, raw);
-      }
-      const check = checkImageUrl(raw, imagePolicy);
-      if (!check.ok) return reject(check.reason, check.host, index, raw);
-      if (seen.has(check.sourceHash)) return; // aceeași adresă de două ori pe produs: o singură dată
-      seen.add(check.sourceHash);
-      stats.accepted += 1;
-      stats.byHost[check.host] = (stats.byHost[check.host] ?? 0) + 1;
-      const mediaId = extras.mediaBySourceHash.get(check.sourceHash);
-      if (mediaId && attached?.has(mediaId)) {
-        stats.alreadyAttached += 1; // deja în produs: nimic de făcut
-      } else {
-        if (mediaId) stats.alreadyInLibrary += 1;
-        imagePlan.tasks.push({
-          row: r.row,
-          sku: productSku,
-          position: accepted,
-          url: check.href,
-          sourceHash: check.sourceHash,
-          host: check.host,
-        });
-      }
-      accepted += 1;
-    });
+      })),
+      { row: r.row, sku: productSku },
+      newProductImageState(),
+      imagePlan,
+      {
+        policy: imagePolicy,
+        mediaBySourceHash: extras.mediaBySourceHash,
+        attached: productId ? extras.productMedia.get(productId) : undefined,
+      },
+      (text) => warn(r, text),
+    );
   }
 
   /** Sarcinile imaginilor din descrierea rândului (15d): se creează o singură dată, cu SKU-ul produsului ca la imaginile produsului. */

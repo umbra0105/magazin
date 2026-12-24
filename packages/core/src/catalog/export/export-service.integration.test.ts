@@ -298,6 +298,9 @@ describe("exportul de produse pe baza reală", () => {
         "Raport Oblio",
         "Stare stoc",
         "Termen livrare (zile)",
+        "Poza principală (link)",
+        "Poza 2 (link)",
+        "Poza 3 (link)",
       ]);
       expect(prepared.headers.slice(IMPORT_FIELD_KEYS.length)).toEqual([
         "ID produs",

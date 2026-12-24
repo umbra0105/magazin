@@ -1,5 +1,17 @@
 # Jurnal de progres
 
+## 2026-12-24 · Sesiunea 74 · Faza 22, reparațiile — mini-faza `reparatii` (mod A, ramura `faza-reparatii`)
+
+**Închiderea mini-fazei `oblio` (fapte verificate cu `git`, `gh` și `local-data/gate/verificare.json`):** PR #83 (vârful `7c27cd92`) e în `main` la `356b2a8e` (`mergedAt` 2026-12-23 23:15:28Z), îmbinat prin poartă: etichetele `pre-faza-oblio` și `faza-oblio-completa`. `verify:full` pe `7c27cd92`: unitare 6490, integrare 4706 pe `ecom_test` și 4706 pe baza doar migrată, E2E 843, 0 picate. CI pe `main` la `356b2a8e` (rularea 51461507465): 8 din 8 joburi verzi. **Verificarea manuală a utilizatorului e AMÂNATĂ pentru luna de test.** Migrările Oblio pe `ecom` le aplică utilizatorul.
+
+**Deciziile utilizatorului (2026-12-24):** reparațiile Fazei 22 într-o singură mini-fază de mod A, `reparatii`, cu un singur PR și o singură `verify:full`, cu poartă după CI verde; confirmările «am verificat, continuă» și «CI e verde» sunt date dinainte; migrații doar aditive; firma neplătitoare de TVA păstrează prețurile și are TVA 0 la comenzile noi; un punct care nu poate fi făcut curat se scoate complet din ramură.
+
+**Făcut (toate comise, câte un commit pe punct):** A1 limita de încercări de parolă din sesiune deschisă; A2 retragerea accesului în timpul cererii; A3 filtrul PDF (C-26); A4 audit pentru parolă și conectare (C-38); A5 cele 15 locuri `instanceof`; B1 «lei» în loc de «RON»; B2 județ și localitate cu căutare; B3 textele de admin scoase din JavaScript-ul vitrinei; B4 trei coloane cu linkuri de poze; B5 «La comandă» (exista deja); B6 asigurarea coletului ca bifă; C1 firma neplătitoare de TVA; C2 prețul de referință Omnibus; C3 tamponul de siguranță și procedura de supravânzare. **Nimic scos. Nicio migrație.**
+
+**CI al PR #84 (prima rulare):** `e2e-isolated` din rularea de push a depășit limita de 25 de minute după două teste expirate și trecute la reîncercare; rularea de PR, pe același commit, verde. Cauza dovedită: cu `--no-deps` proiectele cu stare globală rulau unul peste altul (mentenanța pornită în timp ce alt spec vizita vitrina); reparat în unealta de test (`needsSingleWorker`). A doua expirare (puncte) e notată în FINISAJE. Aceasta e a doua și ultima reluare permisă.
+
+**De unde reiau:** `verify:full` pe codul final, push, CI verde pe PR #84, `gate:merge -- --faza reparatii --dry-run`, poarta, CI pe `main`.
+
 ## 2026-12-23 · Sesiunea 73 · Mini-faza `oblio` (mod B, ramura `faza-oblio`) — Oblio în locul SmartBill
 
 **Pornirea (verificată):** `main` la `6b7ca1d4` (PR #81), CI pe `main` verde; niciun PR deschis; nicio ramură `faza-oblio` înainte de aceasta; `phases.ts` are `oblio: "B"`; `AUTONOM-APROBARI` are «în așteptare»; `STOP.txt` lipsește; arbore curat. **Nicio comandă către `ecom`** (nici `db:backup`: promptul fazei o interzice). Serverul de dezvoltare și lucrătorul utilizatorului nu se ating.

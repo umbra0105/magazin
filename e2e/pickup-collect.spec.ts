@@ -25,6 +25,7 @@ import {
 import { addToCart, createAccount, login, step, type Account } from "./support/card-flow";
 import { uniqueClientIp } from "./support/client-ip";
 import { expectResponseOk } from "./support/diagnostics";
+import { pickOption } from "./support/pick";
 
 /**
  * Mini-faza `ridicare-incasare`, din browser: punctele de primit sub totalul din checkout (de la deschiderea paginii, schimbate de
@@ -114,11 +115,10 @@ async function pickupToPayment(page: Page, email: string): Promise<void> {
   await page.locator('[data-continue="contact"]').click();
   const delivery = step(page, "delivery");
   await delivery.getByLabel("Nume și prenume").fill("Ion Popescu");
-  await delivery.getByLabel("Județ").selectOption({ label: "Alba" });
+  await pickOption(delivery.getByLabel("Județ"), "Alba");
   const locality = delivery.getByLabel("Localitate");
   await expect(locality).toBeEnabled();
-  await expect(locality.locator("option")).not.toHaveCount(1);
-  await locality.selectOption({ label: "Alba Iulia" });
+  await pickOption(locality, "Alba Iulia");
   await delivery.getByLabel("Strada, numărul, blocul, apartamentul").fill("Str. Exemplu 1");
   await delivery.getByLabel("Cod poștal").fill("510005");
   await page.locator('[data-continue="delivery"]').click();

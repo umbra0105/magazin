@@ -2,7 +2,7 @@ import type { CheckoutPreview, PaymentMethodAvailability, RateOffer } from "@eco
 import { pluralRo } from "@ecom/shared";
 import { getMessages } from "@/messages";
 import { couponReasonText } from "./cart-dto";
-import { formatMoney } from "./money-input";
+import { formatStoreMoney } from "./money-input";
 
 /**
  * Previzualizarea checkout-ului pentru interfață: toate textele (bani, termene, motivele pentru care o metodă lipsește) gata
@@ -102,7 +102,7 @@ export interface CheckoutPreviewDto {
     discountText: string | null;
     /** Rândul cuponului (Faza 17a), doar când scade ceva din produse. */
     coupon?: { label: string; amountText: string };
-    vatText: string;
+    vatText: string | null;
     totalText: string;
     totalMinor: number;
     /** Faza 15c: voucherul e o plată, deci apare SUB total, urmat de «De plătit». */
@@ -132,7 +132,7 @@ function offerDto(offer: RateOffer, format: CheckoutFormat): CheckoutOfferDto {
     priceText:
       offer.priceMinor === 0
         ? text.free
-        : formatMoney(offer.priceMinor, format.currency, format.locale),
+        : formatStoreMoney(offer.priceMinor, format.currency, format.locale),
     free: offer.priceMinor === 0,
     daysText:
       offer.kind === "pickup"
@@ -161,7 +161,7 @@ function methodDto(
   isCompany: boolean,
 ): CheckoutMethodDto {
   const text = m();
-  const money = (minor: number) => formatMoney(minor, format.currency, format.locale);
+  const money = (minor: number) => formatStoreMoney(minor, format.currency, format.locale);
   if (entry.method === "voucher") {
     return {
       method: "voucher",
@@ -309,7 +309,7 @@ export function toCheckoutPreviewDto(
   options: { isCompany: boolean },
 ): CheckoutPreviewDto {
   const text = m();
-  const money = (minor: number) => formatMoney(minor, format.currency, format.locale);
+  const money = (minor: number) => formatStoreMoney(minor, format.currency, format.locale);
   const offers = preview.shipping?.offers.map((offer) => offerDto(offer, format)) ?? [];
   const reference = preview.selectedOffer ?? preview.shipping?.offers[0] ?? null;
   const applied = preview.voucher?.applied ?? null;
@@ -350,7 +350,7 @@ export function toCheckoutPreviewDto(
                 },
               }
             : {}),
-          vatText: money(preview.totals.taxMinor),
+          vatText: preview.view.vatExempt ? null : money(preview.totals.taxMinor),
           totalText: money(preview.totals.totalMinor),
           totalMinor: preview.totals.totalMinor,
           ...(applied

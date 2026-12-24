@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from "@ecom/db";
 import { readVoucherSettings } from "../vouchers/voucher-settings";
 import type { StorageDriver } from "@ecom/integrations";
+import { priorPriceBeforeReduction, type PricePoint } from "../catalog/price-history";
 import { findRedirectTarget, type RedirectKind } from "../catalog/slug-redirect";
 import { buildStockOverviewRow } from "../inventory/stock-overview";
 import {
@@ -14,6 +15,7 @@ import {
   displayedPrice,
   type DisplayedPrice,
   type ListingPrice,
+  type PricedVariant,
 } from "./listing-price";
 import { productPurchaseInput, type PurchaseInput } from "./card-purchase";
 import type { ListingSort } from "./listing-query";
@@ -302,6 +304,23 @@ const productListSelect = {
 /** O comparație fără diferență de majuscule; adresele sunt litere mici, deci o altă scriere duce la adresa canonică (301). */
 const normalizeKey = (key: string): string => key.trim().toLowerCase();
 
+/** Prețul de referință pe card: al variantei al cărei preț îl arată cardul (la mai multe la fel, cel mai mic). */
+function withPrior(
+  price: ListingPrice | null,
+  variants: readonly (PricedVariant & { id: string })[],
+  priors: ReadonlyMap<string, number>,
+  at: Date,
+): ListingPrice | null {
+  if (!price || price.compareAt === null) return price;
+  const known = variants.flatMap((variant) => {
+    const shown = displayedPrice(variant, at, true);
+    const prior = priors.get(variant.id);
+    const same = shown.amount === price.amount && shown.compareAt === price.compareAt;
+    return same && prior !== undefined ? [prior] : [];
+  });
+  return known.length === 0 ? price : { ...price, priorLowest: Math.min(...known) };
+}
+
 export class CatalogReader {
   private readonly db: Db;
   private readonly storage: StorageDriver;
@@ -506,6 +525,11 @@ export class CatalogReader {
     const vouchers = ordered.some((row) => row.isGiftVoucher)
       ? await readVoucherSettings(this.db)
       : null;
+    const priors = await this.priorPrices(
+      ordered.flatMap((row) => row.variants),
+      at,
+      settings,
+    );
     return Promise.all(
       ordered.map(async (row) => ({
         id: row.id,
@@ -513,7 +537,12 @@ export class CatalogReader {
         title: row.title,
         brandName: row.brand?.name ?? null,
         image: this.imageOf(row.media[0]?.media ?? null, "medium", row.title),
-        price: listingPrice(row.variants, at, settings.showSalePricing),
+        price: withPrior(
+          listingPrice(row.variants, at, settings.showSalePricing),
+          row.variants,
+          priors,
+          at,
+        ),
         availability: summarizeProductAvailability(
           await this.availabilityOfVariants(
             row.variants.map((v) => v.id),
@@ -529,6 +558,38 @@ export class CatalogReader {
         }),
       })),
     );
+  }
+
+  /**
+   * Prețul de referință (Omnibus) al fiecărei variante care are acum o reducere afișată: o singură interogare a istoricului,
+   * doar pentru ele. Cu reducerile oprite nu se citește nimic.
+   */
+  private async priorPrices(
+    variants: readonly (PricedVariant & { id: string })[],
+    at: Date,
+    settings: CatalogSettings,
+  ): Promise<ReadonlyMap<string, number>> {
+    const reduced = variants.filter(
+      (variant) => displayedPrice(variant, at, settings.showSalePricing).compareAt !== null,
+    );
+    const priors = new Map<string, number>();
+    if (reduced.length === 0) return priors;
+    const rows = await this.db.priceHistory.findMany({
+      where: { variantId: { in: reduced.map((v) => v.id) }, effectiveFrom: { lte: at } },
+      select: { variantId: true, price: true, effectiveFrom: true },
+    });
+    const history = new Map<string, PricePoint[]>();
+    for (const row of rows) {
+      const points = history.get(row.variantId);
+      if (points) points.push(row);
+      else history.set(row.variantId, [row]);
+    }
+    for (const variant of reduced) {
+      const current = displayedPrice(variant, at, true).amount;
+      const prior = priorPriceBeforeReduction(history.get(variant.id) ?? [], current, at);
+      if (prior !== null) priors.set(variant.id, prior);
+    }
+    return priors;
   }
 
   private async availabilityOfVariants(
@@ -1077,6 +1138,8 @@ export class CatalogReader {
     }
     const unavailable = summarizeProductAvailability([]);
 
+    const priors = await this.priorPrices(row.variants, at, settings);
+
     const variants: PageVariant[] = row.variants.map((variant) => ({
       id: variant.id,
       sku: variant.sku,
@@ -1090,7 +1153,10 @@ export class CatalogReader {
       optionValues: Object.fromEntries(
         variant.optionValues.map((ov) => [ov.optionId, ov.optionValueId]),
       ),
-      price: displayedPrice(variant, at, settings.showSalePricing),
+      price: {
+        ...displayedPrice(variant, at, settings.showSalePricing),
+        ...(priors.has(variant.id) ? { priorLowest: priors.get(variant.id) as number } : {}),
+      },
       priceValidUntil:
         displayedPrice(variant, at, settings.showSalePricing).compareAt !== null &&
         variant.saleEndsAt

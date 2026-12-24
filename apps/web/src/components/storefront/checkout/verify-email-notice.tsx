@@ -4,11 +4,11 @@ import Link from "@/components/store-link";
 import { useState } from "react";
 import { StoreButton, storeButtonVariants } from "@ecom/ui";
 import { authPost } from "@/lib/auth-client";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().digital.checkout;
-const common = getMessages().storefront.checkout;
+const m = getStoreMessages().digital.checkout;
+const common = getStoreMessages().storefront.checkout;
 
 /**
  * Cont cu emailul neverificat, la un coș cu produse digitale (Faza 14c): produsele digitale se comandă doar cu un cont verificat.

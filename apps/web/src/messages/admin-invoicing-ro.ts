@@ -23,6 +23,8 @@ export const adminInvoicingRo = {
     vatIdHelp: "Cu prefixul RO dacă firma e plătitoare de TVA (ex. RO12345678).",
     tradeRegisterNo: "Nr. Registrul Comerțului",
     isVatPayer: "Firmă plătitoare de TVA",
+    isVatPayerHelp:
+      "Debifat: comenzile noi au TVA 0 (aceleași prețuri), magazinul nu mai scrie «TVA inclus», iar prețul de achiziție se introduce cu suma plătită, cu TVA-ul furnizorului. Comenzile și documentele existente nu se schimbă. În Setări → Facturare completează și numele cotei 0% din Oblio.",
     phone: "Telefon",
     email: "Email de contact",
     street: "Strada și numărul",

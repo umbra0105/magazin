@@ -201,6 +201,40 @@ describe("AWB prin curier (DEMO simulat)", () => {
     });
   });
 
+  it("asigurarea coletului: implicit oprită; cu setarea pornită pleacă valoarea produselor", async () => {
+    await harness(async (h) => {
+      const declared: number[] = [];
+      const real = demo();
+      const spy = {
+        code: "demo",
+        label: "DEMO",
+        quote: real.quote.bind(real),
+        createAwb: async (request: Parameters<DemoCarrier["createAwb"]>[0]) => {
+          declared.push(request.declaredValueMinor);
+          return real.createAwb(request);
+        },
+      } as unknown as ShippingCarrier;
+      const setting = (value: unknown) =>
+        h.tx.setting.upsert({
+          where: { key: "shipping.insureParcels" },
+          create: { key: "shipping.insureParcels", group: "shipping", value: value as never },
+          update: { value: value as never },
+        });
+      await h.tx.setting.deleteMany({ where: { key: "shipping.insureParcels" } });
+      const first = await place(h);
+      await createCarrierShipment(h.tx, first, { ...ACTOR, carrier: spy });
+      await setting(true);
+      const second = await place(h);
+      await createCarrierShipment(h.tx, second, { ...ACTOR, carrier: spy });
+      await setting(false);
+      const third = await place(h);
+      await createCarrierShipment(h.tx, third, { ...ACTOR, carrier: spy });
+      const subtotal = (await orderOf(h.tx, second)).subtotalMinor;
+      expect(subtotal).toBeGreaterThan(0);
+      expect(declared).toEqual([0, subtotal, 0]);
+    });
+  });
+
   it("o comandă deja plătită cu cardul pleacă fără ramburs", async () => {
     await harness(async (h) => {
       const orderId = await place(h);

@@ -3,7 +3,9 @@ import {
   formatQuantity,
   formatSignedDelta,
   isAmbiguousSeparatorText,
+  parseQuantity,
   parseSignedDelta,
+  type Quantity,
 } from "@ecom/shared";
 import type { AuditService } from "../audit/audit-service";
 import { parseInput } from "../catalog/product-schemas";
@@ -16,6 +18,8 @@ import type {
   AdjustPhysicalResult,
   SetLowStockStepsInput,
   SetLowStockStepsResult,
+  SetSafetyBufferInput,
+  SetSafetyBufferResult,
 } from "./stock-service";
 
 /**
@@ -50,10 +54,36 @@ const thresholdInputSchema = z.strictObject({
     .nullable(),
 });
 
+const bufferInputSchema = z.strictObject({
+  variantId: z.string().trim().min(1, "Alege varianta"),
+  warehouseId: z.string().trim().min(1).optional(),
+  /** Tamponul în unitatea produsului, ca text cu virgulă sau punct; gol = 0 */
+  quantity: z.string().trim().max(40, "Cantitatea e prea lungă"),
+});
+
+/** Gol = 0; textul ambiguu («1.234») se refuză, ca la ajustări; negativul și orice altceva = `STOCK_BUFFER_INVALID`. */
+function parseBuffer(text: string): Quantity {
+  if (isAmbiguousSeparatorText(text)) {
+    throw new StockError(
+      "STOCK_ADJUSTMENT_AMBIGUOUS_QUANTITY",
+      `«${text}» poate însemna două cantități diferite: scrie-o cu virgulă pentru zecimale (ex. 1,234) și fără separator de mii (ex. 1234)`,
+    );
+  }
+  try {
+    return parseQuantity(text === "" ? "0" : text);
+  } catch {
+    throw new StockError(
+      "STOCK_BUFFER_INVALID",
+      "Tamponul trebuie să fie o cantitate de cel puțin 0 (de exemplu 2 sau 1,5)",
+    );
+  }
+}
+
 /** Ce îi trebuie adminului de la serviciul de stoc (și ce se înlocuiește în teste). */
 export interface StockAdjusterPort {
   adjustPhysical(input: AdjustPhysicalInput): Promise<AdjustPhysicalResult>;
   setLowStockSteps(input: SetLowStockStepsInput): Promise<SetLowStockStepsResult>;
+  setSafetyBuffer(input: SetSafetyBufferInput): Promise<SetSafetyBufferResult>;
 }
 
 export interface StockAdjustmentServiceDeps {
@@ -102,6 +132,32 @@ export class StockAdjustmentService {
         warnings: result.warnings,
       },
     });
+    return result;
+  }
+
+  /** Tamponul de siguranță al unei variante. Cere `inventory.write`; audit doar când valoarea s-a schimbat. */
+  async setSafetyBuffer(
+    subject: PermissionSubject | null,
+    input: unknown,
+  ): Promise<SetSafetyBufferResult> {
+    assertCan(subject, "inventory.write");
+    const data = parseInput(bufferInputSchema, input);
+    const result = await this.deps.stock.setSafetyBuffer({
+      variantId: data.variantId,
+      ...(data.warehouseId && { warehouseId: data.warehouseId }),
+      quantity: parseBuffer(data.quantity),
+    });
+    if (result.before !== result.after) {
+      await this.deps.audit.record({
+        actorId: subject.userId,
+        actorLabel: subject.email,
+        action: "stock.buffer.update",
+        entity: "inventory_item",
+        entityId: `${result.variantId}:${result.warehouseId}`,
+        before: { safetyBuffer: formatQuantity(result.before) },
+        after: { safetyBuffer: formatQuantity(result.after) },
+      });
+    }
     return result;
   }
 

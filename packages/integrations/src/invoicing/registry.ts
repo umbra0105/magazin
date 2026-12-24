@@ -32,6 +32,7 @@ export function buildInvoiceProvider(input: BuildInvoiceProviderInput): InvoiceP
           invoiceSeries: c["invoiceSeries"] ?? "",
           proformaSeries: c["proformaSeries"] ?? "",
           taxName: c["taxName"] ?? "",
+          zeroTaxName: c["zeroTaxName"] ?? "",
         },
         stock: input.stock ?? null,
         ...(input.maxWaitMs !== undefined ? { maxWaitMs: input.maxWaitMs } : {}),

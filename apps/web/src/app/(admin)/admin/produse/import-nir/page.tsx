@@ -30,16 +30,17 @@ export default async function NirImportPage() {
   const subject = await requireAdmin({ permission: "products.cost.import" });
   const canView = can(subject, "products.cost.view");
   const regional = await getSettings().getGroup("regional");
+  const { isVatPayer } = await getSettings().getGroup("company");
   const recent = canView ? await getNirImportService().list(subject) : [];
 
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <PageHeader
         title={m.title}
-        description={m.description}
+        description={isVatPayer ? m.description : m.descriptionExempt}
         notes={canView ? [] : [m.noCostView]}
       />
-      {canView && <NirImportPanel />}
+      {canView && <NirImportPanel vatPayer={isVatPayer} />}
       {canView && (
         <section aria-label={m.recent.title} className="flex flex-col gap-3" data-nir-recent>
           <h2 className="text-subtitle">{m.recent.title}</h2>

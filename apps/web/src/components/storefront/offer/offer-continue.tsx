@@ -3,10 +3,10 @@
 import { useState, useTransition } from "react";
 import { storeButtonVariants } from "@ecom/ui";
 import { continueOfferPaymentAction } from "@/app/(oferta)/oferta/[jeton]/actions";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().storefront.offer;
+const m = getStoreMessages().storefront.offer;
 
 /**
  * «Continuă plata» din linkul unei oferte deja transformate în comandă, când plata cu cardul s-a oprit (Faza 11, C8). Fără bifa

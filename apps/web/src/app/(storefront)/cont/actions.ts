@@ -16,7 +16,7 @@ import {
   verifyPassword,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
-import { DomainError, getLogger, quantityFromTicks } from "@ecom/shared";
+import { getLogger, quantityFromTicks, isErrorWithCode } from "@ecom/shared";
 import { allowAccountRequest, getAddressBook, getCustomer, requireFlag } from "@/lib/account";
 import { getCartService, resolveOwnerForWrite, setCartCookie } from "@/lib/cart";
 import { getGeoService } from "@/lib/checkout";
@@ -34,7 +34,7 @@ export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; code: s
 const failure = (code: string): { ok: false; code: string } => ({ ok: false, code });
 
 function codeOf(error: unknown): string {
-  if (error instanceof DomainError) return error.code;
+  if (isErrorWithCode(error)) return error.code;
   getLogger().error({ err: error }, "acțiune de cont eșuată");
   return "failed";
 }

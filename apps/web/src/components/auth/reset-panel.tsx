@@ -3,11 +3,11 @@
 import Link from "@/components/store-link";
 import { useEffect, useState } from "react";
 import { consumeHashToken } from "@/lib/hash-token";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { FormAlert } from "./form-alert";
 import { ResetForm } from "./reset-form";
 
-const m = getMessages().auth;
+const m = getStoreMessages().auth;
 
 /**
  * Pagina de resetare: tokenul vine în fragmentul linkului din email (`#token=…`), deci nu apare în

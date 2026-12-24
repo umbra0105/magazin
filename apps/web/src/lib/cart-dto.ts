@@ -10,7 +10,7 @@ import {
 } from "@ecom/shared";
 import { getMessages } from "@/messages";
 import { describeAvailability } from "./availability-text";
-import { formatMoney } from "./money-input";
+import { formatStoreMoney } from "./money-input";
 import { productHref } from "./storefront-urls";
 
 /**
@@ -82,7 +82,7 @@ export interface CartDto {
   coupon?: CartCouponDto;
   lines: CartLineDto[];
   count: number;
-  totals: { productsText: string; vatText: string; totalText: string } | null;
+  totals: { productsText: string; vatText: string | null; totalText: string } | null;
   /**
    * Prețul de grup (Faza 15): «Reducere client fidel (−5%)» sau «Avantaj partener», cu suma. Informativ: reducerea e deja în prețurile
    * liniilor. `null` fără grup cu preț special sau când produsele din coș nu au avantaj.
@@ -100,7 +100,7 @@ export interface CartDto {
 
 function unitPriceText(line: CartLineView, format: CartFormat): string | null {
   if (!line.pricing) return null;
-  const price = formatMoney(line.pricing.unitPriceMinor, format.currency, format.locale);
+  const price = formatStoreMoney(line.pricing.unitPriceMinor, format.currency, format.locale);
   const p = product();
   const symbol = line.unit.symbol;
   if (line.basis === "step") {
@@ -158,8 +158,8 @@ function issueOf(line: CartLineView, issue: CartIssue, format: CartFormat): Cart
       return {
         type: issue.type,
         message: text.issuePriceChanged(
-          formatMoney(issue.fromMinor, format.currency, format.locale),
-          formatMoney(issue.toMinor, format.currency, format.locale),
+          formatStoreMoney(issue.fromMinor, format.currency, format.locale),
+          formatStoreMoney(issue.toMinor, format.currency, format.locale),
         ),
         action: { kind: "acknowledge", label: text.issueAcknowledge },
       };
@@ -208,7 +208,7 @@ function lineDto(line: CartLineView, format: CartFormat): CartLineDto {
     unitPriceText: unitPriceText(line, format),
     // valoarea liniei de dinaintea cuponului: reducerea apare o singură dată, în sumar
     totalText: line.pricing
-      ? formatMoney(
+      ? formatStoreMoney(
           line.pricing.totalMinor + (line.pricing.couponMinor ?? 0),
           format.currency,
           format.locale,
@@ -272,7 +272,7 @@ function couponDto(
 
 export function toCartDto(view: CartView, format: CartFormat): CartDto {
   const text = m();
-  const money = (minor: number) => formatMoney(minor, format.currency, format.locale);
+  const money = (minor: number) => formatStoreMoney(minor, format.currency, format.locale);
   const priced = view.lines.some((line) => line.pricing !== null);
   const free = view.freeShipping;
   return {
@@ -283,7 +283,8 @@ export function toCartDto(view: CartView, format: CartFormat): CartDto {
     totals: priced
       ? {
           productsText: money(view.totals.totalMinor + view.totals.couponMinor),
-          vatText: money(view.coupon?.vatMinor ?? view.totals.vatMinor),
+          // firmă neplătitoare de TVA: nicio mențiune de TVA în coș
+          vatText: view.vatExempt ? null : money(view.coupon?.vatMinor ?? view.totals.vatMinor),
           totalText: money(view.totals.totalMinor),
         }
       : null,

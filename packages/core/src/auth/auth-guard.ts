@@ -153,6 +153,9 @@ export class AuthGuard {
       `2fa:try:${fingerprint}`,
       `lock:2fa:${fingerprint}`,
       `lockn:2fa:${fingerprint}`,
+      `sesspw:try:${fingerprint}`,
+      `lock:sesspw:${fingerprint}`,
+      `lockn:sesspw:${fingerprint}`,
     );
     for (const prefix of ["lfail:pair", "lockn:pair", "lock:pair"]) {
       await this.store.deleteByPrefix(`${prefix}:${fingerprint}:`);
@@ -210,6 +213,35 @@ export class AuthGuard {
   async recordSecondFactorSuccess(email: string): Promise<void> {
     const fingerprint = emailFingerprint(email);
     await this.store.delete(`2fa:try:${fingerprint}`, `lockn:2fa:${fingerprint}`);
+  }
+
+  /**
+   * Parola cerută dintr-o sesiune deschisă (C-42). Aceeași schemă ca la al doilea factor, pe cont: încercarea se numără
+   * înaintea verificării, printr-o creștere atomică; întoarce numărul ei.
+   */
+  async checkSessionPassword(email: string): Promise<number> {
+    const { loginMaxAttempts: max, loginWindowMinutes: win } = this.settings;
+    const fingerprint = emailFingerprint(email);
+    const seconds = await this.store.ttl(`lock:sesspw:${fingerprint}`);
+    if (seconds > 0) throw new RateLimitedError(seconds);
+    const { count, ttlSeconds } = await this.store.increment(`sesspw:try:${fingerprint}`, win * 60);
+    if (count > max) throw new RateLimitedError(ttlSeconds);
+    return count;
+  }
+
+  /** Întoarce minutele blocării produse de această greșeală; 0 = contul nu s-a blocat. */
+  async recordSessionPasswordFailure(email: string, attempt: number): Promise<number> {
+    if (attempt < this.settings.loginMaxAttempts) return 0;
+    const fingerprint = emailFingerprint(email);
+    const minutes = await this.progressiveMinutes(`sesspw:${fingerprint}`);
+    await this.store.set(`lock:sesspw:${fingerprint}`, minutes * 60);
+    await this.store.delete(`sesspw:try:${fingerprint}`);
+    return minutes;
+  }
+
+  async recordSessionPasswordSuccess(email: string): Promise<void> {
+    const fingerprint = emailFingerprint(email);
+    await this.store.delete(`sesspw:try:${fingerprint}`, `lockn:sesspw:${fingerprint}`);
   }
 
   /**

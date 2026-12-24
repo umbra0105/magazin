@@ -14,6 +14,7 @@ import {
   type CheckoutSettings,
   type CuiLookupPort,
   type ShippingRuntimeSettings,
+  storeVatPercent,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { ORDER_ACCESS_COOKIE_SECONDS } from "@ecom/shared/cookies";
@@ -48,7 +49,7 @@ export async function readCheckoutSettings(): Promise<CheckoutSettings> {
     settings.getGroup("company"),
   ]);
   return {
-    taxStandardRate: tax.standardRate,
+    taxStandardRate: storeVatPercent(tax, company),
     allowedCountries: regional.allowedCountries,
     timeZone: regional.timezone,
     nonWorkingDates: regional.nonWorkingDates,

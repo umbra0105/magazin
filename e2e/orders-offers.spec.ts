@@ -29,6 +29,7 @@ import {
   type Account,
 } from "./support/card-flow";
 import { waitForEmail } from "./support/mailpit";
+import { pickOption } from "./support/pick";
 
 /**
  * Fluxurile de comenzi și de oferte din admin (Faza 11), într-un singur fișier, în proiectul Playwright propriu `chromium-orders`
@@ -288,10 +289,9 @@ async function createOffer(
   await page.getByLabel("Email client").fill(email);
   await page.getByLabel("Telefon").fill("0722 123 456");
   await page.getByLabel("Nume complet").fill("Ion Popescu");
-  await page.getByLabel("Județ").selectOption({ label: "Alba" });
+  await pickOption(page.getByLabel("Județ"), "Alba");
   const locality = page.getByLabel("Localitate");
-  await expect(locality.locator("option")).not.toHaveCount(1);
-  await locality.selectOption({ label: "Alba Iulia" });
+  await pickOption(locality, "Alba Iulia");
   await page.getByLabel("Strada și numărul").fill("Str. Exemplu 1, bl. A");
   await page.getByLabel("Cod poștal").fill("510005");
   await page.locator("[data-offer-next]").click();

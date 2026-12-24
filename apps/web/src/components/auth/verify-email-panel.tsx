@@ -5,11 +5,11 @@ import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@ecom/ui";
 import { authErrorMessage, authPost } from "@/lib/auth-client";
 import { consumeHashToken } from "@/lib/hash-token";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { EmailRequestForm } from "./email-request-form";
 import { FormAlert } from "./form-alert";
 
-const m = getMessages().auth;
+const m = getStoreMessages().auth;
 
 type State =
   | { phase: "reading" }

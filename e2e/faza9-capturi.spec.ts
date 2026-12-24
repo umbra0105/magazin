@@ -16,6 +16,7 @@ import {
 } from "../packages/core/test/e2e-support";
 import { uniqueClientIp } from "./support/client-ip";
 import { expectResponseOk } from "./support/diagnostics";
+import { pickOption } from "./support/pick";
 
 /**
  * Capturile Fazei 9 pentru autorevizuire (docs/20 §7): checkout pe pași, confirmare, «Zone de livrare» și «Coș și transport»,
@@ -162,9 +163,8 @@ if (captureDir) {
         await page.locator('[data-continue="contact"]').click();
         const delivery = step("delivery");
         await delivery.getByLabel("Nume și prenume").fill("Ion Popescu");
-        await delivery.getByLabel("Județ").selectOption({ label: "Alba" });
-        await expect(delivery.getByLabel("Localitate").locator("option")).not.toHaveCount(1);
-        await delivery.getByLabel("Localitate").selectOption({ label: "Alba Iulia" });
+        await pickOption(delivery.getByLabel("Județ"), "Alba");
+        await pickOption(delivery.getByLabel("Localitate"), "Alba Iulia");
         await delivery
           .getByLabel("Strada, numărul, blocul, apartamentul")
           .fill("Str. Exemplu 1, bl. A, ap. 2");
@@ -210,9 +210,8 @@ if (captureDir) {
       await page.locator('[data-continue="contact"]').click();
       const delivery = step("delivery");
       await delivery.getByLabel("Nume și prenume").fill("Ion Popescu");
-      await delivery.getByLabel("Județ").selectOption({ label: "Alba" });
-      await expect(delivery.getByLabel("Localitate").locator("option")).not.toHaveCount(1);
-      await delivery.getByLabel("Localitate").selectOption({ label: "Alba Iulia" });
+      await pickOption(delivery.getByLabel("Județ"), "Alba");
+      await pickOption(delivery.getByLabel("Localitate"), "Alba Iulia");
       await delivery
         .getByLabel("Strada, numărul, blocul, apartamentul")
         .fill("Str. Exemplu 1, bl. A, ap. 2");

@@ -4,10 +4,10 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { StoreButton } from "@ecom/ui";
 import { MARKETING_CONSENT_TEXT } from "@ecom/shared/marketing-constants";
 import { FIELD, Field } from "@/components/storefront/checkout/fields";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().newsletter.footer;
+const m = getStoreMessages().newsletter.footer;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**

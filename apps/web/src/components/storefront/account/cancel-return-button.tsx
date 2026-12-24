@@ -4,10 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Dialog, StoreButton } from "@ecom/ui";
 import { cancelReturnAction } from "@/app/(storefront)/cont/actions";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().account.returns;
+const m = getStoreMessages().account.returns;
 
 /** Anularea returului de către client (cât timp e «cerut» sau «aprobat»), cu un dialog propriu de confirmare. */
 export function CancelReturnButton({ returnId }: { returnId: string }) {
@@ -48,7 +48,7 @@ export function CancelReturnButton({ returnId }: { returnId: string }) {
           onClose={() => setOpen(false)}
           title={m.cancelTitle}
           description={m.cancelText}
-          closeLabel={getMessages().account.common.close}
+          closeLabel={getStoreMessages().account.common.close}
         >
           <div className="flex flex-wrap justify-end gap-3">
             <StoreButton type="button" variant="secondary" onClick={() => setOpen(false)}>

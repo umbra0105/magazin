@@ -9,12 +9,12 @@ import {
   deleteOwnReviewAction,
   setReviewRequestsAction,
 } from "@/app/(storefront)/cont/recenzii/actions";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().reviews.account;
-const reasons = getMessages().reviews.reasons;
-const product = getMessages().reviews.product;
+const m = getStoreMessages().reviews.account;
+const reasons = getStoreMessages().reviews.reasons;
+const product = getStoreMessages().reviews.product;
 
 export interface OwnReviewView {
   id: string;
@@ -53,10 +53,10 @@ export function OwnReviewList({
     startTransition(async () => {
       try {
         const result = await deleteOwnReviewAction({ id: target });
-        if (!result.ok) return setProblem(getMessages().reviews.form.errors["generic"] ?? "");
+        if (!result.ok) return setProblem(getStoreMessages().reviews.form.errors["generic"] ?? "");
         router.refresh();
       } catch {
-        setProblem(getMessages().reviews.form.errors["generic"] ?? "");
+        setProblem(getStoreMessages().reviews.form.errors["generic"] ?? "");
       }
     });
   };
@@ -164,10 +164,10 @@ export function ReviewRequestToggle({ optedOut }: { optedOut: boolean }) {
     startTransition(async () => {
       try {
         const result = await setReviewRequestsAction({ optedOut: !optedOut });
-        if (!result.ok) return setProblem(getMessages().reviews.form.errors["generic"] ?? "");
+        if (!result.ok) return setProblem(getStoreMessages().reviews.form.errors["generic"] ?? "");
         router.refresh();
       } catch {
-        setProblem(getMessages().reviews.form.errors["generic"] ?? "");
+        setProblem(getStoreMessages().reviews.form.errors["generic"] ?? "");
       }
     });
   };

@@ -30,7 +30,7 @@ import {
   type Db,
   type OrderSummary,
 } from "@ecom/core";
-import { formatQuantityWithUnit, pluralRo, quantityFromTicks } from "@ecom/shared";
+import { formatQuantityWithUnit, pluralRo, quantityFromTicks, storeMoneyText } from "@ecom/shared";
 import type {
   MerchantModel,
   OrderEmailModel,
@@ -104,7 +104,10 @@ const METHOD_LABELS: Record<string, string> = {
 };
 
 export function formatMoney(minor: number, currency: string, locale: string): string {
-  return new Intl.NumberFormat(locale, { style: "currency", currency }).format(minor / 100);
+  return storeMoneyText(
+    new Intl.NumberFormat(locale, { style: "currency", currency }).format(minor / 100),
+    currency,
+  );
 }
 
 export function formatDateTime(date: Date, locale: string, timeZone: string): string {
@@ -195,7 +198,7 @@ function orderModelOf(summary: OrderSummary, store: StoreEmailSettings): OrderEm
         : {}),
       // din reducerea de pe linii, punctele sunt restul după cupon
       ...(pointsDiscountMinor > 0 ? { pointsDiscount: money(-pointsDiscountMinor) } : {}),
-      vat: money(summary.totals.taxMinor),
+      vat: summary.totals.taxMinor > 0 ? money(summary.totals.taxMinor) : null,
       total: money(summary.totals.totalMinor),
       ...(summary.voucher
         ? {

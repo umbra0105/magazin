@@ -11,6 +11,7 @@ import {
   createAuth,
   createRedisSecondaryStorage,
   deriveKey,
+  recordAuthEvent,
   recordTwoFactorEvent,
   type Auth,
   FeatureFlagService,
@@ -124,6 +125,14 @@ export async function getAuth(): Promise<Auth> {
           null,
         event,
       ),
+    onAuthEvent: (event) =>
+      recordAuthEvent(new AuditService(createPrismaAuditStore(getDb())), getDb(), event),
+    onSessionPasswordLock: ({ userId, lockoutMinutes }) =>
+      recordAuthEvent(new AuditService(createPrismaAuditStore(getDb())), getDb(), {
+        type: "session_password_locked",
+        userId,
+        lockoutMinutes,
+      }),
     onLoginLock: async ({ kind, email, lockoutMinutes }) => {
       // Se auditează doar conturile reale (jurnalul nu e vizibil din exterior, deci nu dă indicii); fără adrese IP în audit.
       const user = await getDb().user.findUnique({ where: { email: email.trim().toLowerCase() } });

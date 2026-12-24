@@ -14,7 +14,7 @@ import {
   type CouponActionResult,
 } from "@/app/(storefront)/cos/actions";
 import type { CartDto } from "@/lib/cart-dto";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 
 /**
  * Starea coșului în browser: UN singur exemplar pentru header (insignă), sertar, pagina `/cos` și butoanele «Adaugă în coș».
@@ -22,7 +22,7 @@ import { getMessages } from "@/messages";
  * fiecărei acțiuni. Fiecare modificare trece prin server actions, care validează pasul, stocul și plafoanele pe server.
  */
 
-const m = () => getMessages().storefront.cart;
+const m = () => getStoreMessages().storefront.cart;
 
 export interface CartMessage {
   kind: "status" | "error";
@@ -142,7 +142,7 @@ export async function runCouponAction(
     if (result.cart) set({ cart: result.cart, count: result.cart.count });
     return result;
   } catch {
-    return { ok: false, message: getMessages().storefront.coupon.failed, cart: null };
+    return { ok: false, message: getStoreMessages().storefront.coupon.failed, cart: null };
   } finally {
     set({ busy: false });
   }

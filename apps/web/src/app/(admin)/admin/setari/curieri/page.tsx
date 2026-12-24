@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import {
   CarrierChoice,
   CarrierCard,
+  ParcelInsurance,
   type CarrierCardDto,
 } from "@/components/admin/shipping/carrier-settings";
 import { requireAdmin } from "@/lib/admin-page";
@@ -70,6 +71,9 @@ export default async function CarrierSettingsPage() {
       />
       <Section id="carrier-choice" title={m.selectedTitle}>
         <CarrierChoice initial={shipping.carrier} options={options} canWrite={canWrite} />
+      </Section>
+      <Section id="carrier-insurance" title={m.insuranceTitle}>
+        <ParcelInsurance initial={shipping.insureParcels} canWrite={canWrite} />
       </Section>
       <div className="flex flex-col gap-4">
         {cards.map((card) => (

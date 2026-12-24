@@ -4,10 +4,10 @@ import Link from "@/components/store-link";
 import { useState } from "react";
 import { StoreButton, storeButtonVariants } from "@ecom/ui";
 import { reorderAction } from "@/app/(storefront)/cont/actions";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().account.detail;
+const m = getStoreMessages().account.detail;
 
 /** «Comandă din nou»: doar adaugă în coș produsele care mai sunt disponibile (prețul îl calculează coșul, nu butonul). */
 export function ReorderButton({ orderId }: { orderId: string }) {

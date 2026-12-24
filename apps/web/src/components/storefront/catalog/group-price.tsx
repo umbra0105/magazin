@@ -3,10 +3,10 @@
 import { useEffect } from "react";
 import { StorePill } from "@ecom/ui";
 import type { GroupPricesDto } from "@/lib/group-prices-dto";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { requestGroupPrices, useGroupPrices } from "./group-price-store";
 
-const m = getMessages().storefront.catalog;
+const m = getStoreMessages().storefront.catalog;
 
 /**
  * Prețul de GRUP peste prețul public din pagină (Faza 15). Pe server pagina vine cu prețul public (cache ISR); aici, după

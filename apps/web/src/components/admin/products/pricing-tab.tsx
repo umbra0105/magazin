@@ -65,7 +65,9 @@ export function PricingTab({
         <h2 id="pricing-heading" className="text-section font-semibold">
           {e.pricing.heading}
         </h2>
-        <p className="text-body text-ink-secondary">{e.pricing.vatRate(context.vatRateLabel)}</p>
+        <p className="text-body text-ink-secondary">
+          {context.vatRateBps === 0 ? e.pricing.vatExempt : e.pricing.vatRate(context.vatRateLabel)}
+        </p>
         {single ? (
           <SingleVariantForm variant={single} caps={caps} context={context} sale={sale} />
         ) : (
@@ -238,7 +240,7 @@ function SingleVariantForm({
 
   const preview = (raw: string): string | null => {
     const bani = parseMoneyInput(raw);
-    if (bani === null) return null;
+    if (bani === null || context.vatRateBps === 0) return null;
     return e.pricing.vatPreview(
       formatMoney(netFromGross(bani, context.vatRateBps), context.currency, context.locale),
       context.vatRateLabel,
@@ -316,7 +318,12 @@ function SingleVariantForm({
         <Field
           id="variant-price"
           label={e.pricing.price}
-          help={[e.pricing.priceHelp, preview(values.price)].filter(Boolean).join(" ")}
+          help={[
+            context.vatRateBps === 0 ? e.pricing.priceHelpExempt : e.pricing.priceHelp,
+            preview(values.price),
+          ]
+            .filter(Boolean)
+            .join(" ")}
           error={errors["price"]}
         >
           {(control) => (

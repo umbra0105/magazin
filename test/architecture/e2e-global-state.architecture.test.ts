@@ -2,7 +2,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { GLOBAL_STATE_SPEC_FILES, globalStateSpecPattern } from "../support/e2e-projects";
+import {
+  GLOBAL_STATE_SPEC_FILES,
+  globalStateSpecPattern,
+  needsSingleWorker,
+} from "../support/e2e-projects";
 
 /**
  * Specurile E2E care rescriu stocul pe TOT catalogul rulează singure, după restul suitei.
@@ -209,5 +213,48 @@ describe("proiectul cu stare globală rulează un singur fișier odată", () => 
       ),
     ).toBe(false);
     expect(oneAtATime('{\n  name: "chromium-global-state",\n  workers: 1,\n},')).toBe(true);
+  });
+});
+
+/**
+ * Cu `--no-deps` dispare bariera dintre proiecte: cu doi lucrători, `chromium-orders` rulează peste `chromium-global-state`,
+ * unde un spec pornește mentenanța (toată vitrina răspunde 503) și altele rescriu stocul. CI, 2026-12-24: dezabonarea din
+ * mementou a expirat pe pagina de mentenanță. Cu un singur lucrător, proiectele rulează pe rând, în ordinea din configurație.
+ */
+describe("fără dependențe, proiectele nu rulează unul peste altul", () => {
+  const cli = ["node", "playwright", "test"];
+
+  it("comanda jobului `e2e-isolated` din CI cere un singur lucrător", () => {
+    const command =
+      "playwright test --project=chromium-global-state --project=chromium-orders --no-deps";
+    expect(needsSingleWorker(command.split(" "))).toBe(true);
+  });
+
+  it("toate proiectele sau forma «--project nume», fără dependențe: tot un singur lucrător", () => {
+    expect(needsSingleWorker([...cli, "--no-deps"])).toBe(true);
+    expect(
+      needsSingleWorker([
+        ...cli,
+        "--project",
+        "chromium",
+        "--project",
+        "chromium-orders",
+        "--no-deps",
+      ]),
+    ).toBe(true);
+  });
+
+  it("un singur proiect sau rularea cu dependențe: nimic nu se schimbă", () => {
+    expect(needsSingleWorker([...cli, "--project=chromium", "--no-deps"])).toBe(false);
+    expect(needsSingleWorker([...cli, "--project", "chromium-orders", "--no-deps"])).toBe(false);
+    expect(
+      needsSingleWorker([...cli, "--project=chromium-global-state", "--project=chromium-orders"]),
+    ).toBe(false);
+    expect(needsSingleWorker(cli)).toBe(false);
+  });
+
+  it("configurația reală folosește regula", () => {
+    const config = readFileSync(join(root, "playwright.config.ts"), "utf8");
+    expect(config).toContain("workers: needsSingleWorker(process.argv) ? 1 :");
   });
 });

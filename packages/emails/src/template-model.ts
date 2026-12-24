@@ -48,8 +48,8 @@ export interface OrderEmailModel {
     pointsDiscount?: string;
     /** Cuponul (Faza 17a): «Reducere cupon COD», cu suma scăzută din produse. */
     couponDiscount?: { label: string; value: string };
-    /** TVA-ul inclus în total (informativ). */
-    vat: string;
+    /** TVA-ul inclus în total (informativ); `null` = firmă neplătitoare, emailul nu spune nimic despre TVA. */
+    vat: string | null;
     total: string;
     /** Voucherul cadou folosit (Faza 15c): e o PLATĂ, deci apare sub total. Lipsește fără voucher. */
     voucher?: {

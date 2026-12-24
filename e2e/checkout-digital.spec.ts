@@ -17,6 +17,7 @@ import {
   type E2eDigitalProduct,
 } from "../packages/core/test/e2e-support";
 import { createAccount, step, type Account } from "./support/card-flow";
+import { pickOption } from "./support/pick";
 
 /**
  * Checkout pentru produse digitale (Faza 14c), din browser: oaspetele cu un produs digital în coș e dus la autentificare și coșul îi
@@ -87,11 +88,10 @@ async function fillAddress(page: Page, id: "delivery" | "billing") {
   const area = step(page, id);
   await expect(area.getByLabel("Nume și prenume")).toBeVisible();
   await area.getByLabel("Nume și prenume").fill("Ion Popescu");
-  await area.getByLabel("Județ").selectOption({ label: "Alba" });
+  await pickOption(area.getByLabel("Județ"), "Alba");
   const locality = area.getByLabel("Localitate");
   await expect(locality).toBeEnabled();
-  await expect(locality.locator("option")).not.toHaveCount(1);
-  await locality.selectOption({ label: "Alba Iulia" });
+  await pickOption(locality, "Alba Iulia");
   await area.getByLabel("Strada, numărul, blocul, apartamentul").fill("Str. Exemplu 1, bl. A");
   await area.getByLabel("Cod poștal").fill("510005");
 }

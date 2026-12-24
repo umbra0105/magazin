@@ -7,6 +7,7 @@ import {
   confirmCarrierVerified,
   saveCarrierChoice,
   saveCarrierConfig,
+  saveParcelInsurance,
   testCarrierConnection,
 } from "@/app/(admin)/admin/setari/curieri/actions";
 import { getMessages } from "@/messages";
@@ -100,6 +101,71 @@ export function CarrierChoice({
       <div className="flex items-center gap-3">
         <Button type="submit" variant="outline" disabled={!canWrite || pending}>
           {m.selectedSave}
+        </Button>
+        <span role="status" aria-live="polite" className="text-body text-ink-secondary">
+          {status}
+        </span>
+      </div>
+      {problem && (
+        <p
+          role="alert"
+          className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+        >
+          {problem}
+        </p>
+      )}
+    </form>
+  );
+}
+
+/** Asigurarea coletului la AWB (`shipping.insureParcels`), implicit oprită. */
+export function ParcelInsurance({ initial, canWrite }: { initial: boolean; canWrite: boolean }) {
+  const router = useRouter();
+  const [checked, setChecked] = useState(initial);
+  const [status, setStatus] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!canWrite || pending) return;
+    setStatus(null);
+    setProblem(null);
+    start(async () => {
+      try {
+        const result = await saveParcelInsurance({ insure: checked });
+        if (result.ok) {
+          setStatus(m.insuranceSaved);
+          router.refresh();
+        } else {
+          setProblem(m.saveFailed);
+        }
+      } catch {
+        setProblem(m.saveFailed);
+      }
+    });
+  };
+
+  return (
+    <form noValidate onSubmit={submit} className="flex flex-col gap-3">
+      <p className="text-body text-ink-secondary">{m.insuranceHelp}</p>
+      <label className="flex items-center gap-2 text-body">
+        <input
+          type="checkbox"
+          className="size-4"
+          data-parcel-insurance
+          checked={checked}
+          disabled={!canWrite || pending}
+          onChange={(event) => {
+            setStatus(null);
+            setChecked(event.target.checked);
+          }}
+        />
+        <span>{m.insuranceLabel}</span>
+      </label>
+      <div className="flex items-center gap-3">
+        <Button type="submit" variant="outline" disabled={!canWrite || pending}>
+          {m.insuranceSave}
         </Button>
         <span role="status" aria-live="polite" className="text-body text-ink-secondary">
           {status}

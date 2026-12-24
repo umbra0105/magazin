@@ -9,7 +9,7 @@ import {
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getStorage } from "./media";
-import { formatMoney } from "./money-input";
+import { formatStoreMoney } from "./money-input";
 import { getSettings } from "./services";
 
 const globalForReader = globalThis as unknown as { __ecomCatalogReader?: CatalogReader };
@@ -115,7 +115,7 @@ export const getProductCached = unstable_cache(
 );
 
 export function formatPrice(minor: number, format: Pick<StorefrontFormat, "currency" | "locale">) {
-  return formatMoney(minor, format.currency, format.locale);
+  return formatStoreMoney(minor, format.currency, format.locale);
 }
 
 /** Cât timp o pagină de catalog poate fi servită din cache fără regenerare (secunde); invalidarea pe etichete o scurtează. */

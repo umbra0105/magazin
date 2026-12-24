@@ -192,7 +192,7 @@ type Phase = "idle" | "uploading" | "previewed" | "running" | "done";
  * Importul prețurilor NIR (Faza 15): alegi fișierul, verifici previzualizarea (nu se scrie nimic), confirmi, urmărești progresul și
  * descarci raportul. Prețurile de achiziție nu ajung aici (doar în raportul CSV, cu `products.cost.view`).
  */
-export function NirImportPanel() {
+export function NirImportPanel({ vatPayer = true }: { vatPayer?: boolean }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [file, setFile] = useState<File | null>(null);
   const [view, setView] = useState<NirViewDto | null>(null);
@@ -344,7 +344,7 @@ export function NirImportPanel() {
             aria-describedby="nir-file-help"
           />
           <p id="nir-file-help" className="text-label text-ink-secondary">
-            {m.fileHelp}
+            {vatPayer ? m.fileHelp : m.fileHelpExempt}
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" disabled={phase === "uploading"} data-nir-upload>

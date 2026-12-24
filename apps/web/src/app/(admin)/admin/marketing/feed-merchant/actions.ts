@@ -1,8 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { FeedAdminError } from "@ecom/core";
-import { ValidationError } from "@ecom/shared";
+import { isErrorWithCode } from "@ecom/shared";
 import { getFeedAdmin } from "@/lib/feed-admin";
 import { merchantFeedEnabled } from "@/lib/feed";
 import { productFailure } from "@/lib/product-action-support";
@@ -17,9 +16,9 @@ const META = { entity: "feed" } as const;
 type Failure = { ok: false; code: string };
 
 const failure = (error: unknown): Failure =>
-  error instanceof FeedAdminError
+  isErrorWithCode(error, "FEED_CATEGORY_NOT_FOUND")
     ? { ok: false, code: error.code }
-    : error instanceof ValidationError
+    : isErrorWithCode(error, "VALIDATION_ERROR")
       ? { ok: false, code: "invalid" }
       : (productFailure(error) as Failure);
 

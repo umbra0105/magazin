@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { Input, Label, SaveBar, Section } from "@ecom/ui";
+import { Input, Label, SaveBar, Section, Textarea } from "@ecom/ui";
 import { saveSecurity } from "@/app/(admin)/admin/setari/securitate/actions";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
 import { getMessages } from "@/messages";
@@ -11,7 +11,7 @@ const m = getMessages().admin.security;
 
 interface Field {
   key: string;
-  kind: "boolean" | "integer" | "megabytes";
+  kind: "boolean" | "integer" | "megabytes" | "hosts";
   min: number;
   max: number;
   value: string | boolean;
@@ -23,7 +23,7 @@ interface SectionData {
 }
 
 type Values = Record<string, string | boolean>;
-type Errors = Record<string, { min: number; max: number } | undefined>;
+type Errors = Record<string, { min: number; max: number; invalid?: string[] } | undefined>;
 
 export function SecurityForm({ sections }: { sections: SectionData[] }) {
   return (
@@ -48,7 +48,7 @@ function Form({ sections }: { sections: SectionData[] }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, startSave] = useTransition();
   const [focusTick, setFocusTick] = useState(0);
-  const inputs = useRef(new Map<string, HTMLInputElement>());
+  const inputs = useRef(new Map<string, HTMLInputElement | HTMLTextAreaElement>());
 
   const keys = Object.keys(saved);
   const dirty = keys.some((key) => form[key] !== saved[key]);
@@ -95,7 +95,7 @@ function Form({ sections }: { sections: SectionData[] }) {
     });
   };
 
-  const register = (key: string) => (element: HTMLInputElement | null) => {
+  const register = (key: string) => (element: HTMLInputElement | HTMLTextAreaElement | null) => {
     if (element) inputs.current.set(key, element);
     else inputs.current.delete(key);
   };
@@ -127,6 +127,38 @@ function Form({ sections }: { sections: SectionData[] }) {
                     />
                     <span>{m.fields[field.key]}</span>
                   </label>
+                );
+              }
+              if (field.kind === "hosts") {
+                return (
+                  <div key={field.key} className="flex flex-col gap-1.5 sm:col-span-2">
+                    <Label htmlFor={id}>{m.fields[field.key]}</Label>
+                    <Textarea
+                      id={id}
+                      ref={register(field.key)}
+                      data-setting={field.key}
+                      rows={4}
+                      spellCheck={false}
+                      autoComplete="off"
+                      value={String(form[field.key] ?? "")}
+                      aria-invalid={error ? true : undefined}
+                      aria-describedby={error ? `${id}-error` : `${id}-help`}
+                      onChange={(event) => change(field.key, event.target.value)}
+                    />
+                    {error ? (
+                      <p
+                        id={`${id}-error`}
+                        role="alert"
+                        className="text-label text-tone-problem-fg"
+                      >
+                        {m.invalidHosts(error.invalid, error.max)}
+                      </p>
+                    ) : (
+                      <p id={`${id}-help`} className="text-label text-ink-secondary">
+                        {hint}
+                      </p>
+                    )}
+                  </div>
                 );
               }
               return (

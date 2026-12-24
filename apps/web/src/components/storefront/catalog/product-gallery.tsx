@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { StoreImage } from "@ecom/ui";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 
-const m = getMessages().storefront.catalog.product;
+const m = getStoreMessages().storefront.catalog.product;
 
 export interface GalleryItem {
   thumb: { src: string; width: number; height: number; alt: string };

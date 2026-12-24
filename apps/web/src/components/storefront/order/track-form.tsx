@@ -7,12 +7,12 @@ import {
   type SerializedOrder,
 } from "@/app/(storefront)/comanda/urmarire/actions";
 import { EMAIL_PATTERN } from "@/lib/checkout-validation";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 import { FIELD, Field } from "../checkout/fields";
 import { OrderSummaryView } from "./order-summary-view";
 
-const m = getMessages().storefront.order;
+const m = getStoreMessages().storefront.order;
 
 /** Urmărirea comenzii (număr + email): răspuns identic pentru orice pereche necunoscută; rezultatul fără date personale. */
 export function TrackForm({

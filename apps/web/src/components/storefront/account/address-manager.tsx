@@ -2,18 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { Dialog, StoreButton, StorePill } from "@ecom/ui";
+import { Dialog, SearchSelect, StoreButton, StorePill } from "@ecom/ui";
 import {
   getAccountLocalitiesAction,
   removeAddressAction,
   saveAddressAction,
   setDefaultAddressAction,
 } from "@/app/(storefront)/cont/actions";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 import { FIELD, Field } from "../checkout/fields";
 
-const m = getMessages().account.addresses;
+const m = getStoreMessages().account.addresses;
+const ms = getStoreMessages().storefront.searchSelect;
 
 export interface AddressCardData {
   id: string;
@@ -184,7 +185,7 @@ export function AddressManager({
         router.refresh();
         return;
       }
-      setFormError(getMessages().account.errors[result.code] ?? m.errors.generic);
+      setFormError(getStoreMessages().account.errors[result.code] ?? m.errors.generic);
     } finally {
       setPending(false);
     }
@@ -297,7 +298,7 @@ export function AddressManager({
           open={draft !== null}
           onClose={() => setDraft(null)}
           title={draft?.id ? m.edit : m.add}
-          closeLabel={getMessages().account.common.close}
+          closeLabel={getStoreMessages().account.common.close}
           className="max-w-2xl"
         >
           {draft ? (
@@ -351,39 +352,38 @@ export function AddressManager({
               </Field>
               <Field id={`${base}-county`} label={m.fields.county} error={errors["county"]}>
                 {(a) => (
-                  <select
+                  <SearchSelect
                     {...a}
+                    autoComplete="address-level1"
                     value={draft.countyCode}
-                    onChange={(e) => {
-                      patch({ countyCode: e.target.value, localityCode: "" });
-                      void loadLocalities(e.target.value);
+                    onValueChange={(code) => {
+                      patch({ countyCode: code, localityCode: "" });
+                      void loadLocalities(code);
                     }}
+                    options={counties.map((c) => ({ value: String(c.code), label: c.name }))}
+                    placeholder={m.fields.chooseCounty}
+                    listLabel={ms.options}
+                    noResultsText={ms.noResults}
+                    resultsText={ms.results}
                     className={FIELD}
-                  >
-                    <option value="">{m.fields.chooseCounty}</option>
-                    {counties.map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 )}
               </Field>
               <Field id={`${base}-locality`} label={m.fields.locality} error={errors["locality"]}>
                 {(a) => (
-                  <select
+                  <SearchSelect
                     {...a}
+                    autoComplete="address-level2"
                     value={draft.localityCode}
-                    onChange={(e) => patch({ localityCode: e.target.value })}
+                    disabled={draft.countyCode === ""}
+                    onValueChange={(code) => patch({ localityCode: code })}
+                    options={localities.map((l) => ({ value: String(l.code), label: l.label }))}
+                    placeholder={m.fields.chooseLocality}
+                    listLabel={ms.options}
+                    noResultsText={ms.noResults}
+                    resultsText={ms.results}
                     className={FIELD}
-                  >
-                    <option value="">{m.fields.chooseLocality}</option>
-                    {localities.map((l) => (
-                      <option key={l.code} value={l.code}>
-                        {l.label}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 )}
               </Field>
               <Field id={`${base}-street`} label={m.fields.street} error={errors["street"]}>
@@ -511,7 +511,7 @@ export function AddressManager({
           onClose={() => setRemoving(null)}
           title={m.removeTitle}
           description={m.removeText}
-          closeLabel={getMessages().account.common.close}
+          closeLabel={getStoreMessages().account.common.close}
         >
           <div className="flex flex-wrap justify-end gap-3">
             <StoreButton type="button" variant="secondary" onClick={() => setRemoving(null)}>

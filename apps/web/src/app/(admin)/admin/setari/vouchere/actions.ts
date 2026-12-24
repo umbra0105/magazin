@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { getSettingSchema, type SettingKey } from "@ecom/core";
-import { DomainError, getLogger } from "@ecom/shared";
+import { getLogger, isErrorWithCode } from "@ecom/shared";
 import { getAdminWrites } from "@/lib/admin-writes";
 import { getFeatureFlags, getSettings } from "@/lib/services";
 import { withPermission } from "@/lib/session";
@@ -89,7 +89,7 @@ export const activateVoucherSale = withPermission(
       });
       return { ok: true };
     } catch (error) {
-      if (error instanceof DomainError) return { ok: false, message: error.message };
+      if (isErrorWithCode(error)) return { ok: false, message: error.message };
       getLogger().error({ err: error }, "activarea vânzării de vouchere a eșuat");
       return { ok: false, message: m.failed };
     }

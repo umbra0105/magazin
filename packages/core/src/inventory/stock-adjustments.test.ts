@@ -33,6 +33,9 @@ const q = (text: string): Quantity => parseQuantity(text);
 function setup(result: Partial<AdjustPhysicalResult> = {}) {
   const calls: AdjustPhysicalInput[] = [];
   const stock = {
+    async setSafetyBuffer(): Promise<never> {
+      throw new Error("nefolosit aici");
+    },
     async setLowStockSteps(): Promise<SetLowStockStepsResult> {
       throw new Error("nefolosit în testele de ajustare");
     },
@@ -218,6 +221,9 @@ describe("ajustarea de stoc din admin: audit și rezultat", () => {
     const { rows, calls } = setup();
     const refusing = new StockAdjustmentService({
       stock: {
+        async setSafetyBuffer(): Promise<never> {
+          throw new Error("nefolosit aici");
+        },
         async setLowStockSteps(): Promise<SetLowStockStepsResult> {
           throw new Error("nefolosit în acest test");
         },
@@ -248,6 +254,9 @@ function setupThreshold(result: Partial<SetLowStockStepsResult> = {}, fail?: Err
   const stock = {
     async adjustPhysical(): Promise<AdjustPhysicalResult> {
       throw new Error("nefolosit în testele de prag");
+    },
+    async setSafetyBuffer(): Promise<never> {
+      throw new Error("nefolosit aici");
     },
     async setLowStockSteps(input: SetLowStockStepsInput): Promise<SetLowStockStepsResult> {
       calls.push(input);

@@ -2,9 +2,9 @@
 
 import { Minus, Plus } from "lucide-react";
 import { useEffect, useId, useState } from "react";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 
-const m = getMessages().storefront.cart;
+const m = getStoreMessages().storefront.cart;
 
 /**
  * Selectorul de cantitate ÎN PAȘI (D11): numărul de pași (cutii, saci, bucăți), nu cantitatea brută; cantitatea comandată e mereu

@@ -296,14 +296,18 @@ export interface WooPlanExtras {
 }
 
 /** Secțiunea raportului specifică profilului WooCommerce. */
+/** Secțiunea de imagini a raportului (WooCommerce și importul obișnuit). */
+export interface ImportImagesSection {
+  enabled: boolean;
+  stats: WooImagePlan["stats"];
+  /** Imaginile respinse fără rețea, cu motivul în română (fără adrese); tăiat la `REPORT_IMAGE_ISSUES`. */
+  issues: { row: number; sku: string; host: string | null; message: string }[];
+  issuesTruncated: boolean;
+}
+
 export interface WooReportSection {
   /** Imaginile din fișier: câte, de pe ce domenii, câte respinse și de ce (fără adrese). */
-  images?: {
-    enabled: boolean;
-    stats: WooImagePlan["stats"];
-    /** Imaginile respinse fără rețea, cu motivul în română (fără adrese); tăiat la `REPORT_IMAGE_ISSUES`. */
-    issues: { row: number; sku: string; host: string | null; message: string }[];
-    issuesTruncated: boolean;
+  images?: ImportImagesSection & {
     /** Imaginile din descrieri (15d). */
     description?: {
       enabled: boolean;

@@ -4,13 +4,13 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { Dialog, StoreButton } from "@ecom/ui";
 import { initiateReturnAction } from "@/app/(storefront)/cont/actions";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { FIELD, Field, TEXTAREA } from "../checkout/fields";
 import { navigateTo } from "@/lib/sensitive-path";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().account.returns;
-const REASONS = Object.keys(getMessages().account.returnReason);
+const m = getStoreMessages().account.returns;
+const REASONS = Object.keys(getStoreMessages().account.returnReason);
 
 export interface ReturnFormLine {
   orderLineId: string;
@@ -189,7 +189,7 @@ export function ReturnForm({ orderId, lines }: { orderId: string; lines: ReturnF
                           <option value="">{m.chooseReason}</option>
                           {REASONS.map((code) => (
                             <option key={code} value={code}>
-                              {getMessages().account.returnReason[code]}
+                              {getStoreMessages().account.returnReason[code]}
                             </option>
                           ))}
                         </select>
@@ -267,7 +267,7 @@ export function ReturnForm({ orderId, lines }: { orderId: string; lines: ReturnF
           onClose={() => setConfirming(false)}
           title={m.confirmTitle}
           description={m.confirmText}
-          closeLabel={getMessages().account.common.close}
+          closeLabel={getStoreMessages().account.common.close}
         >
           <div className="flex flex-wrap justify-end gap-3">
             <StoreButton type="button" variant="secondary" onClick={() => setConfirming(false)}>

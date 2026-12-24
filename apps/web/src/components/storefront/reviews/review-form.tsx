@@ -8,11 +8,11 @@ import { StoreButton, cn } from "@ecom/ui";
 import { REVIEW_TITLE_MAX } from "@ecom/shared/review-constants";
 import { editReviewAction, submitReviewAction } from "@/app/(storefront)/cont/recenzii/actions";
 import { FIELD, Field, TEXTAREA } from "@/components/storefront/checkout/fields";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { navigateTo } from "@/lib/sensitive-path";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().reviews.form;
+const m = getStoreMessages().reviews.form;
 
 type Errors = Partial<Record<"rating" | "title" | "body", string>>;
 const ORDER = ["rating", "title", "body"] as const;

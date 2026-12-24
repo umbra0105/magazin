@@ -4,9 +4,9 @@ import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@ecom/ui";
 import { toggleWishlistAction } from "@/app/(storefront)/cont/actions";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 
-const m = getMessages().account.favorites;
+const m = getStoreMessages().account.favorites;
 
 interface WishlistState {
   signedIn: boolean;

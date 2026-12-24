@@ -8,7 +8,7 @@ import { CartPanel } from "@/components/storefront/cart/cart-panel";
 import { ProductGrid } from "@/components/storefront/catalog/product-grid";
 import { cartEventFor } from "@/lib/analytics-events";
 import { getCartService, resolveCartOwner } from "@/lib/cart";
-import { formatMoney } from "@/lib/money-input";
+import { formatStoreMoney } from "@/lib/money-input";
 import {
   getCatalogReader,
   getStorefrontFormat,
@@ -66,7 +66,7 @@ export default async function CartPage() {
         <p className="rounded-card bg-card p-4 font-medium" data-cart-points>
           {getMessages().storefront.checkout.loyalty.cartHint(
             pluralRo(points.points, "punct", "puncte", "de puncte"),
-            formatMoney(points.valueMinor, format.currency, format.locale),
+            formatStoreMoney(points.valueMinor, format.currency, format.locale),
           )}
         </p>
       ) : null}

@@ -20,7 +20,10 @@ export async function PurchasePanel({
   productId,
   variants,
   status,
+  vatPayer,
 }: {
+  /** Firmă neplătitoare de TVA: costul e suma plătită efectiv, cu TVA-ul furnizorului. */
+  vatPayer: boolean;
   subject: PermissionSubject;
   productId: string;
   variants: readonly { id: string; sku: string }[];
@@ -66,8 +69,13 @@ export async function PurchasePanel({
       className="flex flex-col gap-4 border-t border-line-subtle pt-6"
     >
       <h2 id="purchase-heading" className="text-section font-semibold">
-        {p.heading}
+        {vatPayer ? p.heading : p.headingExempt}
       </h2>
+      {vatPayer ? null : (
+        <p className="text-body text-ink-secondary" data-purchase-exempt>
+          {p.exemptHelp}
+        </p>
+      )}
       <p className="text-body text-ink-secondary">{p.description}</p>
       {!editable && <p className="text-body text-ink-secondary">{p.readOnly}</p>}
       {message && (
@@ -93,7 +101,9 @@ export async function PurchasePanel({
             <input type="hidden" name="productId" value={productId} />
             <input type="hidden" name="variantId" value={variant.id} />
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`purchase-amount-${variant.id}`}>{p.amount}</Label>
+              <Label htmlFor={`purchase-amount-${variant.id}`}>
+                {vatPayer ? p.amount : p.amountExempt}
+              </Label>
               <Input
                 id={`purchase-amount-${variant.id}`}
                 name="amount"
@@ -134,7 +144,7 @@ export async function PurchasePanel({
                       {p.historyDate}
                     </th>
                     <th scope="col" className="py-1 pr-4 font-medium">
-                      {p.historyAmount}
+                      {vatPayer ? p.historyAmount : p.historyAmountExempt}
                     </th>
                     <th scope="col" className="py-1 font-medium">
                       {p.historySource}

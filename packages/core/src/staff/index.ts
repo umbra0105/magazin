@@ -1,4 +1,5 @@
 export { asUserManager, lockStaffAccess, type StaffAccessDeps, type StaffDb } from "./access";
+export { RIGHTS_HOLD_TIMEOUT_MS, createRightsHold, type RightsHoldDeps } from "./rights-hold";
 export { StaffError, type StaffErrorCode } from "./errors";
 export {
   InvitationService,

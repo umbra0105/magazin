@@ -37,6 +37,7 @@ import {
   type Account,
 } from "./support/card-flow";
 import { waitForEmail } from "./support/mailpit";
+import { pickOption } from "./support/pick";
 
 /**
  * Voucherele cadou (Faza 15c), din browser: poarta fiscală, cumpărarea cu cardul DEMO (email către destinatar în Mailpit și
@@ -184,11 +185,10 @@ test("cumpărarea unui voucher de 200 lei cu cardul DEMO: email cu codul la dest
   await page.locator('[data-continue="contact"]').click();
   const billing = step(page, "billing");
   await billing.getByLabel("Nume și prenume").fill("Ion Popescu");
-  await billing.getByLabel("Județ").selectOption({ label: "Alba" });
+  await pickOption(billing.getByLabel("Județ"), "Alba");
   const locality = billing.getByLabel("Localitate");
   await expect(locality).toBeEnabled();
-  await expect(locality.locator("option")).not.toHaveCount(1);
-  await locality.selectOption({ label: "Alba Iulia" });
+  await pickOption(locality, "Alba Iulia");
   await billing.getByLabel("Strada, numărul, blocul, apartamentul").fill("Str. Exemplu 1");
   await billing.getByLabel("Cod poștal").fill("510005");
   await page.locator('[data-continue="billing"]').click();

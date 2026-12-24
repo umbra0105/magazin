@@ -99,7 +99,7 @@ describe("emailul de avertizare a expirării", () => {
       expect(sent).toHaveLength(1);
       expect(sent[0]!.to).toBe(user.email);
       expect(sent[0]!.text).toContain("47 de puncte");
-      expect(sent[0]!.text.replace(/\s/g, " ")).toContain("47,00 RON");
+      expect(sent[0]!.text.replace(/\s/g, " ")).toContain("47,00 lei");
       expect(sent[0]!.text).toContain("5 iulie 2030");
       expect(sent[0]!.html).toContain("https://magazin.test/cont/puncte");
       expect(sent[0]!.text).not.toContain("puncte de test");
@@ -154,7 +154,7 @@ describe("confirmarea comenzii cu puncte", () => {
       await run(row.id);
       const text = sent[0]!.text.replace(/\s/g, " ");
       expect(text).toContain("Reducere din puncte de loialitate");
-      expect(text).toContain("-100,00 RON");
+      expect(text).toContain("-100,00 lei");
       expect(text).toContain("ai folosit 100 de puncte");
       expect(text).toContain("vei primi 9 puncte");
     });

@@ -1,4 +1,4 @@
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 
 /**
  * Validarea câmpurilor de la checkout în browser: doar pentru experiența de utilizare (mesaj imediat, focus pe primul câmp
@@ -6,7 +6,7 @@ import { getMessages } from "@/messages";
  * browserului (formularele au `noValidate`), ca mesajele să fie în română.
  */
 
-const e = () => getMessages().storefront.checkout.errors;
+const e = () => getStoreMessages().storefront.checkout.errors;
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_PATTERN = /^(?:\+40|0040|0)\d{9}$/;

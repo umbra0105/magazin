@@ -448,7 +448,7 @@ describe("plată eșuată, anulare și stoc pierdut", () => {
       ]);
       const { sent, run } = setup(h);
       await run((await rowOf(h, orderId, "order.refunded")).id);
-      expect((sent[0] as Sent).message.text).toMatch(/123,45\s*RON/);
+      expect((sent[0] as Sent).message.text).toMatch(/123,45\s*lei/);
     });
   });
 });

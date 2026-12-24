@@ -20,6 +20,7 @@ import {
 import { addToCart, createAccount, login, step, type Account } from "./support/card-flow";
 import { createInvoiceQueue, type InvoiceQueue } from "../packages/jobs/src/invoice-queue";
 import { assertTestRedis } from "../test/support/test-env";
+import { pickOption } from "./support/pick";
 
 /**
  * Facturare (Faza 13), din browser: datele firmei (salvare, program de ridicare), configurarea furnizorului (garda LIVE refuzată de
@@ -183,11 +184,10 @@ test.describe("comandă cu ramburs și ridicare, cu facturare activă", () => {
     const delivery = step(page, "delivery");
     await expect(delivery.getByLabel("Nume și prenume")).toBeVisible();
     await delivery.getByLabel("Nume și prenume").fill("Ion Popescu");
-    await delivery.getByLabel("Județ").selectOption({ label: "Alba" });
+    await pickOption(delivery.getByLabel("Județ"), "Alba");
     const locality = delivery.getByLabel("Localitate");
     await expect(locality).toBeEnabled();
-    await expect(locality.locator("option")).not.toHaveCount(1);
-    await locality.selectOption({ label: "Alba Iulia" });
+    await pickOption(locality, "Alba Iulia");
     await delivery
       .getByLabel("Strada, numărul, blocul, apartamentul")
       .fill("Str. Exemplu 1, bl. A");
@@ -348,11 +348,10 @@ test.describe("comandă cu ramburs și ridicare, cu facturare activă", () => {
     await next(page, "contact");
     const delivery = step(page, "delivery");
     await delivery.getByLabel("Nume și prenume").fill("Ion Popescu");
-    await delivery.getByLabel("Județ").selectOption({ label: "Alba" });
+    await pickOption(delivery.getByLabel("Județ"), "Alba");
     const locality = delivery.getByLabel("Localitate");
     await expect(locality).toBeEnabled();
-    await expect(locality.locator("option")).not.toHaveCount(1);
-    await locality.selectOption({ label: "Alba Iulia" });
+    await pickOption(locality, "Alba Iulia");
     await delivery
       .getByLabel("Strada, numărul, blocul, apartamentul")
       .fill("Str. Exemplu 1, bl. A");

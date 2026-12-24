@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { StoreButton } from "@ecom/ui";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { FIELD } from "./fields";
 
-const m = getMessages().storefront.checkout.voucher;
+const m = getStoreMessages().storefront.checkout.voucher;
 
 /**
  * «Ai un voucher cadou?» (Faza 15c). Codul se verifică doar pe server; aici stă cât îl scrie clientul. Cu puncte alese, câmpul

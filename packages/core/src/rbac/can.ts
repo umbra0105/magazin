@@ -1,5 +1,11 @@
-import { ForbiddenError, UnauthenticatedError, runWithRequestContext } from "@ecom/shared";
+import {
+  ForbiddenError,
+  UnauthenticatedError,
+  isErrorWithCode,
+  runWithRequestContext,
+} from "@ecom/shared";
 import type { PermissionKey } from "./catalog";
+import { SENSITIVE_WRITE_PERMISSIONS } from "./sensitive";
 
 /** Rolul care are implicit toate permisiunile, inclusiv cele adăugate în versiuni viitoare. */
 export const OWNER_ROLE_KEY = "owner";
@@ -57,6 +63,13 @@ export interface DeniedAttempt {
   entity?: string;
 }
 
+/** Rulează `run` cu drepturile actorului recitite din bază și cu retragerea lor ținută pe loc (scrierile sensibile). */
+export type RightsHold = <T>(
+  subject: PermissionSubject,
+  permission: PermissionKey,
+  run: (fresh: PermissionSubject) => Promise<T>,
+) => Promise<T>;
+
 export interface WithPermissionDeps {
   /** Utilizatorul curent din sesiune; `null` dacă nu e autentificat sau sesiunea admin a expirat. */
   getSubject: () => Promise<PermissionSubject | null>;
@@ -67,6 +80,8 @@ export interface WithPermissionDeps {
   onDenied?: (attempt: DeniedAttempt) => Promise<void> | void;
   /** `requestId`-ul cererii curente; handlerul rulează în contextul lui (apare în jurnal și loguri). */
   getRequestId?: () => Promise<string | null>;
+  /** Fără ea (teste), permisiunile sensibile se verifică doar la începutul cererii. Aplicația o dă mereu. */
+  holdRights?: RightsHold;
 }
 
 /** Ce acțiune reprezintă o funcție împachetată; folosit doar la înregistrarea încercărilor refuzate. */
@@ -84,14 +99,33 @@ export interface ActionMeta {
  *
  * Verificarea se face pe server, la fiecare apel; ascunderea unui buton în UI nu o înlocuiește.
  * La refuz, handlerul NU rulează, încercarea e raportată prin `onDenied`, apoi se aruncă eroarea.
+ *
+ * La permisiunile din `SENSITIVE_WRITE_PERMISSIONS`, drepturile se recitesc din bază prin `holdRights`, iar handlerul
+ * primește utilizatorul RECITIT.
  */
-export function createWithPermission({ getSubject, onDenied, getRequestId }: WithPermissionDeps) {
+export function createWithPermission(deps: WithPermissionDeps) {
+  const { getSubject, onDenied, getRequestId, holdRights } = deps;
   return function withPermission<I, O>(
     permission: PermissionKey,
     handler: (input: I, subject: PermissionSubject) => Promise<O>,
     meta?: ActionMeta,
   ): (input: I) => Promise<O> {
     return async (input) => {
+      const refuse = async (
+        subject: PermissionSubject | null,
+        reason: DeniedAttempt["reason"],
+      ): Promise<void> => {
+        try {
+          await onDenied?.({
+            subject,
+            permission,
+            reason,
+            ...(meta && { action: meta.action, entity: meta.entity }),
+          });
+        } catch {
+          // jurnalul de refuzuri nu trebuie să schimbe răspunsul
+        }
+      };
       const run = async (): Promise<O> => {
         const subject = await getSubject();
         const reason = !subject
@@ -100,22 +134,30 @@ export function createWithPermission({ getSubject, onDenied, getRequestId }: Wit
             ? "forbidden"
             : null;
         if (reason) {
-          try {
-            await onDenied?.({
-              subject,
-              permission,
-              reason,
-              ...(meta && { action: meta.action, entity: meta.entity }),
-            });
-          } catch {
-            // jurnalul de refuzuri nu trebuie să schimbe răspunsul
-          }
+          await refuse(subject, reason);
           throw reason === "unauthenticated"
             ? new UnauthenticatedError()
             : new ForbiddenError(permission);
         }
         assertCan(subject, permission);
-        return handler(input, subject);
+        if (!holdRights || !SENSITIVE_WRITE_PERMISSIONS.has(permission)) {
+          return handler(input, subject);
+        }
+        let started = false;
+        try {
+          return await holdRights(subject, permission, (fresh) => {
+            started = true;
+            return handler(input, fresh);
+          });
+        } catch (error) {
+          // Refuz la recitire (acțiunea nu a pornit); erorile acțiunii ies neschimbate.
+          if (!started && isErrorWithCode(error, "AUTH_FORBIDDEN")) {
+            await refuse(subject, "forbidden");
+          } else if (!started && isErrorWithCode(error, "AUTH_UNAUTHENTICATED")) {
+            await refuse(subject, "unauthenticated");
+          }
+          throw error;
+        }
       };
       const requestId = (await getRequestId?.()) ?? null;
       return requestId ? runWithRequestContext({ requestId }, run) : run();

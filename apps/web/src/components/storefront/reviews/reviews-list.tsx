@@ -5,10 +5,10 @@ import { Rating, StoreButton, StorePill, cn } from "@ecom/ui";
 import { REVIEW_SORTS, type ReviewSort } from "@ecom/shared/review-constants";
 import { loadProductReviews } from "@/app/(storefront)/produs/[slug]/recenzii-actions";
 import type { PublicReviewsView } from "@/lib/review-ratings";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 
-const m = getMessages().reviews.product;
-const verifiedText = getMessages().reviews.verified;
+const m = getStoreMessages().reviews.product;
+const verifiedText = getStoreMessages().reviews.verified;
 
 /** O recenzie publică, randată ca TEXT (React îl escapează; nicăieri HTML interpretat), cu rândurile noi păstrate. */
 function ReviewItem({

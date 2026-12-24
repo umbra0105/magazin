@@ -20,6 +20,7 @@ import { COOKIE_REGISTRY } from "../packages/shared/src/cookies";
 import { LEGAL_SLUGS } from "../packages/shared/src/legal";
 import { uniqueClientIp } from "./support/client-ip";
 import { expectResponseOk } from "./support/diagnostics";
+import { pickOption } from "./support/pick";
 
 /**
  * Paginile legale cu versiuni (Faza 16d), cap-coadă, pe build de producție. Fiecare acțiune din admin e întâi dovedită
@@ -136,11 +137,10 @@ async function toReview(page: Page) {
   await next(page, "contact");
   const delivery = step(page, "delivery");
   await delivery.getByLabel("Nume și prenume").fill("Ion Popescu");
-  await delivery.getByLabel("Județ").selectOption({ label: "Alba" });
+  await pickOption(delivery.getByLabel("Județ"), "Alba");
   const locality = delivery.getByLabel("Localitate");
   await expect(locality).toBeEnabled();
-  await expect(locality.locator("option")).not.toHaveCount(1);
-  await locality.selectOption({ label: "Alba Iulia" });
+  await pickOption(locality, "Alba Iulia");
   await delivery.getByLabel("Strada, numărul, blocul, apartamentul").fill("Str. Exemplu 1");
   await delivery.getByLabel("Cod poștal").fill("510005");
   await next(page, "delivery");

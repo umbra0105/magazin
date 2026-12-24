@@ -14,6 +14,7 @@ import {
   type E2eCartProduct,
 } from "../packages/core/test/e2e-support";
 import { createAccount, login, type Account } from "./support/card-flow";
+import { pickOption } from "./support/pick";
 
 /**
  * Contul clientului și retururile (Faza 14), din browser: sumarul și istoricul comenzilor, detaliul cu cronologia fără nimic intern,
@@ -228,9 +229,8 @@ test.describe("agenda de adrese", () => {
     await expect(form.getByText("Scrie numele complet")).toBeVisible();
     await form.getByLabel("Nume și prenume").fill("Ion Popescu");
     await form.getByLabel("Telefon").fill("0722123456");
-    await form.getByLabel("Județ").selectOption({ index: 1 });
-    await expect(form.getByLabel("Localitate").locator("option")).not.toHaveCount(1);
-    await form.getByLabel("Localitate").selectOption({ index: 1 });
+    await pickOption(form.getByLabel("Județ"), { index: 0 });
+    await pickOption(form.getByLabel("Localitate"), { index: 0 });
     await form.getByLabel("Strada și numărul").fill("Str. Exemplu 1");
     await form.getByLabel("Cod poștal").fill("123456");
     await form.getByRole("button", { name: "Salvează adresa" }).click();

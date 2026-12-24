@@ -1,3 +1,4 @@
+import { storeVatPercent } from "../settings/vat-payer";
 import { settingGroups } from "../settings/registry";
 import type { Db } from "../db-tx";
 
@@ -32,10 +33,16 @@ export async function readInvoicingSettings(db: Db): Promise<InvoicingSettings> 
   return out as unknown as InvoicingSettings;
 }
 
-/** Cota standard de TVA, în puncte de bază, din setarea `tax.standardRate` (niciodată hardcodată). */
+/** Cota de TVA a magazinului, în puncte de bază: `tax.standardRate`, sau 0 la o firmă neplătitoare (niciodată hardcodată). */
 export async function readStandardRateBps(db: Db): Promise<number> {
   const row = await db.setting.findUnique({ where: { key: "tax.standardRate" } });
   const parsed = settingGroups.tax.standardRate.safeParse(row?.value);
-  const percent = parsed.success ? parsed.data : settingGroups.tax.standardRate.parse(undefined);
-  return Math.round(percent * 100);
+  const standardRate = parsed.success
+    ? parsed.data
+    : settingGroups.tax.standardRate.parse(undefined);
+  const payer = await db.setting.findUnique({ where: { key: "company.isVatPayer" } });
+  // implicit plătitoare; doar `false` salvat explicit oprește TVA-ul
+  return Math.round(
+    storeVatPercent({ standardRate }, { isVatPayer: payer?.value !== false }) * 100,
+  );
 }

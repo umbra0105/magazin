@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 
-const m = getMessages().storefront.catalog.product;
+const m = getStoreMessages().storefront.catalog.product;
 
 export interface ProductTab {
   id: string;

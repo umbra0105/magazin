@@ -14,6 +14,7 @@ import {
   setE2eSettings,
   type E2eCartProduct,
 } from "../packages/core/test/e2e-support";
+import { optionsOf, pickOption } from "./support/pick";
 
 /**
  * Checkout și plasarea comenzii (Faza 9), în browser: comandă completă cu ramburs, cu transfer bancar, cu un produs «La comandă»
@@ -96,11 +97,10 @@ async function fillContactAndDelivery(page: Page, fill: Fill = {}) {
   const delivery = step(page, "delivery");
   await expect(delivery.getByLabel("Nume și prenume")).toBeVisible();
   await delivery.getByLabel("Nume și prenume").fill("Ion Popescu");
-  await delivery.getByLabel("Județ").selectOption({ label: fill.county ?? "Alba" });
+  await pickOption(delivery.getByLabel("Județ"), fill.county ?? "Alba");
   const locality = delivery.getByLabel("Localitate");
   await expect(locality).toBeEnabled();
-  await expect(locality.locator("option")).not.toHaveCount(1);
-  await locality.selectOption({ label: fill.locality ?? "Alba Iulia" });
+  await pickOption(locality, fill.locality ?? "Alba Iulia");
   await delivery
     .getByLabel("Strada, numărul, blocul, apartamentul")
     .fill("Str. Exemplu 1, bl. A, ap. 2");
@@ -294,7 +294,7 @@ test.describe("verificarea 4: limitele de ramburs", () => {
     await throughToPayment(page);
     const cod = step(page, "payment").locator('[data-method="cod"]');
     await expect(cod).toHaveAttribute("data-available", "false");
-    await expect(cod).toContainText("nu e disponibil pentru comenzi peste 10.000,00 RON");
+    await expect(cod).toContainText("nu e disponibil pentru comenzi peste 10.000,00 lei");
     await expect(step(page, "payment").locator('[data-method="bank_transfer"]')).toHaveAttribute(
       "data-available",
       "true",
@@ -326,7 +326,7 @@ test.describe("verificarea 4: limitele de ramburs", () => {
     await next(page, "billing");
     const cod = step(page, "payment").locator('[data-method="cod"]');
     await expect(cod).toHaveAttribute("data-available", "false");
-    await expect(cod).toContainText("Pentru firme, rambursul nu e disponibil peste 5.000,00 RON");
+    await expect(cod).toContainText("Pentru firme, rambursul nu e disponibil peste 5.000,00 lei");
   });
 });
 
@@ -420,13 +420,14 @@ test.describe("sectoarele Municipiului București", () => {
     await step(page, "contact").getByLabel("Telefon").fill("0722123456");
     await next(page, "contact");
     const delivery = step(page, "delivery");
-    await delivery.getByLabel("Județ").selectOption({ label: "București" });
+    await pickOption(delivery.getByLabel("Județ"), "București");
     const locality = delivery.getByLabel("Localitate");
-    await expect(locality.locator("option", { hasText: /^București Sectorul [1-6]$/ })).toHaveCount(
-      6,
-    );
+    await locality.click();
+    await expect(
+      (await optionsOf(locality)).getByRole("option", { name: /^București Sectorul [1-6]$/ }),
+    ).toHaveCount(6);
     await delivery.getByLabel("Nume și prenume").fill("Ion Popescu");
-    await locality.selectOption({ label: "București Sectorul 1" });
+    await pickOption(locality, "București Sectorul 1");
     await delivery.getByLabel("Strada, numărul, blocul, apartamentul").fill("Str. Exemplu 1");
     await delivery.getByLabel("Cod poștal").fill("010001");
     await next(page, "delivery");
@@ -440,6 +441,59 @@ test.describe("sectoarele Municipiului București", () => {
       countyName: "București",
       localityName: "București Sectorul 1",
     });
+  });
+});
+
+test.describe("județul și localitatea cu căutare, pe telefon", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("se caută fără diacritice, se alege din tastatură, iar un text care nu e în listă nu rămâne", async ({
+    page,
+  }) => {
+    await addToCart(page, normal);
+    await goToCheckout(page);
+    await step(page, "contact")
+      .getByLabel("Adresa de email")
+      .fill(`cauta-${tag}${E2E_ORDER_EMAIL_DOMAIN}`);
+    await step(page, "contact").getByLabel("Telefon").fill("0722123456");
+    await next(page, "contact");
+    const delivery = step(page, "delivery");
+    const county = delivery.getByLabel("Județ");
+    const locality = delivery.getByLabel("Localitate");
+    await expect(locality).toBeDisabled();
+
+    // tastatură: fără diacritice, Enter alege
+    await county.focus();
+    await county.pressSequentially("bucur");
+    const counties = await optionsOf(county);
+    await expect(counties.getByRole("option")).toHaveCount(1);
+    await county.press("Enter");
+    await expect(county).toHaveValue("București");
+    await expect(counties).toBeHidden();
+
+    await expect(locality).toBeEnabled();
+    await locality.click();
+    const localities = await optionsOf(locality);
+    await expect(localities.getByRole("option")).toHaveCount(6);
+    // ținta tactilă și lățimea: nimic nu iese din ecran
+    const box = await localities.getByRole("option").first().boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+
+    await locality.pressSequentially("sectorul 3");
+    await expect(localities.getByRole("option")).toHaveCount(1);
+    await locality.press("Enter");
+    await expect(locality).toHaveValue("București Sectorul 3");
+
+    // un text care nu e în listă nu rămâne în câmp
+    await locality.fill("nicăieri");
+    await expect(localities).toContainText("Niciun rezultat.");
+    await delivery.getByLabel("Cod poștal").focus();
+    await expect(locality).toHaveValue("București Sectorul 3");
+    await expect(localities).toBeHidden();
   });
 });
 

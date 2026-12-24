@@ -1568,6 +1568,8 @@ export async function readE2eStock(sku: string): Promise<{
   physical: string | null;
   /** Pragul «stoc mic» propriu (în pași); nul = setarea globală sau fără rând de stoc */
   lowStockSteps: number | null;
+  /** Tamponul de siguranță, în zecimi de miime (text); nul = fără rând de stoc */
+  safetyBuffer: string | null;
   movements: Array<{
     kind: string;
     reason: string | null;
@@ -1583,7 +1585,7 @@ export async function readE2eStock(sku: string): Promise<{
     const variantId = variant.rows[0]?.id as string | undefined;
     if (!variantId) return null;
     const item = await db.query(
-      `select physical::text as physical, "lowStockSteps" from inventory_item where "variantId" = $1`,
+      `select physical::text as physical, "lowStockSteps", "safetyBuffer"::text as "safetyBuffer" from inventory_item where "variantId" = $1`,
       [variantId],
     );
     const movements = await db.query(
@@ -1596,6 +1598,7 @@ export async function readE2eStock(sku: string): Promise<{
       variantId,
       physical: (item.rows[0]?.physical as string | undefined) ?? null,
       lowStockSteps: (item.rows[0]?.lowStockSteps as number | null | undefined) ?? null,
+      safetyBuffer: (item.rows[0]?.safetyBuffer as string | undefined) ?? null,
       movements: movements.rows as never,
     };
   });

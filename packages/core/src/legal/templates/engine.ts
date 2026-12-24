@@ -5,6 +5,7 @@ import {
   pluralRo,
   type CookieEntry,
   type LegalKind,
+  storeMoneyText,
 } from "@ecom/shared";
 import { cookiePurposesRo, legalTitlesRo } from "@ecom/shared/legal-texts-ro";
 import type { LegalFacts } from "../facts";
@@ -44,8 +45,11 @@ interface Marker {
 }
 
 const money = (facts: LegalFacts, minor: number): string =>
-  new Intl.NumberFormat(facts.locale, { style: "currency", currency: facts.currency }).format(
-    minor / 100,
+  storeMoneyText(
+    new Intl.NumberFormat(facts.locale, { style: "currency", currency: facts.currency }).format(
+      minor / 100,
+    ),
+    facts.currency,
   );
 
 const days = (n: number) => pluralRo(n, "zi", "zile", "de zile");

@@ -16,6 +16,8 @@ export { Counter } from "./components/counter";
 export { Rating, ratingStarFill, type RatingProps } from "./components/rating";
 export { Progress, type ProgressProps } from "./components/progress";
 export { Select, type SelectProps } from "./components/select";
+export { SearchSelect, type SearchSelectProps } from "./components/search-select";
+export { exactOption, filterOptions, type SearchOption } from "./lib/search-options";
 export { Textarea, type TextareaProps } from "./components/textarea";
 export { Dialog, type DialogProps } from "./components/dialog";
 export { Tabs, type TabItem, type TabsProps } from "./components/tabs";

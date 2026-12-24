@@ -7,12 +7,12 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button, PasswordInput } from "@ecom/ui";
 import { authErrorMessage, authPost } from "@/lib/auth-client";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 import { AuthField, describedBy } from "./auth-field";
 import { FormAlert } from "./form-alert";
 
-const m = getMessages().auth;
+const m = getStoreMessages().auth;
 const MAX_PASSWORD = 128;
 
 export function ResetForm({

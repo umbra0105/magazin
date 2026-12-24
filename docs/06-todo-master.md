@@ -865,34 +865,56 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] ⚠️ **Runbook: utilizator de DB al aplicației FĂRĂ drept de `UPDATE`/`DELETE`/`TRUNCATE` pe `audit_log`** (nu owner al tabelei). Triggerul din migrație nu oprește owner-ul/superuserul; migrațiile rulează cu alt utilizator decât aplicația
 - [ ] Backup zilnic off-site + **restore testat**
 
+## Faza 22, reparațiile — mini-faza `reparatii` (decizia utilizatorului, 2026-12-24)
+> O singură mini-fază în modul **A**, ramura `faza-reparatii`, un singur PR și o singură verificare completă; poarta după confirmările date dinainte; verificarea manuală e AMÂNATĂ pentru luna de test. Migrații: doar aditive (tabel nou, coloană nouă cu valoare implicită, listă permisă lărgită într-un CHECK). Un punct care nu poate fi făcut curat se scoate complet din ramură. Linia «Faza 22» din aprobări rămâne cum e.
+
+- [x] `reparatii` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+
+**Blocul A — securitate**
+- [x] A1 (C-42) Limita de încercări de parolă dintr-o sesiune deschisă (2FA «Configurează» și «Generează coduri noi», `change-password`, C-42) _(dovedit: integrare pe Postgres și Redis reale, 9 teste, 8 roșii înainte; 5 mutanți uciși; verificarea manuală amânată)_
+- [x] A2 Retragerea accesului în timpul unei cereri: drepturile recitite din bază, în tranzacție, la scrierile sensibile _(dovedit: integrare cu date comise, 10 cazuri, din care 6 picau pe codul fără pază; 6 mutanți uciși din 6)_
+- [x] A3 (C-26) Filtrul de conținut activ din PDF _(dovedit: teste întâi, 13 roșii; marcaje noi, fluxurile `/ObjStm` despachetate și verificate, un flux necitit refuză fișierul; 8 mutanți uciși din 8)_
+- [x] A4 (C-38) Audit pentru resetarea și schimbarea parolei și pentru conectare _(dovedit: integrare prin handlerul better-auth, 8 cazuri, 6 roșii pe codul fără ele; 6 mutanți uciși din 6; fără parole sau tokenuri; emailul doar la conturile de administrare)_
+- [x] A5 Cele 12 locuri cu risc real din inventarul `instanceof` și reexaminarea celor 3 teoretice _(dovedit: recunoaștere după cod și formă în toate cele 15; 14 teste roșii întâi; integrare oferte, digital, plăți, facturare, coș 662/662. Cele 3 teoretice au fost și ele reparate: la emiterea facturii, o eroare de furnizor nerecunoscută s-ar fi reîncercat automat)_
+
+**Blocul B — magazin și admin**
+- [x] B1 «lei» în loc de «RON» în vitrină și emailuri (codul de monedă rămâne «RON» în plăți, facturi, feed, date structurate, GA4 și exporturi) _(dovedit: un singur helper de afișare, test de arhitectură pentru vitrină, testele de email și de coș actualizate; adminul și codurile rămân)_
+- [x] B2 Județ și localitate: liste cu căutare (accesibile, 390 px) _(dovedit: checkout, agenda de adrese și oferta din admin; 5 teste pentru căutare, E2E la 390 px cu tastatura, E2E afectate 675 trecute)_
+- [x] B3 Textele de admin nu mai ajung în JavaScript-ul vitrinei (măsurat înainte și după) _(măsurat pe build de producție: paginile vitrinei de la circa 900 KB / 270 KB gzip la circa 590 KB / 178 KB gzip; checkout 940 → 630 KB; texte de admin în ele: înainte da, acum niciunul; test de arhitectură)_
+- [x] B4 Trei coloane cu linkuri de poze în importul xlsx/csv _(dovedit: aceeași verificare a linkurilor ca la WooCommerce (funcție comună), fără rețea la verificare; link respins = avertisment, nu eroare; integrare cap-coadă cu descărcare și atașare în ordine; lista de domenii se editează acum în «Securitate», doar de Proprietar; șablon și ajutor actualizate)_
+- [x] B5 «La comandă»: dovedit (ales pe produs, plată doar cu cardul sau prin transfer) _(exista deja, nimic de schimbat: se alege în fila «Stoc» a produsului (stare «La comandă» la produsele negestionate, sau «Vinde «La comandă» când stocul se epuizează»); regula fixă din payment-rules scoate rambursul la afișare și la plasare; teste unitare, integrare la plasare și E2E în checkout)_
+- [x] B6 Asigurarea coletului la AWB: bifă în admin, implicit oprită _(dovedit: setarea `shipping.insureParcels`, citită în serviciul de expediere (nu o poate uita niciun apelant); integrare întâi roșie: oprit → 0, pornit → valoarea produselor; bifa în Setări → Curieri, cu jurnal; până acum se asigura mereu)_
+
+**Blocul C — bani și reguli comerciale**
+- [x] C1 Firma neplătitoare de TVA (`company.isVatPayer`) _(dovedit: o singură funcție de cotă efectivă, folosită de coș, checkout, rapoarte și editorul de produs; aceleași sume de plată, TVA 0 pe comandă și linii, partenerul fără TVA adăugat; vitrina, comanda, oferta, contul și emailurile nu mai scriu TVA; Oblio primește numele separat al cotei 0% (fără el, documentul așteaptă); texte pentru prețul de achiziție și șablonul NIR; 7 mutanți uciși. Cu firma plătitoare nimic nu se schimbă: testele de paritate existente)_
+- [x] C2 (C-18) Omnibus: istoric zilnic de preț și «cel mai mic preț din ultimele 30 de zile» _(istoricul zilnic exista deja (jobul `price-history-snapshot`); acum, lângă prețul redus de pe pagină și card, apare cel mai mic preț din cele 30 de zile dinaintea reducerii; fără istoric, rândul lipsește; `catalog.showSalePricing` rămâne oprit; teste întâi roșii, mutanți)_
+- [x] C3 Stoc: tamponul de siguranță, procedura de supravânzare, lista «înainte de lansare» adusă la zi pentru Oblio _(dovedit: buton «Tampon» pe rândul de stoc (`inventory.write`, audit), implicit 0, respectat deja la disponibil și rezervare; integrare întâi roșie, 7 mutanți uciși; procedura în `docs/PROCEDURA-SUPRAVANZARE.md`; ce ține de operare a trecut la testul de 30 de zile)_
+
 ## FAZA 22 — Testare finală și lansare
 > **Planul din 2026-12-23:** Faza 22 = reparațiile în cod, DUPĂ Oblio și ÎNAINTE de Faza 21. Verificările care cer serverul real, conturi reale, avocatul sau contabilul au trecut la «Testul de 30 de zile» și «LIVE».
 
-- [ ] Limita de încercări de parolă dintr-o sesiune deja deschisă (FINISAJE: 2FA «Configurează» și «Generează coduri noi»; C-42, `change-password`)
-- [ ] Istoricul de preț Omnibus (C-18, punctul din Faza 7)
-- [ ] Listele lungi de județ și localitate: cu căutare
-- [ ] Textele de admin ajunse în JavaScript-ul vitrinei
-- [ ] «RON» afișat în loc de «lei»
-- [ ] **Firma neplătitoare de TVA:** vitrina, factura și emailurile țin cont de bifa «Firmă plătitoare de TVA»
-- [ ] **Importul din xlsx/csv obișnuit a 3 linkuri de poze:** una principală și două secundare; fără link, produsul se importă fără poze
-- [ ] **«La comandă»:** produs fără stoc, ales pe produs, plătit doar cu cardul sau prin transfer
-- [ ] **Asigurarea coletului la AWB:** bifă în admin, implicit OPRITĂ (decizia utilizatorului, 2026-12-23; azi valoarea comenzii pleacă drept asigurare la fiecare AWB)
+- [x] Limita de încercări de parolă dintr-o sesiune deja deschisă _(făcut în `reparatii`)_ (FINISAJE: 2FA «Configurează» și «Generează coduri noi»; C-42, `change-password`)
+- [x] _(făcut în `reparatii`, C2)_ Istoricul de preț Omnibus (C-18, punctul din Faza 7)
+- [x] Listele lungi de județ și localitate: cu căutare _(făcut în `reparatii`, B2)_
+- [x] Textele de admin ajunse în JavaScript-ul vitrinei _(făcut în `reparatii`, B3)_
+- [x] «RON» afișat în loc de «lei» _(făcut în `reparatii`, B1)_
+- [x] _(făcut în `reparatii`, C1)_ **Firma neplătitoare de TVA:** vitrina, factura și emailurile țin cont de bifa «Firmă plătitoare de TVA»
+- [x] _(făcut în `reparatii`, B4)_ **Importul din xlsx/csv obișnuit a 3 linkuri de poze:** una principală și două secundare; fără link, produsul se importă fără poze
+- [x] _(exista deja, dovedit în `reparatii`, B5)_ **«La comandă»:** produs fără stoc, ales pe produs, plătit doar cu cardul sau prin transfer
+- [x] _(făcut în `reparatii`, B6)_ **Asigurarea coletului la AWB:** bifă în admin, implicit OPRITĂ (decizia utilizatorului, 2026-12-23; azi valoarea comenzii pleacă drept asigurare la fiecare AWB)
 _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorului, 2026-12-23); fontul local rămâne la faza de vânzare:_
-- [ ] (C-26) Filtrul de conținut activ din PDF nu vede obiecte comprimate (`/ObjStm`) și lasă `/OpenAction`, `/URI`, `/SubmitForm`, `/AA`, `/GoToR`, `/ImportData`: adaugă marcajele și respinge `/ObjStm` cu conținut activ. Fișierele se servesc doar ca `attachment` cu `nosniff` și CSP `sandbox` (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
-- [ ] (C-38) Audit pentru resetarea/schimbarea parolei și conectare; mascarea `auth.*Password*` păstrează diferența (nu «[ascuns]» la ambele valori); `documents.reorder`, încărcarea/anularea importului și scripturile CLI nu lasă urmă — rezolvat odată cu auditul în aceeași tranzacție (outbox) de mai jos (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
-- [ ] ⚠️ **Retragerea accesului în timpul unei cereri, ÎNAINTE de lansare** (mini-faza utilizatori-roluri; atinge criteriul S1 (c) «cerere în curs»; amânat prin decizia utilizatorului, 2026-12-07): o acțiune de admin trecută deja de verificarea permisiunii se poate termina după «Retrage accesul» (următoarele sunt refuzate; scrierile pe conturi și roluri recitesc drepturile sub blocare). Dedus din cod, nereprodus cu test. De făcut într-o mini-fază proprie: drepturile recitite din bază, în tranzacție, la scrierile sensibile (bani, plăți, prețuri), cu test care pică întâi
+- [x] _(făcut în `reparatii`, A3)_ (C-26) Filtrul de conținut activ din PDF nu vede obiecte comprimate (`/ObjStm`) și lasă `/OpenAction`, `/URI`, `/SubmitForm`, `/AA`, `/GoToR`, `/ImportData`: adaugă marcajele și respinge `/ObjStm` cu conținut activ. Fișierele se servesc doar ca `attachment` cu `nosniff` și CSP `sandbox` (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
+- [ ] (C-38, parțial: conectarea și parola sunt în jurnal din `reparatii`, A4; restul rămâne) Audit pentru resetarea/schimbarea parolei și conectare; mascarea `auth.*Password*` păstrează diferența (nu «[ascuns]» la ambele valori); `documents.reorder`, încărcarea/anularea importului și scripturile CLI nu lasă urmă — rezolvat odată cu auditul în aceeași tranzacție (outbox) de mai jos (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
+- [x] _(făcut în `reparatii`, A2)_ ⚠️ **Retragerea accesului în timpul unei cereri, ÎNAINTE de lansare** (mini-faza utilizatori-roluri; atinge criteriul S1 (c) «cerere în curs»; amânat prin decizia utilizatorului, 2026-12-07): o acțiune de admin trecută deja de verificarea permisiunii se poate termina după «Retrage accesul» (următoarele sunt refuzate; scrierile pe conturi și roluri recitesc drepturile sub blocare). Dedus din cod, nereprodus cu test. De făcut într-o mini-fază proprie: drepturile recitite din bază, în tranzacție, la scrierile sensibile (bani, plăți, prețuri), cu test care pică întâi
 - [x] ⚠️ **Mini-fază dedicată pentru curieri, ÎNAINTE de activarea oricărui curier real** (risc S3 deschis din Faza 16d, `docs/FINISAJE.md`; vezi «Mini-fază `curieri`»): refuzul unui colet se recunoaște după clasa erorii, iar copiile separate ale claselor din build-ul de producție l-ar putea pierde și ar oferi transport mai ieftin (probat în test: 30,00 lei în loc de 350,00 lei). Decizia utilizatorului, 2026-12-14: transportul se repară complet (refuz, întrerupător, AWB în masă), iar restul locurilor din proiect care recunosc erorile după clasă doar se inventariază _(gata: PR #57, `f612cb0`; confirmat de utilizator la 2026-12-14)_
-- [ ] ⚠️ **Repararea celor 12 locuri cu risc real din inventarul `instanceof`** (mini-faza `curieri`, `docs/FINISAJE.md`, rândurile «Inventar 1»–«Inventar 5»), într-o mini-fază proprie înainte de lansare: coș (3), plata ofertei (3), acces digital (1), puncte și vouchere în admin (4), motivul din jurnalul notificărilor de plată (1). Tot atunci se reexaminează cele 3 cu risc teoretic și defectul adaptorului Sameday (token fără `expire_at`) _(2026-12-23: defectul Sameday nu mai există, adaptorul a fost scos)_
-- [ ] ⚠️ **Stoc — «înainte de lansare» (D1.5, din Faza 5, punctul 14).** Fără acestea stocul se îndepărtează de realitate:
-  - [ ] **Sincronizare regulată:** minim zilnică (la o oră fixă) până apare API-ul; **cineva anume e responsabil** (tu / contabilul) și există o listă de verificare
-  - [ ] **Indicatorul de prospețime** funcționează: bannerul «Sincronizare SmartBill» și cardul din Panou, avertisment după X ore (setarea `inventory.snapshotStaleHours`, implicit 24), alertă pe email când e «Neactualizat» (Faza 11)
-  - [ ] **SKU = cod SmartBill, verificat 100%** cu raportul de import (zero necunoscute la produsele active)
-  - [ ] **Tamponul de siguranță** pentru produsele cu stoc mic: decizi valoarea implicită și se adaugă setarea/ecranul (azi există doar coloana `safetyBuffer`)
-  - [ ] **Procedura de supravânzare** scrisă: contactezi clientul, oferi «la comandă» (D6) sau anulezi cu rambursare
-  - [ ] **Lista «comenzi confirmate fără factură»** există (Faza 13)
-  - [ ] **Inventariere fizică** periodică (cel puțin la început de sezon, februarie) și **raport săptămânal de diferențe** aplicație ↔ SmartBill (Faza 20)
-  - [ ] **Retururile și anulările** se fac prin storno în SmartBill; nu se adaugă stoc local manual (D13)
-  - [ ] **Test de realitate:** numărăm fizic 20 de produse și comparăm cu aplicația (unități, pași și resturi incluse)
+- [x] _(făcut în `reparatii`, A5)_ ⚠️ **Repararea celor 12 locuri cu risc real din inventarul `instanceof`** (mini-faza `curieri`, `docs/FINISAJE.md`, rândurile «Inventar 1»–«Inventar 5»), într-o mini-fază proprie înainte de lansare: coș (3), plata ofertei (3), acces digital (1), puncte și vouchere în admin (4), motivul din jurnalul notificărilor de plată (1). Tot atunci se reexaminează cele 3 cu risc teoretic și defectul adaptorului Sameday (token fără `expire_at`) _(2026-12-23: defectul Sameday nu mai există, adaptorul a fost scos)_
+- [x] ⚠️ **Stoc — «înainte de lansare» (D1.5, din Faza 5, punctul 14), ce ține de cod** (adus la zi pentru Oblio în `reparatii`, C3):
+  - [x] **Sincronizarea cu Oblio** rulează singură, la intervalul din setări (implicit 15 minute), cu toată lista sau nimic
+  - [x] **Indicatorul de prospețime**: bannerul «Sincronizare Oblio», cardul din Panou și alerta pe email, după `inventory.snapshotStaleHours`
+  - [x] **Tamponul de siguranță**: se pune pe rândul de stoc, implicit 0
+  - [x] **Procedura de supravânzare**: `docs/PROCEDURA-SUPRAVANZARE.md`
+  - [x] **Lista «comenzi fără factură»** (Faza 13)
+  - _Ce ține de operare (responsabil numit, verificarea SKU = cod Oblio, inventarierea fizică, testul pe 20 de produse, retururile prin storno) e la «Testul de 30 de zile»._
 - [ ] E2E complet: guest cu ramburs · logat cu card sandbox · client partener cu discount · cu cupon · retur · admin creează produs → apare în storefront · AWB + factură
  unitare: pricing, TVA, promoții, discount de grup, transport, state machines, stoc
  de concurență și de idempotență
@@ -910,6 +932,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 Publicul poate comanda; toate funcțiile și grupurile de clienți pornite; Cloudflare gratuit. LIVE poate aluneca, testul rămâne de 30 de zile calendaristice. În paralel se lucrează la kiturile de temă, fără a le instala pe server în timpul testului.
 
 - [ ] Search Console, Analytics și Merchant
+- [ ] ⚠️ **Stoc, operare (din D1.5):** cine răspunde de sincronizarea cu Oblio; raportul de sincronizare fără coduri necunoscute la produsele active (SKU = cod Oblio); inventariere fizică periodică (cel puțin la început de sezon) și raportul de diferențe; retururile și anulările prin storno, fără stoc adăugat de mână; numărăm fizic 20 de produse și comparăm cu aplicația
 - [ ] Lista de verificare adaptată pentru server (inclusiv verificările manuale amânate)
 - [ ] Verificare pe iOS Safari, Android Chrome și desktop
 - [ ] **Comandă reală** cu card real → livrare → retur → rambursare

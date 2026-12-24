@@ -160,7 +160,10 @@ test.describe("export cu coloanele de vânzare", () => {
     expect([...bytes.subarray(0, 2)]).toEqual([0xff, 0xfe]);
     const text = decodeUtf16le(bytes).slice(1);
     const lines = text.split(String.fromCharCode(13, 10)).filter((l) => l !== "");
-    expect(lines[0]).toContain(`\tStare\t${TAB_COLUMNS}\tID produs\tModificat la`);
+    // cele trei coloane de poze (goale la export) vin după coloanele de vânzare
+    expect(lines[0]).toContain(
+      `\tStare\t${TAB_COLUMNS}\tPoza principală (link)\tPoza 2 (link)\tPoza 3 (link)\tID produs\tModificat la`,
+    );
     const header = (lines[0] as string).split("\t");
     const cell = (skuValue: string, label: string): string | undefined => {
       const row = lines.find((l) => l.startsWith(`${skuValue}\t`));

@@ -2,9 +2,9 @@
 
 import Link from "@/components/store-link";
 import { StoreButton, StorefrontState, storeButtonVariants } from "@ecom/ui";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 
-const m = getMessages().storefront.states.error;
+const m = getStoreMessages().storefront.states.error;
 
 /**
  * Eroare neprevăzută într-o pagină a vitrinei: header-ul și footer-ul rămân (cadrul e în layout), în locul paginii apare starea de

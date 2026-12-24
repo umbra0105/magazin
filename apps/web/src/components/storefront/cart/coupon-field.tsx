@@ -3,10 +3,10 @@
 import { useId, useState } from "react";
 import { StoreButton } from "@ecom/ui";
 import type { CartCouponDto } from "@/lib/cart-dto";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { FIELD } from "../checkout/fields";
 
-const m = getMessages().storefront.coupon;
+const m = getStoreMessages().storefront.coupon;
 
 /**
  * «Ai un cupon?» (Faza 17a), în coș și în recapitularea comenzii. Codul se verifică doar pe server; aici stă cât îl scrie

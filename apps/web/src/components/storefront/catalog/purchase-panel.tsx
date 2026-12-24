@@ -7,13 +7,13 @@ import { StoreButton, StorePill, type StorePillTone } from "@ecom/ui";
 import { QUANTITY_FACTOR, formatQuantity, quantityFromTicks } from "@ecom/shared/quantity";
 import { addToCart, openDrawer, useCartState } from "@/components/storefront/cart/cart-store";
 import { QuantityStepper } from "@/components/storefront/cart/steps-stepper";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { GiftFields, giftProblems, type GiftDraft, type GiftProblem } from "./gift-fields";
 import { GroupBadge, useVariantGroupPrice } from "./group-price";
 import { PurchasePointsNote } from "./purchase-points";
 
-const m = getMessages().storefront.catalog.product;
-const groupMessages = getMessages().storefront.catalog.groupPrice;
+const m = getStoreMessages().storefront.catalog.product;
+const groupMessages = getStoreMessages().storefront.catalog.groupPrice;
 
 export interface PanelVariant {
   id: string;
@@ -25,6 +25,8 @@ export interface PanelVariant {
   /** Ce urmează după preț: «/ mp», «/ sac de 25 kg» (gol la bucăți). */
   priceSuffix: string | null;
   compareAtText: string | null;
+  /** «Cel mai mic preț din ultimele 30 de zile: …», gata formatat; apare doar lângă prețul redus. */
+  priorPriceText?: string;
   /** Cum se vinde: pasul în zecimi de miime (șir), minimul în pași, unitatea și denumirea pasului. */
   stepTicks: string;
   minSteps: number;
@@ -70,8 +72,11 @@ export function PurchasePanel({
   loyalty = false,
   giftVoucher,
   privacyHref = null,
+  vatNote = true,
 }: {
   productTitle: string;
+  /** «TVA inclus» sub preț; oprit la o firmă neplătitoare de TVA. */
+  vatNote?: boolean;
   /** Politica de confidențialitate, doar când e publicată: formularul «Anunță-mă» leagă spre ea. */
   privacyHref?: string | null;
   /** Faza 15c: produsul e voucherul cadou; adăugarea cere destinatarul (și, opțional, un mesaj). */
@@ -213,7 +218,12 @@ export function PurchasePanel({
           ) : null}
           {groupPrice ? <GroupBadge group={groupPrice.group} /> : null}
         </p>
-        <p className="text-sm text-ink-secondary">{m.priceVat}</p>
+        {!groupPrice && selected.compareAtText && selected.priorPriceText ? (
+          <p className="text-sm text-ink-secondary" data-prior-price>
+            {selected.priorPriceText}
+          </p>
+        ) : null}
+        {vatNote ? <p className="text-sm text-ink-secondary">{m.priceVat}</p> : null}
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2" data-availability>

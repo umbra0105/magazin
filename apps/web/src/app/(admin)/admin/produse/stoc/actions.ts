@@ -51,6 +51,27 @@ export const setLowStockThreshold = withPermission(
 );
 
 /**
+ * Tamponul de siguranță al unei variante (cantitate în unitatea produsului; gol = 0). Cere `inventory.write` (verificat aici și
+ * din nou în serviciu); validarea și auditul sunt în `StockAdjustmentService`. Rezultatul conține doar text (serializabil).
+ */
+export const setSafetyBuffer = withPermission(
+  "inventory.write",
+  async (input: unknown, subject) => {
+    try {
+      const result = await getStockAdjustmentService().setSafetyBuffer(subject, input);
+      return {
+        ok: true as const,
+        before: formatQuantity(result.before),
+        after: formatQuantity(result.after),
+      };
+    } catch (error) {
+      return failure(error);
+    }
+  },
+  { action: "stock.buffer.update", entity: "inventory_item" },
+);
+
+/**
  * Transferul unei variante între două depozite (13d). Cere `inventory.write` (verificat aici și din nou în serviciu); steagul
  * steagul de multi-depozit oprit → `FEATURE_DISABLED`, înaintea drepturilor; regulile (disponibil, pas, unitate, depozite active),
  * cele două mișcări legate și auditul sunt în `StockTransferService` din `@ecom/core`. Rezultatul conține doar text

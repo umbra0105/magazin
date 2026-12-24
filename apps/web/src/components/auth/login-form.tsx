@@ -10,14 +10,14 @@ import { Button, Input, PasswordInput } from "@ecom/ui";
 import { mergeGuestCartAction } from "@/app/(storefront)/cos/actions";
 import { resetCart } from "@/components/storefront/cart/cart-store";
 import { authErrorMessage, authPost } from "@/lib/auth-client";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { AuthField, describedBy } from "./auth-field";
 import { FormAlert } from "./form-alert";
 import { TwoFactorStep } from "./two-factor-step";
 import { navigateTo } from "@/lib/sensitive-path";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().auth;
+const m = getStoreMessages().auth;
 
 export function LoginForm({
   nextPath,
@@ -111,7 +111,7 @@ export function LoginForm({
       <UntilActive>
         {sessionExpired && !formError ? (
           <FormAlert tone="error" focusOnShow={false}>
-            {getMessages().admin.session.expired}
+            {getStoreMessages().auth.sessionExpired}
           </FormAlert>
         ) : null}
         {formError ? <FormAlert tone="error">{formError}</FormAlert> : null}

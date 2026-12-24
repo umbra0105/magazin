@@ -12,10 +12,10 @@ import {
   readConsentCookie,
   type ConsentChoices,
 } from "@/lib/consent";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { announceConsentChange } from "./consent-gate";
 
-const m = getMessages().storefront.consent;
+const m = getStoreMessages().storefront.consent;
 
 /** Butoanele bannerului pe telefon: mai mici, dar cu ținta de cel puțin 44 px. */
 const COMPACT = "max-sm:h-11 max-sm:min-w-0 max-sm:px-1 max-sm:text-sm";

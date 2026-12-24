@@ -41,6 +41,7 @@ const MODE_A = [
   "actualizare-next",
   "ci-limita-integrare",
   "woot",
+  "reparatii",
 ];
 const MODE_B = [
   "8",
@@ -1098,5 +1099,56 @@ describe("mini-faza oblio (Oblio în locul SmartBill, modul B)", () => {
       .split("\n")
       .find((line) => line.startsWith("| **B — autonom cu poartă umană**"));
     expect(row).toContain("`oblio` (Oblio în locul SmartBill");
+  });
+});
+
+describe("mini-faza reparatii (reparațiile Fazei 22, modul A)", () => {
+  it("modul A; ramura faza-reparatii, etichetele pre-faza-reparatii și faza-reparatii-completa", () => {
+    expect(modeOf("reparatii")).toBe("A");
+    expect(branchOf("reparatii")).toBe("faza-reparatii");
+    expect(tagsOf("reparatii")).toEqual({
+      pre: "pre-faza-reparatii",
+      done: "faza-reparatii-completa",
+    });
+    expect(isValidPhaseId("reparatii")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază (nu are voie să atingă AUTONOM-APROBARI.md)", () => {
+    const branch = branchOf("reparatii");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("abc1234");
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei reparatii", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split("\n")
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`reparatii` (")[1] ?? "";
+
+  it("descrie poarta mini-fazei: după confirmările date dinainte, fără linie de aprobare", () => {
+    expect(entry).toContain("«am verificat, continuă» și «CI e verde»");
+    expect(entry).toContain("fără linie în `docs/AUTONOM-APROBARI.md`");
+  });
+
+  it.each([
+    "🛑 S1",
+    "slăbirea unei apărări existente",
+    "secrete în loguri",
+    "o migrare în afara celor aditive aprobate",
+    "`.github/`",
+    "`docs/AUTONOM-APROBARI.md` sau `audit_log`",
+    "o dependență nouă",
+    "o comandă către `ecom`",
+    "un test intermitent în zona fazei",
+  ])("lista 🛑 S1 numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
   });
 });

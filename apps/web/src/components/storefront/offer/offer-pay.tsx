@@ -6,11 +6,11 @@ import { useId, useRef, useState, useTransition } from "react";
 import { legalPath } from "@ecom/shared/legal";
 import { storeButtonVariants } from "@ecom/ui";
 import { payOfferAction } from "@/app/(oferta)/oferta/[jeton]/actions";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().storefront.offer;
-const checkout = getMessages().storefront.checkout;
+const m = getStoreMessages().storefront.offer;
+const checkout = getStoreMessages().storefront.checkout;
 
 /**
  * Acordul și butonul «Plătește cu cardul» din pagina ofertei. Fără validarea nativă a browserului (mesaje proprii, cu focus pe bifă);

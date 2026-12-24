@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { CartError, VoucherError, type CartMutation, type CartView } from "@ecom/core";
+import { type CartMutation, type CartView, isCartError, isVoucherError } from "@ecom/core";
 import { getLogger, quantityFromTicks, type Quantity } from "@ecom/shared";
 import {
   allowCartMutation,
@@ -13,7 +13,7 @@ import {
 } from "@/lib/cart";
 import { couponReasonText, toCartDto, type CartDto } from "@/lib/cart-dto";
 import { discountAttempts } from "@/lib/discount-attempts";
-import { formatMoney } from "@/lib/money-input";
+import { formatStoreMoney } from "@/lib/money-input";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { getMessages } from "@/messages";
 
@@ -69,11 +69,11 @@ async function mutate(
     if (result.newToken) await setCartCookie(result.newToken);
     return { ok: true, cart: await dto(result.view) };
   } catch (error) {
-    if (error instanceof CartError) {
+    if (isCartError(error)) {
       return failure(error.rejection.reason, await getCartService().view(owner));
     }
     // datele destinatarului unui voucher cadou: eroarea are doar codul ei, nu ce a scris clientul
-    if (error instanceof VoucherError) {
+    if (isVoucherError(error)) {
       return failure(error.code, await getCartService().view(owner));
     }
     getLogger().error({ err: error }, "operația pe coș a eșuat");
@@ -154,7 +154,7 @@ export async function applyCouponAction(input: unknown): Promise<CouponActionRes
     if (result.refusal) {
       await attempts.recordFailure();
       const format = await getStorefrontFormat();
-      const money = (minor: number) => formatMoney(minor, format.currency, format.locale);
+      const money = (minor: number) => formatStoreMoney(minor, format.currency, format.locale);
       return refused(couponReasonText(result.refusal, result.minSubtotalMinor, money), cart);
     }
     return { ok: true, message: cart.coupon?.statusText ?? "", cart };

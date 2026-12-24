@@ -2,9 +2,11 @@ import { randomBytes } from "node:crypto";
 import { Redis } from "ioredis";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getDb } from "@ecom/db";
+import type { AuditInput } from "../audit/audit-service";
 import { authSettings } from "../test-utils/auth-settings";
 import { totpCodeNow, totpSecretFromUri } from "../test-utils/totp";
 import { createAuth, type AuthSettings } from "./auth";
+import { recordAuthEvent, type AuthEvent } from "./auth-events";
 import { AuthGuard } from "./auth-guard";
 import { MemoryCounterStore } from "./counter-store";
 import { createRedisSecondaryStorage } from "./redis-storage";
@@ -25,16 +27,21 @@ let createdPermission = false;
 
 const rand = () => randomBytes(18).toString("base64url");
 
-function makeAuth(options: { settings?: Partial<AuthSettings>; required?: boolean } = {}) {
+function makeAuth(
+  options: { settings?: Partial<AuthSettings>; required?: boolean; failAudit?: boolean } = {},
+) {
   const settings = authSettings({ requireEmailVerification: false, ...options.settings });
   const events: TwoFactorEvent[] = [];
   const alerts: { email: string; lockoutMinutes: number }[] = [];
   const resetTokens: string[] = [];
+  const passwordLocks: { userId: string; lockoutMinutes: number }[] = [];
+  const authEvents: AuthEvent[] = [];
   const required = { value: options.required ?? false };
   const secret = randomBytes(32).toString("base64");
+  const guard = new AuthGuard(new MemoryCounterStore(), settings);
   const auth = createAuth({
     db,
-    guard: new AuthGuard(new MemoryCounterStore(), settings),
+    guard,
     secondaryStorage: createRedisSecondaryStorage(redis),
     appUrl: BASE,
     secret,
@@ -42,6 +49,13 @@ function makeAuth(options: { settings?: Partial<AuthSettings>; required?: boolea
     settings,
     totpIssuer: async () => STORE,
     isTwoFactorRequired: async () => required.value,
+    onAuthEvent: (event) => {
+      if (options.failAudit) throw new Error("jurnalul e indisponibil");
+      authEvents.push(event);
+    },
+    onSessionPasswordLock: (lock) => {
+      passwordLocks.push(lock);
+    },
     onTwoFactorEvent: (event) => {
       events.push(event);
     },
@@ -55,7 +69,7 @@ function makeAuth(options: { settings?: Partial<AuthSettings>; required?: boolea
       },
     },
   });
-  return { auth, events, alerts, resetTokens, required, secret };
+  return { auth, guard, events, alerts, resetTokens, passwordLocks, authEvents, required, secret };
 }
 type Setup = ReturnType<typeof makeAuth>;
 
@@ -691,5 +705,293 @@ describe("cheia aplicației schimbată (sau copie restaurată cu altă cheie)", 
       expect(await browser.whoami()).toBeNull();
     }
     expect(other.events).toEqual([]);
+  });
+});
+
+/**
+ * Faza 22, reparații (FINISAJE, C-42): parola cerută DINTR-O SESIUNE deschisă (schimbarea parolei, pornirea 2FA, coduri de rezervă noi,
+ * dezactivare) are aceeași limită ca un cod de la al doilea factor. Cine are doar sesiunea nu mai poate ghici parola.
+ */
+describe("limita de încercări de parolă dintr-o sesiune deschisă", () => {
+  const MAX = 3;
+  const limited = () => makeAuth({ settings: { loginMaxAttempts: MAX } });
+
+  const change = (browser: Browser, currentPassword: string, newPassword = rand()) =>
+    browser.post("/change-password", { currentPassword, newPassword });
+
+  async function signedIn(setup: Setup, admin = false) {
+    const account = await newAccount(setup, admin);
+    const { browser } = await signIn(setup, account);
+    return { account, browser };
+  }
+
+  async function wrongTimes(times: number, attempt: () => Promise<Reply>) {
+    const statuses: number[] = [];
+    for (let i = 0; i < times; i++) statuses.push((await attempt()).status);
+    return statuses;
+  }
+
+  it("schimbarea parolei: după prea multe parole greșite se refuză și parola corectă, fără schimbare", async () => {
+    const setup = limited();
+    const { account, browser } = await signedIn(setup);
+    expect(await wrongTimes(MAX, () => change(browser, rand()))).toEqual([400, 400, 400]);
+    const blocked = await change(browser, account.password);
+    expect(blocked.status).toBe(429);
+    expect(blocked.body).toMatchObject({ code: "AUTH_RATE_LIMITED" });
+    // parola nu s-a schimbat, iar conectarea (alt contor) nu e atinsă
+    expect((await signIn(setup, account)).reply.status).toBe(200);
+  });
+
+  it("pornirea 2FA: aceeași limită, și pe calea din acțiunea de server", async () => {
+    const setup = limited();
+    const { account, browser } = await signedIn(setup, true);
+    const enable = (password: string) => browser.post("/two-factor/enable", { password });
+    expect(await wrongTimes(MAX, () => enable(rand()))).toEqual([400, 400, 400]);
+    expect((await enable(account.password)).status).toBe(429);
+    expect(await db.twoFactor.count({ where: { userId: account.id } })).toBe(0);
+    const headers = new Headers({
+      origin: BASE,
+      cookie: [...browser.jar].map(([name, value]) => `${name}=${value}`).join("; "),
+    });
+    await expect(
+      setup.auth.api.enableTwoFactor({ body: { password: account.password }, headers }),
+    ).rejects.toMatchObject({ statusCode: 429 });
+  });
+
+  it("codurile de rezervă noi: aceeași limită; codurile vechi rămân", async () => {
+    const setup = limited();
+    const { account, browser } = await enrolled(setup);
+    const before = await db.twoFactor.findUniqueOrThrow({ where: { userId: account.id } });
+    const generate = (password: string) =>
+      browser.post("/two-factor/generate-backup-codes", { password });
+    expect(await wrongTimes(MAX, () => generate(rand()))).toEqual([400, 400, 400]);
+    expect((await generate(account.password)).status).toBe(429);
+    const after = await db.twoFactor.findUniqueOrThrow({ where: { userId: account.id } });
+    expect(after.backupCodes).toBe(before.backupCodes);
+  });
+
+  it("dezactivarea cu un cod de rezervă valid nu dă încercări nelimitate de parolă", async () => {
+    const setup = limited();
+    const { account, browser, backupCodes } = await enrolled(setup);
+    const disable = (password: string) =>
+      browser.post("/two-factor/disable", { password, code: backupCodes[0] });
+    expect(await wrongTimes(MAX, () => disable(rand()))).toEqual([400, 400, 400]);
+    expect((await disable(account.password)).status).toBe(429);
+    expect(await db.twoFactor.count({ where: { userId: account.id } })).toBe(1);
+  });
+
+  it("contorul e al contului, comun tuturor căilor", async () => {
+    const setup = limited();
+    const { account, browser } = await signedIn(setup, true);
+    expect((await change(browser, rand())).status).toBe(400);
+    expect((await change(browser, rand())).status).toBe(400);
+    expect((await browser.post("/two-factor/enable", { password: rand() })).status).toBe(400);
+    expect((await change(browser, account.password)).status).toBe(429);
+  });
+
+  it("o parolă corectă golește contorul; alt cont nu e atins", async () => {
+    const setup = limited();
+    const first = await signedIn(setup);
+    const second = await signedIn(setup);
+    await wrongTimes(MAX - 1, () => change(first.browser, rand()));
+    const next = rand();
+    expect((await change(first.browser, first.account.password, next)).status).toBe(200);
+    expect(await wrongTimes(MAX - 1, () => change(first.browser, rand()))).toEqual([400, 400]);
+    expect((await change(first.browser, next)).status).toBe(200);
+    await wrongTimes(MAX, () => change(first.browser, rand()));
+    expect((await change(second.browser, second.account.password)).status).toBe(200);
+  });
+
+  it("o rafală de cereri simultane nu trece de limită", async () => {
+    const setup = limited();
+    const { browser } = await signedIn(setup);
+    const statuses = await Promise.all(
+      Array.from({ length: 12 }, async () => (await change(browser, rand())).status),
+    );
+    expect(statuses.filter((status) => status === 400)).toHaveLength(MAX);
+    expect(statuses.filter((status) => status === 429)).toHaveLength(12 - MAX);
+  });
+
+  it("«admin:unlock» ridică și această blocare", async () => {
+    const setup = limited();
+    const { account, browser } = await signedIn(setup);
+    await wrongTimes(MAX, () => change(browser, rand()));
+    expect((await change(browser, account.password)).status).toBe(429);
+    await setup.guard.unlock(account.email);
+    expect((await change(browser, account.password)).status).toBe(200);
+  });
+
+  it("blocarea se anunță o singură dată, doar pentru parole greșite", async () => {
+    const setup = limited();
+    const { account, browser } = await signedIn(setup);
+    await wrongTimes(MAX - 1, () => change(browser, rand()));
+    // o parolă nouă prea scurtă e alt refuz: nu blochează contul
+    expect((await change(browser, account.password, "scurt")).status).toBe(400);
+    expect(setup.passwordLocks).toEqual([]);
+
+    const other = await signedIn(setup);
+    await wrongTimes(MAX + 2, () => change(other.browser, rand()));
+    expect(setup.passwordLocks).toEqual([
+      { userId: other.account.id, lockoutMinutes: expect.any(Number) },
+    ]);
+    expect(setup.passwordLocks[0]!.lockoutMinutes).toBeGreaterThan(0);
+  });
+
+  it("verificarea parolei din better-auth, nefolosită de aplicație, e închisă", async () => {
+    const setup = limited();
+    const { account, browser } = await signedIn(setup);
+    expect((await browser.post("/verify-password", { password: account.password })).status).toBe(
+      404,
+    );
+  });
+});
+
+/** C-38: conectarea, schimbarea și resetarea parolei ajung în jurnal, fără parole sau tokenuri. */
+describe("evenimentele de cont pentru jurnal (C-38)", () => {
+  const mine = (setup: Setup, account: Account) =>
+    setup.authEvents.filter((event) => event.userId === account.id);
+
+  it("conectarea cu parolă se notează; o parolă greșită, nu", async () => {
+    const setup = makeAuth();
+    const account = await newAccount(setup, false);
+    setup.authEvents.length = 0;
+    const browser = new Browser(setup);
+    const wrong = await browser.post("/sign-in/email", { email: account.email, password: rand() });
+    expect(wrong.status).toBe(401);
+    expect(mine(setup, account)).toEqual([]);
+    await signIn(setup, account);
+    expect(mine(setup, account)).toEqual([
+      { type: "signed_in", userId: account.id, method: "password" },
+    ]);
+  });
+
+  it("crearea unui cont care intră direct se notează ca atare", async () => {
+    const setup = makeAuth();
+    const account = await newAccount(setup, false);
+    expect(mine(setup, account)).toEqual([
+      { type: "signed_in", userId: account.id, method: "sign_up" },
+    ]);
+  });
+
+  it("cont cu 2FA: parola singură nu e conectare; codul din aplicație sau cel de rezervă, da", async () => {
+    const setup = makeAuth();
+    const { account, secret, backupCodes } = await enrolled(setup);
+    setup.authEvents.length = 0;
+
+    const { browser, reply } = await signIn(setup, account);
+    expect(reply.body?.["twoFactorRedirect"]).toBe(true);
+    expect(mine(setup, account)).toEqual([]);
+    const done = await browser.post("/two-factor/verify-totp", {
+      code: await freshCode(account, secret),
+    });
+    expect(done.status).toBe(200);
+    expect(mine(setup, account)).toEqual([
+      { type: "signed_in", userId: account.id, method: "totp" },
+    ]);
+
+    setup.authEvents.length = 0;
+    const second = await signIn(setup, account);
+    await second.browser.post("/two-factor/verify-backup-code", { code: backupCodes[0] });
+    expect(mine(setup, account)).toEqual([
+      { type: "signed_in", userId: account.id, method: "backup_code" },
+    ]);
+  });
+
+  it("activarea 2FA dintr-o sesiune deschisă nu e o conectare nouă", async () => {
+    const setup = makeAuth();
+    const account = await newAccount(setup, true);
+    const { browser } = await signIn(setup, account);
+    setup.authEvents.length = 0;
+    const start = await browser.post("/two-factor/enable", { password: account.password });
+    const secret = totpSecretFromUri(start.body!["totpURI"] as string);
+    const done = await browser.post("/two-factor/verify-totp", { code: totpCodeNow(secret) });
+    expect(done.status).toBe(200);
+    expect(mine(setup, account)).toEqual([]);
+  });
+
+  it("schimbarea parolei se notează doar când reușește", async () => {
+    const setup = makeAuth();
+    const account = await newAccount(setup, false);
+    const { browser } = await signIn(setup, account);
+    setup.authEvents.length = 0;
+    const next = rand();
+    await browser.post("/change-password", { currentPassword: rand(), newPassword: next });
+    expect(mine(setup, account)).toEqual([]);
+    const done = await browser.post("/change-password", {
+      currentPassword: account.password,
+      newPassword: next,
+    });
+    expect(done.status).toBe(200);
+    expect(mine(setup, account)).toEqual([{ type: "password_changed", userId: account.id }]);
+  });
+
+  it("resetarea parolei se notează doar când reușește, fără token sau parolă", async () => {
+    const setup = makeAuth();
+    const account = await newAccount(setup, false);
+    await new Browser(setup).post("/request-password-reset", { email: account.email });
+    const token = setup.resetTokens.at(-1)!;
+    setup.authEvents.length = 0;
+    await new Browser(setup).post("/reset-password", { token: "gresit", newPassword: rand() });
+    expect(mine(setup, account)).toEqual([]);
+    const next = rand();
+    const done = await new Browser(setup).post("/reset-password", { token, newPassword: next });
+    expect(done.status).toBe(200);
+    expect(mine(setup, account)).toEqual([{ type: "password_reset", userId: account.id }]);
+    const logged = JSON.stringify(setup.authEvents);
+    for (const secret of [token, next, account.password]) expect(logged).not.toContain(secret);
+  });
+
+  it("un jurnal indisponibil nu strică nici conectarea, nici resetarea", async () => {
+    const setup = makeAuth({ failAudit: true });
+    const account = await newAccount(setup, false);
+    const { reply, browser } = await signIn(setup, account);
+    expect(reply.status).toBe(200);
+    expect(await browser.whoami()).toBe(account.id);
+    await new Browser(setup).post("/request-password-reset", { email: account.email });
+    const done = await new Browser(setup).post("/reset-password", {
+      token: setup.resetTokens.at(-1),
+      newPassword: rand(),
+    });
+    expect(done.status).toBe(200);
+  });
+
+  it("rândul de audit: conturile de administrare cu email, clienții doar cu id; blocarea e a sistemului", async () => {
+    const setup = makeAuth();
+    const admin = await newAccount(setup, true);
+    const client = await newAccount(setup, false);
+    const rows: AuditInput[] = [];
+    const audit = { record: async (row: AuditInput) => void rows.push(row) };
+    await recordAuthEvent(audit, db, { type: "signed_in", userId: admin.id, method: "totp" });
+    await recordAuthEvent(audit, db, { type: "password_reset", userId: client.id });
+    await recordAuthEvent(audit, db, {
+      type: "session_password_locked",
+      userId: client.id,
+      lockoutMinutes: 5,
+    });
+    expect(rows).toEqual([
+      {
+        actorId: admin.id,
+        actorLabel: admin.email,
+        action: "auth.signed_in",
+        entity: "user",
+        entityId: admin.id,
+        after: { method: "totp" },
+      },
+      {
+        actorId: client.id,
+        actorLabel: null,
+        action: "auth.password.reset",
+        entity: "user",
+        entityId: client.id,
+      },
+      {
+        actorId: "system",
+        actorLabel: "system",
+        action: "auth.session_password_locked",
+        entity: "user",
+        entityId: client.id,
+        after: { lockoutMinutes: 5 },
+      },
+    ]);
   });
 });

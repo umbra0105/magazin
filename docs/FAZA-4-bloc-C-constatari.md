@@ -104,24 +104,24 @@ Legendă: **reparată** = test care pica înainte + remediere în commit separat
 | C-15 | reparată | `8c1ddb1` | Slug și căi într-o singură tranzacție, sub lacăt |
 | C-16 | reparată | `8e5dae3` | Ștergerea e refuzată cu lista mapărilor (`CATEGORY_HAS_CHANNEL_MAPPINGS`) |
 | C-17 | reparată | `98db747` | Jobul eșuat se șterge înainte de `add`; importurile întrerupte se pot opri (capacitate pe server; **butonul din UI nu există încă**) |
-| C-18 | **datorie** | Faza 7, «înainte de lansare» | Istoric de preț Omnibus: legat de întrebarea către contabil/avocat despre Omnibus (vezi TODO) |
+| C-18 | reparată | `reparatii` | Jobul zilnic `price-history-snapshot` (din Faza 7) scrie istoricul; în `reparatii` s-a adăugat afișarea «cel mai mic preț din ultimele 30 de zile» lângă prețul redus. Formularea și cazurile de excepție rămân întrebarea pentru avocat (`docs/INTREBARI-AVOCAT.md` §2) |
 | C-19 | reparată | `7162268` | Plafon `MAX_MONEY` la cost și la `generateVariants`; erorile DB nu scurg valori |
 | C-20 | datorie | Faza 18 | Antete de securitate (CSP, HSTS, `frame-ancestors`) |
 | C-21 | reparată | `04d0c93` | Patch fără schimbări întoarce înregistrarea publică |
 | C-22 | reparată (documentație) | `20fd689` | `products.archive` rămâne rezervată; docs aliniate la ce se aplică (arhivarea și purge cer `products.write`); **permisiunile nu s-au schimbat** |
 | C-23 | reparată | `203741c` | Jobul de import folosește `can()` |
 | C-24…C-25 | datorie | Faza 20 (curățare) | Gardă de coș pe scrierile la variantă; istoric de exporturi fără actorii altora |
-| C-26 | datorie | Faza 21 | Filtrul PDF pentru conținut activ (`/ObjStm`, `/OpenAction`…) |
+| C-26 | reparată | Faza 22 `reparatii` | Marcajele lipsă și fluxurile `/ObjStm` despachetate; un flux necitit refuză fișierul. `/URI` (linkuri) e refuzat, ca în constatare; destinația de deschidere (`/OpenAction [..]`, `/GoTo`) trece |
 | C-27…C-33 | datorie | Faza 20 (curățare) | `error.message` în raport; `validate`/`cancel` condiționate; test AST de rețea; index `lower(sku)`; `isDefault` în `updateVariant`; `mapDbError`; timeout-uri de pool |
 | C-34 | reparată | `c23cfbd` | Relațiile imbricate șterse în timpul citirii nu mai dau `TypeError` |
 | C-35 | datorie | Faza 7 | «Mută mai sus» cu index absolut: doar propunere (`beforeId`/`afterId`), după ce stabilești semantica. **Dovadă măsurată (2026-10-21):** 13 din 14 eșecuri intermitente ale testului E2E «Owner…» au ca cauză acest index (vezi PROGRESS); testul a fost mutat pe frați proprii |
 | C-36 | datorie | Faza 20 (curățare) | Schimbarea tipului unui atribut, în tranzacție |
 | C-37 | datorie | Faza 7 | Invalidare de cache din worker, când apar consumatorii de cache |
-| C-38 | datorie | Faza 21 | Audit pentru autentificare/parolă, outbox |
+| C-38 | **parțial** | Faza 22 `reparatii` | Conectarea, schimbarea și resetarea parolei și blocarea parolei din sesiune sunt în jurnal. **Datorie:** mascarea `auth.*Password*` pe nume de cheie, `documents.reorder`, importul și CLI-urile fără audit, outbox |
 | C-39 | datorie | Faza 20 (curățare) | Emailul e validat în hook (C-07); `name`/`image` rămân de limitat |
 | C-40 | reparată | `93a1384`, `979b2ae` | 20/h pe adresă, 5/h pe email, IPv6 /64, contoare separate la resetare și retrimitere; setări în registru (fără UI de administrare încă) |
 | C-41 | datorie | Faza 18 | `settings.security.write`, când apare UI-ul de setări |
-| C-42 | datorie | Faza 20 (curățare) | Tokenuri de resetare anterioare; limitare la `change-password` |
+| C-42 | **parțial** | Faza 22 `reparatii` | Limită la parola cerută din sesiune (`change-password`, 2FA). **Datorie:** tokenurile de resetare anterioare rămân valide până la expirare |
 | C-43 | datorie | Faza 7 | Slugul produsului: istoric/redirecționări înainte de storefront |
 | C-44 | datorie | Faza 20 (curățare) | CHECK pereche cost/dată, limite, `ILIKE`, OFFSET |
 | C-45 | datorie | Faza 20 (curățare) | Descrierile rolurilor, teste mai strânse |

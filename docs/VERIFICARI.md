@@ -39,6 +39,63 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 22, reparațiile (mini-faza `reparatii`)
+
+**Amânată pentru luna de test** (decizia utilizatorului, 2026-12-24). Pornești aplicația (`npm.cmd run dev:web`) și, într-un al doilea terminal, workerul (`npm.cmd run worker`). Intri cu contul de Proprietar.
+
+_(pașii celorlalte puncte se completează până la finalul mini-fazei)_
+
+### «La comandă» (exista deja)
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| L1 | Deschide un produs fără stoc urmărit, la fila «Stoc» alege starea «La comandă» și scrie termenul în zile. Rezultat: pe pagina produsului scrie «La comandă», cu termenul. | Recomandat |
+| L2 | Pune produsul în coș și mergi la plată. Rezultat: rambursul e dezactivat, cu explicația că nu e disponibil pentru produsele «La comandă»; transferul bancar (și cardul, dacă e activ) rămân. | Esențial |
+
+### Asigurarea coletului (implicit oprită)
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| G1 | «Setări» → «Curieri», la «Asigurarea coletului»: bifa e goală. De acum, AWB-urile create prin curier NU mai sunt asigurate (până acum erau mereu). Dacă vrei asigurare, bifează și apasă «Salvează asigurarea». | Esențial |
+| G2 | La primul AWB real (cu wootPRO), verifică în contul curierului că asigurarea apare sau lipsește, după bifă. | La lansare |
+
+### Firmă neplătitoare de TVA (doar dacă firma chiar nu e plătitoare)
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| N1 | «Setări» → «Firmă»: debifează «Firmă plătitoare de TVA» și salvează. În magazin, pe pagina unui produs, nu mai scrie «TVA inclus»; în coș și la finalizare nu mai apare «din care TVA», iar totalul e același ca înainte. | Esențial |
+| N2 | Plasează o comandă de probă: în email și pe pagina comenzii nu scrie nimic despre TVA. O comandă veche își păstrează TVA-ul. | Esențial |
+| N3 | «Setări» → «Facturare»: completează «Numele cotei 0% din cont» exact ca în Oblio (de exemplu «SFDD»; întreabă contabilul). Fără el, facturile comenzilor noi așteaptă. | La lansare |
+| N4 | La un produs, fila «Prețuri»: prețul de achiziție cere «suma plătită» (cu TVA-ul furnizorului). Descarcă șablonul NIR, deschide-l cu dublu-click în Excel: coloanele sunt separate, diacriticele corecte («Produs de exemplu», «înlocuiește»). | Util |
+| N5 | La final, bifează la loc «Firmă plătitoare de TVA», dacă firma e plătitoare. | Esențial |
+
+### Prețul redus și «cel mai mic preț din 30 de zile» (reducerile rămân oprite)
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| O1 | Reducerile sunt oprite implicit: în magazin nu se schimbă nimic. Pornește-le doar după răspunsul avocatului. | Info |
+| O2 | Dacă le pornești: la un produs cu preț redus, sub preț scrie «Cel mai mic preț din ultimele 30 de zile: …», iar suma e cea de dinaintea reducerii, nu cea redusă. La un produs fără istoric dinaintea reducerii, rândul lipsește. | La pornire |
+| O3 | Istoricul de preț se scrie singur: la fiecare salvare de preț și zilnic, de procesul de fundal (`worker`), care trebuie să ruleze. | Info |
+
+### Tamponul de siguranță (bucăți ținute deoparte)
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| T1 | «Catalog» → «Stoc»: pe rândul unui produs cu stoc apasă butonul «Tampon» (scutul), scrie 2 și salvează. Sub «Disponibil» numărul de pași care se pot vinde scade cu 2, iar dedesubt scrie «tampon 2 buc». | Esențial |
+| T2 | În magazin, produsul nu se mai poate cumpăra peste cantitatea rămasă. | Esențial |
+| T3 | Deschide din nou, șterge numărul și salvează: disponibilul revine. | Util |
+| T4 | Citește `docs/PROCEDURA-SUPRAVANZARE.md` (ce faci dacă ai vândut ceva ce nu mai ai) și spune dacă lipsește ceva. | Util |
+
+### Poze din linkuri în importul obișnuit
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| P1 | «Setări» → «Securitate», jos la «Poze din linkuri»: scrie pe o linie domeniul de pe care ai pozele (doar numele, de exemplu `magazinul-meu.ro`) și apasă «Salvează». Dacă scrii un link întreg, primești un mesaj că nu e un nume de domeniu. | Esențial |
+| P2 | «Catalog» → «Produse» → «Import»: descarcă șablonul XLSX. Rezultat: la capăt sunt trei coloane noi, «Poza principală (link)», «Poza 2 (link)» și «Poza 3 (link)», explicate în foaia «Instrucțiuni». | Esențial |
+| P3 | Fă un fișier cu 3 produse noi (SKU, titlu, preț): primul cu două linkuri de poze de pe domeniul tău, al doilea fără poze, al treilea cu un link de pe alt domeniu. Verifică importul. Rezultat: la al treilea apare «domeniu nepermis»; nimic nu s-a schimbat încă în catalog. | Esențial |
+| P4 | Aplică importul și așteaptă un minut. Rezultat: toate cele trei produse există; primul are pozele, în ordinea coloanelor; celelalte două nu au poze. | Esențial |
+| P5 | Descarcă șablonul CSV și deschide-l cu dublu-click în Excel. Rezultat: coloanele sunt separate și diacriticele corecte (de exemplu «Preț», «Lățime», «Înălțime», «Poza principală (link)»). | Recomandat |
+
 ## Mini-faza Oblio — facturi, storno și stoc prin Oblio
 
 **Amânată pentru luna de test** (decizia utilizatorului, 2026-12-23): faza s-a îmbinat fără verificare manuală; niciun pas nu e făcut.

@@ -52,4 +52,12 @@ export class ForbiddenError extends DomainError {
 }
 
 /** Un serviciu extern (storage, plăți, curier, facturare) a eșuat sau a fost configurat greșit. */
-export class IntegrationError extends DomainError {}
+export class IntegrationError extends DomainError {
+  /** Marcajul după care se recunoaște și când e aruncată de altă copie a clasei (vezi `isIntegrationError`). */
+  readonly integration = true;
+}
+
+/** O eroare de furnizor extern, recunoscută după formă și marcaj, nu după clasă (vezi `isErrorWithCode`). */
+export function isIntegrationError(error: unknown): error is IntegrationError {
+  return isErrorWithCode(error) && (error as { integration?: unknown }).integration === true;
+}

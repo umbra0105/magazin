@@ -44,6 +44,11 @@ export const adminSecurityRo = {
       description:
         "Mărimea fișierelor de import și numărul de operații, ca un fișier prea mare sau repetat să nu blocheze serverul.",
     },
+    images: {
+      title: "Poze din linkuri",
+      description:
+        "Domeniile de pe care importul de produse (obișnuit și WooCommerce) poate aduce poze. Adaugă doar magazine sau servere pe care le cunoști.",
+    },
   },
   fields: {
     "auth.requireAdminTwoFactor": "Obligatorie pentru toți administratorii",
@@ -91,13 +96,20 @@ export const adminSecurityRo = {
     "import.reportDownloadMaxAttempts": "Descărcări de rapoarte într-o fereastră",
     "import.stepMaxAttempts": "Pași «analizează» sau «verifică» într-o fereastră",
     "import.refusedAuditMaxAttempts": "Încercări refuzate trecute în jurnal pe adresă",
+    "imageImport.allowedHosts": "Domenii permise pentru poze",
   } as Record<string, string>,
   hints: {
     "auth.loginRatePerMinutePerIp":
       "Toți cei dintr-o rețea comună (birou, furnizor cu o singură adresă) se numără împreună: o rețea mare poate cere mai mult.",
     "auth.lockoutMinutes": "Se dublează la blocări repetate, până la 24 de ore.",
+    "imageImport.allowedHosts":
+      "Un domeniu pe linie, de exemplu cdn.exemplu.ro: doar numele, fără https:// și fără cale. Dacă lista e goală, nicio poză nu se descarcă.",
   } as Record<string, string>,
   range: (min: number, max: number) => `Între ${min} și ${max}.`,
+  invalidHosts: (invalid: string[] | undefined, max: number) =>
+    invalid && invalid.length > 0
+      ? `Nu sunt nume de domeniu: ${invalid.join(", ")}. Scrie doar numele, de exemplu cdn.exemplu.ro.`
+      : `Cel mult ${max} domenii.`,
   invalid: (min: number, max: number) => `Scrie un număr întreg între ${min} și ${max}.`,
   save: "Salvează",
   saving: "Se salvează…",

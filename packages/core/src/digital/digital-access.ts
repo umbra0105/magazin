@@ -1,9 +1,9 @@
 import {
-  IntegrationError,
   type AccessGrant,
   type DeliveryAssetRef,
   type MediaDeliveryDriverCode,
   type MediaDeliveryProvider,
+  isIntegrationError,
 } from "@ecom/shared";
 import { inTx, type Db } from "../db-tx";
 import { notifyAdmins, orderContext } from "../notifications/admin-notifications";
@@ -294,7 +294,7 @@ async function signWith(
     });
   } catch (error) {
     if (error instanceof DigitalError) throw error;
-    if (error instanceof IntegrationError) {
+    if (isIntegrationError(error)) {
       throw new DigitalError(
         "DIGITAL_PROVIDER_UNAVAILABLE",
         "Livrarea conținutului nu este disponibilă acum: încearcă din nou în câteva minute",

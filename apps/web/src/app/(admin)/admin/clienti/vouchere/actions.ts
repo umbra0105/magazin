@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { DomainError, getLogger } from "@ecom/shared";
+import { getLogger, isErrorWithCode } from "@ecom/shared";
 import { parseMoneyInput } from "@/lib/money-input";
 import { getFeatureFlags } from "@/lib/services";
 import { withPermission } from "@/lib/session";
@@ -26,7 +26,7 @@ async function enabled(): Promise<boolean> {
 
 /** Mesajele erorilor de domeniu sunt deja în română și fără date; orice altceva primește textul general. */
 function problem(error: unknown, action: string): { ok: false; message: string } {
-  if (error instanceof DomainError) return { ok: false, message: error.message };
+  if (isErrorWithCode(error)) return { ok: false, message: error.message };
   getLogger().error(
     { action, name: error instanceof Error ? error.name : "Error" },
     "acțiunea pe voucher a eșuat",

@@ -1,7 +1,7 @@
 import { getSettings } from "./services";
 import { getStorefrontFormat } from "./storefront-catalog";
 import { formatDateTime } from "./format-date";
-import { formatMoney } from "./money-input";
+import { formatStoreMoney } from "./money-input";
 
 /** Formatarea banilor și a datelor în contul clientului: moneda și limba magazinului, fusul din setări (nimic hardcodat). */
 export interface AccountFormat {
@@ -17,7 +17,7 @@ export async function getAccountFormat(): Promise<AccountFormat> {
   ]);
   const timeZone = regional.timezone;
   return {
-    money: (minor) => formatMoney(minor, format.currency, format.locale),
+    money: (minor) => formatStoreMoney(minor, format.currency, format.locale),
     dateTime: (date) => formatDateTime(date, format.locale, timeZone),
     date: (date) =>
       new Intl.DateTimeFormat(format.locale, { dateStyle: "long", timeZone }).format(
