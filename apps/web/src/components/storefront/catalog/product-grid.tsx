@@ -121,6 +121,11 @@ export function ProductCardView({
         )
       }
       oldPrice={price?.compareAt ? formatPrice(price.compareAt, format) : undefined}
+      priceNote={
+        price?.priorLowest !== undefined
+          ? m.product.lowestPrice(formatPrice(price.priorLowest, format))
+          : undefined
+      }
       priceExtra={price ? <CardPriceExtra productId={product.id} /> : undefined}
       status={{
         label,

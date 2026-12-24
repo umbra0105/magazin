@@ -36,7 +36,12 @@ export {
   PRODUCT_DESCRIPTION_MEDIA_USAGE_PROVIDER,
   PRODUCT_USAGE_KINDS,
 } from "./media-usage";
-export { lowestPriceInWindow, OMNIBUS_WINDOW_DAYS, type PricePoint } from "./price-history";
+export {
+  lowestPriceInWindow,
+  OMNIBUS_WINDOW_DAYS,
+  priorPriceBeforeReduction,
+  type PricePoint,
+} from "./price-history";
 export {
   canViewCost,
   COST_FIELDS,

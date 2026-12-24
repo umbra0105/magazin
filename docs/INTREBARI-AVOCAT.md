@@ -63,6 +63,12 @@ Răspuns:
 Când afișăm un preț redus, legea cere să arătăm **cel mai mic preț practicat în ultimele 30 de zile** înainte de reducere. Magazinul își
 păstrează istoricul prețurilor, dar produsele migrate din magazinul vechi (WooCommerce) **nu au istoric** de 30 de zile.
 
+**Ce face aplicația acum (mini-faza `reparatii`, 2026-12-24), de confirmat:** reducerile sunt oprite implicit. Cu ele pornite, lângă
+prețul redus (pagina produsului și cardurile) scrie «Cel mai mic preț din ultimele 30 de zile: …», calculat din cele 30 de zile
+dinaintea aplicării prețului curent. La o reducere adâncită, referința e prețul redus dinainte. Fără niciun preț cunoscut dinaintea
+reducerii, rândul lipsește (reducerea rămâne afișată). Cât timp reducerile sunt oprite, istoricul notează totuși prețul promoțional
+programat: referința poate ieși mai mică decât ce a plătit cineva, niciodată mai mare.
+
 **2.1.** Ce trebuie afișat exact: doar prețul de referință („cel mai mic preț din ultimele 30 de zile”), sau și procentul reducerii?
 Cum trebuie formulat și unde pe pagină?
 

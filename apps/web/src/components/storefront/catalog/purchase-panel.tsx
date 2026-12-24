@@ -25,6 +25,8 @@ export interface PanelVariant {
   /** Ce urmează după preț: «/ mp», «/ sac de 25 kg» (gol la bucăți). */
   priceSuffix: string | null;
   compareAtText: string | null;
+  /** «Cel mai mic preț din ultimele 30 de zile: …», gata formatat; apare doar lângă prețul redus. */
+  priorPriceText?: string;
   /** Cum se vinde: pasul în zecimi de miime (șir), minimul în pași, unitatea și denumirea pasului. */
   stepTicks: string;
   minSteps: number;
@@ -216,6 +218,11 @@ export function PurchasePanel({
           ) : null}
           {groupPrice ? <GroupBadge group={groupPrice.group} /> : null}
         </p>
+        {!groupPrice && selected.compareAtText && selected.priorPriceText ? (
+          <p className="text-sm text-ink-secondary" data-prior-price>
+            {selected.priorPriceText}
+          </p>
+        ) : null}
         {vatNote ? <p className="text-sm text-ink-secondary">{m.priceVat}</p> : null}
       </div>
 

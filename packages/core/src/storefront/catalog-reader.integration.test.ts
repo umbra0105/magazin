@@ -362,3 +362,52 @@ describe("CatalogReader: pagina de produs", () => {
     });
   });
 });
+
+describe("CatalogReader: «cel mai mic preț din ultimele 30 de zile» (Omnibus, C-18)", () => {
+  const ago = (days: number) => new Date(NOW.getTime() - days * DAY);
+
+  it("lângă prețul redus, pe pagină și pe card: cel mai mic preț dinaintea reducerii", async () => {
+    await withReader(async (reader, tx) => {
+      const cat = await makeCategory(tx, `c-${uid()}`);
+      const product = await makeProduct(tx, { categoryId: cat.id, price: 20000, salePrice: 15000 });
+      const variant = await tx.productVariant.findFirstOrThrow({
+        where: { productId: product.id },
+      });
+      await tx.priceHistory.createMany({
+        data: [
+          { variantId: variant.id, price: 17000, effectiveFrom: ago(20) },
+          { variantId: variant.id, price: 20000, effectiveFrom: ago(10) },
+          { variantId: variant.id, price: 15000, effectiveFrom: ago(1) },
+        ],
+      });
+      const on = settings({ showSalePricing: true });
+      expect((await reader.getProduct(product.slug, on))?.variants[0]?.price).toEqual({
+        amount: 15000,
+        compareAt: 20000,
+        priorLowest: 17000,
+      });
+      const query = { sort: "price_asc", offset: 0, limit: 24 } as const;
+      const listed = await reader.listProducts({ categoryPath: cat.path }, query, on);
+      expect(listed.items[0]?.price).toEqual({
+        amount: 15000,
+        compareAt: 20000,
+        isRange: false,
+        priorLowest: 17000,
+      });
+      // cu reducerile oprite (implicit) nu apare nici reducerea, nici prețul de referință
+      const off = settings({ showSalePricing: false });
+      expect((await reader.getProduct(product.slug, off))?.variants[0]?.price).toEqual({
+        amount: 20000,
+        compareAt: null,
+      });
+    });
+  });
+
+  it("fără istoric dinaintea reducerii nu se inventează nimic", async () => {
+    await withReader(async (reader, tx) => {
+      const product = await makeProduct(tx, { price: 20000, salePrice: 15000 });
+      const page = await reader.getProduct(product.slug, settings({ showSalePricing: true }));
+      expect(page?.variants[0]?.price).toEqual({ amount: 15000, compareAt: 20000 });
+    });
+  });
+});

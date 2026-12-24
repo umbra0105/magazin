@@ -69,6 +69,14 @@ _(pașii celorlalte puncte se completează până la finalul mini-fazei)_
 | N4 | La un produs, fila «Prețuri»: prețul de achiziție cere «suma plătită» (cu TVA-ul furnizorului). Descarcă șablonul NIR, deschide-l cu dublu-click în Excel: coloanele sunt separate, diacriticele corecte («Produs de exemplu», «înlocuiește»). | Util |
 | N5 | La final, bifează la loc «Firmă plătitoare de TVA», dacă firma e plătitoare. | Esențial |
 
+### Prețul redus și «cel mai mic preț din 30 de zile» (reducerile rămân oprite)
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| O1 | Reducerile sunt oprite implicit: în magazin nu se schimbă nimic. Pornește-le doar după răspunsul avocatului. | Info |
+| O2 | Dacă le pornești: la un produs cu preț redus, sub preț scrie «Cel mai mic preț din ultimele 30 de zile: …», iar suma e cea de dinaintea reducerii, nu cea redusă. La un produs fără istoric dinaintea reducerii, rândul lipsește. | La pornire |
+| O3 | Istoricul de preț se scrie singur: la fiecare salvare de preț și zilnic, de procesul de fundal (`worker`), care trebuie să ruleze. | Info |
+
 ### Poze din linkuri în importul obișnuit
 
 | Nr. | Pas | Importanță |

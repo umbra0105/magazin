@@ -104,7 +104,7 @@ Legendă: **reparată** = test care pica înainte + remediere în commit separat
 | C-15 | reparată | `8c1ddb1` | Slug și căi într-o singură tranzacție, sub lacăt |
 | C-16 | reparată | `8e5dae3` | Ștergerea e refuzată cu lista mapărilor (`CATEGORY_HAS_CHANNEL_MAPPINGS`) |
 | C-17 | reparată | `98db747` | Jobul eșuat se șterge înainte de `add`; importurile întrerupte se pot opri (capacitate pe server; **butonul din UI nu există încă**) |
-| C-18 | **datorie** | Faza 7, «înainte de lansare» | Istoric de preț Omnibus: legat de întrebarea către contabil/avocat despre Omnibus (vezi TODO) |
+| C-18 | reparată | `reparatii` | Jobul zilnic `price-history-snapshot` (din Faza 7) scrie istoricul; în `reparatii` s-a adăugat afișarea «cel mai mic preț din ultimele 30 de zile» lângă prețul redus. Formularea și cazurile de excepție rămân întrebarea pentru avocat (`docs/INTREBARI-AVOCAT.md` §2) |
 | C-19 | reparată | `7162268` | Plafon `MAX_MONEY` la cost și la `generateVariants`; erorile DB nu scurg valori |
 | C-20 | datorie | Faza 18 | Antete de securitate (CSP, HSTS, `frame-ancestors`) |
 | C-21 | reparată | `04d0c93` | Patch fără schimbări întoarce înregistrarea publică |

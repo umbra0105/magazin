@@ -1031,6 +1031,7 @@ export const storeRo = {
         options: "Alege varianta",
         price: "Preț",
         priceVat: "TVA inclus",
+        lowestPrice: (price: string) => `Cel mai mic preț din ultimele 30 de zile: ${price}`,
         priceFrom: (price: string) => `de la ${price}`,
         warranty: (months: number) => countOf(months, "lună", "luni", "de luni"),
         gallery: {

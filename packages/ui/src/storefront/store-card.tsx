@@ -31,6 +31,8 @@ export interface ProductCardProps {
   /** Prețul gata formatat de apelant: cardul nu calculează și nu formatează bani (motorul de prețuri e în Faza 8). */
   price: ReactNode;
   oldPrice?: string | undefined;
+  /** Sub preț, lângă o reducere: «cel mai mic preț din ultimele 30 de zile» (text formatat de apelant). */
+  priceNote?: string | undefined;
   /** După preț, pe același rând: de exemplu prețul standard tăiat și eticheta grupului de clienți (Faza 15), desenate de apelant. */
   priceExtra?: ReactNode;
   status?: { label: string; detail?: string | undefined; tone: StorePillTone } | undefined;
@@ -65,6 +67,7 @@ export function ProductCard({
   media,
   price,
   oldPrice,
+  priceNote,
   priceExtra,
   status,
   rating,
@@ -127,6 +130,11 @@ export function ProductCard({
           {oldPrice ? <s className="text-sm text-ink-secondary">{oldPrice}</s> : null}
           {priceExtra}
         </div>
+        {priceNote ? (
+          <p className="text-xs text-ink-secondary" data-prior-price>
+            {priceNote}
+          </p>
+        ) : null}
         {status ? (
           // înălțime rezervată (4 rânduri de text pe telefon, 2 de la sm; plus umplutura de sus): prețul de deasupra rămâne pe aceeași linie la toate cardurile
           // dintr-un rând, oricât de lungă e starea («La comandă · livrare în aproximativ 21 de zile»)

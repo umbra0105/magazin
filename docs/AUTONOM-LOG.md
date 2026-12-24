@@ -551,3 +551,4 @@ La final de pas: verificarea completă, citită integral (`npm.cmd run verify:fu
 - 2026-12-24 · reparatii · B5: «La comandă» exista deja (alegere pe produs, ramburs refuzat la afișare și la plasare, card și transfer permise); doar verificat și consemnat | (vezi git) | payment-rules și plasare trecute | -
 - 2026-12-24 · reparatii · B6: asigurarea coletului la AWB devine bifă (`shipping.insureParcels`, implicit oprită); înainte se trimitea mereu valoarea produselor | (vezi git) | integrare întâi roșie, apoi shipping 278/278; typecheck | -
 - 2026-12-24 · reparatii · C1: firmă neplătitoare de TVA (cotă efectivă 0 în coș, checkout, documente, rapoarte, texte); Oblio cu nume separat pentru cota 0% | (vezi git) | teste întâi roșii, apoi verzi; 7 mutanți uciși | -
+- 2026-12-24 · reparatii · C2: prețul de referință Omnibus lângă prețul redus (pagină și card); istoricul zilnic exista | (vezi git) | teste întâi roșii, apoi verzi | -

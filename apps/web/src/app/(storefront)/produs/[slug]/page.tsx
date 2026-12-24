@@ -287,6 +287,13 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                 unitSymbol: v.sale.unitSymbol,
                 stepLabel: v.sale.stepLabel,
                 compareAtText: v.price.compareAt ? formatPrice(v.price.compareAt, format) : null,
+                ...(v.price.priorLowest !== undefined
+                  ? {
+                      priorPriceText: m.product.lowestPrice(
+                        formatPrice(v.price.priorLowest, format),
+                      ),
+                    }
+                  : {}),
                 // eticheta vine din locul comun (Faza 14c): produsul digital e «Disponibil» sau «Indisponibil», fără stoc și termen
                 availabilityLabel: availabilityText(v.availability).label,
                 availabilityDetail: availabilityText(v.availability).detail,

@@ -50,3 +50,25 @@ export function lowestPriceInWindow(
   }
   return lowest;
 }
+
+/**
+ * Prețul de referință al unei reduceri AFIȘATE: cel mai mic preț din cele 30 de zile dinaintea aplicării prețului curent.
+ * Reducerea «începe» la primul punct din șirul neîntrerupt de la coada istoricului care are deja prețul curent; dacă prețul
+ * curent nu e încă scris în istoric, fereastra se termină `now`. O reducere adâncită ia ca referință prețul redus dinainte
+ * (reducerea nu se exagerează niciodată). `null` = nu știm niciun preț dinaintea reducerii; nu se inventează nimic.
+ */
+export function priorPriceBeforeReduction(
+  history: readonly PricePoint[],
+  currentPrice: number,
+  now: Date,
+): number | null {
+  const past = history
+    .filter((point) => point.effectiveFrom.getTime() <= now.getTime())
+    .sort((a, b) => b.effectiveFrom.getTime() - a.effectiveFrom.getTime());
+  let start = now;
+  for (const point of past) {
+    if (point.price !== currentPrice) break;
+    start = point.effectiveFrom;
+  }
+  return lowestPriceInWindow(past, { until: start });
+}

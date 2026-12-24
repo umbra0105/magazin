@@ -887,14 +887,14 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 **Blocul C — bani și reguli comerciale**
 - [x] C1 Firma neplătitoare de TVA (`company.isVatPayer`) _(dovedit: o singură funcție de cotă efectivă, folosită de coș, checkout, rapoarte și editorul de produs; aceleași sume de plată, TVA 0 pe comandă și linii, partenerul fără TVA adăugat; vitrina, comanda, oferta, contul și emailurile nu mai scriu TVA; Oblio primește numele separat al cotei 0% (fără el, documentul așteaptă); texte pentru prețul de achiziție și șablonul NIR; 7 mutanți uciși. Cu firma plătitoare nimic nu se schimbă: testele de paritate existente)_
-- [ ] C2 (C-18) Omnibus: istoric zilnic de preț și «cel mai mic preț din ultimele 30 de zile»
+- [x] C2 (C-18) Omnibus: istoric zilnic de preț și «cel mai mic preț din ultimele 30 de zile» _(istoricul zilnic exista deja (jobul `price-history-snapshot`); acum, lângă prețul redus de pe pagină și card, apare cel mai mic preț din cele 30 de zile dinaintea reducerii; fără istoric, rândul lipsește; `catalog.showSalePricing` rămâne oprit; teste întâi roșii, mutanți)_
 - [ ] C3 Stoc: tamponul de siguranță, procedura de supravânzare, lista «înainte de lansare» adusă la zi pentru Oblio
 
 ## FAZA 22 — Testare finală și lansare
 > **Planul din 2026-12-23:** Faza 22 = reparațiile în cod, DUPĂ Oblio și ÎNAINTE de Faza 21. Verificările care cer serverul real, conturi reale, avocatul sau contabilul au trecut la «Testul de 30 de zile» și «LIVE».
 
 - [x] Limita de încercări de parolă dintr-o sesiune deja deschisă _(făcut în `reparatii`)_ (FINISAJE: 2FA «Configurează» și «Generează coduri noi»; C-42, `change-password`)
-- [ ] Istoricul de preț Omnibus (C-18, punctul din Faza 7)
+- [x] _(făcut în `reparatii`, C2)_ Istoricul de preț Omnibus (C-18, punctul din Faza 7)
 - [x] Listele lungi de județ și localitate: cu căutare _(făcut în `reparatii`, B2)_
 - [x] Textele de admin ajunse în JavaScript-ul vitrinei _(făcut în `reparatii`, B3)_
 - [x] «RON» afișat în loc de «lei» _(făcut în `reparatii`, B1)_

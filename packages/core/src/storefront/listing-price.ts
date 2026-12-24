@@ -18,6 +18,11 @@ export interface DisplayedPrice {
   amount: number;
   /** Prețul întreg tăiat, doar când reducerea e activă ȘI afișarea reducerilor e pornită; altfel `null`. */
   compareAt: number | null;
+  /**
+   * Cel mai mic preț din ultimele 30 de zile dinaintea reducerii (Omnibus), pus de cititorul de catalog din istoricul de preț;
+   * prezent doar lângă o reducere afișată și doar când istoricul îl cunoaște.
+   */
+  priorLowest?: number;
 }
 
 export function displayedPrice(
