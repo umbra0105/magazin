@@ -2,8 +2,10 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 import type { PrismaClient } from "@ecom/db";
+import { createLogger } from "@ecom/shared";
 import type { SettingGroupValue } from "../settings";
 import { RateLimitedError, type AuthGuard } from "./auth-guard";
+import { authEventsPlugin, type AuthEvent } from "./auth-events";
 import { resolveClientIp } from "./client-ip";
 import { hashPassword, isPasswordWorkSaturated, verifyPassword } from "./password";
 import type { AuthSecondaryStorage } from "./redis-storage";
@@ -61,6 +63,8 @@ export interface CreateAuthDeps {
     userId: string;
     lockoutMinutes: number;
   }) => Promise<void> | void;
+  /** Conectări, schimbări și resetări de parolă, pentru jurnal. O eroare aici nu strică acțiunea utilizatorului. */
+  onAuthEvent?: (event: AuthEvent) => Promise<void> | void;
   /** Trimiterea emailurilor (coadă) se leagă în punctul de emailuri; până atunci lipsește. */
   email?: AuthEmailSender;
   /** Numele magazinului, arătat în aplicația de autentificare. Lipsă = adresa magazinului. */
@@ -110,6 +114,14 @@ const invalidEmail = () =>
  */
 export function createAuth(deps: CreateAuthDeps) {
   const { settings, email } = deps;
+  const logger = createLogger();
+  const emit = async (event: AuthEvent): Promise<void> => {
+    try {
+      await deps.onAuthEvent?.(event);
+    } catch (error) {
+      logger.error({ type: event.type, err: error }, "auth: evenimentul nu a ajuns în jurnal");
+    }
+  };
 
   return betterAuth({
     appName: "ecom",
@@ -140,6 +152,8 @@ export function createAuth(deps: CreateAuthDeps) {
           await email?.sendTwoFactorLockAlert?.(data);
         },
       }),
+      // după 2FA: parola unui cont cu 2FA nu e încă o conectare
+      authEventsPlugin(emit),
     ],
     // Sesiune refuzată implicit pentru un cont cu 2FA, pe orice cale care nu e în lista din `two-factor.ts`.
     databaseHooks: {
@@ -159,6 +173,7 @@ export function createAuth(deps: CreateAuthDeps) {
       revokeSessionsOnPasswordReset: true,
       onPasswordReset: async ({ user }) => {
         await revokeTrustedDevices(deps.db, user.id);
+        await emit({ type: "password_reset", userId: user.id });
       },
       password: { hash: hashPassword, verify: verifyPassword },
       // Resetarea: tokenul Better Auth (stocat în `verification`, se șterge la folosire = unică folosință).

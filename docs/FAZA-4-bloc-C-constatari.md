@@ -117,7 +117,7 @@ Legendă: **reparată** = test care pica înainte + remediere în commit separat
 | C-35 | datorie | Faza 7 | «Mută mai sus» cu index absolut: doar propunere (`beforeId`/`afterId`), după ce stabilești semantica. **Dovadă măsurată (2026-10-21):** 13 din 14 eșecuri intermitente ale testului E2E «Owner…» au ca cauză acest index (vezi PROGRESS); testul a fost mutat pe frați proprii |
 | C-36 | datorie | Faza 20 (curățare) | Schimbarea tipului unui atribut, în tranzacție |
 | C-37 | datorie | Faza 7 | Invalidare de cache din worker, când apar consumatorii de cache |
-| C-38 | datorie | Faza 21 | Audit pentru autentificare/parolă, outbox |
+| C-38 | **parțial** | Faza 22 `reparatii` | Conectarea, schimbarea și resetarea parolei și blocarea parolei din sesiune sunt în jurnal. **Datorie:** mascarea `auth.*Password*` pe nume de cheie, `documents.reorder`, importul și CLI-urile fără audit, outbox |
 | C-39 | datorie | Faza 20 (curățare) | Emailul e validat în hook (C-07); `name`/`image` rămân de limitat |
 | C-40 | reparată | `93a1384`, `979b2ae` | 20/h pe adresă, 5/h pe email, IPv6 /64, contoare separate la resetare și retrimitere; setări în registru (fără UI de administrare încă) |
 | C-41 | datorie | Faza 18 | `settings.security.write`, când apare UI-ul de setări |
