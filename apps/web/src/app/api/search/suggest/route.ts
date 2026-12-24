@@ -22,8 +22,8 @@ export async function GET(request: Request): Promise<Response> {
   const q = (url.searchParams.get("q") ?? "").slice(0, MAX_QUERY_LENGTH);
   if (!isSearchable(q)) return NextResponse.json({ products: [], categories: [], brands: [] });
 
-  const { trustedProxyHops } = await getSettings().getGroup("auth");
-  const ip = resolveClientIp(request.headers, trustedProxyHops);
+  const auth = await getSettings().getGroup("auth");
+  const ip = resolveClientIp(request.headers, auth);
   const counter = await getCounterStore().increment(`suggest:${ip ?? "unknown"}`, WINDOW_SECONDS);
   if (counter.count > (ip ? PER_IP_PER_MINUTE : UNKNOWN_IP_PER_MINUTE)) {
     return NextResponse.json(

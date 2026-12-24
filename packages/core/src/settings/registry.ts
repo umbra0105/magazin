@@ -530,6 +530,11 @@ export const settingGroups = {
      * se ignoră (altfel orice client și-ar putea alege IP-ul și ar ocoli limitele).
      */
     trustedProxyHops: z.number().int().min(0).max(5).default(0),
+    /**
+     * Site-ul e în spatele Cloudflare (proxy portocaliu): la conexiunile venite de la adresele Cloudflare, adresa
+     * vizitatorului se citește din `CF-Connecting-IP`. Conexiunile directe la server rămân cu adresa lor.
+     */
+    behindCloudflare: z.boolean().default(false),
   },
   media: {
     /** Mărimea maximă a unui fișier încărcat, în octeți (implicit 20 MB; plafon 50 MB: trece prin memorie). */

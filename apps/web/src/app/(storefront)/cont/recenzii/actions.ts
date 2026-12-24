@@ -43,11 +43,11 @@ function codeOf(error: unknown): ReviewActionFailure {
 /** Limita pe adresa IP, pe oră (din setări). Fără IP de încredere nu se aplică (rămâne limita pe client). */
 async function ipAllowed(): Promise<boolean> {
   const settings = getSettings();
-  const [{ trustedProxyHops }, { maxPerIpPerHour }] = await Promise.all([
+  const [auth, { maxPerIpPerHour }] = await Promise.all([
     settings.getGroup("auth"),
     settings.getGroup("reviews"),
   ]);
-  const ip = resolveClientIp(await headers(), trustedProxyHops);
+  const ip = resolveClientIp(await headers(), auth);
   if (ip === null) return true;
   const counter = await getCounterStore().increment(`reviews:ip:${ip}`, 3_600);
   return counter.count <= maxPerIpPerHour;

@@ -40,8 +40,8 @@ export async function POST(request: Request): Promise<Response> {
   if (declared > MAX_BODY_BYTES) return reply(413, { code: "TOO_LARGE" });
 
   const settings = getSettings();
-  const { trustedProxyHops } = await settings.getGroup("auth");
-  const ip = resolveClientIp(request.headers, trustedProxyHops);
+  const auth = await settings.getGroup("auth");
+  const ip = resolveClientIp(request.headers, auth);
   const counter = await getCounterStore().increment(`bis:${ip ?? "unknown"}`, WINDOW_SECONDS);
   if (counter.count > (ip ? PER_IP_PER_HOUR : UNKNOWN_IP_PER_HOUR)) {
     return reply(429, { code: "RATE_LIMITED" }, { "Retry-After": String(counter.ttlSeconds) });

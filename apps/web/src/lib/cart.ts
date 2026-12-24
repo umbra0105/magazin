@@ -117,11 +117,11 @@ export async function resolveOwnerForWrite(): Promise<ResolvedOwner> {
 /** Limita de modificări pe minut pe adresa IP (setarea `cart.mutationsPerMinute`); `false` = depășită. */
 export async function allowCartMutation(): Promise<boolean> {
   const settings = getSettings();
-  const [{ trustedProxyHops }, { mutationsPerMinute }] = await Promise.all([
+  const [auth, { mutationsPerMinute }] = await Promise.all([
     settings.getGroup("auth"),
     settings.getGroup("cart"),
   ]);
-  const ip = resolveClientIp(await headers(), trustedProxyHops);
+  const ip = resolveClientIp(await headers(), auth);
   // fără IP de încredere (fără proxy) toți împart o cheie comună, cu plafon mai larg
   const counter = await getCounterStore().increment(`cart:${ip ?? "unknown"}`, 60);
   return counter.count <= (ip ? mutationsPerMinute : mutationsPerMinute * 10);

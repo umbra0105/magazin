@@ -14,14 +14,12 @@ const invalid = () => Response.json({ code: "INVALID_TOKEN" }, { status: 400, he
  * Confirmă emailul cu tokenul primit prin link. Se face pe POST (nu pe GET): scanerele de linkuri
  * ale clienților de email deschid adresele din mesaje și ar consuma tokenul înainte de utilizator.
  * Tokenul e de unică folosință; „inexistent”, „folosit” și „expirat” primesc același răspuns.
- * Cererile sunt limitate pe IP (setările `auth.verifyEmail*`, IP-ul din `trustedProxyHops`).
+ * Cererile sunt limitate pe IP (setările `auth.verifyEmail*`, IP-ul din `trustedProxyHops` și `behindCloudflare`).
  */
 export async function POST(request: Request): Promise<Response> {
-  const { trustedProxyHops } = await getSettings().getGroup("auth");
+  const auth = await getSettings().getGroup("auth");
   try {
-    await (
-      await getAuthGuard()
-    ).checkVerifyEmail(resolveClientIp(request.headers, trustedProxyHops));
+    await (await getAuthGuard()).checkVerifyEmail(resolveClientIp(request.headers, auth));
   } catch (error) {
     if (error instanceof RateLimitedError) {
       return Response.json(

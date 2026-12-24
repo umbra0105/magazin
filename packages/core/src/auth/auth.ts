@@ -144,7 +144,7 @@ export function createAuth(deps: CreateAuthDeps) {
       ...twoFactorPlugins({
         db: deps.db,
         guard: deps.guard,
-        trustedProxyHops: settings.trustedProxyHops,
+        proxy: settings,
         issuer: deps.totpIssuer ?? (async () => new URL(deps.appUrl).host),
         isRequired: deps.isTwoFactorRequired ?? (async () => false),
         onEvent: deps.onTwoFactorEvent ?? (() => undefined),
@@ -228,7 +228,7 @@ export function createAuth(deps: CreateAuthDeps) {
         // Emailul din corpul brut intră în chei de contor: se validează ÎNAINTE (lungime, formă), ca o intrare de
         // megabytes să nu devină chei Redis de megabytes și să nu ajungă în nicio muncă costisitoare (C-07).
         if (email.length > MAX_EMAIL_LENGTH || !EMAIL_SHAPE.test(email)) throw invalidEmail();
-        const ip = resolveClientIp(ctx.headers ?? ctx.request?.headers, settings.trustedProxyHops);
+        const ip = resolveClientIp(ctx.headers ?? ctx.request?.headers, settings);
         try {
           if (ctx.path === "/sign-in/email") {
             await deps.guard.checkLogin(email, ip);
@@ -257,10 +257,7 @@ export function createAuth(deps: CreateAuthDeps) {
             (returned.body as { code?: string } | undefined)?.code !== "INVALID_EMAIL_OR_PASSWORD"
           )
             return;
-          const ip = resolveClientIp(
-            ctx.headers ?? ctx.request?.headers,
-            settings.trustedProxyHops,
-          );
+          const ip = resolveClientIp(ctx.headers ?? ctx.request?.headers, settings);
           for (const lock of await deps.guard.recordLoginFailure(email, ip)) {
             await deps.onLoginLock?.({
               kind: lock.kind,
@@ -269,10 +266,7 @@ export function createAuth(deps: CreateAuthDeps) {
             });
           }
         } else if (ctx.context.newSession) {
-          const ip = resolveClientIp(
-            ctx.headers ?? ctx.request?.headers,
-            settings.trustedProxyHops,
-          );
+          const ip = resolveClientIp(ctx.headers ?? ctx.request?.headers, settings);
           await deps.guard.recordLoginSuccess(email, ip);
         }
       }),

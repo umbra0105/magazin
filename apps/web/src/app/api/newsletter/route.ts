@@ -37,8 +37,8 @@ export async function POST(request: Request): Promise<Response> {
   if (typeof input !== "object" || input === null) return reply(400, { code: "VALIDATION" });
 
   try {
-    const { trustedProxyHops } = await getSettings().getGroup("auth");
-    const ip = resolveClientIp(request.headers, trustedProxyHops);
+    const auth = await getSettings().getGroup("auth");
+    const ip = resolveClientIp(request.headers, auth);
     const result = await getNewsletterService().subscribe(
       {
         email: typeof input.email === "string" ? input.email : "",

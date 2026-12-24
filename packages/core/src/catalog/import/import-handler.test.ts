@@ -85,7 +85,10 @@ function setup(options: {
   const settings = { ...defaults(), ...options.settings };
   const deps: ProductImportUploadDeps = {
     getSubject: async () => options.subject,
-    getSettings: async () => ({ import: settings, trustedProxyHops: 0 }),
+    getSettings: async () => ({
+      import: settings,
+      proxy: { trustedProxyHops: 0, behindCloudflare: false },
+    }),
     appUrl: APP,
     createGuard: (s) => new MediaUploadGuard(sharedStore, s, "product-import"),
     service: {

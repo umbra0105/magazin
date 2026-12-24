@@ -10,6 +10,7 @@ import { can, type PermissionSubject } from "../../rbac/can";
 import type { SettingGroupValue } from "../../settings/registry";
 import { NIR_FILE_MAX_BYTES } from "./nir-file";
 import { nirViewForClient, type NirImportService } from "./nir-service";
+import type { ProxyTrust } from "../../auth/client-ip";
 
 /**
  * `POST /api/admin/nir-imports` (Faza 15) — încarcă fișierul de intrări de marfă (.xls / .xlsx / CSV) și întoarce
@@ -24,7 +25,7 @@ type ImportSettings = SettingGroupValue<"import">;
 
 export interface NirUploadDeps {
   getSubject: () => Promise<PermissionSubject | null>;
-  getSettings: () => Promise<{ import: ImportSettings; trustedProxyHops: number }>;
+  getSettings: () => Promise<{ import: ImportSettings; proxy: ProxyTrust }>;
   appUrl: string;
   createGuard: (settings: ImportSettings) => MediaUploadGuard;
   service: Pick<NirImportService, "preview">;
@@ -37,8 +38,8 @@ const json = (body: unknown, status: number, extra: Record<string, string> = {})
   Response.json(body, { status, headers: { ...NO_STORE, ...extra } });
 
 export async function handleNirUpload(request: Request, deps: NirUploadDeps): Promise<Response> {
-  const { import: settings, trustedProxyHops } = await deps.getSettings();
-  const ip = resolveClientIp(request.headers, trustedProxyHops);
+  const { import: settings, proxy } = await deps.getSettings();
+  const ip = resolveClientIp(request.headers, proxy);
   const guard = deps.createGuard(settings);
   const subject = await deps.getSubject();
 

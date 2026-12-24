@@ -10,13 +10,14 @@ import { MEDIA_ERROR_STATUS, isMediaError } from "./errors";
 import { sanitizeFileName } from "./file-name";
 import type { MediaService, UploadedMedia } from "./media-service";
 import type { MediaUploadGuard } from "./upload-guard";
+import type { ProxyTrust } from "../auth/client-ip";
 
 export type MediaSettings = SettingGroupValue<"media">;
 
 export interface MediaUploadDeps {
   /** Utilizatorul curent din sesiune (cu permisiuni), sau `null`. */
   getSubject: () => Promise<PermissionSubject | null>;
-  getSettings: () => Promise<{ media: MediaSettings; trustedProxyHops: number }>;
+  getSettings: () => Promise<{ media: MediaSettings; proxy: ProxyTrust }>;
   /** Originea aplicației (`APP_URL`). */
   appUrl: string;
   createGuard: (settings: MediaSettings) => MediaUploadGuard;
@@ -54,8 +55,8 @@ export async function handleMediaUpload(
   request: Request,
   deps: MediaUploadDeps,
 ): Promise<Response> {
-  const { media: settings, trustedProxyHops } = await deps.getSettings();
-  const ip = resolveClientIp(request.headers, trustedProxyHops);
+  const { media: settings, proxy } = await deps.getSettings();
+  const ip = resolveClientIp(request.headers, proxy);
   const guard = deps.createGuard(settings);
   const subject = await deps.getSubject();
 

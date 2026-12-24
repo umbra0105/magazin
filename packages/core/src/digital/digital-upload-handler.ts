@@ -11,6 +11,7 @@ import type { SettingGroupValue } from "../settings/registry";
 import { addUploadedAsset, type ContentDeps } from "./digital-content";
 import { DigitalError } from "./digital-errors";
 import type { DigitalSettings } from "./digital-settings";
+import type { ProxyTrust } from "../auth/client-ip";
 
 export type UploadDocumentSettings = SettingGroupValue<"documents">;
 
@@ -19,7 +20,7 @@ export interface DigitalUploadDeps {
   getSettings: () => Promise<{
     digital: DigitalSettings;
     documents: UploadDocumentSettings;
-    trustedProxyHops: number;
+    proxy: ProxyTrust;
   }>;
   /** Originea aplicației (`APP_URL`). */
   appUrl: string;
@@ -57,7 +58,7 @@ export async function handleDigitalAssetUpload(
   deps: DigitalUploadDeps,
 ): Promise<Response> {
   const settings = await deps.getSettings();
-  const ip = resolveClientIp(request.headers, settings.trustedProxyHops);
+  const ip = resolveClientIp(request.headers, settings.proxy);
   const guard = deps.createGuard(settings.documents);
   const subject = await deps.getSubject();
 

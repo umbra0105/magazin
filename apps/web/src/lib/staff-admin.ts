@@ -39,5 +39,5 @@ export const getInvitationService = (): InvitationService =>
 
 /** Adresa IP de încredere a cererii curente, pentru limitele de cereri. */
 export async function requestIp(): Promise<string | null> {
-  return resolveClientIp(await headers(), await getSettings().get("auth.trustedProxyHops"));
+  return resolveClientIp(await headers(), await getSettings().getGroup("auth"));
 }

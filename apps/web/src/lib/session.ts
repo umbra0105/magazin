@@ -69,8 +69,8 @@ export const withPermission = createWithPermission({
   getRequestId: async () => (await headers()).get(REQUEST_ID_HEADER),
   // Refuzul se aplică mereu; DOAR scrierea în audit (tabelă care nu se poate șterge) e limitată: C-08.
   onDenied: async (attempt) => {
-    const hops = await getSettings().get("auth.trustedProxyHops");
-    const ip = resolveClientIp(await headers(), hops);
+    const auth = await getSettings().getGroup("auth");
+    const ip = resolveClientIp(await headers(), auth);
     const decision = await new DeniedAuditGate(getCounterStore()).decide({
       actorId: attempt.subject?.userId ?? null,
       ip,

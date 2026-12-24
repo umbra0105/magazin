@@ -174,7 +174,7 @@ const LIMITS: Record<CheckoutLimitScope, { perMinute: number }> = {
 /** Limita de cereri pe minut pe adresa IP, pe tipul de operație; `false` = depășită. */
 export async function allowCheckoutRequest(scope: CheckoutLimitScope): Promise<boolean> {
   const auth = await getSettings().getGroup("auth");
-  const ip = resolveClientIp(await headers(), auth.trustedProxyHops);
+  const ip = resolveClientIp(await headers(), auth);
   const counter = await getCounterStore().increment(`checkout:${scope}:${ip ?? "unknown"}`, 60);
   const limit = LIMITS[scope].perMinute;
   return counter.count <= (ip ? limit : limit * 10);

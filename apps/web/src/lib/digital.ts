@@ -67,7 +67,7 @@ export function getDigitalUploadDeps(): DigitalUploadDeps {
         settings.getGroup("documents"),
         settings.getGroup("auth"),
       ]);
-      return { digital, documents, trustedProxyHops: auth.trustedProxyHops };
+      return { digital, documents, proxy: auth };
     },
     appUrl: loadEnv().APP_URL,
     createGuard: (documents) => new MediaUploadGuard(getCounterStore(), documents, "digital"),

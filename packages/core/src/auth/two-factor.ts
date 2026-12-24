@@ -7,6 +7,7 @@ import { OWNER_ROLE_KEY } from "../rbac/can";
 import { RateLimitedError, type AuthGuard } from "./auth-guard";
 import { resolveClientIp } from "./client-ip";
 import { matchTotpStep } from "./totp";
+import type { ProxyTrust } from "./client-ip";
 
 /**
  * Autentificarea în doi pași pentru conturile de administrare (Faza 20c). Pluginul `twoFactor` din better-auth ține secretul și
@@ -60,7 +61,7 @@ const SESSION_PATHS = new Set([SIGN_IN, VERIFY_TOTP, VERIFY_BACKUP, "/change-pas
 export interface TwoFactorDeps {
   db: PrismaClient;
   guard: AuthGuard;
-  trustedProxyHops: number;
+  proxy: ProxyTrust;
   /** Numele arătat în aplicația de autentificare (numele magazinului). */
   issuer: () => Promise<string>;
   /** Comutatorul «obligatorie pentru toți administratorii», citit la momentul cererii. */
@@ -140,7 +141,7 @@ const invalidCode = () => denied("UNAUTHORIZED", "INVALID_CODE", "Invalid code")
 
 export function twoFactorPlugins(deps: TwoFactorDeps) {
   const ipOf = (ctx: HookContext): string | null =>
-    resolveClientIp(ctx.headers ?? ctx.request?.headers, deps.trustedProxyHops);
+    resolveClientIp(ctx.headers ?? ctx.request?.headers, deps.proxy);
 
   async function signedCookie(ctx: HookContext, name: string): Promise<string | null> {
     const cookie = ctx.context.createAuthCookie(name);

@@ -116,17 +116,25 @@ function Form({ sections }: { sections: SectionData[] }) {
               const hint = m.hints[field.key];
               if (field.kind === "boolean") {
                 return (
-                  <label key={field.key} className="flex items-center gap-2 sm:col-span-2">
-                    <input
-                      type="checkbox"
-                      ref={register(field.key)}
-                      data-setting={field.key}
-                      checked={form[field.key] === true}
-                      onChange={(event) => change(field.key, event.target.checked)}
-                      className="size-4"
-                    />
-                    <span>{m.fields[field.key]}</span>
-                  </label>
+                  <div key={field.key} className="flex flex-col gap-1 sm:col-span-2">
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        ref={register(field.key)}
+                        data-setting={field.key}
+                        checked={form[field.key] === true}
+                        aria-describedby={hint ? `${id}-help` : undefined}
+                        onChange={(event) => change(field.key, event.target.checked)}
+                        className="size-4"
+                      />
+                      <span>{m.fields[field.key]}</span>
+                    </label>
+                    {hint ? (
+                      <p id={`${id}-help`} className="text-label text-ink-secondary">
+                        {hint}
+                      </p>
+                    ) : null}
+                  </div>
                 );
               }
               if (field.kind === "hosts") {

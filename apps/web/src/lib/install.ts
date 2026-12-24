@@ -93,11 +93,11 @@ export function installHandlerDeps(): InstallHandlerDeps {
     wizard: getInstallWizard(),
     appUrl: process.env.APP_URL ?? "",
     clientIp: async (headers) => {
-      // fără bază (hops necunoscut) rămâne doar limita globală
-      const hops = await getSettings()
-        .get("auth.trustedProxyHops")
-        .catch(() => 0);
-      return resolveClientIp(headers, hops);
+      // fără bază (proxy necunoscut) rămâne doar limita globală
+      const proxy = await getSettings()
+        .getGroup("auth")
+        .catch(() => ({ trustedProxyHops: 0, behindCloudflare: false }));
+      return resolveClientIp(headers, proxy);
     },
     smtp: {
       save: (input) => saveSmtpSettings(input, INSTALLER_ACTOR),

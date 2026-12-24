@@ -88,7 +88,10 @@ function setup(options: {
   const settings = settingsGroup(options.settings);
   const deps: ProductExportRouteDeps = {
     getSubject: async () => options.subject,
-    getSettings: async () => ({ productExport: settings, trustedProxyHops: 0 }),
+    getSettings: async () => ({
+      productExport: settings,
+      proxy: { trustedProxyHops: 0, behindCloudflare: false },
+    }),
     appUrl: APP,
     createGuard: (s) => new MediaUploadGuard(counters, s, "product-export"),
     service: {

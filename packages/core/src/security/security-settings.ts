@@ -8,7 +8,7 @@ import { SECURITY_WRITE_MAX, getSettingSchema, type SettingKey } from "../settin
 export const SECURITY_SCREEN_SECTIONS = [
   // prima: e singurul câmp care poate fi refuzat la scriere, deci se scrie înaintea celorlalte
   { id: "twoFactor", keys: ["auth.requireAdminTwoFactor"] },
-  { id: "proxy", keys: ["auth.trustedProxyHops"] },
+  { id: "proxy", keys: ["auth.trustedProxyHops", "auth.behindCloudflare"] },
   {
     id: "login",
     keys: [
