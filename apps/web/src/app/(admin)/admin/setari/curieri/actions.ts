@@ -156,3 +156,20 @@ export const saveCarrierChoice = withPermission(
   },
   { action: "shipping.carrier.choose", entity: "setting" },
 );
+
+const insuranceForm = z.strictObject({ insure: z.boolean() });
+
+/** Asigurarea coletului la AWB: costă bani la curier, deci tot `integrations.write`; jurnalul îl scrie `AdminWrites`. */
+export const saveParcelInsurance = withPermission(
+  "integrations.write",
+  async (raw: unknown, subject): Promise<{ ok: boolean }> => {
+    const parsed = insuranceForm.safeParse(raw);
+    if (!parsed.success) return { ok: false };
+    await getAdminWrites().updateSetting(
+      { key: "shipping.insureParcels", value: parsed.data.insure },
+      { id: subject.userId, label: subject.email },
+    );
+    return { ok: true };
+  },
+  { action: "shipping.insurance.save", entity: "setting" },
+);

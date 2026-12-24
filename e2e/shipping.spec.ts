@@ -351,6 +351,23 @@ test.describe("AWB prin curierul DEMO (simulat)", () => {
 });
 
 test.describe("configurarea curierilor", () => {
+  test("asigurarea coletului: implicit nebifată; bifa se salvează și se păstrează", async ({
+    page,
+  }) => {
+    await clearE2eSettings(["shipping.insureParcels"]);
+    await login(page, owner, "/admin/setari/curieri");
+    const box = page.locator("[data-parcel-insurance]");
+    await expect(box).not.toBeChecked();
+    await box.check();
+    await page.getByRole("button", { name: "Salvează asigurarea" }).click();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Setarea de asigurare a fost salvată." }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(box).toBeChecked();
+    await clearE2eSettings(["shipping.insureParcels"]);
+  });
+
   test("wootPRO e singurul curier real, «încă netestat cu un cont real»; LIVE e refuzat de server", async ({
     page,
   }) => {

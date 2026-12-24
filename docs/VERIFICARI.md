@@ -52,6 +52,13 @@ _(pașii celorlalte puncte se completează până la finalul mini-fazei)_
 | L1 | Deschide un produs fără stoc urmărit, la fila «Stoc» alege starea «La comandă» și scrie termenul în zile. Rezultat: pe pagina produsului scrie «La comandă», cu termenul. | Recomandat |
 | L2 | Pune produsul în coș și mergi la plată. Rezultat: rambursul e dezactivat, cu explicația că nu e disponibil pentru produsele «La comandă»; transferul bancar (și cardul, dacă e activ) rămân. | Esențial |
 
+### Asigurarea coletului (implicit oprită)
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| G1 | «Setări» → «Curieri», la «Asigurarea coletului»: bifa e goală. De acum, AWB-urile create prin curier NU mai sunt asigurate (până acum erau mereu). Dacă vrei asigurare, bifează și apasă «Salvează asigurarea». | Esențial |
+| G2 | La primul AWB real (cu wootPRO), verifică în contul curierului că asigurarea apare sau lipsește, după bifă. | La lansare |
+
 ### Poze din linkuri în importul obișnuit
 
 | Nr. | Pas | Importanță |

@@ -47,6 +47,12 @@ export const adminShippingRo = {
     selectedNone: "Niciunul",
     selectedSave: "Salvează alegerea",
     selectedSaved: "Alegerea a fost salvată.",
+    insuranceTitle: "Asigurarea coletului",
+    insuranceHelp:
+      "Cu bifa pusă, la fiecare AWB creat prin curier se trimite valoarea produselor (fără transport) ca valoare asigurată; curierul taxează asigurarea separat. Fără bifă, coletele pleacă neasigurate. Nu schimbă nimic la AWB-urile deja create.",
+    insuranceLabel: "Asigură coletele la crearea AWB-ului",
+    insuranceSave: "Salvează asigurarea",
+    insuranceSaved: "Setarea de asigurare a fost salvată.",
     selectedUnavailable:
       "Curierul ales nu poate fi folosit încă (neactiv, incomplet sau neverificat pentru LIVE): checkout-ul folosește tarifele DEMO.",
     configured: "Configurat",

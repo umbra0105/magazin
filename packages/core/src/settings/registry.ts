@@ -322,6 +322,11 @@ export const settingGroups = {
     /** Cât așteptăm tarifele furnizorului (ms) înainte să cădem pe tarifele pe zonă. */
     quoteTimeoutMs: z.number().int().min(500).max(15_000).default(4000),
     /**
+     * Asigurarea coletului la AWB (cu valoarea produselor, fără transport). Implicit OPRITĂ: curierul o taxează separat.
+     * Se bifează în Setări → Curieri.
+     */
+    insureParcels: z.boolean().default(false),
+    /**
      * Curierul/agregatorul activ (Faza 12): wootpro | demo (doar dezvoltare). Gol = tarifele vin din furnizorul DEMO de
      * tarife (marcat «DEMO») și din rezerva pe zone, iar AWB-ul se introduce manual. Un curier real se folosește doar dacă e activ,
      * complet configurat și, în LIVE, verificat în sandbox.

@@ -429,6 +429,11 @@ async function buildAwbRequest(
     ? order.snapshotCode.slice(prefix.length)
     : null;
   const cod = order.paymentMethod === "cod" && order.paymentStatus === "pending";
+  // setarea se citește aici, ca niciun apelant să n-o poată uita; orice altceva decât `true` = neasigurat
+  const insurance = await db.setting.findUnique({
+    where: { key: "shipping.insureParcels" },
+    select: { value: true },
+  });
   return {
     reference: order.number,
     recipient: {
@@ -444,7 +449,7 @@ async function buildAwbRequest(
     // simplificare declarată: un singur colet, cu greutatea totală tarifabilă a liniilor fizice
     parcels: [{ weightGrams: Math.max(100, grams), lengthMm: null, widthMm: null, heightMm: null }],
     codAmountMinor: cod ? order.totalMinor : 0,
-    declaredValueMinor: order.subtotalMinor,
+    declaredValueMinor: insurance?.value === true ? order.subtotalMinor : 0,
     serviceCode,
   };
 }
