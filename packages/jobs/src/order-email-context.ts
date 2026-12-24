@@ -30,7 +30,7 @@ import {
   type Db,
   type OrderSummary,
 } from "@ecom/core";
-import { formatQuantityWithUnit, pluralRo, quantityFromTicks } from "@ecom/shared";
+import { formatQuantityWithUnit, pluralRo, quantityFromTicks, storeMoneyText } from "@ecom/shared";
 import type {
   MerchantModel,
   OrderEmailModel,
@@ -104,7 +104,10 @@ const METHOD_LABELS: Record<string, string> = {
 };
 
 export function formatMoney(minor: number, currency: string, locale: string): string {
-  return new Intl.NumberFormat(locale, { style: "currency", currency }).format(minor / 100);
+  return storeMoneyText(
+    new Intl.NumberFormat(locale, { style: "currency", currency }).format(minor / 100),
+    currency,
+  );
 }
 
 export function formatDateTime(date: Date, locale: string, timeZone: string): string {

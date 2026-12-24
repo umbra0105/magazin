@@ -4,7 +4,7 @@ import { readDemoGuardEnv } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { isDemoPaymentAllowed } from "@ecom/integrations";
 import { Container, storeButtonVariants } from "@ecom/ui";
-import { formatMoney } from "@/lib/money-input";
+import { formatStoreMoney } from "@/lib/money-input";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { getMessages } from "@/messages";
 import { demoPayAction } from "../actions";
@@ -66,7 +66,7 @@ export default async function DemoPaymentPage({
       <p className="text-lg">
         {m.order(
           payment.order.number,
-          formatMoney(payment.amountMinor, format.currency, format.locale),
+          formatStoreMoney(payment.amountMinor, format.currency, format.locale),
         )}
       </p>
       <form action={demoPayAction} className="flex flex-wrap gap-3">

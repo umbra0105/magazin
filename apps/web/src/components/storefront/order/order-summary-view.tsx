@@ -4,7 +4,7 @@ import type { OrderSummary } from "@ecom/core";
 import Link from "@/components/store-link";
 import { StorePill, storeButtonVariants } from "@ecom/ui";
 import { formatDateTime } from "@/lib/format-date";
-import { formatMoney } from "@/lib/money-input";
+import { formatStoreMoney } from "@/lib/money-input";
 import { getMessages } from "@/messages";
 
 const m = getMessages().storefront.order;
@@ -22,7 +22,7 @@ export function OrderSummaryView({
   format: { currency: string; locale: string };
   timeZone: string;
 }) {
-  const money = (minor: number) => formatMoney(minor, format.currency, format.locale);
+  const money = (minor: number) => formatStoreMoney(minor, format.currency, format.locale);
   const statusLabel = m.statuses[order.status] ?? order.status;
   const payLabel = m.paymentStatuses[order.paymentStatus] ?? order.paymentStatus;
   const fulfilLabel = m.fulfillmentStatuses[order.fulfillmentStatus] ?? order.fulfillmentStatus;

@@ -294,7 +294,7 @@ test.describe("verificarea 4: limitele de ramburs", () => {
     await throughToPayment(page);
     const cod = step(page, "payment").locator('[data-method="cod"]');
     await expect(cod).toHaveAttribute("data-available", "false");
-    await expect(cod).toContainText("nu e disponibil pentru comenzi peste 10.000,00 RON");
+    await expect(cod).toContainText("nu e disponibil pentru comenzi peste 10.000,00 lei");
     await expect(step(page, "payment").locator('[data-method="bank_transfer"]')).toHaveAttribute(
       "data-available",
       "true",
@@ -326,7 +326,7 @@ test.describe("verificarea 4: limitele de ramburs", () => {
     await next(page, "billing");
     const cod = step(page, "payment").locator('[data-method="cod"]');
     await expect(cod).toHaveAttribute("data-available", "false");
-    await expect(cod).toContainText("Pentru firme, rambursul nu e disponibil peste 5.000,00 RON");
+    await expect(cod).toContainText("Pentru firme, rambursul nu e disponibil peste 5.000,00 lei");
   });
 });
 

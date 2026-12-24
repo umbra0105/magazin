@@ -119,7 +119,7 @@ describe("emailul de confirmare: informațiile precontractuale", () => {
       // produsele, prețul total cu taxe și costul livrării
       has("Pompă de căldură piscină 12 kW");
       has("Total de plată (TVA inclus)");
-      has("1.234,50 RON");
+      has("1.234,50 lei");
       has("Livrare");
       // plata, livrarea și termenul de executare
       has("Modalitate de plată");
@@ -255,7 +255,7 @@ describe("emailurile de plată", () => {
   it("rambursarea confirmată spune suma și că e confirmată", async () => {
     const d = def("order.refunded");
     const { text } = await renderTemplateEmail(theme, d.key, sampleContext(d));
-    expect(text).toContain("250,00 RON");
+    expect(text).toContain("250,00 lei");
     expect(text).toContain("confirmată");
   });
 
@@ -504,10 +504,10 @@ describe("newsletterul: confirmare și bun venit (Faza 17c)", () => {
     });
     const withMin = await renderTemplateEmail(theme, welcome.key, {
       ...base,
-      vars: { ...base.vars, minim: "300,00 RON" },
+      vars: { ...base.vars, minim: "300,00 lei" },
     });
     expect(bare.text).not.toContain("minimum");
-    expect(withMin.text).toContain("300,00 RON");
+    expect(withMin.text).toContain("300,00 lei");
   });
 });
 

@@ -148,7 +148,7 @@ describe("emailurile unui voucher cumpărat", () => {
       expect(mail.to).toBe(GIFT.recipientEmail);
       expect(mail.text).toContain(shown);
       expect(mail.html).toContain(shown);
-      expect(flat(mail.text)).toContain("200,00 RON");
+      expect(flat(mail.text)).toContain("200,00 lei");
       expect(mail.text).toContain(GIFT.message);
       expect(mail.text).toContain("2031");
       expect(mail.subject).not.toContain(voucher.code.slice(-4));
@@ -249,10 +249,10 @@ describe("confirmarea unei comenzi plătite cu voucher", () => {
       await run(row.id);
       const text = flat(sent[0]!.text);
       expect(text).toContain(`…${voucher.code.slice(-4)}`);
-      expect(text).toContain("-300,00 RON");
+      expect(text).toContain("-300,00 lei");
       expect(text).toContain("De plătit");
-      expect(text).toContain("0,00 RON");
-      expect(text).toContain("200,00 RON");
+      expect(text).toContain("0,00 lei");
+      expect(text).toContain("200,00 lei");
       expect(text).toContain("Voucher cadou");
       expect(text).not.toContain(voucher.code);
       expect(text).not.toContain("curierului");
@@ -275,7 +275,7 @@ describe("confirmarea unei comenzi plătite cu voucher", () => {
       const row = await rowOf(h, "voucher.forfeited", orderId);
       const { sent, run } = setup(h);
       await run(row.id);
-      expect(flat(sent[0]!.text)).toContain("12,34 RON");
+      expect(flat(sent[0]!.text)).toContain("12,34 lei");
       expect(sent[0]!.text).toContain("nu se restituie în bani");
     });
   });
@@ -293,7 +293,7 @@ describe("avertizarea de expirare", () => {
       const { sent, run } = setup(h);
       await run(row.id);
       expect(sent[0]!.to).toBe("destinatar@exemplu.test");
-      expect(flat(sent[0]!.text)).toContain("200,00 RON");
+      expect(flat(sent[0]!.text)).toContain("200,00 lei");
       expect(sent[0]!.text).toContain(`…${voucher.code.slice(-4)}`);
       expect(sent[0]!.text).not.toContain(formatVoucherCode(voucher.code));
     });

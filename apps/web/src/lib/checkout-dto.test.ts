@@ -217,13 +217,13 @@ describe("punctele de loialitate în previzualizare (Faza 15b)", () => {
   it("clientul cu sold: întrebarea cu punctele și leii, maximul, reducerea ca linie separată și ce primește", () => {
     const result = dto(member, 5_000);
     expect(spaces(result.loyalty?.redeem?.balanceText)).toBe(
-      "Ai 120 de puncte (120,00 RON). Folosește-le?",
+      "Ai 120 de puncte (120,00 lei). Folosește-le?",
     );
-    expect(spaces(result.loyalty?.redeem?.maxText)).toContain("cel mult 50 de puncte (50,00 RON)");
+    expect(spaces(result.loyalty?.redeem?.maxText)).toContain("cel mult 50 de puncte (50,00 lei)");
     expect(result.loyalty?.redeem).toMatchObject({ maxPoints: 50, minPoints: 10 });
-    expect(spaces(result.loyalty?.appliedText)).toBe("Folosești 50 de puncte: −50,00 RON");
-    expect(spaces(result.totals?.discountText)).toBe("−50,00 RON");
-    expect(spaces(result.totals?.productsText)).toBe("200,00 RON");
+    expect(spaces(result.loyalty?.appliedText)).toBe("Folosești 50 de puncte: −50,00 lei");
+    expect(spaces(result.totals?.discountText)).toBe("−50,00 lei");
+    expect(spaces(result.totals?.productsText)).toBe("200,00 lei");
     expect(result.totals?.totalMinor).toBe(17_500);
     expect(result.loyalty?.note).toBe("Vei primi 1 punct");
   });
@@ -287,10 +287,10 @@ describe("voucherul cadou în previzualizare (Faza 15c)", () => {
       },
     });
     expect(result.totals?.voucher).toMatchObject({ label: "Voucher …AB2C" });
-    expect(spaces(result.totals?.voucher?.amountText)).toBe("−200,00 RON");
-    expect(spaces(result.totals?.voucher?.payableText)).toBe("100,00 RON");
-    expect(spaces(result.voucher?.appliedText)).toContain("Sold: 500,00 RON");
-    expect(spaces(result.voucher?.appliedText)).toContain("rămân 300,00 RON");
+    expect(spaces(result.totals?.voucher?.amountText)).toBe("−200,00 lei");
+    expect(spaces(result.totals?.voucher?.payableText)).toBe("100,00 lei");
+    expect(spaces(result.voucher?.appliedText)).toContain("Sold: 500,00 lei");
+    expect(spaces(result.voucher?.appliedText)).toContain("rămân 300,00 lei");
     // totalul comenzii rămâne cel dinaintea voucherului, el se trimite la plasare
     expect(result.totals?.totalMinor).toBe(30_000);
     expect(result.voucher).toMatchObject({ amountMinor: 20_000, errorText: null });

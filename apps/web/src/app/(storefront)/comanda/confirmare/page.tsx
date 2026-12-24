@@ -10,7 +10,7 @@ import { readBankDetails, readOrderAccess } from "@/lib/checkout";
 import { getCardPayments } from "@/lib/payments";
 import { formatDateTime } from "@/lib/format-date";
 import { getSettings } from "@/lib/services";
-import { formatMoney } from "@/lib/money-input";
+import { formatStoreMoney } from "@/lib/money-input";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
 import { getMessages } from "@/messages";
@@ -117,7 +117,7 @@ export default async function OrderConfirmationPage() {
             {summary.voucher ? (
               <p className="font-semibold" data-transfer-amount>
                 {m.transferAmount}:{" "}
-                {formatMoney(summary.voucher.payableMinor, format.currency, format.locale)}
+                {formatStoreMoney(summary.voucher.payableMinor, format.currency, format.locale)}
               </p>
             ) : null}
             {bank ? (

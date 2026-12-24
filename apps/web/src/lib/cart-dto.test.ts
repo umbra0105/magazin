@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { priceLines, type CartLineView, type CartView, type PricedLine } from "@ecom/core";
 import { QUANTITY_FACTOR, netFromGross, parseQuantity, quantityFromTicks } from "@ecom/shared";
-import { formatMoney } from "./money-input";
+import { formatStoreMoney } from "./money-input";
 import { EMPTY_CART_VIEW, toCartDto } from "./cart-dto";
 
 const FORMAT = { currency: "RON", locale: "ro-RO" };
@@ -262,7 +262,7 @@ describe("TVA afișat în coș = TVA din motor (coș cu 3 linii, cu fracțiuni d
     canCheckout: true,
     group: null,
   });
-  const money = (minor: number) => formatMoney(minor, FORMAT.currency, FORMAT.locale);
+  const money = (minor: number) => formatStoreMoney(minor, FORMAT.currency, FORMAT.locale);
 
   it("motorul: TVA-ul coșului e SUMA TVA-urilor pe linii, fiecare extras din totalul liniei; net + TVA = brut", () => {
     expect(engine.lines.map((l) => l.totalMinor)).toEqual([75181, 24000, 949000]);
@@ -302,7 +302,7 @@ describe("linia informativă a prețului de grup (Faza 15)", () => {
       FORMAT,
     );
     expect(dto.groupLineText).toBe(
-      `Reducere client fidel (−5%), inclusă în preț: −${formatMoney(995, FORMAT.currency, FORMAT.locale)}`,
+      `Reducere client fidel (−5%), inclusă în preț: −${formatStoreMoney(995, FORMAT.currency, FORMAT.locale)}`,
     );
   });
 
@@ -320,7 +320,7 @@ describe("linia informativă a prețului de grup (Faza 15)", () => {
       FORMAT,
     );
     expect(dto.groupLineText).toBe(
-      `Avantaj partener, inclus în preț: −${formatMoney(2_100, FORMAT.currency, FORMAT.locale)}`,
+      `Avantaj partener, inclus în preț: −${formatStoreMoney(2_100, FORMAT.currency, FORMAT.locale)}`,
     );
     expect(JSON.stringify(dto)).not.toMatch(/adaos|cost|markup/i);
   });

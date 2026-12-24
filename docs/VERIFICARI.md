@@ -39,6 +39,10 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 22, reparațiile (mini-faza `reparatii`)
+
+_(pașii se completează până la finalul mini-fazei)_
+
 ## Mini-faza Oblio — facturi, storno și stoc prin Oblio
 
 **Amânată pentru luna de test** (decizia utilizatorului, 2026-12-23): faza s-a îmbinat fără verificare manuală; niciun pas nu e făcut.

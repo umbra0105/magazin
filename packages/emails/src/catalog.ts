@@ -28,7 +28,7 @@ const COMMON = {
   magazin: v("magazin", "Numele magazinului", "Magazin Exemplu"),
   client: v("client", "Numele clientului", "Ana Popescu"),
   numar: v("numar", "Numărul comenzii", "WEB-000123"),
-  total: v("total", "Totalul comenzii, cu TVA", "1.234,50 RON"),
+  total: v("total", "Totalul comenzii, cu TVA", "1.234,50 lei"),
   link: v("link", "Linkul către urmărirea comenzii", "https://magazin.exemplu/comanda/urmarire"),
 } as const;
 
@@ -448,7 +448,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     audience: "customer",
     wired: true,
     phaseNote: null,
-    variables: customerVars(v("suma", "Suma rambursată", "250,00 RON")),
+    variables: customerVars(v("suma", "Suma rambursată", "250,00 lei")),
     defaultSubject: "Rambursare confirmată pentru comanda {{numar}} – {{magazin}}",
     heading: "Rambursarea a fost confirmată",
     preview: "Am rambursat {{suma}} pentru comanda {{numar}}.",
@@ -488,7 +488,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     phaseNote: null,
     variables: [
       COMMON.magazin,
-      v("valoare", "Valoarea voucherului", "200,00 RON"),
+      v("valoare", "Valoarea voucherului", "200,00 lei"),
       v("dataExpirare", "Până când se poate folosi", "24 noiembrie 2027"),
     ],
     defaultSubject: "Ai primit un voucher cadou de {{valoare}} – {{magazin}}",
@@ -533,7 +533,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     variables: [
       COMMON.magazin,
       COMMON.numar,
-      v("valoare", "Valoarea voucherului", "200,00 RON"),
+      v("valoare", "Valoarea voucherului", "200,00 lei"),
       v("dataExpirare", "Până când se poate folosi", "24 noiembrie 2027"),
       v("destinatar", "Adresa destinatarului", "prieten@exemplu.invalid"),
     ],
@@ -568,7 +568,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     phaseNote: null,
     variables: [
       COMMON.magazin,
-      v("sold", "Soldul rămas", "75,00 RON"),
+      v("sold", "Soldul rămas", "75,00 lei"),
       v("dataExpirare", "Data expirării", "24 noiembrie 2027"),
     ],
     defaultSubject: "Voucherul tău cadou expiră pe {{dataExpirare}} – {{magazin}}",
@@ -597,7 +597,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     audience: "customer",
     wired: true,
     phaseNote: null,
-    variables: customerVars(v("suma", "Valoarea nerestituită", "75,00 RON")),
+    variables: customerVars(v("suma", "Valoarea nerestituită", "75,00 lei")),
     defaultSubject: "Despre voucherul folosit la comanda {{numar}} – {{magazin}}",
     heading: "O parte din voucher nu se mai poate restitui",
     preview: "{{suma}} din voucher nu se mai pot restitui.",
@@ -645,7 +645,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       COMMON.magazin,
       COMMON.client,
       v("numar", "Numărul ofertei", "OF-0012"),
-      v("total", "Totalul ofertei, cu TVA", "1.234,50 RON"),
+      v("total", "Totalul ofertei, cu TVA", "1.234,50 lei"),
       v("expira", "Până când e valabilă oferta", "vineri, 20 noiembrie 2026, 18:00"),
       v("link", "Linkul personal al ofertei", "https://magazin.exemplu/oferta/exemplu"),
     ],
@@ -903,8 +903,8 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       COMMON.magazin,
       v("perioada", "Perioada raportului", "2030-06-10 – 2030-06-16"),
       v("comenzi", "Comenzile plasate în perioadă", "42"),
-      v("vanzari", "Vânzările din perioadă", "12.345,00 RON"),
-      v("incasat", "Încasat în perioadă", "11.000,00 RON"),
+      v("vanzari", "Vânzările din perioadă", "12.345,00 lei"),
+      v("incasat", "Încasat în perioadă", "11.000,00 lei"),
       v(
         "linkAdmin",
         "Linkul raportului în admin",
@@ -1020,7 +1020,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     variables: customerVars(
       v("retur", "Numărul returului", "R-12"),
       v("motiv", "Motivul respingerii (vizibil clientului)", "Produsul a fost folosit"),
-      v("suma", "Suma rambursată", "199,00 RON"),
+      v("suma", "Suma rambursată", "199,00 lei"),
       v("awb", "Numărul AWB de retur", "1234567890"),
       v("curier", "Curierul pentru retur", "Curier Exemplu"),
       v(
@@ -1086,7 +1086,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     variables: [
       COMMON.magazin,
       v("puncte", "Punctele care expiră, cu cuvântul («47 de puncte»)", "47 de puncte"),
-      v("valoare", "Valoarea lor", "47,00 RON"),
+      v("valoare", "Valoarea lor", "47,00 lei"),
       v("dataExpirare", "Data expirării", "24 noiembrie 2026"),
       v("link", "Linkul către punctele din cont", "https://magazin.exemplu/cont/puncte"),
     ],
@@ -1262,7 +1262,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       COMMON.magazin,
       v("reducere", "Reducerea cuponului", "10%"),
       v("dataExpirare", "Până când e valabil cuponul", "24 decembrie 2026"),
-      v("minim", "Valoarea minimă a produselor, dacă există (gol = fără minim)", "300,00 RON"),
+      v("minim", "Valoarea minimă a produselor, dacă există (gol = fără minim)", "300,00 lei"),
       v("link", "Linkul către magazin", "https://magazin.exemplu/"),
       v(
         "dezabonare",

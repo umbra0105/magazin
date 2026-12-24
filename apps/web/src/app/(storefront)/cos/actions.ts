@@ -13,7 +13,7 @@ import {
 } from "@/lib/cart";
 import { couponReasonText, toCartDto, type CartDto } from "@/lib/cart-dto";
 import { discountAttempts } from "@/lib/discount-attempts";
-import { formatMoney } from "@/lib/money-input";
+import { formatStoreMoney } from "@/lib/money-input";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { getMessages } from "@/messages";
 
@@ -154,7 +154,7 @@ export async function applyCouponAction(input: unknown): Promise<CouponActionRes
     if (result.refusal) {
       await attempts.recordFailure();
       const format = await getStorefrontFormat();
-      const money = (minor: number) => formatMoney(minor, format.currency, format.locale);
+      const money = (minor: number) => formatStoreMoney(minor, format.currency, format.locale);
       return refused(couponReasonText(result.refusal, result.minSubtotalMinor, money), cart);
     }
     return { ok: true, message: cart.coupon?.statusText ?? "", cart };

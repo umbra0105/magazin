@@ -96,3 +96,11 @@ export function describePrice(input: PriceDisplayInput): PriceDisplay {
       : null;
   return { reference: { amount: entered, per: unit }, perUnit: null, stepPrice };
 }
+
+/**
+ * Cum se scrie moneda în vitrină și în emailuri: «199,50 lei», nu «199,50 RON». E doar text de afișat; codul «RON» rămâne în
+ * plăți, facturi, feed, date structurate, GA4 și exporturi.
+ */
+export function storeMoneyText(formatted: string, currency: string): string {
+  return currency === "RON" ? formatted.replace("RON", "lei") : formatted;
+}

@@ -878,8 +878,8 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [x] A5 Cele 12 locuri cu risc real din inventarul `instanceof` și reexaminarea celor 3 teoretice _(dovedit: recunoaștere după cod și formă în toate cele 15; 14 teste roșii întâi; integrare oferte, digital, plăți, facturare, coș 662/662. Cele 3 teoretice au fost și ele reparate: la emiterea facturii, o eroare de furnizor nerecunoscută s-ar fi reîncercat automat)_
 
 **Blocul B — magazin și admin**
-- [~] B1 «lei» în loc de «RON» în vitrină și emailuri (codul de monedă rămâne «RON» în plăți, facturi, feed, date structurate, GA4 și exporturi)
-- [ ] B2 Județ și localitate: liste cu căutare (accesibile, 390 px)
+- [x] B1 «lei» în loc de «RON» în vitrină și emailuri (codul de monedă rămâne «RON» în plăți, facturi, feed, date structurate, GA4 și exporturi) _(dovedit: un singur helper de afișare, test de arhitectură pentru vitrină, testele de email și de coș actualizate; adminul și codurile rămân)_
+- [~] B2 Județ și localitate: liste cu căutare (accesibile, 390 px)
 - [ ] B3 Textele de admin nu mai ajung în JavaScript-ul vitrinei (măsurat înainte și după)
 - [ ] B4 Trei coloane cu linkuri de poze în importul xlsx/csv
 - [ ] B5 «La comandă»: dovedit (ales pe produs, plată doar cu cardul sau prin transfer)
@@ -897,7 +897,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [ ] Istoricul de preț Omnibus (C-18, punctul din Faza 7)
 - [ ] Listele lungi de județ și localitate: cu căutare
 - [ ] Textele de admin ajunse în JavaScript-ul vitrinei
-- [ ] «RON» afișat în loc de «lei»
+- [x] «RON» afișat în loc de «lei» _(făcut în `reparatii`, B1)_
 - [ ] **Firma neplătitoare de TVA:** vitrina, factura și emailurile țin cont de bifa «Firmă plătitoare de TVA»
 - [ ] **Importul din xlsx/csv obișnuit a 3 linkuri de poze:** una principală și două secundare; fără link, produsul se importă fără poze
 - [ ] **«La comandă»:** produs fără stoc, ales pe produs, plătit doar cu cardul sau prin transfer

@@ -5,7 +5,7 @@ import { getDb } from "@ecom/db";
 import { Container, storeButtonVariants } from "@ecom/ui";
 import { PayByLinkButton } from "@/components/storefront/payment/pay-by-link-button";
 import { getCardPayments } from "@/lib/payments";
-import { formatMoney } from "@/lib/money-input";
+import { formatStoreMoney } from "@/lib/money-input";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { getMessages } from "@/messages";
 
@@ -46,7 +46,7 @@ export default async function PayByLinkPage({ params }: { params: Promise<{ toke
         {m.link.body(
           order.number,
           // suma de plătit în bani: totalul fără partea acoperită de voucher
-          formatMoney(
+          formatStoreMoney(
             order.voucher?.payableMinor ?? order.totals.totalMinor,
             format.currency,
             format.locale,

@@ -6,7 +6,7 @@ import { Container, storeButtonVariants } from "@ecom/ui";
 import { OfferContinue } from "@/components/storefront/offer/offer-continue";
 import { OfferPay } from "@/components/storefront/offer/offer-pay";
 import { allowCheckoutRequest } from "@/lib/checkout";
-import { formatMoney } from "@/lib/money-input";
+import { formatStoreMoney } from "@/lib/money-input";
 import { getOfferService } from "@/lib/offers";
 import { getSettings } from "@/lib/services";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
@@ -107,7 +107,7 @@ export default async function OfferPage({ params }: { params: Promise<{ jeton: s
     getStorefrontFormat(),
     getSettings().getGroup("regional"),
   ]);
-  const money = (minor: number) => formatMoney(minor, format.currency, format.locale);
+  const money = (minor: number) => formatStoreMoney(minor, format.currency, format.locale);
   const until = new Intl.DateTimeFormat(format.locale, {
     dateStyle: "long",
     timeStyle: "short",
