@@ -10,7 +10,7 @@
 
 **CI al PR #84 (prima rulare):** `e2e-isolated` din rularea de push a depășit limita de 25 de minute după două teste expirate și trecute la reîncercare; rularea de PR, pe același commit, verde. Cauza dovedită: cu `--no-deps` proiectele cu stare globală rulau unul peste altul (mentenanța pornită în timp ce alt spec vizita vitrina); reparat în unealta de test (`needsSingleWorker`). A doua expirare (puncte) e notată în FINISAJE. Aceasta e a doua și ultima reluare permisă.
 
-**De unde reiau:** `verify:full` pe codul final, push, CI verde pe PR #84, `gate:merge -- --faza reparatii --dry-run`, poarta, CI pe `main`.
+**De unde reiau:** mini-faza e îmbinată (PR #84, commit `5e2ab6d3`, etichetele `pre-faza-reparatii` și `faza-reparatii-completa`), CI verde pe `main`. Rămas pe `faza-reparatii`, neîmbinat: pașii de securitate și de vitrină din `docs/VERIFICARI.md`, care lipseau la îmbinare; primul commit al mini-fazei următoare îi aduce pe `main`.
 
 ## 2026-12-23 · Sesiunea 73 · Mini-faza `oblio` (mod B, ramura `faza-oblio`) — Oblio în locul SmartBill
 
