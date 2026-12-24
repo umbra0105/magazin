@@ -1836,7 +1836,7 @@ export const ro = {
         aria: (name: string) => `Setează tamponul de siguranță: ${name}`,
         title: (name: string) => `Tampon de siguranță: ${name}`,
         label: (unit: string) => `Tampon de siguranță (${unit})`,
-        help: "Cantitatea ținută deoparte: magazinul online nu o vinde (disponibil = fizic − angajat − rezervat − tampon). Gol sau 0 = fără tampon. Comenzile deja plasate nu se schimbă.",
+        help: "Cantitatea ținută deoparte: magazinul online nu o vinde (se vinde cel mult disponibilul minus tamponul). Gol sau 0 = fără tampon. Comenzile deja plasate nu se schimbă.",
         save: "Salvează",
         saving: "Se salvează…",
         cancel: "Renunță",

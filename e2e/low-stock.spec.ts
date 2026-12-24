@@ -549,7 +549,8 @@ test.describe("tamponul de siguranță", () => {
     await expect.poll(async () => (await readE2eStock(sku(CAPAC)))?.safetyBuffer).toBe("50000");
     await close();
     await expect(row.locator("[data-buffer]")).toHaveText("tampon 5 buc");
-    await expect(row.locator('[data-cell="available"]')).toContainText("45 buc");
+    // «Disponibil» rămâne fizic − angajat − rezervat; tamponul scade doar ce se poate vinde (pașii)
+    await expect(row.locator('[data-cell="available"]')).toContainText("= 45 de pași");
 
     await open();
     await expect(field).toHaveValue("5");

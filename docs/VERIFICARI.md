@@ -81,7 +81,7 @@ _(pașii celorlalte puncte se completează până la finalul mini-fazei)_
 
 | Nr. | Pas | Importanță |
 | --- | --- | --- |
-| T1 | «Catalog» → «Stoc»: pe rândul unui produs cu stoc apasă butonul «Tampon» (scutul), scrie 2 și salvează. Disponibilul scade cu 2, iar dedesubt scrie «tampon 2 buc». | Esențial |
+| T1 | «Catalog» → «Stoc»: pe rândul unui produs cu stoc apasă butonul «Tampon» (scutul), scrie 2 și salvează. Sub «Disponibil» numărul de pași care se pot vinde scade cu 2, iar dedesubt scrie «tampon 2 buc». | Esențial |
 | T2 | În magazin, produsul nu se mai poate cumpăra peste cantitatea rămasă. | Esențial |
 | T3 | Deschide din nou, șterge numărul și salvează: disponibilul revine. | Util |
 | T4 | Citește `docs/PROCEDURA-SUPRAVANZARE.md` (ce faci dacă ai vândut ceva ce nu mai ai) și spune dacă lipsește ceva. | Util |
