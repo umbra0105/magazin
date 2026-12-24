@@ -139,6 +139,21 @@ describe("emailul de confirmare: informațiile precontractuale", () => {
     }
   });
 
+  it("firmă neplătitoare de TVA: fără rândul «din care TVA» și fără «TVA inclus», aceleași sume", async () => {
+    const order = context.order!;
+    const { html, text } = await renderTemplateEmail(theme, d.key, {
+      ...context,
+      order: { ...order, totals: { ...order.totals, vat: null } },
+    });
+    for (const raw of [html, text]) {
+      const part = raw.toLowerCase();
+      expect(part).toContain("total de plată");
+      expect(part).toContain("1.234,50 lei");
+      expect(part).not.toContain("din care tva");
+      expect(part).not.toContain("tva inclus");
+    }
+  });
+
   it("o suprascriere schimbă DOAR subiectul și începutul: informațiile obligatorii rămân", async () => {
     const override = { subject: "Ai comandat: {{numar}}", intro: "Salut {{client}}, mulțumim!" };
     const { subject, html } = await renderTemplateEmail(theme, d.key, context, { override });

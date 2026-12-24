@@ -1399,6 +1399,8 @@ export const ro = {
       title: "Import prețuri NIR",
       description:
         "Încarci fișierul cu intrările de marfă (după șablonul de mai jos): pentru fiecare cod (SKU) se ia ultima intrare, iar prețul de achiziție (fără TVA) și data ei se actualizează doar dacă data e mai nouă decât cea de acum. Prețul de partener se calculează din el.",
+      descriptionExempt:
+        "Încarci fișierul cu intrările de marfă (după șablonul de mai jos): pentru fiecare cod (SKU) se ia ultima intrare, iar prețul de achiziție (suma plătită efectiv, cu TVA-ul furnizorului: firma nu e plătitoare de TVA) și data ei se actualizează doar dacă data e mai nouă decât cea de acum. Prețul de partener se calculează din el, fără TVA adăugat.",
       noCostView:
         "Ai dreptul să imporți, dar nu și să vezi prețurile de achiziție: cere dreptul «Vede prețul de achiziție».",
       steps: {
@@ -1409,6 +1411,8 @@ export const ro = {
       fileLabel: "Fișierul cu intrările (.xls, .xlsx sau .csv)",
       fileHelp:
         "Antetul se găsește după nume (Gestiune, Produs, Cod, Data, Tip document, Document, U.M., Intrari, Iesiri, Cost unitar, …). Data trebuie să fie text zz/ll/aaaa. Contează doar rândurile cu Intrari mai mare ca zero. Costul unitar e fără TVA.",
+      fileHelpExempt:
+        "Antetul se găsește după nume (Gestiune, Produs, Cod, Data, Tip document, Document, U.M., Intrari, Iesiri, Cost unitar, …). Data trebuie să fie text zz/ll/aaaa. Contează doar rândurile cu Intrari mai mare ca zero. Costul unitar e suma plătită efectiv, cu TVA-ul furnizorului.",
       template: "Descarcă șablonul CSV",
       upload: "Verifică fișierul",
       uploading: "Se verifică fișierul…",
@@ -2482,10 +2486,12 @@ export const ro = {
         pricing: {
           heading: "Preț și promoție",
           vatRate: (rate: string) => `TVA: ${rate}% (din setările magazinului).`,
+          vatExempt: "Firma nu e plătitoare de TVA: prețurile nu conțin TVA.",
           sku: "SKU (cod intern)",
           skuRequired: "SKU-ul e obligatoriu.",
           price: "Preț (lei, cu TVA)",
           priceHelp: "Prețul pe care îl vede clientul. TVA-ul se extrage din el pentru factură.",
+          priceHelpExempt: "Prețul pe care îl vede clientul.",
           priceInvalid: "Introdu o sumă validă, cu cel mult 2 zecimale (ex. 199,50).",
           vatPreview: (net: string, rate: string) => `Fără TVA (${rate}%): ${net}`,
           salePrice: "Preț redus (lei, cu TVA)",
@@ -2511,6 +2517,11 @@ export const ro = {
         },
         purchase: {
           heading: "Preț de achiziție (NIR, fără TVA)",
+          headingExempt: "Preț de achiziție (NIR, suma plătită)",
+          exemptHelp:
+            "Firma nu e plătitoare de TVA: scrie suma plătită efectiv, cu TVA-ul furnizorului. La prețul de partener nu se mai adaugă TVA.",
+          amountExempt: "Preț de achiziție (lei, suma plătită)",
+          historyAmountExempt: "Preț plătit (lei)",
           description:
             "Vizibil doar pentru cine are permisiunea. Nu apare în magazin, în feed-uri sau în exporturi publice. Ultimul preț de intrare devine prețul de achiziție al variantei.",
           amount: "Preț de achiziție (lei, fără TVA)",

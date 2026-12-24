@@ -143,14 +143,18 @@ export class NirImportService {
   }
 
   /** Rândurile raportului pentru `csvResponse` (cere `products.cost.view`). */
-  async reportRows(subject: PermissionSubject | null, id: string): Promise<string[][]> {
-    return nirReportRows((await this.get(subject, id)).report);
+  async reportRows(
+    subject: PermissionSubject | null,
+    id: string,
+    vatPayer = true,
+  ): Promise<string[][]> {
+    return nirReportRows((await this.get(subject, id)).report, { vatPayer });
   }
 
   /** Rândurile șablonului pentru `csvResponse` (cere `products.cost.view`). */
-  templateRows(subject: PermissionSubject | null): string[][] {
+  templateRows(subject: PermissionSubject | null, vatPayer = true): string[][] {
     assertCan(subject, "products.cost.view");
-    return nirTemplateRows(this.now());
+    return nirTemplateRows(this.now(), { vatPayer });
   }
 
   /**

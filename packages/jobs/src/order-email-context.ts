@@ -198,7 +198,7 @@ function orderModelOf(summary: OrderSummary, store: StoreEmailSettings): OrderEm
         : {}),
       // din reducerea de pe linii, punctele sunt restul după cupon
       ...(pointsDiscountMinor > 0 ? { pointsDiscount: money(-pointsDiscountMinor) } : {}),
-      vat: money(summary.totals.taxMinor),
+      vat: summary.totals.taxMinor > 0 ? money(summary.totals.taxMinor) : null,
       total: money(summary.totals.totalMinor),
       ...(summary.voucher
         ? {

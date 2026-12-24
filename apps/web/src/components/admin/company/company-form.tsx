@@ -176,10 +176,14 @@ function Form({
                 className="size-4 accent-brand"
                 checked={form.isVatPayer}
                 disabled={!canSave}
+                aria-describedby="company-vat-payer-help"
                 onChange={(event) => set({ isVatPayer: event.target.checked })}
               />
               {m.isVatPayer}
             </label>
+            <p id="company-vat-payer-help" className="text-body text-ink-secondary">
+              {m.isVatPayerHelp}
+            </p>
           </div>
         </div>
       </Section>

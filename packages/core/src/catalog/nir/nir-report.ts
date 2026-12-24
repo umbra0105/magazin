@@ -38,9 +38,21 @@ export const NIR_REPORT_CATEGORIES = {
   docType: "Tip de document (informație)",
 } as const;
 
-export function nirReportRows(report: NirReport): string[][] {
+/** La o firmă neplătitoare de TVA costul e suma plătită efectiv (cu TVA-ul furnizorului); implicit: plătitoare. */
+export interface NirTextOptions {
+  vatPayer: boolean;
+}
+
+export function nirReportRows(
+  report: NirReport,
+  { vatPayer }: NirTextOptions = { vatPayer: true },
+): string[][] {
   const c = report.counters;
-  const rows: string[][] = [[...HEADER]];
+  const rows: string[][] = [
+    HEADER.map((title) =>
+      title === "Preț fără TVA (lei)" && !vatPayer ? "Preț plătit (lei)" : title,
+    ),
+  ];
   const summary = (label: string, value: number) =>
     rows.push([NIR_REPORT_CATEGORIES.summary, "", "", "", "", `${label}: ${value}`]);
   summary("Rânduri de date în fișier", c.fileRows);
@@ -145,9 +157,13 @@ const pad = (value: number): string => String(value).padStart(2, "0");
 
 /**
  * Șablonul de import: antetul de mai sus și trei rânduri-exemplu cu coduri INVENTATE (de înlocuit cu SKU-urile din
- * catalog), cu datele calculate față de ziua curentă (nu date fixe). Costul unitar e FĂRĂ TVA, cu până la 4 zecimale.
+ * catalog), cu datele calculate față de ziua curentă (nu date fixe). Costul unitar e FĂRĂ TVA (la neplătitor: suma plătită),
+ * cu până la 4 zecimale.
  */
-export function nirTemplateRows(now: Date): string[][] {
+export function nirTemplateRows(
+  now: Date,
+  { vatPayer }: NirTextOptions = { vatPayer: true },
+): string[][] {
   const day = (ago: number): string => {
     const date = new Date(now.getTime() - ago * 86_400_000);
     return `${pad(date.getUTCDate())}/${pad(date.getUTCMonth() + 1)}/${date.getUTCFullYear()}`;
@@ -172,7 +188,17 @@ export function nirTemplateRows(now: Date): string[][] {
       7,
       "NIR 1",
     ),
-    example("COD-EXEMPLU-2", "Produs de exemplu 2", "buc", "4", "49.9900", 3, "NIR 2"),
+    example(
+      "COD-EXEMPLU-2",
+      vatPayer
+        ? "Produs de exemplu 2"
+        : "Produs de exemplu 2 (firmă neplătitoare de TVA: la «Cost unitar» scrie suma plătită, cu TVA-ul furnizorului)",
+      "buc",
+      "4",
+      "49.9900",
+      3,
+      "NIR 2",
+    ),
     example(
       "COD-EXEMPLU-3",
       "Produs de exemplu 3 (aici o unitate cu zecimale)",

@@ -157,12 +157,14 @@ export default async function OfferPage({ params }: { params: Promise<{ jeton: s
                 <dt>{m.shipping}</dt>
                 <dd>{offer.shippingMinor === 0 ? m.shippingFree : money(offer.shippingMinor)}</dd>
               </div>
-              <div className="flex justify-between text-sm text-ink-secondary">
-                <dt>{m.vat}</dt>
-                <dd>{money(offer.taxMinor)}</dd>
-              </div>
+              {offer.taxMinor > 0 ? (
+                <div className="flex justify-between text-sm text-ink-secondary">
+                  <dt>{m.vat}</dt>
+                  <dd>{money(offer.taxMinor)}</dd>
+                </div>
+              ) : null}
               <div className="flex justify-between border-t border-line-subtle pt-2 text-lg font-semibold">
-                <dt>{m.total}</dt>
+                <dt>{offer.taxMinor > 0 ? m.total : m.totalNoVat}</dt>
                 <dd data-offer-total>{money(offer.totalMinor)}</dd>
               </div>
             </dl>

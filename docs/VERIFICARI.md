@@ -59,6 +59,16 @@ _(pașii celorlalte puncte se completează până la finalul mini-fazei)_
 | G1 | «Setări» → «Curieri», la «Asigurarea coletului»: bifa e goală. De acum, AWB-urile create prin curier NU mai sunt asigurate (până acum erau mereu). Dacă vrei asigurare, bifează și apasă «Salvează asigurarea». | Esențial |
 | G2 | La primul AWB real (cu wootPRO), verifică în contul curierului că asigurarea apare sau lipsește, după bifă. | La lansare |
 
+### Firmă neplătitoare de TVA (doar dacă firma chiar nu e plătitoare)
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| N1 | «Setări» → «Firmă»: debifează «Firmă plătitoare de TVA» și salvează. În magazin, pe pagina unui produs, nu mai scrie «TVA inclus»; în coș și la finalizare nu mai apare «din care TVA», iar totalul e același ca înainte. | Esențial |
+| N2 | Plasează o comandă de probă: în email și pe pagina comenzii nu scrie nimic despre TVA. O comandă veche își păstrează TVA-ul. | Esențial |
+| N3 | «Setări» → «Facturare»: completează «Numele cotei 0% din cont» exact ca în Oblio (de exemplu «SFDD»; întreabă contabilul). Fără el, facturile comenzilor noi așteaptă. | La lansare |
+| N4 | La un produs, fila «Prețuri»: prețul de achiziție cere «suma plătită» (cu TVA-ul furnizorului). Descarcă șablonul NIR, deschide-l cu dublu-click în Excel: coloanele sunt separate, diacriticele corecte («Produs de exemplu», «înlocuiește»). | Util |
+| N5 | La final, bifează la loc «Firmă plătitoare de TVA», dacă firma e plătitoare. | Esențial |
+
 ### Poze din linkuri în importul obișnuit
 
 | Nr. | Pas | Importanță |

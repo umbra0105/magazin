@@ -886,7 +886,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [x] B6 Asigurarea coletului la AWB: bifă în admin, implicit oprită _(dovedit: setarea `shipping.insureParcels`, citită în serviciul de expediere (nu o poate uita niciun apelant); integrare întâi roșie: oprit → 0, pornit → valoarea produselor; bifa în Setări → Curieri, cu jurnal; până acum se asigura mereu)_
 
 **Blocul C — bani și reguli comerciale**
-- [~] C1 Firma neplătitoare de TVA (`company.isVatPayer`)
+- [x] C1 Firma neplătitoare de TVA (`company.isVatPayer`) _(dovedit: o singură funcție de cotă efectivă, folosită de coș, checkout, rapoarte și editorul de produs; aceleași sume de plată, TVA 0 pe comandă și linii, partenerul fără TVA adăugat; vitrina, comanda, oferta, contul și emailurile nu mai scriu TVA; Oblio primește numele separat al cotei 0% (fără el, documentul așteaptă); texte pentru prețul de achiziție și șablonul NIR; 7 mutanți uciși. Cu firma plătitoare nimic nu se schimbă: testele de paritate existente)_
 - [ ] C2 (C-18) Omnibus: istoric zilnic de preț și «cel mai mic preț din ultimele 30 de zile»
 - [ ] C3 Stoc: tamponul de siguranță, procedura de supravânzare, lista «înainte de lansare» adusă la zi pentru Oblio
 
@@ -898,10 +898,10 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 - [x] Listele lungi de județ și localitate: cu căutare _(făcut în `reparatii`, B2)_
 - [x] Textele de admin ajunse în JavaScript-ul vitrinei _(făcut în `reparatii`, B3)_
 - [x] «RON» afișat în loc de «lei» _(făcut în `reparatii`, B1)_
-- [ ] **Firma neplătitoare de TVA:** vitrina, factura și emailurile țin cont de bifa «Firmă plătitoare de TVA»
-- [ ] **Importul din xlsx/csv obișnuit a 3 linkuri de poze:** una principală și două secundare; fără link, produsul se importă fără poze
-- [ ] **«La comandă»:** produs fără stoc, ales pe produs, plătit doar cu cardul sau prin transfer
-- [ ] **Asigurarea coletului la AWB:** bifă în admin, implicit OPRITĂ (decizia utilizatorului, 2026-12-23; azi valoarea comenzii pleacă drept asigurare la fiecare AWB)
+- [x] _(făcut în `reparatii`, C1)_ **Firma neplătitoare de TVA:** vitrina, factura și emailurile țin cont de bifa «Firmă plătitoare de TVA»
+- [x] _(făcut în `reparatii`, B4)_ **Importul din xlsx/csv obișnuit a 3 linkuri de poze:** una principală și două secundare; fără link, produsul se importă fără poze
+- [x] _(exista deja, dovedit în `reparatii`, B5)_ **«La comandă»:** produs fără stoc, ales pe produs, plătit doar cu cardul sau prin transfer
+- [x] _(făcut în `reparatii`, B6)_ **Asigurarea coletului la AWB:** bifă în admin, implicit OPRITĂ (decizia utilizatorului, 2026-12-23; azi valoarea comenzii pleacă drept asigurare la fiecare AWB)
 _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorului, 2026-12-23); fontul local rămâne la faza de vânzare:_
 - [x] _(făcut în `reparatii`, A3)_ (C-26) Filtrul de conținut activ din PDF nu vede obiecte comprimate (`/ObjStm`) și lasă `/OpenAction`, `/URI`, `/SubmitForm`, `/AA`, `/GoToR`, `/ImportData`: adaugă marcajele și respinge `/ObjStm` cu conținut activ. Fișierele se servesc doar ca `attachment` cu `nosniff` și CSP `sandbox` (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).
 - [ ] (C-38, parțial: conectarea și parola sunt în jurnal din `reparatii`, A4; restul rămâne) Audit pentru resetarea/schimbarea parolei și conectare; mascarea `auth.*Password*` păstrează diferența (nu «[ascuns]» la ambele valori); `documents.reorder`, încărcarea/anularea importului și scripturile CLI nu lasă urmă — rezolvat odată cu auditul în aceeași tranzacție (outbox) de mai jos (Blocul C, `docs/FAZA-4-bloc-C-constatari.md`).

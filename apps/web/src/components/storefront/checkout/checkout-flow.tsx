@@ -1535,7 +1535,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                 {pointsNote}
               </div>
             ) : null}
-            {totals ? (
+            {totals && totals.vatText !== null ? (
               <div className="text-right text-ink-secondary tabular-nums">
                 {m.vatIncluded(totals.vatText)}
               </div>

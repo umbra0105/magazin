@@ -70,8 +70,11 @@ export function PurchasePanel({
   loyalty = false,
   giftVoucher,
   privacyHref = null,
+  vatNote = true,
 }: {
   productTitle: string;
+  /** «TVA inclus» sub preț; oprit la o firmă neplătitoare de TVA. */
+  vatNote?: boolean;
   /** Politica de confidențialitate, doar când e publicată: formularul «Anunță-mă» leagă spre ea. */
   privacyHref?: string | null;
   /** Faza 15c: produsul e voucherul cadou; adăugarea cere destinatarul (și, opțional, un mesaj). */
@@ -213,7 +216,7 @@ export function PurchasePanel({
           ) : null}
           {groupPrice ? <GroupBadge group={groupPrice.group} /> : null}
         </p>
-        <p className="text-sm text-ink-secondary">{m.priceVat}</p>
+        {vatNote ? <p className="text-sm text-ink-secondary">{m.priceVat}</p> : null}
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2" data-availability>

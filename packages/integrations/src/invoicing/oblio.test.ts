@@ -7,7 +7,7 @@ import {
 } from "@ecom/shared";
 import { clearOblioTokens, OBLIO_BASE_URL } from "./oblio-client";
 import { createMemoryOblioLimiter } from "./oblio-limiter";
-import { OblioProvider, type OblioCredentials, type OblioOptions } from "./oblio";
+import { buildOblioBody, OblioProvider, type OblioCredentials, type OblioOptions } from "./oblio";
 
 /**
  * Teste de CONTRACT pe răspunsuri SIMULATE, scrise după documentația publică Oblio (https://www.oblio.eu/api, citită la
@@ -637,5 +637,32 @@ describe("testul conexiunii și nomenclatoarele", () => {
     expect(await provider.listManagements()).toEqual([
       { management: "Magazin", workStation: "Sediu" },
     ]);
+  });
+});
+
+describe("linii cu cota 0 (firmă neplătitoare de TVA)", () => {
+  const exempt = () => product({ taxRateBps: 0, taxMinor: 0 });
+
+  it("iau numele cotei 0% din cont, nu numele cotei standard", () => {
+    const body = buildOblioBody(
+      { ...request(), lines: [exempt()] },
+      { ...CREDS, zeroTaxName: "SFDD" },
+      null,
+      "invoice",
+    );
+    expect(body["products"]).toEqual([
+      expect.objectContaining({ vatName: "SFDD", vatPercentage: 0 }),
+    ]);
+  });
+
+  it("fără numele cotei 0% nu se trimite nimic: documentul așteaptă configurarea", async () => {
+    const f = fake(() => ({ body: {} }));
+    const provider = build(f);
+    for (const issue of ["issueInvoice", "issueProforma"] as const) {
+      await expect(provider[issue]({ ...request(), lines: [exempt()] })).rejects.toMatchObject({
+        code: "INVOICE_NOT_CONFIGURED",
+      });
+    }
+    expect(f.calls).toHaveLength(0);
   });
 });

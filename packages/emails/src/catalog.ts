@@ -56,15 +56,24 @@ function linesBlock(order: OrderEmailModel): EmailBlock {
         : []),
       { label: "Livrare", value: order.totals.shipping },
       ...(order.totals.codFee ? [{ label: "Taxă de ramburs", value: order.totals.codFee }] : []),
-      { label: "din care TVA", value: order.totals.vat },
+      ...(order.totals.vat === null ? [] : [{ label: "din care TVA", value: order.totals.vat }]),
       ...(order.totals.voucher
         ? [
-            { label: "Total comandă (TVA inclus)", value: order.totals.total },
+            {
+              label: order.totals.vat === null ? "Total comandă" : "Total comandă (TVA inclus)",
+              value: order.totals.total,
+            },
             { label: order.totals.voucher.label, value: order.totals.voucher.amount },
             { label: "De plătit", value: order.totals.voucher.payable, strong: true },
             { label: "Sold rămas pe voucher", value: order.totals.voucher.remaining },
           ]
-        : [{ label: "Total de plată (TVA inclus)", value: order.totals.total, strong: true }]),
+        : [
+            {
+              label: order.totals.vat === null ? "Total de plată" : "Total de plată (TVA inclus)",
+              value: order.totals.total,
+              strong: true,
+            },
+          ]),
     ],
   };
 }

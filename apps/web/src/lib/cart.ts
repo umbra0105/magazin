@@ -4,6 +4,7 @@ import {
   CartService,
   isWellFormedCartToken,
   resolveClientIp,
+  storeVatPercent,
   type CartOwner,
   type CartRuntimeSettings,
 } from "@ecom/core";
@@ -25,16 +26,17 @@ const globalForCart = globalThis as unknown as { __ecomCart?: CartService };
 
 export async function readCartSettings(): Promise<CartRuntimeSettings> {
   const settings = getSettings();
-  const [catalog, tax, inventory, cart, checkout] = await Promise.all([
+  const [catalog, tax, inventory, cart, checkout, company] = await Promise.all([
     settings.getGroup("catalog"),
     settings.getGroup("tax"),
     settings.getGroup("inventory"),
     settings.getGroup("cart"),
     settings.getGroup("checkout"),
+    settings.getGroup("company"),
   ]);
   return {
     showSalePricing: catalog.showSalePricing,
-    taxStandardRate: tax.standardRate,
+    taxStandardRate: storeVatPercent(tax, company),
     lowStockSteps: inventory.lowStockSteps,
     defaultLeadTimeDays: inventory.defaultLeadTimeDays,
     guestCartDays: cart.guestCartDays,

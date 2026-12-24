@@ -82,7 +82,7 @@ export interface CartDto {
   coupon?: CartCouponDto;
   lines: CartLineDto[];
   count: number;
-  totals: { productsText: string; vatText: string; totalText: string } | null;
+  totals: { productsText: string; vatText: string | null; totalText: string } | null;
   /**
    * Prețul de grup (Faza 15): «Reducere client fidel (−5%)» sau «Avantaj partener», cu suma. Informativ: reducerea e deja în prețurile
    * liniilor. `null` fără grup cu preț special sau când produsele din coș nu au avantaj.
@@ -283,7 +283,8 @@ export function toCartDto(view: CartView, format: CartFormat): CartDto {
     totals: priced
       ? {
           productsText: money(view.totals.totalMinor + view.totals.couponMinor),
-          vatText: money(view.coupon?.vatMinor ?? view.totals.vatMinor),
+          // firmă neplătitoare de TVA: nicio mențiune de TVA în coș
+          vatText: view.vatExempt ? null : money(view.coupon?.vatMinor ?? view.totals.vatMinor),
           totalText: money(view.totals.totalMinor),
         }
       : null,

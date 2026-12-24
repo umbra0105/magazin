@@ -220,14 +220,16 @@ export function OrderSummary({ cart }: { cart: CartDto }) {
             <dd>{m.shippingLater}</dd>
           </div>
           <div className="flex justify-between gap-4 border-t border-line-subtle pt-3 text-base font-semibold">
-            <dt>{m.total}</dt>
+            <dt>{totals.vatText === null ? m.totalNoVat : m.total}</dt>
             <dd className="tabular-nums" data-cart-total>
               {totals.totalText}
             </dd>
           </div>
-          <div className="text-ink-secondary">
-            <dd className="text-right tabular-nums">{m.vatIncluded(totals.vatText)}</dd>
-          </div>
+          {totals.vatText === null ? null : (
+            <div className="text-ink-secondary">
+              <dd className="text-right tabular-nums">{m.vatIncluded(totals.vatText)}</dd>
+            </div>
+          )}
         </dl>
       ) : null}
       {totals ? (

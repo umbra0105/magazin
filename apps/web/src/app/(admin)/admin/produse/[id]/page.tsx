@@ -10,6 +10,7 @@ import {
   childrenOf,
   getDigitalContent,
   hasCopySkuMarker,
+  storeVatPercent,
   type CategoryNode,
   type ProductStockView,
 } from "@ecom/core";
@@ -140,6 +141,7 @@ export default async function ProductEditorPage({
     brands,
     categoryRows,
     tax,
+    company,
     regional,
     inventory,
     catalog,
@@ -155,6 +157,7 @@ export default async function ProductEditorPage({
     getBrandService().list(subject),
     getCategoryService().tree(subject),
     getSettings().getGroup("tax"),
+    getSettings().getGroup("company"),
     getSettings().getGroup("regional"),
     getSettings().getGroup("inventory"),
     getSettings().getGroup("catalog"),
@@ -352,8 +355,8 @@ export default async function ProductEditorPage({
           canContent: can(subject, "products.content.write"),
         }}
         pricing={{
-          vatRateBps: percentToBasisPoints(tax.standardRate),
-          vatRateLabel: String(tax.standardRate).replace(".", ","),
+          vatRateBps: percentToBasisPoints(storeVatPercent(tax, company)),
+          vatRateLabel: String(storeVatPercent(tax, company)).replace(".", ","),
           currency: regional.currency,
           locale: regional.locale,
           timezone: zone,
@@ -395,6 +398,7 @@ export default async function ProductEditorPage({
             productId={product.id}
             variants={variants.map((v) => ({ id: v.id, sku: v.sku }))}
             status={one(query["purchase"])}
+            vatPayer={company.isVatPayer}
           />
         }
       />

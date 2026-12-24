@@ -1,5 +1,6 @@
 import { can, csvResponse } from "@ecom/core";
 import { getNirImportService } from "@/lib/nir-imports";
+import { getSettings } from "@/lib/services";
 import { getCurrentSubject } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -18,5 +19,9 @@ export async function GET(): Promise<Response> {
   if (!can(subject, "products.cost.view")) {
     return Response.json({ code: "AUTH_FORBIDDEN" }, { status: 403, headers: NO_STORE });
   }
-  return csvResponse(getNirImportService().templateRows(subject), "sablon-import-pret-nir.csv");
+  const { isVatPayer } = await getSettings().getGroup("company");
+  return csvResponse(
+    getNirImportService().templateRows(subject, isVatPayer),
+    "sablon-import-pret-nir.csv",
+  );
 }

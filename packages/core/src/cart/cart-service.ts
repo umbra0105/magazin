@@ -194,6 +194,8 @@ export interface CartView {
   group: PublicGroupView | null;
   /** Codul de reducere scris pe coș (Faza 17a); prezent DOAR când există unul. */
   coupon?: CartCouponView;
+  /** Prezent doar la o firmă neplătitoare de TVA (cota 0): interfața nu mai scrie nimic despre TVA. */
+  vatExempt?: true;
 }
 
 export interface CartCouponView {
@@ -1178,6 +1180,7 @@ export class CartService {
           ? toPublicGroupView(pricing.record)
           : null,
       ...(couponView ? { coupon: couponView } : {}),
+      ...(settings.taxStandardRate === 0 ? { vatExempt: true as const } : {}),
     };
   }
 

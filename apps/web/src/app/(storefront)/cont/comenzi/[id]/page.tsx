@@ -144,10 +144,12 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ i
                 )}
               </p>
             ) : null}
-            <div className="flex justify-between text-ink-secondary">
-              <dt>{m.detail.vat}</dt>
-              <dd>{format.money(order.taxMinor)}</dd>
-            </div>
+            {order.taxMinor > 0 ? (
+              <div className="flex justify-between text-ink-secondary">
+                <dt>{m.detail.vat}</dt>
+                <dd>{format.money(order.taxMinor)}</dd>
+              </div>
+            ) : null}
             <div className="flex justify-between text-base font-semibold">
               <dt>{m.detail.total}</dt>
               <dd>{format.money(order.totalMinor)}</dd>

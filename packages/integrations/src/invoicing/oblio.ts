@@ -42,6 +42,8 @@ export interface OblioCredentials {
   proformaSeries: string;
   /** Numele cotei de TVA din cont (ex. «Normala»). */
   taxName: string;
+  /** Numele cotei 0% din cont, pentru liniile fără TVA (firmă neplătitoare). Gol = astfel de documente așteaptă. */
+  zeroTaxName?: string;
 }
 
 /** Gestiunea din care descarcă facturile. */
@@ -74,7 +76,8 @@ function productBody(
     measuringUnit: line.unitName,
     quantity: ticksToDecimal(line.quantityTicks),
     price: minorToDecimal(line.unitPriceMinor),
-    vatName: creds.taxName,
+    // o linie cu cota 0 nu pleacă niciodată cu numele cotei standard: furnizorul ar putea aplica acel procent
+    vatName: line.taxRateBps === 0 ? creds.zeroTaxName : creds.taxName,
     vatPercentage: line.taxRateBps / 100,
     vatIncluded: 1,
     productType: goods ? "Marfa" : "Serviciu",
@@ -228,6 +231,15 @@ export class OblioProvider implements InvoiceProvider {
     }
   }
 
+  private assertZeroTaxName(lines: InvoiceRequest["lines"]): void {
+    if (!this.creds.zeroTaxName && lines.some((line) => line.taxRateBps === 0)) {
+      throw new IntegrationError(
+        "INVOICE_NOT_CONFIGURED",
+        "Documentul are linii fără TVA: completează în Setări → Facturare «Numele cotei 0% din cont»",
+      );
+    }
+  }
+
   private documentFrom(
     data: unknown,
     efacturaStatus: EfacturaStatus,
@@ -287,6 +299,7 @@ export class OblioProvider implements InvoiceProvider {
 
   async issueProforma(request: InvoiceRequest): Promise<IssuedDocument> {
     this.assertConfigured("proforma");
+    this.assertZeroTaxName(request.lines);
     const body = buildOblioBody(request, this.creds, this.options.stock, "proforma");
     const data = await this.send("/docs/proforma", body, clientSecrets(request));
     return this.documentFrom(data, "not_applicable", false);
@@ -294,6 +307,8 @@ export class OblioProvider implements InvoiceProvider {
 
   async issueInvoice(request: InvoiceRequest): Promise<IssuedDocument> {
     this.assertConfigured("invoice");
+    // factura dintr-o proformă nu trimite linii: cota vine din proformă
+    if (!request.fromProforma || request.reversalOf) this.assertZeroTaxName(request.lines);
     const body = buildOblioBody(request, this.creds, this.options.stock, "invoice");
     const data = await this.send("/docs/invoice", body, clientSecrets(request));
     const doc = this.documentFrom(data, "unknown", body["useStock"] === 1);

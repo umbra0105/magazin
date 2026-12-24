@@ -102,9 +102,10 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   // spre componentele de browser pleacă doar sumarul și lista; datele pentru structured data rămân pe server
   const reviewData = reviewsRead ? { summary: reviewsRead.summary, view: reviewsRead.view } : null;
   // politica de retur din setări, doar pentru produsele fizice (cele digitale nu se returnează după acces)
-  const [returns, regional] = await Promise.all([
+  const [returns, regional, company] = await Promise.all([
     getSettings().getGroup("returns"),
     getSettings().getGroup("regional"),
+    getSettings().getGroup("company"),
   ]);
 
   const descriptionHtml = product.descriptionHtml
@@ -260,6 +261,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           {defaultVariant ? (
             <PurchasePanel
               productTitle={product.title}
+              vatNote={company.isVatPayer}
               wishlist={chrome.slots.wishlist === "active"}
               loyalty={loyaltyOn && !product.isGiftVoucher}
               privacyHref={chrome.privacyPolicyHref}

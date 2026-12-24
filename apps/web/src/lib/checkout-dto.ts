@@ -102,7 +102,7 @@ export interface CheckoutPreviewDto {
     discountText: string | null;
     /** Rândul cuponului (Faza 17a), doar când scade ceva din produse. */
     coupon?: { label: string; amountText: string };
-    vatText: string;
+    vatText: string | null;
     totalText: string;
     totalMinor: number;
     /** Faza 15c: voucherul e o plată, deci apare SUB total, urmat de «De plătit». */
@@ -350,7 +350,7 @@ export function toCheckoutPreviewDto(
                 },
               }
             : {}),
-          vatText: money(preview.totals.taxMinor),
+          vatText: preview.view.vatExempt ? null : money(preview.totals.taxMinor),
           totalText: money(preview.totals.totalMinor),
           totalMinor: preview.totals.totalMinor,
           ...(applied

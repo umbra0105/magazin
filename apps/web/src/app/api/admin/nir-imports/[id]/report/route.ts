@@ -1,5 +1,6 @@
 import { can, csvResponse } from "@ecom/core";
 import { getNirImportService } from "@/lib/nir-imports";
+import { getSettings } from "@/lib/services";
 import { getCurrentSubject } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +27,8 @@ export async function GET(
   if (!ID.test(id))
     return Response.json({ code: "NIR_IMPORT_NOT_FOUND" }, { status: 404, headers: NO_STORE });
   try {
-    const rows = await getNirImportService().reportRows(subject, id);
+    const { isVatPayer } = await getSettings().getGroup("company");
+    const rows = await getNirImportService().reportRows(subject, id, isVatPayer);
     return csvResponse(rows, `raport-import-pret-nir-${id}.csv`);
   } catch (error) {
     if ((error as { code?: string }).code === "NIR_IMPORT_NOT_FOUND") {

@@ -240,9 +240,11 @@ export function OrderSummaryView({
               {money(order.totals.totalMinor)}
             </dd>
           </div>
-          <div className="text-right text-ink-secondary tabular-nums">
-            {getStoreMessages().storefront.checkout.vatIncluded(money(order.totals.taxMinor))}
-          </div>
+          {order.totals.taxMinor > 0 ? (
+            <div className="text-right text-ink-secondary tabular-nums">
+              {getStoreMessages().storefront.checkout.vatIncluded(money(order.totals.taxMinor))}
+            </div>
+          ) : null}
           {order.voucher ? (
             <div className="flex flex-col gap-1.5" data-order-voucher>
               <div className="flex justify-between gap-4">

@@ -110,7 +110,14 @@ export const INVOICING_PROVIDERS: Readonly<Record<InvoiceProviderCode, Invoicing
         label: "Numele cotei de TVA din cont",
         required: true,
         secret: false,
-        hint: "De exemplu «Normala» (cota de 21%), exact ca în Oblio.",
+        hint: "De exemplu «Normala» (cota de 21%), exact ca în Oblio. Firmă care n-a fost niciodată plătitoare: același nume ca la cota 0%.",
+      },
+      {
+        key: "zeroTaxName",
+        label: "Numele cotei 0% din cont (firmă neplătitoare de TVA)",
+        required: false,
+        secret: false,
+        hint: "De exemplu «SFDD», exact ca în Oblio. Fără el, documentele fără TVA așteaptă până îl completezi.",
       },
     ],
     notes: [
