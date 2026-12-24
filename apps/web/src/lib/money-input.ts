@@ -2,7 +2,7 @@
  * Conversii pentru câmpurile de preț din admin: ce tastează adminul (lei, cu virgulă sau punct) ↔
  * `int` în bani. Fără `float` în calcul: se lucrează pe șirul de cifre. Prețul se stochează BRUT.
  */
-import { storeMoneyText } from "@ecom/shared";
+import { storeMoneyText } from "@ecom/shared/price-display";
 
 /** "199", "199,5", "199.50", " 1 299,00 " → bani (int); `null` dacă nu e o sumă validă (max. 2 zecimale). */
 export function parseMoneyInput(input: string): number | null {
