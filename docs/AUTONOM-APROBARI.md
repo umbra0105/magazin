@@ -47,5 +47,5 @@ Modul C:
 - Faza 6: aprobat, 2026-11-16, vitrina verificată
 - Faza 7: aprobat, 2026-11-17, vitrina verificată
 - Faza 18b: aprobat, 2026-12-16, pachet de producție verificat
-- Faza 21: în așteptare
+- Faza 21: aprobat, 2026-12-24, verificare manuală amânată pentru instalarea pe VPS
 - Faza 22: în așteptare
