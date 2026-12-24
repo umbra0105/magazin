@@ -62,20 +62,36 @@ Lista se verifică la prima instalare reală (adrese ale furnizorilor se pot sch
 
 ## 4. Instalarea
 
+**Din folderul pachetului (calea normală, fără cod sursă pe server).** Pe calculatorul de construire:
+
 ```bash
-git clone <depozitul pachetului> magazin && cd magazin
-./scripts/install.sh --domain magazin.exemplu.ro --email admin@exemplu.ro
+node scripts/package/build-package.mjs --name website-magazin
 ```
+
+Rezultatul (`local-data/pachet/website-magazin`) conține `instructiuni-magazin.txt` (pașii pentru un începător pe Windows,
+generați din `instructiuni.sablon.txt`), `pc/` (scripturile de dublu-clic pentru copie și restaurare) și `server/` (ce se
+încarcă pe server: imaginile exportate, Compose, Caddyfile, scripturile, `.env` de exemplu, jurnalul de modificări și
+notificările de licență). Construirea oprește totul dacă în imagini sau în folder ajung surse, teste, `.env`, scripturi de
+dezvoltare sau date de probă. Pe server se copiază `server/`, apoi:
+
+```bash
+sha256sum -c SUME.sha256
+bash scripts/install.sh --domain magazin.exemplu.ro --email admin@exemplu.ro
+```
+
+Pregătirea unui Ubuntu 24.04 gol (Docker, firewall 80/443/SSH, swap de 2 GB, utilizator): `bash prepare-server.sh`, ca root.
+Serverul nu construiește nimic; imaginile de bază de date, Redis și Caddy se descarcă de pe Docker Hub, fixate pe sumă (digest).
 
 Scriptul:
 - verifică Docker, Compose și `openssl`;
 - **validează domeniul** (litere mici, fără `https://`, fără `/`; `APP_URL` rezultat e `https://<domeniu>`, URL-ul public real: altfel autentificarea dă `INVALID_ORIGIN`);
 - **generează local** `APP_KEY`, parolele Postgres și Redis (nu se afișează, nu pleacă nicăieri) și `INSTALL_CODE` și le scrie în `docker/.env`, cu permisiuni `600`; nu suprascrie niciodată un `.env` existent;
-- construiește imaginile (una câte una, ca să ceară mai puțină memorie), pornește stiva, rulează migrările și seed-ul de bază;
+- încarcă imaginile din `images/` (într-o clonă a depozitului, fără arhivă, le construiește una câte una), pornește stiva, rulează migrările, creează utilizatorul de bază de date al aplicației (fără drept de modificare a jurnalului de audit) și seed-ul de bază;
+- programează copia zilnică (`scripts/schedule-backups.sh`, ultimele 7 în `backups/zilnice`; se sare cu `--no-schedule`);
 - setează `auth.trustedProxyHops = 1` (în ambele profiluri: adresa clientului se citește din antetul pus de proxy);
 - la sfârșit, după «Gata», **afișează o singură dată codul de instalare** (`INSTALL_CODE`): îl introduci în pasul 1 al asistentului. Îl găsești și în `docker/.env`. Contul Owner NU se mai cere în terminal: îl creezi în asistent (cu `--with-owner` îl poți crea în terminal, dar atunci asistentul nu se mai deschide).
 
-Opțiuni utile: `--no-caddy` (panou cu proxy propriu), `--skip-build` (folosește imagini construite în altă parte; obligatoriu pe 4 GB de RAM, vezi `BUILD-MEMORIE.md`), `--with-owner` (contul în terminal), `--write-env-only` (doar scrie `.env`, pentru un panou), `--check-only` (doar validează domeniul).
+Opțiuni utile: `--no-caddy` (panou cu proxy propriu), `--skip-build` (imaginile sunt deja în Docker), `--images FIȘIER` (altă arhivă de imagini), `--with-owner` (contul în terminal), `--write-env-only` (doar scrie `.env`, pentru un panou), `--check-only` (doar validează domeniul).
 
 ### ⚠️ APP_KEY
 
@@ -115,14 +131,19 @@ După finalizare poți șterge linia `INSTALL_CODE` din `docker/.env`.
 3. ultimul Owner blocat rulează pe server, din folderul instalării:
 
 ```bash
-docker compose -f docker/docker-compose.prod.yml run --rm migrate node --import tsx /app/packages/core/scripts/admin-reset-2fa.ts adresa@exemplu.ro
+docker compose -f docker/docker-compose.prod.yml --env-file docker/.env run --rm migrate node /app/dist/cli/admin-reset-2fa.mjs adresa@exemplu.ro
 ```
 
 Comanda scoate 2FA de pe cont, închide sesiunile lui și lasă un rând în jurnal; parola rămâne aceeași. Aceeași comandă se folosește dacă `APP_KEY` s-a schimbat sau ai restaurat o copie fără cheia ei: secretele 2FA nu mai pot fi citite («datele nu se pot citi») și trebuie resetate.
 
 ## 7. Ce NU face acest pachet
 
-Instalarea cronometrată pe un VPS gol, conducta de imagini per client cu registru privat, copia zilnică în afara serverului și monitorizarea de uptime sunt în Faza 21.
+Instalarea cronometrată pe un VPS real (încă neprobată), un registru privat de imagini, copia automată în afara serverului
+(se face de pe PC, cu `pc/descarca-copia.cmd`) și monitorizarea de uptime.
+
+## Cloudflare
+
+Vezi `CLOUDFLARE.md`.
 
 ## 8. Actualizări (Faza 19)
 

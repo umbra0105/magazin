@@ -1,0 +1,8 @@
+# Datele serverului pentru scripturile de copie si restaurare ({{NUME}}). FARA parole.
+# gazda = adresa IP a serverului sau domeniul (daca lasi gol, scriptul o intreaba si o retine aici)
+gazda=
+utilizator=magazin
+port=22
+folder=magazin
+# cheie = calea cheii tale SSH, doar daca nu e cea implicita
+cheie=

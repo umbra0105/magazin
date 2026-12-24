@@ -1,0 +1,293 @@
+INSTRUCȚIUNI - {{NUME}}
+Magazinul tău online, pas cu pas, pentru cineva care nu a mai lucrat cu un server.
+
+Cum citești: fiecare pas spune CE FACI, comanda de copiat (liniile care încep cu patru spații) și CE TREBUIE SĂ VEZI.
+Copiezi o singură linie o dată, o lipești în fereastră (în Windows: clic dreapta lipește) și apeși Enter.
+Unde scrie IP_SERVER, magazin.exemplu.ro sau tu@exemplu.ro, pui valorile tale.
+
+Atenție: nu am putut vedea ecranele serviciilor externe (furnizorul serverului, Cloudflare, Brevo, registratorul
+domeniului). Denumirile butoanelor de acolo pot diferi puțin de cele de mai jos.
+
+CUPRINS
+  0. Ce ai nevoie
+  1. Cheia SSH (o singură dată)
+  2. Prima conectare la server
+  3. Actualizarea serverului
+  4. Pregătirea serverului
+  5. Domeniul (DNS)
+  6. Încărcarea pachetului
+  7. Instalarea magazinului
+  8. Asistentul din browser (/install)
+  9. Cloudflare (opțional, plan gratuit)
+ 10. Email (trimitere și primire)
+ 11. Copii de siguranță
+ 12. Restaurare
+ 13. Actualizarea magazinului
+ 14. Ce fac dacă nu merge
+
+
+0. CE AI NEVOIE
+- Un server (VPS) cu Ubuntu 24.04, cel puțin 2 procesoare, 4 GB memorie și 40 GB disc.
+- Un domeniu (de exemplu magazin.exemplu.ro) pe care îl poți configura.
+- Acest folder, pe calculatorul tău cu Windows. NU ai nevoie de codul sursă.
+- Un manager de parole (pentru cheia APP_KEY, codul de instalare și parolele).
+
+
+1. CHEIA SSH (o singură dată, pe calculatorul tău)
+Deschide «Terminal» sau «PowerShell» din meniul Start.
+
+Verifică programul de conectare:
+
+    ssh -V
+
+Trebuie să vezi ceva ca «OpenSSH_for_Windows_9.x». Dacă spune că nu există comanda: Setări > Sistem >
+Caracteristici opționale > adaugă «OpenSSH Client».
+
+Creează cheia:
+
+    ssh-keygen -t ed25519
+
+La «Enter file in which to save the key» apeși doar Enter. La «passphrase» poți pune o parolă a cheii (recomandat;
+ți-o va cere la conectare) sau lași gol. Trebuie să vezi «Your identification has been saved».
+
+Afișează partea PUBLICĂ a cheii (asta se dă serverului; cealaltă nu pleacă niciodată de pe calculator):
+
+    Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub
+
+Copiază linia care începe cu «ssh-ed25519». La furnizorul serverului, când creezi serverul, lipește-o la «SSH keys».
+
+
+2. PRIMA CONECTARE LA SERVER
+Furnizorul îți arată adresa IP a serverului. Conectează-te:
+
+    ssh root@IP_SERVER
+
+Prima dată întreabă «Are you sure you want to continue connecting?»: scrie yes și apasă Enter.
+Trebuie să vezi un prompt care începe cu «root@». Ești acum PE SERVER, nu pe calculatorul tău.
+Dacă îți cere o parolă, cheia nu a ajuns pe server: folosește parola de la furnizor sau adaugă cheia din panoul lui.
+
+
+3. ACTUALIZAREA SERVERULUI (pe server)
+
+    apt update && apt upgrade -y
+
+Durează câteva minute. La final trebuie să vezi din nou promptul «root@», fără mesaje cu «Error».
+Dacă apare un ecran violet cu întrebări, apasă Enter (păstrează varianta propusă).
+
+    reboot
+
+Conexiunea se închide. Așteaptă un minut.
+
+
+4. PREGĂTIREA SERVERULUI
+Pe CALCULATORUL tău: deschide folderul {{NUME}} în Explorer, clic dreapta pe un loc gol > «Deschide în Terminal».
+Trimite scriptul de pregătire:
+
+    scp .\server\scripts\prepare-server.sh root@IP_SERVER:
+
+Trebuie să vezi o linie cu «100%». Apoi intră pe server:
+
+    ssh root@IP_SERVER
+
+Pe server:
+
+    bash prepare-server.sh
+
+Instalează Docker, un fișier de swap de 2 GB, un firewall (rămân deschise doar SSH, 80 și 443) și utilizatorul
+«magazin», care primește aceeași cheie SSH. Trebuie să vezi la final «Server pregătit». Poți rula comanda din nou
+fără să strici nimic.
+
+FOARTE IMPORTANT: NU închide fereastra. Deschide o A DOUA fereastră de terminal pe calculator și verifică:
+
+    ssh magazin@IP_SERVER
+
+Trebuie să vezi un prompt «magazin@». Abia atunci poți închide fereastra de «root». De aici înainte lucrezi doar
+cu «magazin».
+
+
+5. DOMENIUL (DNS)
+La registratorul domeniului (sau în Cloudflare, vezi pasul 9) adaugă o înregistrare:
+    Tip A    Nume: magazin (sau @ pentru domeniul principal)    Valoare: IP_SERVER
+Dacă folosești Cloudflare, lasă deocamdată norul GRI («DNS only»).
+
+Verifică de pe calculator (poate dura de la câteva minute la câteva ore):
+
+    nslookup magazin.exemplu.ro
+
+Trebuie să vezi adresa IP a serverului tău. Nu trece mai departe până nu o vezi: certificatul https nu se poate
+obține fără ea.
+
+
+6. ÎNCĂRCAREA PACHETULUI (pe calculator, în folderul {{NUME}})
+
+    scp -r .\server magazin@IP_SERVER:magazin
+
+Se copiază câteva sute de MB; durează cât îți permite internetul. Trebuie să vezi linii cu «100%» și apoi promptul.
+
+Intră pe server și verifică că toate fișierele au ajuns întregi:
+
+    ssh magazin@IP_SERVER
+
+    cd magazin && sha256sum -c SUME.sha256
+
+Trebuie să vezi «OK» la fiecare linie. Dacă o linie spune «FAILED», repetă copierea.
+
+
+7. INSTALAREA MAGAZINULUI (pe server, în folderul magazin)
+
+    bash scripts/install.sh --domain magazin.exemplu.ro --email tu@exemplu.ro
+
+Scriptul creează parolele și cheile direct pe server, încarcă aplicația din pachet (fără să construiască nimic),
+descarcă baza de date, Redis și serverul web de pe Docker Hub, pornește totul și programează copia zilnică.
+La final trebuie să vezi:
+    Gata. Magazinul: https://magazin.exemplu.ro
+    Codul de instalare: (un șir lung)
+
+FĂ ACUM, înainte de orice altceva:
+  a) Notează codul de instalare.
+  b) Afișează cheia APP_KEY și salveaz-o în managerul de parole:
+
+    grep '^APP_KEY=' docker/.env
+
+Fără APP_KEY, datele criptate din bază (plăți, curieri, facturare, email) nu mai pot fi citite, nici din copii.
+Fișierul docker/.env conține parole: nu îl trimite nimănui.
+
+
+8. ASISTENTUL DIN BROWSER
+Deschide https://magazin.exemplu.ro/install
+
+Dacă browserul spune că certificatul nu e valid, așteaptă două minute și reîncarcă (certificatul se obține la
+prima pornire). Introdu codul de instalare, apoi urmează pașii: contul proprietarului, datele firmei, TVA,
+email, plată și livrare. La final intri în administrare la https://magazin.exemplu.ro/autentificare.
+Activează autentificarea în doi pași la «Contul meu».
+
+
+9. CLOUDFLARE (opțional, plan gratuit)
+Cloudflare ascunde adresa serverului, oprește o parte din atacuri și grăbește imaginile.
+  1. Creează cont pe cloudflare.com, adaugă domeniul, alege planul «Free».
+  2. Cloudflare îți dă două «nameservers». Le pui la registratorul domeniului, în locul celor vechi. Poate dura
+     până la 24 de ore.
+  3. La «DNS», înregistrarea A a magazinului trebuie să aibă IP-ul serverului. Ține-o GRI («DNS only») până când
+     https://magazin.exemplu.ro se deschide corect (certificatul a fost obținut).
+  4. La «SSL/TLS» alege modul «Full (strict)». NU alege «Flexible»: ar da bucle de redirecționare și trafic
+     necriptat între Cloudflare și server.
+  5. Abia acum trece înregistrarea pe norul PORTOCALIU («Proxied»).
+  6. La «Speed» sau «Scrape Shield» OPREȘTE «Rocket Loader» și «Email Address Obfuscation»: adaugă scripturi pe
+     care magazinul le blochează din motive de securitate. Lasă oprit și «Always Use HTTPS» (serverul face deja
+     redirecționarea). Nu crea reguli de tip «Cache everything»: ar putea arăta unui client pagina altuia.
+  7. În administrarea magazinului: Setări > Securitate > «Adresa vizitatorului»: bifează «Site-ul e în spatele
+     Cloudflare» și lasă «Proxy-uri de încredere» la 1. Salvează.
+     Fără bifă, magazinul vede serverele Cloudflare în loc de vizitatori și limitele de siguranță îi amestecă.
+După aproximativ 60 de zile verifică în browser că certificatul https e încă valid (reînnoirea automată în
+spatele Cloudflare nu a putut fi probată dinainte).
+
+
+10. EMAIL
+TRIMITEREA (confirmări de comandă, resetarea parolei) - de exemplu cu Brevo (are plan gratuit):
+  1. Creează cont Brevo, adaugă domeniul la «Senders & Domains» și copiază în DNS înregistrările cerute (DKIM și,
+     dacă apare, «Brevo code»). La «SMTP & API» creează o cheie SMTP.
+  2. În administrare: Setări > Email (SMTP). Server: smtp-relay.brevo.com, port: 587, utilizator: cel afișat de
+     Brevo, parolă: cheia SMTP, expeditor: o adresă de pe domeniul tău (de exemplu comenzi@exemplu.ro).
+  3. Apasă «Testează conexiunea», apoi trimite un email de test.
+PRIMIREA (contact@exemplu.ro) - gratuit cu Cloudflare «Email Routing»: activezi serviciul, adaugi adresa
+contact@ și o redirecționezi spre adresa ta obișnuită. Cloudflare adaugă singur înregistrările de primire (MX).
+SPF, DKIM, DMARC (ca mesajele să nu ajungă în spam):
+  - SPF: trebuie să existe O SINGURĂ înregistrare TXT care începe cu «v=spf1». Dacă ai deja una de la Email
+    Routing și Brevo cere și ea «include:...», le unești într-o singură linie, de exemplu:
+        v=spf1 include:_spf.mx.cloudflare.net include:spf.brevo.com ~all
+  - DKIM: înregistrările date de Brevo, copiate exact.
+  - DMARC: o înregistrare TXT cu numele _dmarc și valoarea:
+        v=DMARC1; p=none; rua=mailto:contact@exemplu.ro
+
+
+11. COPII DE SIGURANȚĂ
+Pe server se face automat o copie pe zi (ora 03:17 după ceasul serverului, de obicei ora universală), în
+~/magazin/backups/zilnice. Se păstrează ultimele 7. Verifici așa (pe server):
+
+    ls -lh ~/magazin/backups/zilnice
+
+O copie care stă doar pe server nu te ajută dacă serverul se pierde. De aceea, măcar o dată pe săptămână:
+  în folderul {{NUME}} > pc > dublu-clic pe «descarca-copia.cmd».
+Prima dată întreabă adresa serverului. La final trebuie să vezi «GATA», cu două locuri:
+  - copia:  Documente\copii-{{SUFIX}}
+  - cheia:  Documente\chei-{{SUFIX}}   (alt folder, intenționat)
+Păstrează cheia și în altă parte (manager de parole, stick USB). Dacă Windows afișează «Windows a protejat
+computerul», alege «Mai multe informații» > «Executare oricum» (scripturile sunt cele din acest folder).
+Scripturile nu conțin parole; folosesc cheia ta SSH.
+
+
+12. RESTAURARE
+ATENȚIE: restaurarea ÎNLOCUIEȘTE tot ce e acum în magazin cu ce era la data copiei.
+În folderul {{NUME}} > pc > dublu-clic pe «restaureaza-copia.cmd». Alegi copia după număr, scrii RESTAUREAZA.
+Scriptul face întâi o copie a stării de acum, apoi restaurează. La final trebuie să vezi «GATA».
+Pe un server NOU (cel vechi s-a pierdut): faci pașii 2-7, apoi restaurezi (în server.txt pui adresa nouă).
+Cheia din copie înlocuiește automat cheia noii instalări.
+
+
+13. ACTUALIZAREA MAGAZINULUI
+O versiune nouă se construiește pe calculator ca un folder {{NUME}} nou. Pe calculator, în folderul nou:
+
+    scp -r .\server magazin@IP_SERVER:magazin-nou
+
+Pe server:
+
+    cp -a ~/magazin-nou/. ~/magazin/ && rm -rf ~/magazin-nou
+
+    cd ~/magazin && sha256sum -c SUME.sha256
+
+    ls images
+
+Alege arhiva cu versiunea cea mai nouă și verifică întâi, fără să schimbe nimic:
+
+    bash scripts/update.sh --archive images/ecom-release-VERSIUNE.tar.gz --dry-run
+
+Dacă scrie «totul e în regulă», actualizează (magazinul nu răspunde câteva minute):
+
+    bash scripts/update.sh --archive images/ecom-release-VERSIUNE.tar.gz
+
+La final trebuie să vezi «Actualizare reușită». Dacă ceva nu merge, scriptul revine singur la versiunea veche,
+cu datele de dinainte, și spune asta.
+
+
+14. CE FAC DACĂ NU MERGE
+Comenzile se rulează pe server, după: cd ~/magazin
+
+Starea serviciilor (trebuie «healthy» la app, worker, postgres, redis; «running» la caddy):
+
+    docker compose -f docker/docker-compose.prod.yml --env-file docker/.env ps
+
+Ultimele mesaje ale aplicației (schimbă «app» cu «worker» sau «caddy» după nevoie):
+
+    docker compose -f docker/docker-compose.prod.yml --env-file docker/.env logs --tail 100 app
+
+Repornire (nu șterge date):
+
+    docker compose -f docker/docker-compose.prod.yml --env-file docker/.env restart
+
+Spațiul liber pe disc (dacă e peste 90% folosit, șterge copii vechi din backups):
+
+    df -h /
+
+- Site-ul nu se deschide deloc: verifică DNS (pasul 5) și mesajele de la «caddy».
+- «Certificat invalid»: DNS greșit sau norul portocaliu pus prea devreme; în Cloudflare treci pe gri, așteaptă,
+  apoi verifică din nou.
+- Bucle de redirecționare cu Cloudflare: modul SSL/TLS trebuie să fie «Full (strict)».
+- Am uitat parola administratorului (îți cere parola nouă de două ori, fără să o afișeze):
+
+    docker compose -f docker/docker-compose.prod.yml --env-file docker/.env run --rm migrate node /app/dist/cli/admin-set-password.mjs tu@exemplu.ro
+
+- Cont blocat după prea multe încercări:
+
+    docker compose -f docker/docker-compose.prod.yml --env-file docker/.env run --rm migrate node /app/dist/cli/admin-unlock.mjs tu@exemplu.ro
+
+- Am pierdut telefonul cu codurile în doi pași:
+
+    docker compose -f docker/docker-compose.prod.yml --env-file docker/.env run --rm migrate node /app/dist/cli/admin-reset-2fa.mjs tu@exemplu.ro
+
+- Copia zilnică nu apare:
+
+    crontab -l
+
+    tail -n 30 ~/magazin/backups/zilnice/jurnal.log
+
+Când ceri ajutor, trimite mesajele de la «logs», NU fișierul docker/.env și NU cheia APP_KEY.

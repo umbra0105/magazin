@@ -33,6 +33,11 @@ docker compose -p ecom -f docker/docker-compose.prod.yml --env-file docker/.env 
 scp releases/ecom-release-0.2.0.tar.gz* deploy@server:magazin/
 ```
 
+Cu folderul de instalare (`build-package.mjs`), arhiva e deja în `server/images/`, iar scripturile și fișierele Compose din
+același folder se copiază peste cele de pe server **înainte** de actualizare (pașii exacți: capitolul «Actualizarea
+magazinului» din instrucțiunile generate). `.env`, copiile și datele nu se ating. Fișierele Compose și imaginile trebuie să
+vină din același pachet.
+
 ## 2. Verifică înainte (nu modifică nimic)
 
 ```bash
