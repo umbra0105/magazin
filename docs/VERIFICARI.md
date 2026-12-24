@@ -43,7 +43,24 @@ sesiunea fazei din `docs/PROGRESS.md`).
 
 **Amânată pentru luna de test** (decizia utilizatorului, 2026-12-24). Pornești aplicația (`npm.cmd run dev:web`) și, într-un al doilea terminal, workerul (`npm.cmd run worker`). Intri cu contul de Proprietar.
 
-_(pașii celorlalte puncte se completează până la finalul mini-fazei)_
+### Securitate (contul și drepturile)
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| S1 | În magazin, cu un cont de client de probă: «Contul meu», la schimbarea parolei scrie de 6 ori la rând o parolă curentă greșită. Rezultat: după 5 greșeli apare mesajul cu «Prea multe încercări», chiar dacă a 6-a parolă ar fi corectă. Deconectarea și conectarea cu parola bună merg în continuare. Blocarea ține 15 minute. | Esențial |
+| S2 | Cu două ferestre: într-una ești Proprietar, în alta (privată) un coleg de probă cu rolul Manager, care are deschisă fila «Prețuri» a unui produs. Proprietarul apasă «Setări» → «Utilizatori» → «Retrage accesul». Managerul schimbă apoi prețul și salvează. Rezultat: salvarea e refuzată, iar prețul rămâne cel vechi. | Esențial |
+| S3 | La un produs, la «Documente», încarcă un PDF care conține un link (de exemplu un document din Word, cu o adresă web, salvat ca PDF). Rezultat: e refuzat, cu explicația și soluția («Tipărește» → «Salvează ca PDF»). Un PDF fără linkuri sau scripturi se încarcă. | Recomandat |
+| S4 | Deconectează-te și intră din nou ca Proprietar, apoi meniu → «Jurnal de audit». Rezultat: apare `auth.signed_in`; după o schimbare de parolă apare `auth.password.changed`, după o resetare `auth.password.reset`, iar după blocarea de la S1 `auth.session_password_locked`. Nicăieri nu se vede o parolă sau un cod; la clienți nu apare adresa de email. | Recomandat |
+| S5 | În coș, scrie un cupon care nu există. Rezultat: un mesaj clar despre cupon, nu o eroare generală. | Util |
+
+### Vitrina: «lei», adresa și viteza
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| V1 | Uită-te la un produs, în coș, la finalizare și în emailul comenzii. Rezultat: sumele sunt în «lei», nu în «RON». (În administrare, pe facturi și în exporturi rămâne «RON».) | Recomandat |
+| V2 | La finalizarea comenzii, la «Județ» scrie `timis` (fără diacritice) și alege «Timiș», apoi la «Localitate» scrie primele litere. Rezultat: lista se filtrează; poți alege și numai din tastatură (săgeți și Enter). Comanda se plasează cu adresa aleasă. | Esențial |
+| V3 | Același lucru la «Contul meu», la adresele salvate, și pe telefon sau într-o fereastră îngustă: listele se deschid și se pot atinge ușor. | Dacă ai timp |
+| V4 | Treci prin magazin: conectare, adăugare în coș, finalizare. Rezultat: toate textele apar ca înainte (s-a schimbat doar de unde se încarcă, ca paginile să fie mai ușoare). | Dacă ai timp |
 
 ### «La comandă» (exista deja)
 
