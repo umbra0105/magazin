@@ -62,11 +62,12 @@ export default async function ProductsPage({
   const subject = await requireAdmin({ permission: "products.read" });
   const params = await searchParams;
 
-  const [{ query, page }, categoryRows, brands, regional] = await Promise.all([
+  const [{ query, page }, categoryRows, brands, regional, company] = await Promise.all([
     getProductListService().list(subject, params),
     getCategoryService().tree(subject),
     getBrandService().list(subject),
     getSettings().getGroup("regional"),
+    getSettings().getGroup("company"),
   ]);
 
   // Categoriile în ordinea arborelui, cu indentare pentru selectoare.
@@ -392,6 +393,7 @@ export default async function ProductsPage({
             canWrite={canWrite}
             canEditContent={canEditContent}
             canExport={canExport}
+            vatPayer={company.isVatPayer}
             currency={regional.currency}
             locale={regional.locale}
             maxBulk={MAX_BULK_PRODUCTS}

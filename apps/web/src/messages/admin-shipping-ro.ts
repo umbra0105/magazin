@@ -11,9 +11,12 @@ export const adminShippingRo = {
     price: "Preț per palet",
     priceHelp:
       "Cu TVA inclus, cum îl vede clientul (350 lei). Nu vine de la curier. TVA-ul se extrage din brut, ca la celelalte prețuri.",
+    priceHelpExempt: "Cum îl vede clientul (350 lei). Nu vine de la curier.",
     threshold: "Prag de la care se oferă paletul în locul curierului",
     thresholdHelp:
       "Dacă cel mai ieftin curier depășește această sumă (cu TVA, înainte de transportul gratuit) și paletul costă mai puțin sau cât curierul, curierul și easybox-ul se ascund. Dacă paletul ar costa mai mult, curierul rămâne.",
+    thresholdHelpExempt:
+      "Dacă cel mai ieftin curier depășește această sumă (înainte de transportul gratuit) și paletul costă mai puțin sau cât curierul, curierul și easybox-ul se ascund. Dacă paletul ar costa mai mult, curierul rămâne.",
     maxWeight: "Capacitatea unui palet în greutate (kg)",
     maxWeightHelp:
       "Numărul de paleți se estimează după greutatea totală a comenzii. Produsele diferite se amestecă pe același palet; nu se modelează împachetarea reală.",

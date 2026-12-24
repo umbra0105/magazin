@@ -61,7 +61,10 @@ const SECTIONS: readonly SectionSpec[] = [
 export default async function FeedSettingsPage() {
   const subject = await requireAdmin({ permission: "marketing.read", feature: "merchantFeed" });
   const canSave = can(subject, "marketing.manage");
-  const s = await getSettings().getGroup("feed");
+  const [s, company] = await Promise.all([
+    getSettings().getGroup("feed"),
+    getSettings().getGroup("company"),
+  ]);
   return (
     <div className="flex flex-col gap-6">
       <Link
@@ -72,7 +75,18 @@ export default async function FeedSettingsPage() {
       </Link>
       <PageHeader title={m.title} description={m.description} notes={canSave ? [] : [m.readOnly]} />
       <MarketingSettingsForm
-        sections={SECTIONS}
+        sections={
+          company.isVatPayer
+            ? SECTIONS
+            : SECTIONS.map((section) => ({
+                ...section,
+                fields: section.fields.map((field) =>
+                  field.name === "maxPriceMinor"
+                    ? { ...field, label: m.fields.maxPriceMinorExempt }
+                    : field,
+                ),
+              }))
+        }
         canSave={canSave}
         save={saveFeedSettings}
         texts={m}

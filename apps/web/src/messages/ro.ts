@@ -360,10 +360,14 @@ export const ro = {
       title: "Coș și transport",
       description:
         "Pragul de transport gratuit apare în coș ca indicator («Mai ai … până la transport gratuit»). Se compară cu totalul coșului după reduceri, cu TVA, fără transport.",
+      descriptionExempt:
+        "Pragul de transport gratuit apare în coș ca indicator («Mai ai … până la transport gratuit»). Se compară cu totalul coșului după reduceri, fără transport.",
       readOnly: "Poți vedea setările coșului, dar nu le poți modifica.",
       threshold: "Prag de transport gratuit",
       thresholdHelp:
         "Suma în lei, cu TVA (de exemplu 500 sau 499,90). Gol = dezactivat: indicatorul nu apare deloc în coș. Mai jos alegi clasele de transport la care se aplică pragul și produsele excluse.",
+      thresholdHelpExempt:
+        "Suma în lei (de exemplu 500 sau 499,90). Gol = dezactivat: indicatorul nu apare deloc în coș. Mai jos alegi clasele de transport la care se aplică pragul și produsele excluse.",
       thresholdOn: (amount: string) => `Indicatorul e pornit: transport gratuit de la ${amount}.`,
       thresholdOff: "Indicatorul e oprit: coșul nu arată niciun prag.",
       thresholdInvalid:
@@ -412,6 +416,8 @@ export const ro = {
       codCompany: "Limita de ramburs, persoană juridică",
       codHelp:
         "Suma în lei, cu TVA. Peste limită, rambursul dispare din checkout, cu explicație. Rambursul nu se oferă niciodată la comenzile cu produse «La comandă» (regulă fixă).",
+      codHelpExempt:
+        "Suma în lei. Peste limită, rambursul dispare din checkout, cu explicație. Rambursul nu se oferă niciodată la comenzile cu produse «La comandă» (regulă fixă).",
       codInvalid:
         "Introdu o sumă în lei, cu cel mult două zecimale (de exemplu 10000 sau 5000,50).",
       supportRefundLimit: "Limita de rambursare a rolului Suport",
@@ -674,6 +680,8 @@ export const ro = {
       title: "Zone de livrare",
       description:
         "Tarife fixe pe județe, folosite când furnizorul de tarife nu răspunde, ca finalizarea comenzii să nu se blocheze niciodată. Un județ poate fi în cel mult o zonă activă. Sumele sunt în lei, cu TVA inclus.",
+      descriptionExempt:
+        "Tarife fixe pe județe, folosite când furnizorul de tarife nu răspunde, ca finalizarea comenzii să nu se blocheze niciodată. Un județ poate fi în cel mult o zonă activă. Sumele sunt în lei.",
       readOnly: "Poți vedea zonele, dar nu le poți modifica.",
       close: "Închide",
       none: "Fără",
@@ -2197,6 +2205,7 @@ export const ro = {
         cancel: "Anulează",
         saved: (name: string) => `${name}: salvat.`,
         priceLabel: "Preț (lei, cu TVA)",
+        priceLabelExempt: "Preț (lei)",
         priceInvalid: "Introdu o sumă validă, cu cel mult 2 zecimale (ex. 199,50).",
         singleVariantOnly: "Prețul se editează pe variante",
       },
@@ -2515,11 +2524,13 @@ export const ro = {
           sku: "SKU (cod intern)",
           skuRequired: "SKU-ul e obligatoriu.",
           price: "Preț (lei, cu TVA)",
+          priceExempt: "Preț (lei)",
           priceHelp: "Prețul pe care îl vede clientul. TVA-ul se extrage din el pentru factură.",
           priceHelpExempt: "Prețul pe care îl vede clientul.",
           priceInvalid: "Introdu o sumă validă, cu cel mult 2 zecimale (ex. 199,50).",
           vatPreview: (net: string, rate: string) => `Fără TVA (${rate}%): ${net}`,
           salePrice: "Preț redus (lei, cu TVA)",
+          salePriceExempt: "Preț redus (lei)",
           salePriceHelp: "Gol = fără promoție.",
           saleAbovePrice: "Prețul redus nu poate depăși prețul întreg.",
           saleStarts: "Promoția începe",
@@ -2839,6 +2850,7 @@ export const ro = {
             sku: "SKU",
             ean: "EAN",
             price: "Preț (lei, cu TVA)",
+            priceExempt: "Preț (lei)",
             sale: "Preț redus",
             warranty: "Garanție (luni)",
             step: "Pas de vânzare",
@@ -2890,6 +2902,7 @@ export const ro = {
           addOption: "Adaugă o opțiune",
           removeOption: (n: number) => `Scoate opțiunea ${n}`,
           basePrice: "Preț pentru variantele noi (lei, cu TVA)",
+          basePriceExempt: "Preț pentru variantele noi (lei)",
           baseSku: "Cod de bază pentru SKU (opțional)",
           baseSkuHelp: "Gol = se folosește SKU-ul variantei implicite.",
           preview: "Previzualizează",
@@ -2925,6 +2938,7 @@ export const ro = {
           title: "Titlu",
           sku: "SKU (cod intern)",
           price: "Preț (lei, cu TVA)",
+          priceExempt: "Preț (lei)",
           brand: "Brand",
           category: "Categorie",
           shipping: "Clasă de livrare",

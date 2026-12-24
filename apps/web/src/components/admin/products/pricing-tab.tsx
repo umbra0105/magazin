@@ -317,7 +317,7 @@ function SingleVariantForm({
         </Field>
         <Field
           id="variant-price"
-          label={e.pricing.price}
+          label={context.vatRateBps === 0 ? e.pricing.priceExempt : e.pricing.price}
           help={[
             context.vatRateBps === 0 ? e.pricing.priceHelpExempt : e.pricing.priceHelp,
             preview(values.price),
@@ -339,7 +339,7 @@ function SingleVariantForm({
         </Field>
         <Field
           id="variant-sale-price"
-          label={e.pricing.salePrice}
+          label={context.vatRateBps === 0 ? e.pricing.salePriceExempt : e.pricing.salePrice}
           help={[e.pricing.salePriceHelp, values.salePrice ? preview(values.salePrice) : null]
             .filter(Boolean)
             .join(" ")}

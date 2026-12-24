@@ -137,6 +137,7 @@ export const adminFeedRo = {
     sections: { cap: "Plafon de preț", refresh: "Reîmprospătare", digital: "Produse digitale" },
     fields: {
       maxPriceMinor: "Plafonul de plauzibilitate al prețului (lei, cu TVA)",
+      maxPriceMinorExempt: "Plafonul de plauzibilitate al prețului (lei)",
       cacheMinutes: "Feed-ul se reîmprospătează la fiecare (minute)",
       includeDigital: "Include produsele digitale în feed",
     },

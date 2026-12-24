@@ -181,6 +181,7 @@ function EditorBody({
             currency: pricing.currency,
             locale: pricing.locale,
             timezone: pricing.timezone,
+            vatRateBps: pricing.vatRateBps,
           }}
         />
       ),
