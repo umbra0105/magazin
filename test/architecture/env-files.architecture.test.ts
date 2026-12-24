@@ -90,7 +90,13 @@ describe("docker/env.production.example", () => {
     rmSync(dir, { recursive: true, force: true });
     const names = Object.keys(variables(example())).sort();
     expect(Object.keys(generated).sort()).toEqual(names);
-    for (const secret of ["APP_KEY", "POSTGRES_PASSWORD", "REDIS_PASSWORD", "INSTALL_CODE"]) {
+    for (const secret of [
+      "APP_KEY",
+      "POSTGRES_PASSWORD",
+      "APP_DB_PASSWORD",
+      "REDIS_PASSWORD",
+      "INSTALL_CODE",
+    ]) {
       expect(variables(example())[secret], secret).toBe("");
       expect(generated[secret], secret).not.toBe("");
     }

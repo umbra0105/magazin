@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseComposeYaml, type Yaml } from "../support/compose-yaml";
 import { isIgnored, parseDockerignore } from "../support/dockerignore";
+import { MIGRATE_SCRIPT } from "../../scripts/package/bundle.mjs";
 import { shellScriptProblems } from "../support/shell-rules";
 import { parseInternalOrigin } from "../../apps/web/src/lib/internal-origin";
 
@@ -44,6 +45,7 @@ const ALLOWED_SCRIPTS: readonly string[] = [
   "packages/core/scripts/admin-reset-2fa.ts", // recuperarea 2FA a ultimului proprietar (Faza 20c)
   "packages/core/scripts/storage-init.ts", // bucketul S3, dacă o instalare trece de pe discul local pe S3
   "packages/core/scripts/system-record.ts", // versiunea, istoricul și versiunea disponibilă, scrise de `update.sh` (Faza 19)
+  "packages/core/scripts/db-roles.ts", // utilizatorul de bază de date al aplicației, fără modificarea jurnalului de audit
   "packages/core/scripts/rbac-revoke.ts", // scoate o permisiune dintr-un rol: simulare implicită, `--apply` pentru modificare
   "packages/jobs/scripts/media-regenerate.ts", // regenerează variantele media (după restaurare sau schimbarea lățimilor)
 ];
@@ -263,6 +265,7 @@ describe(".dockerignore", () => {
         "packages/jobs/tsconfig.run.json",
         "packages/core/scripts/seed.ts",
         "packages/core/scripts/admin-create.ts",
+        "scripts/package/bundle.mjs",
         "packages/core/scripts/_runtime.ts",
       ].filter((path) => isIgnored(path, rules())),
     ).toEqual([]);
@@ -457,8 +460,14 @@ describe("docker-compose.prod.yml", () => {
       expect((service(name)["healthcheck"] as Service)?.["test"], name).toBeDefined();
     }
     expect(service("migrate")["restart"]).toBe("no");
-    expect(flat(service("migrate")["command"])).toMatch(/migrate deploy/);
-    expect(flat(service("migrate")["command"])).toMatch(/scripts\/seed\.ts/);
+    expect(flat(service("migrate")["command"])).toContain("/app/dist/migrate.sh");
+    // pasul rulează, în ordine: migrările, drepturile utilizatorului aplicației, seed-ul de bază
+    const steps = ["migrate deploy", "/app/dist/cli/db-roles.mjs", "/app/dist/cli/seed.mjs"].map(
+      (step) => MIGRATE_SCRIPT.indexOf(step),
+    );
+    expect(Math.min(...steps)).toBeGreaterThan(0);
+    expect(steps).toEqual([...steps].sort((a, b) => a - b));
+    expect(MIGRATE_SCRIPT).toContain("set -eu");
     expect((service("migrate")["depends_on"] as Record<string, Service>)["postgres"]).toEqual({
       condition: "service_healthy",
     });

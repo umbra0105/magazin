@@ -26,8 +26,11 @@ SAMPLER=$!
 
 (cd packages/db && node node_modules/prisma/build/index.js migrate deploy >/dev/null)
 node --import tsx packages/core/scripts/seed.ts >/dev/null
-# fără lint (îl face CI-ul): build-ul cere mai puțină memorie pe server
-(cd apps/web && node node_modules/next/dist/bin/next build --no-lint)
+# fără lint (îl face CI-ul): build-ul cere mai puțină memorie
+# cel mult 2 nuclee: fiecare fir de compilare în plus cere memorie (cu 12 nuclee nu încape în 4 GB, Faza 21)
+CORES=()
+if command -v taskset >/dev/null 2>&1 && [ "$(nproc)" -gt 2 ]; then CORES=(taskset -c 0,1); fi
+(cd apps/web && "${CORES[@]}" node node_modules/next/dist/bin/next build --no-lint)
 
 # Paginile pre-randate cu baza de unică folosință (nume de magazin și meniuri implicite, adresa de build) se aruncă,
 # din copia `standalone`, pe care o primește imaginea (directorul trebuie să existe: altfel find se oprește cu eroare).

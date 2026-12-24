@@ -56,6 +56,7 @@ packages/*/scripts/*
 !packages/core/scripts/storage-init.ts
 !packages/core/scripts/rbac-revoke.ts
 !packages/core/scripts/system-record.ts
+!packages/core/scripts/db-roles.ts
 !packages/jobs/scripts/media-regenerate.ts
 # logica scripturilor `dev:*` și fixture-urile testelor
 packages/core/src/features/dev-flag.ts
@@ -71,6 +72,13 @@ scripts/backup.sh
 scripts/restore.sh
 scripts/update.sh
 scripts/release-pack.sh
+scripts/backup-daily.sh
+scripts/schedule-backups.sh
+scripts/prepare-server.sh
+# din scripts/package intră în imagine doar împachetarea (bundle.mjs); restul rulează pe calculatorul care face pachetul
+scripts/package/pc
+scripts/package/build-package.mjs
+scripts/package/verify-contents.mjs
 scripts/dev-update-probe.sh
 scripts/lib
 scripts/excel-csv-probe.ps1
