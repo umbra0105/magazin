@@ -1,10 +1,10 @@
 "use client";
 
 import { Button } from "@ecom/ui";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import "./globals.css";
 
-const m = getMessages().states.error;
+const m = getStoreMessages().states.error;
 
 /**
  * Ultima plasă: o eroare în layout-ul rădăcină (înlocuiește tot documentul, deci are propriul `<html>`). Fără baza de date,

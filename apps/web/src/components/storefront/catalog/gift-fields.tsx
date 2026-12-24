@@ -1,8 +1,8 @@
 "use client";
 
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 
-const m = getMessages().storefront.catalog.product.gift;
+const m = getStoreMessages().storefront.catalog.product.gift;
 
 export interface GiftDraft {
   recipientEmail: string;

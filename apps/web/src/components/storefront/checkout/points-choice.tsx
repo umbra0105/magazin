@@ -3,9 +3,9 @@
 import { StoreButton } from "@ecom/ui";
 import type { CheckoutLoyaltyDto } from "@/lib/checkout-dto";
 import { snapPoints } from "@/lib/snap-points";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 
-const m = getMessages().storefront.checkout.loyalty;
+const m = getStoreMessages().storefront.checkout.loyalty;
 
 /** «Ai N puncte (N lei). Folosește-le?» Suma de plată o calculează mereu serverul; aici se alege doar numărul de puncte. */
 export function PointsChoice(props: {

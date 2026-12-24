@@ -5,11 +5,11 @@ import Link from "@/components/store-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef } from "react";
 import { cn, storeButtonVariants } from "@ecom/ui";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { CartLive, CartPanel } from "./cart-panel";
 import { closeDrawer, loadCartCount, openDrawer, useCartState } from "./cart-store";
 
-const m = getMessages().storefront.cart;
+const m = getStoreMessages().storefront.cart;
 
 /**
  * Coșul din header: butonul cu insigna numărului de linii și sertarul (dialog nativ modal, din dreapta: focusul rămâne în panou,

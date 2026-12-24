@@ -3,10 +3,10 @@
 import { useState, useTransition } from "react";
 import { storeButtonVariants } from "@ecom/ui";
 import { payByLinkAction } from "@/app/(storefront)/comanda/plata/actions";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().storefront.cardPayment;
+const m = getStoreMessages().storefront.cardPayment;
 
 /** «Plătește cu cardul» din linkul de reîncercare: pornește o tentativă nouă și duce clientul la procesator. */
 export function PayByLinkButton({ token }: { token: string }) {

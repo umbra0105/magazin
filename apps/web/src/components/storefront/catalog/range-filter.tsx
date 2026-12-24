@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useState } from "react";
 import { formatEditableNumber, formatNumber, parseEditableNumber } from "@/lib/format-number";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 
-const m = getMessages().storefront.catalog.filters;
+const m = getStoreMessages().storefront.catalog.filters;
 
 /**
  * Filtrul pe interval numeric (debit, putere, volum piscină). Fără JavaScript sunt două câmpuri numerice, `min_<cod>` și

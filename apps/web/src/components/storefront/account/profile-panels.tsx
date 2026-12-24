@@ -9,11 +9,11 @@ import {
   updateProfileAction,
 } from "@/app/(storefront)/cont/actions";
 import { authPost } from "@/lib/auth-client";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 import { FIELD, Field } from "../checkout/fields";
 
-const m = getMessages().account.profile;
+const m = getStoreMessages().account.profile;
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -65,7 +65,7 @@ export function ProfilePanel({
     try {
       const result = await updateProfileAction({ name: nameValue, phone: phoneValue });
       setMessage(
-        result.ok ? m.saved : (getMessages().account.errors[result.code] ?? m.nameInvalid),
+        result.ok ? m.saved : (getStoreMessages().account.errors[result.code] ?? m.nameInvalid),
       );
       if (result.ok) router.refresh();
     } finally {
@@ -163,7 +163,7 @@ export function PasswordPanel({ minLength }: { minLength: number }) {
         setMessage(
           // prea multe parole greșite: se spune cât de așteptat, nu «încearcă din nou»
           result.status === 429
-            ? getMessages().auth.common.rateLimited(result.retryAfterSeconds)
+            ? getStoreMessages().auth.common.rateLimited(result.retryAfterSeconds)
             : result.status === 400 || result.status === 401
               ? m.passwordWrong
               : m.passwordFailed,
@@ -384,7 +384,7 @@ export function DeletePanel() {
         onClose={() => setOpen(false)}
         title={m.deleteTitle}
         description={m.deleteConfirmText}
-        closeLabel={getMessages().account.common.close}
+        closeLabel={getStoreMessages().account.common.close}
       >
         <form noValidate onSubmit={confirm} className="flex flex-col gap-4" data-delete-form>
           <Field id={`${base}-password`} label={m.deletePassword}>

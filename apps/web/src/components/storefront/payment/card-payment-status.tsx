@@ -8,10 +8,10 @@ import {
   retryCardPaymentAction,
 } from "@/app/(storefront)/comanda/plata/actions";
 import type { PaymentStateDto } from "@/lib/card-payment-view";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().storefront.cardPayment;
+const m = getStoreMessages().storefront.cardPayment;
 
 const POLL_MS = 3000;
 /** Cel mult 200 de interogări (aproximativ 10 minute); apoi pagina rămâne cu ultima stare, iar «Reîncearcă» e disponibil. */

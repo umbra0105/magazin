@@ -4,9 +4,9 @@ import Link from "@/components/store-link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { StoreButton } from "@ecom/ui";
 import { FIELD, Field, TEXTAREA } from "@/components/storefront/checkout/fields";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 
-const m = getMessages().storefront.contact;
+const m = getStoreMessages().storefront.contact;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type Errors = Partial<

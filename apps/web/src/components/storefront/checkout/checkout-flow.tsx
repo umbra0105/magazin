@@ -19,7 +19,7 @@ import {
   contactErrors,
   type FieldErrors,
 } from "@/lib/checkout-validation";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { FIELD, Field, TEXTAREA } from "./fields";
 import { PointsChoice } from "./points-choice";
 import { applyCoupon, removeCoupon } from "../cart/cart-store";
@@ -28,10 +28,10 @@ import { VoucherChoice } from "./voucher-choice";
 import { navigateTo } from "@/lib/sensitive-path";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().storefront.checkout;
-const ms = getMessages().storefront.searchSelect;
-const md = getMessages().digital.checkout;
-const mn = getMessages().newsletter.checkout;
+const m = getStoreMessages().storefront.checkout;
+const ms = getStoreMessages().storefront.searchSelect;
+const md = getStoreMessages().digital.checkout;
+const mn = getStoreMessages().newsletter.checkout;
 
 type StepId = "contact" | "delivery" | "shipping" | "billing" | "payment" | "review";
 const PHYSICAL_STEPS: StepId[] = [

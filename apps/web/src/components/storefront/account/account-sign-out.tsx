@@ -4,11 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { StoreButton } from "@ecom/ui";
 import { authPost } from "@/lib/auth-client";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { navigateTo } from "@/lib/sensitive-path";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().account.nav;
+const m = getStoreMessages().account.nav;
 
 /** Deconectarea din contul clientului (vitrina): aceeași rută de autentificare ca în rest, cu butonul vitrinei. */
 export function AccountSignOut() {

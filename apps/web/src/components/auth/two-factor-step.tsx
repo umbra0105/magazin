@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { Button, Input, Label } from "@ecom/ui";
 import { authErrorMessage, authPost, type AuthResult } from "@/lib/auth-client";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 import { FormAlert } from "./form-alert";
 
-const m = getMessages().auth.twoFactor;
+const m = getStoreMessages().auth.twoFactor;
 
 type Failure = Extract<AuthResult, { ok: false }>;
 
@@ -25,7 +25,7 @@ export function twoFactorErrorMessage(result: Failure): string {
     case "ACCOUNT_TEMPORARILY_LOCKED":
       return m.expired;
     default:
-      return authErrorMessage(result, "login", getMessages().auth);
+      return authErrorMessage(result, "login", getStoreMessages().auth);
   }
 }
 
@@ -116,7 +116,7 @@ export function TwoFactorStep({
           <span>{m.trust}</span>
         </label>
         <Button type="submit" disabled={pending}>
-          {pending ? getMessages().auth.common.submitting : m.submit}
+          {pending ? getStoreMessages().auth.common.submitting : m.submit}
         </Button>
         <div className="flex flex-col gap-2">
           <Button

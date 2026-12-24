@@ -10,13 +10,13 @@ import { Button, Input, PasswordInput } from "@ecom/ui";
 import { mergeGuestCartAction } from "@/app/(storefront)/cos/actions";
 import { resetCart } from "@/components/storefront/cart/cart-store";
 import { authErrorMessage, authPost } from "@/lib/auth-client";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { AuthField, describedBy } from "./auth-field";
 import { FormAlert } from "./form-alert";
 import { navigateTo } from "@/lib/sensitive-path";
 import { UntilActive } from "@/components/until-active";
 
-const m = getMessages().auth;
+const m = getStoreMessages().auth;
 const MAX_PASSWORD = 128;
 
 export function RegisterForm({

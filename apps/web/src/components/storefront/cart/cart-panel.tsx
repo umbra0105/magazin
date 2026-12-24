@@ -5,7 +5,7 @@ import Link from "@/components/store-link";
 import { useEffect } from "react";
 import { EnergyLabel, StoreButton, StoreImage, StorePill, cn, storeButtonVariants } from "@ecom/ui";
 import type { CartDto, CartIssueDto, CartLineDto } from "@/lib/cart-dto";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { CouponField } from "./coupon-field";
 import {
   acknowledgePrice,
@@ -19,7 +19,7 @@ import {
 } from "./cart-store";
 import { QuantityStepper } from "./steps-stepper";
 
-const m = getMessages().storefront.cart;
+const m = getStoreMessages().storefront.cart;
 
 /** Regiunea `aria-live` a coșului: anunță rezultatul fiecărei acțiuni (adăugat, actualizat, motivul unui refuz). Un singur exemplar pe pagină. */
 export function CartLive() {

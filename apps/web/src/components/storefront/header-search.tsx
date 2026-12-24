@@ -3,9 +3,9 @@
 import { Search } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { STORE_SEARCH_FIELD, StoreImage, cn } from "@ecom/ui";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 
-const m = getMessages().storefront.header;
+const m = getStoreMessages().storefront.header;
 
 interface Suggestions {
   products: {

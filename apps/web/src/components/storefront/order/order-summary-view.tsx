@@ -5,9 +5,9 @@ import Link from "@/components/store-link";
 import { StorePill, storeButtonVariants } from "@ecom/ui";
 import { formatDateTime } from "@/lib/format-date";
 import { formatStoreMoney } from "@/lib/money-input";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 
-const m = getMessages().storefront.order;
+const m = getStoreMessages().storefront.order;
 
 /**
  * Rezumatul unei comenzi pentru client (pagina de confirmare și urmărirea): stările, liniile, sumele și livrarea. Fără strada,
@@ -151,7 +151,7 @@ export function OrderSummaryView({
 
       {order.giftVoucherOnly || order.lines.some((line) => line.isGiftVoucher) ? (
         <p className="text-sm" data-gift-voucher-note>
-          {getMessages().storefront.checkout.voucher.accessNote}
+          {getStoreMessages().storefront.checkout.voucher.accessNote}
         </p>
       ) : null}
 
@@ -183,13 +183,15 @@ export function OrderSummaryView({
         </ul>
         <dl className="mt-3 flex flex-col gap-1.5 border-t border-line-subtle pt-3 text-sm">
           <div className="flex justify-between gap-4">
-            <dt className="text-ink-secondary">{getMessages().storefront.checkout.products}</dt>
+            <dt className="text-ink-secondary">
+              {getStoreMessages().storefront.checkout.products}
+            </dt>
             <dd className="tabular-nums">{money(order.totals.subtotalMinor)}</dd>
           </div>
           {order.coupon && order.coupon.discountMinor > 0 ? (
             <div className="flex justify-between gap-4" data-order-coupon>
               <dt className="min-w-0 break-words text-ink-secondary">
-                {getMessages().storefront.coupon.discountLine(order.coupon.code)}
+                {getStoreMessages().storefront.coupon.discountLine(order.coupon.code)}
               </dt>
               <dd className="shrink-0 tabular-nums">−{money(order.coupon.discountMinor)}</dd>
             </div>
@@ -197,7 +199,7 @@ export function OrderSummaryView({
           {(order.totals.discountMinor ?? 0) - (order.coupon?.discountMinor ?? 0) > 0 ? (
             <div className="flex justify-between gap-4" data-order-points-discount>
               <dt className="text-ink-secondary">
-                {getMessages().storefront.checkout.loyalty.discount}
+                {getStoreMessages().storefront.checkout.loyalty.discount}
               </dt>
               <dd className="tabular-nums">
                 −{money((order.totals.discountMinor ?? 0) - (order.coupon?.discountMinor ?? 0))}
@@ -206,7 +208,7 @@ export function OrderSummaryView({
           ) : null}
           {order.coupon && order.coupon.shippingDiscountMinor > 0 ? (
             <p className="break-words text-ink-secondary" data-order-coupon-shipping>
-              {getMessages().storefront.coupon.shippingCoveredBy(
+              {getStoreMessages().storefront.coupon.shippingCoveredBy(
                 order.coupon.code,
                 money(order.coupon.shippingDiscountMinor),
               )}
@@ -214,17 +216,21 @@ export function OrderSummaryView({
           ) : null}
           {digitalOnly ? null : (
             <div className="flex justify-between gap-4">
-              <dt className="text-ink-secondary">{getMessages().storefront.checkout.shipping}</dt>
+              <dt className="text-ink-secondary">
+                {getStoreMessages().storefront.checkout.shipping}
+              </dt>
               <dd className="tabular-nums">
                 {order.totals.shippingMinor === 0
-                  ? getMessages().storefront.checkout.free
+                  ? getStoreMessages().storefront.checkout.free
                   : money(order.totals.shippingMinor)}
               </dd>
             </div>
           )}
           {order.totals.codFeeMinor > 0 ? (
             <div className="flex justify-between gap-4">
-              <dt className="text-ink-secondary">{getMessages().storefront.checkout.codFee}</dt>
+              <dt className="text-ink-secondary">
+                {getStoreMessages().storefront.checkout.codFee}
+              </dt>
               <dd className="tabular-nums">{money(order.totals.codFeeMinor)}</dd>
             </div>
           ) : null}
@@ -235,18 +241,18 @@ export function OrderSummaryView({
             </dd>
           </div>
           <div className="text-right text-ink-secondary tabular-nums">
-            {getMessages().storefront.checkout.vatIncluded(money(order.totals.taxMinor))}
+            {getStoreMessages().storefront.checkout.vatIncluded(money(order.totals.taxMinor))}
           </div>
           {order.voucher ? (
             <div className="flex flex-col gap-1.5" data-order-voucher>
               <div className="flex justify-between gap-4">
                 <dt className="text-ink-secondary">
-                  {getMessages().storefront.checkout.voucher.line(order.voucher.lastFour)}
+                  {getStoreMessages().storefront.checkout.voucher.line(order.voucher.lastFour)}
                 </dt>
                 <dd className="tabular-nums">−{money(order.voucher.amountMinor)}</dd>
               </div>
               <div className="flex justify-between gap-4 text-base font-semibold">
-                <dt>{getMessages().storefront.checkout.voucher.payable}</dt>
+                <dt>{getStoreMessages().storefront.checkout.voucher.payable}</dt>
                 <dd className="tabular-nums" data-order-payable>
                   {money(order.voucher.payableMinor)}
                 </dd>

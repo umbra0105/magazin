@@ -7,12 +7,12 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button, Input } from "@ecom/ui";
 import { authErrorMessage, authPost, type AuthContext } from "@/lib/auth-client";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 import { AuthField, describedBy } from "./auth-field";
 import { FormAlert } from "./form-alert";
 
-const m = getMessages().auth;
+const m = getStoreMessages().auth;
 
 /**
  * Formular cu un singur câmp (email), folosit la „am uitat parola” și la retrimiterea verificării.

@@ -9,12 +9,12 @@ import {
   saveAddressAction,
   setDefaultAddressAction,
 } from "@/app/(storefront)/cont/actions";
-import { getMessages } from "@/messages";
+import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 import { FIELD, Field } from "../checkout/fields";
 
-const m = getMessages().account.addresses;
-const ms = getMessages().storefront.searchSelect;
+const m = getStoreMessages().account.addresses;
+const ms = getStoreMessages().storefront.searchSelect;
 
 export interface AddressCardData {
   id: string;
@@ -185,7 +185,7 @@ export function AddressManager({
         router.refresh();
         return;
       }
-      setFormError(getMessages().account.errors[result.code] ?? m.errors.generic);
+      setFormError(getStoreMessages().account.errors[result.code] ?? m.errors.generic);
     } finally {
       setPending(false);
     }
@@ -298,7 +298,7 @@ export function AddressManager({
           open={draft !== null}
           onClose={() => setDraft(null)}
           title={draft?.id ? m.edit : m.add}
-          closeLabel={getMessages().account.common.close}
+          closeLabel={getStoreMessages().account.common.close}
           className="max-w-2xl"
         >
           {draft ? (
@@ -511,7 +511,7 @@ export function AddressManager({
           onClose={() => setRemoving(null)}
           title={m.removeTitle}
           description={m.removeText}
-          closeLabel={getMessages().account.common.close}
+          closeLabel={getStoreMessages().account.common.close}
         >
           <div className="flex flex-wrap justify-end gap-3">
             <StoreButton type="button" variant="secondary" onClick={() => setRemoving(null)}>

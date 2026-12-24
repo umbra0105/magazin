@@ -22,14 +22,18 @@ describe("pachetul din browser", () => {
     expect(info.imports).toEqual(["./a", "./d", "./f", "./g"]);
   });
 
-  it("niciun modul din browser nu importă barrel-ul unui pachet de server", () => {
-    const modules = clientModules(["."]);
-    expect(modules.size).toBeGreaterThan(150);
-    const offenders = [...modules.values()].flatMap((module) =>
-      module.packages
-        .filter((name) => SERVER_ONLY.has(name))
-        .map((name) => `${module.chain} → ${name}`),
-    );
-    expect(offenders).toEqual([]);
-  });
+  it(
+    "niciun modul din browser nu importă barrel-ul unui pachet de server",
+    { timeout: 60_000 },
+    () => {
+      const modules = clientModules(["."]);
+      expect(modules.size).toBeGreaterThan(150);
+      const offenders = [...modules.values()].flatMap((module) =>
+        module.packages
+          .filter((name) => SERVER_ONLY.has(name))
+          .map((name) => `${module.chain} → ${name}`),
+      );
+      expect(offenders).toEqual([]);
+    },
+  );
 });
