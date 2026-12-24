@@ -21,8 +21,8 @@ import { ProductUpdateGuard } from "./product-write";
  * Garanții (toate verificate de teste):
  * - **tipul vine din octeți**, nu din extensie sau `Content-Type`: PDF (`%PDF-` la început) sau
  *   PNG/JPEG/WebP (cu `file-type`, apoi re-codificate fără EXIF, ca la biblioteca media);
- * - **PDF cu conținut activ se refuză** (scripturi, lansări, fișiere atașate, acțiuni la deschidere, linkuri, trimiteri de
- *   formulare; vezi `pdf-active-content`), inclusiv din fluxurile de obiecte comprimate (`/ObjStm`); un flux pe care nu îl
+ * - **PDF cu conținut activ se refuză** (scripturi, lansări, fișiere atașate, acțiuni la deschidere, trimiteri de formulare,
+ *   linkuri spre altceva decât `http`, `https` sau `mailto`; vezi `pdf-active-content`), inclusiv din fluxurile de obiecte comprimate (`/ObjStm`); un flux pe care nu îl
  *   putem citi refuză fișierul. Nu e o sanitizare (rescrierea cu qpdf/ghostscript e datorie notată): PDF-ul se servește
  *   oricum doar ca descărcare (`attachment`, `nosniff`, CSP `sandbox`);
  * - **fără orfani:** la eroare după scrierea fișierului, fișierul se șterge; la ștergere/înlocuire,
@@ -243,7 +243,7 @@ export class ProductDocumentsService {
       if (markers.length > 0) {
         throw new DocumentError(
           "DOCUMENT_ACTIVE_CONTENT",
-          "PDF-ul conține elemente active (scripturi, fișiere atașate, acțiuni automate sau linkuri) ori părți care nu pot fi verificate și nu poate fi încărcat. " +
+          "PDF-ul conține elemente active (scripturi, formulare, fișiere atașate sau acțiuni automate), linkuri spre altceva decât adrese web sau de email ori părți care nu pot fi verificate și nu poate fi încărcat. " +
             "Deschide-l într-un cititor PDF, alege „Tipărește” → „Salvează ca PDF”, apoi încarcă fișierul nou.",
           { markers },
         );

@@ -263,7 +263,6 @@ describe("detecția PDF și a conținutului activ", () => {
     ["/OpenAction 9 0 R", "OpenAction"],
     ["/AA << /O 5 0 R >>", "AA"],
     ["/AA 7 0 R", "AA"],
-    ["/A << /S /URI /URI (https://exemplu.test/x) >>", "URI"],
     ["/A << /URI <68747470> >>", "URI"],
     ["/A << /S /SubmitForm /F (https://exemplu.test) >>", "SubmitForm"],
     ["/A << /S /GoToR /F (alt.pdf) >>", "GoToR"],
@@ -343,6 +342,100 @@ describe("detecția PDF și a conținutului activ", () => {
       pdf("/Type /ObjStm"),
     ];
     for (const file of cases) expect(findPdfActiveContent(file)).toContain("ObjStm");
+  });
+
+  const link = (value: string) => `/Annots [ << /Subtype /Link /A << /S /URI /URI ${value} >> >> ]`;
+  const hex = (text: string) => `<${Buffer.from(text, "latin1").toString("hex")}>`;
+  const utf16 = (text: string) =>
+    `<FEFF${[...text].map((c) => c.charCodeAt(0).toString(16).padStart(4, "0")).join("")}>`;
+
+  it.each([
+    "(https://exemplu.test/x)",
+    "(http://exemplu.test/pagina?a=1&b=2#c)",
+    "(HTTPS://EXEMPLU.TEST)",
+    "(mailto:contact@exemplu.test)",
+    "(https://exemplu.test/a_(b)_c)",
+    "(https://exemplu.test/a\\(1\\))",
+    "(\\150ttps://exemplu.test)",
+    "(https://exemplu.test/foarte\\\n-lung)",
+    hex("https://exemplu.test/x"),
+    utf16("https://exemplu.test/x"),
+  ])("un link obișnuit dintr-un PDF trece: %s", (value) => {
+    expect(findPdfActiveContent(pdf(link(value)))).toEqual([]);
+  });
+
+  it("un link obișnuit trece și ca referință indirectă sau într-un flux de obiecte comprimat", () => {
+    const indirect = Buffer.from(
+      "%PDF-1.7\n1 0 obj\n<< /A << /S /URI /URI 4 0 R >> >>\nendobj\n4 0 obj\n(https://exemplu.test)\nendobj\n%%EOF\n",
+      "latin1",
+    );
+    expect(findPdfActiveContent(indirect)).toEqual([]);
+    expect(findPdfActiveContent(objStmPdf(["<< /S /URI /URI (https://exemplu.test) >>"]))).toEqual(
+      [],
+    );
+    expect(
+      findPdfActiveContent(
+        objStmPdf(["<< /S /URI /URI 11 0 R >>", "(mailto:contact@exemplu.test)"]),
+      ),
+    ).toEqual([]);
+  });
+
+  it.each([
+    "(javascript:alert\\(1\\))",
+    "(JaVaScRiPt:void\\(0\\))",
+    "(  javascript:x)",
+    "(java\\nscript:x)",
+    "(\\152avascript:x)",
+    hex("javascript:x"),
+    utf16("javascript:x"),
+    "(data:text/html,x)",
+    "(file:///C:/x.exe)",
+    "(vbscript:x)",
+    "(ftp://exemplu.test)",
+    "(smb://server/share)",
+    "(alt.pdf)",
+    "(javascript:open\\('https://exemplu.test'\\))",
+    "(alt.pdf?next=mailto:contact@exemplu.test)",
+    "(//server/share)",
+    "(\\\\\\\\server\\\\share)",
+    "()",
+    "(https:fără închidere",
+    "<6874zz>",
+    "9 0 R",
+  ])("un link spre altceva decât http, https sau mailto e refuzat: %s", (value) => {
+    expect(findPdfActiveContent(pdf(link(value))), value).toContain("URI");
+  });
+
+  it("schema rea e văzută și cu nume ofuscat, indirect, în flux comprimat sau într-o definiție repetată", () => {
+    expect(findPdfActiveContent(pdf("/S /URI /U#52I (javascript:x)"))).toContain("URI");
+    expect(findPdfActiveContent(objStmPdf(["<< /S /URI /URI (javascript:x) >>"]))).toContain("URI");
+    expect(
+      findPdfActiveContent(objStmPdf(["<< /S /URI /URI 11 0 R >>", "(javascript:x)"])),
+    ).toContain("URI");
+    // o actualizare incrementală redefinește obiectul: se verifică toate definițiile
+    const redefined = Buffer.from(
+      "%PDF-1.7\n1 0 obj\n<< /S /URI /URI 4 0 R >>\nendobj\n4 0 obj\n(https://exemplu.test)\nendobj\n4 0 obj\n(javascript:x)\nendobj\n%%EOF\n",
+      "latin1",
+    );
+    expect(findPdfActiveContent(redefined)).toContain("URI");
+    const reopened = Buffer.from(
+      "%PDF-1.7\n1 0 obj\n<< /Type /Catalog /OpenAction 4 0 R >>\nendobj\n4 0 obj\n[ 3 0 R /Fit ]\nendobj\n4 0 obj\n<< /S /Named /N /Print >>\nendobj\n%%EOF\n",
+      "latin1",
+    );
+    expect(findPdfActiveContent(reopened)).toContain("OpenAction");
+  });
+
+  it("un link nu deschide ușa: acțiunile automate, scripturile și legăturile spre alte fișiere rămân refuzate", () => {
+    for (const [extra, marker] of [
+      ["/OpenAction << /S /URI /URI (https://exemplu.test) >>", "OpenAction"],
+      ["/AA << /O << /S /URI /URI (https://exemplu.test) >> >>", "AA"],
+      [`${link("(https://exemplu.test)")} /Next << /S /JavaScript /JS (x) >>`, "JavaScript"],
+      ["/A << /S /GoToE /F (alt.pdf) >>", "GoToE"],
+      ["/A << /S /SubmitForm /F (https://exemplu.test) >>", "SubmitForm"],
+      ["/A << /S /Launch /F (https://exemplu.test) >>", "Launch"],
+    ] as const) {
+      expect(findPdfActiveContent(pdf(extra)), extra).toContain(marker);
+    }
   });
 
   it("C-26: un flux de obiecte necomprimat e citit ca atare", () => {
