@@ -120,7 +120,7 @@ wait_healthy postgres redis || fail "Postgres sau Redis nu au devenit «healthy�
 info "Refac baza de date din copie (se creează o bază nouă, nu se modifică constrângerile existente)..."
 compose exec -T postgres psql -U ecom -d postgres -v ON_ERROR_STOP=1 -q -c 'DROP DATABASE IF EXISTS ecom WITH (FORCE)'
 compose exec -T postgres psql -U ecom -d postgres -v ON_ERROR_STOP=1 -q -c 'CREATE DATABASE ecom OWNER ecom'
-compose exec -T postgres pg_restore -U ecom -d ecom --no-owner --exit-on-error <"$WORK/db.dump"
+compose exec -T postgres pg_restore -U ecom -d ecom --no-owner --no-privileges --exit-on-error <"$WORK/db.dump"
 
 info "Refac fișierele (volumul /app/storage)..."
 compose run --rm --no-deps -T app sh -c 'find /app/storage -mindepth 1 -delete && tar -C /app/storage -xf -' <"$WORK/storage.tar"

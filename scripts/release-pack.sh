@@ -71,9 +71,12 @@ for image in "$PREFIX-app:current" "$PREFIX-worker:current"; do
   docker image inspect "$image" >/dev/null 2>&1 || fail "Lipsește imaginea $image. Construiește-o întâi: docker compose -p $PROJECT -f docker/docker-compose.prod.yml --env-file docker/.env build app worker (vezi docs/package/BUILD-MEMORIE.md)."
 done
 
-# versiunea din imagini: worker-ul are sursa; aplicația are manifestul de integritate generat la construire
-WORKER_VERSION="$(docker run --rm --entrypoint cat "$PREFIX-worker:current" /app/packages/config/src/version.ts 2>/dev/null | sed -n 's/.*APP_VERSION = "\([^"]*\)";.*/\1/p' | head -n 1)"
-APP_IMAGE_VERSION="$(docker run --rm --entrypoint cat "$PREFIX-app:current" /app/integrity.json 2>/dev/null | sed -n 's/^ *"appVersion": *"\([^"]*\)",\{0,1\} *$/\1/p' | head -n 1)"
+# versiunea din imagini: din manifestul de integritate generat la construire (ambele imagini îl au)
+image_version() {
+  docker run --rm --entrypoint cat "$1" /app/integrity.json 2>/dev/null | sed -n 's/^ *"appVersion": *"\([^"]*\)",\{0,1\} *$/\1/p' | head -n 1
+}
+WORKER_VERSION="$(image_version "$PREFIX-worker:current")"
+APP_IMAGE_VERSION="$(image_version "$PREFIX-app:current")"
 [ "$WORKER_VERSION" = "$VERSION" ] || fail "Imaginea worker-ului are versiunea «${WORKER_VERSION:-necunoscută}», nu $VERSION. Reconstruiește imaginile din codul curent."
 [ "$APP_IMAGE_VERSION" = "$VERSION" ] || fail "Imaginea aplicației are versiunea «${APP_IMAGE_VERSION:-necunoscută}», nu $VERSION. Reconstruiește imaginile din codul curent."
 
@@ -83,7 +86,7 @@ mkdir -p "$OUT"
 docker tag "$PREFIX-app:current" "ecom-app:$VERSION"
 docker tag "$PREFIX-worker:current" "ecom-worker:$VERSION"
 info "Export imaginile (poate dura și cere spațiu pe disc)..."
-docker save "ecom-app:$VERSION" "ecom-worker:$VERSION" -o "$WORK/images.tar"
+docker save "ecom-app:$VERSION" "ecom-worker:$VERSION" >"$WORK/images.tar"
 [ -s "$WORK/images.tar" ] || fail "docker save nu a produs imaginile."
 IMAGES_SHA="$(sha256_of "$WORK/images.tar")"
 {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Instalarea pachetului de producție pe un server cu Docker: generează secretele LOCAL, scrie docker/.env, construiește
-# imaginile, pornește stiva (baza de date, Redis, aplicația, worker-ul și, implicit, Caddy), rulează migrările și seed-ul și
+# Instalarea pachetului de producție pe un server cu Docker: generează secretele LOCAL, scrie docker/.env, încarcă imaginile
+# din folderul pachetului (images/; în depozit, fără arhivă, le construiește), pornește stiva (baza de date, Redis, aplicația, worker-ul și, implicit, Caddy), rulează migrările și seed-ul și
 # setează `auth.trustedProxyHops = 1`. Contul Owner și datele magazinului le faci în asistentul din browser, la /install, cu
 # codul de instalare afișat la sfârșit.
 set -euo pipefail
@@ -18,7 +18,9 @@ Folosire: scripts/install.sh [opțiuni]
   --project NUME           numele proiectului Compose (implicit «ecom»)
   --env-file CALE          fișierul .env (implicit docker/.env)
   --compose-file CALE      un fișier Compose în plus (probe locale); se poate repeta
-  --skip-build             nu construiește imaginile: le folosește pe cele deja construite sau încărcate (docker load)
+  --skip-build             nu construiește și nu încarcă imaginile: le folosește pe cele deja existente
+  --images FIȘIER          arhiva cu imaginile (implicit images/ecom-release-<versiune>.tar.gz din folderul pachetului)
+  --no-schedule            nu programează copia de siguranță zilnică
   --with-owner             creează contul Owner aici, în terminal (asistentul /install nu se mai deschide după aceea)
   --skip-owner             fără efect: păstrat pentru comenzile vechi (contul nu se mai cere implicit)
   --write-env-only         doar scrie fișierul .env cu secretele generate și iese (de exemplu pentru un panou)
@@ -39,6 +41,8 @@ WITH_OWNER=0
 SKIP_BUILD=0
 WRITE_ENV_ONLY=0
 CHECK_ONLY=0
+IMAGES=""
+SCHEDULE=1
 
 while [ $# -gt 0 ]; do
   if common_option "$@"; then
@@ -61,6 +65,12 @@ while [ $# -gt 0 ]; do
     --with-owner) WITH_OWNER=1; shift ;;
     --skip-owner) shift ;;
     --skip-build) SKIP_BUILD=1; shift ;;
+    --images)
+      [ $# -ge 2 ] || fail "--images cere o valoare"
+      IMAGES="$2"
+      shift 2
+      ;;
+    --no-schedule) SCHEDULE=0; shift ;;
     --write-env-only) WRITE_ENV_ONLY=1; shift ;;
     --check-only) CHECK_ONLY=1; shift ;;
     --help | -h)
@@ -117,18 +127,21 @@ write_env() {
   elif [ -n "$EMAIL" ]; then
     global="email $EMAIL"
   fi
-  local APP_KEY POSTGRES_PASSWORD REDIS_PASSWORD INSTALL_CODE
+  local APP_KEY POSTGRES_PASSWORD APP_DB_PASSWORD REDIS_PASSWORD INSTALL_CODE
   APP_KEY="$(openssl rand -base64 32)"
   POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+  APP_DB_PASSWORD="$(openssl rand -hex 24)"
   REDIS_PASSWORD="$(openssl rand -hex 24)"
   INSTALL_CODE="$(openssl rand -hex 24)"
   umask 077
+  mkdir -p "$(dirname "$ENV_FILE")"
   : >"$ENV_FILE"
   printf '# Generat de scripts/install.sh. Conține secrete: nu îl comite și nu îl trimite nimănui.\n' >>"$ENV_FILE"
   printf '# APP_KEY: fără ea, credențialele criptate din bază devin ilizibile. Păstreaz-o și într-un manager de parole.\n' >>"$ENV_FILE"
   printf 'APP_URL=%s\n' "$APP_URL" >>"$ENV_FILE"
   printf 'APP_KEY=%s\n' "$APP_KEY" >>"$ENV_FILE"
   printf 'POSTGRES_PASSWORD=%s\n' "$POSTGRES_PASSWORD" >>"$ENV_FILE"
+  printf 'APP_DB_PASSWORD=%s\n' "$APP_DB_PASSWORD" >>"$ENV_FILE"
   printf 'REDIS_PASSWORD=%s\n' "$REDIS_PASSWORD" >>"$ENV_FILE"
   printf 'INSTALL_CODE=%s\n' "$INSTALL_CODE" >>"$ENV_FILE"
   printf 'SENTRY_DSN=\n' >>"$ENV_FILE"
@@ -139,6 +152,24 @@ write_env() {
   info "Am scris $ENV_FILE (doar tu îl poți citi; secretele nu se afișează)."
 }
 
+# Imaginile din pachet (dacă există) sau, într-o clonă a depozitului, construite aici
+package_archive() {
+  local found=()
+  shopt -s nullglob
+  found=("$ROOT"/images/ecom-release-*.tar.gz)
+  shopt -u nullglob
+  [ "${#found[@]}" -le 1 ] || fail "În $ROOT/images sunt mai multe arhive de imagini. Păstrează una sau dă --images."
+  printf '%s' "${found[0]:-}"
+}
+if [ "$WRITE_ENV_ONLY" -eq 0 ] && [ "$SKIP_BUILD" -eq 0 ]; then
+  [ -n "$IMAGES" ] || IMAGES="$(package_archive)"
+  if [ -n "$IMAGES" ]; then
+    [ -f "$IMAGES" ] || fail "Arhiva de imagini nu există: $IMAGES"
+  elif [ ! -f "$ROOT/Dockerfile" ]; then
+    fail "Nu găsesc imaginile: în $ROOT/images trebuie să fie arhiva ecom-release-<versiune>.tar.gz din pachet (copiază folderul întreg)."
+  fi
+fi
+
 write_env
 if [ "$WRITE_ENV_ONLY" -eq 1 ]; then
   info "Copiază APP_KEY din acest fișier într-un manager de parole, separat de copiile de siguranță."
@@ -147,7 +178,14 @@ if [ "$WRITE_ENV_ONLY" -eq 1 ]; then
 fi
 
 require_docker
-if [ "$SKIP_BUILD" -eq 0 ]; then
+if [ "$SKIP_BUILD" -eq 0 ] && [ -n "$IMAGES" ]; then
+  info "Încarc imaginile din $IMAGES (poate dura câteva minute)..."
+  WORK="$(mktemp -d)"
+  trap 'rm -rf "$WORK"' EXIT
+  load_release "$IMAGES" "$WORK"
+  rm -rf "$WORK"
+  info "Am încărcat versiunea $LOADED_VERSION."
+elif [ "$SKIP_BUILD" -eq 0 ]; then
   info "Construiesc imaginile (pe un server mic poate dura și poate cere swap; vezi docs/package/BUILD-MEMORIE.md)..."
   compose build app
   compose build worker
@@ -164,11 +202,15 @@ info "Am setat auth.trustedProxyHops = 1 (adresa clientului se citește din ante
 if [ "$WITH_OWNER" -eq 1 ]; then
   if [ -t 0 ]; then
     info "Creez contul Owner. Scrie emailul, numele și parola când ți se cer (parola nu se vede)."
-    compose run --rm migrate node --import tsx /app/packages/core/scripts/admin-create.ts || info "Contul Owner nu s-a creat (există deja unul?). Îl poți crea oricând cu aceeași comandă."
+    compose run --rm migrate node /app/dist/cli/admin-create.mjs || info "Contul Owner nu s-a creat (există deja unul?). Îl poți crea oricând cu aceeași comandă."
   else
     info "Nu e un terminal interactiv: creează contul Owner cu comanda de mai jos, într-un terminal:"
-    info "  docker compose -p $PROJECT -f docker/docker-compose.prod.yml --env-file $ENV_FILE run --rm migrate node --import tsx /app/packages/core/scripts/admin-create.ts"
+    info "  docker compose -p $PROJECT -f docker/docker-compose.prod.yml --env-file $ENV_FILE run --rm migrate node /app/dist/cli/admin-create.mjs"
   fi
+fi
+
+if [ "$SCHEDULE" -eq 1 ]; then
+  bash "$ROOT/scripts/schedule-backups.sh" --project "$PROJECT" --env-file "$ENV_FILE" || info "Atenție: copia zilnică nu s-a programat. Rulează mai târziu: ./scripts/schedule-backups.sh"
 fi
 
 info ""

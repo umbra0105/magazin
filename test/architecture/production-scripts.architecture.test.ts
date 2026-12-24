@@ -35,6 +35,9 @@ const SCRIPTS = [
   "scripts/restore.sh",
   "scripts/update.sh",
   "scripts/release-pack.sh",
+  "scripts/backup-daily.sh",
+  "scripts/schedule-backups.sh",
+  "scripts/prepare-server.sh",
 ];
 
 describe("scripturile pachetului există și au ajutor", () => {
@@ -211,7 +214,7 @@ describe("install.sh: secretele și fișierul .env", () => {
   it("instalarea setează auth.trustedProxyHops = 1; contul Owner se cere doar la --with-owner (altfel îl creează asistentul)", () => {
     const source = read("scripts/install.sh");
     expect(source).toMatch(/values \('auth\.trustedProxyHops', 'auth', '1'::jsonb/);
-    expect(source).toMatch(/admin-create\.ts/);
+    expect(source).toMatch(/node \/app\/dist\/cli\/admin-create\.mjs/);
     expect(source).toMatch(/WITH_OWNER=0/);
     expect(source).toMatch(/--with-owner\) WITH_OWNER=1/);
     expect(source).toMatch(/if \[ "\$WITH_OWNER" -eq 1 \]; then\s+if \[ -t 0 \]/);
