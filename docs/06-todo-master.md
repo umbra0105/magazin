@@ -879,8 +879,8 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 **Blocul B — magazin și admin**
 - [x] B1 «lei» în loc de «RON» în vitrină și emailuri (codul de monedă rămâne «RON» în plăți, facturi, feed, date structurate, GA4 și exporturi) _(dovedit: un singur helper de afișare, test de arhitectură pentru vitrină, testele de email și de coș actualizate; adminul și codurile rămân)_
-- [~] B2 Județ și localitate: liste cu căutare (accesibile, 390 px)
-- [ ] B3 Textele de admin nu mai ajung în JavaScript-ul vitrinei (măsurat înainte și după)
+- [x] B2 Județ și localitate: liste cu căutare (accesibile, 390 px) _(dovedit: checkout, agenda de adrese și oferta din admin; 5 teste pentru căutare, E2E la 390 px cu tastatura, E2E afectate 675 trecute)_
+- [~] B3 Textele de admin nu mai ajung în JavaScript-ul vitrinei (măsurat înainte și după)
 - [ ] B4 Trei coloane cu linkuri de poze în importul xlsx/csv
 - [ ] B5 «La comandă»: dovedit (ales pe produs, plată doar cu cardul sau prin transfer)
 - [ ] B6 Asigurarea coletului la AWB: bifă în admin, implicit oprită
@@ -895,7 +895,7 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 - [x] Limita de încercări de parolă dintr-o sesiune deja deschisă _(făcut în `reparatii`)_ (FINISAJE: 2FA «Configurează» și «Generează coduri noi»; C-42, `change-password`)
 - [ ] Istoricul de preț Omnibus (C-18, punctul din Faza 7)
-- [ ] Listele lungi de județ și localitate: cu căutare
+- [x] Listele lungi de județ și localitate: cu căutare _(făcut în `reparatii`, B2)_
 - [ ] Textele de admin ajunse în JavaScript-ul vitrinei
 - [x] «RON» afișat în loc de «lei» _(făcut în `reparatii`, B1)_
 - [ ] **Firma neplătitoare de TVA:** vitrina, factura și emailurile țin cont de bifa «Firmă plătitoare de TVA»

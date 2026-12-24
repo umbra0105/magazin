@@ -27,6 +27,7 @@ import {
   toPayment,
   type Account,
 } from "./support/card-flow";
+import { pickOption } from "./support/pick";
 
 /**
  * Capturile Fazei 11 pentru autorevizuire (docs/20 §7): ecranele noi de admin (lista de comenzi, detaliul, ofertele de plată, șabloanele
@@ -133,9 +134,8 @@ if (captureDir) {
     await adminPage.getByLabel("Email client").fill(email);
     await adminPage.getByLabel("Telefon").fill("0722 123 456");
     await adminPage.getByLabel("Nume complet").fill("Ion Popescu");
-    await adminPage.getByLabel("Județ").selectOption({ label: "Alba" });
-    await expect(adminPage.getByLabel("Localitate").locator("option")).not.toHaveCount(1);
-    await adminPage.getByLabel("Localitate").selectOption({ label: "Alba Iulia" });
+    await pickOption(adminPage.getByLabel("Județ"), "Alba");
+    await pickOption(adminPage.getByLabel("Localitate"), "Alba Iulia");
     await adminPage.getByLabel("Strada și numărul").fill("Str. Exemplu 1, bl. A");
     await adminPage.getByLabel("Cod poștal").fill("510005");
     await adminPage.locator("[data-offer-next]").click();

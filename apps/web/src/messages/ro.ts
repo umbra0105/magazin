@@ -3845,6 +3845,11 @@ export const ro = {
    * Componentele din `@ecom/ui` nu au text: primesc etichetele de aici.
    */
   storefront: {
+    searchSelect: {
+      options: "Opțiuni",
+      noResults: "Niciun rezultat.",
+      results: (count: number) => pluralRo(count, "rezultat", "rezultate", "de rezultate"),
+    },
     skipToContent: "Sari la conținut",
     /** Numele regiunii bara de anunț (cititoare de ecran). */
     announcementLabel: "Anunț",

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
 import type { CountyOption, LocalityOption, OfferPreview, OfferVariantOption } from "@ecom/core";
-import { Button, Input, Label, Select, buttonVariants } from "@ecom/ui";
+import { Button, Input, Label, buttonVariants, SearchSelect } from "@ecom/ui";
 import {
   createOfferAction,
   listOfferLocalitiesAction,
@@ -15,6 +15,7 @@ import { formatMoney } from "@/lib/money-input";
 import { getMessages } from "@/messages";
 
 const t = getMessages().admin.orders.offers;
+const ms = getMessages().storefront.searchSelect;
 
 export interface WizardLine {
   variantId: string;
@@ -298,12 +299,20 @@ export function OfferWizard({ counties, initialLocalities, initial, currency, lo
             />
           </Field>
           <Field id={`${base}-county`} label={t.wizard.county} error={errors["county"]}>
-            <Select
+            <SearchSelect
               id={`${base}-county`}
-              value={form.countyCode ?? ""}
+              value={form.countyCode === null ? "" : String(form.countyCode)}
               aria-invalid={errors["county"] ? true : undefined}
-              onChange={(e) => {
-                const code = e.target.value ? Number(e.target.value) : null;
+              placeholder={t.wizard.chooseCounty}
+              listLabel={ms.options}
+              noResultsText={ms.noResults}
+              resultsText={ms.results}
+              options={counties.map((county) => ({
+                value: String(county.code),
+                label: county.name,
+              }))}
+              onValueChange={(value) => {
+                const code = value ? Number(value) : null;
                 set({ countyCode: code, localityCode: null });
                 setLocalities([]);
                 if (code) {
@@ -312,31 +321,24 @@ export function OfferWizard({ counties, initialLocalities, initial, currency, lo
                   );
                 }
               }}
-            >
-              <option value="">{t.wizard.chooseCounty}</option>
-              {counties.map((county) => (
-                <option key={county.code} value={county.code}>
-                  {county.name}
-                </option>
-              ))}
-            </Select>
+            />
           </Field>
           <Field id={`${base}-locality`} label={t.wizard.locality} error={errors["locality"]}>
-            <Select
+            <SearchSelect
               id={`${base}-locality`}
-              value={form.localityCode ?? ""}
+              value={form.localityCode === null ? "" : String(form.localityCode)}
               aria-invalid={errors["locality"] ? true : undefined}
-              onChange={(e) =>
-                set({ localityCode: e.target.value ? Number(e.target.value) : null })
-              }
-            >
-              <option value="">{t.wizard.chooseLocality}</option>
-              {localities.map((locality) => (
-                <option key={locality.code} value={locality.code}>
-                  {locality.label}
-                </option>
-              ))}
-            </Select>
+              disabled={form.countyCode === null}
+              placeholder={t.wizard.chooseLocality}
+              listLabel={ms.options}
+              noResultsText={ms.noResults}
+              resultsText={ms.results}
+              options={localities.map((locality) => ({
+                value: String(locality.code),
+                label: locality.label,
+              }))}
+              onValueChange={(value) => set({ localityCode: value ? Number(value) : null })}
+            />
           </Field>
           <Field id={`${base}-street`} label={t.wizard.street} error={errors["street"]}>
             <Input

@@ -18,6 +18,7 @@ import {
 } from "../packages/core/test/e2e-support";
 import { addToCart, createAccount, login, step, type Account } from "./support/card-flow";
 import { waitForEmail } from "./support/mailpit";
+import { pickOption } from "./support/pick";
 
 /**
  * Livrare și AWB (Faza 12): transportul paletizat în checkout (preț fix per palet, doar paletizat la produs `pallet`, paletul în locul
@@ -87,11 +88,10 @@ async function toShipping(page: Page, product: E2eCartProduct, email: string) {
   const delivery = step(page, "delivery");
   await expect(delivery.getByLabel("Nume și prenume")).toBeVisible();
   await delivery.getByLabel("Nume și prenume").fill("Ion Popescu");
-  await delivery.getByLabel("Județ").selectOption({ label: "Alba" });
+  await pickOption(delivery.getByLabel("Județ"), "Alba");
   const locality = delivery.getByLabel("Localitate");
   await expect(locality).toBeEnabled();
-  await expect(locality.locator("option")).not.toHaveCount(1);
-  await locality.selectOption({ label: "Alba Iulia" });
+  await pickOption(locality, "Alba Iulia");
   await delivery.getByLabel("Strada, numărul, blocul, apartamentul").fill("Str. Exemplu 1, bl. A");
   await delivery.getByLabel("Cod poștal").fill("510005");
   await next(page, "delivery");

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { Dialog, StoreButton, StorePill } from "@ecom/ui";
+import { Dialog, SearchSelect, StoreButton, StorePill } from "@ecom/ui";
 import {
   getAccountLocalitiesAction,
   removeAddressAction,
@@ -14,6 +14,7 @@ import { UntilActive } from "@/components/until-active";
 import { FIELD, Field } from "../checkout/fields";
 
 const m = getMessages().account.addresses;
+const ms = getMessages().storefront.searchSelect;
 
 export interface AddressCardData {
   id: string;
@@ -351,39 +352,38 @@ export function AddressManager({
               </Field>
               <Field id={`${base}-county`} label={m.fields.county} error={errors["county"]}>
                 {(a) => (
-                  <select
+                  <SearchSelect
                     {...a}
+                    autoComplete="address-level1"
                     value={draft.countyCode}
-                    onChange={(e) => {
-                      patch({ countyCode: e.target.value, localityCode: "" });
-                      void loadLocalities(e.target.value);
+                    onValueChange={(code) => {
+                      patch({ countyCode: code, localityCode: "" });
+                      void loadLocalities(code);
                     }}
+                    options={counties.map((c) => ({ value: String(c.code), label: c.name }))}
+                    placeholder={m.fields.chooseCounty}
+                    listLabel={ms.options}
+                    noResultsText={ms.noResults}
+                    resultsText={ms.results}
                     className={FIELD}
-                  >
-                    <option value="">{m.fields.chooseCounty}</option>
-                    {counties.map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 )}
               </Field>
               <Field id={`${base}-locality`} label={m.fields.locality} error={errors["locality"]}>
                 {(a) => (
-                  <select
+                  <SearchSelect
                     {...a}
+                    autoComplete="address-level2"
                     value={draft.localityCode}
-                    onChange={(e) => patch({ localityCode: e.target.value })}
+                    disabled={draft.countyCode === ""}
+                    onValueChange={(code) => patch({ localityCode: code })}
+                    options={localities.map((l) => ({ value: String(l.code), label: l.label }))}
+                    placeholder={m.fields.chooseLocality}
+                    listLabel={ms.options}
+                    noResultsText={ms.noResults}
+                    resultsText={ms.results}
                     className={FIELD}
-                  >
-                    <option value="">{m.fields.chooseLocality}</option>
-                    {localities.map((l) => (
-                      <option key={l.code} value={l.code}>
-                        {l.label}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 )}
               </Field>
               <Field id={`${base}-street`} label={m.fields.street} error={errors["street"]}>

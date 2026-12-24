@@ -37,6 +37,7 @@ import {
   toPayment,
   type Account,
 } from "./support/card-flow";
+import { pickOption } from "./support/pick";
 
 /**
  * Punctele de loialitate (Faza 15b), din browser. Specul pornește programul (flag și setări comune întregii aplicații), de aceea
@@ -274,11 +275,10 @@ test("comanda livrată (ridicată) apare în cont cu punctele în așteptare și
   await page.locator('[data-continue="contact"]').click();
   const delivery = step(page, "delivery");
   await delivery.getByLabel("Nume și prenume").fill("Ion Popescu");
-  await delivery.getByLabel("Județ").selectOption({ label: "Alba" });
+  await pickOption(delivery.getByLabel("Județ"), "Alba");
   const locality = delivery.getByLabel("Localitate");
   await expect(locality).toBeEnabled();
-  await expect(locality.locator("option")).not.toHaveCount(1);
-  await locality.selectOption({ label: "Alba Iulia" });
+  await pickOption(locality, "Alba Iulia");
   await delivery.getByLabel("Strada, numărul, blocul, apartamentul").fill("Str. Exemplu 1");
   await delivery.getByLabel("Cod poștal").fill("510005");
   await page.locator('[data-continue="delivery"]').click();

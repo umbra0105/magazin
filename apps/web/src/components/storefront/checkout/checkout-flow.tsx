@@ -4,7 +4,7 @@ import Link from "@/components/store-link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { legalPath } from "@ecom/shared/legal";
-import { StoreButton, StorePill, cn, storeButtonVariants } from "@ecom/ui";
+import { StoreButton, StorePill, cn, storeButtonVariants, SearchSelect } from "@ecom/ui";
 import {
   getLocalitiesAction,
   lookupCuiAction,
@@ -29,6 +29,7 @@ import { navigateTo } from "@/lib/sensitive-path";
 import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().storefront.checkout;
+const ms = getMessages().storefront.searchSelect;
 const md = getMessages().digital.checkout;
 const mn = getMessages().newsletter.checkout;
 
@@ -690,21 +691,22 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
           error={errors[key("countyCode")]}
         >
           {(a) => (
-            <select
+            <SearchSelect
               {...a}
               name={key("countyCode")}
               autoComplete="address-level1"
               value={v.countyCode}
-              onChange={(e) => onCountyChange(e.target.value, which)}
+              onValueChange={(code) => onCountyChange(code, which)}
+              options={countyOptions.map((county) => ({
+                value: String(county.code),
+                label: county.label,
+              }))}
+              placeholder={m.fields.countyPlaceholder}
+              listLabel={ms.options}
+              noResultsText={ms.noResults}
+              resultsText={ms.results}
               className={FIELD}
-            >
-              <option value="">{m.fields.countyPlaceholder}</option>
-              {countyOptions.map((county) => (
-                <option key={county.code} value={String(county.code)}>
-                  {county.label}
-                </option>
-              ))}
-            </select>
+            />
           )}
         </Field>
         <Field
@@ -713,27 +715,25 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
           error={errors[key("localityCode")]}
         >
           {(a) => (
-            <select
+            <SearchSelect
               {...a}
               name={key("localityCode")}
               autoComplete="address-level2"
               value={v.localityCode}
               disabled={v.countyCode === ""}
-              onChange={(e) => {
-                update({ localityCode: e.target.value });
+              onValueChange={(code) => {
+                update({ localityCode: code });
                 if (which === "delivery") set({ offerCode: "" });
               }}
+              options={selected.map((item) => ({ value: String(item.code), label: item.label }))}
+              placeholder={
+                v.countyCode === "" ? m.fields.localityFirst : m.fields.localityPlaceholder
+              }
+              listLabel={ms.options}
+              noResultsText={ms.noResults}
+              resultsText={ms.results}
               className={FIELD}
-            >
-              <option value="">
-                {v.countyCode === "" ? m.fields.localityFirst : m.fields.localityPlaceholder}
-              </option>
-              {selected.map((item) => (
-                <option key={item.code} value={String(item.code)}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
+            />
           )}
         </Field>
         <Field

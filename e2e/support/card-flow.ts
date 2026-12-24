@@ -7,6 +7,7 @@ import {
 import { randomBytes } from "node:crypto";
 import { uniqueClientIp } from "./client-ip";
 import { expectResponseOk } from "./diagnostics";
+import { pickOption } from "./pick";
 
 /**
  * Pașii comuni ai testelor cu plată prin card (DEMO): coș, checkout până la plată, plasare cu «Card online» și conturi de admin
@@ -35,11 +36,10 @@ export async function toPayment(page: Page, email: string): Promise<void> {
   const delivery = step(page, "delivery");
   await expect(delivery.getByLabel("Nume și prenume")).toBeVisible();
   await delivery.getByLabel("Nume și prenume").fill("Ion Popescu");
-  await delivery.getByLabel("Județ").selectOption({ label: "Alba" });
+  await pickOption(delivery.getByLabel("Județ"), "Alba");
   const locality = delivery.getByLabel("Localitate");
   await expect(locality).toBeEnabled();
-  await expect(locality.locator("option")).not.toHaveCount(1);
-  await locality.selectOption({ label: "Alba Iulia" });
+  await pickOption(locality, "Alba Iulia");
   await delivery
     .getByLabel("Strada, numărul, blocul, apartamentul")
     .fill("Str. Exemplu 1, bl. A, ap. 2");
