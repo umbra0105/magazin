@@ -18,7 +18,7 @@ Versiune semantică `major.minor.patch` (în `packages/config/src/version.ts`, �
 
 ## 1. Pregătirea arhivei (pe mașina de build, nu pe server)
 
-Construiești imaginile cu memorie destulă (`BUILD-MEMORIE.md`: peste 6 GB) și le împachetezi:
+Construiești imaginile pe calculatorul tău (ajunge Docker Desktop cu 4 GB: `BUILD-MEMORIE.md`) și le împachetezi:
 
 ```bash
 docker compose -p ecom -f docker/docker-compose.prod.yml --env-file docker/.env build app worker

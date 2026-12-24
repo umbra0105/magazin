@@ -1,0 +1,47 @@
+# Probele pachetului (Faza 21, 2026-12-24)
+
+Făcute pe calculatorul de dezvoltare, cu un «server» Ubuntu 24.04 într-un container (2 nuclee, 2,8 GB de RAM, Docker
+propriu), care a primit **doar folderul `server/`** din pachet, prin `ssh`/`scp`, ca în instrucțiuni.
+
+## Ce s-a dovedit
+
+| Probă | Rezultat |
+| --- | --- |
+| `prepare-server.sh` de două ori la rând | a doua oară nu strică nimic; SSH rămâne deschis; conectarea ca `magazin` cu cheia merge |
+| instalare de la zero din pachet | 87–90 s; toate serviciile «healthy»; fără cod sursă și fără construire pe server |
+| asistentul `/install` | toate cerințele «În regulă»; după final, `/install` dă 404 |
+| drepturile utilizatorului `ecom_app` | nu poate modifica, șterge sau goli `audit_log`, nu poate goli versiunile legale, nu poate schimba schema |
+| porturi publicate | doar 80 și 443 (Caddy); Postgres și Redis doar în rețeaua Docker |
+| actualizare 0.1.0 → 0.1.1 (imagini construite real) | 30 s; produsele, fișierele (aceeași sumă) și jurnalul păstrate |
+| actualizare stricată intenționat (0.1.2: o migrare reușește, a doua eșuează) | revenire automată în 27 s: tabelul adăugat dispare, datele modificate revin, fișierele identice |
+| `descarca-copia` și `restaureaza-copia` | copie verificată, cheia în alt folder; confirmare greșită = nicio schimbare |
+| ștergerea completă, instalare nouă, restaurare | produsele, poza, contul, fișierele și `APP_KEY` identice; folderul temporar cu cheia nu rămâne pe server |
+| copia zilnică pornită de `cron` | arhivă, sumă și cheie, cu permisiuni `600` |
+
+## Încărcare și memorie, cu 1.000 de produse
+
+- Import de 1.000 de produse din CSV: verificarea sub 1 s, aplicarea de către worker în 14 s.
+- Memorie proprie a serviciilor după probe: aplicația 434 MB, worker 166 MB, Postgres 68 MB, Caddy 25 MB, Redis 4 MB.
+  Tot «serverul»: 1,3–1,7 GB, vârf 2,1 GB cu tot cu cache-ul de fișiere. Nicio oprire din lipsă de memorie.
+- Timpi de încărcare în browser (ms; prima / mediana din 5–7):
+
+| Pagină | Prima | Mediana |
+| --- | --- | --- |
+| acasă | 252 | 48 |
+| categorie (100 de produse) | 420 | 148 |
+| produs | 178 | 48 |
+| căutare | 172–190 | 83–89 |
+| coș / checkout | 166 / 205 | 99 / 123 |
+| admin: panou / produse / comenzi | 283 / 275 / 201 | 211 / 188 / 144 |
+
+- 20 de cereri simultane (terminate toate în): acasă 150 ms, produs 130 ms, categorie 0,9 s, căutare 1,6 s.
+
+## Ce NU se poate dovedi pe calculator (se vede la instalarea pe VPS)
+
+- **viteza reală**: nucleele calculatorului sunt mai rapide decât niște vCPU de VPS, iar rețeaua era locală;
+- certificatul Let's Encrypt, domeniul și DNS-ul reale (în probă: certificat intern, `--local-certs`);
+- `systemd`: pornirea Docker după repornirea serverului (în probă Docker a fost pornit de mână; serviciile au repornit
+  singure după el), crearea swap-ului (sărită cu `--no-swap`), firewall-ul pe un nucleu real;
+- ecranele Cloudflare, Brevo și ale furnizorului de VPS; emailul real;
+- dublu-clicul din Explorer (scripturile au fost pornite din linia de comandă) și parola cheii SSH;
+- o bază mare de comenzi și multe fișiere (copia din probă are 0,6 MB).

@@ -39,6 +39,34 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Faza 21 — Pachetul de instalare «website-LUMBRA-2027»
+
+**Amânată pentru instalarea pe server** (decizia utilizatorului, 2026-12-24). Pașii P1–P4 se fac pe calculatorul tău, cu
+aplicația de dezvoltare (`npm.cmd run dev:web`); pașii S1–S8 cer serverul real și urmează capitolele din
+`instructiuni-LUMBRA-2027.txt`.
+
+### Pe calculatorul tău
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| P1 | Deschide folderul `local-data\pachet\website-LUMBRA-2027` și dă dublu-clic pe `instructiuni-LUMBRA-2027.txt`. Rezultat: se deschide în Notepad, diacriticele se văd corect (de exemplu «instalare», «copiază», «șterge»), iar când încerci să salvezi o modificare ți se spune că fișierul e doar pentru citire. Citește-l o dată de la cap la coadă și notează orice pas pe care nu l-ai putea urma. | Esențial |
+| P2 | În administrare: «Setări» → «Securitate», partea «Adresa vizitatorului». Rezultat: există bifa «Site-ul e în spatele Cloudflare», cu explicația sub ea. Las-o nebifată până pui Cloudflare. | Recomandat |
+| P3 | La «Setări» → «Datele firmei», trece firma ca neplătitoare de TVA, apoi deschide un produs, lista de produse, «Setări» → «Coș», «Livrare» și «Paleți». Rezultat: nicăieri nu mai scrie «cu TVA» lângă prețuri (antetele fișierelor exportate rămân ca înainte). Pune firma la loc ca plătitoare. | Recomandat |
+| P4 | La un produs, la «Documente», încarcă un PDF salvat din Word care conține o adresă web. Rezultat: se încarcă. Un PDF cu formular sau cu script e refuzat în continuare. | Recomandat |
+
+### Pe serverul real (când îl ai)
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| S1 | Urmează instrucțiunile până la asistentul `/install`. Rezultat: magazinul se deschide pe `https://` cu domeniul tău, fără avertisment de certificat. | Esențial |
+| S2 | Pe PC, dublu-clic pe `pc\descarca-copia.cmd`. Rezultat: în «Documente» apar o copie în `copii-LUMBRA-2027` și cheia în `chei-LUMBRA-2027`. Mută o copie a cheii și în alt loc (stick sau manager de parole). | Esențial |
+| S3 | Pune în magazin un produs de probă cu poză, fă o copie, șterge produsul, apoi dublu-clic pe `pc\restaureaza-copia.cmd`, alege copia și scrie `RESTAUREAZA`. Rezultat: produsul și poza sunt la loc, iar înainte de restaurare s-a făcut singură o copie a stării curente. | Esențial |
+| S4 | A doua zi după instalare, pe server: `ls ~/magazin/backups/zilnice`. Rezultat: există o copie făcută noaptea. După 8 zile rămân 7. | Esențial |
+| S5 | Intră în «Setări» → «Securitate». Rezultat: nu apare avertismentul «Aplicația nu vede adresa vizitatorilor». După ce pornești Cloudflare și bifezi setarea, greșește parola de 6 ori de pe telefon pe date mobile: blocarea nu trebuie să te blocheze și pe calculator. | Recomandat |
+| S6 | Trimite un email de probă din «Setări» → «Email» către o adresă Gmail și verifică în «Afișează originalul» că SPF, DKIM și DMARC sunt «PASS». | Recomandat |
+| S7 | La prima versiune nouă, urmează capitolul «Actualizarea magazinului». Rezultat: versiunea din «Sistem» → «Actualizări» e cea nouă, iar comenzile și produsele sunt la locul lor. | Recomandat |
+| S8 | Repornește serverul (`sudo reboot`) și așteaptă câteva minute. Rezultat: magazinul revine singur. | Recomandat |
+
 ## Faza 22, reparațiile (mini-faza `reparatii`)
 
 **Amânată pentru luna de test** (decizia utilizatorului, 2026-12-24). Pornești aplicația (`npm.cmd run dev:web`) și, într-un al doilea terminal, workerul (`npm.cmd run worker`). Intri cu contul de Proprietar.
@@ -49,7 +77,7 @@ sesiunea fazei din `docs/PROGRESS.md`).
 | --- | --- | --- |
 | S1 | În magazin, cu un cont de client de probă: «Contul meu», la schimbarea parolei scrie de 6 ori la rând o parolă curentă greșită. Rezultat: după 5 greșeli apare mesajul cu «Prea multe încercări», chiar dacă a 6-a parolă ar fi corectă. Deconectarea și conectarea cu parola bună merg în continuare. Blocarea ține 15 minute. | Esențial |
 | S2 | Cu două ferestre: într-una ești Proprietar, în alta (privată) un coleg de probă cu rolul Manager, care are deschisă fila «Prețuri» a unui produs. Proprietarul apasă «Setări» → «Utilizatori» → «Retrage accesul». Managerul schimbă apoi prețul și salvează. Rezultat: salvarea e refuzată, iar prețul rămâne cel vechi. | Esențial |
-| S3 | La un produs, la «Documente», încarcă un PDF care conține un link (de exemplu un document din Word, cu o adresă web, salvat ca PDF). Rezultat: e refuzat, cu explicația și soluția («Tipărește» → «Salvează ca PDF»). Un PDF fără linkuri sau scripturi se încarcă. | Recomandat |
+| S3 | La un produs, la «Documente», încarcă un PDF cu formular completabil sau cu script. Rezultat: e refuzat, cu explicația și soluția («Tipărește» → «Salvează ca PDF»). Un PDF obișnuit, inclusiv cu linkuri web, se încarcă (linkurile au fost permise în Faza 21). | Recomandat |
 | S4 | Deconectează-te și intră din nou ca Proprietar, apoi meniu → «Jurnal de audit». Rezultat: apare `auth.signed_in`; după o schimbare de parolă apare `auth.password.changed`, după o resetare `auth.password.reset`, iar după blocarea de la S1 `auth.session_password_locked`. Nicăieri nu se vede o parolă sau un cod; la clienți nu apare adresa de email. | Recomandat |
 | S5 | În coș, scrie un cupon care nu există. Rezultat: un mesaj clar despre cupon, nu o eroare generală. | Util |
 

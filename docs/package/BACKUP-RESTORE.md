@@ -1,5 +1,23 @@
 # Copii de siguranță și restaurare
 
+## Copia zilnică (pornită de instalare)
+
+`install.sh` programează în crontab `scripts/backup-daily.sh`, la 03:17 după ceasul serverului. Copiile stau în
+`backups/zilnice` (cheile în `backups/zilnice/chei`), se păstrează ultimele 7, iar cele vechi se șterg numai după ce
+copia nouă a reușit. Jurnalul: `backups/zilnice/jurnal.log`. Altă oră: `bash scripts/schedule-backups.sh --time 02:40`;
+oprire: `bash scripts/schedule-backups.sh --remove`. Nu există alertă dacă o copie eșuează: verifică din când în când.
+
+## De pe calculatorul tău (Windows)
+
+Folderul `pc/` din pachet are două scripturi de dublu-clic (folosesc `ssh` cu cheia ta; nu țin parole):
+
+- `descarca-copia.cmd`: face o copie nouă pe server și o aduce pe calculator, cu suma de control verificată. Arhiva
+  merge într-un folder de copii, iar `APP_KEY` în ALT folder, cu avertisment să o ții și în altă parte.
+- `restaureaza-copia.cmd`: alegi o copie de pe calculator, scrii confirmarea cerută, se face întâi o copie a stării
+  curente și abia apoi se restaurează. Cheia încărcată temporar pe server se șterge la sfârșit.
+
+O copie care stă doar pe server nu te ajută dacă serverul se pierde: descarc-o periodic pe calculator.
+
 ## Copia: `scripts/backup.sh`
 
 ```bash
@@ -18,13 +36,13 @@ Apoi verifică arhiva (conține exact cele trei fișiere) și scrie `ecom-backup
 `APP_KEY` NU intră în arhivă: se scrie într-un fișier propriu, `app-key-<data>.txt` (permisiuni `600`), în `--key-out`.
 **Fără această cheie, credențialele criptate din bază (plăți, curieri, facturare, SMTP) devin ilizibile, chiar dacă arhiva e întreagă.**
 Păstrează cheia într-un loc DIFERIT de cel al arhivei (manager de parole, alt server): cine are arhiva și cheia are credențialele.
-O copie făcută doar pe același server nu te ajută dacă serverul se pierde: copiază arhiva în afara lui (copia zilnică în afara serverului vine în Faza 21).
+O copie făcută doar pe același server nu te ajută dacă serverul se pierde: copiaz-o în afara lui.
 
 Redis (sesiuni, cozi, limite) nu intră în copie; se reface singur, iar utilizatorii se autentifică din nou după o restaurare.
 
 ## Restaurarea: `scripts/restore.sh`
 
-Pe o instalare NOUĂ, făcută cu `install.sh --skip-owner` (alte secrete, bază goală):
+Pe o instalare NOUĂ, făcută cu `install.sh` (alte secrete, bază goală):
 
 ```bash
 ./scripts/restore.sh --archive /var/backups/magazin/ecom-backup-20261215-091702.tar.gz \

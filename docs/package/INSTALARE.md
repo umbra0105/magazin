@@ -9,7 +9,7 @@ instalarea pe un VPS real și pe Coolify real, build-ul pe un VPS mic, copia de 
 
 ## 1. Pregătirea serverului
 
-1. Un VPS cu Ubuntu LTS sau Debian, minim 2 vCPU, 4 GB RAM și 40 GB disc pentru RULARE (imaginile se construiesc în altă parte sau pe un server de 8 GB: `BUILD-MEMORIE.md`).
+1. Un VPS cu Ubuntu 24.04, minim 2 vCPU, 4 GB RAM și 40 GB disc. Serverul doar RULEAZĂ magazinul: imaginile se construiesc pe calculatorul tău (§4). Pe un Ubuntu gol, pașii 2–4 de mai jos îi face `prepare-server.sh` din pachet (`bash prepare-server.sh`, ca root); restul listei e pentru cine pregătește serverul de mână.
 2. Un utilizator fără drepturi de root, cu `sudo`, și autentificare SSH doar cu chei:
    ```bash
    adduser deploy && usermod -aG sudo deploy
@@ -30,8 +30,7 @@ instalarea pe un VPS real și pe Coolify real, build-ul pe un VPS mic, copia de 
    { "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "5" } }
    ```
    în `/etc/docker/daemon.json`, apoi `systemctl restart docker`.
-5. **Memorie:** build-ul imaginii NU se termină pe 4 GB de RAM (măsurat). Construiește imaginile în altă parte și încarcă-le, sau folosește un server de cel puțin 8 GB pentru build (vezi `BUILD-MEMORIE.md`).
-6. `git`, `openssl` și `curl` instalate.
+5. `openssl` și `curl` instalate (`git` nu e necesar: pe server nu ajunge codul sursă).
 
 ## 2. Domeniul
 
@@ -43,9 +42,10 @@ Caddy cere certificatul la prima pornire și are nevoie de porturile 80 și 443 
 Aplicația nu are voie să ajungă oriunde: după verificările din cod (listă de domenii pentru importul de imagini, adrese publice, redirecturi revalidate),
 serverul are nevoie de un firewall de ieșire care să permită DOAR traficul de mai jos. Fără el, o eroare viitoare de cod ar putea deschide servicii interne.
 
-**La instalare și la actualizare (build):**
-`registry-1.docker.io` și `production.cloudflare.docker.com` (imaginile de bază), `deb.debian.org` și `security.debian.org` (pachetele sistemului din imagine),
-`registry.npmjs.org` (pnpm și dependențele), `fonts.googleapis.com` și `fonts.gstatic.com` (fontul Inter se descarcă la build), `github.com` (codul, dacă îl tragi de acolo).
+**La pregătirea și instalarea serverului:** depozitele Ubuntu (`archive.ubuntu.com`, `security.ubuntu.com`),
+`download.docker.com` (Docker), `registry-1.docker.io` și `production.cloudflare.docker.com` (imaginile Postgres, Redis și Caddy).
+Imaginile aplicației vin din pachet. Calculatorul care construiește pachetul are nevoie și de `registry.npmjs.org`,
+`deb.debian.org`, `security.debian.org`, `fonts.googleapis.com` și `fonts.gstatic.com`.
 
 **La rulare:**
 - DNS (UDP/TCP 53) către resolverul serverului;
