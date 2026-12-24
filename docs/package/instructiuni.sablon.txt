@@ -130,7 +130,12 @@ Intră pe server și verifică că toate fișierele au ajuns întregi:
 
     cd magazin && sha256sum -c SUME.sha256
 
-Trebuie să vezi «OK» la fiecare linie. Dacă o linie spune «FAILED», repetă copierea.
+Trebuie să vezi «OK» la fiecare linie. Dacă o linie spune «FAILED», șterge ce ai copiat (doar ACUM, înainte de
+instalare) cu:
+
+    cd ~ && rm -rf ~/magazin
+
+apoi copiază din nou de pe calculator.
 
 
 7. INSTALAREA MAGAZINULUI (pe server, în folderul magazin)
@@ -157,9 +162,12 @@ Fișierul docker/.env conține parole: nu îl trimite nimănui.
 Deschide https://magazin.exemplu.ro/install
 
 Dacă browserul spune că certificatul nu e valid, așteaptă două minute și reîncarcă (certificatul se obține la
-prima pornire). Introdu codul de instalare, apoi urmează pașii: contul proprietarului, datele firmei, TVA,
-email, plată și livrare. La final intri în administrare la https://magazin.exemplu.ro/autentificare.
-Activează autentificarea în doi pași la «Contul meu».
+prima pornire). Introdu codul de instalare, apoi urmează pașii de pe ecran: cerințele (tot ce e roșu oprește),
+magazinul (nume, TVA, țările în care vinzi), firma, aspectul, emailul (se poate sări), conținutul (ciornele
+paginilor legale și meniurile) și contul proprietarului. După el, asistentul se închide definitiv.
+Intri în administrare la https://magazin.exemplu.ro/autentificare și activezi autentificarea în doi pași la
+«Contul meu». Plățile, curierul și facturarea se configurează apoi din administrare, la «Setări».
+Paginile legale rămân nepublicate până le verifică un avocat.
 
 
 9. CLOUDFLARE (opțional, plan gratuit)

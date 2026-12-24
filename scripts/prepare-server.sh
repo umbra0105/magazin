@@ -131,6 +131,7 @@ else
   PORTS+=" $(ss -H -tlnp 2>/dev/null | awk '/"sshd"/ {n = split($4, a, ":"); print a[n]}' || true)"
   if [ -n "${SSH_CONNECTION:-}" ]; then PORTS+=" $(awk '{print $4}' <<<"$SSH_CONNECTION")"; fi
   ssh_ports="$(tr ' ' '\n' <<<"$PORTS" | grep -E '^[0-9]{1,5}$' | sort -un | tr '\n' ' ' || true)"
+  ssh_ports="${ssh_ports% }"
   for port in $ssh_ports; do
     ufw allow "$port/tcp" >/dev/null
   done
