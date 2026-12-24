@@ -8,7 +8,9 @@
 
 **Făcut (toate comise, câte un commit pe punct):** A1 limita de încercări de parolă din sesiune deschisă; A2 retragerea accesului în timpul cererii; A3 filtrul PDF (C-26); A4 audit pentru parolă și conectare (C-38); A5 cele 15 locuri `instanceof`; B1 «lei» în loc de «RON»; B2 județ și localitate cu căutare; B3 textele de admin scoase din JavaScript-ul vitrinei; B4 trei coloane cu linkuri de poze; B5 «La comandă» (exista deja); B6 asigurarea coletului ca bifă; C1 firma neplătitoare de TVA; C2 prețul de referință Omnibus; C3 tamponul de siguranță și procedura de supravânzare. **Nimic scos. Nicio migrație.**
 
-**De unde reiau:** specurile E2E ale zonelor atinse, testele de paritate și de arhitectură, o singură `npm.cmd run verify:full`, push, PR draft, CI verde, `gate:merge -- --faza reparatii --dry-run`, poarta, CI pe `main`. Pașii utilizatorului: `docs/VERIFICARI.md`.
+**CI al PR #84 (prima rulare):** `e2e-isolated` din rularea de push a depășit limita de 25 de minute după două teste expirate și trecute la reîncercare; rularea de PR, pe același commit, verde. Cauza dovedită: cu `--no-deps` proiectele cu stare globală rulau unul peste altul (mentenanța pornită în timp ce alt spec vizita vitrina); reparat în unealta de test (`needsSingleWorker`). A doua expirare (puncte) e notată în FINISAJE. Aceasta e a doua și ultima reluare permisă.
+
+**De unde reiau:** `verify:full` pe codul final, push, CI verde pe PR #84, `gate:merge -- --faza reparatii --dry-run`, poarta, CI pe `main`.
 
 ## 2026-12-23 · Sesiunea 73 · Mini-faza `oblio` (mod B, ramura `faza-oblio`) — Oblio în locul SmartBill
 

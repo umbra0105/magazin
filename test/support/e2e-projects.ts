@@ -95,3 +95,13 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
 export const orderFlowSpecPattern = new RegExp(
   `[\\\\/](?:${ORDER_FLOW_SPEC_FILES.map(escape).join("|")})$`,
 );
+
+/**
+ * Cu `--no-deps` (jobul `e2e-isolated` din CI), Playwright nu mai așteaptă proiectul anterior: dacă rulează mai multe
+ * proiecte, doar un singur lucrător le ține pe rând (`workers: 1` pe proiect nu oprește suprapunerea DINTRE proiecte).
+ */
+export function needsSingleWorker(argv: readonly string[]): boolean {
+  if (!argv.includes("--no-deps")) return false;
+  const selected = argv.filter((arg) => arg === "--project" || arg.startsWith("--project="));
+  return selected.length !== 1;
+}

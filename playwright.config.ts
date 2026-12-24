@@ -10,7 +10,11 @@ import {
   deriveTestDatabaseUrl,
   deriveTestRedisUrl,
 } from "./test/support/test-env";
-import { globalStateSpecPattern, orderFlowSpecPattern } from "./test/support/e2e-projects";
+import {
+  globalStateSpecPattern,
+  needsSingleWorker,
+  orderFlowSpecPattern,
+} from "./test/support/e2e-projects";
 
 const port = 3100;
 // Al doilea server E2E, cu driverul S3 (MinIO), pentru `e2e/media-s3.spec.ts` (proiectul `chromium-s3`).
@@ -122,8 +126,9 @@ export default defineConfig({
   fullyParallel: true,
   // Un singur server servește toți lucrătorii; pe `next dev` (înainte de modul producție), cu 6 (implicit
   // pe 12 nuclee) compilarea la rece și cererile concurente depășeau timeout-urile. Local rămân 2
-  // (decizie utilizator); în CI (Linux) rămâne valoarea implicită.
-  workers: process.env.CI ? undefined : 2,
+  // (decizie utilizator); în CI (Linux) rămâne valoarea implicită. Excepție: fără dependențe între proiecte
+  // (vezi `needsSingleWorker`), un singur lucrător, altfel proiectele cu stare globală se suprapun.
+  workers: needsSingleWorker(process.argv) ? 1 : process.env.CI ? undefined : 2,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
