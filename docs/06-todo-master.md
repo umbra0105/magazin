@@ -926,8 +926,21 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Arhiva neterminată: la eșec, `backup.sh` nu lasă arhive, sume sau chei incomplete și nu șterge copiile bune _(teste întâi 8 roșii din 9; inclusiv un `sha256sum` eșuat, care trecea drept copie reușită)_
 - [x] Avertisment pentru copia zilnică: admin și email, la eșec sau peste 26 de ore fără reușită; dispare la următoarea copie reușită
 - [x] Capitolul de copii din instrucțiunile pachetului
-- [ ] Pasul «Ajunge un VPS de 4 GB?», planul rămas și pașii de verificare
+- [x] Pasul «Ajunge un VPS de 4 GB?», planul rămas și pașii de verificare
 - [ ] Proba din pachet cu Docker, `verify:full`, PR, CI, poartă, pachet reconstruit
+
+## Între Faza 21 și VPS
+
+- [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.
+
+## Planul rămas (stabilit cu utilizatorul, 2026-12-25; se actualizează după fiecare pas)
+
+1. [ ] Mini-faza `alerta-copie`: avertisment pentru copia zilnică (admin și email), arhiva neterminată, «4 GB?», pachet refăcut.
+2. [ ] Pregătirile utilizatorului (până la 2 ianuarie): citit instrucțiunile din pachet; cumpărat VPS-ul (4 GB, cu trecere la 6 GB); conturi Oblio, wootPRO, Brevo, Cloudflare, Netopia (cererea devreme); texte legale și avocat (vouchere la retur, «cel mai mic preț din 30 de zile»); contabil (storno la rambursare parțială); fișierul cu produse.
+3. [ ] Instalarea pe server (împreună): instrucțiuni, setări, produse, pagini legale, monitorizare externă (server căzut), depozit GitHub privat.
+4. [ ] Testul de 30 de zile (început cel târziu la 2 ianuarie): publicul poate comanda; verificările amânate (lista adaptată pentru server ÎNAINTE de început); comandă reală cu card, retur și rambursare; emailuri; Search Console, Analytics, Merchant; kituri de temă în paralel (2–3 variante).
+5. [ ] LIVE, ținta 1 februarie 2027: ramburs, OP, Netopia (EuPlătesc oprit).
+6. [ ] După LIVE: easybox; căutarea globală din admin; decizia despre calculatorul de preț; vânzarea către alți clienți (licențe, manuale, audit, font local, notificări de licență); întreținere.
 
 ## PASUL 5 — VPS și instalare (după Faza 21)
 
