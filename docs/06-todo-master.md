@@ -927,7 +927,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Avertisment pentru copia zilnică: admin și email, la eșec sau peste 26 de ore fără reușită; dispare la următoarea copie reușită
 - [x] Capitolul de copii din instrucțiunile pachetului
 - [x] Pasul «Ajunge un VPS de 4 GB?», planul rămas și pașii de verificare
-- [ ] Proba din pachet cu Docker, `verify:full`, PR, CI, poartă, pachet reconstruit
+- [x] Proba din pachet cu Docker _(`docs/package/PROBE.md`)_
+- [ ] `verify:full`, PR, CI, poartă, pachet reconstruit
 
 ## Între Faza 21 și VPS
 
