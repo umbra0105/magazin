@@ -958,6 +958,13 @@ describe("KpiCard (card de indicator)", () => {
     );
   });
 
+  it("pe un card îngust suma se rupe între cifră și monedă, nu în mijlocul cuvântului", () => {
+    // Intl pune între sumă și «RON» un spațiu care nu se rupe (U+00A0): cardul îl face spațiu obișnuit.
+    const out = html(h(KpiCard, { tone: "cyan", label: "Medie", value: "183,25\u00a0RON" }));
+    expect(out).toMatch(/data-value[^>]*>183,25 RON</);
+    expect(out).not.toContain("\u00a0");
+  });
+
   it("valoarea poate fi o pastilă (starea sincronizării) în loc de cifră", () => {
     const out = html(
       h(KpiCard, {
