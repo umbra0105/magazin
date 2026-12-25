@@ -950,6 +950,17 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Verdict pentru fiecare punct, pe faze; repararea greșelilor mici și dovedite, cu test _(559 de puncte: 511 trecute, 1 picat, 36 care nu se pot de pe PC, 11 depășite; `docs/VERIFICARE-COMPLETA.md`)_
 - [x] `local-data/verificari-de-facut-de-mine.txt`, `verify:full`, PR, CI, poartă, pachetul reconstruit dacă s-a schimbat cod _(PR #89, îmbinat la `59609a67`, CI verde pe `main`)_
 
+## Mini-fază `kit-1` (modul A, ramura `faza-kit-1`; decisă de utilizator la 2026-12-25)
+
+> Primul kit de aspect («servicii de piscine + magazin»), ales la instalare sau aplicat din admin. Telefonul e ținta principală. Un singur PR (draft). **Poarta numai după «am verificat, continuă» și «CI e verde».** Fără dependențe și fără migrații. Kit neales = niciun pixel schimbat.
+
+- [x] `kit-1` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [~] Nucleul: registrul de kituri, tema kitului (culori în plus, litere), blocurile noi de pagină, aplicarea și dezactivarea cu permisiuni și audit
+- [ ] Vitrina în kit: antet, meniu, subsol, bara de jos, mișcările, secțiunile paginii de start, magazin, produs, coș
+- [ ] Formularul de ofertă, paginile de servicii, SEO
+- [ ] Administrarea: aplicarea kitului, editarea secțiunilor; alegerea la `/install`
+- [ ] E2E la 390 px, capturi comparate cu macheta, parcurgerea cu un sub-agent, `verify:full`, documentele, PR, CI, previzualizarea pentru telefon
+
 ## Între Faza 21 și VPS
 
 - [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.
@@ -1016,7 +1027,7 @@ Puncte mutate din Faza 21 (2026-12-23):
 
 > **2026-12-23:** kiturile se lucrează în paralel cu testul de 30 de zile, fără a fi instalate pe server în timpul testului. Ordinea de mai sus e istorică; cea valabilă e în «Planul din 2026-12-23».
 
-Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest, care schimbă tot aspectul: culori, butoane, fonturi, grafică, structura paginilor; tematici de exemplu piscine, construcții, medical, marketplace. Dependențe: șabloanele de pagină din Faza 16b, presetele din Faza 6, editorul de temă din Faza 6; faza vine după lansare (Faza 22). Faza nu e încă înregistrată în `PHASE_MODES`.
+Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest, care schimbă tot aspectul: culori, butoane, fonturi, grafică, structura paginilor; tematici de exemplu piscine, construcții, medical, marketplace. Dependențe: șabloanele de pagină din Faza 16b, presetele din Faza 6, editorul de temă din Faza 6; faza vine după lansare (Faza 22). Primul kit se face în mini-faza `kit-1` (secțiunea «Mini-fază `kit-1`»; decizia utilizatorului, 2026-12-25); celelalte 7 se fac în timpul testului de 30 de zile.
 
 - [ ] **Treapta 1:** un kit = un pachet de setări (preset, paletă, fonturi, variante de header, footer și card, șablon de pagină de start din 16b, meniuri și texte implicite); «Aplică kitul» din admin, cu confirmare; kituri noi adăugate ca date
 - [ ] Alegerea unui kit în instalator (instalatorul se face în Faza 18c, fără kituri; punctul aparține acestei faze)

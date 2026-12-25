@@ -45,6 +45,7 @@ const MODE_A = [
   "alerta-copie",
   "ghid-instalare",
   "verificare-completa",
+  "kit-1",
 ];
 const MODE_B = [
   "8",
