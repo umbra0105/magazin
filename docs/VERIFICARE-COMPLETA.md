@@ -76,7 +76,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | MINI-FAZA CI-MEMORIE — BUILD-UL DIN CI NU MAI RĂMÂNE FĂRĂ MEMORIE | 3 | 3 | 0 | 0 | 0 |
 | MINI-FAZA CURIERI — REFUZUL CURIERULUI SE RECUNOAȘTE DUPĂ COD, NU DUPĂ CLASĂ | 6 | 5 | 0 | 0 | 1 |
 | FAZA 18A — SECURITATE: ANTETE, ECRANUL «SECURITATE», PERMISIUNE SEPARATĂ | 10 | 10 | 0 | 0 | 0 |
-| FAZA 18B — PACHETUL DE PRODUCȚIE (DOCKER, PROXY, SCRIPTURI) | 17 | 3 | 0 | 0 | 0 (14 încă fără verdict) |
+| FAZA 18B — PACHETUL DE PRODUCȚIE (DOCKER, PROXY, SCRIPTURI) | 17 | 17 | 0 | 0 | 0 |
 | FAZA 18C — ASISTENTUL DE INSTALARE /INSTALL | 8 | 8 | 0 | 0 | 0 |
 | FAZA 18D — CHECKLIST DE PRIMI PAȘI, AUDIT DE NEUTRALITATE ȘI VERIFICAREA CSV | 16 | 15 | 0 | 1 | 0 |
 | FAZA 19 — ACTUALIZĂRI | 6 | 3 | 0 | 0 | 0 (3 încă fără verdict) |
@@ -89,12 +89,12 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | MINI-FAZA REGISTRU-VERIFICARI — ACEST DOCUMENT | 0 | — | — | — | — |
 | Faza 22 — testare finală | 0 | — | — | — | — |
 | MINI-FAZA WOOT — WOOTPRO SINGURUL CURIER INTEGRAT | 8 | 2 | 0 | 6 | 0 |
-| MINI-FAZA OBLIO — FACTURI, STORNO ȘI STOC PRIN OBLIO | 19 | 13 | 0 | 5 | 0 (1 încă fără verdict) |
+| MINI-FAZA OBLIO — FACTURI, STORNO ȘI STOC PRIN OBLIO | 19 | 14 | 0 | 5 | 0 |
 | Faza 22 — reparațiile | 30 | 27 | 0 | 2 | 1 |
 | FAZA 21 — PACHETUL DE INSTALARE | 12 | 4 | 0 | 8 | 0 |
 | Mini-faza ghid-instalare (din docs/VERIFICARI.md) | 8 | 1 | 0 | 7 | 0 |
-| Mini-faza alerta-copie (din docs/VERIFICARI.md) | 6 | 1 | 0 | 2 | 0 (3 încă fără verdict) |
-| **Total** | **559** | **490** | **1** | **36** | **11** (21 încă fără verdict) |
+| Mini-faza alerta-copie (din docs/VERIFICARI.md) | 6 | 4 | 0 | 2 | 0 |
+| **Total** | **559** | **508** | **1** | **36** | **11** (3 încă fără verdict) |
 
 ## FAZA 1 — FUNDAȚIA PROIECTULUI
 
@@ -670,23 +670,23 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 
 | Punct | Ce se verifică | Verdict | Cum / ce lipsește |
 | --- | --- | --- | --- |
-| 1 ★ | Pornești stiva. docker compose -p ecom-prod-probe -f docker/docker-compose.prod.yml -f… | — |  |
-| 2 ★ | Creezi contul Owner. docker compose -p ecom-prod-probe -f docker/docker-compose.prod.yml… | — |  |
-| 3 ★ | Pregătești magazinul de probă, în admin. «Setări» → «Datele firmei»: denumirea, CUI,… | — |  |
-| 4 ★ | Imaginea încărcată se vede. «Media» → «Alege fișiere» → o poză oarecare. La produs, fila… | — |  |
-| 5 ★ | Comanda cu plata DEMO se termină, iar emailul pleacă prin coadă. În vitrină: produsul →… | — |  |
-| 6 | Redis păstrează blocările. docker compose -p ecom-prod-probe -f… | — |  |
-| 7 | Consola fără erori de politică. Cu F12 → «Console» deschis, parcurgi vitrina, coșul,… | — |  |
-| 8 | Curățenie. docker compose -p ecom-prod-probe -f docker/docker-compose.prod.yml -f… | — |  |
-| 1b ★ | Instalarea cu install.sh, pe o instalare nouă. & "C:\Program Files\Git\bin\bash.exe"… | — |  |
-| 2b ★ | Copie de siguranță, apoi restaurare pe o instalare nouă: produsul, poza și comanda… | — |  |
-| 3b ★ | În imagini nu există fișiere de test. docker run --rm --entrypoint sh… | — |  |
-| 4b | Un jeton de invitație nu apare în jurnalul de acces. În browser deschizi… | — |  |
+| 1 ★ | Pornești stiva. docker compose -p ecom-prod-probe -f docker/docker-compose.prod.yml -f… | **TRECUT** | Stiva de producție construită din ramură: toate serviciile «healthy», migrate «Exited 0», vitrina «Magazin online» se deschide. |
+| 2 ★ | Creezi contul Owner. docker compose -p ecom-prod-probe -f docker/docker-compose.prod.yml… | **TRECUT** | Contul Owner creat cu admin-create (comanda actuală din imagine, /app/dist/cli), apoi conectare în «Panou de control». |
+| 3 ★ | Pregătești magazinul de probă, în admin. «Setări» → «Datele firmei»: denumirea, CUI,… | **TRECUT** | Datele firmei, emailul SMTP (mailpit), plata DEMO și produsul activ în stoc: fiecare ecran a confirmat salvarea. |
+| 4 ★ | Imaginea încărcată se vede. «Media» → «Alege fișiere» → o poză oarecare. La produs, fila… | **TRECUT** | Poza încărcată în «Media» și pusă pe produs se vede în vitrină (servită de magazin, de pe volum). |
+| 5 ★ | Comanda cu plata DEMO se termină, iar emailul pleacă prin coadă. În vitrină: produsul →… | **TRECUT** | Comandă cu plata DEMO reușită; în Mailpit «Comanda 000001 a fost înregistrată» și «Am primit plata». |
+| 6 | Redis păstrează blocările. docker compose -p ecom-prod-probe -f… | **TRECUT** | După repornirea Redis, «Panou de control» se reîncarcă fără autentificare nouă. |
+| 7 | Consola fără erori de politică. Cu F12 → «Console» deschis, parcurgi vitrina, coșul,… | **TRECUT** | 24 de pagini (vitrină, coș, finalizare, administrare), ambele teme: niciun mesaj de Content Security Policy. |
+| 8 | Curățenie. docker compose -p ecom-prod-probe -f docker/docker-compose.prod.yml -f… | **TRECUT** | down -v pe stiva de probă: containerele și volumele ei dispar; ecom-dev a rămas pornit. |
+| 1b ★ | Instalarea cu install.sh, pe o instalare nouă. & "C:\Program Files\Git\bin\bash.exe"… | **TRECUT** | install.sh pe o instalare nouă (8443, certificat intern): toate serviciile «healthy», nicio parolă sau cheie în ieșire (doar codul de instalare, voit), «Proxy-uri de încredere» 1. |
+| 2b ★ | Copie de siguranță, apoi restaurare pe o instalare nouă: produsul, poza și comanda… | **TRECUT** | backup.sh, down -v, instalare nouă, restore.sh: produsul, poza și comanda au revenit; conectare cu Owner-ul de dinainte. |
+| 3b ★ | În imagini nu există fișiere de test. docker run --rm --entrypoint sh… | **TRECUT** | Căutarea de fișiere de test în imaginile app și worker nu găsește nimic. |
+| 4b | Un jeton de invitație nu apare în jurnalul de acces. În browser deschizi… | **TRECUT** | /admin/invitatie/JETON-DE-PROBA-123 spune că invitația nu poate fi folosită; în jurnalul Caddy adresa apare «/admin/invitatie/…», fără jeton. |
 | 5b ★ | CI verde pe cererea de îmbinare. Pe GitHub, la PR-ul fazei faza-18b, | **TRECUT** | Verificat pe GitHub: toate verificările PR #62 (faza-18b) sunt «pass». |
 | 6b | Domeniu greșit refuzat. & "C:\Program Files\Git\bin\bash.exe" scripts/install.sh… | **TRECUT** | Rulat: install.sh --check-only cu https:// refuză și spune să scrii doar domeniul; fără el arată APP_URL=https://magazin.exemplu.ro. |
 | 7b | Profilul fără Caddy. & "C:\Program Files\Git\bin\bash.exe" scripts/install.sh… | **TRECUT** | Rulat: --write-env-only --no-caddy într-un folder de probă: COMPOSE_PROFILES gol, secrete generate, nimic pornit. Instalarea pe un Coolify real rămâne nedovedită. |
-| 8b | Simularea pentru permisiuni. docker compose -p ecom-prod-probe -f… | — |  |
-| 9 | Curățenie. docker compose -p ecom-prod-probe -f docker/docker-compose.prod.yml -f… | — |  |
+| 8b | Simularea pentru permisiuni. docker compose -p ecom-prod-probe -f… | **TRECUT** | rbac-revoke support orders.refund: «SIMULARE … Nu am modificat nimic». |
+| 9 | Curățenie. docker compose -p ecom-prod-probe -f docker/docker-compose.prod.yml -f… | **TRECUT** | Stiva de probă oprită cu down -v și imaginile ei șterse; containerele de dezvoltare au rămas pornite. |
 
 ## FAZA 18C — ASISTENTUL DE INSTALARE /INSTALL
 
@@ -820,7 +820,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 4 ★ | În aceeași comandă stornează factura din panoul «Facturare». | **TRECUT** | E2E invoicing «storno total din panou: dialog de confirmare, apoi stornoul intră în coadă» test storno-total «două cereri consecutive nu creează două documente» |
 | 5 | «Stoc» → «Stoc din Oblio» → «Pornește stocul DEMO» → «Sincronizează acum». | **TRECUT** | E2E oblio-stock «stocul DEMO: citire manuală, produs fără stoc, Oblio care nu răspunde, apoi…» |
 | 6 ★ | La produsul din lista «Fără stoc din Oblio», uită-te în pagina «Stoc». | **TRECUT** | E2E oblio-stock «stocul DEMO: citire manuală, produs fără stoc, Oblio care nu răspunde, apoi…» |
-| 7 ★ | «Imită: Oblio nu răspunde» → «Sincronizează acum». | — |  |
+| 7 ★ | «Imită: Oblio nu răspunde» → «Sincronizează acum». | **TRECUT** | «Imită: Oblio nu răspunde» apoi «Sincronizează acum»: «Citirea … a eșuat… Stocul a rămas cel dinainte»; cantitățile neschimbate, produsul se adaugă în coș. |
 | 8 | «Imită: au trecut orele fără citire». | **TRECUT** | test stock-maintenance «o alertă «never», o singură dată» |
 | 9 | «Oprește DEMO». | **TRECUT** | E2E oblio-stock «stocul DEMO: citire manuală, produs fără stoc, Oblio care nu răspunde, apoi…» |
 | 10 | «Catalog» → «Produse» → «Export» în CSV; deschide fișierul cu dublu-click în Excel. | **TRECUT** | Exportul CSV de produse deschis în Excel 16: coloane separate, diacritice corecte, «Mod conversie Oblio», «Unitate Oblio», «Raport Oblio». |
@@ -905,7 +905,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | --- | --- | --- | --- |
 | P1 | Deschide administrarea, pagina «Panou». | **TRECUT** | test backup-card «fără nicio programare anunțată nu se arată nimic» |
 | S1 ★ | După instalare, deschide «Panou». | **NU SE POATE DE PE PC** | Cere serverul (programarea din crontab și copia de noapte). |
-| S2 ★ | Strică intenționat o copie (nu atinge copiile existente): `bash scripts/backup-daily.sh… | — |  |
-| S3 ★ | Fă apoi o copie bună: `bash scripts/backup-daily.sh --scheduled`. | — |  |
-| S4 | `bash scripts/schedule-backups.sh --remove`. | — |  |
+| S2 ★ | Strică intenționat o copie (nu atinge copiile existente): `bash scripts/backup-daily.sh… | **TRECUT** | Pe stiva de probă: copia programată spre /proc/proba eșuează; cardul «Eșuată» primul în «Panou», clopoțelul și un singur email după trecerea lucrătorului. |
+| S3 ★ | Fă apoi o copie bună: `bash scripts/backup-daily.sh --scheduled`. | **TRECUT** | Copia bună se termină cu «ARHIVA=…»; cardul devine «La zi» și notificarea din clopoțel dispare, fără email nou. |
+| S4 | `bash scripts/schedule-backups.sh --remove`. | **TRECUT** | Cu un crontab fals (Windows nu are cron): --remove duce cardul la «Oprită», reprogramarea la «La zi»; linia străină rămâne. Crontab-ul real se probează pe server. |
 | S5 | Fă un cont la un serviciu de monitorizare din afară și dă-i adresa… | **NU SE POATE DE PE PC** | Cere domeniul public și un cont la un serviciu de monitorizare. |
