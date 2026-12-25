@@ -38,7 +38,7 @@ export async function subscribeFromPlacedOrder(orderId: string): Promise<void> {
       readNewsletterSettings(db),
       getSettings().getGroup("auth"),
     ]);
-    const ip = resolveClientIp(await headers(), auth.trustedProxyHops);
+    const ip = resolveClientIp(await headers(), auth);
     await applyCheckoutOptIn(db, getNewsletterService(), {
       customerId: order.customerId,
       email: order.email,

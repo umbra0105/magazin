@@ -35,8 +35,8 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
-    const { trustedProxyHops } = await getSettings().getGroup("auth");
-    const ip = resolveClientIp(request.headers, trustedProxyHops);
+    const auth = await getSettings().getGroup("auth");
+    const ip = resolveClientIp(request.headers, auth);
     const result = await getContactService().submit(input, { ip });
     if (result.outcome === "limited") {
       return reply(

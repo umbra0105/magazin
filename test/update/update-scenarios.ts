@@ -293,7 +293,7 @@ export function checkScenario(world: World): Claims {
     "versiunea disponibilă înregistrată": world
       .records()
       .some(
-        (line) => line.includes("system-record.ts available") && line.includes(`--version ${NEW}`),
+        (line) => line.includes("system-record.mjs available") && line.includes(`--version ${NEW}`),
       ),
     "stiva nu s-a oprit":
       indexOfCall(calls, /^compose stop/) === -1 && indexOfCall(calls, /^compose up/) === -1,

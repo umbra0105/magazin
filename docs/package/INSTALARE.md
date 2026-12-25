@@ -9,7 +9,7 @@ instalarea pe un VPS real și pe Coolify real, build-ul pe un VPS mic, copia de 
 
 ## 1. Pregătirea serverului
 
-1. Un VPS cu Ubuntu LTS sau Debian, minim 2 vCPU, 4 GB RAM și 40 GB disc pentru RULARE (imaginile se construiesc în altă parte sau pe un server de 8 GB: `BUILD-MEMORIE.md`).
+1. Un VPS cu Ubuntu 24.04, minim 2 vCPU, 4 GB RAM și 40 GB disc. Serverul doar RULEAZĂ magazinul: imaginile se construiesc pe calculatorul tău (§4). Pe un Ubuntu gol, pașii 2–4 de mai jos îi face `prepare-server.sh` din pachet (`bash prepare-server.sh`, ca root); restul listei e pentru cine pregătește serverul de mână.
 2. Un utilizator fără drepturi de root, cu `sudo`, și autentificare SSH doar cu chei:
    ```bash
    adduser deploy && usermod -aG sudo deploy
@@ -30,8 +30,7 @@ instalarea pe un VPS real și pe Coolify real, build-ul pe un VPS mic, copia de 
    { "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "5" } }
    ```
    în `/etc/docker/daemon.json`, apoi `systemctl restart docker`.
-5. **Memorie:** build-ul imaginii NU se termină pe 4 GB de RAM (măsurat). Construiește imaginile în altă parte și încarcă-le, sau folosește un server de cel puțin 8 GB pentru build (vezi `BUILD-MEMORIE.md`).
-6. `git`, `openssl` și `curl` instalate.
+5. `openssl` și `curl` instalate (`git` nu e necesar: pe server nu ajunge codul sursă).
 
 ## 2. Domeniul
 
@@ -43,9 +42,10 @@ Caddy cere certificatul la prima pornire și are nevoie de porturile 80 și 443 
 Aplicația nu are voie să ajungă oriunde: după verificările din cod (listă de domenii pentru importul de imagini, adrese publice, redirecturi revalidate),
 serverul are nevoie de un firewall de ieșire care să permită DOAR traficul de mai jos. Fără el, o eroare viitoare de cod ar putea deschide servicii interne.
 
-**La instalare și la actualizare (build):**
-`registry-1.docker.io` și `production.cloudflare.docker.com` (imaginile de bază), `deb.debian.org` și `security.debian.org` (pachetele sistemului din imagine),
-`registry.npmjs.org` (pnpm și dependențele), `fonts.googleapis.com` și `fonts.gstatic.com` (fontul Inter se descarcă la build), `github.com` (codul, dacă îl tragi de acolo).
+**La pregătirea și instalarea serverului:** depozitele Ubuntu (`archive.ubuntu.com`, `security.ubuntu.com`),
+`download.docker.com` (Docker), `registry-1.docker.io` și `production.cloudflare.docker.com` (imaginile Postgres, Redis și Caddy).
+Imaginile aplicației vin din pachet. Calculatorul care construiește pachetul are nevoie și de `registry.npmjs.org`,
+`deb.debian.org`, `security.debian.org`, `fonts.googleapis.com` și `fonts.gstatic.com`.
 
 **La rulare:**
 - DNS (UDP/TCP 53) către resolverul serverului;
@@ -62,20 +62,36 @@ Lista se verifică la prima instalare reală (adrese ale furnizorilor se pot sch
 
 ## 4. Instalarea
 
+**Din folderul pachetului (calea normală, fără cod sursă pe server).** Pe calculatorul de construire:
+
 ```bash
-git clone <depozitul pachetului> magazin && cd magazin
-./scripts/install.sh --domain magazin.exemplu.ro --email admin@exemplu.ro
+node scripts/package/build-package.mjs --name website-magazin
 ```
+
+Rezultatul (`local-data/pachet/website-magazin`) conține `instructiuni-magazin.txt` (pașii pentru un începător pe Windows,
+generați din `instructiuni.sablon.txt`), `pc/` (scripturile de dublu-clic pentru copie și restaurare) și `server/` (ce se
+încarcă pe server: imaginile exportate, Compose, Caddyfile, scripturile, `.env` de exemplu, jurnalul de modificări și
+notificările de licență). Construirea oprește totul dacă în imagini sau în folder ajung surse, teste, `.env`, scripturi de
+dezvoltare sau date de probă. Pe server se copiază `server/`, apoi:
+
+```bash
+sha256sum -c SUME.sha256
+bash scripts/install.sh --domain magazin.exemplu.ro --email admin@exemplu.ro
+```
+
+Pregătirea unui Ubuntu 24.04 gol (Docker, firewall 80/443/SSH, swap de 2 GB, utilizator): `bash prepare-server.sh`, ca root.
+Serverul nu construiește nimic; imaginile de bază de date, Redis și Caddy se descarcă de pe Docker Hub, fixate pe sumă (digest).
 
 Scriptul:
 - verifică Docker, Compose și `openssl`;
 - **validează domeniul** (litere mici, fără `https://`, fără `/`; `APP_URL` rezultat e `https://<domeniu>`, URL-ul public real: altfel autentificarea dă `INVALID_ORIGIN`);
 - **generează local** `APP_KEY`, parolele Postgres și Redis (nu se afișează, nu pleacă nicăieri) și `INSTALL_CODE` și le scrie în `docker/.env`, cu permisiuni `600`; nu suprascrie niciodată un `.env` existent;
-- construiește imaginile (una câte una, ca să ceară mai puțină memorie), pornește stiva, rulează migrările și seed-ul de bază;
+- încarcă imaginile din `images/` (într-o clonă a depozitului, fără arhivă, le construiește una câte una), pornește stiva, rulează migrările, creează utilizatorul de bază de date al aplicației (fără drept de modificare a jurnalului de audit) și seed-ul de bază;
+- programează copia zilnică (`scripts/schedule-backups.sh`, ultimele 7 în `backups/zilnice`; se sare cu `--no-schedule`);
 - setează `auth.trustedProxyHops = 1` (în ambele profiluri: adresa clientului se citește din antetul pus de proxy);
 - la sfârșit, după «Gata», **afișează o singură dată codul de instalare** (`INSTALL_CODE`): îl introduci în pasul 1 al asistentului. Îl găsești și în `docker/.env`. Contul Owner NU se mai cere în terminal: îl creezi în asistent (cu `--with-owner` îl poți crea în terminal, dar atunci asistentul nu se mai deschide).
 
-Opțiuni utile: `--no-caddy` (panou cu proxy propriu), `--skip-build` (folosește imagini construite în altă parte; obligatoriu pe 4 GB de RAM, vezi `BUILD-MEMORIE.md`), `--with-owner` (contul în terminal), `--write-env-only` (doar scrie `.env`, pentru un panou), `--check-only` (doar validează domeniul).
+Opțiuni utile: `--no-caddy` (panou cu proxy propriu), `--skip-build` (imaginile sunt deja în Docker), `--images FIȘIER` (altă arhivă de imagini), `--with-owner` (contul în terminal), `--write-env-only` (doar scrie `.env`, pentru un panou), `--check-only` (doar validează domeniul).
 
 ### ⚠️ APP_KEY
 
@@ -115,14 +131,19 @@ După finalizare poți șterge linia `INSTALL_CODE` din `docker/.env`.
 3. ultimul Owner blocat rulează pe server, din folderul instalării:
 
 ```bash
-docker compose -f docker/docker-compose.prod.yml run --rm migrate node --import tsx /app/packages/core/scripts/admin-reset-2fa.ts adresa@exemplu.ro
+docker compose -f docker/docker-compose.prod.yml --env-file docker/.env run --rm migrate node /app/dist/cli/admin-reset-2fa.mjs adresa@exemplu.ro
 ```
 
 Comanda scoate 2FA de pe cont, închide sesiunile lui și lasă un rând în jurnal; parola rămâne aceeași. Aceeași comandă se folosește dacă `APP_KEY` s-a schimbat sau ai restaurat o copie fără cheia ei: secretele 2FA nu mai pot fi citite («datele nu se pot citi») și trebuie resetate.
 
 ## 7. Ce NU face acest pachet
 
-Instalarea cronometrată pe un VPS gol, conducta de imagini per client cu registru privat, copia zilnică în afara serverului și monitorizarea de uptime sunt în Faza 21.
+Instalarea cronometrată pe un VPS real (încă neprobată), un registru privat de imagini, copia automată în afara serverului
+(se face de pe PC, cu `pc/descarca-copia.cmd`) și monitorizarea de uptime.
+
+## Cloudflare
+
+Vezi `CLOUDFLARE.md`.
 
 ## 8. Actualizări (Faza 19)
 

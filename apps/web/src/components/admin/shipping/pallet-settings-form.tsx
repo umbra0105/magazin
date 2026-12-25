@@ -22,10 +22,12 @@ export function PalletSettingsForm({
   initial,
   canSave,
   currency,
+  vatPayer,
 }: {
   initial: PalletSettingsValues;
   canSave: boolean;
   currency: string;
+  vatPayer: boolean;
 }) {
   const router = useRouter();
   const base = useId();
@@ -134,7 +136,7 @@ export function PalletSettingsForm({
             disabled={!canSave}
             onChange={(event) => set({ price: event.target.value })}
           />
-          {errorFor("price") ?? help("price", m.priceHelp)}
+          {errorFor("price") ?? help("price", vatPayer ? m.priceHelp : m.priceHelpExempt)}
         </div>
         <div className="flex max-w-md flex-col gap-1.5">
           <Label htmlFor={`${base}-threshold`}>
@@ -148,7 +150,8 @@ export function PalletSettingsForm({
             disabled={!canSave}
             onChange={(event) => set({ threshold: event.target.value })}
           />
-          {errorFor("threshold") ?? help("threshold", m.thresholdHelp)}
+          {errorFor("threshold") ??
+            help("threshold", vatPayer ? m.thresholdHelp : m.thresholdHelpExempt)}
         </div>
         <div className="flex max-w-md flex-col gap-1.5">
           <Label htmlFor={`${base}-maxWeight`}>{m.maxWeight}</Label>

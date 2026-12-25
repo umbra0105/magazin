@@ -124,7 +124,7 @@ FINISHED=0
 record_history() {
   local result="$1" note="$2"
   [ -n "$OLD_VERSION" ] && [ -n "$NEW_VERSION" ] || return 0
-  compose run --rm --no-deps migrate node --import tsx /app/packages/core/scripts/system-record.ts update \
+  compose run --rm --no-deps migrate node /app/dist/cli/system-record.mjs update \
     --from "$OLD_VERSION" --to "$NEW_VERSION" --result "$result" --note "$note" >/dev/null 2>&1 \
     || info "Atenție: nu am putut scrie intrarea în istoricul din administrare (rezultat: $result)."
 }
@@ -260,7 +260,7 @@ app_state="$(compose ps --format '{{.Service}}={{.State}}' 2>/dev/null || true)"
 grep -qx 'postgres=running' <<<"$app_state" || fail "Baza de date nu rulează. Pornește stiva (docker compose up -d) înainte de a verifica sau actualiza."
 if [ "$CHECK" -eq 1 ]; then
   NOTES="$(sed -n 's/^ *"notes": *"\([^"]*\)",\{0,1\} *$/\1/p' "$WORK/release.json" | head -n 1)"
-  compose run --rm --no-deps migrate node --import tsx /app/packages/core/scripts/system-record.ts available \
+  compose run --rm --no-deps migrate node /app/dist/cli/system-record.mjs available \
     --version "$NEW_VERSION" --notes "$NOTES" || fail "Nu am putut înregistra versiunea disponibilă."
   FINISHED=1
   info "Versiunea $NEW_VERSION e înregistrată ca disponibilă (se vede în «Sistem» → «Actualizări»). Nimic altceva nu s-a schimbat."
@@ -331,7 +331,7 @@ docker tag "$WORKER_IMAGE:current" "$WORKER_IMAGE:rollback"
 PHASE="tagged"
 
 info "Încarc imaginile $NEW_VERSION din arhivă (poate dura)..."
-docker load -i "$WORK/images.tar" >/dev/null
+docker load <"$WORK/images.tar" >/dev/null
 for image in "ecom-app:$NEW_VERSION" "ecom-worker:$NEW_VERSION"; do
   docker image inspect "$image" >/dev/null 2>&1 || fail "După încărcare lipsește imaginea $image."
 done

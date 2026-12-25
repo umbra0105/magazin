@@ -95,7 +95,7 @@ export async function POST(request: Request): Promise<Response> {
       getDigitalAccessDeps(),
       { userId: customer.user.id, token, assetId: asset },
       {
-        ip: resolveClientIp(await headers(), auth.trustedProxyHops) ?? null,
+        ip: resolveClientIp(await headers(), auth) ?? null,
         userAgent: request.headers.get("user-agent"),
       },
     );

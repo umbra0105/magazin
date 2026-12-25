@@ -31,6 +31,8 @@ export function CartSettingsForm(props: {
   initial: CartSettingsValues;
   canSave: boolean;
   currency: string;
+  /** Firmă plătitoare de TVA: explicațiile spun «cu TVA» doar atunci. */
+  vatPayer: boolean;
   /** Adresa de ridicare formatată (`company.address`), sau `null` dacă lipsește: ridicarea nu se oferă fără ea. */
   pickupAddress: string | null;
   /** Zona produselor excluse (acțiuni proprii, cu salvare imediată). */
@@ -66,12 +68,14 @@ function Form({
   initial,
   canSave,
   currency,
+  vatPayer,
   pickupAddress,
   extra,
 }: {
   initial: CartSettingsValues;
   canSave: boolean;
   currency: string;
+  vatPayer: boolean;
   pickupAddress: string | null;
   extra?: React.ReactNode;
 }) {
@@ -215,7 +219,7 @@ function Form({
             className="max-w-48"
           />
           <p id={`${base}-threshold-help`} className="text-label text-ink-secondary">
-            {m.thresholdHelp}
+            {vatPayer ? m.thresholdHelp : m.thresholdHelpExempt}
           </p>
           {errorFor("threshold")}
         </div>
@@ -338,7 +342,7 @@ function Form({
           </div>
         </div>
         <p id={`${base}-codIndividual-help`} className="text-label text-ink-secondary">
-          {m.codHelp}
+          {vatPayer ? m.codHelp : m.codHelpExempt}
         </p>
         <div className="flex max-w-sm flex-col gap-1.5">
           <Label htmlFor={`${base}-supportRefundLimit`}>

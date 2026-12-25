@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { isCloudflareAddress } from "./cloudflare-ranges";
 
 /**
  * Cheia de limitare pentru o adresă IP: IPv4 rămâne cum e; IPv6 se cheamă pe /64 (un client are de obicei un /64 întreg,
@@ -35,13 +36,26 @@ function expandIpv6(address: string): string[] | null {
   return groups.map((g) => g.toLowerCase().replace(/^0+(?=.)/, ""));
 }
 
+/** Ce știe instalarea despre ce stă în fața aplicației (setările `auth.*`; grupul `auth` întreg se poate da direct). */
+export interface ProxyTrust {
+  /** Câte proxy-uri de încredere sunt în față (0 = niciunul: nu se citește niciun antet). */
+  trustedProxyHops: number;
+  /** Site-ul e în spatele Cloudflare: la conexiunile venite de la Cloudflare, vizitatorul e în `CF-Connecting-IP`. */
+  behindCloudflare: boolean;
+}
+
 /**
  * IP-ul clientului. `X-Forwarded-For` poate fi scris de orice client, deci se citește doar când
  * știm câte proxy-uri de încredere sunt în față (`hops`): fiecare proxy adaugă adresa de la care
  * a primit cererea la SFÂRȘITUL listei, deci adresa de încredere e a `hops`-a de la dreapta.
  * Cu `hops = 0` nu citim niciun header și întoarcem `null` (limitele rămân pe email).
+ *
+ * În spatele Cloudflare, adresa de încredere este a serverului Cloudflare, iar vizitatorul e în `CF-Connecting-IP`. Antetul
+ * se citește NUMAI când adresa de încredere e a Cloudflare: cine ocolește Cloudflare și se conectează direct la server își
+ * poate scrie antetul, dar adresa de la care vine nu e a Cloudflare, deci rămâne cu adresa lui.
  */
-export function resolveClientIp(headers: Headers | undefined, hops: number): string | null {
+export function resolveClientIp(headers: Headers | undefined, proxy: ProxyTrust): string | null {
+  const hops = proxy.trustedProxyHops;
   if (!headers || hops <= 0) return null;
   const parts = (headers.get("x-forwarded-for") ?? "")
     .split(",")
@@ -50,5 +64,11 @@ export function resolveClientIp(headers: Headers | undefined, hops: number): str
   // Mai puține adrese decât proxy-uri așteptate = header lipsă sau falsificat: nu avem IP de încredere.
   if (parts.length < hops) return null;
   const raw = parts[parts.length - hops];
-  return raw ? ipKey(raw) : null;
+  if (!raw) return null;
+  if (proxy.behindCloudflare && isCloudflareAddress(raw)) {
+    const visitor = headers.get("cf-connecting-ip");
+    const key = visitor ? ipKey(visitor) : null;
+    if (key) return key;
+  }
+  return ipKey(raw);
 }

@@ -62,7 +62,10 @@ function setup(options: {
   const settings = { ...defaults(), ...options.settings };
   const deps: ProductDocumentUploadDeps = {
     getSubject: async () => options.subject,
-    getSettings: async () => ({ documents: settings, trustedProxyHops: 0 }),
+    getSettings: async () => ({
+      documents: settings,
+      proxy: { trustedProxyHops: 0, behindCloudflare: false },
+    }),
     appUrl: APP,
     createGuard: (s) => new MediaUploadGuard(sharedStore, s, "documents"),
     service: {

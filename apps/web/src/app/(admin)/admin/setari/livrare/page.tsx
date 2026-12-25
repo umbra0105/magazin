@@ -16,10 +16,11 @@ export const metadata: Metadata = { title: m.title };
 export default async function ShippingZonesPage() {
   const subject = await requireAdmin({ permission: "settings.read" });
   const db = getDb();
-  const [zones, counties, regional] = await Promise.all([
+  const [zones, counties, regional, company] = await Promise.all([
     new ShippingZoneService(db).list(),
     new GeoService(db).counties(),
     getSettings().getGroup("regional"),
+    getSettings().getGroup("company"),
   ]);
   const canWrite = can(subject, "settings.write");
   return (
@@ -27,7 +28,7 @@ export default async function ShippingZonesPage() {
       <PageHeader
         title={m.title}
         count={zones.length}
-        description={m.description}
+        description={company.isVatPayer ? m.description : m.descriptionExempt}
         notes={canWrite ? [] : [m.readOnly]}
       />
       <ZoneManager

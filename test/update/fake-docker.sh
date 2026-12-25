@@ -87,26 +87,20 @@ if [ "${1:-}" != "compose" ]; then
       exit 0
       ;;
     load)
-      # load -i FIȘIER: liniile «imagine=versiune»
-      log "docker load $3"
+      # load <FIȘIER: liniile «imagine=versiune», citite de la intrare
+      log "docker load"
       point load
       while IFS='=' read -r image version; do
         [ -n "$image" ] || continue
         printf '%s' "$version" >"$(tagfile "$image")"
-      done <"$3"
+      done
       exit 0
       ;;
     save)
-      # save A B -o FIȘIER
+      # save A B >FIȘIER
       log "docker save $*"
-      out=""
-      images=()
       shift
-      while [ $# -gt 0 ]; do
-        if [ "$1" = "-o" ]; then out="$2"; shift 2; else images+=("$1"); shift; fi
-      done
-      : >"$out"
-      for image in "${images[@]}"; do printf '%s=%s\n' "$image" "$(tag_version "$image")" >>"$out"; done
+      for image in "$@"; do printf '%s=%s\n' "$image" "$(tag_version "$image")"; done
       exit 0
       ;;
     run)
@@ -119,7 +113,6 @@ if [ "${1:-}" != "compose" ]; then
       done
       version="$(tag_version "$image")"
       case "$file" in
-        */version.ts) printf 'export const APP_VERSION = "%s";\n' "${FAKE_IMAGE_VERSION_OVERRIDE:-$version}" ;;
         */integrity.json) printf '{\n  "appVersion": "%s",\n  "files": {}\n}\n' "${FAKE_IMAGE_VERSION_OVERRIDE:-$version}" ;;
         *) exit 1 ;;
       esac
@@ -226,7 +219,7 @@ case "$cmd" in
     done
     case "$service" in
       migrate)
-        if [ "${#rest[@]}" -gt 0 ] && [[ "${rest[*]}" == *system-record.ts* ]]; then
+        if [ "${#rest[@]}" -gt 0 ] && [[ "${rest[*]}" == */app/dist/cli/system-record.mjs* ]]; then
           point record
           printf '%s\n' "${rest[*]}" >>"$dir/records.log"
           exit 0

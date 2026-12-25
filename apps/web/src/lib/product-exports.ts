@@ -35,7 +35,7 @@ export function getProductExportRouteDeps(): ProductExportRouteDeps {
         settings.getGroup("productExport"),
         settings.getGroup("auth"),
       ]);
-      return { productExport: group, trustedProxyHops: auth.trustedProxyHops };
+      return { productExport: group, proxy: auth };
     },
     appUrl: loadEnv().APP_URL,
     createGuard: (group) => new MediaUploadGuard(getCounterStore(), group, "product-export"),

@@ -1,5 +1,13 @@
 # Jurnal de progres
 
+## 2026-12-24 · Sesiunea 75 · Faza 21 — pachetul de instalare (mod C, ramura `faza-21`)
+
+**Deciziile utilizatorului (2026-12-24):** fără server real în faza asta; verificarea manuală e AMÂNATĂ pentru instalarea pe VPS; o singură dependență nouă de dezvoltare (`esbuild`); PDF-urile cu linkuri obișnuite sunt permise; faza e aprobată pe `origin/main` (PR #85), deci după CI verde se trece prin poartă.
+
+**Făcut:** pachetul «website-LUMBRA-2027» fără cod sursă (construit cu `node scripts/package/build-package.mjs --name website-LUMBRA-2027`, în `local-data/pachet/`); pregătirea serverului; copia zilnică; scripturile de dublu-clic; instrucțiunile; utilizatorul de bază al aplicației; setarea Cloudflare; PDF-urile cu linkuri; etichetele la firma neplătitoare de TVA. Probele C1–C4: `docs/package/PROBE.md`. **Nicio migrație. Nimic scos.**
+
+**De unde reiau:** verificarea completă (`verify:full`), push pe `faza-21`, PR draft, CI, poarta (`npm.cmd run gate:merge -- --faza 21`). După îmbinare: CI pe `main`, apoi pasul de VPS. Pașii utilizatorului: `docs/VERIFICARI.md`, secțiunea «Faza 21».
+
 ## 2026-12-24 · Sesiunea 74 · Faza 22, reparațiile — mini-faza `reparatii` (mod A, ramura `faza-reparatii`)
 
 **Închiderea mini-fazei `oblio` (fapte verificate cu `git`, `gh` și `local-data/gate/verificare.json`):** PR #83 (vârful `7c27cd92`) e în `main` la `356b2a8e` (`mergedAt` 2026-12-23 23:15:28Z), îmbinat prin poartă: etichetele `pre-faza-oblio` și `faza-oblio-completa`. `verify:full` pe `7c27cd92`: unitare 6490, integrare 4706 pe `ecom_test` și 4706 pe baza doar migrată, E2E 843, 0 picate. CI pe `main` la `356b2a8e` (rularea 51461507465): 8 din 8 joburi verzi. **Verificarea manuală a utilizatorului e AMÂNATĂ pentru luna de test.** Migrările Oblio pe `ecom` le aplică utilizatorul.
@@ -10,7 +18,7 @@
 
 **CI al PR #84 (prima rulare):** `e2e-isolated` din rularea de push a depășit limita de 25 de minute după două teste expirate și trecute la reîncercare; rularea de PR, pe același commit, verde. Cauza dovedită: cu `--no-deps` proiectele cu stare globală rulau unul peste altul (mentenanța pornită în timp ce alt spec vizita vitrina); reparat în unealta de test (`needsSingleWorker`). A doua expirare (puncte) e notată în FINISAJE. Aceasta e a doua și ultima reluare permisă.
 
-**De unde reiau:** `verify:full` pe codul final, push, CI verde pe PR #84, `gate:merge -- --faza reparatii --dry-run`, poarta, CI pe `main`.
+**De unde reiau:** mini-faza e îmbinată (PR #84, commit `5e2ab6d3`, etichetele `pre-faza-reparatii` și `faza-reparatii-completa`), CI verde pe `main`. Rămas pe `faza-reparatii`, neîmbinat: pașii de securitate și de vitrină din `docs/VERIFICARI.md`, care lipseau la îmbinare; primul commit al mini-fazei următoare îi aduce pe `main`.
 
 ## 2026-12-23 · Sesiunea 73 · Mini-faza `oblio` (mod B, ramura `faza-oblio`) — Oblio în locul SmartBill
 

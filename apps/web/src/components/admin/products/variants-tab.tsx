@@ -33,6 +33,8 @@ interface VariantsContext {
   currency: string;
   locale: string;
   timezone: string;
+  /** Cota TVA aplicată (0 la o firmă neplătitoare): hotărăște etichetele de preț. */
+  vatRateBps: number;
 }
 
 /** Produsul și unitățile, pentru pasul efectiv al fiecărei variante (propriu sau moștenit de la produs). */
@@ -115,7 +117,7 @@ export function VariantsTab({
                   {v.columns.ean}
                 </th>
                 <th scope="col" className="p-3 font-medium">
-                  {v.columns.price}
+                  {context.vatRateBps === 0 ? v.columns.priceExempt : v.columns.price}
                 </th>
                 <th scope="col" className="p-3 font-medium">
                   {v.columns.sale}
@@ -211,6 +213,7 @@ export function VariantsTab({
 
       {editable && (
         <GeneratorPanel
+          vatExempt={context.vatRateBps === 0}
           productId={productId}
           options={options}
           defaultPrice={variants[0]?.price ?? null}
@@ -383,7 +386,11 @@ function EditRow({
                 />
               )}
             </Field>
-            <Field id={id("price")} label={e.pricing.price} error={errors["price"]}>
+            <Field
+              id={id("price")}
+              label={context.vatRateBps === 0 ? e.pricing.priceExempt : e.pricing.price}
+              error={errors["price"]}
+            >
               {(control) => (
                 <Input
                   {...control}
@@ -394,7 +401,11 @@ function EditRow({
                 />
               )}
             </Field>
-            <Field id={id("sale")} label={e.pricing.salePrice} error={errors["salePrice"]}>
+            <Field
+              id={id("sale")}
+              label={context.vatRateBps === 0 ? e.pricing.salePriceExempt : e.pricing.salePrice}
+              error={errors["salePrice"]}
+            >
               {(control) => (
                 <Input
                   {...control}
@@ -572,11 +583,13 @@ function GeneratorPanel({
   productId,
   options,
   defaultPrice,
+  vatExempt,
   onGenerated,
 }: {
   productId: string;
   options: readonly EditorOption[];
   defaultPrice: number | null;
+  vatExempt: boolean;
   onGenerated: (message: string) => void;
 }) {
   const [pending, startTransition] = useTransition();
@@ -734,7 +747,11 @@ function GeneratorPanel({
           </div>
         )}
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="gen-price" label={v.basePrice} error={errors["price"]}>
+          <Field
+            id="gen-price"
+            label={vatExempt ? v.basePriceExempt : v.basePrice}
+            error={errors["price"]}
+          >
             {(control) => (
               <Input
                 {...control}

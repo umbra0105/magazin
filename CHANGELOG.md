@@ -11,3 +11,7 @@ Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găse�
   newsletter, SEO și marketing.
 - Pachet de producție Docker (`install.sh`, `backup.sh`, `restore.sh`) și asistentul de instalare `/install`.
 - Actualizare cu `update.sh`, cu copie de siguranță și revenire automată la eșec; ecranul «Sistem» → «Actualizări».
+- Folder de instalare fără cod sursă (imagini exportate), pregătirea unui server Ubuntu 24.04, copie zilnică (ultimele 7),
+  descărcare și restaurare a copiei de pe un PC cu Windows prin dublu-clic, instrucțiuni pentru începători.
+- Aplicația se conectează la baza de date cu un utilizator care nu poate modifica jurnalul de audit.
+- Setare pentru magazinele din spatele Cloudflare; documentele PDF cu linkuri obișnuite se pot încărca.

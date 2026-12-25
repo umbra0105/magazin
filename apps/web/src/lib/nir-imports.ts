@@ -48,7 +48,7 @@ export function getNirUploadDeps(): NirUploadDeps {
         settings.getGroup("import"),
         settings.getGroup("auth"),
       ]);
-      return { import: group, trustedProxyHops: auth.trustedProxyHops };
+      return { import: group, proxy: auth };
     },
     appUrl: loadEnv().APP_URL,
     createGuard: (group) => new MediaUploadGuard(getCounterStore(), group, "nir-import"),

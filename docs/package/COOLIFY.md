@@ -22,7 +22,7 @@ Se pun în ecranul de variabile al aplicației. Poți obține valori generate (c
 | --- | --- |
 | `APP_URL` | URL-ul public real, `https://…`, fără slash final (altfel `INVALID_ORIGIN`) |
 | `APP_KEY` | cheia generată; păstreaz-o SEPARAT (vezi `INSTALARE.md`) |
-| `POSTGRES_PASSWORD`, `REDIS_PASSWORD` | cele generate (doar litere și cifre) |
+| `POSTGRES_PASSWORD`, `APP_DB_PASSWORD`, `REDIS_PASSWORD` | cele generate (doar litere și cifre; `APP_DB_PASSWORD` e a utilizatorului de bază de date al aplicației) |
 | `COMPOSE_PROFILES` | **gol** (fără Caddy) |
 | `SENTRY_DSN` | opțional |
 
@@ -38,7 +38,7 @@ Se pun în ecranul de variabile al aplicației. Poți obține valori generate (c
 6. Un singur strat de proxy între client și aplicație (cel al panoului). Dacă mai pui unul în față (de exemplu Cloudflare), valoarea devine 2 și proxy-urile trebuie să adauge adresa în `X-Forwarded-For`.
 7. Contul Owner: în asistentul `https://<domeniu>/install` (cere `INSTALL_CODE`; vezi `INSTALARE.md` §5) sau, fără asistent, în terminalul serverului,
    ```bash
-   docker compose -p <proiect> -f docker/docker-compose.prod.yml run --rm migrate node --import tsx /app/packages/core/scripts/admin-create.ts
+   docker compose -p <proiect> -f docker/docker-compose.prod.yml run --rm migrate node /app/dist/cli/admin-create.mjs
    ```
    (cere emailul, numele și parola; parola nu se dă în comandă).
 

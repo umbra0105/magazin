@@ -33,9 +33,14 @@ export default async function CartSettingsPage() {
   const exclusions = await new FreeShippingExclusionService(getDb()).list();
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={m.title} description={m.description} notes={canSave ? [] : [m.readOnly]} />
+      <PageHeader
+        title={m.title}
+        description={company.isVatPayer ? m.description : m.descriptionExempt}
+        notes={canSave ? [] : [m.readOnly]}
+      />
       <CartSettingsForm
         canSave={canSave}
+        vatPayer={company.isVatPayer}
         currency={regional.currency}
         pickupAddress={
           isPickupAddressComplete(company.address) ? formatPickupAddress(company.address) : null

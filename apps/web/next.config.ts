@@ -50,11 +50,29 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: [...STATIC_SECURITY_HEADERS] }, ...adminPrivateHeaders()];
   },
+  // La construirea imaginii (Dockerfile), fără cache-ul de compilare: e ținut în memorie și nu folosește la nimic într-o
+  // construire de la zero. Cu el, `next build` nu încape pe un calculator cu 4 GB pentru Docker (Faza 21).
+  ...(process.env["NEXT_BUILD_LOW_MEMORY"] === "1"
+    ? {
+        webpack: (config: { cache: unknown }) => {
+          config.cache = false;
+          return config;
+        },
+      }
+    : {}),
   experimental: {
     // Cu middleware, Next păstrează în memorie corpul cererii și îl TRUNCHIAZĂ la limită în tăcere, ÎNAINTE de orice
     // verificare. Rutele de încărcare (până la 50 MB) sunt scoase din middleware (`matcher`), iar restul au nevoie
     // doar de JSON și formulare mici: limita rămâne mică, ca niciun anonim să nu poată hrăni o rută cu corpuri mari.
     middlewareClientMaxBodySize: "2mb",
+    // Aceeași limită de memorie: fiecare compilare
+    // (server, edge, client) într-un proces propriu, care își eliberează memoria, și webpack în modul cu memorie puțină.
+    webpackBuildWorker: true,
+    webpackMemoryOptimizations: true,
+    // Câte procese de generare a paginilor pornește build-ul (fiecare ocupă memorie); gol = alegerea lui Next.
+    ...(Number(process.env["NEXT_BUILD_CPUS"]) >= 1
+      ? { cpus: Number(process.env["NEXT_BUILD_CPUS"]) }
+      : {}),
   },
   // Jurnalul de cereri al serverului de dezvoltare nu scrie adresa invitației (conține jetonul).
   logging: { incomingRequests: { ignore: [/\/admin\/invitatie\//] } },
@@ -66,4 +84,6 @@ const nextConfig: NextConfig = {
 export default withSentryConfig(nextConfig, {
   silent: !process.env["CI"],
   telemetry: false,
+  // Fără source maps (Faza 21): nu se urcă nicăieri, iar în pachet ar duce sursele întregi ale proiectului.
+  sourcemaps: { disable: true },
 });

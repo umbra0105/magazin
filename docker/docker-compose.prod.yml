@@ -1,9 +1,15 @@
 # Pachetul de producție (Faza 18b): o instalare = un magazin. Toate valorile vin din `.env`
 # (model: env.production.example, în acest folder). Baza de date și Redis nu au niciun port publicat pe gazdă.
+# Jurnalele fiecărui serviciu sunt rotite (cel mult 5 × 10 MB), ca discul serverului să nu se umple.
 name: ecom
 
 services:
   postgres:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     # Fixat: PostgreSQL 16.15 (tag + digest), ca în dezvoltare
     image: postgres:16.15@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
     restart: unless-stopped
@@ -22,6 +28,11 @@ services:
       retries: 20
 
   redis:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     # Fixat: Redis 7.4.11 (tag + digest), ca în dezvoltare
     image: redis:7.4.11@sha256:4fa24486b8bcca8eec45ee0eb166edc674795e53a2b53d1a9ef263eecebaac85
     restart: unless-stopped
@@ -47,22 +58,24 @@ services:
       timeout: 5s
       retries: 20
 
-  # Rulează o dată la fiecare pornire a stivei: migrările, apoi seed-ul de bază (idempotent).
+  # Rulează o dată la fiecare pornire a stivei, cu PROPRIETARUL bazei: migrările, drepturile utilizatorului aplicației
+  # (fără modificarea jurnalului de audit), apoi seed-ul de bază (idempotent). Tot aici rulează comenzile de administrare.
   migrate:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     # aceeași imagine ca worker-ul (construită o singură dată, la `worker`); eticheta «current» o mută `update.sh` (Faza 19)
     image: ${ECOM_IMAGE_PREFIX:-ecom}-worker:current
     pull_policy: never
     restart: "no"
-    command:
-      [
-        "sh",
-        "-c",
-        "cd /app/packages/db && node node_modules/prisma/build/index.js migrate deploy && cd /app && node --import tsx packages/core/scripts/seed.ts",
-      ]
+    command: ["sh", "/app/dist/migrate.sh"]
     environment:
       APP_URL: ${APP_URL:?lipsește APP_URL din .env}
       APP_KEY: ${APP_KEY:?lipsește APP_KEY din .env}
       DATABASE_URL: postgresql://ecom:${POSTGRES_PASSWORD}@postgres:5432/ecom
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?lipsește APP_DB_PASSWORD din .env}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
       STORAGE_DRIVER: local
       STORAGE_LOCAL_PATH: /app/storage
@@ -75,6 +88,11 @@ services:
       - backend
 
   app:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     # eticheta «current» e versiunea care rulează; `update.sh` păstrează versiunea veche ca «rollback» (Faza 19)
     image: ${ECOM_IMAGE_PREFIX:-ecom}-app:current
     pull_policy: never
@@ -89,7 +107,7 @@ services:
     environment:
       APP_URL: ${APP_URL:?lipsește APP_URL din .env}
       APP_KEY: ${APP_KEY:?lipsește APP_KEY din .env}
-      DATABASE_URL: postgresql://ecom:${POSTGRES_PASSWORD}@postgres:5432/ecom
+      DATABASE_URL: postgresql://ecom_app:${APP_DB_PASSWORD:?lipsește APP_DB_PASSWORD din .env}@postgres:5432/ecom
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
       STORAGE_DRIVER: local
       STORAGE_LOCAL_PATH: /app/storage
@@ -123,6 +141,11 @@ services:
       retries: 4
 
   worker:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     image: ${ECOM_IMAGE_PREFIX:-ecom}-worker:current
     pull_policy: never
     build:
@@ -135,7 +158,7 @@ services:
     environment:
       APP_URL: ${APP_URL:?lipsește APP_URL din .env}
       APP_KEY: ${APP_KEY:?lipsește APP_KEY din .env}
-      DATABASE_URL: postgresql://ecom:${POSTGRES_PASSWORD}@postgres:5432/ecom
+      DATABASE_URL: postgresql://ecom_app:${APP_DB_PASSWORD:?lipsește APP_DB_PASSWORD din .env}@postgres:5432/ecom
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
       STORAGE_DRIVER: local
       STORAGE_LOCAL_PATH: /app/storage
@@ -167,6 +190,11 @@ services:
   # Profilul `caddy` (implicit în pachet, prin COMPOSE_PROFILES=caddy din .env): proxy cu SSL automat. Fără profil,
   # aplicația nu e publicată și o preia proxy-ul unui panou (vezi docs/package/COOLIFY.md).
   caddy-init:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     profiles: [caddy]
     # Fixat: Caddy 2.11.9 (tag + digest)
     image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
@@ -181,6 +209,11 @@ services:
       - caddy_config:/config
 
   caddy:
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     profiles: [caddy]
     image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     restart: unless-stopped

@@ -102,7 +102,7 @@ export function getMediaUploadDeps(): MediaUploadDeps {
         settings.getGroup("media"),
         settings.getGroup("auth"),
       ]);
-      return { media, trustedProxyHops: auth.trustedProxyHops };
+      return { media, proxy: auth };
     },
     appUrl: loadEnv().APP_URL,
     createGuard: (media) => new MediaUploadGuard(getCounterStore(), media),

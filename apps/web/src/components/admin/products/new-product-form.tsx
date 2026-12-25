@@ -23,13 +23,16 @@ const e = m.editor;
 export function NewProductForm({
   brands,
   categories,
+  vatPayer,
 }: {
   brands: readonly PickOption[];
   categories: readonly PickOption[];
+  /** Firmă plătitoare de TVA: eticheta prețului spune «cu TVA» doar atunci. */
+  vatPayer: boolean;
 }) {
   return (
     <UnsavedChangesProvider message={e.unsavedConfirm}>
-      <Form brands={brands} categories={categories} />
+      <Form brands={brands} categories={categories} vatPayer={vatPayer} />
     </UnsavedChangesProvider>
   );
 }
@@ -37,9 +40,11 @@ export function NewProductForm({
 function Form({
   brands,
   categories,
+  vatPayer,
 }: {
   brands: readonly PickOption[];
   categories: readonly PickOption[];
+  vatPayer: boolean;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -147,7 +152,7 @@ function Form({
         </Field>
         <Field
           id="new-price"
-          label={e.create.price}
+          label={vatPayer ? e.create.price : e.create.priceExempt}
           help={e.pricing.priceHelp}
           error={errors["price"]}
         >

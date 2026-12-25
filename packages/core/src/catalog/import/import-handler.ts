@@ -12,13 +12,14 @@ import { ImportFileError, type ImportFormat } from "./import-file";
 import { ImportError, type ProductImportService } from "./import-service";
 import { csvResponse } from "./import-csv";
 import { TEMPLATE_FILE_NAMES, XLSX_MIME, buildTemplate, templateRows } from "./import-template";
+import type { ProxyTrust } from "../../auth/client-ip";
 
 export type ImportSettingsGroup = SettingGroupValue<"import">;
 
 export interface ProductImportUploadDeps {
   /** Utilizatorul curent din sesiune (cu permisiuni), sau `null`. */
   getSubject: () => Promise<PermissionSubject | null>;
-  getSettings: () => Promise<{ import: ImportSettingsGroup; trustedProxyHops: number }>;
+  getSettings: () => Promise<{ import: ImportSettingsGroup; proxy: ProxyTrust }>;
   /** Originea aplicației (`APP_URL`). */
   appUrl: string;
   /** Gardianul de contoare, cu spațiul de nume al importurilor (separat de media și documente). */
@@ -68,8 +69,8 @@ export async function handleProductImportUpload(
   request: Request,
   deps: ProductImportUploadDeps,
 ): Promise<Response> {
-  const { import: settings, trustedProxyHops } = await deps.getSettings();
-  const ip = resolveClientIp(request.headers, trustedProxyHops);
+  const { import: settings, proxy } = await deps.getSettings();
+  const ip = resolveClientIp(request.headers, proxy);
   const guard = deps.createGuard(settings);
   const subject = await deps.getSubject();
 

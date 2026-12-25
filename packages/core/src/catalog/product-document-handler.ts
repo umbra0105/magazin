@@ -14,13 +14,14 @@ import {
   isDocumentError,
   type ProductDocumentsService,
 } from "./product-documents";
+import type { ProxyTrust } from "../auth/client-ip";
 
 export type DocumentSettings = SettingGroupValue<"documents">;
 
 export interface ProductDocumentUploadDeps {
   /** Utilizatorul curent din sesiune (cu permisiuni), sau `null`. */
   getSubject: () => Promise<PermissionSubject | null>;
-  getSettings: () => Promise<{ documents: DocumentSettings; trustedProxyHops: number }>;
+  getSettings: () => Promise<{ documents: DocumentSettings; proxy: ProxyTrust }>;
   /** Originea aplicației (`APP_URL`). */
   appUrl: string;
   /** Gardianul de contoare, cu spațiul de nume al documentelor (separat de media). */
@@ -70,8 +71,8 @@ export async function handleProductDocumentUpload(
   productId: string,
   deps: ProductDocumentUploadDeps,
 ): Promise<Response> {
-  const { documents: settings, trustedProxyHops } = await deps.getSettings();
-  const ip = resolveClientIp(request.headers, trustedProxyHops);
+  const { documents: settings, proxy } = await deps.getSettings();
+  const ip = resolveClientIp(request.headers, proxy);
   const guard = deps.createGuard(settings);
   const subject = await deps.getSubject();
 

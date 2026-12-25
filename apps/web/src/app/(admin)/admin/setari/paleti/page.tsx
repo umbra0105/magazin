@@ -16,9 +16,10 @@ export const dynamic = "force-dynamic";
 /** Setările transportului paletizat: preț fix per palet, prag, capacitate. Citire cu `settings.read`, scriere cu `settings.write`. */
 export default async function PalletSettingsPage() {
   const subject = await requireAdmin({ permission: "settings.read" });
-  const [shipping, regional] = await Promise.all([
+  const [shipping, regional, company] = await Promise.all([
     getSettings().getGroup("shipping"),
     getSettings().getGroup("regional"),
+    getSettings().getGroup("company"),
   ]);
   const canSave = can(subject, "settings.write");
   return (
@@ -31,6 +32,7 @@ export default async function PalletSettingsPage() {
       <PalletSettingsForm
         canSave={canSave}
         currency={regional.currency}
+        vatPayer={company.isVatPayer}
         initial={{
           price: formatMoneyInput(shipping.palletPriceMinor),
           threshold: formatMoneyInput(shipping.palletSwitchThresholdMinor),

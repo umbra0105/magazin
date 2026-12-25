@@ -86,6 +86,8 @@ export interface ProductTableProps {
   view: "active" | "deleted";
   /** `products.export`: coloana de bife există și pentru export (butonul «Exportă» e în bara de unelte a paginii). */
   canExport: boolean;
+  /** Firmă plătitoare de TVA: eticheta prețului spune «cu TVA» doar atunci. */
+  vatPayer: boolean;
   /** Starea de stoc a fiecărui produs (după id), calculată pe server; lipsește la produsele din coșul de gunoi. */
   stock?: Record<string, SummaryView>;
 }
@@ -129,6 +131,7 @@ export function ProductTable({
   brands,
   view,
   canExport,
+  vatPayer,
   stock = {},
 }: ProductTableProps) {
   const router = useRouter();
@@ -355,7 +358,9 @@ export function ProductTable({
       >
         <Label htmlFor={id} className="sr-only">
           {field === "price"
-            ? m.inline.priceLabel
+            ? vatPayer
+              ? m.inline.priceLabel
+              : m.inline.priceLabelExempt
             : m.inline.edit(m.inline[field === "stockStatus" ? "stock" : field], row.title)}
         </Label>
         {field === "title" && (

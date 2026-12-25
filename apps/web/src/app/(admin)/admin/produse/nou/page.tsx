@@ -3,6 +3,7 @@ import Link from "next/link";
 import { childrenOf, type CategoryNode } from "@ecom/core";
 import { NewProductForm } from "@/components/admin/products/new-product-form";
 import { requireAdmin } from "@/lib/admin-page";
+import { getSettings } from "@/lib/services";
 import { getBrandService, getCategoryService } from "@/lib/catalog";
 import { getMessages } from "@/messages";
 
@@ -16,9 +17,10 @@ export const metadata: Metadata = { title: m.editor.createTitle };
  */
 export default async function NewProductPage() {
   const subject = await requireAdmin({ permission: "products.write" });
-  const [brands, categoryRows] = await Promise.all([
+  const [brands, categoryRows, company] = await Promise.all([
     getBrandService().list(subject),
     getCategoryService().tree(subject),
+    getSettings().getGroup("company"),
   ]);
 
   const nodes: CategoryNode[] = categoryRows.map((c) => ({
@@ -54,6 +56,7 @@ export default async function NewProductPage() {
       <NewProductForm
         brands={brands.map((b) => ({ id: b.id, label: b.name }))}
         categories={categories}
+        vatPayer={company.isVatPayer}
       />
     </div>
   );

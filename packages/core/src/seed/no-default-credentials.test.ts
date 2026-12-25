@@ -19,6 +19,19 @@ const NOT_SEED = new Set([
   "dev-perf-catalog.ts",
 ]);
 
+/**
+ * `db-roles.ts` (rulat de serviciul `migrate`) citește parola utilizatorului de bază din mediu. Singura excepție de la
+ * scanare este EXACT linia de mai jos, doar în acel fișier; orice altă atribuire de parolă sau cheie pică în continuare.
+ */
+const ENV_PASSWORD_READ = 'const password = process.env["APP_DB_PASSWORD"];';
+
+function withoutComments(file: string): string {
+  return readFileSync(file, "utf8")
+    .split("\n")
+    .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
+    .join("\n");
+}
+
 function seedFiles(): string[] {
   const dirs = [join(CORE, "scripts"), join(CORE, "src", "seed")];
   return dirs.flatMap((dir) =>
@@ -44,12 +57,21 @@ describe("seed-urile nu conțin credențiale", () => {
 
   it("nu atribuie nicio parolă sau cheie în cod", () => {
     for (const file of seedFiles()) {
-      const code = readFileSync(file, "utf8")
+      const code = withoutComments(file)
         .split("\n")
-        .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
+        .filter(
+          (line) =>
+            !(file.endsWith(join("scripts", "db-roles.ts")) && line.trim() === ENV_PASSWORD_READ),
+        )
         .join("\n");
       expect(code, file).not.toMatch(/\b(password|passwd|secret|apiKey)\b\s*[:=]/i);
     }
+  });
+
+  it("db-roles: parola vine doar din mediu și nu se scrie în jurnal", () => {
+    const code = withoutComments(join(CORE, "scripts", "db-roles.ts"));
+    expect(code).toContain(ENV_PASSWORD_READ);
+    expect(code).not.toMatch(/console\.\w+\([^)]*(\bpassword\b|process\.env)/);
   });
 
   it("dev-perf-catalog: un singur utilizator sintetic, fără cont, sesiune sau parolă, și doar pe baza de test", () => {

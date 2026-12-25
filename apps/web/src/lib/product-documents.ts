@@ -45,7 +45,7 @@ export function getProductDocumentUploadDeps(): ProductDocumentUploadDeps {
         settings.getGroup("documents"),
         settings.getGroup("auth"),
       ]);
-      return { documents, trustedProxyHops: auth.trustedProxyHops };
+      return { documents, proxy: auth };
     },
     appUrl: loadEnv().APP_URL,
     createGuard: (documents) => new MediaUploadGuard(getCounterStore(), documents, "documents"),

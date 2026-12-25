@@ -16,7 +16,7 @@ export const adminSecurityRo = {
     proxy: {
       title: "Adresa vizitatorului",
       description:
-        "0 când aplicația e expusă direct. Dacă e în spatele unui proxy și lași 0, adresa vizitatorului rămâne necunoscută și limitele slăbesc. Dacă scrii un număr mai mare decât cel real sau aplicația se poate deschide și fără proxy, oricine își alege singur adresa (antetul X-Forwarded-For) și ocolește limitele.",
+        "0 când aplicația e expusă direct. Dacă e în spatele unui proxy și lași 0, adresa vizitatorului rămâne necunoscută și limitele slăbesc. Dacă scrii un număr mai mare decât cel real sau aplicația se poate deschide și fără proxy, oricine își alege singur adresa (antetul X-Forwarded-For) și ocolește limitele. Cu Cloudflare în față numărul rămâne cel al proxy-urilor de pe serverul tău (de obicei 1): pentru Cloudflare bifezi căsuța de mai jos.",
     },
     login: { title: "Conectare", description: "Încercări greșite, blocări și ritmul pe adresă." },
     register: {
@@ -53,6 +53,7 @@ export const adminSecurityRo = {
   fields: {
     "auth.requireAdminTwoFactor": "Obligatorie pentru toți administratorii",
     "auth.trustedProxyHops": "Proxy-uri de încredere în fața aplicației",
+    "auth.behindCloudflare": "Site-ul e în spatele Cloudflare (norul portocaliu în DNS)",
     "auth.loginMaxAttempts": "Parole greșite până la blocare (email și adresă)",
     "auth.loginWindowMinutes": "Fereastra în care se numără (minute)",
     "auth.loginIpMaxAttempts": "Parole greșite de pe o adresă până la blocarea ei",
@@ -99,6 +100,8 @@ export const adminSecurityRo = {
     "imageImport.allowedHosts": "Domenii permise pentru poze",
   } as Record<string, string>,
   hints: {
+    "auth.behindCloudflare":
+      "Bifează doar dacă în Cloudflare înregistrarea DNS a domeniului are norul portocaliu (Proxied). Atunci limitele pe adresă văd vizitatorul real, nu serverul Cloudflare. Adresa trimisă de Cloudflare este crezută numai la conexiunile care vin chiar de la Cloudflare: cine intră direct pe server nu își poate alege adresa. Dacă în Cloudflare norul e gri (DNS only), lasă căsuța debifată.",
     "auth.loginRatePerMinutePerIp":
       "Toți cei dintr-o rețea comună (birou, furnizor cu o singură adresă) se numără împreună: o rețea mare poate cere mai mult.",
     "auth.lockoutMinutes": "Se dublează la blocări repetate, până la 24 de ore.",

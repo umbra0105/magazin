@@ -20,7 +20,7 @@ export async function voucherAttempts(owner: CartOwner) {
   ]);
   const guard = new VoucherAttemptGuard(getCounterStore(), settings);
   const source = {
-    ip: resolveClientIp(requestHeaders, auth.trustedProxyHops),
+    ip: resolveClientIp(requestHeaders, auth),
     session: owner.kind === "user" ? `user:${owner.userId}` : `guest:${owner.token ?? "none"}`,
   };
   return {

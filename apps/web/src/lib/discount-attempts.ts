@@ -15,7 +15,7 @@ export async function discountAttempts(owner: CartOwner) {
   ]);
   const guard = new DiscountAttemptGuard(getCounterStore(), limits);
   const source = {
-    ip: resolveClientIp(requestHeaders, auth.trustedProxyHops),
+    ip: resolveClientIp(requestHeaders, auth),
     session: owner.kind === "user" ? `user:${owner.userId}` : `guest:${owner.token ?? "none"}`,
   };
   return {

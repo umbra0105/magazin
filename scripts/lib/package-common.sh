@@ -2,6 +2,11 @@
 # Funcții comune ale scripturilor pachetului (install.sh, backup.sh, restore.sh); se încarcă cu `source`.
 set -euo pipefail
 
+# Git Bash pe Windows rescrie argumentele care arată ca o cale Unix: `/app/storage` din container ar deveni
+# `C:/Program Files/Git/app/storage`. Oprim conversia; căile de pe gazdă se convertesc explicit, cu `host_path`.
+export MSYS_NO_PATHCONV=1
+export MSYS2_ARG_CONV_EXCL='*'
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PROJECT="${ECOM_PROJECT:-ecom}"
 ENV_FILE="$ROOT/docker/.env"
@@ -48,12 +53,21 @@ image_prefix() {
   printf '%s' "$PROJECT" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9_.-' '-'
 }
 
-# docker compose pe proiectul ales, din rădăcina depozitului; stdin și stdout trec neschimbate
+# O cale de pe gazdă, în forma pe care o înțelege docker.exe din Git Bash pe Windows; pe Linux rămâne la fel
+host_path() {
+  if command -v cygpath >/dev/null 2>&1; then
+    cygpath -m "$1"
+  else
+    printf '%s' "$1"
+  fi
+}
+
+# docker compose pe proiectul ales, din folderul pachetului; stdin și stdout trec neschimbate
 compose() {
   local args=(-p "$PROJECT")
   local file
-  for file in "${COMPOSE_FILES[@]}"; do args+=(-f "$file"); done
-  (cd "$ROOT" && ECOM_IMAGE_PREFIX="$(image_prefix)" docker compose "${args[@]}" --env-file "$ENV_FILE" "$@")
+  for file in "${COMPOSE_FILES[@]}"; do args+=(-f "$(host_path "$file")"); done
+  (cd "$ROOT" && ECOM_IMAGE_PREFIX="$(image_prefix)" docker compose "${args[@]}" --env-file "$(host_path "$ENV_FILE")" "$@")
 }
 
 require_docker() {
@@ -94,6 +108,28 @@ wait_healthy() {
     sleep 2
   done
   return 1
+}
+
+# Încarcă imaginile dintr-o arhivă de versiune (release-pack.sh) și le marchează «current» pentru proiect. Versiunea încărcată
+# rămâne în LOADED_VERSION. $2 = folderul de lucru temporar.
+load_release() {
+  local archive="$1" work="$2" version sum image
+  [ -f "$archive" ] || fail "Arhiva de imagini nu există: $archive"
+  if [ -f "$archive.sha256" ]; then
+    [ "$(sha256_of "$archive")" = "$(cut -d ' ' -f 1 <"$archive.sha256")" ] || fail "Suma de control a arhivei de imagini nu se potrivește: fișierul e alterat sau incomplet. Copiază-l din nou."
+  fi
+  host_tar -C "$work" -xf "$archive" release.json images.tar || fail "Arhiva de imagini nu se poate citi: $archive"
+  version="$(sed -n 's/^ *"version": *"\([^"]*\)",\{0,1\} *$/\1/p' "$work/release.json" | head -n 1)"
+  [[ "$version" =~ ^[0-9A-Za-z.+-]{1,64}$ ]] || fail "release.json din arhivă nu are o versiune validă."
+  sum="$(sed -n 's/^ *"imagesSha256": *"\([0-9a-f]\{64\}\)",\{0,1\} *$/\1/p' "$work/release.json" | head -n 1)"
+  [ -n "$sum" ] && [ "$(sha256_of "$work/images.tar")" = "$sum" ] || fail "images.tar nu se potrivește cu release.json (arhivă coruptă sau incompletă)."
+  docker load <"$work/images.tar" >/dev/null || fail "Imaginile nu s-au putut încărca în Docker (verifică spațiul pe disc)."
+  for image in app worker; do
+    docker image inspect "ecom-$image:$version" >/dev/null 2>&1 || fail "După încărcare lipsește imaginea ecom-$image:$version."
+    docker tag "ecom-$image:$version" "$(image_prefix)-$image:current"
+  done
+  rm -f "$work/images.tar"
+  LOADED_VERSION="$version"
 }
 
 # Valoarea unei variabile din fișierul .env (fără ghilimele), goală dacă lipsește

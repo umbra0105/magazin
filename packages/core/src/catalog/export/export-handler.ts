@@ -11,6 +11,7 @@ import { csvStreamResponse } from "../import/import-csv";
 import { cellToCsvText, type ExportRow } from "./export-rows";
 import { ExportError, type PreparedExport, type ProductExportService } from "./export-service";
 import { buildExportXlsx, xlsxResponse } from "./export-xlsx";
+import type { ProxyTrust } from "../../auth/client-ip";
 
 export type ProductExportSettingsGroup = SettingGroupValue<"productExport">;
 
@@ -19,7 +20,7 @@ export interface ProductExportRouteDeps {
   getSubject: () => Promise<PermissionSubject | null>;
   getSettings: () => Promise<{
     productExport: ProductExportSettingsGroup;
-    trustedProxyHops: number;
+    proxy: ProxyTrust;
   }>;
   /** Originea aplicației (`APP_URL`). */
   appUrl: string;
@@ -71,8 +72,8 @@ export async function handleProductExport(
   request: Request,
   deps: ProductExportRouteDeps,
 ): Promise<Response> {
-  const { productExport: settings, trustedProxyHops } = await deps.getSettings();
-  const ip = resolveClientIp(request.headers, trustedProxyHops);
+  const { productExport: settings, proxy } = await deps.getSettings();
+  const ip = resolveClientIp(request.headers, proxy);
   const guard = deps.createGuard(settings);
   const subject = await deps.getSubject();
 

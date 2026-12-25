@@ -847,23 +847,23 @@ Notă: **tu faci instalările**, deci cel care instalează e tehnic. Fără „p
 
 ## FAZA 21 — Împachetare și distribuție 🔑
 
-> ID `21`, mod C, ramura `faza-21`. Înregistrată: `PHASE_MODES` (C), `test/autonom/phases.test.ts` și linia din `docs/AUTONOM-APROBARI.md` (PR-ul meu), 2026-12-23. Faza nu e începută.
+> ID `21`, mod C, ramura `faza-21`. Înregistrată: `PHASE_MODES` (C), `test/autonom/phases.test.ts` și linia din `docs/AUTONOM-APROBARI.md` (PR-ul meu), 2026-12-23. Pachetul e gata și probat pe PC (2026-12-24); proba pe un VPS real urmează.
 > **Planul din 2026-12-23:** Faza 21 vine DUPĂ `woot`, Oblio și Faza 22. Punctele care țin doar de vânzarea către alți clienți au trecut la «Vânzarea către alți clienți»; probele care cer un server real, la «VPS și instalare».
 
-- [ ] Pachet numit **«website-LUMBRA-2027»** care NU conține cod sursă (azi imaginea worker-ului copiază TypeScript-ul din `packages`)
-- [ ] Fișier separat **«instructiuni-LUMBRA-2027.txt»**, doar citire, pas cu pas pentru un începător
-- [ ] Descărcarea copiilor de siguranță pe PC și restaurarea lor prin dublu-clic, cu cheia de criptare păstrată separat
-- [ ] Instrucțiuni de email: Brevo pentru trimitere, redirecționare Cloudflare pentru primire
-- [ ] Probă pe 4 GB RAM și 2 nuclee, cu 1000 de produse
-- [ ] Proba Docker a actualizării, rămasă de la Faza 19
-- [ ] *(din Redesign admin, 2026-11-09)* **Pagina de exemplu a componentelor** (`*.e2e.tsx`, doar dezvoltare) **nu intră în pachet**, ca scripturile dev-only (`dev:*`, `dev:seed-products`); testul `design-gallery` din Lot 0 dovedește că nu există într-un build de producție
-- [ ] *(de la 18b/18c, 2026-12-16)* **Ghid pas cu pas pentru un om care nu știe deloc SSH sau Linux:** conectarea din Windows, cheia SSH, prima autentificare, actualizarea serverului, Docker, firewall (80, 443, SSH), swap, înregistrarea DNS, `install.sh`, asistentul `/install`, copiile de siguranță și actualizarea; fiecare comandă copiabilă și fiecare ecran descris
-- [ ] *(de la 18c, 2026-12-16)* **Script de pregătire a serverului** (Docker, firewall, swap, utilizator), de evaluat
-- [ ] *(de la 18b, 2026-12-16)* **Imaginile construite în CI și publicate într-un registru privat** (build-ul nu încape pe 4–6 GB), ca instalarea să nu construiască nimic
-- [ ] *(de la 18b, 2026-12-16)* `MSYS_NO_PATHCONV=1` în `backup.sh` și `restore.sh`, pentru Git Bash pe Windows
-- [ ] *(de la 18b, 2026-12-16)* `install.sh` creează folderul părinte al fișierului `.env`
-- [ ] ⚠️ **Runbook: utilizator de DB al aplicației FĂRĂ drept de `UPDATE`/`DELETE`/`TRUNCATE` pe `audit_log`** (nu owner al tabelei). Triggerul din migrație nu oprește owner-ul/superuserul; migrațiile rulează cu alt utilizator decât aplicația
-- [ ] Backup zilnic off-site + **restore testat**
+- [x] Pachet numit **«website-LUMBRA-2027»** care NU conține cod sursă (azi imaginea worker-ului copiază TypeScript-ul din `packages`) _(dovedit: imaginile și folderul verificate la construire; instalare doar din pachet)_
+- [x] Fișier separat **«instructiuni-LUMBRA-2027.txt»**, doar citire, pas cu pas pentru un începător _(generat în pachet; ecranele serviciilor externe nu sunt verificate, textul o spune)_
+- [x] Descărcarea copiilor de siguranță pe PC și restaurarea lor prin dublu-clic, cu cheia de criptare păstrată separat _(dovedit din linia de comandă pe un server simulat; dublu-clicul din Explorer rămâne de văzut)_
+- [x] Instrucțiuni de email: Brevo pentru trimitere, redirecționare Cloudflare pentru primire _(în instrucțiuni; netrimis niciun email real)_
+- [x] Probă pe 4 GB RAM și 2 nuclee, cu 1000 de produse _(dovedit pe server simulat: `docs/package/PROBE.md`)_
+- [x] Proba Docker a actualizării, rămasă de la Faza 19 _(reușită și stricată intenționat, cu revenire automată)_
+- [x] *(din Redesign admin, 2026-11-09)* **Pagina de exemplu a componentelor** (`*.e2e.tsx`, doar dezvoltare) **nu intră în pachet**, ca scripturile dev-only (`dev:*`, `dev:seed-products`); testul `design-gallery` din Lot 0 dovedește că nu există într-un build de producție _(verificat de controlul automat al imaginilor)_
+- [x] *(de la 18b/18c, 2026-12-16)* **Ghid pas cu pas pentru un om care nu știe deloc SSH sau Linux:** conectarea din Windows, cheia SSH, prima autentificare, actualizarea serverului, Docker, firewall (80, 443, SSH), swap, înregistrarea DNS, `install.sh`, asistentul `/install`, copiile de siguranță și actualizarea; fiecare comandă copiabilă și fiecare ecran descris _(în instrucțiunile din pachet)_
+- [x] *(de la 18c, 2026-12-16)* **Script de pregătire a serverului** (Docker, firewall, swap, utilizator), de evaluat _(`scripts/prepare-server.sh`; probat într-un container, fără `systemd` și swap)_
+- [ ] *(de la 18b, 2026-12-16)* **Imaginile construite în CI și publicate într-un registru privat** (build-ul nu încape pe 4–6 GB), ca instalarea să nu construiască nimic _(nu se face: decizia utilizatorului, 2026-12-24, fără registru privat; pachetul se construiește pe PC și serverul doar încarcă imaginile)_
+- [x] *(de la 18b, 2026-12-16)* `MSYS_NO_PATHCONV=1` în `backup.sh` și `restore.sh`, pentru Git Bash pe Windows _(gata)_
+- [x] *(de la 18b, 2026-12-16)* `install.sh` creează folderul părinte al fișierului `.env` _(gata)_
+- [x] ⚠️ **Runbook: utilizator de DB al aplicației FĂRĂ drept de `UPDATE`/`DELETE`/`TRUNCATE` pe `audit_log`** (nu owner al tabelei). Triggerul din migrație nu oprește owner-ul/superuserul; migrațiile rulează cu alt utilizator decât aplicația _(făcut de `migrate` la fiecare pornire; refuzul dovedit pe instalarea de probă și după restaurare)_
+- [ ] Backup zilnic off-site + **restore testat** _(Faza 21: copie zilnică pe server și restaurare probată; în afara serverului doar manual, de pe PC; automat, la «VPS și instalare»)_
 
 ## Faza 22, reparațiile — mini-faza `reparatii` (decizia utilizatorului, 2026-12-24)
 > O singură mini-fază în modul **A**, ramura `faza-reparatii`, un singur PR și o singură verificare completă; poarta după confirmările date dinainte; verificarea manuală e AMÂNATĂ pentru luna de test. Migrații: doar aditive (tabel nou, coloană nouă cu valoare implicită, listă permisă lărgită într-un CHECK). Un punct care nu poate fi făcut curat se scoate complet din ramură. Linia «Faza 22» din aprobări rămâne cum e.

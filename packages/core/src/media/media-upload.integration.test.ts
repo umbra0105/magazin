@@ -110,7 +110,10 @@ async function uploadAs<T>(
         );
         return resolution.status === "ok" ? resolution.subject : null;
       },
-      getSettings: async () => ({ media: media(), trustedProxyHops: 0 }),
+      getSettings: async () => ({
+        media: media(),
+        proxy: { trustedProxyHops: 0, behindCloudflare: false },
+      }),
       appUrl: APP,
       createGuard: (s) => new MediaUploadGuard(new MemoryCounterStore(), s),
       service: new MediaService({
