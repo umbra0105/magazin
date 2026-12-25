@@ -9,6 +9,7 @@ export function QuoteFormBlock({ data, context, anchor }: BlockProps<"quoteForm"
   return (
     <ShowcaseSection block="quoteForm" anchor={anchor} tone="muted" className="items-center">
       <ShowcaseTitle
+        align="start"
         title={blockText(data.title, context) ?? ""}
         lede={blockText(data.text, context)}
       />

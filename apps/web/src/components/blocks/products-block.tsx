@@ -32,7 +32,10 @@ export async function ProductsBlock({ data, context }: BlockProps<"products">) {
   const lede = blockText(data.text, context);
   const more = blockButton(data.linkLabel, data.linkHref, context);
   const button = more ? (
-    <ContentLink link={more.link} className={storeButtonVariants({ variant: "secondary" })}>
+    <ContentLink
+      link={more.link}
+      className={storeButtonVariants({ variant: context.kit ? "primary" : "secondary" })}
+    >
       {more.label}
     </ContentLink>
   ) : undefined;

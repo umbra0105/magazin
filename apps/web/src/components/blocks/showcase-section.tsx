@@ -34,9 +34,23 @@ export function ShowcaseSection({
   );
 }
 
-export function ShowcaseTitle({ title, lede }: { title: string; lede?: string | undefined }) {
+export function ShowcaseTitle({
+  title,
+  lede,
+  align = "center",
+}: {
+  title: string;
+  lede?: string | undefined;
+  /** «start»: pe telefon titlul stă la stânga, deasupra conținutului lat cât ecranul. */
+  align?: "center" | "start";
+}) {
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-3 text-center">
+    <div
+      className={cn(
+        "mx-auto flex w-full max-w-2xl flex-col gap-3",
+        align === "center" ? "text-center" : "md:text-center",
+      )}
+    >
       <h2 className="heading-display text-headline text-balance">{title}</h2>
       {lede ? <p className="text-lede text-ink-secondary">{lede}</p> : null}
     </div>

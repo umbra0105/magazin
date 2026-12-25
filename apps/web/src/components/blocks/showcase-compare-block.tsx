@@ -29,6 +29,7 @@ export function BeforeAfterBlock({ data, context, anchor }: BlockProps<"beforeAf
   return (
     <ShowcaseSection block="beforeAfter" anchor={anchor} className="items-center">
       <ShowcaseTitle
+        align="start"
         title={blockText(data.title, context) ?? ""}
         lede={blockText(data.text, context)}
       />
@@ -45,7 +46,7 @@ export function BeforeAfterBlock({ data, context, anchor }: BlockProps<"beforeAf
       {button ? (
         <ContentLink
           link={button.link}
-          className={cn(storeButtonVariants({ variant: "primary" }), "w-full sm:w-auto")}
+          className={cn(storeButtonVariants({ variant: "secondary" }), "w-full sm:w-auto")}
         >
           {button.label}
         </ContentLink>

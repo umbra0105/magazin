@@ -39,12 +39,16 @@ html [data-kit] [data-card-footer] .rounded-button:not(:disabled) {
 }
 
 /* butoanele: umplere care crește din stânga la trecerea cu mouse-ul și la atingere */
-html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea) {
+html
+  [data-kit]
+  .rounded-button:not(.rounded-full, .sr-only, .absolute, .fixed, input, select, textarea) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
 }
-html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea)::before {
+html
+  [data-kit]
+  .rounded-button:not(.rounded-full, .sr-only, .absolute, .fixed, input, select, textarea)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -55,7 +59,7 @@ html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea)::bef
 }
 html
   [data-kit]
-  .rounded-button:not(.rounded-full, input, select, textarea):is(
+  .rounded-button:not(.rounded-full, .sr-only, .absolute, .fixed, input, select, textarea):is(
     :focus-visible,
     :active,
     [data-pressed]
@@ -65,7 +69,7 @@ html
 }
 html
   [data-kit]
-  .rounded-button:not(.rounded-full, input, select, textarea):is(
+  .rounded-button:not(.rounded-full, .sr-only, .absolute, .fixed, input, select, textarea):is(
     :focus-visible,
     :active,
     [data-pressed]
@@ -73,11 +77,23 @@ html
   transform: scaleX(1);
 }
 @media (hover: hover) {
-  html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea):hover {
+  html
+    [data-kit]
+    .rounded-button:not(.rounded-full, .sr-only, .absolute, .fixed, input, select, textarea):hover {
     border-color: var(--sc-hover);
     color: var(--color-bg);
   }
-  html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea):hover::before {
+  html
+    [data-kit]
+    .rounded-button:not(
+      .rounded-full,
+      .sr-only,
+      .absolute,
+      .fixed,
+      input,
+      select,
+      textarea
+    ):hover::before {
     transform: scaleX(1);
   }
 }
@@ -141,10 +157,22 @@ body:has([data-consent-banner]) [data-kit-dock],
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea)::before {
+  html
+    [data-kit]
+    .rounded-button:not(
+      .rounded-full,
+      .sr-only,
+      .absolute,
+      .fixed,
+      input,
+      select,
+      textarea
+    )::before {
     transition: transform 0.35s ease;
   }
-  html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea) {
+  html
+    [data-kit]
+    .rounded-button:not(.rounded-full, .sr-only, .absolute, .fixed, input, select, textarea) {
     transition:
       color 0.25s,
       border-color 0.25s;

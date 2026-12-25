@@ -28,7 +28,7 @@ export function FeatureBandBlock({ data, context, anchor }: BlockProps<"featureB
           className="showcase-band-photo"
         />
       ) : null}
-      <Container className="showcase-reveal flex flex-col items-center gap-5 py-14 text-center sm:py-16">
+      <Container className="showcase-reveal flex flex-col gap-5 py-14 sm:py-16 md:items-center md:text-center">
         <h2 className="heading-display text-headline text-balance">
           {blockText(data.title, context) ?? ""}
         </h2>
@@ -36,13 +36,16 @@ export function FeatureBandBlock({ data, context, anchor }: BlockProps<"featureB
         {button ? (
           <ContentLink
             link={button.link}
-            className={cn(storeButtonVariants({ variant: "outlineOnImage" }), "w-full sm:w-auto")}
+            className={cn(
+              storeButtonVariants({ variant: "onImage" }),
+              "w-full sm:w-auto md:self-center",
+            )}
           >
             {button.label}
           </ContentLink>
         ) : null}
         {more ? (
-          <ContentLink link={more.link} className="showcase-link">
+          <ContentLink link={more.link} className="showcase-link self-center">
             {more.label}
           </ContentLink>
         ) : null}

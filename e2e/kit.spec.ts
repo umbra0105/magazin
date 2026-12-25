@@ -152,6 +152,8 @@ test("pagina de start pe telefon: un singur titlu, serviciile în pagină, bara 
   await expect(page.locator("[data-kit]")).toHaveCount(1);
   await refuseCookies(page);
   await expect(page.locator("h1")).toHaveCount(1);
+  // antetul începe chiar sus: legătura ascunsă «Sari la conținut» nu ocupă loc
+  expect((await page.locator("[data-kit-header]").boundingBox())!.y).toBe(0);
   await expect(page.locator('[data-block="serviceRing"] article')).toHaveCount(7);
   const dock = page.locator("[data-kit-dock]");
   await expect(dock.getByRole("link", { name: "Sună" })).toHaveAttribute("href", /^tel:/);
