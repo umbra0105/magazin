@@ -943,6 +943,13 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Pașii de verificare în `docs/VERIFICARI.md`
 - [x] `verify:full`, PR, CI, poartă, pachet reconstruit din `main` și instalare curată de probă _(PR #88, îmbinat la `fb27de61`, CI verde pe `main`; proba în `docs/package/PROBE.md`)_
 
+## Mini-fază `verificare-completa` (modul A, ramura `faza-verificare-completa`; decisă de utilizator la 2026-12-25)
+> Fiecare punct din lista de verificări manuale primește un verdict în `docs/VERIFICARE-COMPLETA.md`. Un singur PR; «am verificat, continuă» și «CI e verde» sunt date dinainte. Fără dependențe și fără migrații.
+
+- [x] `verificare-completa` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [~] Verdict pentru fiecare punct, pe faze; repararea greșelilor mici și dovedite, cu test
+- [ ] `local-data/verificari-de-facut-de-mine.txt`, `verify:full`, PR, CI, poartă, pachetul reconstruit dacă s-a schimbat cod
+
 ## Între Faza 21 și VPS
 
 - [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.

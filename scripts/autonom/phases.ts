@@ -36,6 +36,7 @@ export const PHASE_MODES: Readonly<Record<string, Mode>> = {
   reparatii: "A",
   "alerta-copie": "A",
   "ghid-instalare": "A",
+  "verificare-completa": "A",
   "8": "B",
   "9": "B",
   "10": "B",
