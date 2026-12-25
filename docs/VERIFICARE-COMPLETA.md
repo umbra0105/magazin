@@ -26,12 +26,12 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | FAZA 2 — BAZĂ DE DATE, SETĂRI, AUTENTIFICARE | 13 | 12 | 1 | 0 | 0 |
 | FAZA 3 — MEDIA | 14 | 14 | 0 | 0 | 0 |
 | FAZA 4 — CATALOG: MODEL ȘI ADMINISTRARE | 34 | 33 | 0 | 0 | 1 |
-| FAZA 5 — STOC | 13 | 9 | 0 | 0 | 0 (4 încă fără verdict) |
-| Redesignul adminului | 6 | 4 | 0 | 0 | 0 (2 încă fără verdict) |
-| FAZA 6 — DESIGN SYSTEM ȘI LAYOUT | 7 | 4 | 0 | 0 | 0 (3 încă fără verdict) |
-| FAZA 7 — STOREFRONT CATALOG | 9 | 5 | 0 | 0 | 0 (4 încă fără verdict) |
+| FAZA 5 — STOC | 13 | 11 | 0 | 0 | 2 |
+| Redesignul adminului | 6 | 6 | 0 | 0 | 0 |
+| FAZA 6 — DESIGN SYSTEM ȘI LAYOUT | 7 | 7 | 0 | 0 | 0 |
+| FAZA 7 — STOREFRONT CATALOG | 9 | 9 | 0 | 0 | 0 |
 | MINI-FAZA POARTA-DRAFT — POARTA ACCEPTĂ PR DRAFT | 0 | — | — | — | — |
-| FAZA 8 — MOTOR DE PREȚURI ȘI COȘ | 9 | 8 | 0 | 0 | 0 (1 încă fără verdict) |
+| FAZA 8 — MOTOR DE PREȚURI ȘI COȘ | 9 | 9 | 0 | 0 | 0 |
 | MINI-FAZA CI-JOBURI — CI ÎMPĂRȚIT ÎN JOBURI | 0 | — | — | — | — |
 | FAZA 9 — CHECKOUT ȘI PLASARE COMANDĂ | 9 | 9 | 0 | 0 | 0 |
 | FAZA 10 — PLĂȚI ONLINE | 12 | 10 | 0 | 1 | 0 (1 încă fără verdict) |
@@ -82,7 +82,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | FAZA 21 — PACHETUL DE INSTALARE | 12 | 2 | 0 | 8 | 0 (2 încă fără verdict) |
 | Mini-faza ghid-instalare (din docs/VERIFICARI.md) | 8 | 1 | 0 | 7 | 0 |
 | Mini-faza alerta-copie (din docs/VERIFICARI.md) | 6 | 1 | 0 | 2 | 0 (3 încă fără verdict) |
-| **Total** | **559** | **404** | **1** | **36** | **8** (110 încă fără verdict) |
+| **Total** | **559** | **416** | **1** | **36** | **10** (96 încă fără verdict) |
 
 ## FAZA 1 — FUNDAȚIA PROIECTULUI
 
@@ -181,12 +181,12 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 5 | În «Stoc» pornește «Stoc mic», schimbă «Prag» la o variantă, apoi șterge pragul;… | **TRECUT** | E2E low-stock «comutator cu număr, ordine de urgență, motiv, prag și numărători; fără element…» E2E low-stock «setează pragul propriu și apoi îl șterge (setarea globală): rândul apare/iese…» E2E low-stock «Owner vede cele trei carduri, cu numere și legături spre vederea «Stoc mic»;…» |
 | 6 ★ | npm.cmd run dev:stock-race (rulează pe baza de test și își șterge datele). | **TRECUT** | Rulat dev:stock-race pe baza de probă: 100 de cereri pe stoc 10 → exact 10 reușite; webhook dublu și curse cu expirarea → o singură angajare. |
 | 7 | npm.cmd run dev:stock-jobs (tot pe baza de test). | **TRECUT** | Rulat dev:stock-jobs pe baza de probă: rezervarea a expirat singură, disponibilul a revenit, «REUȘIT». |
-| 8 ★ | Pe pagina unui produs epuizat din magazin completează «Anunță-mă când revine» cu o… | — |  |
-| 9 ★ | «Stoc» → «Import stoc la zi»: alege exportul real din local-data\, «Verifică»; aplică… | — |  |
-| 10 | Din ecranul de import, «Pornește gestionarea stocului», cu același fișier; oprește-te la… | — |  |
+| 8 ★ | Pe pagina unui produs epuizat din magazin completează «Anunță-mă când revine» cu o… | **TRECUT** | În aplicația de probă: cerere «Anunță-mă» pe un produs gestionat epuizat, apoi «Recepție marfă» +3: un singur email în cutia de probă (în câteva secunde), a doua recepție nu mai trimite, cererea se șterge. |
+| 9 ★ | «Stoc» → «Import stoc la zi»: alege exportul real din local-data\, «Verifică»; aplică… | **DEPĂȘIT** | Importul de stoc din fișier a fost scos; stocul vine din sincronizarea cu Oblio («Stoc» → «Stoc din Oblio»). Înlocuitorul e acoperit: aplicarea citirii test oblio-stock-sync «aplică stocul citit», o bucată scăzută o singură dată test oblio-stock-sync «o bucată se scade o dată» și ecranul în browser (e2e/oblio-stock). Proba cu contul tău Oblio rămâne în lista ta. |
+| 10 | Din ecranul de import, «Pornește gestionarea stocului», cu același fișier; oprește-te la… | **DEPĂȘIT** | Previzualizarea de «pornire a gestionării» din fișier a dispărut odată cu importul; gestionarea se pornește din editorul produsului (folosită în proba F5.8), iar citirea din Oblio spune ce produse lipsesc (e2e/oblio-stock). |
 | 11 ★ | Cu un cont Editor: tabul «Stoc» al unui produs, apoi /admin/produse/stoc. | **TRECUT** | E2E product-stock-tab «Editorul vede starea variantelor, fără cantități și fără acțiuni; câmpurile…» E2E stock «editor: nu vede stocul (acces interzis), iar meniul nu are «Stoc»» |
 | 12 | npm.cmd run dev:flag -- multiWarehouse on; «Catalog» → «Depozite»; transferă din «Stoc»… | **TRECUT** | E2E warehouses «elementul «Depozite» lipsește din meniu, iar ruta dă 404» E2E warehouses «două depozite active: selectorul listează depozitele, alegerea schimbă lista,…» E2E warehouses «transfer: dialogul arată sursa, disponibilul și pasul; mută marfa în două…» |
-| 13 | La final: npm.cmd run dev:seed-stock -- --remove. | — |  |
+| 13 | La final: npm.cmd run dev:seed-stock -- --remove. | **TRECUT** | În baza de probă: scriptul creează 10 produse fictive; «--remove» șterge 9 fără mișcări și îl păstrează pe cel cu o recepție. |
 
 ## Redesignul adminului
 
@@ -194,19 +194,19 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | --- | --- | --- | --- |
 | 1 | /admin/produse/fise-explodate pe calculator, apoi în fereastră îngustă. | **TRECUT** | E2E diagrams-design «1440 px: titlu cu număr, antet gri, rânduri de 48–72 px cu miniatură,…» E2E diagrams-design «390 px: carduri (mod stivuit) de cel mult 120 px, fără derulare orizontală,…» |
 | 2 | Editorul unei fișe: privește butoanele și apasă «Șterge fișa», apoi renunță. | **TRECUT** | E2E diagrams-design «1440 px: antet cu legătură înapoi și titlu, secțiuni cu titlu de 16 px…» E2E diagrams-design «ștergerea fișei: butonul declanșator e secundar, confirmarea de pericol (nu…» |
-| 3 | /admin/produse/import: apasă «Încarcă și analizează» fără fișier. | — |  |
+| 3 | /admin/produse/import: apasă «Încarcă și analizează» fără fișier. | **TRECUT** | În aplicația de probă, pe calculator și la 390 px: un singur buton principal, «Alege mai întâi un fișier.», pașii pe un rând care se derulează. |
 | 4 | /admin/produse/import/istoric: taburile «Importuri» și «Exporturi», detaliul unui… | **TRECUT** | E2E product-import-history «import generic aplicat: apare în istoric, detaliile au filtru pe rezultat, CSV…» E2E import-design «detaliile unui import: antet cu stare în pastilă, contoare în chenar-token,…» E2E import-design «fila Exporturi e paginată: cu limita 1 apare un singur rând și «Încarcă mai…» |
 | 5 | /autentificare cu formularul gol; /pagina-care-nu-exista; /admin/pagina-care-nu-exista. | **TRECUT** | E2E auth «câmpuri goale: erori în română, legate de câmp prin ARIA, fără cerere către…» E2E states-design «404 public: în cadrul vitrinei (header, footer), un singur H1 și o acțiune;…» E2E states-design «404 în admin: stare în cadrul adminului (meniul rămâne), o singură acțiune…» |
-| 6 | Tema «Întunecat» pe ecranele de mai sus; Tab prin butoane. | — |  |
+| 6 | Tema «Întunecat» pe ecranele de mai sus; Tab prin butoane. | **TRECUT** | În aplicația de probă, tema întunecată (din sistem): ecranele se citesc, focusul de la Tab are contur vizibil. |
 
 ## FAZA 6 — DESIGN SYSTEM ȘI LAYOUT
 
 | Punct | Ce se verifică | Verdict | Cum / ce lipsește |
 | --- | --- | --- | --- |
-| 1 | Deschide acasă și derulează; deschide meniul de categorii din antet, pe calculator și pe… | — |  |
-| 2 ★ | «Setări» → «Aspect»: alege un preset (cere confirmare), schimbă o culoare într-una cu… | — |  |
+| 1 | Deschide acasă și derulează; deschide meniul de categorii din antet, pe calculator și pe… | **TRECUT** | În aplicația de probă: antetul rămâne sus la derulare, meniul de categorii se deschide pe calculator și în sertar pe telefon; imaginile din meniu sunt verificate în browser (e2e/storefront-layout). |
+| 2 ★ | «Setări» → «Aspect»: alege un preset (cere confirmare), schimbă o culoare într-una cu… | **TRECUT** | În aplicația de probă: «Contrast 1,16:1 … (minim 4,5:1)», semnalat fără blocare; presetul cu confirmare, salvarea, reîncărcarea și previzualizarea în timp real sunt verificate în browser (e2e/appearance-editor). |
 | 3 | În «Aspect», la CSS personalizat scrie @import url(https://exemplu.ro/a.css); și salvează. | **TRECUT** | E2E appearance-editor «CSS personalizat: cel cu url() e respins pe câmp; cel valid ajunge în temă,…» |
-| 4 | În «Aspect»: logo, bara de anunț, varianta de antet, subsol și card de produs; salvează… | — |  |
+| 4 | În «Aspect»: logo, bara de anunț, varianta de antet, subsol și card de produs; salvează… | **TRECUT** | În aplicația de probă: logoul (dat ca adresă de imagine din bibliotecă) apare în antetul magazinului; bara de anunț și variantele de antet, subsol și card sunt verificate în browser (e2e/appearance-editor «variante de pagină și bară de anunț»). |
 | 5 | Deschide o adresă inexistentă și, cât se încarcă o listă, privește pagina. | **TRECUT** | E2E storefront-layout «o eroare într-o pagină păstrează cadrul și arată starea de eroare, cu…» E2E storefront-layout «cât se încarcă pagina apare scheletul (regiune status, ocupat), apoi conținutul» E2E states-design «404 public: în cadrul vitrinei (header, footer), un singur H1 și o acțiune;…» |
 | 6 ★ | Într-o fereastră privată, pe acasă: bannerul de cookie-uri. | **TRECUT** | E2E storefront-layout «prima vizită: bannerul apare după hidratare (cookie-ul se citește în browser,…» E2E storefront-layout ««Refuz» și «Acceptă tot» au exact același stil și aceeași înălțime (refuzul e…» E2E storefront-layout «din subsol alegerea se poate schimba oricând, pornind de la alegerea curentă» |
 | 7 ★ | «Setări» → «Mentenanță»: pornește, deschide magazinul într-o fereastră privată și /admin… | **TRECUT** | E2E appearance-editor «pornit din admin: vizitatorii primesc 503 cu Retry-After și mesajul; admin,…» E2E appearance-editor «oprit din admin: vitrina se redeschide (200), iar /mentenanta redevine 404» |
@@ -218,12 +218,12 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 1 ★ | /magazin: filtrează după brand și după un interval numeric scris cu virgulă (12,5);… | **TRECUT** | E2E storefront-catalog «formularul GET ajunge la adresa canonică, lista se îngustează, apar chip-uri…» E2E storefront-catalog «intervalul se scrie cu virgulă: chip-ul, câmpul și adresa canonică» |
 | 2 | Pe telefon (fereastră îngustă), pe /magazin, apasă «Filtrează». | **TRECUT** | E2E storefront-catalog «bifa aplică singură filtrul; intervalul are glisoare legate de câmpuri;…» |
 | 3 | Scrie «pompa» în căutarea din antet, mergi cu săgețile, Escape, apoi Enter; caută și… | **TRECUT** | E2E storefront-catalog «autocomplete în header: sugestii, navigare cu tastatura; Enter fără sugestie…» E2E storefront-catalog «găsește fără diacritice și cu diacritice; pagina de căutare nu se indexează» |
-| 4 | Deschide /brand/… și /colectie/… pentru un brand și o colecție. | — |  |
-| 5 ★ | Un produs cu etichetă energetică, documente și piese: taburile de jos. | — |  |
-| 6 ★ | Pe un produs epuizat: formularul «Anunță-mă», fără să bifezi acordul, apoi cu bifa. | — |  |
+| 4 | Deschide /brand/… și /colectie/… pentru un brand și o colecție. | **TRECUT** | Listele de marcă și de colecție sunt verificate în browser: e2e/card-add-to-cart «categorie, marcă și căutare» și e2e/content16c (colecția în ordinea aleasă). |
+| 5 ★ | Un produs cu etichetă energetică, documente și piese: taburile de jos. | **TRECUT** | În aplicația de probă: clasa energetică A++ pe pagina produsului, documentul în «Descărcări», fila «Piese de schimb» și «Se montează cu». |
+| 6 ★ | Pe un produs epuizat: formularul «Anunță-mă», fără să bifezi acordul, apoi cu bifa. | **TRECUT** | În aplicația de probă: bifa de acord e nebifată din start; fără ea formularul e refuzat, cu ea cererea se înregistrează. |
 | 7 | Un produs cu titlu foarte lung, în listă. | **TRECUT** | E2E storefront-catalog «titlul foarte lung de produs coboară o treaptă și nu depășește trei rânduri pe…» |
 | 8 ★ | Deschide /sitemap.xml, /robots.txt, /llms.txt și caută în sursa paginii unui produs… | **TRECUT** | E2E storefront-catalog «robots.txt, sitemap.xml și llms.txt» E2E storefront-catalog «categoria are BreadcrumbList și ItemList; produsul are Product cu oferta…» E2E seo-feed-analytics «sitemap: produsul activ apare, ciorna nu» |
-| 9 | «catalog.showSalePricing» (afișarea prețului vechi tăiat) e oprit implicit: nu îl porni… | — |  |
+| 9 | «catalog.showSalePricing» (afișarea prețului vechi tăiat) e oprit implicit: nu îl porni… | **TRECUT** | În aplicația de probă (la 390 px): setarea oprită, o singură sumă, nimic tăiat; promoția activă nu se aplică nici în coș cât setarea e oprită (comportament intenționat). |
 
 ## FAZA 8 — MOTOR DE PREȚURI ȘI COȘ
 
@@ -234,7 +234,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 3 ★ | Adaugă un produs «La comandă» cu termen de 21 de zile lângă unul din stoc. | **TRECUT** | E2E cart «coș mixt: livrare toată odată, cu termenul cel mai lung» |
 | 4 ★ | Cu un produs în coș, fă-l indisponibil din admin și reîncarcă /cos. | **TRECUT** | E2E cart «produs devenit indisponibil: marcat, ieșit din total, cu acțiune clară de…» |
 | 5 ★ | Schimbă prețul unui produs aflat în coș și reîncarcă /cos. | **TRECUT** | E2E cart «preț schimbat: mesaj cu vechiul și noul preț, totalul urmează prețul curent,…» |
-| 6 | Pe o pagină cu piese de schimb, adaugă o piesă din tabel în coș. | — |  |
+| 6 | Pe o pagină cu piese de schimb, adaugă o piesă din tabel în coș. | **TRECUT** | În aplicația de probă: piesa adăugată din tabel apare în coș, 1 buc, cu prețul ei. |
 | 7 ★ | Ca vizitator pune produse în coș, apoi autentifică-te ca un client care are deja coș. | **TRECUT** | E2E cart «coșul de oaspete se mută în coșul contului; cookie-ul dispare, insigna arată…» E2E cart-lock «îmbinarea coșului de oaspete la autentificare așteaptă blocarea coșului contului» |
 | 8 | /cos pe telefon și în sursa paginii. | **TRECUT** | E2E cart «pagina de produs: bara lipicioasă cu «Adaugă în coș»; /cos fără defilare…» E2E cart «meta robots noindex și Disallow în robots.txt» |
 | 9 | Butonul din coș spre finalizare. | **TRECUT** | E2E cart «finalizarea duce la /checkout când coșul nu are probleme, transportul se…» |
