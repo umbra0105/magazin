@@ -43,6 +43,7 @@ const MODE_A = [
   "woot",
   "reparatii",
   "alerta-copie",
+  "ghid-instalare",
 ];
 const MODE_B = [
   "8",
@@ -1192,6 +1193,49 @@ describe("docs/20 §3: rândul mini-fazei alerta-copie", () => {
     "drepturile utilizatorului de bază al aplicației lărgite",
     "o copie bună ștearsă",
     "secrete în loguri, emailuri sau repo",
+    "o comandă către `ecom`",
+    "un test intermitent în zona fazei",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza ghid-instalare (instalarea pentru un începător, modul A)", () => {
+  it("modul A; ramura faza-ghid-instalare, etichetele pre-faza-ghid-instalare și faza-ghid-instalare-completa", () => {
+    expect(modeOf("ghid-instalare")).toBe("A");
+    expect(branchOf("ghid-instalare")).toBe("faza-ghid-instalare");
+    expect(tagsOf("ghid-instalare")).toEqual({
+      pre: "pre-faza-ghid-instalare",
+      done: "faza-ghid-instalare-completa",
+    });
+    expect(isValidPhaseId("ghid-instalare")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază", () => {
+    const branch = branchOf("ghid-instalare");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei ghid-instalare", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`ghid-instalare` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑 S1",
+    "o dependență nouă sau o migrație",
+    "antete de securitate sau drepturile bazei slăbite",
+    "`APP_KEY` pierdut sau afișat în loguri",
     "o comandă către `ecom`",
     "un test intermitent în zona fazei",
   ])("lista de opriri numește: %s", (phrase) => {

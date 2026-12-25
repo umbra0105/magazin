@@ -928,7 +928,20 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Capitolul de copii din instrucțiunile pachetului
 - [x] Pasul «Ajunge un VPS de 4 GB?», planul rămas și pașii de verificare
 - [x] Proba din pachet cu Docker _(`docs/package/PROBE.md`)_
-- [ ] `verify:full`, PR, CI, poartă, pachet reconstruit
+- [x] `verify:full`, PR, CI, poartă, pachet reconstruit _(PR #87, îmbinat la `19052d14`)_
+
+## Mini-fază `ghid-instalare` (modul A, ramura `faza-ghid-instalare`; decisă de utilizator la 2026-12-25)
+> Un singur PR; poarta după «am verificat, continuă» și «CI e verde», date dinainte; verificarea manuală e AMÂNATĂ pentru serverul real. Fără dependențe noi și fără migrații.
+
+- [x] `ghid-instalare` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [ ] Construirea pachetului: într-un folder temporar; cel vechi se înlocuiește doar după reușită; `BUILD-MEMORIE.md` spune adevărul
+- [ ] «www» redirecționat la domeniu (doar la domeniul principal)
+- [ ] Instalarea oprită la mijloc se poate relua, cu aceleași parole și aceeași `APP_KEY`
+- [ ] Server primit cu parolă, fără cheie SSH: `magazin` nu rămâne inaccesibil
+- [ ] Instrucțiunile rescrise pentru cineva care nu a văzut un terminal
+- [ ] Recitire ca începător (sub-agent), apoi reparațiile
+- [ ] Pașii de verificare în `docs/VERIFICARI.md`
+- [ ] `verify:full`, PR, CI, poartă, pachet reconstruit din `main` și instalare curată de probă
 
 ## Între Faza 21 și VPS
 
@@ -936,7 +949,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 
 ## Planul rămas (stabilit cu utilizatorul, 2026-12-25; se actualizează după fiecare pas)
 
-1. [ ] Mini-faza `alerta-copie`: avertisment pentru copia zilnică (admin și email), arhiva neterminată, «4 GB?», pachet refăcut.
+1. [x] Mini-faza `alerta-copie`: avertisment pentru copia zilnică (admin și email), arhiva neterminată, «4 GB?», pachet refăcut.
+1b. [ ] Mini-faza `ghid-instalare`: un începător poate instala magazinul (secțiunea de mai jos).
 2. [ ] Pregătirile utilizatorului (până la 2 ianuarie): citit instrucțiunile din pachet; cumpărat VPS-ul (4 GB, cu trecere la 6 GB); conturi Oblio, wootPRO, Brevo, Cloudflare, Netopia (cererea devreme); texte legale și avocat (vouchere la retur, «cel mai mic preț din 30 de zile»); contabil (storno la rambursare parțială); fișierul cu produse.
 3. [ ] Instalarea pe server (împreună): instrucțiuni, setări, produse, pagini legale, monitorizare externă (server căzut), depozit GitHub privat.
 4. [ ] Testul de 30 de zile (început cel târziu la 2 ianuarie): publicul poate comanda; verificările amânate (lista adaptată pentru server ÎNAINTE de început); comandă reală cu card, retur și rambursare; emailuri; Search Console, Analytics, Merchant; kituri de temă în paralel (2–3 variante).
