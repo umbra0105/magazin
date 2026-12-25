@@ -42,6 +42,7 @@ const MODE_A = [
   "ci-limita-integrare",
   "woot",
   "reparatii",
+  "alerta-copie",
 ];
 const MODE_B = [
   "8",
@@ -1149,6 +1150,51 @@ describe("docs/20 §3: rândul mini-fazei reparatii", () => {
     "o comandă către `ecom`",
     "un test intermitent în zona fazei",
   ])("lista 🛑 S1 numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza alerta-copie (avertisment la copia zilnică, modul A)", () => {
+  it("modul A; ramura faza-alerta-copie, etichetele pre-faza-alerta-copie și faza-alerta-copie-completa", () => {
+    expect(modeOf("alerta-copie")).toBe("A");
+    expect(branchOf("alerta-copie")).toBe("faza-alerta-copie");
+    expect(tagsOf("alerta-copie")).toEqual({
+      pre: "pre-faza-alerta-copie",
+      done: "faza-alerta-copie-completa",
+    });
+    expect(isValidPhaseId("alerta-copie")).toBe(true);
+  });
+
+  it("garda de aprobări îi tratează ramura ca pe o ramură de fază", () => {
+    const branch = branchOf("alerta-copie");
+    expect(isPhaseBranch(branch)).toBe(true);
+    const problems = approvalsGuardProblems({
+      branch,
+      baseAvailable: true,
+      ci: false,
+      touchingCommits: ["abc1234"],
+    });
+    expect(problems).toHaveLength(1);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei alerta-copie", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`alerta-copie` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑 S1",
+    "o dependență nouă",
+    "o migrare care șterge sau modifică date",
+    "drepturile utilizatorului de bază al aplicației lărgite",
+    "o copie bună ștearsă",
+    "secrete în loguri, emailuri sau repo",
+    "o comandă către `ecom`",
+    "un test intermitent în zona fazei",
+  ])("lista de opriri numește: %s", (phrase) => {
     expect(entry).toContain(phrase);
   });
 });
