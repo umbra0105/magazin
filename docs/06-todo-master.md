@@ -938,9 +938,9 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] «www» redirecționat la domeniu (doar la domeniul principal) _(probat cu un Caddy real: 301 cu calea și parametrii, certificat pentru ambele nume)_
 - [x] Instalarea oprită la mijloc se poate relua, cu aceleași parole și aceeași `APP_KEY`
 - [x] Server primit cu parolă, fără cheie SSH: `magazin` nu rămâne inaccesibil
-- [ ] Instrucțiunile rescrise pentru cineva care nu a văzut un terminal
-- [ ] Recitire ca începător (sub-agent), apoi reparațiile
-- [ ] Pașii de verificare în `docs/VERIFICARI.md`
+- [x] Instrucțiunile rescrise pentru cineva care nu a văzut un terminal
+- [x] Recitire ca începător (sub-agent), apoi reparațiile _(16 găsite care blocau sau încurcau, 11 mărunte; reparate în text și, unde era cod, cu test)_
+- [x] Pașii de verificare în `docs/VERIFICARI.md`
 - [ ] `verify:full`, PR, CI, poartă, pachet reconstruit din `main` și instalare curată de probă
 
 ## Între Faza 21 și VPS

@@ -1,5 +1,17 @@
 # Jurnal de progres
 
+## 2026-12-25 · Sesiunea 77 · Mini-faza `ghid-instalare` (mod A, ramura `faza-ghid-instalare`)
+
+**Deciziile utilizatorului (2026-12-25):** mini-fază de mod A cu un singur PR; «am verificat, continuă» și «CI e verde» sunt date dinainte; verificarea manuală e AMÂNATĂ pentru serverul real; magazinul stă direct pe domeniu, cu «www» redirecționat; fără dependențe și fără migrații.
+
+**Făcut:** construirea pachetului în folder temporar (cel vechi rămâne la eșec); «www» → domeniu în Caddy; instalare reluabilă cu aceleași parole și `APP_KEY`; cheia publică cerută înainte de orice pe un server primit cu parolă; instrucțiunile rescrise pentru un începător și recitite de un sub-agent; după instalare se ajunge în `/admin`.
+
+**Rămas cunoscut (S3):** `restaureaza-copia` nu are o cale «fără copia stării de acum»: dacă o restaurare cade exact între ștergerea și crearea bazei, a doua încercare refuză și instrucțiunile spun să ceri ajutor.
+
+**Nedovedit:** certificatul Let's Encrypt și DNS-ul reale, ecranele furnizorului, Cloudflare și Brevo, dublu-clicul din Explorer, repornirea cu `systemd`.
+
+**De unde reiau:** `verify:full`, push pe `faza-ghid-instalare`, PR draft, CI, poarta (`npm.cmd run gate:merge -- --faza ghid-instalare`), CI pe `main`, reconstruirea folderului `local-data/pachet/website-LUMBRA-2027` și instalarea curată de probă.
+
 ## 2026-12-25 · Sesiunea 76 · Mini-faza `alerta-copie` (mod A, ramura `faza-alerta-copie`)
 
 **Deciziile utilizatorului (2026-12-25):** mini-fază de mod A cu un singur PR; «am verificat, continuă» și «CI e verde» sunt date dinainte (poartă după CI verde); verificarea manuală e AMÂNATĂ pentru serverul real; fără dependențe noi; migrație preferabil niciuna.

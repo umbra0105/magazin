@@ -39,6 +39,22 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `ghid-instalare` — Un începător poate instala magazinul
+
+**Amânată pentru instalarea pe serverul real** (decizia utilizatorului, 2026-12-25). Urmezi «instructiuni-LUMBRA-2027.txt»
+din folderul pachetului; pașii de mai jos spun ce să verifici pe drum. Comenzile de pe server se dau după `cd ~/magazin`.
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| S1 | Citește capitolele 0–3 din instrucțiuni înainte să cumperi serverul. Rezultat: știi ce alegi la comandă; notează orice cuvânt neclar. | Esențial |
+| S2 | La capitolul 6, dacă ai primit serverul cu parolă: scriptul cere cheia publică; după el, `ssh magazin@IP` intră fără parolă de utilizator. | Esențial |
+| S3 | La capitolul 9, după «Gata», copiază `APP_KEY` și codul de instalare în managerul de parole. Rezultat: ai amândouă în alt loc decât serverul. | Esențial |
+| S4 | Deschide `https://www.domeniul-tău/produse?x=1`. Rezultat: adresa devine `https://domeniul-tău/produse?x=1`, cu lacăt. | Esențial |
+| S5 | La finalul asistentului apasă butonul de autentificare și intră cu contul creat. Rezultat: ajungi în administrare, nu în contul de client. | Recomandat |
+| S6 | «Setări» → «Email (SMTP)»: bifează «Trimite emailuri prin acest server», salvează, trimite un email de test. Rezultat: ajunge (verifică și spam). | Esențial |
+| S7 | A doua zi, «Panou»: cardul «Copia de siguranță zilnică» spune «La zi». Pe calculator, dublu-clic pe `pc\descarca-copia.cmd`: se termină cu «GATA». | Esențial |
+| S8 | Repornește serverul ca «root» (`ssh root@IP`, apoi `reboot`; «magazin» nu are drept). Rezultat: după câteva minute magazinul răspunde singur. | Recomandat |
+
 ## Mini-faza `alerta-copie` — Avertisment când copia zilnică nu reușește
 
 **Amânată pentru instalarea pe server** (decizia utilizatorului, 2026-12-25). Pasul P1 se face pe calculatorul tău, cu

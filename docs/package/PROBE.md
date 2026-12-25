@@ -66,3 +66,16 @@ linia scrisă de `schedule-backups.sh` (pornirea de către `cron` e dovedită ma
 Proba a arătat că după restaurare sau reprogramare cardul spunea «La zi» și cu o reușită veche; acum spune «Programată»
 (reparat după probă, dovedit prin teste, nu pe o imagine nouă). Prima construire a pachetului a căzut în compilare
 (legătura cu Docker închisă; cauza probabilă, memoria mașinii virtuale de 4 GB); a doua, cu aceleași setări, a reușit.
+
+## Instalarea pentru un începător (mini-faza `ghid-instalare`, 2026-12-25)
+
+«Server» Ubuntu 24.04 într-un container (3 GB, Docker propriu), primit **doar cu parolă** pentru root, și un al doilea
+container pe post de calculator; comenzile din instrucțiuni. Fișierele serverului luate din ramură, imaginile din pachetul
+existent.
+
+| Probă | Rezultat |
+| --- | --- |
+| `prepare-server.sh` fără cheie la root | a cerut cheia publică înainte de orice; `magazin` intră cu ea; firewall 22, 80, 443 |
+| instalare oprită la mijloc (întrerupere după 45 s) și reluată | terminată; `APP_KEY` aceeași |
+| «www» (cu certificate interne) | https: 301 la domeniu, cu calea și parametrii; http: 308 |
+| rulare a treia, după instalare | nu reîncarcă versiunea; `APP_KEY` aceeași |
