@@ -3212,7 +3212,7 @@ export const ro = {
         templateCsv: "Șablon CSV",
         templateXlsx: "Șablon XLSX (recomandat)",
         excelHelp:
-          "Dacă deschizi CSV-ul în Excel și coloanele apar lipite, folosește Date → Din text/CSV și alege delimitatorul „;”. Sau folosește șablonul XLSX.",
+          "Dacă deschizi CSV-ul în Excel și coloanele apar lipite, folosește Date → Din text/CSV și alege delimitatorul TAB. Sau folosește șablonul XLSX.",
         rules: [
           "Un rând = un produs, identificat prin SKU: SKU existent se actualizează, SKU nou creează un produs nou (ciornă, o singură variantă).",
           "Se modifică doar coloanele pe care le mapezi. O celulă goală lasă valoarea neschimbată; „-” (o liniuță singură) șterge valoarea, unde se poate.",
