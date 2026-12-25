@@ -10,7 +10,9 @@
 
 **Nedovedit:** ce cere server real, conturi reale, telefon, contabil sau avocat (`local-data/verificari-de-facut-de-mine.txt`).
 
-**De unde reiau:** `verify:full`, push pe `faza-verificare-completa`, PR draft, CI, poarta (`npm.cmd run gate:merge -- --faza verificare-completa`), reconstruirea folderului `local-data/pachet/website-LUMBRA-2027`. Serverul de dezvoltare se repornește după îmbinare.
+**Încheiat:** `verify:full` (unitare 6797, integrare 4757 pe fiecare bază, E2E 847, 0 picate, 0 sărite), PR #89 îmbinat prin poartă la `59609a67`, CI verde pe `main`, pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (cele 16 sume de control se potrivesc; fără probă nouă de instalare din el). Serverul de dezvoltare nu cere repornire (fără schimbări în nucleu și fără migrații).
+
+**De unde reiau:** planul rămas din `docs/06`, punctul 2 (pregătirile utilizatorului). De decis: cele două probleme nereparate.
 
 ## 2026-12-25 · Sesiunea 77 · Mini-faza `ghid-instalare` (mod A, ramura `faza-ghid-instalare`)
 

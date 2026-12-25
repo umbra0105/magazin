@@ -948,7 +948,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 
 - [x] `verificare-completa` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
 - [x] Verdict pentru fiecare punct, pe faze; repararea greșelilor mici și dovedite, cu test _(559 de puncte: 511 trecute, 1 picat, 36 care nu se pot de pe PC, 11 depășite; `docs/VERIFICARE-COMPLETA.md`)_
-- [~] `local-data/verificari-de-facut-de-mine.txt`, `verify:full`, PR, CI, poartă, pachetul reconstruit dacă s-a schimbat cod
+- [x] `local-data/verificari-de-facut-de-mine.txt`, `verify:full`, PR, CI, poartă, pachetul reconstruit dacă s-a schimbat cod _(PR #89, îmbinat la `59609a67`, CI verde pe `main`)_
 
 ## Între Faza 21 și VPS
 
