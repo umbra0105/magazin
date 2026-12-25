@@ -923,7 +923,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 > Un singur PR; poarta după «am verificat, continuă» și «CI e verde», date dinainte; verificarea manuală e AMÂNATĂ pentru serverul real. Fără dependențe noi.
 
 - [x] `alerta-copie` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [ ] Arhiva neterminată: la eșec, `backup.sh` nu lasă arhive, sume sau chei incomplete și nu șterge copiile bune
+- [x] Arhiva neterminată: la eșec, `backup.sh` nu lasă arhive, sume sau chei incomplete și nu șterge copiile bune _(teste întâi 8 roșii din 9; inclusiv un `sha256sum` eșuat, care trecea drept copie reușită)_
 - [ ] Avertisment pentru copia zilnică: admin și email, la eșec sau peste 26 de ore fără reușită; dispare la următoarea copie reușită
 - [ ] Capitolul de copii din instrucțiunile pachetului
 - [ ] Pasul «Ajunge un VPS de 4 GB?», planul rămas și pașii de verificare

@@ -60,9 +60,27 @@ grep -qx 'postgres=running' <<<"$SERVICES" || fail "Baza de date nu rulează. Po
 
 umask 077
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
-WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"' EXIT
+ARCHIVE="$OUT/ecom-backup-$STAMP.tar.gz"
+KEY_FILE="$KEY_OUT/app-key-$STAMP.txt"
 mkdir -p "$OUT" "$KEY_OUT"
+[ ! -e "$ARCHIVE" ] && [ ! -e "$ARCHIVE.sha256" ] && [ ! -e "$KEY_FILE" ] \
+  || fail "Există deja o copie cu marca $STAMP (două copii pornite în aceeași secundă?). Încearcă din nou."
+
+# Arhiva, suma și cheia se scriu întâi sub nume temporare (cu punct în față: rotația nu le numără drept copii) și primesc
+# numele final doar după verificare. La orice eșec sau întrerupere se șterg numai fișierele scrise de rularea aceasta.
+PART_ARCHIVE="$OUT/.partial-ecom-backup-$STAMP.tar.gz"
+PART_KEY="$KEY_OUT/.partial-app-key-$STAMP.txt"
+MOVED=()
+DONE=0
+WORK="$(mktemp -d)"
+cleanup() {
+  rm -rf "$WORK"
+  [ "$DONE" -eq 1 ] || rm -f -- "$PART_ARCHIVE" "$PART_ARCHIVE.sha256" "$PART_KEY" ${MOVED[@]+"${MOVED[@]}"}
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 info "Copiez baza de date..."
 compose exec -T postgres pg_dump -U ecom -d ecom -Fc >"$WORK/db.dump"
@@ -79,22 +97,32 @@ else
 fi
 host_tar -tf "$WORK/storage.tar" >/dev/null || fail "Copia fișierelor nu se poate citi."
 
+# sumele se calculează în atribuiri separate: eșecul unei substituții dintr-un argument de `printf` ar trece neobservat
+DB_SUM="$(sha256_of "$WORK/db.dump")"
+STORAGE_SUM="$(sha256_of "$WORK/storage.tar")"
 {
   printf 'copie=ecom\n'
   printf 'creata_utc=%s\n' "$STAMP"
   printf 'proiect=%s\n' "$PROJECT"
-  printf 'db.dump.sha256=%s\n' "$(sha256_of "$WORK/db.dump")"
-  printf 'storage.tar.sha256=%s\n' "$(sha256_of "$WORK/storage.tar")"
+  printf 'db.dump.sha256=%s\n' "$DB_SUM"
+  printf 'storage.tar.sha256=%s\n' "$STORAGE_SUM"
 } >"$WORK/MANIFEST.txt"
 
-ARCHIVE="$OUT/ecom-backup-$STAMP.tar.gz"
-host_tar -C "$WORK" -czf "$ARCHIVE" db.dump storage.tar MANIFEST.txt
-host_tar -tzf "$ARCHIVE" | sort | tr '\n' ' ' | grep -qx 'MANIFEST.txt db.dump storage.tar ' || fail "Arhiva $ARCHIVE nu conține exact cele trei fișiere așteptate."
-printf '%s  %s\n' "$(sha256_of "$ARCHIVE")" "$(basename "$ARCHIVE")" >"$ARCHIVE.sha256"
+host_tar -C "$WORK" -czf "$PART_ARCHIVE" db.dump storage.tar MANIFEST.txt
+LISTING="$(host_tar -tzf "$PART_ARCHIVE" | sort | tr '\n' ' ')"
+[ "$LISTING" = 'MANIFEST.txt db.dump storage.tar ' ] || fail "Arhiva nu conține exact cele trei fișiere așteptate; nu am păstrat-o."
+ARCHIVE_SUM="$(sha256_of "$PART_ARCHIVE")"
+printf '%s  %s\n' "$ARCHIVE_SUM" "$(basename "$ARCHIVE")" >"$PART_ARCHIVE.sha256"
+printf '%s\n' "$APP_KEY" >"$PART_KEY"
+chmod 600 "$PART_KEY" 2>/dev/null || true
 
-KEY_FILE="$KEY_OUT/app-key-$STAMP.txt"
-printf '%s\n' "$APP_KEY" >"$KEY_FILE"
-chmod 600 "$KEY_FILE" 2>/dev/null || true
+# arhiva ultima: dacă există arhiva, există și suma, și cheia ei
+mv -- "$PART_KEY" "$KEY_FILE"
+MOVED+=("$KEY_FILE")
+mv -- "$PART_ARCHIVE.sha256" "$ARCHIVE.sha256"
+MOVED+=("$ARCHIVE.sha256")
+mv -- "$PART_ARCHIVE" "$ARCHIVE"
+DONE=1
 
 info ""
 info "ARHIVA=$ARCHIVE"

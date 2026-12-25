@@ -48,6 +48,8 @@ done
 [[ "$KEEP" =~ ^[1-9][0-9]{0,2}$ ]] || fail "--keep cere un număr între 1 și 999."
 
 info "== Copia zilnică, $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+# resturile unei copii oprite brusc (server repornit, proces omorât) nu sunt copii și ocupă loc; cele de azi pot fi în lucru
+if [ -d "$OUT" ]; then find "$OUT" -maxdepth 2 -type f -name '.partial-*' -mmin +1440 -delete; fi
 bash "$ROOT/scripts/backup.sh" --out "$OUT" --key-out "$OUT/chei" "${PASS[@]}"
 
 # numele conțin data și ora (UTC), deci ordinea alfabetică este ordinea în timp
