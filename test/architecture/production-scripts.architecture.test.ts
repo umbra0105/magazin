@@ -372,3 +372,9 @@ describe("backup.sh și restore.sh", () => {
     expect(missing.stderr).toMatch(/nu există|nu am găsit/i);
   });
 });
+
+describe("ghidul de verificare numește comenzi care există în imagini", () => {
+  it("în imagine stau comenzile compilate (`/app/dist/cli/*.mjs`), nu sursele din `packages/core/scripts`", () => {
+    expect(read("docs/VERIFICARI.md")).not.toContain("/app/packages/core/scripts/");
+  });
+});
