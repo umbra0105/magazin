@@ -8,6 +8,14 @@
 	}
 }
 
+# «www» → domeniul, permanent, cu calea și parametrii. `scripts/install.sh` scrie WWW_ADDRESS doar la un magazin pus
+# direct pe domeniu. Fără valoare, blocul e pe un nume care nu există și doar pe http: nu se cere niciun certificat.
+# Fără jurnal de acces: adresele cu jeton trec prin jurnalul filtrat al domeniului, după redirecționare.
+{$WWW_ADDRESS:http://www.invalid} {
+	header -Server
+	redir https://{$SITE_ADDRESS}{uri} permanent
+}
+
 {$SITE_ADDRESS} {
 	encode zstd gzip
 	header -Server

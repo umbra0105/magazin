@@ -13,6 +13,8 @@ Folosire: scripts/install.sh [opțiuni]
 
   --domain DOMENIU[:PORT]  domeniul magazinului, fără https:// și fără / (de exemplu magazin.exemplu.ro)
   --email ADRESA           adresa pentru avizele Let's Encrypt (opțional)
+  --no-www                 nu redirecționa «www.DOMENIU» la domeniu (implicit se face doar la domeniul principal)
+  --www                    redirecționează «www.DOMENIU» și când domeniul e un subdomeniu
   --no-caddy               fără Caddy din pachet: aplicația o preia proxy-ul unui panou (de exemplu Coolify)
   --local-certs            certificate interne Caddy, doar pentru probe locale (nu Let's Encrypt)
   --project NUME           numele proiectului Compose (implicit «ecom»)
@@ -43,6 +45,7 @@ WRITE_ENV_ONLY=0
 CHECK_ONLY=0
 IMAGES=""
 SCHEDULE=1
+WWW=""
 
 while [ $# -gt 0 ]; do
   if common_option "$@"; then
@@ -61,6 +64,8 @@ while [ $# -gt 0 ]; do
       shift 2
       ;;
     --no-caddy) CADDY=0; shift ;;
+    --www) WWW=1; shift ;;
+    --no-www) WWW=0; shift ;;
     --local-certs) LOCAL_CERTS=1; shift ;;
     --with-owner) WITH_OWNER=1; shift ;;
     --skip-owner) shift ;;
@@ -100,8 +105,30 @@ validate_domain() {
   [[ "$domain" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]] || fail "Domeniul «$1» nu e valid. $hint"
 }
 
+# Domeniul principal (exemplu.ro, exemplu.com.ro) primește și «www»; un subdomeniu (magazin.exemplu.ro) nu are «www» al lui,
+# iar un certificat pentru un nume care nu există ar fi cerut degeaba.
+is_apex() {
+  local labels=()
+  IFS=. read -ra labels <<<"${1%:*}"
+  [ "${#labels[@]}" -eq 2 ] && return 0
+  [ "${#labels[@]}" -eq 3 ] || return 1
+  case "${labels[1]}.${labels[2]}" in
+    com.ro | org.ro | net.ro | tm.ro | nt.ro | nom.ro | info.ro | rec.ro | arts.ro | firm.ro | store.ro | www.ro) return 0 ;;
+    co.uk | org.uk | me.uk | com.au | co.at | com.tr | com.pl | co.nz) return 0 ;;
+  esac
+  return 1
+}
+
 validate_domain "$DOMAIN"
 APP_URL="https://$DOMAIN"
+if [[ "$DOMAIN" == www.* ]] && [ "$WWW" != "0" ]; then
+  fail "Scrie domeniul fără «www.» (de exemplu exemplu.ro): «www» se redirecționează singur la domeniu. Dacă vrei magazinul chiar pe «$DOMAIN», adaugă --no-www."
+fi
+if [ -z "$WWW" ]; then
+  if is_apex "$DOMAIN"; then WWW=1; else WWW=0; fi
+fi
+WWW_ADDRESS=""
+[ "$WWW" -eq 0 ] || [ "$CADDY" -eq 0 ] || WWW_ADDRESS="www.$DOMAIN"
 if [ -n "$EMAIL" ] && ! [[ "$EMAIL" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]]; then
   fail "Adresa de email pentru Let's Encrypt nu e validă («$EMAIL»)."
 fi
@@ -147,6 +174,7 @@ write_env() {
   printf 'SENTRY_DSN=\n' >>"$ENV_FILE"
   printf 'COMPOSE_PROFILES=%s\n' "$profiles" >>"$ENV_FILE"
   printf 'SITE_ADDRESS=%s\n' "$DOMAIN" >>"$ENV_FILE"
+  printf 'WWW_ADDRESS=%s\n' "$WWW_ADDRESS" >>"$ENV_FILE"
   printf 'CADDY_GLOBAL_OPTIONS=%s\n' "$global" >>"$ENV_FILE"
   chmod 600 "$ENV_FILE" 2>/dev/null || true
   info "Am scris $ENV_FILE (doar tu îl poți citi; secretele nu se afișează)."
@@ -215,6 +243,9 @@ fi
 
 info ""
 info "Gata. Magazinul: $APP_URL   Administrare: $APP_URL/autentificare"
+if [ -n "$WWW_ADDRESS" ]; then
+  info "«$WWW_ADDRESS» trimite singur la $APP_URL (are nevoie de înregistrarea DNS pentru «www»; vezi instrucțiunile)."
+fi
 if [ "$WITH_OWNER" -eq 0 ]; then
   info "Configurează magazinul în asistentul din browser: $APP_URL/install"
 fi
