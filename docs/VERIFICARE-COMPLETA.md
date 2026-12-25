@@ -46,13 +46,13 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | FAZA 8 — MOTOR DE PREȚURI ȘI COȘ | 9 | 9 | 0 | 0 | 0 |
 | MINI-FAZA CI-JOBURI — CI ÎMPĂRȚIT ÎN JOBURI | 0 | — | — | — | — |
 | FAZA 9 — CHECKOUT ȘI PLASARE COMANDĂ | 9 | 9 | 0 | 0 | 0 |
-| FAZA 10 — PLĂȚI ONLINE | 12 | 10 | 0 | 1 | 0 (1 încă fără verdict) |
+| FAZA 10 — PLĂȚI ONLINE | 12 | 11 | 0 | 1 | 0 |
 | MINI-FAZA CI-E2E-PARALEL — TESTELE E2E ÎN PARALEL ÎN CI | 0 | — | — | — | — |
-| FAZA 11 — ADMIN COMENZI ȘI EMAILURI | 10 | 6 | 0 | 0 | 1 (3 încă fără verdict) |
-| FAZA 12 — LIVRARE ȘI AWB | 9 | 7 | 0 | 0 | 1 (1 încă fără verdict) |
+| FAZA 11 — ADMIN COMENZI ȘI EMAILURI | 10 | 9 | 0 | 0 | 1 |
+| FAZA 12 — LIVRARE ȘI AWB | 9 | 8 | 0 | 0 | 1 |
 | MINI-FAZA E2E-CURATARE-COMENZI — CURĂȚAREA COMENZILOR DIN TESTELE E2E | 0 | — | — | — | — |
-| FAZA 13 — FACTURARE ȘI E-FACTURA | 9 | 5 | 0 | 0 | 3 (1 încă fără verdict) |
-| FAZA 14 — CONT CLIENT ȘI RETURURI | 10 | 7 | 0 | 0 | 0 (3 încă fără verdict) |
+| FAZA 13 — FACTURARE ȘI E-FACTURA | 9 | 6 | 0 | 0 | 3 |
+| FAZA 14 — CONT CLIENT ȘI RETURURI | 10 | 9 | 0 | 0 | 0 (1 încă fără verdict) |
 | MINI-FAZA STORNO-TOTAL — STORNARE TOTALĂ CORECTĂ | 3 | 3 | 0 | 0 | 0 |
 | Faza 14b — produse digitale | 8 | 8 | 0 | 0 | 0 |
 | Faza 14c — checkout digital | 8 | 7 | 0 | 0 | 0 (1 încă fără verdict) |
@@ -61,7 +61,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | Faza 15b — puncte de loialitate | 14 | 10 | 0 | 0 | 0 (4 încă fără verdict) |
 | MINI-FAZA RIDICARE-INCASARE — RIDICARE ȘI ÎNCASARE LA GHIȘEU | 6 | 4 | 0 | 0 | 0 (2 încă fără verdict) |
 | Faza 15c — vouchere cadou | 13 | 11 | 0 | 0 | 0 (2 încă fără verdict) |
-| MINI-FAZA CARD-ADAUGA-IN-COS — BUTON DE COȘ PE CARDURI | 8 | 5 | 0 | 0 | 0 (3 încă fără verdict) |
+| MINI-FAZA CARD-ADAUGA-IN-COS — BUTON DE COȘ PE CARDURI | 8 | 8 | 0 | 0 | 0 |
 | MINI-FAZA CI-INSTALARE-BROWSER — BROWSERUL DE TEST ÎN CI | 0 | — | — | — | — |
 | Faza 15d — imagini din descrieri | 3 | 3 | 0 | 0 | 0 |
 | FAZA 16A — PAGINI, HOMEPAGE DIN BLOCURI ȘI MENIURI | 13 | 11 | 0 | 0 | 0 (2 încă fără verdict) |
@@ -94,7 +94,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | FAZA 21 — PACHETUL DE INSTALARE | 12 | 2 | 0 | 8 | 0 (2 încă fără verdict) |
 | Mini-faza ghid-instalare (din docs/VERIFICARI.md) | 8 | 1 | 0 | 7 | 0 |
 | Mini-faza alerta-copie (din docs/VERIFICARI.md) | 6 | 1 | 0 | 2 | 0 (3 încă fără verdict) |
-| **Total** | **559** | **416** | **1** | **36** | **10** (96 încă fără verdict) |
+| **Total** | **559** | **427** | **1** | **36** | **10** (85 încă fără verdict) |
 
 ## FAZA 1 — FUNDAȚIA PROIECTULUI
 
@@ -278,7 +278,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 7 | «La rambursare, DEMO răspunde: manual necesar», rambursează, apoi «Am rambursat manual»… | **TRECUT** | E2E payments-admin «rambursare manuală necesară: apare în «Necesită atenție», se închide cu…» |
 | 8 ★ | Cu rol Contabil, Suport și Manager deschide «Plăți». | **TRECUT** | E2E payments-admin «Suport nu vede plățile; Manager le vede, dar nu configurează; Contabilul doar…» |
 | 9 | La EuPlătesc pune chei inventate, salvează, apoi «Treci în LIVE». | **TRECUT** | E2E payments-admin «cheile se salvează criptat și nu se mai afișează; formatul se validează; LIVE…» Cu chei inventate; nimic nu pleacă spre procesator. |
-| 10 ★ | Din PowerShell, o notificare nesemnată: try { Invoke-WebRequest -Method Post -Uri… | — |  |
+| 10 ★ | Din PowerShell, o notificare nesemnată: try { Invoke-WebRequest -Method Post -Uri… | **TRECUT** | În aplicația de probă: notificare nesemnată → 401, iar «Setări» → «Plăți cu card» arată «IPN-uri respinse în ultimele 24 h: 1». |
 | 11 | Activează «Ridicare personală»: cere stradă și oraș în «Datele firmei»; comandă cu… | **TRECUT** | E2E checkout-pickup «adresa magazinului apare în toate locurile; adresa clientului nu e prezentată…» E2E checkout-pickup «o schimbare ulterioară a adresei magazinului nu modifică o comandă veche» E2E checkout-pickup «ridicarea dispare din checkout, livrarea cu curier rămâne» |
 | 12 | Plată reală pe contul tău de test Netopia sau EuPlătesc (cont și chei de sandbox). | **NU SE POATE DE PE PC** | Cere un cont de test (sandbox) Netopia sau EuPlătesc, cu cheile lui. |
 
@@ -292,9 +292,9 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 4 | Comandă cu ridicare și ramburs. | **TRECUT** | test checkout-dto «Plătești în magazin la ridicare» E2E pickup-collect «checkout: «Vei primi X puncte» sub total, de la deschidere, schimbat de…» |
 | 5 ★ | «Comenzi» → «Oferte de plată» → «Ofertă nouă»; deschide linkul într-o fereastră privată;… | **TRECUT** | E2E orders-offers «oferta creată, deschisă din link într-o fereastră separată, plătită prin DEMO:…» E2E orders-offers «după conversie, din link se continuă plata ACEEAȘI comenzi (fără a doua…» |
 | 6 | Golește stocul unui produs din ofertă și redeschide linkul; în admin «Retrimite (link… | **TRECUT** | E2E orders-offers «stocul a dispărut între timp: nu se creează comandă, oferta devine «Învechită»» E2E orders-offers «retrimiterea dă un link nou, iar cel vechi nu mai merge» |
-| 7 | Plasează o comandă și privește clopoțelul și contoarele din meniu. | — |  |
-| 8 | «Comenzi» → «Șabloane email»: previzualizează, trimite test, modifică un text; pune… | — |  |
-| 9 ★ | Export CSV de comenzi, deschis cu dublu-click în Excel. | — |  |
+| 7 | Plasează o comandă și privește clopoțelul și contoarele din meniu. | **TRECUT** | În aplicația de probă: la comandă nouă apare numărul pe «Comenzi» (scade la anulare) și pleacă emailul intern «Comandă nouă …» către destinatarii din «Setări» → «Email». Clopoțelul rămâne gol la o comandă obișnuită: el adună doar situațiile de rezolvat. |
+| 8 | «Comenzi» → «Șabloane email»: previzualizează, trimite test, modifică un text; pune… | **TRECUT** | În aplicația de probă: previzualizare, test primit în cutia de probă («[TEST] … »), variabila inexistentă refuzată, textul propriu cu {{numar}} salvat și revenit la implicit. |
+| 9 ★ | Export CSV de comenzi, deschis cu dublu-click în Excel. | **TRECUT** | Export din aplicația de probă (3 comenzi), deschis în Excel 16: coloane separate, diacritice corecte, fără preț de achiziție. |
 | 10 | Alerta de stoc SmartBill pe email: acoperită doar de teste automate. | **DEPĂȘIT** | SmartBill a fost înlocuit de Oblio: alerta pe email la nepotriviri e acoperită de testele sincronizării Oblio. |
 
 ## FAZA 12 — LIVRARE ȘI AWB
@@ -308,7 +308,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 5 | Comandă cu ridicare: ecranul de expediere. | **TRECUT** | E2E shipping «comanda cu ridicare nu primește AWB și nu are formular de expediere» |
 | 6 | «Setări» → «Curieri»: curierul DEMO; «Comenzi» → «Expediere în masă»; etichetă PDF/ZPL;… | **TRECUT** | E2E shipping «în masă, cu ramburs transmis; etichete PDF și ZPL; anulare readuce comanda în…» Curierul DEMO. |
 | 7 | wootPRO sau Sameday cu cont real. | **TRECUT** | E2E shipping «wootPRO e singurul curier real, «încă netestat cu un cont real»; LIVE e…» Singurul curier real e wootPRO (Sameday direct nu mai există); proba cu cont real rămâne la tine. |
-| 8 | Cu workerul pornit, urmărirea DEMO. | — |  |
+| 8 | Cu workerul pornit, urmărirea DEMO. | **TRECUT** | În aplicația de probă, cu workerul pornit: AWB DEMO, apoi stările «preluat», «în tranzit» și «livrat» au apărut singure; comanda a trecut în «livrată». |
 | 9 | Lista de puncte easybox. | **DEPĂȘIT** | Easybox nu e construit (`shipping.easyboxEnabled` oprit); opțiunea rămâne ascunsă pentru produsele mari: E2E shipping «curierul peste 400 lei: curierul și easybox dispar, apare paletul de 350 lei» |
 
 ## FAZA 13 — FACTURARE ȘI E-FACTURA
@@ -317,7 +317,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | --- | --- | --- | --- |
 | 1 | «Setări» → «Datele firmei»: program de ridicare; fă o comandă cu ridicare. | **TRECUT** | E2E invoicing «se salvează programul de ridicare; valorile salvate rămân după reîncărcare» E2E invoicing «checkout-ul și confirmarea arată programul de ridicare; la plasare factura…» |
 | 2 ★ | «Setări» → «Facturare»: activează DEMO, «Testează conexiunea»; comandă ramburs. | **TRECUT** | E2E invoicing «DEMO apare cu garda de dezvoltare, se alege și se activează; LIVE la Oblio e…» E2E invoicing «panoul «Facturare» al comenzii: în coadă, apoi emis (SIMULAT), cu PDF marcat» Furnizorul DEMO. |
-| 3 ★ | Comandă cu card DEMO, apoi una cu transfer (proformă), «Marchează plătit». | — |  |
+| 3 ★ | Comandă cu card DEMO, apoi una cu transfer (proformă), «Marchează plătit». | **TRECUT** | În aplicația de probă (facturare DEMO): factura la card după plată; la transfer întâi proforma, apoi factura după «Marchează plătit». Vezi și problema nereparată cu facturile rămase în așteptare. |
 | 4 ★ | Anulează o comandă facturată. | **TRECUT** | E2E invoicing «storno total din panou: dialog de confirmare, apoi stornoul intră în coadă» test storno-total «anulare după retur parțial» |
 | 5 | e-Factura pe factura DEMO: «Validată» manual. | **TRECUT** | test invoice-service «e-Factura se poate marca manual» Numai pe factura DEMO; la Oblio e-Factura se face din contul Oblio. |
 | 6 | SmartBill cu chei inventate (nu reale); așteaptă ~25 de minute cu workerul pornit;… | **DEPĂȘIT** | SmartBill a fost scos; înlocuitorul e Oblio. Comportamentul (document cu rezultat nesigur, reîncercarea cere confirmare): E2E invoicing «un document eșuat cu rezultat nesigur: «Reîncearcă» cere confirmarea că nu…» |
@@ -329,10 +329,10 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 
 | Punct | Ce se verifică | Verdict | Cum / ce lipsește |
 | --- | --- | --- | --- |
-| 1 ★ | Creează și confirmă un cont cu emailul folosit la o comandă de vizitator. | — |  |
+| 1 ★ | Creează și confirmă un cont cu emailul folosit la o comandă de vizitator. | **TRECUT** | În aplicația de probă: cont creat și confirmat cu emailul unei comenzi de vizitator: se văd cele două comenzi ale acelui email, nu și comanda altui email. |
 | 2 ★ | /cont/comenzi/…: cronologia comenzii și factura. | **TRECUT** | E2E account «sumarul și istoricul arată comenzile lui; detaliul nu conține nimic intern» |
 | 3 ★ | Cu alt client, deschide adresa comenzii sau a facturii primului. | **TRECUT** | E2E account «alt client nu vede comanda, returul sau factura clientului» |
-| 4 | «Comandă din nou»; adrese: adaugă, editează, implicită, șterge. | — |  |
+| 4 | «Comandă din nou»; adrese: adaugă, editează, implicită, șterge. | **TRECUT** | «Comandă din nou» umple coșul (probat, 390 px); adresele: adaugă, editează, implicită, șterge prin E2E account «se adaugă o adresă (devine implicită), se modifică și se șterge cu dialog». |
 | 5 | Favorite oprite, apoi npm.cmd run dev:flag -- wishlist on. | **TRECUT** | E2E account «ruta și API-ul dau 404, iar meniul nu are «Favorite»» |
 | 6 ★ | /cont/date-personale: nume, telefon, parolă; «Oferte și noutăți»; export de date. | **TRECUT** | E2E account «profil, preferințe (marketing implicit oprit), export fără câmpuri interne» |
 | 7 ★ | Șterge contul cu o comandă sau un retur deschis, apoi pe un cont fără nimic deschis. | **TRECUT** | E2E account «ștergerea e refuzată cât există comenzi nefinalizate (cu mesaj clar)» E2E account «ștergerea reușește pe un cont fără comenzi nefinalizate: contul se…» |
@@ -451,14 +451,14 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 
 | Punct | Ce se verifică | Verdict | Cum / ce lipsește |
 | --- | --- | --- | --- |
-| 1 ★ | Acasă: «Adaugă în coș» pe un card, de două ori. | — |  |
+| 1 ★ | Acasă: «Adaugă în coș» pe un card, de două ori. | **TRECUT** | E2E card-add-to-cart «pagina de start: butonul stă sub preț; clic → sertarul cu produsul, contorul…»: pe pagina de start, două apăsări dau «2 buc» în sertar și contorul crește. |
 | 2 ★ | Card de produs indisponibil, cu variante și «La comandă». | **TRECUT** | E2E card-add-to-cart «categorie, marcă și căutare: aceleași trei situații peste tot» E2E card-add-to-cart ««Alege opțiunile» duce pe pagina produsului și nu pune nimic în coș» |
 | 3 ★ | Produs vândut în pași («Liner placare»). | **TRECUT** | E2E card-add-to-cart «magazinul: pasul de vânzare și minimul se respectă, apoi comanda se finalizează» |
 | 4 | /magazin, categorie, /cautare, /brand/…, produse similare, sugestiile din /cos. | **TRECUT** | E2E card-add-to-cart «categorie, marcă și căutare: aceleași trei situații peste tot» E2E card-add-to-cart «pe pagina coșului, produsele sugerate au butonul; adăugarea actualizează coșul» |
 | 5 ★ | Client Partener pe card. | **TRECUT** | E2E card-add-to-cart «clientul Partener: prețul din sertar e cel de pe card, iar HTML-ul din cache…» |
-| 6 | Card orizontal din «Setări» → «Aspect»; telefon; tema închisă. | — |  |
+| 6 | Card orizontal din «Setări» → «Aspect»; telefon; tema închisă. | **TRECUT** | În aplicația de probă, 390 px: card orizontal ales în «Aspect», temă deschisă și închisă: fără derulare laterală, butonul de 48 px, fără erori. |
 | 7 | npm.cmd run dev:flag -- wishlist on și apoi off; /cont/favorite. | **TRECUT** | E2E card-add-to-cart «în listă: inima adaugă la favorite fără să deschidă produsul; ea și «Adaugă în…» E2E card-add-to-cart ««Favorite»: cardurile nu au buton de coș, iar inima scoate produsul fără să…» |
-| 8 ★ | Doar cu tastatura (Tab, Enter) adaugă în coș și comandă cu DEMO. | — |  |
+| 8 ★ | Doar cu tastatura (Tab, Enter) adaugă în coș și comandă cu DEMO. | **TRECUT** | În aplicația de probă, doar Tab, săgeți, spațiu și Enter: de la «Adaugă în coș» de pe card până la plata DEMO confirmată (E2E-000005). |
 
 ## Faza 15d — imagini din descrieri
 
