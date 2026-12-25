@@ -62,7 +62,7 @@ umask 077
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
 ARCHIVE="$OUT/ecom-backup-$STAMP.tar.gz"
 KEY_FILE="$KEY_OUT/app-key-$STAMP.txt"
-mkdir -p "$OUT" "$KEY_OUT"
+mkdir -p "$OUT" "$KEY_OUT" || fail "Nu pot crea folderul copiilor: $OUT (verifică adresa și drepturile)."
 [ ! -e "$ARCHIVE" ] && [ ! -e "$ARCHIVE.sha256" ] && [ ! -e "$KEY_FILE" ] \
   || fail "Există deja o copie cu marca $STAMP (două copii pornite în aceeași secundă?). Încearcă din nou."
 

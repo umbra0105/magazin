@@ -146,6 +146,15 @@ describe(
 );
 
 describe("backup-daily.sh", { timeout: TIMEOUT }, () => {
+  it("un folder care nu se poate crea dă «Eroare» pe înțeles, nu doar mesajul lui mkdir", () => {
+    const f = setup();
+    // sub un FIȘIER nu se poate face folder, pe orice sistem
+    const result = f.daily(["--out", `${posix(f.world.envFile)}/copii`]);
+    expect(result.status, result.output).not.toBe(0);
+    expect(result.output).toContain("Eroare: Nu pot crea folderul copiilor");
+    expect(f.listing()).toEqual(GOOD);
+  });
+
   it("o copie eșuată nu șterge copiile bune, nici cu --keep 1", () => {
     const f = setup();
     const result = f.daily(["--keep", "1"], "disc_plin");
