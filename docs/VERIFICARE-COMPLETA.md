@@ -25,7 +25,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | FAZA 1 — FUNDAȚIA PROIECTULUI | 5 | 4 | 0 | 1 | 0 |
 | FAZA 2 — BAZĂ DE DATE, SETĂRI, AUTENTIFICARE | 13 | 12 | 1 | 0 | 0 |
 | FAZA 3 — MEDIA | 14 | 14 | 0 | 0 | 0 |
-| FAZA 4 — CATALOG: MODEL ȘI ADMINISTRARE | 34 | 21 | 0 | 0 | 0 (13 încă fără verdict) |
+| FAZA 4 — CATALOG: MODEL ȘI ADMINISTRARE | 34 | 33 | 0 | 0 | 1 |
 | FAZA 5 — STOC | 13 | 9 | 0 | 0 | 0 (4 încă fără verdict) |
 | Redesignul adminului | 6 | 4 | 0 | 0 | 0 (2 încă fără verdict) |
 | FAZA 6 — DESIGN SYSTEM ȘI LAYOUT | 7 | 4 | 0 | 0 | 0 (3 încă fără verdict) |
@@ -82,7 +82,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | FAZA 21 — PACHETUL DE INSTALARE | 12 | 2 | 0 | 8 | 0 (2 încă fără verdict) |
 | Mini-faza ghid-instalare (din docs/VERIFICARI.md) | 8 | 1 | 0 | 7 | 0 |
 | Mini-faza alerta-copie (din docs/VERIFICARI.md) | 6 | 1 | 0 | 2 | 0 (3 încă fără verdict) |
-| **Total** | **559** | **392** | **1** | **36** | **7** (123 încă fără verdict) |
+| **Total** | **559** | **404** | **1** | **36** | **8** (110 încă fără verdict) |
 
 ## FAZA 1 — FUNDAȚIA PROIECTULUI
 
@@ -137,38 +137,38 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | --- | --- | --- | --- |
 | 1 | http://localhost:3000/admin/produse: caută după nume și după SKU, filtrează după stare,… | **TRECUT** | E2E products «căutare după titlu/SKU, filtru de stare, paginare pe server; costul nu apare…» E2E product-list-design «filtrele active apar ca etichete eliminabile; ștergerea lor readuce lista;…» E2E product-list-design «paginare: numere cu pagina curentă, «rânduri pe pagină» care păstrează…» |
 | 2 ★ | «Produs nou»: titlu, SKU TEST-001, preț 121, brand, categorie, clasă de livrare →… | **TRECUT** | E2E product-editor «Owner: creează un produs complet (titlu, preț, brand, categorie), apoi preț…» |
-| 3 ★ | La «Preț redus» scrie 150 și salvează; apoi 99,50; apoi la preț scrie abc. | — |  |
+| 3 ★ | La «Preț redus» scrie 150 și salvează; apoi 99,50; apoi la preț scrie abc. | **TRECUT** | În aplicația de probă: 150 peste preț e refuzat, 99,50 se salvează, «abc» dă mesaj în română și prețul rămâne. |
 | 4 | Încă un produs cu același SKU TEST-001. | **TRECUT** | test product-service «SKU deja folosit» |
 | 5 | Schimbă titlul fără să salvezi și încearcă să pleci din pagină. | **TRECUT** | E2E product-editor «avertisment la părăsirea paginii cu modificări nesalvate; fără modificări,…» E2E product-editor «butonul «înapoi» al browserului cu modificări nesalvate: dialog propriu, nu…» |
 | 6 | Tabul «Variante»: generează Culoare = Alb, Albastru, previzualizează, creează; editează… | **TRECUT** | E2E product-catalog-data «variante: generator cu plan (nimic șters), editare în rând cu validări,…» test product-service «refuză ultima variantă» |
 | 7 ★ | Tabul «Prețuri»: la «Preț de achiziție (lei, fără TVA)» pune 80 cu data de azi,… | **TRECUT** | E2E product-editor «Owner: editează prețul de achiziție (server action), cu istoric; auditul are…» test cost-price «o intrare mai veche rămâne doar în istoric» |
-| 8 | În listă editează direct (creion) titlul, starea, stocul și prețul unui produs; la preț… | — |  |
-| 9 ★ | Bifează 2 produse demo, notează prețurile, «Ajustează prețul cu un procent» cu 10,… | — |  |
-| 10 | Tot în masă: schimbă starea, adaugă într-o categorie, schimbă brandul. | — |  |
+| 8 | În listă editează direct (creion) titlul, starea, stocul și prețul unui produs; la preț… | **TRECUT** | În aplicația de probă: titlul, starea, stocul și prețul editate din listă și salvate; 12,345 e refuzat cu mesaj în română, prețul rămâne. Prețul pe variante: mesajul «Prețul se editează pe variante» (produsele de probă au o singură variantă). |
+| 9 ★ | Bifează 2 produse demo, notează prețurile, «Ajustează prețul cu un procent» cu 10,… | **TRECUT** | În aplicația de probă: +10% apoi −10% pe două produse, 500 refuzat. Prețurile NU revin la cele inițiale (110% apoi 90% din ele dau 99%: 200,00 → 220,00 → 198,00); așteptarea «revin» din listă e greșită aritmetic. |
+| 10 | Tot în masă: schimbă starea, adaugă într-o categorie, schimbă brandul. | **TRECUT** | În aplicația de probă: stare, categorie și brand schimbate în masă, fiecare cu dialog de confirmare și «Modificate: 2 produse». |
 | 11 | «Catalog» → «Categorii»: creează două, mută una sub cealaltă (din butoane și prin… | **TRECUT** | E2E categories «Owner: creează, mută cu tastatura, reordonează; ștergerea cu produse e…» E2E categories «glisare: o categorie trasă peste alta devine subcategoria ei; mutarea ilegală…» |
 | 12 | Șterge o categorie care are subcategorii sau produse, apoi una goală; creează una cu… | **TRECUT** | E2E categories «Owner: creează, mută cu tastatura, reordonează; ștergerea cu produse e…» E2E categories «creare cu adresă generată, ștergere refuzată cu numărul de produse, apoi reușită» test category-service «la redenumire» |
-| 13 | «Catalog» → «Branduri»: creează, pune logo, creează încă unul cu același nume, șterge un… | — |  |
+| 13 | «Catalog» → «Branduri»: creează, pune logo, creează încă unul cu același nume, șterge un… | **DEPĂȘIT** | Numele identic e permis intenționat: al doilea brand primește adresa cu sufix (test category-brand «creare cu adresă unică»); refuzată e adresa identică (același test). Ștergerea brandului folosit e refuzată în română, verificată în aplicația de probă. |
 | 14 | «Catalog» → «Atribute»: un atribut «Număr» și unul «Listă»; completează-le pe un produs;… | **TRECUT** | E2E product-catalog-data «atribute: definiții, valori numerice exacte pe produs, tip blocat, ștergere…» |
-| 15 | Pe un produs: tabul «Media» (2 imagini din bibliotecă, schimbă ordinea, scoate una). | — |  |
+| 15 | Pe un produs: tabul «Media» (2 imagini din bibliotecă, schimbă ordinea, scoate una). | **TRECUT** | În aplicația de probă: două imagini din bibliotecă (se salvează la alegere), ordinea schimbată și scoaterea păstrate după reîncărcare; prima are «Principală». |
 | 16 ★ | Tabul «Documente»: încarcă un PDF, descarcă-l, încearcă un fișier text redenumit… | **TRECUT** | E2E product-documents «PDF real: încărcat sub private/, nu în biblioteca media; descărcare cu antete…» E2E product-documents «refuzuri: .txt redenumit .pdf, PDF cu JavaScript, peste limită, fără origine;…» |
 | 17 | Tabul «Conformitate»: clasă energetică și «Link EPREL» cu http://, apoi cu https://;… | **TRECUT** | E2E product-documents «Conformitate: clasă energetică, EPREL doar https, GPSR; Editorul le vede doar…» E2E product-editor «Owner: creează un produs complet (titlu, preț, brand, categorie), apoi preț…» E2E product-catalog-data «relații: accesoriu și piesă de schimb, vizibile din ambele părți; fără…» |
 | 18 | Cu fișele explodate pornite: «Catalog» → «Fișe explodate» → «Fișă nouă», «Adaugă… | **TRECUT** | E2E parts-diagrams «creare cu imagine din bibliotecă, 3 hotspot-uri (numeric, click, săgeți),…» |
 | 19 | «Duplică» un produs; arhivează copia, dezarhiveaz-o; mut-o în coșul de gunoi,… | **TRECUT** | E2E product-lifecycle «duplicare: ciornă cu cod și adresă noi; fără cost, EAN, documente,…» E2E product-lifecycle «arhivare, coș de gunoi și restaurare pe selecție, cu confirmare și un singur…» |
 | 20 ★ | Din «Coș de gunoi», «Șterge definitiv…» pe copie: întâi cu adresa greșită, apoi cu cea… | **TRECUT** | E2E product-lifecycle «ștergere definitivă: doar din coșul de gunoi, cu adresa tastată; hotspot-ul…» |
-| 21 ★ | «Exportă…» → tot catalogul, CSV; deschide fișierul cu dublu-click în Excel. | — |  |
-| 22 | Export XLSX, apoi doar «Produsele selectate», apoi după un filtru de brand. | — |  |
-| 23 | «Catalog» → «Produse» → «Import produse»: descarcă șablonul XLSX, încarcă-l neschimbat,… | — |  |
-| 24 | Golește în șablon coloanele «Categorii» și «Brand», verifică, aplică; încarcă același… | — |  |
+| 21 ★ | «Exportă…» → tot catalogul, CSV; deschide fișierul cu dublu-click în Excel. | **TRECUT** | Export din aplicația de probă, deschis în Excel 16 (scripts/excel-csv-probe.ps1): coloane separate, diacritice corecte, nicio coloană de cost. |
+| 22 | Export XLSX, apoi doar «Produsele selectate», apoi după un filtru de brand. | **TRECUT** | XLSX din aplicația de probă: SKU «000123-AB12» cu zerouri; «selectate» 2 rânduri, filtru de brand 2 rânduri doar Marca Alfa, tot catalogul 9. |
+| 23 | «Catalog» → «Produse» → «Import produse»: descarcă șablonul XLSX, încarcă-l neschimbat,… | **TRECUT** | În aplicația de probă: șablonul XLSX neschimbat, «Verifică»: 2 rânduri cu erori în română (categorie și brand inexistente), «Nu s-a modificat nimic în catalog.», produsele rămân 9. |
+| 24 | Golește în șablon coloanele «Categorii» și «Brand», verifică, aplică; încarcă același… | **TRECUT** | În aplicația de probă: fără categorie și brand, 2 produse noi; a doua oară «Neschimbate 2»; cu un preț schimbat «Actualizate 1». |
 | 25 ★ | Adaugă în fișier o coloană «Pret achizitie» și încarcă; apoi încearcă un .txt redenumit… | **TRECUT** | E2E product-import «coloana de cost nu se poate mapa: nici din interfață, nici forțând cererea;…» E2E product-import «XLSX se încarcă și se aplică; fișierele nepotrivite sunt refuzate cu mesaj clar» |
-| 26 | Import cu profilul «WooCommerce (export de produse)» pe exportul tău real din… | — |  |
-| 27 | Același import cu «Aduce imaginile din adrese, în fundal, după ce produsele sunt create»… | — |  |
+| 26 | Import cu profilul «WooCommerce (export de produse)» pe exportul tău real din… | **TRECUT** | Exportul WooCommerce real din local-data, în baza de probă: 8 produse noi ca ciornă (cu categoriile și brandurile create după confirmare), a doua oară «Neschimbate 8»; coloana de cost e semnalată și necitită (în acest fișier e goală), niciun produs importat nu are preț de achiziție. |
+| 27 | Același import cu «Aduce imaginile din adrese, în fundal, după ce produsele sunt create»… | **TRECUT** | Teste cu descărcări simulate: domeniul nepermis nu produce nicio cerere și apare în raport test woo-images «nu produc nicio cerere în rețea»; a doua rulare nu descarcă nimic test woo-images «a doua rulare nu descarcă nimic». Descărcarea de pe domeniul tău real rămâne în lista ta. |
 | 28 | «Istoric importuri»: detaliile unui import, raportul CSV deschis în Excel, tabul… | **TRECUT** | E2E product-import-history «import generic aplicat: apare în istoric, detaliile au filtru pe rezultat, CSV…» E2E product-import-history «fila Exporturi: exportul făcut apare cu numere, fără valori din catalog» CSV-ul din Excel: vezi F4.21. |
 | 29 ★ | Editorul descrierii (tabul «General»): titlu, aldin, listă, tabel, imagine din… | **TRECUT** | E2E product-description-editor «scrie, formatează, pune link, tabel și imagine; salvează sanitizat; după…» E2E product-description «randează formatarea, tabelul derulabil, linkurile și imaginea; nu execută…» test product-description-write «HTML-ul ostil se curăță» |
 | 30 ★ | Lipește în editor textul <p>ok</p><img src=x onerror=alert(1)><script>alert(2)</script>… | **TRECUT** | E2E product-description-editor «conținut ostil lipit în editor nu se execută și nu se salvează; fără ferestre…» E2E product-description-editor «golirea editorului și salvarea scriu NULL, nu un paragraf gol; previzualizarea…» |
 | 31 | Import WooCommerce cu «Doar descrierile produselor existente»: verifică, apoi aplică pe… | **TRECUT** | E2E product-import-woo «reimport «doar descrierile produselor existente»: verificare fără scrieri,…» |
 | 32 ★ | Cu rolul Editor (invitat din «Utilizatori»): lista de produse, un produs, apoi… | **TRECUT** | E2E product-editor «Editor: vede prețul doar pentru citire, costul lipsește din HTML, editează…» E2E product-import «încărcarea e protejată: fără origine 403, fără sesiune 401, Editorul și…» E2E products «Editor: vede lista și poate edita doar titlul; fără selecție, fără acțiuni în…» E2E product-export «drepturi: fără products.export nu există buton, iar ruta refuză; origine…» |
 | 33 ★ | Cu rolul Manager deschide un produs cu preț de achiziție. | **TRECUT** | E2E product-editor «Manager: vede prețul de achiziție doar pentru citire și poate edita prețul» |
-| 34 | În «Jurnal de audit» deschide o intrare product.cost.update. | — |  |
+| 34 | În «Jurnal de audit» deschide o intrare product.cost.update. | **TRECUT** | În aplicația de probă: costul salvat apare în jurnal ca «[ascuns]», suma nu e nicăieri în pagină. |
 
 ## FAZA 5 — STOC
 
