@@ -9,7 +9,19 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 
 ## Probleme nereparate (de la cea mai gravă)
 
-1. **`admin:unlock` nu deblochează în aplicația pornită** (securitate / acces; nereparat, conform regulii). Comanda scrie
+1. **Facturile și proformele rămase în așteptare nu se mai emit singure** (facturare; nereparat, conform regulii). Dacă
+   la prima încercare furnizorul de facturare nu e configurat (sau nu e activ), documentul rămâne «în așteptare» și
+   **nu se emite nici după ce configurezi furnizorul**. Magazinul îl repune în coadă la fiecare 15 secunde, dar coada
+   îl ignoră: folosește același identificator de lucrare ca prima încercare, pe care o mai ține minte ca terminată
+   (`invoice-queue.ts` + `InvoiceService.requeue`, care nu numără încercarea). Se deblochează doar când se procesează
+   alt document de facturare la peste o oră după prima încercare; într-un magazin liniștit poate sta mult. În admin nu
+   există «Reîncearcă» pentru un document în așteptare. **Pași:** dezactivează furnizorul de facturare, plasează o
+   comandă cu ramburs, așteaptă un minut, activează furnizorul: factura rămâne «în așteptare» cu «Furnizorul de
+   facturare nu e configurat». **Dovada din probă:** trei documente blocate minute în șir s-au emis în 25 de secunde
+   după ștergerea lucrărilor terminate din coada de probă. Același mecanism atinge, după cod (neprobat separat), un
+   storno care își așteaptă factura și o factură care își așteaptă proforma.
+   **Ce faci până la reparație:** configurează și activează facturarea ÎNAINTE de prima comandă reală.
+2. **`admin:unlock` nu deblochează în aplicația pornită** (securitate / acces; nereparat, conform regulii). Comanda scrie
    «Blocările și contoarele de eșecuri … au fost șterse», dar aplicația păstrează o copie a blocării în memoria procesului
    (`ResilientCounterStore.set` scrie și în memorie, `ttl` ia maximul), pe care comanda, rulată în alt proces, nu o poate
    șterge. Parola corectă de pe aceeași adresă primește 429 până la expirare (15 minute, iar la blocări repetate până la
