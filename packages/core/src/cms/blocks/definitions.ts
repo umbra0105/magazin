@@ -11,6 +11,7 @@ import {
   requiredText,
   type FieldSpec,
 } from "./fields";
+import { SHOWCASE_DEFINITIONS } from "./showcase";
 
 /**
  * REGISTRUL BLOCURILOR: singurul loc în care se adaugă un bloc. O intrare nouă aici (schemă, valori implicite, câmpurile
@@ -330,6 +331,7 @@ export const BLOCK_DEFINITIONS = {
       count: 3,
     }),
   },
+  ...SHOWCASE_DEFINITIONS,
 } as const;
 
 export type BlockType = keyof typeof BLOCK_DEFINITIONS;
@@ -337,7 +339,8 @@ export type BlockType = keyof typeof BLOCK_DEFINITIONS;
 export type BlockData<T extends BlockType> = z.output<(typeof BLOCK_DEFINITIONS)[T]["schema"]>;
 
 export type Block = {
-  [T in BlockType]: { id: string; type: T; data: BlockData<T> };
+  /** `hidden` = secțiunea rămâne în pagină (și în editor), dar vizitatorii nu o văd. */
+  [T in BlockType]: { id: string; type: T; data: BlockData<T>; hidden?: boolean };
 }[BlockType];
 
 export const BLOCK_TYPES = Object.keys(BLOCK_DEFINITIONS) as BlockType[];

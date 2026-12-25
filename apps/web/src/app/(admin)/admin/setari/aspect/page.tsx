@@ -2,16 +2,21 @@ import type { Metadata } from "next";
 import {
   ANNOUNCEMENT_MAX_LENGTH,
   ANNOUNCEMENT_TONES,
+  BUTTON_SHAPES,
   CARD_LAYOUTS,
+  CARD_RADII,
   COLOR_TOKENS,
   CONTAINER_WIDTHS,
   CUSTOM_CSS_MAX_LENGTH,
+  EXTRA_COLOR_TOKENS,
   FONT_FAMILIES,
   FOOTER_VARIANTS,
   HEADER_VARIANTS,
-  PRESET_KEYS,
+  KITS,
+  KIT_TEXTS,
   PRESETS,
   RADIUS_KEYS,
+  STANDARD_PRESET_KEYS,
   can,
   configFromPreset,
   type BrandingConfig,
@@ -20,6 +25,7 @@ import {
   AppearanceEditor,
   type AppearanceOptions,
 } from "@/components/admin/appearance/appearance-editor";
+import { KitPanel } from "@/components/admin/appearance/kit-panel";
 import type { BrandingForm } from "@/components/admin/appearance/appearance-form";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
@@ -32,7 +38,12 @@ export const metadata: Metadata = { title: m.title };
 
 const toForm = (config: BrandingConfig): BrandingForm => ({
   preset: config.preset,
-  colors: { light: { ...config.colors.light }, dark: { ...config.colors.dark } },
+  colors: {
+    light: { ...config.colors.light },
+    dark: { ...config.colors.dark },
+    ...(config.colors.extra && { extra: { ...config.colors.extra } }),
+  },
+  ...(config.shape && { shape: { ...config.shape } }),
   fonts: { ...config.fonts },
   radius: config.radius,
   darkMode: config.darkMode,
@@ -45,12 +56,15 @@ const toForm = (config: BrandingConfig): BrandingForm => ({
 /** Editorul de temă (Nivel 2). Cere `settings.read`; salvarea cere `settings.write` (verificat și în acțiune). */
 export default async function AppearancePage() {
   const subject = await requireAdmin({ permission: "settings.read" });
-  const [config, appearance, general] = await Promise.all([
+  const [config, appearance, general, kit] = await Promise.all([
     getBranding().getConfig(),
     getSettings().getGroup("appearance"),
     getSettings().getGroup("general"),
+    getSettings().getGroup("kit"),
   ]);
   const canSave = can(subject, "settings.write");
+  // kitul scrie și conținut, deci cere ambele drepturi
+  const canUseKit = canSave && can(subject, "content.write");
 
   const options: AppearanceOptions = {
     colorTokens: [...COLOR_TOKENS],
@@ -59,11 +73,19 @@ export default async function AppearancePage() {
       label: font.label,
     })),
     radii: [...RADIUS_KEYS],
-    presets: PRESET_KEYS.map((key) => ({
+    // presetele unui kit se aleg prin kit; cel curent apare și în listă, ca să poată fi refăcut
+    presets: [
+      ...STANDARD_PRESET_KEYS,
+      ...(STANDARD_PRESET_KEYS.some((key) => key === config.preset) ? [] : [config.preset]),
+    ].map((key) => ({
       key,
       label: PRESETS[key].label,
       form: toForm(configFromPreset(key)),
     })),
+    extraColorTokens: [...EXTRA_COLOR_TOKENS],
+    buttonShapes: Object.keys(BUTTON_SHAPES) as (keyof typeof BUTTON_SHAPES)[],
+    cardRadii: Object.keys(CARD_RADII) as (keyof typeof CARD_RADII)[],
+    shape: PRESETS[config.preset].shape,
     headerVariants: [...HEADER_VARIANTS],
     footerVariants: [...FOOTER_VARIANTS],
     containerWidths: [...CONTAINER_WIDTHS],
@@ -76,7 +98,30 @@ export default async function AppearancePage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={m.title} description={m.description} notes={canSave ? [] : [m.readOnly]} />
+      {canUseKit
+        ? KITS.map((entry) => (
+            <KitPanel
+              key={entry.id}
+              kit={{ id: entry.id, name: entry.name, description: entry.description }}
+              active={kit.active === entry.id}
+              texts={KIT_TEXTS.map((texts) => ({
+                id: texts.id,
+                name: texts.name,
+                description: texts.description,
+                pages: texts.pages.map((item) => item.title),
+              }))}
+              values={{
+                serviceArea: kit.serviceArea,
+                quoteLabel: kit.quoteLabel,
+                shopTitle: kit.shopTitle,
+                shopDescription: kit.shopDescription,
+              }}
+            />
+          ))
+        : null}
       <AppearanceEditor
+        // aplicarea sau scoaterea kitului schimbă tema de pe server: formularul pornește din nou de la ea
+        key={kit.active}
         canSave={canSave}
         storeName={general.storeName}
         options={options}

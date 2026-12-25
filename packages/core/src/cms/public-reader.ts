@@ -98,6 +98,16 @@ export class CmsPublicReader {
     );
   }
 
+  /** Adresele paginilor publicate (și cele neindexabile): legăturile din secțiunile de prezentare apar doar spre ele. */
+  async listPublishedSlugs(): Promise<string[]> {
+    const rows = await this.db.page.findMany({
+      where: { status: "published", key: null },
+      select: { publishedSlug: true },
+      take: 10_000,
+    });
+    return rows.flatMap((row) => (row.publishedSlug ? [row.publishedSlug] : []));
+  }
+
   /** Paginile din harta sitului: publicate și indexabile (pagina de start e deja «/»). */
   async listSitemapPages(): Promise<{ slug: string; publishedAt: Date }[]> {
     const rows = await this.db.page.findMany({

@@ -112,6 +112,10 @@ function contentAudit(blocks: readonly Block[]) {
   };
 }
 
+/** Asistentul de instalare nu are cont: pagina pe care o creează rămâne fără autor. */
+const authorOf = (subject: PermissionSubject): string | null =>
+  subject.roles.includes("installer") ? null : subject.userId;
+
 export class PageService {
   constructor(private readonly deps: PageDeps) {}
 
@@ -180,7 +184,7 @@ export class PageService {
           data: {
             title: data.title,
             slug,
-            authorId: subject.userId,
+            authorId: authorOf(subject),
             draftContent: blocks as unknown as Prisma.InputJsonValue,
           },
         });
@@ -239,7 +243,7 @@ export class PageService {
           publishedTitle: cmsHomeTextsRo.pageTitle,
           publishedNoindex: false,
           publishedAt: this.now(),
-          authorId: subject.userId,
+          authorId: authorOf(subject),
         },
       }),
     );

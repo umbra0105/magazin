@@ -21,6 +21,13 @@ export {
 } from "./blocks/definitions";
 export type { FieldCondition, FieldSpec, MediaFieldValue } from "./blocks/fields";
 export {
+  SERVICE_ICONS,
+  STEP_DRAWINGS,
+  type ServiceIcon,
+  type StepDrawing,
+} from "./blocks/showcase";
+export { blockAnchors, isSectionVisible } from "./blocks/anchors";
+export {
   applyTextTokens,
   blockMediaIds,
   createDefaultBlockData,

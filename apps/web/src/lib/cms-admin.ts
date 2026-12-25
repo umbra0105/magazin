@@ -3,13 +3,14 @@ import {
   BannerService,
   BlogService,
   FaqService,
+  KitService,
   MenuService,
   PageService,
   PresetService,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
-import { getAudit } from "./admin-writes";
-import { getSettings } from "./services";
+import { getAdminWrites, getAudit } from "./admin-writes";
+import { getBranding, getSettings } from "./services";
 
 /**
  * Serviciile de conținut din admin: audit și invalidarea cache-ului vitrinei (`revalidateTag`). Permisiunile se verifică
@@ -32,6 +33,16 @@ export const getPageService = (): PageService =>
     },
   });
 export const getMenuService = (): MenuService => new MenuService(deps());
+export const getKitService = (): KitService =>
+  new KitService({
+    db: getDb(),
+    audit: getAudit(),
+    pages: getPageService(),
+    menus: getMenuService(),
+    branding: getBranding(),
+    settings: getSettings(),
+    writes: getAdminWrites(),
+  });
 export const getPresetService = (): PresetService => new PresetService(deps());
 export const getBlogService = (): BlogService =>
   new BlogService({

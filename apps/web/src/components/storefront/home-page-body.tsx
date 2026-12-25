@@ -4,9 +4,9 @@ import { BlockRenderer } from "@/components/blocks/block-renderer";
 import { campaignView } from "@/components/storefront/campaign-slot";
 import { JsonLdScript } from "@/components/storefront/json-ld";
 import type { PageView } from "@/lib/cms";
+import { blockPageContext } from "@/lib/block-page-context";
 import { getSettings } from "@/lib/services";
 import { organizationLd, websiteLd } from "@/lib/structured-data";
-import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
 
 /**
@@ -14,7 +14,8 @@ import { getStorefrontChrome } from "@/lib/storefront-chrome";
  * previzualizarea ciornei.
  */
 export async function homePageBody(home: PageView) {
-  const [chrome, format] = await Promise.all([getStorefrontChrome(), getStorefrontFormat()]);
+  const chrome = await getStorefrontChrome();
+  const context = await blockPageContext(home, chrome);
   const company = await getSettings().getGroup("company");
   const campaign = await campaignView("home-top");
   const appUrl = loadEnv().APP_URL;
@@ -42,7 +43,7 @@ export async function homePageBody(home: PageView) {
       {campaign ? <Container className="pt-6 sm:pt-8">{campaign}</Container> : null}
       <BlockRenderer
         blocks={home.blocks}
-        context={{ chrome, cardLayout: chrome.cardLayout, format, images: home.images }}
+        context={context}
         heading={chrome.storeName}
         hideHeading
       />

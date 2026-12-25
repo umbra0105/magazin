@@ -17,8 +17,11 @@ export interface BlockCardProps {
   index: number;
   total: number;
   expanded: boolean;
+  /** Secțiunea nu se vede în magazin (rămâne în pagină). */
+  hidden: boolean;
   canWrite: boolean;
   onToggle: () => void;
+  onVisibility: () => void;
   onMove: (delta: number) => void;
   onDuplicate: () => void;
   onSavePreset: () => void;
@@ -39,6 +42,7 @@ export function BlockCard(props: BlockCardProps) {
     <li
       data-block={type}
       data-expanded={expanded}
+      data-hidden={props.hidden}
       className="relative flex flex-col gap-4 rounded-lg border border-line-subtle p-3 sm:p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -58,7 +62,12 @@ export function BlockCard(props: BlockCardProps) {
             </Button>
           ) : null}
           <div className="flex min-w-0 flex-col">
-            <h3 className="text-section">{numbered}</h3>
+            <h3 className="text-section">
+              {numbered}
+              {props.hidden ? (
+                <span className="ml-2 text-label text-ink-secondary">{e.hiddenBadge}</span>
+              ) : null}
+            </h3>
             <p data-block-summary title={about} className="truncate text-label text-ink-secondary">
               {about}
             </p>
@@ -85,6 +94,15 @@ export function BlockCard(props: BlockCardProps) {
             >
               <ArrowDown aria-hidden="true" className="size-4" />
               {e.moveDownShort}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              aria-pressed={props.hidden}
+              aria-label={(props.hidden ? e.show : e.hide)(`${index + 1}. ${name}`)}
+              onClick={props.onVisibility}
+            >
+              {props.hidden ? e.showShort : e.hideShort}
             </Button>
             <Button
               type="button"

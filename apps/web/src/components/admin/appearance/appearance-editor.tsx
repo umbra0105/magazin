@@ -2,13 +2,27 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
-import { Button, Dialog, Input, Label, SaveBar, Section, Select, Textarea, cn } from "@ecom/ui";
+import {
+  Button,
+  Dialog,
+  FileInput,
+  Input,
+  Label,
+  SaveBar,
+  Section,
+  Select,
+  Textarea,
+  cn,
+} from "@ecom/ui";
 import type {
   AnnouncementTone,
+  ButtonShape,
   CardLayout,
+  CardRadius,
   ColorToken,
   ContainerWidth,
   ContrastWarning,
+  ExtraColorToken,
   FontKey,
   FooterVariant,
   HeaderVariant,
@@ -23,6 +37,7 @@ import {
   isDirty,
   isHexColor,
   normalizeErrors,
+  restoreColors,
   toPreviewBranding,
   toSavePayload,
   type AppearanceForm,
@@ -46,6 +61,11 @@ export interface AppearanceOptions {
   announcementTones: AnnouncementTone[];
   announcementMaxLength: number;
   customCssMaxLength: number;
+  extraColorTokens: ExtraColorToken[];
+  buttonShapes: ButtonShape[];
+  cardRadii: CardRadius[];
+  /** Forma presetului curent, arătată cât proprietarul nu alege alta. */
+  shape: { button: ButtonShape; card: CardRadius };
 }
 
 export interface AppearanceEditorProps {
@@ -180,6 +200,28 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
     }));
   };
 
+  const setExtra = (token: ExtraColorToken, value: string) => {
+    setStatus(null);
+    setForm((current) => {
+      const { colors } = current.branding;
+      if (!colors.extra) return current;
+      const extra = { ...colors.extra, [token]: value };
+      return { ...current, branding: { ...current.branding, colors: { ...colors, extra } } };
+    });
+  };
+  const shape = form.branding.shape ?? options.shape;
+  const [uploads, setUploads] = useState<Record<string, string>>({});
+  const upload = async (key: "logoUrl" | "faviconUrl" | "ogImageUrl", file: File | undefined) => {
+    if (!file) return;
+    setUploads((current) => ({ ...current, [key]: m.assets.uploading }));
+    const url = await uploadImage(file);
+    setUploads((current) => ({
+      ...current,
+      [key]: url ? m.assets.uploaded : m.assets.uploadFailed,
+    }));
+    if (url) patchBranding({ [key]: url });
+  };
+
   // Previzualizarea: tema din formular trece prin server (validare + CSS din valori validate), cu întârziere ca să nu se
   // trimită o cerere la fiecare tastă; un răspuns mai vechi nu îl înlocuiește pe unul mai nou.
   const branding = form.branding;
@@ -260,6 +302,8 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
   const disabled = !canSave;
   const id = (name: string) => `${base}-${name}`;
   const pendingPreset = options.presets.find((preset) => preset.key === confirmPreset);
+  const currentPreset = options.presets.find((preset) => preset.key === form.branding.preset);
+  const restorable = currentPreset?.form.colors.extra ? currentPreset.form : null;
 
   return (
     <div className="flex flex-col gap-8">
@@ -362,6 +406,35 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
               </div>
             </fieldset>
           ))}
+          {form.branding.colors.extra ? (
+            <fieldset className="flex flex-col gap-3" data-extra-colors>
+              <legend className="mb-2 font-semibold">{m.colors.extra}</legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {options.extraColorTokens.map((token) => (
+                  <ColorField
+                    key={token}
+                    id={id(`color-extra-${token}`)}
+                    label={m.colors.tokens[token]}
+                    value={form.branding.colors.extra![token]}
+                    error={errors[`colors.extra.${token}`]}
+                    disabled={disabled}
+                    onChange={(value) => setExtra(token, value)}
+                  />
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
+          {restorable ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="self-start"
+              disabled={disabled}
+              onClick={() => patchBranding(restoreColors(form.branding, restorable))}
+            >
+              {m.colors.restoreKit}
+            </Button>
+          ) : null}
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -386,6 +459,7 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
                     m.colors.tokens[warning.foreground],
                     m.colors.tokens[warning.background],
                     warning.ratio,
+                    warning.required,
                   )}
                 </p>
               ))
@@ -445,6 +519,40 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
                 ))}
               </Select>
             </Field>
+            <Field id={id("button-shape")} label={m.typography.buttonShape}>
+              <Select
+                id={id("button-shape")}
+                value={shape.button}
+                disabled={disabled}
+                onChange={(event) =>
+                  patchBranding({
+                    shape: { ...shape, button: event.target.value as ButtonShape },
+                  })
+                }
+              >
+                {options.buttonShapes.map((value) => (
+                  <option key={value} value={value}>
+                    {m.typography.buttonShapeOptions[value]}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field id={id("card-radius")} label={m.typography.cardRadius}>
+              <Select
+                id={id("card-radius")}
+                value={shape.card}
+                disabled={disabled}
+                onChange={(event) =>
+                  patchBranding({ shape: { ...shape, card: event.target.value as CardRadius } })
+                }
+              >
+                {options.cardRadii.map((value) => (
+                  <option key={value} value={value}>
+                    {m.typography.cardRadiusOptions[value]}
+                  </option>
+                ))}
+              </Select>
+            </Field>
           </div>
         </Section>
 
@@ -463,20 +571,36 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
             ).map(([key, label]) => {
               const error = errors[key] ? m.assets.invalid : undefined;
               return (
-                <Field key={key} id={id(key)} label={label} error={error}>
-                  <Input
-                    id={id(key)}
-                    value={form.branding[key]}
-                    disabled={disabled}
-                    inputMode="url"
-                    spellCheck={false}
-                    autoComplete="off"
-                    placeholder="https://…"
-                    aria-invalid={error ? true : undefined}
-                    aria-describedby={error ? `${id(key)}-error` : undefined}
-                    onChange={(event) => patchBranding({ [key]: event.target.value })}
-                  />
-                </Field>
+                <div key={key} className="flex flex-col gap-1.5">
+                  <Field id={id(key)} label={label} error={error}>
+                    <Input
+                      id={id(key)}
+                      value={form.branding[key]}
+                      disabled={disabled}
+                      inputMode="url"
+                      spellCheck={false}
+                      autoComplete="off"
+                      placeholder="https://…"
+                      aria-invalid={error ? true : undefined}
+                      aria-describedby={error ? `${id(key)}-error` : undefined}
+                      onChange={(event) => patchBranding({ [key]: event.target.value })}
+                    />
+                  </Field>
+                  {disabled ? null : (
+                    <>
+                      <FileInput
+                        id={id(`${key}-file`)}
+                        aria-label={m.assets.uploadLabel(label)}
+                        accept="image/png,image/jpeg,image/webp,image/avif"
+                        buttonLabel={m.assets.upload}
+                        onFilesChange={(files) => void upload(key, files[0])}
+                      />
+                      <p role="status" className="min-h-5 text-label text-ink-secondary">
+                        {uploads[key] ?? ""}
+                      </p>
+                    </>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -688,6 +812,21 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
       </Dialog>
     </div>
   );
+}
+
+/** Încarcă imaginea în biblioteca media și întoarce adresa ei publică (`null` dacă n-a mers). */
+async function uploadImage(file: File): Promise<string | null> {
+  try {
+    const response = await fetch("/api/media", {
+      method: "POST",
+      headers: { "X-File-Name": encodeURIComponent(file.name) },
+      body: file,
+    });
+    const body = (await response.json()) as { url?: unknown };
+    return response.ok && typeof body.url === "string" ? body.url : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Erorile temei din răspunsurile anterioare ale previzualizării (cele ale setărilor, care vin doar la salvare, rămân). */

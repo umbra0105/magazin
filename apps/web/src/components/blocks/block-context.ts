@@ -9,6 +9,10 @@ export interface BlockContext {
   cardLayout: CardLayout;
   format: StorefrontFormat;
   images: Record<string, PageImage>;
+  /** Paginile publicate: o secțiune de prezentare nu trimite spre o pagină nepublicată. */
+  publishedSlugs?: ReadonlySet<string>;
+  /** Textul de informare al formularului de ofertă; fără el, formularul nu se arată. */
+  offer?: { consentText: string; privacyHref: string | null };
 }
 
 export interface BlockProps<T extends BlockType> {
@@ -18,6 +22,8 @@ export interface BlockProps<T extends BlockType> {
   isPageHeading: boolean;
   /** Primul bloc din pagină: imaginea lui mare e LCP. */
   first: boolean;
+  /** Numele secțiunii în adresă («/#servicii»), când are unul. */
+  anchor?: string | undefined;
 }
 
 export type BlockComponent<T extends BlockType> = (

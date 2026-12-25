@@ -10,6 +10,7 @@ import { digitalRo } from "./digital-ro";
 import { twoFactorLoginRo } from "./two-factor-ro";
 import { reviewsRo } from "./reviews-ro";
 import { newsletterRo } from "./newsletter-ro";
+import { showcaseRo } from "./showcase-ro";
 
 const countOf = pluralRo;
 const produse = (n: number): string => countOf(n, "produs", "produse", "de produse");
@@ -18,6 +19,8 @@ export const storeRo = {
   /** Recenziile de produs (Faza 17b): vitrina, contul și formularul; textele stau în `reviews-ro.ts`. */
   reviews: reviewsRo,
   newsletter: newsletterRo,
+  /** Secțiunile de prezentare și formularul de ofertă (kit-1): textele stau în `showcase-ro.ts`. */
+  showcase: showcaseRo,
   /** Contul clientului și retururile (Faza 14): textele stau în `account-ro.ts`. */
   account: accountRo,
   /** Produsele digitale (Faza 14b): pagina produsului, biblioteca clientului, erorile accesului; textele stau în `digital-ro.ts`. */

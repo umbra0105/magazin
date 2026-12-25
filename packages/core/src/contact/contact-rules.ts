@@ -42,7 +42,11 @@ const optional = (max: number) =>
     .optional()
     .transform((value) => value ?? null);
 
-export const contactInputSchema = z.strictObject({
+const PHONE_REQUIRED = "Scrie numărul de telefon.";
+
+const contactFields = z.strictObject({
+  /** Formularul de ofertă cere și telefonul; restul regulilor sunt aceleași. */
+  form: z.enum(["contact", "offer"], { error: "Valoare invalidă." }).optional(),
   name: text(CONTACT_LIMITS.name, "Scrie numele."),
   email: text(CONTACT_LIMITS.email, "Scrie adresa de email.", (v) => v.trim().toLowerCase()).pipe(
     z.string().regex(EMAIL, { error: "Scrie o adresă de email validă." }),
@@ -55,6 +59,12 @@ export const contactInputSchema = z.strictObject({
   website: z.string().max(500).optional(),
   /** Jetonul de timp; verificat separat (lipsa sau forma lui greșită înseamnă spam, nu eroare). */
   token: z.string().max(200).optional(),
+});
+
+export const contactInputSchema = contactFields.superRefine((value, context) => {
+  if (value.form === "offer" && value.phone === null) {
+    context.addIssue({ code: "custom", path: ["phone"], message: PHONE_REQUIRED });
+  }
 });
 
 export type ContactInput = z.output<typeof contactInputSchema>;

@@ -8,6 +8,8 @@ import {
   isSafeAnnouncementHref,
 } from "../storefront/appearance";
 import { z } from "zod";
+import { brandingConfigSchema } from "../branding/tokens";
+import { KIT_IDS } from "../kits/ids";
 import { INSTALL_STEPS } from "../install/steps";
 import { normalizeHostname } from "../media/host";
 import { isValidCalendarDate } from "../inventory/workdays";
@@ -818,6 +820,26 @@ export const settingGroups = {
       .refine(isSafeAnnouncementHref, "Folosește o cale locală (/…) sau o adresă https://")
       .default(""),
     announcementTone: z.enum(ANNOUNCEMENT_TONES).default("brand"),
+  },
+  /**
+   * Kitul de aspect ales (gol = aspectul standard) și textele lui care nu sunt blocuri de pagină. Ce e gol nu apare.
+   */
+  kit: {
+    active: z.enum(["", ...KIT_IDS]).default(""),
+    /** Zona de lucru, în subsol (de exemplu județele în care se lucrează); gol = nu apare. */
+    serviceArea: z
+      .string()
+      .trim()
+      .max(300)
+      .refine((v) => !/[<>]/.test(v), "Textul nu poate conține HTML")
+      .default(""),
+    /** Textul butonului «Cere o ofertă» din bara de jos; gol = textul implicit. */
+    quoteLabel: z.string().trim().max(30).default(""),
+    /** Titlul și descrierea paginii «Magazin»; gol = cele implicite. */
+    shopTitle: z.string().trim().max(120).default(""),
+    shopDescription: z.string().trim().max(300).default(""),
+    /** Tema dinainte de kit, adusă înapoi la dezactivare (`false` = niciuna); o scrie doar serviciul kitului. */
+    previous: z.union([z.literal(false), brandingConfigSchema]).default(false),
   },
   /**
    * Chei de SISTEM ale asistentului de instalare (Faza 18c): le scrie doar modulul `install`. Nu apar în ecrane, nu se pot

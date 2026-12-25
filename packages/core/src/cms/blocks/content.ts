@@ -48,7 +48,12 @@ function parseBlock(input: unknown, index: number, strict: boolean): Parsed {
       })),
     };
   }
-  const block = { id, type, data: result.data } as Block;
+  const block = {
+    id,
+    type,
+    data: result.data,
+    ...(input["hidden"] === true && { hidden: true }),
+  } as Block;
   if (block.type === "richText") {
     try {
       if (strict && hasForbiddenLink(block.data.html)) return fail(`${at}.data.html`, LINK_MESSAGE);

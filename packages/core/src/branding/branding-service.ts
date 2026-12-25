@@ -5,6 +5,14 @@ import { renderPaletteCss, renderThemeCss, themeEtag } from "./css";
 import { DEFAULT_PRESET, configFromPreset } from "./presets";
 import { brandingConfigSchema, type BrandingConfig } from "./tokens";
 
+/** Forma aleasă stă în coloana JSON a culorilor (`colors.shape`): tabela nu are o coloană a ei. */
+function unpackShape(row: BrandingRow): unknown {
+  const colors = row.colors;
+  if (typeof colors !== "object" || colors === null || !("shape" in colors)) return row;
+  const { shape, ...rest } = colors;
+  return { ...row, colors: rest, shape };
+}
+
 /** Rândul din tabela `Branding` (un singur rând). Câmpurile Json sunt validate la citire. */
 export interface BrandingRow {
   preset: string;
@@ -49,7 +57,7 @@ export class BrandingService {
       load: () => this.store.load(),
     });
     if (!row) return configFromPreset(DEFAULT_PRESET);
-    const parsed = brandingConfigSchema.safeParse(row);
+    const parsed = brandingConfigSchema.safeParse(unpackShape(row));
     if (!parsed.success) {
       getLogger().error(
         { issues: parsed.error.issues },
@@ -82,7 +90,7 @@ export class BrandingService {
     const config = parsed.data;
     await this.store.save({
       preset: config.preset,
-      colors: config.colors,
+      colors: config.shape ? { ...config.colors, shape: config.shape } : config.colors,
       fonts: config.fonts,
       radius: config.radius,
       darkMode: config.darkMode,

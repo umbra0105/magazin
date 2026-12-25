@@ -1,0 +1,493 @@
+/*
+ * Secțiunile de prezentare ale vitrinei (kit-1): mișcarea, forma și culorile lor. Culorile vin din temă; cele în plus ale unui
+ * kit (`--kit-*`, din /theme.css) au aici o valoare de rezervă din tema obișnuită, deci secțiunile arată bine și fără kit.
+ * Toate mișcările dispar la «reducere mișcare», iar fără JavaScript conținutul rămâne întreg.
+ */
+html [data-surface="storefront"] {
+  --sc-hover: var(--kit-hover, var(--action));
+  --sc-detail: var(--kit-detail, var(--color-accent));
+  --sc-night: var(--kit-night, var(--sf-photo-fallback));
+  --sc-night-ink: var(--kit-night-ink, var(--sf-on-image));
+}
+
+.showcase-section {
+  scroll-margin-top: var(--sf-header-h);
+}
+.showcase-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.showcase-link:hover,
+.showcase-link:active {
+  color: var(--sc-hover);
+}
+
+/* prima secțiune: fotografii care se schimbă */
+.showcase-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: calc(100svh - 11.875rem);
+  min-height: 30rem;
+  max-height: 47.5rem;
+  overflow: hidden;
+  background: var(--sf-photo-fallback);
+  color: var(--sf-on-image);
+  touch-action: pan-y;
+}
+.showcase-hero[data-empty] {
+  height: auto;
+  min-height: 22rem;
+  background: var(--sc-night);
+}
+.showcase-slide {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.showcase-slide[data-active] {
+  opacity: 1;
+}
+.showcase-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 15%,
+    color-mix(in srgb, var(--sf-image-scrim) 55%, transparent) 55%,
+    color-mix(in srgb, var(--sf-image-scrim) 88%, transparent)
+  );
+}
+.showcase-hero[data-empty] .showcase-hero-scrim {
+  display: none;
+}
+.showcase-pause {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--sf-image-scrim) 45%, transparent);
+  color: var(--sf-on-image);
+}
+
+/* serviciile în cerc */
+.showcase-ring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+.showcase-orbit {
+  position: relative;
+  width: min(100%, 22.5rem);
+  aspect-ratio: 1;
+  touch-action: pan-y;
+}
+.showcase-orbit-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  fill: none;
+}
+.showcase-orbit-line circle {
+  stroke: var(--color-border);
+  stroke-width: 0.8;
+}
+.showcase-orbit-line circle[data-progress] {
+  stroke: var(--sc-detail);
+  stroke-width: 1.2;
+  transition: stroke-dasharray 0.5s ease;
+}
+.showcase-core {
+  position: absolute;
+  inset: 23%;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--sf-card);
+}
+.showcase-core > [data-core] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.showcase-core > [data-core][data-active] {
+  opacity: 1;
+}
+.showcase-core-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--sc-detail);
+}
+.showcase-node {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: -1.75rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 9999px;
+  background: var(--surface-page);
+  color: var(--action);
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    transform 0.25s;
+}
+.showcase-node[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-fg);
+  transform: scale(1.1);
+}
+.showcase-detail {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+  align-items: start;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 9rem;
+}
+.showcase-arrow {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--border-control);
+  border-radius: 9999px;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.showcase-node:hover,
+.showcase-node:active,
+.showcase-arrow:hover,
+.showcase-arrow:active {
+  border-color: var(--sc-hover);
+  background: var(--sc-hover);
+  color: var(--surface-page);
+}
+@media (scripting: enabled) {
+  .showcase-service:not([data-active]) {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  .showcase-orbit,
+  .showcase-ring .showcase-arrow {
+    display: none;
+  }
+  .showcase-detail {
+    display: block;
+    min-height: 0;
+  }
+  .showcase-service + .showcase-service {
+    margin-top: 1.25rem;
+  }
+}
+
+/* înainte și după */
+.showcase-compare {
+  --split: 50%;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 38.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  user-select: none;
+}
+.showcase-compare img,
+.showcase-before {
+  position: absolute;
+  inset: 0;
+}
+.showcase-before {
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+.showcase-tag {
+  position: absolute;
+  top: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--sf-image-scrim) 60%, transparent);
+  color: var(--sf-on-image);
+  font-size: 0.875rem;
+}
+.showcase-split-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 1.5px;
+  margin-left: -0.75px;
+  background: var(--sf-on-image);
+}
+.showcase-compare input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.showcase-knob {
+  position: absolute;
+  top: 50%;
+  left: var(--split);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem;
+  border-radius: 9999px;
+  background: var(--sf-on-image);
+  color: var(--sf-image-scrim);
+  pointer-events: none;
+}
+.showcase-compare input:focus-visible ~ .showcase-knob {
+  outline: 3px solid var(--sc-hover);
+  outline-offset: 3px;
+}
+@media (min-width: 64rem) {
+  .showcase-hero {
+    height: 40rem;
+  }
+  .showcase-compare {
+    aspect-ratio: 4 / 3;
+  }
+}
+@media (scripting: none) {
+  .showcase-knob,
+  .showcase-compare input {
+    display: none;
+  }
+}
+
+/* galeria */
+.showcase-gallery {
+  display: flex;
+  gap: 0.875rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.showcase-gallery > li {
+  flex: 0 0 82%;
+  scroll-snap-align: start;
+}
+.showcase-shot {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+.showcase-shot figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 3rem 1rem 1rem;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--sf-image-scrim) 85%, transparent)
+  );
+  color: var(--sf-on-image);
+}
+@media (min-width: 48rem) {
+  .showcase-gallery > li {
+    flex-basis: 42%;
+  }
+}
+@media (min-width: 64rem) {
+  .showcase-gallery > li {
+    flex-basis: 30%;
+  }
+}
+.showcase-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.showcase-dots i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-border);
+  transition: width 0.25s;
+}
+.showcase-dots i[data-active] {
+  width: 1.5rem;
+  background: var(--action);
+}
+
+/* secțiunea închisă */
+.showcase-night {
+  background: var(--sc-night);
+  color: var(--sc-night-ink);
+}
+.showcase-band-photo {
+  width: 100%;
+  height: 58svh;
+  max-height: 32rem;
+  object-fit: cover;
+}
+
+/* etapele de lucru */
+.showcase-flow {
+  position: relative;
+  width: 100%;
+  max-width: 35rem;
+  margin-inline: auto;
+}
+.showcase-flow li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 6rem;
+}
+.showcase-flow li:last-child {
+  margin-bottom: 0;
+}
+.showcase-flow li:nth-child(even) {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.showcase-flow li > div {
+  flex: 1;
+  min-width: 0;
+}
+.showcase-art {
+  position: relative;
+  flex: 0 0 8.5rem;
+  height: 8.5rem;
+  border: 2px solid var(--color-border);
+  border-radius: 9999px;
+  background: var(--surface-page);
+  color: var(--action);
+  transition:
+    border-color 0.4s,
+    transform 0.4s;
+}
+.showcase-art [data-move] {
+  color: var(--sc-detail);
+}
+.showcase-art b {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid var(--color-border);
+  border-radius: 9999px;
+  background: var(--surface-page);
+  color: var(--action);
+  font-family: var(--font-heading);
+  transition:
+    background-color 0.4s,
+    color 0.4s;
+}
+.showcase-flow li[data-on] .showcase-art {
+  border-color: var(--sc-hover);
+  transform: scale(1.04);
+}
+.showcase-flow li[data-on] .showcase-art b {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-fg);
+}
+.showcase-flow li[data-on] [data-move] {
+  animation: showcase-hop 2.4s ease-in-out infinite;
+}
+.showcase-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+}
+.showcase-path [data-line-base] {
+  stroke: var(--color-border);
+  stroke-width: 2;
+  stroke-dasharray: 4 6;
+}
+.showcase-path [data-line-drawn] {
+  stroke: var(--sc-detail);
+  stroke-width: 2.5;
+}
+.showcase-path [data-line-dot] {
+  fill: var(--sc-detail);
+}
+@keyframes showcase-hop {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* apariția la derulare: doar unde browserul o face singur, fără să mute nimic din loc */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .showcase-reveal {
+      animation: showcase-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 12rem;
+    }
+  }
+}
+@keyframes showcase-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase-slide,
+  .showcase-node,
+  .showcase-arrow,
+  .showcase-art,
+  .showcase-art b,
+  .showcase-dots i,
+  .showcase-core > [data-core],
+  .showcase-orbit-line circle[data-progress] {
+    transition: none;
+  }
+  .showcase-flow li[data-on] [data-move] {
+    animation: none;
+  }
+}
+
+/* fără JavaScript formularul nu se poate trimite: rămâne doar legătura spre pagina de contact */
+@media (scripting: none) {
+  [data-quote-form] {
+    display: none;
+  }
+}

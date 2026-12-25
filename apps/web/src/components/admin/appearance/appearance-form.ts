@@ -1,8 +1,11 @@
 import type {
   AnnouncementTone,
+  ButtonShape,
+  CardRadius,
   CardLayout,
   ColorToken,
   ContainerWidth,
+  ExtraColorToken,
   FontKey,
   FooterVariant,
   HeaderVariant,
@@ -17,9 +20,14 @@ import type {
  */
 export type ColorValues = Record<ColorToken, string>;
 
+/** Culorile în plus ale kiturilor (hover, detalii, secțiunea închisă, subsol). */
+export type ExtraValues = Record<ExtraColorToken, string>;
+
 export interface BrandingForm {
   preset: PresetKey;
-  colors: { light: ColorValues; dark: ColorValues };
+  colors: { light: ColorValues; dark: ColorValues; extra?: ExtraValues };
+  /** Forma butoanelor și a cardurilor aleasă de proprietar; lipsă = cea a presetului. */
+  shape?: { button: ButtonShape; card: CardRadius };
   fonts: { heading: FontKey; body: FontKey };
   radius: RadiusKey;
   darkMode: boolean;
@@ -50,10 +58,10 @@ const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 /** `#rgb` sau `#rrggbb` (comoditate pentru mostră și mesaj imediat; serverul validează oricum). */
 export const isHexColor = (value: string): boolean => HEX.test(value.trim());
 
-function trimColors(colors: ColorValues): ColorValues {
+function trimColors<T extends Record<string, string>>(colors: T): T {
   return Object.fromEntries(
     Object.entries(colors).map(([token, value]) => [token, value.trim()]),
-  ) as ColorValues;
+  ) as T;
 }
 
 /** Valoarea trimisă serverului: adresele goale devin `null`, restul se trimite așa cum e (serverul normalizează și validează). */
@@ -65,6 +73,7 @@ export function toSavePayload(form: AppearanceForm) {
       colors: {
         light: trimColors(form.branding.colors.light),
         dark: trimColors(form.branding.colors.dark),
+        ...(form.branding.colors.extra && { extra: trimColors(form.branding.colors.extra) }),
       },
       logoUrl: url(form.branding.logoUrl),
       faviconUrl: url(form.branding.faviconUrl),
@@ -87,18 +96,31 @@ export function isDirty(current: AppearanceForm, saved: AppearanceForm): boolean
 }
 
 /**
- * Înlocuiește culorile, fonturile și raza cu cele ale presetului; restul (logo, favicon, imagine de partajare, mod închis, CSS
+ * Înlocuiește culorile, fonturile, raza și forma cu cele ale presetului; restul (logo, favicon, imagine de partajare, mod închis, CSS
  * personalizat) rămâne cum e.
  */
 export function applyPreset(form: BrandingForm, preset: BrandingForm): BrandingForm {
-  return {
+  const next: BrandingForm = {
     ...form,
     preset: preset.preset,
-    colors: { light: { ...preset.colors.light }, dark: { ...preset.colors.dark } },
+    colors: copyColors(preset.colors),
     fonts: { ...preset.fonts },
     radius: preset.radius,
   };
+  delete next.shape;
+  return next;
 }
+
+/** Doar culorile presetului («Revino la culorile kitului»): fonturile, forma și restul rămân. */
+export function restoreColors(form: BrandingForm, preset: BrandingForm): BrandingForm {
+  return { ...form, colors: copyColors(preset.colors) };
+}
+
+const copyColors = (colors: BrandingForm["colors"]): BrandingForm["colors"] => ({
+  light: { ...colors.light },
+  dark: { ...colors.dark },
+  ...(colors.extra && { extra: { ...colors.extra } }),
+});
 
 /** Erorile serverului vin cu calea `branding.…` sau `settings.…` (la salvare) ori fără prefix (la previzualizare): se aduc la o formă. */
 export function normalizeErrors(errors: Record<string, string>): Record<string, string> {

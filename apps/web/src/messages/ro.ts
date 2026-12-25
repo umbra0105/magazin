@@ -251,6 +251,65 @@ export const ro = {
       saveFailed: "Nu am putut salva aspectul. Încearcă din nou.",
       fixErrors: "Corectează câmpurile marcate, apoi salvează.",
       forbidden: "Nu ai permisiunea să modifici aspectul.",
+      kit: {
+        title: "Kit de aspect",
+        help: "Un kit schimbă cum arată magazinul: așezarea, culorile, literele, butoanele și secțiunile paginii de start. Textele de pornire se aleg separat și le poți rescrie oricând.",
+        activeName: (name: string) => `${name} (activ)`,
+        texts: "Texte de pornire",
+        publishHome: "Publică imediat pagina de start a kitului (înlocuiește ce văd vizitatorii)",
+        replaceMenu: "Înlocuiește meniurile pe care le-am completat deja",
+        apply: "Aplică kitul",
+        applyAgain: "Aplică din nou",
+        deactivate: "Revino la aspectul standard",
+        confirmTitle: (kit: string, texts: string) => `Aplici «${kit}» cu textele «${texts}»?`,
+        confirmIntro: "Se schimbă următoarele:",
+        changes: {
+          look: "Culorile, literele, butoanele, antetul și subsolul se schimbă imediat. Logo-ul și faviconul rămân.",
+          homePublished:
+            "Pagina de start primește secțiunile kitului și se publică imediat: vizitatorii o văd pe cea nouă.",
+          homeDraft:
+            "Pagina de start primește secțiunile kitului ca ciornă (ciorna de acum se înlocuiește). Vizitatorii văd pagina de acum până o publici.",
+          pages: (titles: string) =>
+            `Se creează ca ciorne paginile: ${titles}. O pagină care există deja la aceeași adresă rămâne cum e.`,
+          menuReplaced: "Meniul de sus și legăturile din subsol se înlocuiesc cu cele ale kitului.",
+          menuKept:
+            "Meniurile deja completate rămân cum sunt; cele goale se completează cu cele ale kitului.",
+          unsaved: "Modificările nesalvate din formularul de aspect de mai jos se pierd.",
+        },
+        confirm: "Aplică",
+        cancel: "Renunță",
+        close: "Închide fereastra",
+        offTitle: "Revii la aspectul standard?",
+        offBody:
+          "Se întorc culorile și literele de dinainte de kit. Paginile, pagina de start și meniurile rămân cum sunt; le poți schimba din «Conținut».",
+        offConfirm: "Revino",
+        applied: (created: number, skipped: number, menu: boolean, home: boolean) =>
+          [
+            "Kitul a fost aplicat.",
+            `Pagini create ca ciorne: ${created}${skipped ? `, existente lăsate cum erau: ${skipped}` : ""}.`,
+            menu ? "Meniul de sus e cel al kitului." : "Meniul de sus a rămas cel dinainte.",
+            home
+              ? "Pagina de start a fost publicată."
+              : "Pagina de start e în ciornă: publică-o din «Conținut», «Pagini».",
+          ].join(" "),
+        deactivated: "Magazinul a revenit la aspectul standard.",
+        failed: "Operația nu a reușit. Încearcă din nou.",
+        settingsTitle: "Texte ale kitului",
+        save: "Salvează textele kitului",
+        saved: "Textele kitului au fost salvate.",
+        fields: {
+          serviceArea: "Zona de lucru",
+          quoteLabel: "Textul butonului de ofertă",
+          shopTitle: "Titlul paginii «Magazin»",
+          shopDescription: "Descrierea paginii «Magazin» (pentru Google)",
+        },
+        hints: {
+          serviceArea: "Apare în subsol. Gol = nu apare.",
+          quoteLabel: "De pe butonul fix de jos, pe telefon. Gol = «Cere o ofertă».",
+          shopTitle: "Gol = titlul obișnuit.",
+          shopDescription: "Gol = descrierea obișnuită.",
+        },
+      },
       sections: {
         preset: "Preset",
         presetHelp:
@@ -258,7 +317,7 @@ export const ro = {
         colors: "Culori",
         colorsHelp:
           "Culori în format #rrggbb. Perechile cu contrast sub 4,5:1 (nivel AA) sunt semnalate, dar nu blochează salvarea.",
-        typography: "Fonturi și rază",
+        typography: "Fonturi și forme",
         brandAssets: "Logo, favicon și imagine de partajare",
         brandAssetsHelp:
           "Adrese https:// sau căi locale care încep cu / (de exemplu /media/…). Gol = fără imagine.",
@@ -294,11 +353,19 @@ export const ro = {
           accent: "Accent",
           success: "Succes",
           danger: "Eroare",
+          hover: "La atingere și la trecerea cu mouse-ul",
+          detail: "Desene și detalii",
+          night: "Secțiunea închisă",
+          nightInk: "Text în secțiunea închisă",
+          footer: "Subsol",
+          footerInk: "Text în subsol",
         },
+        extra: "Culorile kitului",
+        restoreKit: "Revino la culorile kitului",
         swatch: (name: string) => `Mostră de culoare: ${name}`,
         invalid: "Folosește formatul #rrggbb.",
-        contrast: (fg: string, bg: string, ratio: number) =>
-          `Contrast ${ratio.toLocaleString("ro-RO")}:1 între «${fg}» și «${bg}» (minim 4,5:1).`,
+        contrast: (fg: string, bg: string, ratio: number, required: number) =>
+          `Contrast ${ratio.toLocaleString("ro-RO")}:1 între «${fg}» și «${bg}» (minim ${required.toLocaleString("ro-RO")}:1).`,
         contrastOk: "Toate perechile de culori trec de contrastul AA.",
       },
       typography: {
@@ -312,8 +379,26 @@ export const ro = {
           lg: "Mare",
           xl: "Foarte mare",
         },
+        buttonShape: "Forma butoanelor",
+        buttonShapeOptions: {
+          pill: "Rotunde (pastilă)",
+          round: "Cu colțurile de mai sus",
+          square: "Drepte",
+        },
+        cardRadius: "Colțurile cardurilor",
+        cardRadiusOptions: {
+          sm: "Aproape drepte",
+          md: "Puțin rotunjite",
+          lg: "Rotunjite",
+          xl: "Foarte rotunjite",
+        },
       },
       assets: {
+        upload: "Încarcă o imagine",
+        uploadLabel: (name: string) => `Încarcă o imagine pentru: ${name}`,
+        uploading: "Se încarcă…",
+        uploaded: "Imaginea a fost încărcată. Apasă «Salvează aspectul».",
+        uploadFailed: "Imaginea nu a putut fi încărcată (PNG, JPG sau WebP).",
         logo: "Logo",
         favicon: "Favicon",
         ogImage: "Imagine de partajare",

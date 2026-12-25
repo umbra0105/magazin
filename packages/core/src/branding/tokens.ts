@@ -157,6 +157,13 @@ export const brandingConfigSchema = z.strictObject({
   colors: z.strictObject({ light: colorSet, dark: colorSet, extra: extraColorSet.optional() }),
   fonts: z.strictObject({ heading: z.enum(FONT_KEYS), body: z.enum(FONT_KEYS) }),
   radius: z.enum(RADIUS_KEYS),
+  /** Forma butoanelor și rotunjirea cardurilor alese de proprietar; lipsă = cele ale presetului. */
+  shape: z
+    .strictObject({
+      button: z.enum(Object.keys(BUTTON_SHAPES) as [ButtonShape, ...ButtonShape[]]),
+      card: z.enum(Object.keys(CARD_RADII) as [CardRadius, ...CardRadius[]]),
+    })
+    .optional(),
   /** Dacă e pornit, paleta `dark` se aplică automat când vizitatorul are tema întunecată în sistem. */
   darkMode: z.boolean(),
   logoUrl: assetUrl.nullable(),

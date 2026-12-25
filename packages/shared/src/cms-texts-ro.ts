@@ -56,6 +56,49 @@ export const cmsBlockTextsRo = {
   textWithImageTitle: "Despre noi",
 } as const;
 
+/** Textele de pornire ale secțiunilor de prezentare (kit-1): neutre, pentru un magazin din orice domeniu. */
+export const cmsShowcaseTextsRo = {
+  hero: { title: "{magazin}", text: "{slogan}", button: "Cere o ofertă", second: "Vezi produsele" },
+  services: {
+    title: "Serviciile noastre",
+    link: "Află mai multe",
+    items: [
+      {
+        icon: "design",
+        title: "Consultanță",
+        text: "Discutăm ce îți dorești și ce se poate face.",
+      },
+      { icon: "build", title: "Montaj", text: "Montăm ce ai ales, la tine." },
+      { icon: "maintenance", title: "Întreținere", text: "Ne ocupăm și după predare." },
+    ],
+  },
+  compare: { title: "Înainte și după", before: "Înainte", after: "După" },
+  gallery: { title: "Lucrări" },
+  band: { title: "Ce mai facem" },
+  steps: {
+    title: "Cum lucrăm",
+    items: [
+      {
+        drawing: "visit",
+        title: "Vizită",
+        text: "Venim la tine, măsurăm și discutăm ce îți dorești.",
+      },
+      { drawing: "offer", title: "Ofertă", text: "Primești soluția și prețul, în scris." },
+      { drawing: "build", title: "Execuție", text: "Lucrăm etapă cu etapă." },
+      {
+        drawing: "handover",
+        title: "Predare",
+        text: "Punem totul în funcțiune și îți arătăm cum se folosește.",
+      },
+    ],
+  },
+  quote: {
+    title: "Cere o ofertă",
+    button: "Trimite cererea",
+    thanks: "Am primit cererea. Te contactăm în curând.",
+  },
+} as const;
+
 /**
  * Șabloanele de pagină (Faza 16b): numele, descrierile și textele copiate în ciorna unei pagini la aplicare. `{magazin}`
  * și `{slogan}` se înlocuiesc ATUNCI cu valorile din setări. Texte neutre: un magazin din orice domeniu le poate folosi.

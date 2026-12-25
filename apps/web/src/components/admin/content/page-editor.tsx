@@ -35,6 +35,7 @@ export interface EditorBlock {
   id: string;
   type: BlockType;
   data: Record<string, unknown>;
+  hidden?: boolean;
 }
 
 export interface BlockDefinitionView {
@@ -167,6 +168,18 @@ function Editor(props: PageEditorProps) {
       if (!next.delete(id)) next.add(id);
       return next;
     });
+
+  const flipVisibility = (index: number) => {
+    const block = draft.blocks[index];
+    if (!block) return;
+    const { hidden, ...rest } = block;
+    patch({
+      blocks: draft.blocks.map((b, i) =>
+        i !== index ? b : hidden ? rest : { ...rest, hidden: true },
+      ),
+    });
+    setStatus((hidden ? e.live.shown : e.live.hidden)(nameOf(block.type)));
+  };
 
   /** O copie în aceeași pagină, cu identificator nou, imediat după original. */
   const duplicate = (index: number) => {
@@ -458,7 +471,9 @@ function Editor(props: PageEditorProps) {
                     total={draft.blocks.length}
                     expanded={!collapsed.has(block.id)}
                     canWrite={canWrite}
+                    hidden={block.hidden === true}
                     onToggle={() => toggle(block.id)}
+                    onVisibility={() => flipVisibility(index)}
                     onMove={(delta) => move(index, delta)}
                     onDuplicate={() => duplicate(index)}
                     onSavePreset={() => setSavingBlock(block)}

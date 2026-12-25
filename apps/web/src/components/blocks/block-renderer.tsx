@@ -1,4 +1,4 @@
-import type { Block, BlockType } from "@ecom/core";
+import { blockAnchors, type Block, type BlockType } from "@ecom/core";
 import { Container, cn } from "@ecom/ui";
 import type { BlockComponent, BlockContext } from "./block-context";
 import { BLOCK_RENDERERS, FULL_WIDTH_BLOCKS } from "./registry";
@@ -36,7 +36,11 @@ export function BlockRenderer({
   heading: string;
   hideHeading?: boolean;
 }) {
-  const headingIndex = blocks.findIndex((block) => block.type === "hero");
+  const shown = blocks.filter((block) => block.hidden !== true);
+  const headingIndex = shown.findIndex(
+    (block) => block.type === "hero" || block.type === "slideshowHero",
+  );
+  const anchors = blockAnchors(shown);
   const render = ({ block, index }: { block: Block; index: number }) => {
     const Component = BLOCK_RENDERERS[block.type] as BlockComponent<BlockType>;
     return (
@@ -46,6 +50,7 @@ export function BlockRenderer({
         context={context}
         isPageHeading={index === headingIndex}
         first={index === 0}
+        anchor={anchors.get(block.id)}
       />
     );
   };
@@ -60,7 +65,7 @@ export function BlockRenderer({
           </Container>
         )
       ) : null}
-      {groupBlocks(blocks).map((group, position) =>
+      {groupBlocks(shown).map((group, position) =>
         group.full ? (
           group.items.map(render)
         ) : (

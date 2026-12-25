@@ -14,7 +14,8 @@ import type { FieldControlProps } from "./field-types";
 const m = getMessages().admin.content.fields;
 
 /** O imagine din biblioteca media, cu textul alternativ obligatoriu. Alegerea se face doar cu `media.read`. */
-export function MediaField({ id, path, label, value, onChange, errors, env }: FieldControlProps) {
+export function MediaField(props: FieldControlProps) {
+  const { id, path, label, hint, value, onChange, errors, env } = props;
   const media = (value ?? null) as MediaFieldValue | null;
   const [open, setOpen] = useState(false);
   const thumb = media ? env.thumbs[media.mediaId] : undefined;
@@ -45,6 +46,7 @@ export function MediaField({ id, path, label, value, onChange, errors, env }: Fi
       <span aria-hidden="true" className="text-label text-ink-secondary">
         {label}
       </span>
+      {hint ? <p className="text-label text-ink-secondary">{hint}</p> : null}
       <div className="flex flex-wrap items-center gap-3">
         {media ? (
           thumb ? (

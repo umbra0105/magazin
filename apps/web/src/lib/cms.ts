@@ -89,6 +89,21 @@ export const getHomePage = cache(async (): Promise<PageView> => {
   };
 });
 
+const readSlugsCached = unstable_cache(async () => reader().listPublishedSlugs(), ["cms-slugs"], {
+  tags: [CMS_TAG],
+  revalidate: 60,
+});
+
+/** Paginile publicate; la o eroare de citire, niciuna (mai bine fără legătură decât una spre nimic). */
+export async function getPublishedSlugs(): Promise<ReadonlySet<string>> {
+  try {
+    return new Set(await readSlugsCached());
+  } catch (error) {
+    getLogger().warn({ err: error }, "nu pot citi paginile publicate");
+    return new Set();
+  }
+}
+
 export type StorefrontMenus = Record<MenuKey, PublicMenuItem[]>;
 
 export const defaultMenus = (): StorefrontMenus => ({

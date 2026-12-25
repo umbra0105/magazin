@@ -4,6 +4,8 @@
 @import "../../../../packages/ui/src/styles/admin-tokens.css";
 /* Tokenii vitrinei (Faza 6): ritm, controale, scară tipografică, valori de pe fotografii; activi sub [data-surface="storefront"]. */
 @import "../../../../packages/ui/src/styles/storefront-tokens.css";
+/* Secțiunile de prezentare ale vitrinei (kit-1). */
+@import "../../../../packages/ui/src/styles/showcase.css";
 
 /* dispozitive cu cursor (nu ecrane tactile): pentru elemente care apar doar la hover sau focus (creioanele de editare din liste) */
 @custom-variant hover-device (@media (hover: hover));

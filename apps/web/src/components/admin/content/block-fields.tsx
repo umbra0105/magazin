@@ -37,16 +37,18 @@ export interface BlockFieldsProps {
   env: FieldEnvironment;
 }
 
-/** Un element nou într-o listă: texte goale, prima variantă la alegeri. */
+/** Un element nou într-o listă: texte goale, prima variantă la alegeri, fără imagine. */
 function emptyItem(fields: readonly FieldSpec[]): Data {
-  return Object.fromEntries(
-    fields.map((field) => [field.name, field.kind === "choice" ? field.options[0] : ""]),
-  );
+  const empty = (field: FieldSpec) => {
+    if (field.kind === "choice") return field.options[0];
+    return field.kind === "media" ? null : "";
+  };
+  return Object.fromEntries(fields.map((field) => [field.name, empty(field)]));
 }
 
 /** O listă de elemente (de exemplu beneficiile): adăugare, ștergere și mutare cu butoane. */
 function ItemsField(props: FieldControlProps & { texts: BlockTexts }) {
-  const { id, path, label, value, onChange, errors, env, spec, texts } = props;
+  const { id, path, label, hint, value, onChange, errors, env, spec, texts } = props;
   if (spec.kind !== "items") return null;
   const items = Array.isArray(value) ? (value as Data[]) : [];
   const move = (index: number, delta: number) => {
@@ -58,6 +60,7 @@ function ItemsField(props: FieldControlProps & { texts: BlockTexts }) {
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="text-label text-ink-secondary">{label}</legend>
+      {hint ? <p className="text-label text-ink-secondary">{hint}</p> : null}
       <FieldError errors={errors} path={path} />
       {items.map((item, index) => (
         <div

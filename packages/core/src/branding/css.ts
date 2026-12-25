@@ -39,7 +39,7 @@ function extraDeclarations(config: BrandingConfig): string {
 
 /** Variabilele de formă ale vitrinei, din presetul ales: doar valori din tabele fixe (vezi `tokens.ts`). */
 function shapeDeclarations(config: BrandingConfig): string {
-  const shape = PRESETS[config.preset].shape;
+  const shape = { ...PRESETS[config.preset].shape, ...config.shape };
   return [
     `--radius-button:${BUTTON_SHAPES[shape.button]}`,
     `--radius-card:${CARD_RADII[shape.card]}`,

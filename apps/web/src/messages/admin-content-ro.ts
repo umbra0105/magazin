@@ -20,7 +20,159 @@ const tokensHint = "Poți scrie {magazin} sau {slogan}: se înlocuiesc cu valori
 const linkHint =
   "O adresă din magazin care începe cu «/» sau una externă care începe cu «https://».";
 
+const buttonFields = {
+  buttonLabel: "Textul butonului",
+  buttonHref: "Adresa butonului",
+};
+const moreFields = {
+  moreLabel: "Textul legăturii de dedesubt",
+  moreHref: "Adresa legăturii de dedesubt",
+};
+/** Legăturile spre paginile create aici apar în magazin doar după publicarea paginii. */
+const pageLinkHint = `${linkHint} O pagină creată aici apare ca legătură doar după ce o publici.`;
+
+const showcase = {
+  slideshowHero: {
+    name: "Prima secțiune cu fotografii",
+    description: "Titlul mare peste fotografii care se schimbă singure, cu două butoane.",
+    fields: {
+      title: "Titlu",
+      text: "Text sub titlu",
+      ...buttonFields,
+      secondLabel: "Textul butonului al doilea",
+      secondHref: "Adresa butonului al doilea",
+      slides: "Fotografii",
+      "slides.image": "Fotografie",
+    },
+    hints: {
+      title: tokensHint,
+      buttonHref: pageLinkHint,
+      slides:
+        "Până la 6. Recomandat: pe înălțime, cel puțin 1200 × 1600 pixeli; subiectul în mijloc, ca să rămână vizibil și pe calculator.",
+    },
+  },
+  serviceRing: {
+    name: "Servicii în cerc",
+    description:
+      "Între 3 și 8 servicii așezate în cerc, fiecare cu pictogramă, text și fotografie.",
+    fields: {
+      title: "Titlu",
+      text: "Text sub titlu",
+      linkLabel: "Textul legăturii de sub fiecare serviciu",
+      services: "Servicii",
+      "services.icon": "Pictogramă",
+      "services.iconImage": "Pictogramă proprie (în locul celei din listă)",
+      "services.title": "Numele serviciului",
+      "services.text": "Descriere",
+      "services.image": "Fotografie",
+      "services.href": "Adresa paginii serviciului",
+    },
+    hints: {
+      services:
+        "Fotografia apare în mijlocul cercului. Recomandat: pătrată, cel puțin 600 × 600 pixeli.",
+      "services.href": pageLinkHint,
+      "services.iconImage": "Pătrată, cu fundal transparent, cel puțin 128 × 128 pixeli.",
+    },
+    choices: {
+      "services.icon": {
+        design: "Creion (proiect)",
+        build: "Cărămizi (construcție)",
+        finish: "Plăci (finisaje)",
+        equipment: "Picătură",
+        light: "Bec (lumini)",
+        deck: "Umbrelă (terasă)",
+        accessory: "Inel (accesorii)",
+        maintenance: "Cheie (întreținere)",
+        cabin: "Căsuță",
+        other: "Plus (altceva)",
+      },
+    },
+  },
+  beforeAfter: {
+    name: "Înainte și după",
+    description: "Două fotografii comparate cu un cursor, cu text și buton.",
+    fields: {
+      title: "Titlu",
+      text: "Text",
+      beforeImage: "Fotografia «înainte»",
+      afterImage: "Fotografia «după»",
+      beforeLabel: "Eticheta primei fotografii",
+      afterLabel: "Eticheta celei de-a doua fotografii",
+      ...buttonFields,
+      ...moreFields,
+    },
+    hints: {
+      beforeImage:
+        "Recomandat: aceeași încadrare în ambele, pe înălțime (1200 × 1600 pixeli). Comparația apare doar cu ambele fotografii.",
+      buttonHref: pageLinkHint,
+      moreHref: pageLinkHint,
+    },
+  },
+  gallery: {
+    name: "Galerie de lucrări",
+    description:
+      "Fotografii care se trag cu degetul, cu titlu scurt fiecare. Fără fotografii, nu apare.",
+    fields: {
+      title: "Titlu",
+      items: "Fotografii",
+      "items.image": "Fotografie",
+      "items.caption": "Titlul fotografiei",
+      "items.text": "Text scurt",
+    },
+    hints: { items: "Până la 12. Recomandat: pe înălțime, 1200 × 1500 pixeli." },
+  },
+  featureBand: {
+    name: "Secțiune în tonuri închise",
+    description: "O fotografie, un titlu, un text și un buton pe fundal închis.",
+    fields: {
+      title: "Titlu",
+      text: "Text",
+      image: "Fotografie",
+      ...buttonFields,
+      ...moreFields,
+    },
+    hints: {
+      image: "Recomandat: cel puțin 1600 × 1200 pixeli.",
+      buttonHref: pageLinkHint,
+      moreHref: pageLinkHint,
+    },
+  },
+  processSteps: {
+    name: "Etape de lucru",
+    description: "Între 2 și 6 etape, fiecare cu desen, legate de o linie care se desenează.",
+    fields: {
+      title: "Titlu",
+      steps: "Etape",
+      "steps.drawing": "Desen",
+      "steps.drawingImage": "Desen propriu (în locul celui din listă)",
+      "steps.title": "Numele etapei",
+      "steps.text": "Descriere",
+    },
+    hints: { "steps.drawingImage": "Pătrată, cel puțin 300 × 300 pixeli." },
+    choices: {
+      "steps.drawing": {
+        visit: "Casă cu marcaj (vizită)",
+        offer: "Foaie cu bifă (ofertă)",
+        build: "Zid și mistrie (execuție)",
+        handover: "Cheie (predare)",
+      },
+    },
+  },
+  quoteForm: {
+    name: "Formular de ofertă",
+    description:
+      "Nume, telefon, email și mesaj. Cererile ajung la «Mesaje de contact», cu subiectul «Cerere de ofertă».",
+    fields: {
+      title: "Titlu",
+      text: "Text sub titlu",
+      buttonLabel: "Textul butonului",
+      thanks: "Mesajul de după trimitere",
+    },
+  },
+} satisfies Partial<Record<BlockType, BlockTexts>>;
+
 const blocks: Readonly<Record<BlockType, BlockTexts>> = {
+  ...showcase,
   hero: {
     name: "Hero",
     description: "Titlul mare de la începutul paginii, cu un buton și o imagine sau un produs.",
@@ -221,6 +373,11 @@ export const adminContentRo = {
     toggleBlock: (name: string) => `Câmpurile blocului ${name}`,
     duplicate: (name: string) => `Duplică blocul ${name}`,
     duplicateShort: "Duplică bloc",
+    hide: (name: string) => `Ascunde în magazin: ${name}`,
+    hideShort: "Ascunde",
+    show: (name: string) => `Arată din nou în magazin: ${name}`,
+    showShort: "Arată",
+    hiddenBadge: "(ascunsă în magazin)",
     savePreset: (name: string) => `Salvează ca bloc salvat: ${name}`,
     savePresetShort: "Salvează ca bloc salvat",
     noSummary: "Fără text",
@@ -238,6 +395,9 @@ export const adminContentRo = {
       moved: (name: string, position: number) => `Blocul ${name} e acum pe poziția ${position}.`,
       removed: (name: string) => `Blocul ${name} a fost șters din ciornă.`,
       added: (name: string) => `Blocul ${name} a fost adăugat la sfârșit.`,
+      hidden: (name: string) =>
+        `Blocul ${name} e ascuns în ciornă: după publicare nu se mai vede în magazin.`,
+      shown: (name: string) => `Blocul ${name} se vede din nou.`,
       duplicated: (name: string, position: number) =>
         `Blocul ${name} a fost duplicat; copia e pe poziția ${position}.`,
       templateApplied: (name: string) =>
