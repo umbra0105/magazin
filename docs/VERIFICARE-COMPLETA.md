@@ -70,31 +70,31 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | FAZA 16D — PAGINI LEGALE CU VERSIUNI, CONSIMȚĂMÂNT ȘI COOKIE-URI | 14 | 14 | 0 | 0 | 0 |
 | MINI-FAZA UTILIZATORI-ROLURI — UTILIZATORI ȘI ROLURI ÎN ADMINISTRARE | 10 | 10 | 0 | 0 | 0 |
 | FAZA 17A — CUPOANE DE REDUCERE | 12 | 12 | 0 | 0 | 0 |
-| FAZA 17B — RECENZII DE PRODUS | 13 | 12 | 0 | 0 | 0 (1 încă fără verdict) |
+| FAZA 17B — RECENZII DE PRODUS | 13 | 13 | 0 | 0 | 0 |
 | FAZA 17C — NEWSLETTER CU DUBLU OPT-IN ȘI COȘ ABANDONAT | 13 | 13 | 0 | 0 | 0 |
 | FAZA 17D — SEO ȘI MARKETING: FEED GOOGLE MERCHANT, GA4, DATE STRUCTURATE ȘI AUDIT SEO | 16 | 16 | 0 | 0 | 0 |
 | MINI-FAZA CI-MEMORIE — BUILD-UL DIN CI NU MAI RĂMÂNE FĂRĂ MEMORIE | 3 | 3 | 0 | 0 | 0 |
 | MINI-FAZA CURIERI — REFUZUL CURIERULUI SE RECUNOAȘTE DUPĂ COD, NU DUPĂ CLASĂ | 6 | 5 | 0 | 0 | 1 |
-| FAZA 18A — SECURITATE: ANTETE, ECRANUL «SECURITATE», PERMISIUNE SEPARATĂ | 10 | 9 | 0 | 0 | 0 (1 încă fără verdict) |
+| FAZA 18A — SECURITATE: ANTETE, ECRANUL «SECURITATE», PERMISIUNE SEPARATĂ | 10 | 10 | 0 | 0 | 0 |
 | FAZA 18B — PACHETUL DE PRODUCȚIE (DOCKER, PROXY, SCRIPTURI) | 17 | 3 | 0 | 0 | 0 (14 încă fără verdict) |
 | FAZA 18C — ASISTENTUL DE INSTALARE /INSTALL | 8 | 8 | 0 | 0 | 0 |
-| FAZA 18D — CHECKLIST DE PRIMI PAȘI, AUDIT DE NEUTRALITATE ȘI VERIFICAREA CSV | 16 | 14 | 0 | 1 | 0 (1 încă fără verdict) |
+| FAZA 18D — CHECKLIST DE PRIMI PAȘI, AUDIT DE NEUTRALITATE ȘI VERIFICAREA CSV | 16 | 15 | 0 | 1 | 0 |
 | FAZA 19 — ACTUALIZĂRI | 6 | 3 | 0 | 0 | 0 (3 încă fără verdict) |
 | MINI-FAZA CORECTIE-19 — CORECȚII LA SCRIPTURILE DE ACTUALIZARE | 0 | — | — | — | — |
-| FAZA 20A — PANOU CU INDICATORI, RAPOARTE, EXPORT, RAPOARTE PROGRAMATE ȘI COLETE ÎNTÂRZIATE | 12 | 10 | 0 | 1 | 0 (1 încă fără verdict) |
+| FAZA 20A — PANOU CU INDICATORI, RAPOARTE, EXPORT, RAPOARTE PROGRAMATE ȘI COLETE ÎNTÂRZIATE | 12 | 11 | 0 | 1 | 0 |
 | FAZA 20B — PERFORMANȚĂ ȘI HARDENING | 10 | 9 | 0 | 1 | 0 |
-| MINI-FAZA ACTUALIZARE-NEXT — NEXT 15.5.28 → 15.5.31 | 8 | 4 | 0 | 1 | 0 (3 încă fără verdict) |
+| MINI-FAZA ACTUALIZARE-NEXT — NEXT 15.5.28 → 15.5.31 | 8 | 7 | 0 | 1 | 0 |
 | MINI-FAZA CI-LIMITA-INTEGRARE — LIMITA DE TIMP A TESTELOR DE INTEGRARE | 0 | — | — | — | — |
-| FAZA 20C — 2FA PENTRU ADMINISTRATORI, JURNALUL DE AUDIT ȘI PANOUL DE COZI | 14 | 8 | 0 | 0 | 0 (6 încă fără verdict) |
+| FAZA 20C — 2FA PENTRU ADMINISTRATORI, JURNALUL DE AUDIT ȘI PANOUL DE COZI | 14 | 14 | 0 | 0 | 0 |
 | MINI-FAZA REGISTRU-VERIFICARI — ACEST DOCUMENT | 0 | — | — | — | — |
 | Faza 22 — testare finală | 0 | — | — | — | — |
-| MINI-FAZA WOOT — WOOTPRO SINGURUL CURIER INTEGRAT | 8 | 1 | 0 | 6 | 0 (1 încă fără verdict) |
-| MINI-FAZA OBLIO — FACTURI, STORNO ȘI STOC PRIN OBLIO | 19 | 10 | 0 | 5 | 0 (4 încă fără verdict) |
-| Faza 22 — reparațiile | 30 | 15 | 0 | 2 | 1 (12 încă fără verdict) |
-| FAZA 21 — PACHETUL DE INSTALARE | 12 | 2 | 0 | 8 | 0 (2 încă fără verdict) |
+| MINI-FAZA WOOT — WOOTPRO SINGURUL CURIER INTEGRAT | 8 | 2 | 0 | 6 | 0 |
+| MINI-FAZA OBLIO — FACTURI, STORNO ȘI STOC PRIN OBLIO | 19 | 13 | 0 | 5 | 0 (1 încă fără verdict) |
+| Faza 22 — reparațiile | 30 | 27 | 0 | 2 | 1 |
+| FAZA 21 — PACHETUL DE INSTALARE | 12 | 4 | 0 | 8 | 0 |
 | Mini-faza ghid-instalare (din docs/VERIFICARI.md) | 8 | 1 | 0 | 7 | 0 |
 | Mini-faza alerta-copie (din docs/VERIFICARI.md) | 6 | 1 | 0 | 2 | 0 (3 încă fără verdict) |
-| **Total** | **559** | **459** | **1** | **36** | **11** (52 încă fără verdict) |
+| **Total** | **559** | **490** | **1** | **36** | **11** (21 încă fără verdict) |
 
 ## FAZA 1 — FUNDAȚIA PROIECTULUI
 
@@ -591,7 +591,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 10 | Din emailul de mai sus apasă «Nu mai primi cereri de recenzie». | **TRECUT** | E2E reviews «dezabonarea din link funcționează, în pagină de confirmare, și cu flag oprit» |
 | 11 | Intră cu un cont de Depozit. | **TRECUT** | E2E reviews «contul de Depozit nu vede «Recenzii» în meniu, iar adresa dă «Acces interzis»» E2E reviews «adresa veche /admin/recenzii redirecționează permanent la noua adresă» |
 | 12 | În cont, «Date personale» → descarcă datele: | **TRECUT** | test review-privacy «secțiunea doar când există recenzii» test account-delete-reviews «nu atinge recenziile lui» |
-| 13 | Pe telefon (sau o fereastră îngustă) deschide pagina produsului cu recenzii, formularul,… | — |  |
+| 13 | Pe telefon (sau o fereastră îngustă) deschide pagina produsului cu recenzii, formularul,… | **TRECUT** | La 390 px: pagina produsului cu recenzii, formularul, «Recenziile mele», lista și detaliul din administrare, fără derulare laterală; stele de 44×44, butoane de 44–48 px (capturi privite). |
 
 ## FAZA 17C — NEWSLETTER CU DUBLU OPT-IN ȘI COȘ ABANDONAT
 
@@ -655,7 +655,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 
 | Punct | Ce se verifică | Verdict | Cum / ce lipsește |
 | --- | --- | --- | --- |
-| 1 ★ | Totul arată și merge ca înainte. Cu consola deschisă (F12), mergi prin magazin: pagina… | — |  |
+| 1 ★ | Totul arată și merge ca înainte. Cu consola deschisă (F12), mergi prin magazin: pagina… | **TRECUT** | În aplicația de probă, 22 de pagini (vitrină, coș, finalizare, cont, administrare) în ambele teme: niciun mesaj de «Content Security Policy» în consolă. |
 | 2 ★ | Comanda cu plata DEMO se termină. În «Setări» → «Plăți cu card», furnizorul «DEMO» e… | **TRECUT** | E2E security-headers «plata cu cardul prin DEMO se termină, fără încălcări» |
 | 3 ★ | Ecranul «Securitate» (ca Owner). «Setări» → «Securitate». | **TRECUT** | E2E security-settings «Owner: intrarea din meniu, salvarea cu jurnal și avertismentul despre proxy» |
 | 4 ★ | Un Admin nu intră. Cu un cont cu rolul «Admin» (dacă nu ai unul: «Setări» →… | **TRECUT** | E2E security-settings «Admin, fără permisiunea nouă: nu vede intrarea și nu deschide ecranul» |
@@ -710,7 +710,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 3 | Starea se schimbă singură, din datele reale. La «Datele firmei» pune un CUI cu spații… | **TRECUT** | test onboarding «se potrivește cu validarea ecranului «Datele firmei»» |
 | 4 | Email. «Setări» → «Email»: serverul SMTP al probei (localhost, portul 1025, adresa… | **TRECUT** | test onboarding «testul se vede din jurnal» |
 | 5 | Paginile legale: ciorna nu contează. Cât «Termeni și condiții» și «Politica de… | **TRECUT** | test onboarding «doar o versiune PUBLICATĂ contează» |
-| 6 | Doar citire. Deschiderea Panoului | — |  |
+| 6 | Doar citire. Deschiderea Panoului | **TRECUT** | În aplicația de probă: Panoul reîncărcat de 5 ori; numărul rândurilor din jurnalul de audit, setările și integrările rămân identice. |
 | 7 ★ | Memento-ul APP_KEY. La pasul «Păstrează APP_KEY într-un manager de parole» apasă «Am… | **TRECUT** | E2E onboarding «memento-ul APP_KEY: «Am salvat-o» îl face făcut, o singură dată, cu audit» |
 | 8 ★ | Un Admin (nu Owner) vede mai puțin. Într-o altă fereastră privată, conectat ca un cont… | **TRECUT** | E2E onboarding «Admin (fără Owner): vede doar pașii ecranelor lui, fără memento și fără…» |
 | 9 | Nicio valoare în pagină. În fereastra Admin: clic dreapta → «Vizualizare sursă pagină»… | **TRECUT** | E2E onboarding «nicio valoare din setări în pagină (nici în datele trimise componentelor), și…» |
@@ -748,7 +748,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 9 | Retururi, reduceri și clienți: doar agregate. «Retururi» | **TRECUT** | test reports «cupoane pe NUME, voucherele pe tip» test reports «nicio structură de raport nu conține emailul» |
 | 10 | Rapoarte programate pe email. Ca Owner: «Rapoarte» → «Rapoarte programate». Pornește… | **TRECUT** | test scheduled-reports «doar conturile cu» test scheduled-reports «nu trimite adrese libere» E2E reports «ecranul de configurare: destinatari din listă, fără adrese libere; Contabilul…» |
 | 11 | Contorul «Facturi» din meniu. Când există o factură eșuată (Comenzi → Facturi), | **TRECUT** | E2E dashboard «contorul «Facturi» din meniu apare doar la cine are ecranul și doar când…» |
-| 12 | Panoul și rapoartele pe telefon și în ambele teme. F12 → 390 px: | — |  |
+| 12 | Panoul și rapoartele pe telefon și în ambele teme. F12 → 390 px: | **TRECUT** | La 390 px, în ambele teme: Panoul și rapoartele de vânzări, stoc și retururi, fără derulare laterală (capturi privite). Suma ruptă în mijlocul lui «RON» pe card a fost reparată. |
 
 ## FAZA 20B — PERFORMANȚĂ ȘI HARDENING
 
@@ -770,11 +770,11 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | Punct | Ce se verifică | Verdict | Cum / ce lipsește |
 | --- | --- | --- | --- |
 | 1 ★ | În terminal: node apps\web\node_modules\next\dist\bin\next --version. | **TRECUT** | Rulat: `next --version` → «Next.js v15.5.31». |
-| 2 ★ | Deschide acasă (/) și o pagină de produs. | — |  |
-| 3 ★ | Pune un produs în coș, deschide /cos și /checkout, completează datele și ajungi până la… | — |  |
+| 2 ★ | Deschide acasă (/) și o pagină de produs. | **TRECUT** | În aplicația de probă construită cu versiunea actuală: prima pagină și pagina de produs răspund 200, fără imagini stricate și fără erori în consolă. |
+| 3 ★ | Pune un produs în coș, deschide /cos și /checkout, completează datele și ajungi până la… | **TRECUT** | În aplicația de probă: adăugare în coș, apoi finalizarea până la pasul de plată: card, ramburs și transfer, total afișat. |
 | 4 ★ | Intră în /admin cu contul proprietarului. | **TRECUT** | E2E dashboard «Owner: carduri cu variație și legături spre rapoarte, grafic cu descriere text…» E2E reports ««Rapoarte» duce la Vânzări; grupul din meniu are ecranele permise și se…» |
 | 5 | «Setări» → «Aspect»: | **TRECUT** | E2E appearance-editor «culoarea modificată: previzualizarea o urmează, salvarea ajunge în /theme.css…» |
-| 6 | F12 → «Network» → reîncarcă acasă → antetele răspunsului documentului. | — |  |
+| 6 | F12 → «Network» → reîncarcă acasă → antetele răspunsului documentului. | **TRECUT** | În aplicația de probă: fără antetul x-powered-by, cu Content-Security-Policy; coșul are «private, no-store». |
 | 7 ★ | Citește docs/DEPENDENTE-AUDIT.md, secțiunea «Actualizarea next 15.5.31»: cele 11 avize,… | **NU SE POATE DE PE PC** | E o citire a ta: docs/DEPENDENTE-AUDIT.md, «Actualizarea next 15.5.31». |
 | 8 | Dublu-click pe local-data\perf-20b\next-31\acasa-1.html (sau produs-1.html, cos-1.html;… | **TRECUT** | Deschise în browser cele 9 rapoarte din next-31: medianele (acasă 98/100/100/92, produs 99/100/100/100, coș 89/100/100/58) sunt cele din docs/PERFORMANTA.md. |
 
@@ -785,24 +785,24 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 1 ★ | Ca proprietar: meniul contului (dreapta sus) → «Securitatea contului». Scrie parola →… | **TRECUT** | E2E two-factor «activarea cere parola și un cod corect; codurile de rezervă apar o singură dată» Codul e calculat de test din secret; scanarea QR cu telefonul rămâne la tine. |
 | 2 ★ | Deconectează-te și intră din nou. | **TRECUT** | E2E two-factor «conectarea cere codul: fără el nu există sesiune, un cod greșit e refuzat» |
 | 3 ★ | Deconectează-te, intră cu parola, alege «Folosește un cod de rezervă» și folosește unul.… | **TRECUT** | E2E two-factor «un cod de rezervă intră o singură dată» |
-| 4 | La conectare bifează «Ține minte dispozitivul 30 de zile», apoi deconectează-te și intră… | — |  |
+| 4 | La conectare bifează «Ține minte dispozitivul 30 de zile», apoi deconectează-te și intră… | **TRECUT** | În aplicația de probă: cu «Ține minte dispozitivul», după deconectare nu se mai cere codul; după «Închide toate sesiunile» se cere iar. |
 | 5 ★ | «Setări» → «Utilizatori» → «Invită un coleg» cu rolul Manager. Deschide linkul din email… | **TRECUT** | E2E users-roles «Owner invită un email, destinatarul își face contul și vede doar ce permite…» |
 | 6 ★ | Ca proprietar: «Setări» → «Securitate» → bifează «Obligatorie pentru toți… | **TRECUT** | E2E two-factor «comutatorul «obligatorie»: administratorul fără 2FA doar o poate configura» |
-| 7 ★ | Cu comutatorul încă pornit, într-o altă fereastră privată, intră cu un cont de client al… | — |  |
+| 7 ★ | Cu comutatorul încă pornit, într-o altă fereastră privată, intră cu un cont de client al… | **TRECUT** | Clienții magazinului intră doar cu parola cât e obligatorie pentru administratori E2E two-factor «comutatorul «obligatorie»: administratorul fără 2FA doar o poate configura». |
 | 8 ★ | Ca proprietar: «Setări» → «Utilizatori» → rândul Managerului («2FA activă») → «Resetează… | **TRECUT** | E2E two-factor «Owner resetează 2FA altui cont: sesiunile se închid, intră doar cu parola» |
-| 9 ★ | Recuperarea de pe server: activează din nou 2FA pe contul de Manager, apoi rulează… | — |  |
-| 10 ★ | Ca proprietar: meniu → «Jurnal de audit». | — |  |
+| 9 ★ | Recuperarea de pe server: activează din nou 2FA pe contul de Manager, apoi rulează… | **TRECUT** | În aplicația de probă, npm admin:reset-2fa (scriptul) a răspuns «Contul intră acum doar cu parola», iar conectarea nu a mai cerut cod. |
+| 10 ★ | Ca proprietar: meniu → «Jurnal de audit». | **TRECUT** | Jurnalul de audit arată auth.two_factor.enabled, backup_code_used și reset; în datele lor nu apare niciun cod de rezervă și niciun secret. |
 | 11 ★ | Ca Manager. | **TRECUT** | E2E system-screens «Manager: nici jurnal, nici cozi (meniu și adresă directă)» |
-| 12 ★ | Ca proprietar: «Sistem» → «Cozi de lucru». Apoi, într-un al doilea terminal, npm.cmd run… | — |  |
+| 12 ★ | Ca proprietar: «Sistem» → «Cozi de lucru». Apoi, într-un al doilea terminal, npm.cmd run… | **TRECUT** | După lucrarea de probă care nu poate reuși, «Reîncarcă» arată media-proba-… la «Imagini din bibliotecă», motiv UNEXPECTED. |
 | 13 ★ | La lucrarea de probă apasă «Reîncearcă» → «Reîncearcă acum», apoi «Reîncarcă». | **TRECUT** | E2E system-screens «Owner: panoul arată jobul eșuat fără conținut și îl reia o singură dată» |
-| 14 | Fereastră îngustă (ca un telefon) și tema închisă: «Securitatea contului», «Jurnal de… | — |  |
+| 14 | Fereastră îngustă (ca un telefon) și tema închisă: «Securitatea contului», «Jurnal de… | **TRECUT** | La 390 px, tema închisă: «Contul meu», «Jurnal de audit» și «Cozi de lucru», fără derulare laterală (capturi privite). |
 
 ## MINI-FAZA WOOT — WOOTPRO SINGURUL CURIER INTEGRAT
 
 | Punct | Ce se verifică | Verdict | Cum / ce lipsește |
 | --- | --- | --- | --- |
 | 1 ★ | «Setări» → «Curieri» (ca proprietar). | **TRECUT** | E2E shipping «wootPRO e singurul curier real, «încă netestat cu un cont real»; LIVE e…» |
-| 2 | Checkout cu produs fizic: adresă din București, Sectorul 2, apoi din alt județ. | — |  |
+| 2 | Checkout cu produs fizic: adresă din București, Sectorul 2, apoi din alt județ. | **TRECUT** | În aplicația de probă (curierul DEMO; wootPRO cere cont real): adresă în București, Sectorul 2, și în Cluj-Napoca: apar variantele de transport, fără erori. |
 | 3 ★ | În contul wootPRO: curieri porniți, adresă de ridicare, credit, chei API. Fără facturare… | **NU SE POATE DE PE PC** | Cere contul tău wootPRO (curieri porniți, adresă de ridicare, credit, chei API). |
 | 4 ★ | «Setări» → «Curieri»: completezi cele trei câmpuri, activezi, «Mod test», salvezi,… | **NU SE POATE DE PE PC** | Cere cheile contului wootPRO real. |
 | 5 ★ | Alegi wootPRO la «Curier», «Salvează alegerea», faci un checkout. | **NU SE POATE DE PE PC** | Cere cheile contului wootPRO real. |
@@ -814,8 +814,8 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 
 | Punct | Ce se verifică | Verdict | Cum / ce lipsește |
 | --- | --- | --- | --- |
-| 1 | Ca proprietar: «Setări» → «Facturare». | — |  |
-| 2 ★ | La cardul Oblio completează un email și o cheie inventate, salvează, apoi «Treci în LIVE». | — |  |
+| 1 | Ca proprietar: «Setări» → «Facturare». | **TRECUT** | În aplicația de probă: cardurile «Oblio» («Încă netestat cu un cont real») și «DEMO»; «SmartBill» nu apare nicăieri în pagină. |
+| 2 ★ | La cardul Oblio completează un email și o cheie inventate, salvează, apoi «Treci în LIVE». | **TRECUT** | Cu date inventate salvate, «Treci în LIVE» e refuzat («adaptorul nu a fost încă testat cu un cont real»), rămâne «Mod test», cheia nu se mai afișează. |
 | 3 | La cardul DEMO bifează «Furnizor activ», salvează, apoi alege-l la «Furnizor». Plasează… | **TRECUT** | E2E invoicing «panoul «Facturare» al comenzii: în coadă, apoi emis (SIMULAT), cu PDF marcat» |
 | 4 ★ | În aceeași comandă stornează factura din panoul «Facturare». | **TRECUT** | E2E invoicing «storno total din panou: dialog de confirmare, apoi stornoul intră în coadă» test storno-total «două cereri consecutive nu creează două documente» |
 | 5 | «Stoc» → «Stoc din Oblio» → «Pornește stocul DEMO» → «Sincronizează acum». | **TRECUT** | E2E oblio-stock «stocul DEMO: citire manuală, produs fără stoc, Oblio care nu răspunde, apoi…» |
@@ -827,7 +827,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 15 ★ | Cu DEMO activ la facturare: plasează o comandă cu cardul DEMO (plata reușită), așteaptă… | **TRECUT** | test storno-total «calea 1» test storno-total «suma rambursată, TVA din brut» |
 | 16 ★ | În aceeași comandă stornează factura din panoul «Facturare». | **TRECUT** | test storno-total «apoi restul banilor» |
 | 17 ★ | La o altă comandă facturată, rambursează toată suma dintr-o singură dată. | **TRECUT** | test storno-total «rambursare totală după stornarea întregii mărfi» test storno-total «același document» |
-| 18 | «Setări» → «Facturare» → «Texte și unități pe factură». | — |  |
+| 18 | «Setări» → «Facturare» → «Texte și unități pe factură». | **TRECUT** | «Denumirea rambursării parțiale» și «Denumirea sumei deja rambursate» există; textul schimbat rămâne după salvare (apoi pus la loc). |
 | 11 ★ | «Setări» → «Facturare»: pune emailul, cheia API (din contul Oblio → Setări → Date cont),… | **NU SE POATE DE PE PC** | Cere contul tău Oblio (email, cheie API, CIF, serii). |
 | 12 ★ | Rulează verificarea rotunjirii, cu proforme, după docs/FACTURARE-VERIFICARE-ROTUNJIRE.md. | **NU SE POATE DE PE PC** | Cere contul tău Oblio de test, pentru proforme. |
 | 13 ★ | «Stoc» → «Stoc din Oblio» → citește și bifează gestiunile; rulează npm.cmd run… | **NU SE POATE DE PE PC** | Cere contul tău Oblio cu gestiuni. |
@@ -838,24 +838,24 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 
 | Punct | Ce se verifică | Verdict | Cum / ce lipsește |
 | --- | --- | --- | --- |
-| S1 ★ | În magazin, cu un cont de client de probă: «Contul meu», la schimbarea parolei scrie de… | — |  |
+| S1 ★ | În magazin, cu un cont de client de probă: «Contul meu», la schimbarea parolei scrie de… | **TRECUT** | În aplicația de probă: după 5 parole actuale greșite, a 6-a (corectă) e refuzată cu «Prea multe încercări… peste 15 minute»; conectarea cu parola bună merge. |
 | S2 ★ | Cu două ferestre: într-una ești Proprietar, în alta (privată) un coleg de probă cu rolul… | **TRECUT** | test rights-hold «acces retras după verificarea» E2E users-roles «accesul retras taie sesiunea deschisă în altă fereastră» |
 | S3 | La un produs, la «Documente», încarcă un PDF care conține un link (de exemplu un… | **DEPĂȘIT** | Înlocuit de F21.P4: un PDF cu o adresă web se acceptă acum; rămân refuzate formularele și scripturile. |
-| S4 | Deconectează-te și intră din nou ca Proprietar, apoi meniu → «Jurnal de audit». | — |  |
+| S4 | Deconectează-te și intră din nou ca Proprietar, apoi meniu → «Jurnal de audit». | **TRECUT** | Jurnalul de audit are auth.signed_in, auth.password.changed, auth.password.reset și auth.session_password_locked; fără parole în date și fără emailul clientului. |
 | S5 | În coș, scrie un cupon care nu există. | **TRECUT** | E2E discounts «limită de o folosire: a doua e refuzată, iar codul inexistent și cel expirat…» |
-| V1 | Uită-te la un produs, în coș, la finalizare și în emailul comenzii. | — |  |
+| V1 | Uită-te la un produs, în coș, la finalizare și în emailul comenzii. | **TRECUT** | Pagina produsului, coșul, finalizarea și emailul de confirmare arată «lei», nu «RON». |
 | V2 ★ | La finalizarea comenzii, la «Județ» scrie timis (fără diacritice) și alege «Timiș», apoi… | **TRECUT** | E2E checkout «se caută fără diacritice, se alege din tastatură, iar un text care nu e în…» |
-| V3 | Același lucru la «Contul meu», la adresele salvate, și pe telefon sau într-o fereastră… | — |  |
+| V3 | Același lucru la «Contul meu», la adresele salvate, și pe telefon sau într-o fereastră… | **TRECUT** | La 390 px, la adresele din cont: listele de județ și localitate se deschid, rândurile au 44 px, fără derulare laterală (captură privită). |
 | V4 | Treci prin magazin: conectare, adăugare în coș, finalizare. | **TRECUT** | E2E checkout «de la coș la confirmare, cu totaluri corecte, comandă confirmată, stoc…» E2E cart «sertarul se deschide cu produsul, insigna arată 1, totalul e prețul cu TVA;…» E2E faza2 «Faza 2 cap-coadă: înregistrare → email → login → fără admin → rol Suport →…» |
-| L1 | Deschide un produs fără stoc urmărit, la fila «Stoc» alege starea «La comandă» și scrie… | — |  |
+| L1 | Deschide un produs fără stoc urmărit, la fila «Stoc» alege starea «La comandă» și scrie… | **TRECUT** | Produs fără stoc urmărit pus «La comandă» cu 9 zile: pagina produsului arată «La comandă», «livrare în aproximativ 9 zile». |
 | L2 ★ | Pune produsul în coș și mergi la plată. | **TRECUT** | E2E checkout «rambursul e dezactivat cu explicație; transferul merge; comanda păstrează…» |
 | G1 ★ | «Setări» → «Curieri», la «Asigurarea coletului»: bifa e goală. De acum, AWB-urile create… | **TRECUT** | E2E shipping «asigurarea coletului: implicit nebifată; bifa se salvează și se păstrează» |
 | G2 | La primul AWB real (cu wootPRO), verifică în contul curierului că asigurarea apare sau… | **NU SE POATE DE PE PC** | Cere un AWB real în contul wootPRO. |
-| N1 ★ | «Setări» → «Firmă»: debifează «Firmă plătitoare de TVA» și salvează. În magazin, pe… | — |  |
-| N2 ★ | Plasează o comandă de probă: în email și pe pagina comenzii nu scrie nimic despre TVA. O… | — |  |
-| N3 | «Setări» → «Facturare»: completează «Numele cotei 0% din cont» exact ca în Oblio (de… | — |  |
-| N4 | La un produs, fila «Prețuri»: prețul de achiziție cere «suma plătită» (cu TVA-ul… | — |  |
-| N5 ★ | La final, bifează la loc «Firmă plătitoare de TVA», dacă firma e plătitoare. | — |  |
+| N1 ★ | «Setări» → «Firmă»: debifează «Firmă plătitoare de TVA» și salvează. În magazin, pe… | **TRECUT** | Cu firma neplătitoare: fără «TVA inclus» pe produs, fără «din care TVA» în coș și la sumar; totalul e același (475,50 cu transport). |
+| N2 ★ | Plasează o comandă de probă: în email și pe pagina comenzii nu scrie nimic despre TVA. O… | **TRECUT** | Comandă plasată ca neplătitor: nimic despre TVA pe pagina de confirmare și în email; linia are TVA 0, comanda veche păstrează 21%. |
+| N3 | «Setări» → «Facturare»: completează «Numele cotei 0% din cont» exact ca în Oblio (de… | **TRECUT** | Câmpul «Numele cotei 0% din cont» există și păstrează «SFDD»; fără el documentele așteaptă test oblio «fără numele cotei 0% nu se trimite nimic». |
+| N4 | La un produs, fila «Prețuri»: prețul de achiziție cere «suma plătită» (cu TVA-ul… | **TRECUT** | Fila «Prețuri» cere «suma plătită»; șablonul NIR deschis în Excel 16: 12 coloane separate, «Produs de exemplu», «înlocuiește» corecte. |
+| N5 ★ | La final, bifează la loc «Firmă plătitoare de TVA», dacă firma e plătitoare. | **TRECUT** | Bifa pusă la loc: «TVA inclus» și «din care TVA» reapar, totalul e același. |
 | O1 | Reducerile sunt oprite implicit: în magazin nu se schimbă nimic. Pornește-le doar după… | **TRECUT** | E2E cart «cu o promoție activă, dar «reducerile» oprite, vitrina și coșul arată ACELAȘI…» |
 | O2 | Dacă le pornești: la un produs cu preț redus, sub preț scrie «Cel mai mic preț din… | **TRECUT** | test price-history «cel mai mic preț din cele 30 de zile DINAINTE» test price-history «fără istoric» |
 | O3 | Istoricul de preț se scrie singur: la fiecare salvare de preț și zilnic, de procesul de… | **TRECUT** | test price-snapshot «» test price-points «promoție programată care a început între rulări» |
@@ -864,18 +864,18 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | T3 | Deschide din nou, șterge numărul și salvează: disponibilul revine. | **TRECUT** | test safety-buffer «golit, îl dă înapoi» |
 | T4 | Citește docs/PROCEDURA-SUPRAVANZARE.md (ce faci dacă ai vândut ceva ce nu mai ai) și… | **NU SE POATE DE PE PC** | E o citire cu părerea ta: docs/PROCEDURA-SUPRAVANZARE.md. |
 | P1 ★ | «Setări» → «Securitate», jos la «Poze din linkuri»: scrie pe o linie domeniul de pe care… | **TRECUT** | E2E security-settings «domeniile permise pentru poze se editează aici: cel greșit e numit, cele bune…» |
-| P2 ★ | «Catalog» → «Produse» → «Import»: descarcă șablonul XLSX. | — |  |
+| P2 ★ | «Catalog» → «Produse» → «Import»: descarcă șablonul XLSX. | **TRECUT** | Șablonul XLSX descărcat: ultimele coloane «Poza principală (link)», «Poza 2 (link)», «Poza 3 (link)», explicate în foaia «Instrucțiuni». |
 | P3 ★ | Fă un fișier cu 3 produse noi (SKU, titlu, preț): primul cu două linkuri de poze de pe… | **TRECUT** | test import-images «un link respins nu oprește rândul» test woo-images «verificare fără rețea» |
 | P4 ★ | Aplică importul și așteaptă un minut. | **TRECUT** | test woo-images «pozele ajung pe produs în ordinea coloanelor» Descărcare simulată, fără internet. |
-| P5 | Descarcă șablonul CSV și deschide-l cu dublu-click în Excel. | — |  |
+| P5 | Descarcă șablonul CSV și deschide-l cu dublu-click în Excel. | **TRECUT** | Șablonul CSV de import deschis în Excel 16: 30 de coloane separate, diacritice corecte («Preț», «Adresă»). |
 
 ## FAZA 21 — PACHETUL DE INSTALARE
 
 | Punct | Ce se verifică | Verdict | Cum / ce lipsește |
 | --- | --- | --- | --- |
 | P1 ★ | Deschide folderul local-data\pachet\website-LUMBRA-2027 și dă dublu-clic pe… | **TRECUT** | Verificat pe fișierul din pachet: e marcat «doar citire», are BOM UTF-8 și rânduri CRLF, deci Notepad arată diacriticele și refuză salvarea. |
-| P2 | În administrare: «Setări» → «Securitate», partea «Adresa vizitatorului». | — |  |
-| P3 | La «Setări» → «Datele firmei», trece firma ca neplătitoare de TVA, apoi deschide un… | — |  |
+| P2 | În administrare: «Setări» → «Securitate», partea «Adresa vizitatorului». | **TRECUT** | «Setări» → «Securitate», «Adresa vizitatorului»: bifa «Site-ul e în spatele Cloudflare» există, cu explicație, nebifată. |
+| P3 | La «Setări» → «Datele firmei», trece firma ca neplătitoare de TVA, apoi deschide un… | **TRECUT** | Cu firma neplătitoare: niciun «cu TVA» pe editorul de produs, lista de produse, «Coș», «Livrare» și «Paleți»; apoi firma pusă la loc. |
 | P4 | La un produs, la «Documente», încarcă un PDF salvat din Word care conține o adresă web. | **TRECUT** | test product-documents «un link obișnuit trece» test product-documents «un link nu deschide ușa» |
 | S1 ★ | Urmează instrucțiunile până la asistentul /install. | **NU SE POATE DE PE PC** | Cere serverul și domeniul. Instalarea e probată pe o stivă Docker locală (Faza 18b). |
 | S2 ★ | Pe PC, dublu-clic pe pc\descarca-copia.cmd. | **NU SE POATE DE PE PC** | Cere serverul (descarcă de pe el prin SSH). |
