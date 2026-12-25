@@ -214,6 +214,58 @@ Pe server se face automat o copie pe zi (ora 03:17 după ceasul serverului, de o
 
     ls -lh ~/magazin/backups/zilnice
 
+SCHIMBAREA OREI, OPRIREA ȘI PORNIREA COPIEI (pe server, după: cd ~/magazin)
+
+Altă oră (ora serverului; de exemplu 02:40):
+
+    bash scripts/schedule-backups.sh --time 02:40
+
+Oprire (nu se mai face nicio copie automată; copiile existente rămân):
+
+    bash scripts/schedule-backups.sh --remove
+
+Pornire la loc (la 03:17; pentru altă oră adaugi --time):
+
+    bash scripts/schedule-backups.sh
+
+AVERTISMENTUL «COPIA DE SIGURANȚĂ ZILNICĂ NU REUȘEȘTE»
+Magazinul urmărește copia zilnică. În administrare, pe «Panou», cardul «Copia de siguranță zilnică» arată data
+ultimei copii reușite și starea:
+  - «La zi» sau «Programată»: totul e în regulă;
+  - «Eșuată»: ultima copie programată nu a reușit;
+  - «Întârziată»: nu există o copie programată reușită de peste 26 de ore (de exemplu programarea sau serviciul
+    «cron» de pe server s-a oprit);
+  - «Oprită»: ai scos programarea cu --remove (nu se trimite email).
+La «Eșuată» și «Întârziată» primești și un email, apoi cel mult unul pe zi cât ține problema. Îl primesc
+proprietarul și colegii care au dreptul să modifice stocul, dacă emailul e configurat (pasul 10).
+Copiile aduse pe calculator cu «descarca-copia.cmd» și cele făcute înainte de actualizare sau restaurare NU se
+numără: contează doar copia automată de pe server.
+
+CE FACI CÂND APARE (pe server, după: cd ~/magazin)
+
+1. Este loc pe disc? (dacă e peste 90% folosit, șterge copii vechi din backups)
+
+    df -h /
+
+2. Ce spune jurnalul copiei:
+
+    tail -n 30 backups/zilnice/jurnal.log
+
+3. Mai există programarea? Trebuie să vezi o linie cu «ecom-backup-zilnic»; dacă nu, pornește-o la loc (mai sus).
+
+    crontab -l
+
+4. După ce ai rezolvat cauza, faci acum exact ce face programarea (trebuie să vezi «ARHIVA=» la final):
+
+    bash scripts/backup-daily.sh --scheduled
+
+Avertismentul dispare singur în câteva minute după o copie reușită.
+
+SERVERUL CĂZUT CU TOTUL
+Dacă serverul e oprit sau nu mai răspunde, magazinul nu are cum să te anunțe. Pentru asta folosești un serviciu
+de monitorizare din afară (de exemplu UptimeRobot, are plan gratuit): îi dai adresa
+https://magazin.exemplu.ro/api/health și el îți trimite email când nu mai primește răspuns.
+
 O copie care stă doar pe server nu te ajută dacă serverul se pierde. De aceea, măcar o dată pe săptămână:
   în folderul {{NUME}} > pc > dublu-clic pe «descarca-copia.cmd».
 Prima dată întreabă adresa serverului. La final trebuie să vezi «GATA», cu două locuri:
@@ -297,5 +349,7 @@ Spațiul liber pe disc (dacă e peste 90% folosit, șterge copii vechi din backu
     crontab -l
 
     tail -n 30 ~/magazin/backups/zilnice/jurnal.log
+
+  Ce faci, pas cu pas: capitolul 11, «Ce faci când apare».
 
 Când ceri ajutor, trimite mesajele de la «logs», NU fișierul docker/.env și NU cheia APP_KEY.

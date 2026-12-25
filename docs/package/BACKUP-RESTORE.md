@@ -5,7 +5,17 @@
 `install.sh` programează în crontab `scripts/backup-daily.sh`, la 03:17 după ceasul serverului. Copiile stau în
 `backups/zilnice` (cheile în `backups/zilnice/chei`), se păstrează ultimele 7, iar cele vechi se șterg numai după ce
 copia nouă a reușit. Jurnalul: `backups/zilnice/jurnal.log`. Altă oră: `bash scripts/schedule-backups.sh --time 02:40`;
-oprire: `bash scripts/schedule-backups.sh --remove`. Nu există alertă dacă o copie eșuează: verifică din când în când.
+oprire: `bash scripts/schedule-backups.sh --remove`.
+
+### Avertismentul
+
+Linia din crontab rulează `backup-daily.sh --scheduled`, care anunță aplicația (prin comanda internă din containerul
+`migrate`, fără nicio cale deschisă din internet) dacă a reușit sau a eșuat; `schedule-backups.sh`, `restore.sh` și
+`update.sh` anunță programarea, restaurarea și sfârșitul actualizării. Aplicația avertizează în administrare și pe email
+când ultima copie programată a eșuat sau când nu există una reușită de peste 26 de ore: un email la apariție, apoi cel
+mult unul pe zi. Avertismentul dispare la următoarea copie programată reușită. Copiile cerute de pe calculator și cele
+de dinaintea unei actualizări sau restaurări nu contează. Un server căzut cu totul nu poate trimite nimic: pentru asta e
+nevoie de o monitorizare din afară a adresei `/api/health`.
 
 ## De pe calculatorul tău (Windows)
 
