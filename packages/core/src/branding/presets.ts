@@ -1,8 +1,10 @@
-import type { BrandingConfig, ColorSet, PresetKey, PresetShape } from "./tokens";
+import type { BrandingConfig, ColorSet, ExtraColorSet, PresetKey, PresetShape } from "./tokens";
 
 interface Preset {
   label: string;
   colors: { light: ColorSet; dark: ColorSet };
+  /** Doar presetele de kit: culorile în plus (hover, detalii, secțiuni închise, subsol). */
+  extra?: ExtraColorSet;
   fonts: BrandingConfig["fonts"];
   radius: BrandingConfig["radius"];
   /** Forma vitrinei (butoane, carduri, titluri, strat pe fotografie): tokeni derivați, vezi `tokens.ts`. */
@@ -123,6 +125,51 @@ export const PRESETS: Record<PresetKey, Preset> = {
       heroScrim: 45,
     },
   },
+  // Kitul «servicii de piscine + magazin»: bleumarin, gri rece, auriu stins pentru desene și albastru la hover și la atingere
+  atelier: {
+    label: "Atelier",
+    colors: {
+      light: {
+        bg: "#ffffff",
+        fg: "#17222e",
+        muted: "#55606b",
+        border: "#e2e5e9",
+        primary: "#12324f",
+        primaryFg: "#ffffff",
+        accent: "#0b74c4",
+        success: "#15803d",
+        danger: "#b91c1c",
+      },
+      dark: {
+        bg: "#0f1720",
+        fg: "#eef2f5",
+        muted: "#a3afbb",
+        border: "#26333f",
+        primary: "#cfe0f0",
+        primaryFg: "#0f1720",
+        accent: "#6cb8f0",
+        success: "#4ade80",
+        danger: "#f87171",
+      },
+    },
+    extra: {
+      hover: "#0b74c4",
+      detail: "#a8865a",
+      night: "#17130f",
+      nightInk: "#e9e2d8",
+      footer: "#0c1a29",
+      footerInk: "#e6ecf2",
+    },
+    fonts: { heading: "newsreader", body: "manrope" },
+    radius: "lg",
+    shape: {
+      button: "pill",
+      card: "lg",
+      headingWeight: 500,
+      headingTracking: "normal",
+      heroScrim: 55,
+    },
+  },
 };
 
 export const DEFAULT_PRESET: PresetKey = "minimal";
@@ -132,7 +179,9 @@ export function configFromPreset(key: PresetKey): BrandingConfig {
   const preset = PRESETS[key];
   return {
     preset: key,
-    colors: structuredClone(preset.colors),
+    colors: structuredClone(
+      preset.extra ? { ...preset.colors, extra: preset.extra } : preset.colors,
+    ),
     fonts: { ...preset.fonts },
     radius: preset.radius,
     darkMode: false,

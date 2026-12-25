@@ -55,6 +55,39 @@ const colorSet = z.strictObject({
 });
 export type ColorSet = z.output<typeof colorSet>;
 
+/**
+ * Culorile în plus ale unui kit de aspect (hover, detalii, secțiunile închise, subsolul). Doar presetele de kit le au; la
+ * presetele standard lipsesc, iar CSS-ul temei rămâne neschimbat.
+ */
+export const EXTRA_COLOR_TOKENS = [
+  "hover",
+  "detail",
+  "night",
+  "nightInk",
+  "footer",
+  "footerInk",
+] as const;
+export type ExtraColorToken = (typeof EXTRA_COLOR_TOKENS)[number];
+
+export const EXTRA_COLOR_CSS_VARS: Record<ExtraColorToken, string> = {
+  hover: "--kit-hover",
+  detail: "--kit-detail",
+  night: "--kit-night",
+  nightInk: "--kit-night-ink",
+  footer: "--kit-footer",
+  footerInk: "--kit-footer-ink",
+};
+
+const extraColorSet = z.strictObject({
+  hover: hexColor,
+  detail: hexColor,
+  night: hexColor,
+  nightInk: hexColor,
+  footer: hexColor,
+  footerInk: hexColor,
+});
+export type ExtraColorSet = z.output<typeof extraColorSet>;
+
 /** Fonturile permise. `cssVar` = variabila declarată în `apps/web/src/lib/fonts.ts` cu next/font. */
 export const FONT_FAMILIES = {
   inter: { label: "Inter", cssVar: "--font-inter", kind: "sans" },
@@ -63,6 +96,7 @@ export const FONT_FAMILIES = {
   openSans: { label: "Open Sans", cssVar: "--font-open-sans", kind: "sans" },
   lora: { label: "Lora", cssVar: "--font-lora", kind: "serif" },
   playfairDisplay: { label: "Playfair Display", cssVar: "--font-playfair-display", kind: "serif" },
+  newsreader: { label: "Newsreader", cssVar: "--font-newsreader", kind: "serif" },
 } as const;
 export type FontKey = keyof typeof FONT_FAMILIES;
 export const FONT_KEYS = Object.keys(FONT_FAMILIES) as [FontKey, ...FontKey[]];
@@ -77,7 +111,10 @@ export const RADIUS_VALUES = {
 export type RadiusKey = keyof typeof RADIUS_VALUES;
 export const RADIUS_KEYS = Object.keys(RADIUS_VALUES) as [RadiusKey, ...RadiusKey[]];
 
-export const PRESET_KEYS = ["minimal", "bold", "editorial"] as const;
+/** Presetele instalării standard, alese din lista «Aspect» și din asistent. */
+export const STANDARD_PRESET_KEYS = ["minimal", "bold", "editorial"] as const;
+/** Toate presetele: cele standard și cele ale kiturilor de aspect (alese prin kit, nu din listă). */
+export const PRESET_KEYS = [...STANDARD_PRESET_KEYS, "atelier"] as const;
 export type PresetKey = (typeof PRESET_KEYS)[number];
 
 /**
@@ -94,7 +131,7 @@ export const CARD_RADII = { sm: "0.25rem", md: "0.75rem", lg: "1.25rem", xl: "1.
 export type CardRadius = keyof typeof CARD_RADII;
 export const HEADING_TRACKING = { normal: "0", tight: "-0.02em", tighter: "-0.035em" } as const;
 export type HeadingTracking = keyof typeof HEADING_TRACKING;
-export type HeadingWeight = 600 | 700 | 800;
+export type HeadingWeight = 500 | 600 | 700 | 800;
 /** Cât de întunecat e stratul de pe fotografia din hero, în procente (text alb peste: contrast AA pe orice imagine). */
 export type HeroScrim = 45 | 55 | 65;
 
@@ -117,7 +154,7 @@ const assetUrl = z
 
 export const brandingConfigSchema = z.strictObject({
   preset: z.enum(PRESET_KEYS),
-  colors: z.strictObject({ light: colorSet, dark: colorSet }),
+  colors: z.strictObject({ light: colorSet, dark: colorSet, extra: extraColorSet.optional() }),
   fonts: z.strictObject({ heading: z.enum(FONT_KEYS), body: z.enum(FONT_KEYS) }),
   radius: z.enum(RADIUS_KEYS),
   /** Dacă e pornit, paleta `dark` se aplică automat când vizitatorul are tema întunecată în sistem. */

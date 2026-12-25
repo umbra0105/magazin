@@ -6,6 +6,8 @@ import {
   CARD_RADII,
   COLOR_CSS_VARS,
   COLOR_TOKENS,
+  EXTRA_COLOR_CSS_VARS,
+  EXTRA_COLOR_TOKENS,
   FONT_FAMILIES,
   HEADING_TRACKING,
   RADIUS_VALUES,
@@ -24,6 +26,15 @@ function fontStack(key: FontKey): string {
 
 function colorDeclarations(colors: ColorSet): string {
   return COLOR_TOKENS.map((token) => `${COLOR_CSS_VARS[token]}:${colors[token]}`).join(";");
+}
+
+/** Culorile în plus ale unui kit: cele salvate din admin, altfel ale presetului; presetele standard nu au niciuna. */
+function extraDeclarations(config: BrandingConfig): string {
+  const extra = config.colors.extra ?? PRESETS[config.preset].extra;
+  if (!extra) return "";
+  return EXTRA_COLOR_TOKENS.map((token) => `;${EXTRA_COLOR_CSS_VARS[token]}:${extra[token]}`).join(
+    "",
+  );
 }
 
 /** Variabilele de formă ale vitrinei, din presetul ales: doar valori din tabele fixe (vezi `tokens.ts`). */
@@ -52,7 +63,7 @@ export function renderThemeCss(config: BrandingConfig): string {
     `--radius:${RADIUS_VALUES[config.radius]};` +
     `--font-heading:${fontStack(config.fonts.heading)};` +
     `--font-body:${fontStack(config.fonts.body)};` +
-    `${shapeDeclarations(config)}}`;
+    `${shapeDeclarations(config)}${extraDeclarations(config)}}`;
   const dark = config.darkMode
     ? `\n@media (prefers-color-scheme:dark){html:root{${colorDeclarations(config.colors.dark)}}}`
     : "";
@@ -89,7 +100,7 @@ export function renderScopedThemeCss(config: BrandingConfig, mode: "light" | "da
     `--radius:${RADIUS_VALUES[config.radius]};` +
     `--font-heading:${fontStack(config.fonts.heading)};` +
     `--font-body:${fontStack(config.fonts.body)};` +
-    `${shapeDeclarations(config)};color-scheme:${mode}}`;
+    `${shapeDeclarations(config)}${extraDeclarations(config)};color-scheme:${mode}}`;
   // regulile personalizate se aplică doar în elementul de previzualizare, nu în vitrina reală
   return `${theme}${renderCustomCss(config.customCss, PREVIEW_SCOPE)}`;
 }

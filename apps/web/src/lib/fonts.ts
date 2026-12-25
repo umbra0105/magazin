@@ -1,4 +1,12 @@
-import { Inter, Lora, Manrope, Montserrat, Open_Sans, Playfair_Display } from "next/font/google";
+import {
+  Inter,
+  Lora,
+  Manrope,
+  Montserrat,
+  Newsreader,
+  Open_Sans,
+  Playfair_Display,
+} from "next/font/google";
 
 /**
  * Fonturile permise în temă (lista din `FONT_FAMILIES`, packages/core/src/branding/tokens.ts).
@@ -8,7 +16,7 @@ import { Inter, Lora, Manrope, Montserrat, Open_Sans, Playfair_Display } from "n
  *
  * next/font cere obiecte literale (fără spread), de aceea opțiunile se repetă.
  * `latin-ext` e necesar pentru diacriticele românești ș și ț. `preload: false`: nu preîncărcăm
- * toate cele șase familii pe fiecare pagină; browserul descarcă doar fișierul familiei folosite.
+ * toate familiile pe fiecare pagină; browserul descarcă doar fișierul familiei folosite.
  */
 const inter = Inter({
   variable: "--font-inter",
@@ -47,7 +55,22 @@ const playfairDisplay = Playfair_Display({
   preload: false,
 });
 
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  preload: false,
+});
+
 /** Clasele care declară toate variabilele de font, puse pe <html>. */
-export const fontVariableClasses = [inter, manrope, montserrat, openSans, lora, playfairDisplay]
+export const fontVariableClasses = [
+  inter,
+  manrope,
+  montserrat,
+  openSans,
+  lora,
+  playfairDisplay,
+  newsreader,
+]
   .map((font) => font.variable)
   .join(" ");
