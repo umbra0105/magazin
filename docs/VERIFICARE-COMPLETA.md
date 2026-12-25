@@ -52,23 +52,23 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | FAZA 12 — LIVRARE ȘI AWB | 9 | 8 | 0 | 0 | 1 |
 | MINI-FAZA E2E-CURATARE-COMENZI — CURĂȚAREA COMENZILOR DIN TESTELE E2E | 0 | — | — | — | — |
 | FAZA 13 — FACTURARE ȘI E-FACTURA | 9 | 6 | 0 | 0 | 3 |
-| FAZA 14 — CONT CLIENT ȘI RETURURI | 10 | 9 | 0 | 0 | 0 (1 încă fără verdict) |
+| FAZA 14 — CONT CLIENT ȘI RETURURI | 10 | 10 | 0 | 0 | 0 |
 | MINI-FAZA STORNO-TOTAL — STORNARE TOTALĂ CORECTĂ | 3 | 3 | 0 | 0 | 0 |
 | Faza 14b — produse digitale | 8 | 8 | 0 | 0 | 0 |
-| Faza 14c — checkout digital | 8 | 7 | 0 | 0 | 0 (1 încă fără verdict) |
+| Faza 14c — checkout digital | 8 | 8 | 0 | 0 | 0 |
 | FAZA 15 — GRUPURI DE CLIENȚI, PREȚURI DE PARTENER ȘI NIR | 11 | 11 | 0 | 0 | 0 |
-| MINI-FAZA PRISMA-JOIN-TEMA — FILTRE, COȘ ȘI TEMA ADMINULUI | 4 | 3 | 0 | 0 | 0 (1 încă fără verdict) |
-| Faza 15b — puncte de loialitate | 14 | 10 | 0 | 0 | 0 (4 încă fără verdict) |
-| MINI-FAZA RIDICARE-INCASARE — RIDICARE ȘI ÎNCASARE LA GHIȘEU | 6 | 4 | 0 | 0 | 0 (2 încă fără verdict) |
-| Faza 15c — vouchere cadou | 13 | 11 | 0 | 0 | 0 (2 încă fără verdict) |
+| MINI-FAZA PRISMA-JOIN-TEMA — FILTRE, COȘ ȘI TEMA ADMINULUI | 4 | 4 | 0 | 0 | 0 |
+| Faza 15b — puncte de loialitate | 14 | 13 | 0 | 0 | 1 |
+| MINI-FAZA RIDICARE-INCASARE — RIDICARE ȘI ÎNCASARE LA GHIȘEU | 6 | 6 | 0 | 0 | 0 |
+| Faza 15c — vouchere cadou | 13 | 13 | 0 | 0 | 0 |
 | MINI-FAZA CARD-ADAUGA-IN-COS — BUTON DE COȘ PE CARDURI | 8 | 8 | 0 | 0 | 0 |
 | MINI-FAZA CI-INSTALARE-BROWSER — BROWSERUL DE TEST ÎN CI | 0 | — | — | — | — |
 | Faza 15d — imagini din descrieri | 3 | 3 | 0 | 0 | 0 |
-| FAZA 16A — PAGINI, HOMEPAGE DIN BLOCURI ȘI MENIURI | 13 | 11 | 0 | 0 | 0 (2 încă fără verdict) |
-| FAZA 16B — ȘABLOANE DE PAGINĂ, PREVIZUALIZAREA CIORNEI, BLOCURI SALVATE ȘI PRODUSE ALESE MANUAL | 13 | 12 | 0 | 0 | 0 (1 încă fără verdict) |
-| FAZA 16C — BLOG, FAQ, BANNERE, COLECȚII ȘI CONTACT | 15 | 13 | 0 | 0 | 0 (2 încă fără verdict) |
-| FAZA 16D — PAGINI LEGALE CU VERSIUNI, CONSIMȚĂMÂNT ȘI COOKIE-URI | 14 | 12 | 0 | 0 | 0 (2 încă fără verdict) |
-| MINI-FAZA UTILIZATORI-ROLURI — UTILIZATORI ȘI ROLURI ÎN ADMINISTRARE | 10 | 7 | 0 | 0 | 0 (3 încă fără verdict) |
+| FAZA 16A — PAGINI, HOMEPAGE DIN BLOCURI ȘI MENIURI | 13 | 13 | 0 | 0 | 0 |
+| FAZA 16B — ȘABLOANE DE PAGINĂ, PREVIZUALIZAREA CIORNEI, BLOCURI SALVATE ȘI PRODUSE ALESE MANUAL | 13 | 13 | 0 | 0 | 0 |
+| FAZA 16C — BLOG, FAQ, BANNERE, COLECȚII ȘI CONTACT | 15 | 15 | 0 | 0 | 0 |
+| FAZA 16D — PAGINI LEGALE CU VERSIUNI, CONSIMȚĂMÂNT ȘI COOKIE-URI | 14 | 14 | 0 | 0 | 0 |
+| MINI-FAZA UTILIZATORI-ROLURI — UTILIZATORI ȘI ROLURI ÎN ADMINISTRARE | 10 | 10 | 0 | 0 | 0 |
 | FAZA 17A — CUPOANE DE REDUCERE | 12 | 10 | 0 | 0 | 0 (2 încă fără verdict) |
 | FAZA 17B — RECENZII DE PRODUS | 13 | 12 | 0 | 0 | 0 (1 încă fără verdict) |
 | FAZA 17C — NEWSLETTER CU DUBLU OPT-IN ȘI COȘ ABANDONAT | 13 | 10 | 0 | 0 | 0 (3 încă fără verdict) |
@@ -94,7 +94,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | FAZA 21 — PACHETUL DE INSTALARE | 12 | 2 | 0 | 8 | 0 (2 încă fără verdict) |
 | Mini-faza ghid-instalare (din docs/VERIFICARI.md) | 8 | 1 | 0 | 7 | 0 |
 | Mini-faza alerta-copie (din docs/VERIFICARI.md) | 6 | 1 | 0 | 2 | 0 (3 încă fără verdict) |
-| **Total** | **559** | **427** | **1** | **36** | **10** (85 încă fără verdict) |
+| **Total** | **559** | **447** | **1** | **36** | **11** (64 încă fără verdict) |
 
 ## FAZA 1 — FUNDAȚIA PROIECTULUI
 
@@ -292,7 +292,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 4 | Comandă cu ridicare și ramburs. | **TRECUT** | test checkout-dto «Plătești în magazin la ridicare» E2E pickup-collect «checkout: «Vei primi X puncte» sub total, de la deschidere, schimbat de…» |
 | 5 ★ | «Comenzi» → «Oferte de plată» → «Ofertă nouă»; deschide linkul într-o fereastră privată;… | **TRECUT** | E2E orders-offers «oferta creată, deschisă din link într-o fereastră separată, plătită prin DEMO:…» E2E orders-offers «după conversie, din link se continuă plata ACEEAȘI comenzi (fără a doua…» |
 | 6 | Golește stocul unui produs din ofertă și redeschide linkul; în admin «Retrimite (link… | **TRECUT** | E2E orders-offers «stocul a dispărut între timp: nu se creează comandă, oferta devine «Învechită»» E2E orders-offers «retrimiterea dă un link nou, iar cel vechi nu mai merge» |
-| 7 | Plasează o comandă și privește clopoțelul și contoarele din meniu. | **TRECUT** | În aplicația de probă: la comandă nouă apare numărul pe «Comenzi» (scade la anulare) și pleacă emailul intern «Comandă nouă …» către destinatarii din «Setări» → «Email». Clopoțelul rămâne gol la o comandă obișnuită: el adună doar situațiile de rezolvat. |
+| 7 | Plasează o comandă și privește clopoțelul și contoarele din meniu. | **TRECUT** | În aplicația de probă: la comandă nouă apare numărul pe «Comenzi» (scade la anulare) și pleacă emailul intern «Comandă nouă …» către destinatarii din «Setări» → «Email». Clopoțelul rămâne gol la o comandă obișnuită: el adună doar situațiile de rezolvat. (la o cerere de retur apare «Cerere nouă de retur», probat.) |
 | 8 | «Comenzi» → «Șabloane email»: previzualizează, trimite test, modifică un text; pune… | **TRECUT** | În aplicația de probă: previzualizare, test primit în cutia de probă («[TEST] … »), variabila inexistentă refuzată, textul propriu cu {{numar}} salvat și revenit la implicit. |
 | 9 ★ | Export CSV de comenzi, deschis cu dublu-click în Excel. | **TRECUT** | Export din aplicația de probă (3 comenzi), deschis în Excel 16: coloane separate, diacritice corecte, fără preț de achiziție. |
 | 10 | Alerta de stoc SmartBill pe email: acoperită doar de teste automate. | **DEPĂȘIT** | SmartBill a fost înlocuit de Oblio: alerta pe email la nepotriviri e acoperită de testele sincronizării Oblio. |
@@ -338,7 +338,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 7 ★ | Șterge contul cu o comandă sau un retur deschis, apoi pe un cont fără nimic deschis. | **TRECUT** | E2E account «ștergerea e refuzată cât există comenzi nefinalizate (cu mesaj clar)» E2E account «ștergerea reușește pe un cont fără comenzi nefinalizate: contul se…» |
 | 8 ★ | Retur: comandă «Marchează ridicată», cerere din cont, aprobare, AWB, recepție,… | **TRECUT** | E2E account «aprobare, AWB manual, recepție, inspecție și rambursare pornită» E2E account «clientul vede AWB-ul de retur și starea; nu vede nota internă» |
 | 9 ★ | Retur respins; anulat; cantitate peste cea cumpărată; în afara termenului. | **TRECUT** | E2E account «returul nu se poate cere înainte de livrare» E2E account «cantitate peste cât a rămas: refuzată de server; apoi o cerere validă, cu…» E2E account «alt client nu vede comanda, returul sau factura clientului» |
-| 10 | «Comenzi» → «Retururi» → motive: filtru și CSV în Excel; verifică pe roluri. | — |  |
+| 10 | «Comenzi» → «Retururi» → motive: filtru și CSV în Excel; verifică pe roluri. | **TRECUT** | În aplicația de probă, cu un retur real: raportul de motive, filtrul pe stare, CSV deschis în Excel (4 coloane, diacritice corecte); rolul Depozit primește «Acces interzis» și CSV 403, iar fără cont 401. |
 
 ## MINI-FAZA STORNO-TOTAL — STORNARE TOTALĂ CORECTĂ
 
@@ -368,7 +368,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 1 ★ | Pagina unui produs digital. | **TRECUT** | E2E checkout-digital «oaspetele cu un produs digital: fără selector de cantitate, «Disponibil», e…» |
 | 2 ★ | Comandă ca vizitator un produs digital. | **TRECUT** | E2E checkout-digital «oaspetele cu un produs digital: fără selector de cantitate, «Disponibil», e…» E2E checkout-digital «contul cu emailul neverificat nu poate comanda produse digitale; poate cere…» |
 | 3 ★ | Coș 100% digital: pașii și metodele. | **TRECUT** | E2E checkout-digital «coș 100% digital cu transfer bancar: fără livrare, fără ramburs, bifa legală…» |
-| 4 ★ | Bifa «Solicit livrarea imediată…». | — |  |
+| 4 ★ | Bifa «Solicit livrarea imediată…». | **TRECUT** | În aplicația de probă (curs digital, client autentificat, 390 px): bifa e separată de Termeni, nebifată din start, fără ea comanda nu se plasează (mesaj în română), iar emailul de confirmare îi reia textul. Reparat pe loc: rezumatul «Facturare» pomenea livrarea. |
 | 5 ★ | Plată DEMO cu cardul; apoi una cu transfer și «Marchează plătit». | **TRECUT** | E2E checkout-digital «coș 100% digital cu transfer bancar: fără livrare, fără ramburs, bifa legală…» test checkout-digital-access «100% digital cu cardul» |
 | 6 ★ | Coș mixt cu ramburs. | **TRECUT** | E2E checkout-digital «coș mixt cu ramburs: pas de livrare și «la nivelul solului» pentru partea…» |
 | 7 | Comanda digitală în «Expediere în masă»; factura ei. | **TRECUT** | E2E checkout-digital «coș 100% digital cu transfer bancar: fără livrare, fără ramburs, bifa legală…» test invoice-digital «comandă doar digitală» |
@@ -396,25 +396,25 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | --- | --- | --- | --- |
 | 1 ★ | /categorie/…: filtrează după brand și după un atribut numeric, apoi după o opțiune din… | **TRECUT** | E2E storefront-catalog «formularul GET ajunge la adresa canonică, lista se îngustează, apar chip-uri…» E2E storefront-catalog «filtrul pe opțiuni de atribut (listă) îngustează lista în build-ul de producție» |
 | 2 ★ | Adaugă în coș ca vizitator, apoi autentifică-te. | **TRECUT** | E2E cart «coșul de oaspete se mută în coșul contului; cookie-ul dispare, insigna arată…» |
-| 3 ★ | Comandă cu două variante ale aceluiași produs. | — |  |
+| 3 ★ | Comandă cu două variante ale aceluiași produs. | **TRECUT** | În aplicația de probă: comandă ramburs cu ambele variante ale aceluiași produs (E2E-000007): «angajat» crește cu 1 la amândouă. |
 | 4 | Windows în mod întunecat, admin pe «Luminos»; deconectează-te și intră iar; apoi… | **TRECUT** | E2E admin-theme ««Întunecat» salvat: adminul e întunecat de la prima afișare, deși sistemul e…» E2E admin-theme «fără alegere salvată: meniul evidențiază «Sistem», iar adminul urmează…» E2E admin-theme ««Întunecat» salvat: adminul e întunecat și meniul evidențiază «Întunecat»,…» Modul întunecat al sistemului e emulat de browser. |
 
 ## Faza 15b — puncte de loialitate
 
 | Punct | Ce se verifică | Verdict | Cum / ce lipsește |
 | --- | --- | --- | --- |
-| 1 ★ | «Setări» → «Puncte de loialitate»: activează «Reducere pe factură» și bifa «Cere… | — |  |
+| 1 ★ | «Setări» → «Puncte de loialitate»: activează «Reducere pe factură» și bifa «Cere… | **DEPĂȘIT** | Nu există o bifă de confirmare: e un avertisment («Cere confirmarea contabilului…»), iar în pachet tratamentul TVA e gol, caz în care punctele nu se pot folosi (test loyalty-settings «folosirea punctelor cere și»). |
 | 2 | Ca vizitator, pe un produs. | **TRECUT** | E2E loyalty «pagina produsului: oaspetele e invitat să-și facă cont, clientul vede punctele…» |
 | 3 ★ | Client Standard cumpără de cel puțin 300 lei cu card DEMO, ridicare; admin «Marchează… | **TRECUT** | E2E loyalty «comanda livrată (ridicată) apare în cont cu punctele în așteptare și data» |
-| 4 ★ | npm.cmd run dev:loyalty -- --zile=15. | — |  |
+| 4 ★ | npm.cmd run dev:loyalty -- --zile=15. | **TRECUT** | test loyalty-checkout «jobul nu acordă înainte de termen»; comanda `dev:loyalty -- --zile=15` rulată pe baza de probă. |
 | 5 ★ | «Clienți» → «Puncte»: ajustează cu 500, cu motiv; clientul deschide /cont/puncte. | **TRECUT** | E2E loyalty «admin: ajustarea cere motiv; apare în istoric și în contul clientului, fără…» |
 | 6 ★ | La checkout folosește puncte la maximum, cu ridicare. | **TRECUT** | E2E loyalty «checkout: cursorul merge până la maxim, reducerea e o linie separată, cardul…» test loyalty-checkout «minimul în bani» |
 | 7 ★ | Anulează comanda; fă un retur parțial pe alta. | **TRECUT** | E2E loyalty «anularea unei comenzi cu puncte le întoarce în cont» test loyalty-returns «retur parțial, apoi restul» |
 | 8 ★ | Client Fidel și client Partener. | **TRECUT** | E2E loyalty «pagina produsului: oaspetele e invitat să-și facă cont, clientul vede punctele…» E2E loyalty «Partenerul nu primește promisiuni de puncte în checkout» |
 | 9 | Pragul de transport gratuit cu puncte; limita de ramburs 500 (apoi pune înapoi). | **TRECUT** | test loyalty-checkout «limita de ramburs se compară cu suma încasată DUPĂ puncte» test loyalty-checkout «transport gratuit se calculează ÎNAINTE de puncte» |
 | 10 | Pune tratamentul TVA pe «Nestabilit», apoi înapoi. | **TRECUT** | E2E loyalty «fără tratament TVA stabilit nu există cursor și nici nota din coș» |
-| 11 | «Clienți» → «Datorie în puncte», CSV în Excel. | — |  |
-| 12 | npm.cmd run dev:loyalty -- --zile=340 (ireversibil: mută datele punctelor). | — |  |
+| 11 | «Clienți» → «Datorie în puncte», CSV în Excel. | **TRECUT** | Din aplicația de probă: CSV-ul datoriei în puncte, deschis în Excel 16 (coloane separate, «Luna expirării», rândul «În așteptare», diacritice corecte). |
+| 12 | npm.cmd run dev:loyalty -- --zile=340 (ireversibil: mută datele punctelor). | **TRECUT** | test loyalty-jobs «pleacă pentru lotul care expiră»; comanda `dev:loyalty -- --zile=340` rulată pe baza de probă. |
 | 13 ★ | Client deschide /admin/clienti/puncte; apoi npm.cmd run dev:flag -- loyalty off. | **TRECUT** | E2E loyalty «permisiuni: Depozit nu vede nimic, Contabilul vede fără ajustare și descarcă…» E2E loyalty «flag-ul oprit ascunde meniul, rutele și mesajele din vitrină» |
 | 14 ★ | Trei comenzi fără puncte. | **TRECUT** | E2E checkout «de la coș la confirmare, cu totaluri corecte, comandă confirmată, stoc…» E2E checkout «date bancare fictive, termen de rezervare, comandă în așteptare, fără taxă de…» |
 
@@ -425,8 +425,8 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 1 ★ | Comandă ramburs cu ridicare, cu puncte folosite (clientul A are 100 de puncte puse de… | **TRECUT** | E2E pickup-collect «checkout: «Vei primi X puncte» sub total, de la deschidere, schimbat de…» |
 | 2 ★ | În «Expediere»: «Marchează ridicată și încasată». | **TRECUT** | E2E pickup-collect «admin: «Marchează ridicată și încasată» în Expediere; comanda plătită și…» |
 | 3 ★ | Cu o sumă diferită de total. | **TRECUT** | E2E pickup-collect «o sumă diferită, cu bifă: se înregistrează și comanda cere atenție» |
-| 4 | Panoul «Retururi» al aceleiași comenzi. | — |  |
-| 5 ★ | Exportul de date al clientului; un retur al comenzii; rambursare manuală din clopoțel. | — |  |
+| 4 | Panoul «Retururi» al aceleiași comenzi. | **TRECUT** | E2E pickup-collect «admin: «Marchează ridicată și încasată» în Expediere; comanda plătită și…»: după «Marchează ridicată și încasată», panoul «Retururi» nu are niciun buton. |
+| 5 ★ | Exportul de date al clientului; un retur al comenzii; rambursare manuală din clopoțel. | **TRECUT** | E2E pickup-collect «admin: «Marchează ridicată și încasată» în Expediere; comanda plătită și…» (exportul are punctele, fără motive interne) și E2E pickup-collect «rambursarea returului: adminul vede înainte câte puncte se întorc» («Se întorc 100 de puncte clientului»). |
 | 6 | Card cu ridicare ca vizitator: «Marchează ridicată»; ramburs prin curier: «Comenzi» →… | **TRECUT** | E2E pickup-collect «client fără cont: mesajul de cont sub total; Depozitul nu poate încasa la…» E2E shipping «rambursul: comanda apare la reconciliere și se încasează cu suma, referința și…» test cod-pickup-collect «fără puncte în așteptare și fără acordare» |
 
 ## Faza 15c — vouchere cadou
@@ -444,8 +444,8 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 9 | «Retragere în 14 zile» pe un voucher nefolosit. | **TRECUT** | test voucher-purchase «retragerea unui voucher cumpărat singur» test voucher-purchase «după 14 zile e refuzată» |
 | 10 ★ | «Clienți» → «Vouchere cadou»: cod mascat, «Arată codul», «Scade din sold» (motiv… | **TRECUT** | E2E vouchers «adminul vede codul mascat, îl dezvăluie și anulează voucherul; apoi codul nu…» |
 | 11 ★ | Cu un cont fără drept, /admin/clienti/vouchere. | **TRECUT** | E2E vouchers «fără permisiune: depozitul nu vede meniul, ecranele sau exportul» |
-| 12 | npm.cmd run dev:voucher -- --zile=340 (schimbă toate voucherele, ireversibil), apoi --… | — |  |
-| 13 | «Clienți» → «Datorie în vouchere», CSV în Excel; apoi npm.cmd run dev:flag -- vouchers… | — |  |
+| 12 | npm.cmd run dev:voucher -- --zile=340 (schimbă toate voucherele, ireversibil), apoi --… | **TRECUT** | test voucher-purchase «avertizarea pleacă o singură dată» și test voucher-purchase «jobul de expirare»; `dev:voucher` cu 340, 0 și 30 de zile rulat pe baza de probă. |
+| 13 | «Clienți» → «Datorie în vouchere», CSV în Excel; apoi npm.cmd run dev:flag -- vouchers… | **TRECUT** | Din aplicația de probă: CSV-ul datoriei în vouchere deschis în Excel 16; funcția oprită ascunde ecranele (E2E vouchers «raportul de datorie se descarcă pentru Excel; funcția oprită ascunde ecranele…»). |
 
 ## MINI-FAZA CARD-ADAUGA-IN-COS — BUTON DE COȘ PE CARDURI
 
@@ -472,7 +472,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 
 | Punct | Ce se verifică | Verdict | Cum / ce lipsește |
 | --- | --- | --- | --- |
-| 1 | Deschide http://localhost:3000 într-o fereastră privată. | — |  |
+| 1 | Deschide http://localhost:3000 într-o fereastră privată. | **TRECUT** | În aplicația de probă: titlul mare, banda de beneficii, categorii, produse recomandate, mărci; în subsol nu există «Informații», doar cele două legături legale și «Setările cookie-urilor» (apărute în Faza 17d). |
 | 2 ★ | În fereastra obișnuită, conectat ca proprietar: meniul din stânga «Conținut» → «Pagini»… | **TRECUT** | E2E content «ciorna modificată nu schimbă pagina publică; «noindex» publicat scoate pagina…» |
 | 3 | Apasă «Publică». | **TRECUT** | E2E content «pagină nouă cu două blocuri: adresa rezervată e refuzată, ciorna nu se vede,…» |
 | 4 | Meniul «Media» → «Alege fișiere» → local-data\foto-hero\piscina-exterior.webp, așteaptă… | **TRECUT** | E2E content «pagina de start: imaginea din Media apare după publicare și fișierul nu se mai…» |
@@ -482,7 +482,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 8 | «Conținut» → «Meniuri», la «Subsol: Informații» → «Adaugă element», «Tip de legătură»… | **TRECUT** | E2E content «meniurile: legătura periculoasă e refuzată; pagina adăugată în subsol și…» |
 | 9 | «Pagină nouă» cu «Adresă» cos → «Creează ciorna». | **TRECUT** | E2E content «pagină nouă cu două blocuri: adresa rezervată e refuzată, ciorna nu se vede,…» |
 | 10 ★ | «Media» → deschide fotografia → «Șterge…» → «Șterge definitiv». | **TRECUT** | E2E content «pagina de start: imaginea din Media apare după publicare și fișierul nu se mai…» |
-| 11 | Deschide http://localhost:3000/sitemap.xml (Ctrl+F5). | — |  |
+| 11 | Deschide http://localhost:3000/sitemap.xml (Ctrl+F5). | **TRECUT** | Pagina «Despre noi» creată și publicată: /despre-noi răspunde și apare în sitemap.xml. |
 | 12 ★ | În «Despre noi» apasă «Retrage din publicare» și confirmă. | **TRECUT** | E2E content «retragerea: 404 imediat, pagina pleacă din sitemap și din subsol, iar…» |
 | 13 ★ | Într-o altă fereastră privată creează un cont nou de client la /inregistrare, apoi… | **TRECUT** | E2E content «fără drept de conținut (Manager), ecranele sunt refuzate; din «Conținut» are…» E2E admin «clientul fără roluri nu intră în admin» |
 
@@ -501,7 +501,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 9 ★ | Încarcă o fotografie nouă în «Media». Pe o pagină adaugă «Text cu imagine», alege… | **TRECUT** | E2E content «un fișier dintr-un bloc salvat nu se poate șterge din Media; după ștergerea…» |
 | 10 | Pe «Despre noi» adaugă blocul «Produse», «Sursa produselor» → «Alese manual», caută un… | **TRECUT** | E2E content «produse alese manual: apar în ordinea aleasă, iar un produs retras dispare din…» |
 | 11 ★ | Trece unul dintre ele în ciornă din «Catalog» → «Produse», apoi reîncarcă pagina publică. | **TRECUT** | E2E content «produse alese manual: apar în ordinea aleasă, iar un produs retras dispare din…» |
-| 12 | Îngustează fereastra cât un telefon și deschide «Blocuri salvate», «Pagină nouă» și… | — |  |
+| 12 | Îngustează fereastra cât un telefon și deschide «Blocuri salvate», «Pagină nouă» și… | **TRECUT** | La 390 px: «Blocuri salvate», «Pagină nouă» și editorul unei pagini, fără derulare laterală; pe cardul blocului salvat ștergerea stă în dreapta-sus (captură privită). |
 | 13 ★ | Într-o fereastră privată, conectat cu un cont de client obișnuit, deschide… | **TRECUT** | E2E content ««Previzualizează ciorna»: doar cu sesiune și drept, neindexată, fără cache,…» E2E users-roles «un client obișnuit nu ajunge la utilizatori și roluri» |
 
 ## FAZA 16C — BLOG, FAQ, BANNERE, COLECȚII ȘI CONTACT
@@ -521,8 +521,8 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 11 | Deschide un mesaj, «Marchează rezolvat», apoi «Mută la spam». Trimite două mesaje de pe… | **TRECUT** | test contact «acestui email» test contact «stările: rezolvatul» |
 | 12 | «Setări» → «Firmă»: completează telefonul, adresa și «Programul de contact», pune… | **TRECUT** | E2E content16c «programul și durata păstrării din «Setări» → «Firmă» ajung pe pagina de contact» |
 | 13 | Dacă ai destinatari interni și SMTP configurate («Setări» → «Email», în dezvoltare… | **TRECUT** | test contact «pune în coadă un email intern» |
-| 14 | Îngustează fereastra cât un telefon și deschide «Bannere», «Blog», «Întrebări… | — |  |
-| 15 | «Catalog» → «Produse» → un produs → «Variante» → «Editează varianta …»: la «Greutate… | — |  |
+| 14 | Îngustează fereastra cât un telefon și deschide «Bannere», «Blog», «Întrebări… | **TRECUT** | La 390 px: Bannere, Blog, Întrebări frecvente (după pornirea funcției), Mesaje, /blog, /intrebari-frecvente, /contact: fără derulare laterală. |
+| 15 | «Catalog» → «Produse» → un produs → «Variante» → «Editează varianta …»: la «Greutate… | **TRECUT** | În aplicația de probă: 1500 rămâne după redeschidere; «1500,5» dă eroare la câmp și nu se salvează; câmpul gol se salvează fără greutate. |
 
 ## FAZA 16D — PAGINI LEGALE CU VERSIUNI, CONSIMȚĂMÂNT ȘI COOKIE-URI
 
@@ -539,9 +539,9 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 9 | Într-o ciornă lasă un loc «[de completat: …]», revizuiește și încearcă să publici. | **TRECUT** | E2E legal «proprietarul: fără revizuire nu se publică, cu loc necompletat se refuză, apoi…» test legal-concurrency «salvarea șterge revizuirea» |
 | 10 | Pe o ciornă apasă «Previzualizează», apoi copiază adresa filei noi într-o fereastră… | **TRECUT** | E2E legal «editorul de conținut nu ajunge la paginile legale și nici la previzualizarea lor» |
 | 11 | Deschide /anpc-sal-sol înainte să publici pagina, apoi /sitemap.xml. | **TRECUT** | E2E legal «cookie-uri și retur, publicate din admin: subsol, banner, sitemap; formularul…» |
-| 12 | După publicarea politicii de confidențialitate: deschide /contact și un produs epuizat. | — |  |
+| 12 | După publicarea politicii de confidențialitate: deschide /contact și un produs epuizat. | **TRECUT** | După publicarea politicii de confidențialitate: legătura apare sub bifa de la contact și la «Anunță-mă când revine». |
 | 13 | «Setări» → «Firmă»: schimbă telefonul și salvează; deschide «Pagini legale» → o pagină… | **TRECUT** | test legal-generator «spune ce date s-au schimbat de la generare» |
-| 14 | Deschide pe rând «Pagini legale», o pagină cu ciornă și dialogul de publicare pe o… | — |  |
+| 14 | Deschide pe rând «Pagini legale», o pagină cu ciornă și dialogul de publicare pe o… | **TRECUT** | La 390 px, temă deschisă și închisă (capturi privite): «Pagini legale», ciorna și dialogul de publicare fără derulare laterală, butoane de 44 px. |
 
 ## MINI-FAZA UTILIZATORI-ROLURI — UTILIZATORI ȘI ROLURI ÎN ADMINISTRARE
 
@@ -549,14 +549,14 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | --- | --- | --- | --- |
 | 1 ★ | «Setări» → «Utilizatori» → «Invită»: emailul depozit-proba@exemplu.test, rolul… | **TRECUT** | E2E users-roles «Owner invită un email, destinatarul își face contul și vede doar ce permite…» |
 | 2 ★ | Deschide a doua oară același link din email. | **TRECUT** | E2E users-roles «Owner invită un email, destinatarul își face contul și vede doar ce permite…» |
-| 3 ★ | Invită admin-proba@exemplu.test cu rolul «Admin», creează-i contul și conectează-te cu… | — |  |
+| 3 ★ | Invită admin-proba@exemplu.test cu rolul «Admin», creează-i contul și conectează-te cu… | **TRECUT** | În aplicația de probă: Admin invitat și conectat: pe rândurile proprietarilor și pe al lui nu e niciun buton; «Owner» lipsește la «Schimbă rolurile» și la «Invită». |
 | 4 ★ | Lasă contul de Depozit conectat într-o fereastră privată. În fereastra proprietarului:… | **TRECUT** | E2E users-roles «accesul retras taie sesiunea deschisă în altă fereastră» |
 | 5 ★ | Invită manager-proba@exemplu.test cu rolul «Manager», creează contul, conectează-te →… | **TRECUT** | E2E media «Manager: încarcă și editează, dar nu are «Șterge» și nu poate șterge nici…» |
 | 6 | Ca proprietar: «Setări» → «Roluri» → «Rol nou»: nume «Sezonier», bifează «Vede… | **TRECUT** | E2E users-roles «un Admin își face un rol propriu doar cu permisiunile care se pot da» |
 | 7 | «Invită» un email și apoi, în «Invitații în așteptare», «Retrimite». | **TRECUT** | test invitation-service «retrimiterea anulează tokenul vechi» test invitation-service «folosit, revocat, expirat» |
 | 8 | «Invită» cu emailul unui client care are deja cont. | **TRECUT** | test invitation-service «un email care are deja cont» |
-| 9 | «Comenzi» → «Șabloane email» → «Invitație în administrare». | — |  |
-| 10 | Pe telefon (sau o fereastră îngustă) deschide «Utilizatori» și «Roluri». | — |  |
+| 9 | «Comenzi» → «Șabloane email» → «Invitație în administrare». | **TRECUT** | «Invitație în administrare» are previzualizare, fără câmpuri de text, cu explicația că textul e fix. |
+| 10 | Pe telefon (sau o fereastră îngustă) deschide «Utilizatori» și «Roluri». | **TRECUT** | «Utilizatori» și «Roluri» la 390 px (capturi privite): fără derulare laterală, butoane de 44 px. |
 
 ## FAZA 17A — CUPOANE DE REDUCERE
 
