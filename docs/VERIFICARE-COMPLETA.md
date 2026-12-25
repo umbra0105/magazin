@@ -69,19 +69,19 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | FAZA 16C — BLOG, FAQ, BANNERE, COLECȚII ȘI CONTACT | 15 | 15 | 0 | 0 | 0 |
 | FAZA 16D — PAGINI LEGALE CU VERSIUNI, CONSIMȚĂMÂNT ȘI COOKIE-URI | 14 | 14 | 0 | 0 | 0 |
 | MINI-FAZA UTILIZATORI-ROLURI — UTILIZATORI ȘI ROLURI ÎN ADMINISTRARE | 10 | 10 | 0 | 0 | 0 |
-| FAZA 17A — CUPOANE DE REDUCERE | 12 | 10 | 0 | 0 | 0 (2 încă fără verdict) |
+| FAZA 17A — CUPOANE DE REDUCERE | 12 | 12 | 0 | 0 | 0 |
 | FAZA 17B — RECENZII DE PRODUS | 13 | 12 | 0 | 0 | 0 (1 încă fără verdict) |
-| FAZA 17C — NEWSLETTER CU DUBLU OPT-IN ȘI COȘ ABANDONAT | 13 | 10 | 0 | 0 | 0 (3 încă fără verdict) |
-| FAZA 17D — SEO ȘI MARKETING: FEED GOOGLE MERCHANT, GA4, DATE STRUCTURATE ȘI AUDIT SEO | 16 | 13 | 0 | 0 | 0 (3 încă fără verdict) |
+| FAZA 17C — NEWSLETTER CU DUBLU OPT-IN ȘI COȘ ABANDONAT | 13 | 13 | 0 | 0 | 0 |
+| FAZA 17D — SEO ȘI MARKETING: FEED GOOGLE MERCHANT, GA4, DATE STRUCTURATE ȘI AUDIT SEO | 16 | 16 | 0 | 0 | 0 |
 | MINI-FAZA CI-MEMORIE — BUILD-UL DIN CI NU MAI RĂMÂNE FĂRĂ MEMORIE | 3 | 3 | 0 | 0 | 0 |
 | MINI-FAZA CURIERI — REFUZUL CURIERULUI SE RECUNOAȘTE DUPĂ COD, NU DUPĂ CLASĂ | 6 | 5 | 0 | 0 | 1 |
 | FAZA 18A — SECURITATE: ANTETE, ECRANUL «SECURITATE», PERMISIUNE SEPARATĂ | 10 | 9 | 0 | 0 | 0 (1 încă fără verdict) |
 | FAZA 18B — PACHETUL DE PRODUCȚIE (DOCKER, PROXY, SCRIPTURI) | 17 | 3 | 0 | 0 | 0 (14 încă fără verdict) |
 | FAZA 18C — ASISTENTUL DE INSTALARE /INSTALL | 8 | 8 | 0 | 0 | 0 |
-| FAZA 18D — CHECKLIST DE PRIMI PAȘI, AUDIT DE NEUTRALITATE ȘI VERIFICAREA CSV | 16 | 12 | 0 | 1 | 0 (3 încă fără verdict) |
+| FAZA 18D — CHECKLIST DE PRIMI PAȘI, AUDIT DE NEUTRALITATE ȘI VERIFICAREA CSV | 16 | 14 | 0 | 1 | 0 (1 încă fără verdict) |
 | FAZA 19 — ACTUALIZĂRI | 6 | 3 | 0 | 0 | 0 (3 încă fără verdict) |
 | MINI-FAZA CORECTIE-19 — CORECȚII LA SCRIPTURILE DE ACTUALIZARE | 0 | — | — | — | — |
-| FAZA 20A — PANOU CU INDICATORI, RAPOARTE, EXPORT, RAPOARTE PROGRAMATE ȘI COLETE ÎNTÂRZIATE | 12 | 9 | 0 | 1 | 0 (2 încă fără verdict) |
+| FAZA 20A — PANOU CU INDICATORI, RAPOARTE, EXPORT, RAPOARTE PROGRAMATE ȘI COLETE ÎNTÂRZIATE | 12 | 10 | 0 | 1 | 0 (1 încă fără verdict) |
 | FAZA 20B — PERFORMANȚĂ ȘI HARDENING | 10 | 9 | 0 | 1 | 0 |
 | MINI-FAZA ACTUALIZARE-NEXT — NEXT 15.5.28 → 15.5.31 | 8 | 4 | 0 | 1 | 0 (3 încă fără verdict) |
 | MINI-FAZA CI-LIMITA-INTEGRARE — LIMITA DE TIMP A TESTELOR DE INTEGRARE | 0 | — | — | — | — |
@@ -89,12 +89,12 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | MINI-FAZA REGISTRU-VERIFICARI — ACEST DOCUMENT | 0 | — | — | — | — |
 | Faza 22 — testare finală | 0 | — | — | — | — |
 | MINI-FAZA WOOT — WOOTPRO SINGURUL CURIER INTEGRAT | 8 | 1 | 0 | 6 | 0 (1 încă fără verdict) |
-| MINI-FAZA OBLIO — FACTURI, STORNO ȘI STOC PRIN OBLIO | 19 | 9 | 0 | 5 | 0 (5 încă fără verdict) |
+| MINI-FAZA OBLIO — FACTURI, STORNO ȘI STOC PRIN OBLIO | 19 | 10 | 0 | 5 | 0 (4 încă fără verdict) |
 | Faza 22 — reparațiile | 30 | 15 | 0 | 2 | 1 (12 încă fără verdict) |
 | FAZA 21 — PACHETUL DE INSTALARE | 12 | 2 | 0 | 8 | 0 (2 încă fără verdict) |
 | Mini-faza ghid-instalare (din docs/VERIFICARI.md) | 8 | 1 | 0 | 7 | 0 |
 | Mini-faza alerta-copie (din docs/VERIFICARI.md) | 6 | 1 | 0 | 2 | 0 (3 încă fără verdict) |
-| **Total** | **559** | **447** | **1** | **36** | **11** (64 încă fără verdict) |
+| **Total** | **559** | **459** | **1** | **36** | **11** (52 încă fără verdict) |
 
 ## FAZA 1 — FUNDAȚIA PROIECTULUI
 
@@ -569,10 +569,10 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 5 ★ | Ca un client cu cont, comandă 2 bucăți dintr-un produs, cu cuponul PROBA10, prin… | **TRECUT** | E2E discounts «retur parțial: se rambursează ce s-a plătit pentru bucata returnată» |
 | 6 | «Cupon nou» cu «Tipul reducerii» «Transport gratuit». La comandă, cu un produs obișnuit… | **TRECUT** | E2E discounts «transport gratuit: acoperă un produs standard, nu și transportul paletizat» |
 | 7 | La un cupon bifează «Nu se aplică grupurilor care au deja preț redus sau de partener» și… | **TRECUT** | E2E discounts «partener: un cupon care nu se cumulează cu prețul de grup îl refuză, cu motiv» |
-| 8 | «Reduceri» → «Generează coduri»: nume «Lot de probă», prefix PROBA, «Număr de coduri» 5,… | — |  |
+| 8 | «Reduceri» → «Generează coduri»: nume «Lot de probă», prefix PROBA, «Număr de coduri» 5,… | **TRECUT** | În aplicația de probă: lot «PROBA» de 5 coduri, CSV deschis în Excel 16 (5 coloane, «Valabil până la» corect). |
 | 9 | Cu facturarea de probă pornită, emite factura unei comenzi cu cupon. | **TRECUT** | test return-coupon «are pe fiecare produs rândul de reducere» test coupon «cu cupon și puncte» Factură DEMO. |
 | 10 | Intră cu un cont de Depozit. | **TRECUT** | E2E discounts «un cont fără drept pe reduceri nu ajunge la ecrane și nici la fișier» |
-| 11 | Pe telefon (sau o fereastră îngustă) deschide coșul cu cupon, finalizarea comenzii și… | — |  |
+| 11 | Pe telefon (sau o fereastră îngustă) deschide coșul cu cupon, finalizarea comenzii și… | **TRECUT** | La 390 px, cu un cupon aplicat: coș, finalizare și «Reduceri» fără derulare laterală (capturi privite). |
 | 12 | La un cupon bifează «Doar la prima comandă a clientului». Într-o fereastră privată, pune… | **TRECUT** | test cart-discount «doar prima comandă» |
 
 ## FAZA 17B — RECENZII DE PRODUS
@@ -604,12 +604,12 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 5 ★ | Coș abandonat. Pornește funcțiile (vezi «Pornire»). În administrare: «Marketing» → «Coș… | **TRECUT** | E2E abandoned-cart «clientul cu acord și coș lăsat primește pasul 1; ceilalți nu primesc nimic» E2E abandoned-cart «admin: «Coș abandonat» arată cifrele (doar numere) și setările; drepturile se…» E2E abandoned-cart «dezabonarea din mementou oprește marketingul și retrage acordul din cont» |
 | 6 | Cu un cont cu rol de Depozit: | **TRECUT** | E2E newsletter «drepturi: un cont fără marketing.read nu vede «Abonați» în meniu și adresa dă…» E2E abandoned-cart «admin: «Coș abandonat» arată cifrele (doar numere) și setările; drepturile se…» |
 | 7 | La comandă (pasul «Plată»), | **TRECUT** | E2E newsletter «checkout: bifa «oferte și noutăți» există, e NEPREBIFATĂ și poartă textul…» test checkout-optin «cu email de confirmare (dublu opt-in)» |
-| 8 | În «Abonați»: «Descarcă lista (CSV): toți», apoi deschide fișierul cu dublu-click în… | — |  |
+| 8 | În «Abonați»: «Descarcă lista (CSV): toți», apoi deschide fișierul cu dublu-click în… | **TRECUT** | CSV-ul abonaților deschis în Excel 16: Email, Stare, Sursă, Acord dat la, Confirmat la, Dezabonat la, separate și cu diacritice corecte. |
 | 9 | În «Abonați», la un abonat: «Dezabonează» (cu confirmare) | **TRECUT** | test marketing-admin «dezabonează (idempotent)» test marketing-admin «șterge definitiv» test marketing-admin «căutare după adresă» |
 | 10 | Oprește funcția: npm.cmd run dev:flag -- newsletter off. | **TRECUT** | E2E newsletter «cu flag-ul oprit dispare tot ce ține de înscriere, dar linkul de dezabonare…» E2E abandoned-cart «cu flag-ul oprit, ecranul dispare din meniu și adresa dă 404» |
 | 11 | În cont, «Date personale»: debifează «Vreau să primesc pe email oferte, noutăți…». | **TRECUT** | E2E abandoned-cart «bifa din cont: textul acordului e cel salvat; bifat apoi debifat, abonatul…» test marketing-privacy «starea abonării» |
-| 12 | În «Marketing» → «Abonați» → «Setări newsletter»: schimbă reducerea de bun venit (de… | — |  |
-| 13 | Pe pagina de dezabonare de la cererile de recenzie (din emailul unei cereri de recenzie,… | — |  |
+| 12 | În «Marketing» → «Abonați» → «Setări newsletter»: schimbă reducerea de bun venit (de… | **TRECUT** | În aplicația de probă: cu 1500 emailul de bun venit arată 15%; cu cuponul de bun venit debifat nu mai vine niciun cupon. |
+| 13 | Pe pagina de dezabonare de la cererile de recenzie (din emailul unei cereri de recenzie,… | **TRECUT** | Pagina de dezabonare de la cererile de recenzie arată explicația despre oferte și mementouri, cu legătura «Date personale» (deschisă în aplicația de probă). |
 
 ## FAZA 17D — SEO ȘI MARKETING: FEED GOOGLE MERCHANT, GA4, DATE STRUCTURATE ȘI AUDIT SEO
 
@@ -622,12 +622,12 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 5 ★ | Audit SEO. Creează un produs nou (sau alege unul) și lasă gol câmpul «Descriere SEO». În… | **TRECUT** | E2E seo-feed-analytics ««Audit SEO» listează un produs creat în test fără descriere SEO, doar citire» |
 | 6 | Feed oprit. Oprește funcția: npm.cmd run dev:flag -- merchantFeed off. | **TRECUT** | E2E seo-feed-analytics «cu flag-ul oprit, feed-ul și ecranul dau 404» |
 | 7 | Categorii Google. «Feed Merchant» → «Categorii Google»: la o categorie scrie 632 (sau o… | **TRECUT** | E2E seo-feed-analytics «corespondența categoriei cu categoria Google ajunge în feed» |
-| 8 | Setări feed. «Feed Merchant» → «Setări feed»: schimbă plafonul (în lei) și «Feed-ul se… | — |  |
+| 8 | Setări feed. «Feed Merchant» → «Setări feed»: schimbă plafonul (în lei) și «Feed-ul se… | **TRECUT** | În aplicația de probă: «Setările au fost salvate.»; cu plafonul 100 lei feed-ul rămâne gol după «Regenerează acum», cu 50.000 revine produsul. Produsele digitale: test feed-reader «digital: exclus implicit». |
 | 9 | O singură comandă = un purchase. Cu ID-ul de probă pus și cookie-urile acceptate,… | **TRECUT** | E2E seo-feed-analytics «o comandă plasată trimite UN purchase, cu numărul comenzii, fără date…» |
 | 10 | Nimic în administrare. Cu cookie-urile acceptate, deschide orice pagină din… | **TRECUT** | E2E seo-feed-analytics «GA4: în administrare nu se încarcă nimic, nici cu acordul dat» |
 | 11 | ID invalid. În «Analytics» scrie UA-12345-1 și apasă «Salvează». | **TRECUT** | E2E seo-feed-analytics «admin: ID-ul de măsurare se validează cu mesaj propriu și se salvează» |
-| 12 | Politica de cookie-uri. În «Conținut» → «Pagini legale» → «Politica de cookie-uri» apasă… | — |  |
-| 13 | Sitemap și robots. http://localhost:3000/sitemap.xml: | — |  |
+| 12 | Politica de cookie-uri. În «Conținut» → «Pagini legale» → «Politica de cookie-uri» apasă… | **TRECUT** | Ciorna generată în aplicația de probă (captură privită): _ga și _ga_* la «Statistici și marketing», 730 de zile; la «strict necesare» doar cookie-urile magazinului. |
+| 13 | Sitemap și robots. http://localhost:3000/sitemap.xml: | **TRECUT** | În aplicația de probă: sitemap cu cele 14 produse active (nu cele 12 ciorne), fără priority; robots.txt cu cele trei Disallow și fără /feed. |
 | 14 | Permisiuni. Cu un cont cu rol de Depozit: | **TRECUT** | E2E seo-feed-analytics «un cont fără marketing.read nu vede «Feed Merchant», «Analytics» și «Audit…» |
 | 15 | Link rupt în audit. Adaugă în «Conținut» → «Meniuri» un element către un produs, apoi… | **TRECUT** | test seo-audit «ținta ascunsă» |
 | 16 | Fără cod de bare. «Feed Merchant» → «Stare»: | **TRECUT** | E2E seo-feed-analytics «fără EAN produsul rămâne în feed cu identifier_exists=no, iar «Avertizări» îl…» |
@@ -719,8 +719,8 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 12 ★ | «Ascunde lista». (Pe instalarea de probă, nu pe ecom, fiindcă nu se poate reafișa din… | **TRECUT** | E2E onboarding «Owner: «Ascunde lista» cere confirmare, apoi cardul dispare pentru toți, cu…» |
 | 13 | Separatorul de listă al PC-ului e «;» ((Get-Culture).TextInfo.ListSeparator scrie ;). | **NU SE POATE DE PE PC** | Separatorul de listă al acestui PC este «,», nu «;»; nu schimb setările Windows. |
 | 14 | Sonda fără parametri: | **TRECUT** | Rulat: `excel-csv-probe.ps1` în Excel 16 → linia V4 «MERGE (diacritice corecte, 3 coloane)». |
-| 15 | Sonda pe șablon și pe export: | — |  |
-| 16 ★ | Dublu-click în Excel pe șablon și pe export: | — |  |
+| 15 | Sonda pe șablon și pe export: | **TRECUT** | Sonda rulată pe șablonul CSV și pe exportul de produse descărcate din aplicație: amândouă «OK». |
+| 16 ★ | Dublu-click în Excel pe șablon și pe export: | **TRECUT** | Șablonul și exportul deschise în Excel 16 prin sondă (aceeași deschidere ca dublu-clickul): coloane separate, «Adresă», «Preț» corecte. |
 
 ## FAZA 19 — ACTUALIZĂRI
 
@@ -740,7 +740,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 1 ★ | Panoul arată indicatorii reali, cu variație și grafic. Autentificat ca Owner, pe dev… | **TRECUT** | E2E dashboard «Owner: carduri cu variație și legături spre rapoarte, grafic cu descriere text…» |
 | 2 ★ | Fără reports.financial nu există sume nicăieri. Din «Setări» → «Utilizatori» invită un… | **TRECUT** | E2E dashboard «Manager: comenzi, plăți, retururi, colete și facturi, dar fără sume și fără…» E2E reports «vede Vânzări cu comenzi și bucăți, fără «Vânzări» în bani, fără «Încasat» și…» |
 | 3 ★ | Un colet întârziat apare în raport și în Panou, iar clopoțelul primește notificarea,… | **TRECUT** | test late-shipments «» test scheduled-reports «fără colete întârziate nu pleacă nimic» |
-| 4 ★ | CSV-ul se deschide corect în Excel. Pe «Rapoarte» → «Vânzări» apasă «Descarcă CSV pentru… | — |  |
+| 4 ★ | CSV-ul se deschide corect în Excel. Pe «Rapoarte» → «Vânzări» apasă «Descarcă CSV pentru… | **TRECUT** | CSV-ul vânzărilor deschis în Excel 16 (coloane separate, diacritice corecte); apostroful la «=» e verificat de test report-export «protecția împotriva formulelor»; în jurnal apare report.export cu filtrele, fără rânduri. |
 | 5 ★ | «TVA de raportat» e informativ și coincide cu facturile. «Rapoarte» → «TVA de raportat»,… | **NU SE POATE DE PE PC** | Cere o lună cu facturi reale emise în contul tău Oblio (facturile SIMULATE nu intră în raport). Calculul: test reports «proformele, ciornele și documentele SIMULATE nu intră» |
 | 6 | Perioada: presetări, interval liber și erori. Pe «Vânzări»: «Azi», «Ieri», «Ultimele 7… | **TRECUT** | E2E reports «perioada: presetare, interval liber, interval greșit și interval peste 400 de…» |
 | 7 | Vânzări și Încasat sunt două cifre diferite; grupările se adună la același total. | **TRECUT** | test reports «după data plății și a rambursării» test report-export «paritate cu ecranul» |
@@ -823,7 +823,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 7 ★ | «Imită: Oblio nu răspunde» → «Sincronizează acum». | — |  |
 | 8 | «Imită: au trecut orele fără citire». | **TRECUT** | test stock-maintenance «o alertă «never», o singură dată» |
 | 9 | «Oprește DEMO». | **TRECUT** | E2E oblio-stock «stocul DEMO: citire manuală, produs fără stoc, Oblio care nu răspunde, apoi…» |
-| 10 | «Catalog» → «Produse» → «Export» în CSV; deschide fișierul cu dublu-click în Excel. | — |  |
+| 10 | «Catalog» → «Produse» → «Export» în CSV; deschide fișierul cu dublu-click în Excel. | **TRECUT** | Exportul CSV de produse deschis în Excel 16: coloane separate, diacritice corecte, «Mod conversie Oblio», «Unitate Oblio», «Raport Oblio». |
 | 15 ★ | Cu DEMO activ la facturare: plasează o comandă cu cardul DEMO (plata reușită), așteaptă… | **TRECUT** | test storno-total «calea 1» test storno-total «suma rambursată, TVA din brut» |
 | 16 ★ | În aceeași comandă stornează factura din panoul «Facturare». | **TRECUT** | test storno-total «apoi restul banilor» |
 | 17 ★ | La o altă comandă facturată, rambursează toată suma dintr-o singură dată. | **TRECUT** | test storno-total «rambursare totală după stornarea întregii mărfi» test storno-total «același document» |
