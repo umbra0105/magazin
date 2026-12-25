@@ -5,7 +5,7 @@ alerta-copie). Fiecare punct are un singur verdict: **TRECUT** (făcut în aplic
 exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipsește), **DEPĂȘIT** (spune ce l-a înlocuit).
 ★ = punct marcat ca important în fișierul sursă. «E2E x» = test de browser, «test x» = test unitar sau de integrare.
 
-**Stare: în lucru.** Testele citate au trecut pe codul verificat: 11.540 unitare și de integrare, 847 de browser și 3 pe S3.
+**Stare: încheiată.** Toate cele 559 de puncte au verdict. Testele citate au trecut pe codul verificat: 11.540 unitare și de integrare, 847 de browser și 3 pe S3.
 
 ## Probleme nereparate (de la cea mai gravă)
 
@@ -29,6 +29,17 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
    `admin:unlock <email>`, apoi intră cu parola corectă de pe același calculator: «Prea multe încercări».
    **Ocolire acum:** după `admin:unlock`, repornește aplicația (verificat: conectarea merge imediat). Același mecanism
    ține și blocările de la al doilea factor și de la parola cerută din sesiune.
+
+## Ce am reparat
+
+1. Import de produse: indicația despre șablonul CSV spunea să alegi delimitatorul «;», deși fișierul e separat cu TAB (cu test).
+2. Proba CSV în Excel (`scripts/excel-csv-probe.ps1`) nu pornea cu comanda din instrucțiuni (`powershell -File`): scriptul are acum semnul de codare de care are nevoie (cu test).
+3. La comanda doar digitală, pasul «Facturare» închis spunea «Aceleași date ca la livrare», deși nu există livrare; acum arată numele de pe factură (`billing-summary.ts`, cu test).
+4. Panoul de control pe telefon: pe cardurile cu sume, «RON» se rupea în două («183,25 R» / «ON»). Acum suma se rupe doar între cifră și «RON» (cu test).
+5. Copia de siguranță: când folderul copiilor nu se poate crea, scriptul scrie acum «Eroare: Nu pot crea folderul copiilor…» (înainte rămânea doar mesajul tehnic al comenzii mkdir). Cu test.
+6. Ghidul de verificare (Faza 18b): comenzile pentru contul de proprietar și pentru permisiuni trimiteau la fișiere care nu mai există în pachet; acum numesc comenzile corecte. Cu test.
+7. Unealta de probă a actualizării (scripts/dev-update-probe.sh, doar pentru dezvoltare): număra comenzile dintr-un tabel care nu există și lăsa adresa pe https fără server web. Acum pașii din ghid se pot urma. Cu teste.
+8. Actualizarea (scripts/update.sh): întreba de sănătate mereu pe portul 3000. În producție e corect, dar pe o instalare care ascultă pe alt port (stiva de probă din ghid) refuza să actualizeze. Acum folosește portul aplicației. Cu test.
 
 ## Totaluri
 
@@ -79,7 +90,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | FAZA 18B — PACHETUL DE PRODUCȚIE (DOCKER, PROXY, SCRIPTURI) | 17 | 17 | 0 | 0 | 0 |
 | FAZA 18C — ASISTENTUL DE INSTALARE /INSTALL | 8 | 8 | 0 | 0 | 0 |
 | FAZA 18D — CHECKLIST DE PRIMI PAȘI, AUDIT DE NEUTRALITATE ȘI VERIFICAREA CSV | 16 | 15 | 0 | 1 | 0 |
-| FAZA 19 — ACTUALIZĂRI | 6 | 3 | 0 | 0 | 0 (3 încă fără verdict) |
+| FAZA 19 — ACTUALIZĂRI | 6 | 6 | 0 | 0 | 0 |
 | MINI-FAZA CORECTIE-19 — CORECȚII LA SCRIPTURILE DE ACTUALIZARE | 0 | — | — | — | — |
 | FAZA 20A — PANOU CU INDICATORI, RAPOARTE, EXPORT, RAPOARTE PROGRAMATE ȘI COLETE ÎNTÂRZIATE | 12 | 11 | 0 | 1 | 0 |
 | FAZA 20B — PERFORMANȚĂ ȘI HARDENING | 10 | 9 | 0 | 1 | 0 |
@@ -94,7 +105,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | FAZA 21 — PACHETUL DE INSTALARE | 12 | 4 | 0 | 8 | 0 |
 | Mini-faza ghid-instalare (din docs/VERIFICARI.md) | 8 | 1 | 0 | 7 | 0 |
 | Mini-faza alerta-copie (din docs/VERIFICARI.md) | 6 | 4 | 0 | 2 | 0 |
-| **Total** | **559** | **508** | **1** | **36** | **11** (3 încă fără verdict) |
+| **Total** | **559** | **511** | **1** | **36** | **11** |
 
 ## FAZA 1 — FUNDAȚIA PROIECTULUI
 
@@ -728,9 +739,9 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | --- | --- | --- | --- |
 | 1 ★ | «Sistem» are un singur ecran, «Actualizări», doar pentru Owner; magazinul, editorul de… | **TRECUT** | E2E updates «Owner vede grupul «Sistem» cu un singur ecran, «Actualizări»; un Admin nu îl…» |
 | 2 ★ | Ecranul «Actualizări» arată versiunea, jurnalul de modificări, istoricul și… | **TRECUT** | E2E updates ««Sistem» → «Actualizări»: versiunea, jurnalul, istoricul gol și integritatea…» |
-| 3 ★ | Actualizare reușită pe stiva de probă, cu două versiuni reale de imagine, datele… | — |  |
-| 4 ★ | Actualizare cu eșec provocat: revenire automată, baza și fișierele intacte, nicio… | — |  |
-| 5 ★ | Copia de siguranță are exact trei fișiere și restore.sh o restaurează (aceeași… | — |  |
+| 3 ★ | Actualizare reușită pe stiva de probă, cu două versiuni reale de imagine, datele… | **TRECUT** | Pe stiva de probă cu imagini reale: 0.1.0 → 0.2.0 «Actualizare reușită»; versiunea 0.2.0, martorul și comanda neschimbate; în «Actualizări» intrarea «Reușită». Pentru asta au fost reparate update.sh și unealta de probă. |
+| 4 ★ | Actualizare cu eșec provocat: revenire automată, baza și fișierele intacte, nicio… | **TRECUT** | 0.3.0 cu migrare de probă care pică pe o bază cu date: update.sh revine singur la 0.2.0 și restaurează copia; același martor și aceeași comandă; istoric «Revenit la versiunea veche». |
+| 5 ★ | Copia de siguranță are exact trei fișiere și restore.sh o restaurează (aceeași… | **TRECUT** | Arhiva are db.dump, storage.tar, MANIFEST.txt; restaurată cu restore.sh pe o instalare golită readuce produsul, fișierele de pe volum și comanda. |
 | 6 | Ecranul «Actualizări» pe telefon și în ambele teme. F12 → bara de dispozitive (390 px): | **TRECUT** | E2E updates «ecranul «Actualizări» încape pe un telefon (390 px), fără derulare laterală» Tema închisă folosește aceiași tokeni. |
 
 ## FAZA 20A — PANOU CU INDICATORI, RAPOARTE, EXPORT, RAPOARTE PROGRAMATE ȘI COLETE ÎNTÂRZIATE

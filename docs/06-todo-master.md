@@ -947,8 +947,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 > Fiecare punct din lista de verificări manuale primește un verdict în `docs/VERIFICARE-COMPLETA.md`. Un singur PR; «am verificat, continuă» și «CI e verde» sunt date dinainte. Fără dependențe și fără migrații.
 
 - [x] `verificare-completa` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [~] Verdict pentru fiecare punct, pe faze; repararea greșelilor mici și dovedite, cu test
-- [ ] `local-data/verificari-de-facut-de-mine.txt`, `verify:full`, PR, CI, poartă, pachetul reconstruit dacă s-a schimbat cod
+- [x] Verdict pentru fiecare punct, pe faze; repararea greșelilor mici și dovedite, cu test _(559 de puncte: 511 trecute, 1 picat, 36 care nu se pot de pe PC, 11 depășite; `docs/VERIFICARE-COMPLETA.md`)_
+- [~] `local-data/verificari-de-facut-de-mine.txt`, `verify:full`, PR, CI, poartă, pachetul reconstruit dacă s-a schimbat cod
 
 ## Între Faza 21 și VPS
 

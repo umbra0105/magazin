@@ -1,5 +1,17 @@
 # Jurnal de progres
 
+## 2026-12-25 · Sesiunea 78 · Mini-faza `verificare-completa` (mod A, ramura `faza-verificare-completa`)
+
+**Deciziile utilizatorului (2026-12-25):** fiecare punct din lista veche de verificări, plus pașii din `docs/VERIFICARI.md` care lipseau, primește un verdict; greșelile mici și dovedite se repară cu test; problemele de bani, securitate sau date personale se raportează, nu se repară; «am verificat, continuă» și «CI e verde» sunt date dinainte; testele și probele se rulează pe rând.
+
+**Făcut:** `docs/VERIFICARE-COMPLETA.md`: 559 de puncte, 511 trecute, 1 picat, 36 care nu se pot de pe PC, 11 depășite. Probe pe aplicația pornită (porturi proprii), pe pachetul de producție în Docker și o actualizare reală 0.1.0 → 0.2.0, plus una care pică și revine singură. Reparate, cu teste: indicația de la șablonul CSV, proba CSV în Excel, facturarea la comanda digitală, suma ruptă pe telefon, mesajul copiei de siguranță, comenzile din ghid, unealta de probă a actualizării, portul la verificarea de sănătate din `update.sh`.
+
+**Nereparate (de decis):** facturile și proformele rămase «în așteptare» nu se mai emit singure după configurarea furnizorului; `admin:unlock` nu deblochează fără repornirea aplicației. Detaliile și pașii de reprodus sunt sus în raport.
+
+**Nedovedit:** ce cere server real, conturi reale, telefon, contabil sau avocat (`local-data/verificari-de-facut-de-mine.txt`).
+
+**De unde reiau:** `verify:full`, push pe `faza-verificare-completa`, PR draft, CI, poarta (`npm.cmd run gate:merge -- --faza verificare-completa`), reconstruirea folderului `local-data/pachet/website-LUMBRA-2027`. Serverul de dezvoltare se repornește după îmbinare.
+
 ## 2026-12-25 · Sesiunea 77 · Mini-faza `ghid-instalare` (mod A, ramura `faza-ghid-instalare`)
 
 **Deciziile utilizatorului (2026-12-25):** mini-fază de mod A cu un singur PR; «am verificat, continuă» și «CI e verde» sunt date dinainte; verificarea manuală e AMÂNATĂ pentru serverul real; magazinul stă direct pe domeniu, cu «www» redirecționat; fără dependențe și fără migrații.
