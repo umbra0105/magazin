@@ -85,3 +85,21 @@ describe("instrucțiunile: ce trebuie să conțină", () => {
     expect(text).not.toMatch(/[a-z0-9]@(gmail|yahoo|outlook)\./i);
   });
 });
+
+describe("după instalare se ajunge în administrare, nu în contul de client", () => {
+  it("mesajul de la final și butonul din asistent duc la /admin", () => {
+    expect(read("scripts/install.sh")).toContain('Administrare: $APP_URL/admin"');
+    expect(read("apps/web/src/components/install/install-wizard.tsx")).toContain(
+      'href="/autentificare?next=%2Fadmin"',
+    );
+    expect(text).toContain("https://DOMENIUL/admin");
+    expect(text).not.toContain("DOMENIUL/autentificare");
+  });
+});
+
+describe("mesajele scripturilor trimit la ceva ce cumpărătorul are", () => {
+  it("revenirea eșuată din update.sh trimite la capitolul din instrucțiuni", () => {
+    expect(read("scripts/update.sh")).toContain("«Revenirea automată a eșuat»");
+    expect(text).toContain("REVENIREA AUTOMATĂ A EȘUAT");
+  });
+});

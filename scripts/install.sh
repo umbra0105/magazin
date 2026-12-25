@@ -271,13 +271,21 @@ resume_env() {
   info "Reiau instalarea: folosesc parolele și APP_KEY din $ENV_FILE, neschimbate."
 }
 
+# semnul unei instalări terminate: la o nouă rulare nu se schimbă versiunea, setarea proxy sau programarea copiei
+DONE_FILE="$ENV_FILE.instalat"
+
 # Imaginile din pachet (dacă există) sau, într-o clonă a depozitului, construite aici
 package_archive() {
   local found=()
   shopt -s nullglob
   found=("$ROOT"/images/ecom-release-*.tar.gz)
   shopt -u nullglob
-  [ "${#found[@]}" -le 1 ] || fail "În $ROOT/images sunt mai multe arhive de imagini. Păstrează una sau dă --images."
+  # după o actualizare rămân mai multe: o instalare terminată o ia pe cea mai nouă (o încarcă doar dacă imaginile lipsesc)
+  if [ "${#found[@]}" -gt 1 ]; then
+    [ -f "$DONE_FILE" ] || fail "În $ROOT/images sunt mai multe arhive de imagini. Păstrează una sau dă --images."
+    printf '%s\n' "${found[@]}" | sort -V | tail -n 1
+    return 0
+  fi
   printf '%s' "${found[0]:-}"
 }
 if [ "$WRITE_ENV_ONLY" -eq 0 ] && [ "$SKIP_BUILD" -eq 0 ]; then
@@ -312,8 +320,6 @@ on_exit() {
 }
 trap 'on_exit $?' EXIT
 
-# semnul unei instalări terminate: la o nouă rulare nu se schimbă versiunea, setarea proxy sau programarea copiei
-DONE_FILE="$ENV_FILE.instalat"
 if [ -e "$ENV_FILE" ]; then
   resume_env
 elif database_exists; then
@@ -369,7 +375,7 @@ fi
 
 printf 'instalare terminată; vezi scripts/install.sh\n' >"$DONE_FILE"
 info ""
-info "Gata. Magazinul: $APP_URL   Administrare: $APP_URL/autentificare"
+info "Gata. Magazinul: $APP_URL   Administrare: $APP_URL/admin"
 if [ -n "$WWW_ADDRESS" ]; then
   info "«$WWW_ADDRESS» trimite singur la $APP_URL (are nevoie de înregistrarea DNS pentru «www»; vezi instrucțiunile)."
 fi

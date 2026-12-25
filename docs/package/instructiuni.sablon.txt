@@ -55,8 +55,9 @@ CUM ȘTII UNDE EȘTI. Te uiți la începutul liniei în care scrii:
   PS C:\Users\Nume>          ești pe CALCULATORUL TĂU
   root@nume-server:~#        ești PE SERVER, ca administrator (utilizatorul «root»)
   magazin@nume-server:~$     ești PE SERVER, ca «magazin»
-Ca să te întorci de pe server pe calculatorul tău scrii exit și apeși Enter. Poți închide și fereastra: serverul
-merge mai departe. Ca să oprești o comandă care nu se mai termină apeși Ctrl+C.
+Ca să te întorci de pe server pe calculatorul tău scrii exit și apeși Enter. Magazinul pornit merge mai departe și
+fără fereastra ta. DAR cât rulează o comandă (instalare, actualizare, restaurare), NU închide fereastra și nu lăsa
+calculatorul să intre în repaus: comanda s-ar întrerupe. Ca să oprești o comandă blocată apeși Ctrl+C.
 
 
 1. CE AI NEVOIE
@@ -95,6 +96,9 @@ PE CALCULATORUL TĂU:
 
     Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub | Set-Clipboard
 
+Fă o copie a folderului C:\Users\NumeleTău\.ssh (de exemplu pe un stick pus deoparte): fără cheie și fără parola
+serverului nu mai ai acces la el.
+
 Acum, oriunde apeși Ctrl+V, se lipește o linie care începe cu «ssh-ed25519». O vei lipi la cumpărarea serverului
 (capitolul 3) sau la pregătirea lui (capitolul 6). Dacă vrei să o vezi, rulezi aceeași comandă fără «| Set-Clipboard».
 
@@ -124,11 +128,13 @@ Prima dată întreabă «Are you sure you want to continue connecting?»: scrii 
 Apoi îți poate cere parola cheii («passphrase») sau parola serverului («password»): nu se vede când o scrii.
 Unii furnizori te obligă să schimbi parola la prima conectare: scrii parola veche, apoi de două ori una nouă (o
 păstrezi în managerul de parole); dacă te deconectează, rulezi comanda din nou.
+Dacă parola primită e scurtă, schimb-o cu una lungă (PE SERVER scrii passwd și apeși Enter); o păstrezi în
+managerul de parole.
 Trebuie să vezi o linie care începe cu «root@». Ești acum PE SERVER.
 
 Dacă furnizorul îți dă alt utilizator decât «root» (de exemplu «ubuntu»): te conectezi cu el
 (ssh ubuntu@IP_SERVER), apoi scrii sudo -i ca să devii «root». La capitolul 6 trimiți scriptul tot cu acel
-utilizator și îl rulezi cu: bash /home/ubuntu/prepare-server.sh
+utilizator și îl rulezi (după sudo -i) cu: bash /home/ubuntu/prepare-server.sh
 
 
 5. ACTUALIZAREA SERVERULUI
@@ -138,7 +144,8 @@ PE SERVER (linia începe cu root@):
     apt update && apt upgrade -y
 
 Durează câteva minute. Dacă apare un ecran cu întrebări (de obicei violet), apeși Enter: rămâne varianta propusă.
-La final trebuie să vezi din nou linia «root@», fără mesaje cu «Error».
+La final trebuie să vezi din nou linia «root@», fără linii care încep cu «E:». Dacă apare «Could not get lock»,
+serverul își face încă actualizările de la pornire: aștepți câteva minute și rulezi din nou.
 
 PE SERVER (linia începe cu root@):
 
@@ -185,8 +192,9 @@ PE CALCULATORUL TĂU (fereastră nouă):
     ssh magazin@IP_SERVER
 
 Trebuie să vezi o linie care începe cu «magazin@». Abia atunci închizi fereastra de «root».
-Dacă îți cere o parolă pentru «magazin» (utilizatorul nu are parolă), cheia nu e cea bună: apeși Ctrl+C, iar în
-fereastra de «root» rulezi scriptul cu opțiunea de mai jos și lipești cheia publică.
+Dacă apare «magazin@IP_SERVER's password:» (utilizatorul «magazin» nu are parolă), cheia nu e cea bună: apeși
+Ctrl+C, iar în fereastra de «root» rulezi scriptul cu opțiunea de mai jos și lipești cheia publică. «Enter
+passphrase for key» e altceva și e normal: e parola cheii tale.
 
 PE SERVER (linia începe cu root@):
 
@@ -208,7 +216,7 @@ Dacă există deja înregistrări A, AAAA sau CNAME pentru @ sau www (pagina de 
 ștergi. NU șterge înregistrările MX și TXT: țin de email.
 
 Dacă vrei magazinul pe un subdomeniu (de exemplu magazin.DOMENIUL), adaugi doar «Tip A, Nume: magazin», fără www,
-iar mai departe scrii magazin.DOMENIUL peste tot unde scrie DOMENIUL.
+iar mai departe scrii magazin.DOMENIUL peste tot unde scrie DOMENIUL și sari peste tot ce conține «www».
 
 Dacă folosești Cloudflare, lasă deocamdată norul GRI («DNS only») la amândouă.
 
@@ -218,11 +226,11 @@ PE CALCULATORUL TĂU:
 
     nslookup DOMENIUL
 
-PE CALCULATORUL TĂU:
+PE CALCULATORUL TĂU (doar la domeniul principal):
 
     nslookup www.DOMENIUL
 
-La amândouă trebuie să apară adresa IP_SERVER. Nu merge mai departe până nu o vezi: certificatul https (lacătul din
+Trebuie să apară adresa IP_SERVER (la amândouă). Nu merge mai departe până nu o vezi: certificatul https (lacătul din
 browser) nu se poate obține fără ea.
 
 
@@ -245,7 +253,8 @@ PE SERVER (linia începe cu magazin@):
 
     cd ~/magazin && sha256sum -c SUME.sha256
 
-Trebuie să vezi «OK» la fiecare linie. Dacă vreuna spune «FAILED» (și NU ai rulat încă instalarea), ștergi ce ai
+Trebuie să vezi «OK» la fiecare linie. Dacă vreuna spune «FAILED» sau apare «SUME.sha256: No such file or
+directory» (și NU ai rulat încă instalarea), ștergi ce ai
 copiat cu linia de mai jos (refuză singură dacă există deja o instalare), apoi copiezi din nou de pe calculator.
 
 PE SERVER (linia începe cu magazin@):
@@ -263,7 +272,7 @@ Domeniul se scrie fără «www» și fără https://. Adresa de email primește 
 Scriptul creează parolele și cheile pe server, încarcă magazinul din pachet, descarcă baza de date, Redis și serverul
 web, pornește totul și programează copia zilnică. Durează câteva minute. La final trebuie să vezi:
   «Gata. Magazinul: https://DOMENIUL»
-  «www.DOMENIUL» trimite singur la https://DOMENIUL
+  «www.DOMENIUL» trimite singur la https://DOMENIUL (doar la domeniul principal)
   «Codul de instalare», urmat de un șir lung de litere și cifre.
 
 DACĂ SE OPREȘTE LA MIJLOC (mesaj cu «Eroare», internetul a căzut, ai închis fereastra): citești mesajul, rezolvi
@@ -276,7 +285,7 @@ FĂ ACUM, înainte de orice altceva:
 
 PE SERVER (linia începe cu magazin@):
 
-    grep '^APP_KEY=' docker/.env
+    grep '^APP_KEY=' ~/magazin/docker/.env
 
 Fără APP_KEY, datele criptate din magazin (plăți, curieri, facturare, email) nu mai pot fi citite, nici din copii.
 Fișierul docker/.env conține parole: nu îl trimite nimănui.
@@ -291,8 +300,9 @@ pornire). Scrii codul de instalare, apoi urmezi pașii de pe ecran: cerințele (
 și meniurile) și contul tău de proprietar. După el, asistentul se închide definitiv.
 
 Apoi:
-  - intri în administrare la https://DOMENIUL/autentificare și activezi autentificarea în doi pași la «Contul meu»;
-  - deschide https://www.DOMENIUL: adresa din browser trebuie să devină https://DOMENIUL;
+  - intri în administrare la https://DOMENIUL/admin (îți cere autentificarea) și activezi autentificarea în doi
+    pași din meniul din dreapta sus > «Securitatea contului»;
+  - la domeniul principal, deschide https://www.DOMENIUL: adresa din browser trebuie să devină https://DOMENIUL;
   - pe «Panou», cardul «Copia de siguranță zilnică» spune «Programată»;
   - plățile, curierul și facturarea se configurează din administrare, la «Setări».
 Paginile legale rămân nepublicate până le verifică un avocat.
@@ -303,10 +313,12 @@ Cloudflare ascunde adresa serverului, oprește o parte din atacuri și grăbeșt
 Cloudflare (schimbi «nameservers» la registrator): de atunci, înregistrările DNS se fac în Cloudflare.
   1. Creezi cont pe cloudflare.com, adaugi domeniul, alegi planul «Free».
   2. Cloudflare îți arată înregistrările DNS găsite: verifică să fie toate (cele de la capitolul 7 și, dacă ai deja
-     email pe domeniu, cele MX și TXT). Ce lipsește adaugi de mână.
-  3. Cloudflare îți dă două «nameservers». Le pui la registratorul domeniului, în locul celor vechi. Poate dura până
+     email pe domeniu, cele MX și TXT). Ce lipsește adaugi de mână. Dacă @ sau www apar cu norul PORTOCALIU,
+     apeși pe nor ca să devină GRI.
+  3. Dacă domeniul are «DNSSEC» pornit la registrator, OPREȘTE-l întâi (altfel site-ul și emailul pot să nu mai
+     răspundă). Cloudflare îți dă două «nameservers». Le pui la registratorul domeniului, în locul celor vechi. Poate dura până
      la 24 de ore.
-  4. Ții norul GRI («DNS only») la @ și la www până când https://DOMENIUL și https://www.DOMENIUL merg corect.
+  4. Norul rămâne GRI («DNS only») la @ și la www până când https://DOMENIUL și https://www.DOMENIUL merg corect.
   5. La «SSL/TLS» alegi «Full (strict)». NU «Flexible»: ar da bucle de redirecționare și trafic necriptat.
   6. Abia acum treci @ și www pe norul PORTOCALIU («Proxied»).
   7. La «Speed» sau «Scrape Shield» OPREȘTE «Rocket Loader» și «Email Address Obfuscation»: adaugă scripturi pe care
@@ -324,16 +336,20 @@ TRIMITEREA (confirmări de comandă, resetarea parolei), de exemplu cu Brevo (ar
 domeniul; nu cere Cloudflare.
   1. Creezi cont Brevo, adaugi domeniul la «Senders & Domains» și copiezi în DNS înregistrările cerute (DKIM și,
      dacă apare, «Brevo code»). La «SMTP & API» creezi o cheie SMTP.
-  2. În administrare: Setări > Email (SMTP), cu valorile de mai jos.
-  3. Apeși «Testează conexiunea», apoi «Trimite un email de test».
+  2. În administrare (cu contul de proprietar): Setări > Email (SMTP), cu valorile de mai jos.
+  3. Bifează «Trimite emailuri prin acest server» (fără bifă nu pleacă niciun email) și lasă «Conexiune
+     securizată» NEbifată. Apasă «Salvează setările».
+  4. Apasă «Testează conexiunea». Apoi scrii adresa ta la «Adresa de test» și apeși «Trimite un email de test»:
+     verifică dacă a ajuns (și în spam).
 
 DE SCRIS ÎN ADMINISTRARE (Setări > Email):
 
     Server SMTP: smtp-relay.brevo.com
     Port: 587
     Utilizator: cel afișat de Brevo
-    Parolă: cheia SMTP
-    Expeditor: o adresă de pe domeniul tău (de exemplu comenzi@DOMENIUL)
+    Parola: cheia SMTP
+    Numele expeditorului: numele magazinului
+    Adresa expeditorului: o adresă de pe domeniul tău (de exemplu comenzi@DOMENIUL)
 
 PRIMIREA (contact@DOMENIUL): gratuit cu Cloudflare «Email Routing», care FUNCȚIONEAZĂ DOAR cu domeniul mutat în
 Cloudflare (capitolul 11, pașii 1-3; norul portocaliu nu e necesar pentru email). Activezi serviciul, adaugi adresa
@@ -344,6 +360,7 @@ Fără Cloudflare, folosești adresa de email oferită de registratorul domeniul
 SPF, DKIM, DMARC (ca mesajele să nu ajungă în spam):
   - SPF: trebuie să existe O SINGURĂ înregistrare TXT care începe cu «v=spf1». Dacă ai deja una de la Email
     Routing și Brevo cere și ea «include:...», le unești într-o singură linie.
+  - Dacă nu folosești Email Routing, linia de SPF e doar: v=spf1 include:spf.brevo.com ~all
   - DKIM: înregistrările date de Brevo, copiate exact.
   - DMARC: o înregistrare TXT.
 
@@ -355,7 +372,8 @@ DE ADĂUGAT ÎN DNS (exemplu de SPF unit și de DMARC):
 
 13. COPII DE SIGURANȚĂ
 Pe server se face automat o copie pe zi (ora 03:17 după ceasul serverului, de obicei ora universală, adică dimineața
-devreme în România), în ~/magazin/backups/zilnice. Se păstrează ultimele 7. Verifici așa.
+devreme în România), în ~/magazin/backups/zilnice. Se păstrează ultimele 7. Imediat după instalare folderul e gol,
+până la prima copie. Verifici așa.
 
 PE SERVER (linia începe cu magazin@):
 
@@ -393,7 +411,7 @@ Copiile aduse pe calculator cu «descarca-copia.cmd» și cele făcute înainte 
 numără: contează doar copia automată de pe server.
 
 CE FACI CÂND APARE
-1. Este loc pe disc? (dacă e peste 90% folosit, ștergi copii vechi din backups)
+1. Este loc pe disc? (dacă e peste 90% folosit, vezi «Eliberarea spațiului», mai jos)
 
 PE SERVER (linia începe cu magazin@):
 
@@ -411,7 +429,7 @@ PE SERVER (linia începe cu magazin@):
 
     crontab -l
 
-4. După ce ai rezolvat cauza, faci acum exact ce face programarea (trebuie să vezi «ARHIVA=» la final).
+4. După ce ai rezolvat cauza, faci acum exact ce face programarea (printre ultimele linii apare «ARHIVA=»).
 
 PE SERVER (linia începe cu magazin@):
 
@@ -431,21 +449,52 @@ Prima dată întreabă adresa serverului. Parola cheii, dacă ai pus una, ți se
 să vezi «GATA», cu două locuri:
   - copia:  Documente\copii-{{SUFIX}}
   - cheia:  Documente\chei-{{SUFIX}}   (alt folder, intenționat)
+Dacă «Documente» se sincronizează cu OneDrive, copiile și cheia ajung în același cont: mută cheia în alt loc.
 Păstrează cheia și în altă parte (manager de parole, stick USB). Dacă Windows afișează «Windows a protejat
 computerul», alegi «Mai multe informații» > «Executare oricum» (scripturile sunt cele din acest folder).
 Scripturile nu conțin parole; folosesc cheia ta SSH.
+
+ELIBERAREA SPAȚIULUI
+Copiile automate se rotesc singure. Se adună însă copiile făcute înainte de actualizări (în ~/magazin/backups) și
+pachetele vechi (în ~/magazin/images). Vezi ce e acolo.
+
+PE SERVER (linia începe cu magazin@):
+
+    ls -lh ~/magazin/backups ~/magazin/images
+
+Ștergi câte UN fișier, după nume, și păstrezi întotdeauna cea mai nouă copie (înlocuiești DATA și VERSIUNE_VECHE).
+NU șterge foldere întregi și nu șterge «chei».
+
+PE SERVER (linia începe cu magazin@):
+
+    rm ~/magazin/backups/ecom-backup-DATA.tar.gz ~/magazin/backups/ecom-backup-DATA.tar.gz.sha256
+
+PE SERVER (linia începe cu magazin@):
+
+    rm ~/magazin/images/ecom-release-VERSIUNE_VECHE.tar.gz ~/magazin/images/ecom-release-VERSIUNE_VECHE.tar.gz.sha256
 
 
 14. RESTAURARE
 ATENȚIE: restaurarea ÎNLOCUIEȘTE tot ce e acum în magazin cu ce era la data copiei.
 PE CALCULATORUL TĂU: în folderul {{NUME}} > pc > dublu-clic pe «restaureaza-copia.cmd». Alegi copia după număr și
 scrii RESTAUREAZA. Scriptul face întâi o copie a stării de acum, apoi restaurează. La final trebuie să vezi «GATA».
-Pe un server NOU (cel vechi s-a pierdut): faci capitolele 4-9, apoi restaurezi (în fișierul pc\server.txt pui adresa
-nouă). Cheia din copie înlocuiește automat cheia noii instalări.
+DACĂ RESTAURAREA SE OPREȘTE CU EROARE: nu șterge nimic. Rulezi din nou «restaureaza-copia.cmd» și alegi ACEEAȘI
+copie ca prima dată, NU pe cea mai nouă (aceea poate fi copia stării stricate, făcută chiar înainte de restaurare).
+Dacă refuză cu «nu am putut copia starea de acum», nu încerca altceva: cere ajutor (capitolul 16).
+
+Pe un server NOU (cel vechi s-a pierdut): folosești folderul {{NUME}} cu ultima versiune instalată și faci
+capitolele 4-9 (la capitolul 7 MODIFICI înregistrările DNS cu adresa nouă, nu adaugi altele). Sari peste capitolul
+10, pui adresa nouă în fișierul pc\server.txt, apoi restaurezi. Cheia din copie înlocuiește cheia noii instalări.
 
 
 15. ACTUALIZAREA MAGAZINULUI
 O versiune nouă vine ca un folder {{NUME}} nou.
+
+Ștergi resturile unei încercări mai vechi (dacă nu există, nu se întâmplă nimic).
+
+PE CALCULATORUL TĂU:
+
+    ssh magazin@IP_SERVER "rm -rf magazin-nou"
 
 PE CALCULATORUL TĂU (în folderul NOU):
 
@@ -455,15 +504,18 @@ PE CALCULATORUL TĂU:
 
     ssh magazin@IP_SERVER
 
-Pui fișierele noi peste cele vechi (datele, parolele și copiile nu se ating).
+Verifici ÎNTÂI că fișierele noi au ajuns întregi.
 
 PE SERVER (linia începe cu magazin@):
 
-    cp -a ~/magazin-nou/. ~/magazin/ && rm -rf ~/magazin-nou
+    cd ~/magazin-nou && sha256sum -c SUME.sha256
+
+Doar dacă toate liniile spun «OK» mergi mai departe. La «FAILED» sau «No such file»: scrii exit și iei de la început
+acest capitol. Apoi pui fișierele noi peste cele vechi (datele, parolele și copiile nu se ating).
 
 PE SERVER (linia începe cu magazin@):
 
-    cd ~/magazin && sha256sum -c SUME.sha256
+    cp -a ~/magazin-nou/. ~/magazin/ && rm -rf ~/magazin-nou && cd ~/magazin
 
 PE SERVER (linia începe cu magazin@):
 
@@ -481,8 +533,30 @@ PE SERVER (linia începe cu magazin@):
 
     bash scripts/update.sh --archive images/ecom-release-VERSIUNE.tar.gz
 
-La final trebuie să vezi «Actualizare reușită». Dacă ceva nu merge, scriptul revine singur la versiunea veche, cu
-datele de dinainte, și spune asta.
+La final trebuie să vezi «Actualizare reușită». Apoi ștergi pachetul vechi din images (capitolul 13, «Eliberarea
+spațiului»). Dacă ceva nu merge, scriptul revine singur la versiunea veche, cu datele de dinainte, și spune asta.
+
+Alte mesaje:
+  - «Versiunea ... e deja instalată»: nu ai ce actualiza.
+  - «Salt de versiune majoră»: citești CHANGELOG.md din folderul nou, apoi rulezi aceeași comandă cu --allow-major.
+
+REVENIREA AUTOMATĂ A EȘUAT
+Dacă apare acest mesaj, NU șterge nimic. Notează calea de la «Copia de siguranță de dinainte» și de la «Jurnal».
+Vezi starea, pui la loc versiunea veche și restaurezi copia (înlocuiești CALEA_COPIEI cu calea notată).
+
+PE SERVER (linia începe cu magazin@):
+
+    cd ~/magazin && docker compose -f docker/docker-compose.prod.yml --env-file docker/.env ps
+
+PE SERVER (linia începe cu magazin@):
+
+    docker tag ecom-app:rollback ecom-app:current && docker tag ecom-worker:rollback ecom-worker:current
+
+PE SERVER (linia începe cu magazin@):
+
+    bash scripts/restore.sh --archive CALEA_COPIEI --keep-env --yes
+
+Dacă și asta eșuează, cere ajutor (capitolul 16).
 
 
 16. CE FAC DACĂ NU MERGE
@@ -510,12 +584,18 @@ PE SERVER (linia începe cu magazin@):
 
     docker compose -f docker/docker-compose.prod.yml --env-file docker/.env restart
 
-Spațiul liber pe disc (dacă e peste 90% folosit, ștergi copii vechi din backups):
+Spațiul liber pe disc (dacă e peste 90% folosit, vezi capitolul 13, «Eliberarea spațiului»):
 
 PE SERVER (linia începe cu magazin@):
 
     df -h /
 
+- «Permission denied (publickey)» sau ți se cere parola lui «magazin» (calculator nou, cheie pierdută): dacă ai
+  copia folderului .ssh, o pui la loc. Altfel te conectezi ca «root» (cu parola sau din «consola» din panoul
+  furnizorului) și rulezi: bash prepare-server.sh --ask-key, apoi lipești cheia publică nouă.
+- «Connection timed out»: serverul e oprit, adresa e greșită sau firewall-ul furnizorului blochează portul 22
+  (verifici în panoul furnizorului).
+- Restaurare oprită cu eroare: capitolul 14. Actualizare: capitolul 15.
 - Site-ul nu se deschide deloc: verifici DNS-ul (capitolul 7) și mesajele de la «caddy».
 - «Certificat invalid»: DNS greșit sau norul portocaliu pus prea devreme; în Cloudflare treci pe gri, aștepți,
   apoi verifici din nou.
@@ -542,23 +622,27 @@ PE SERVER (linia începe cu root@):
 
     reboot
 
+  (Dacă furnizorul ți-a dat alt utilizator, de exemplu «ubuntu»: ssh ubuntu@IP_SERVER, apoi sudo reboot.)
+
+EMAIL_ADMIN de mai jos este adresa contului cu care intri în administrare.
+
 - Ai uitat parola administratorului (îți cere parola nouă de două ori, fără să o afișeze):
 
 PE SERVER (linia începe cu magazin@, în folderul magazin):
 
-    docker compose -f docker/docker-compose.prod.yml --env-file docker/.env run --rm migrate node /app/dist/cli/admin-set-password.mjs ADRESA_TA
+    docker compose -f docker/docker-compose.prod.yml --env-file docker/.env run --rm migrate node /app/dist/cli/admin-set-password.mjs EMAIL_ADMIN
 
 - Cont blocat după prea multe încercări:
 
 PE SERVER (linia începe cu magazin@, în folderul magazin):
 
-    docker compose -f docker/docker-compose.prod.yml --env-file docker/.env run --rm migrate node /app/dist/cli/admin-unlock.mjs ADRESA_TA
+    docker compose -f docker/docker-compose.prod.yml --env-file docker/.env run --rm migrate node /app/dist/cli/admin-unlock.mjs EMAIL_ADMIN
 
 - Ai pierdut telefonul cu codurile în doi pași:
 
 PE SERVER (linia începe cu magazin@, în folderul magazin):
 
-    docker compose -f docker/docker-compose.prod.yml --env-file docker/.env run --rm migrate node /app/dist/cli/admin-reset-2fa.mjs ADRESA_TA
+    docker compose -f docker/docker-compose.prod.yml --env-file docker/.env run --rm migrate node /app/dist/cli/admin-reset-2fa.mjs EMAIL_ADMIN
 
 - Copia zilnică nu apare: capitolul 13, «Ce faci când apare».
 
@@ -569,12 +653,17 @@ Când ceri ajutor, trimiți mesajele de la «logs», NU fișierul docker/.env ș
 Scriptul spune asta când pe server există deja baza de date a magazinului, dar fișierul docker/.env (cu parolele ei)
 lipsește sau e stricat. Nu generează parole noi, ca să nu pierzi date. Ce faci, în ordine:
 
-1. Ai fișierul docker/.env vechi (de exemplu într-un folder vechi al magazinului)? Îl copiezi la loc în
-   ~/magazin/docker/.env și rulezi din nou comanda de la capitolul 9.
+1. Ai pe server fișierul docker/.env vechi (de exemplu într-un folder vechi al magazinului)? Îl copiezi la loc
+   (înlocuiești FOLDER_VECHI) și rulezi din nou comanda de la capitolul 9.
 
-2. Magazinul a funcționat și are date: NU șterge nimic fără o copie de siguranță pe calculatorul tău și fără APP_KEY.
-   Cu amândouă (capitolul 13), ștergi baza ca la punctul 3, instalezi din nou (capitolul 9) și restaurezi (capitolul 14).
-   Fără ele, cere ajutor înainte de orice.
+PE SERVER (linia începe cu magazin@):
+
+    cp ~/FOLDER_VECHI/docker/.env ~/magazin/docker/.env
+
+2. Magazinul a funcționat și are date: NU șterge nimic decât dacă ai DEJA pe calculator o copie de siguranță
+   (descarca-copia, capitolul 13) și cheia ei; în starea asta nu se mai poate face o copie nouă. Cu amândouă,
+   ștergi baza ca la punctul 3, instalezi din nou (capitolul 9) și restaurezi (capitolul 14). Fără ele, cere
+   ajutor înainte de orice.
 
 3. Instalarea NU s-a terminat niciodată (magazinul nu s-a deschis și nu ai date în el): ștergi baza goală.
    ATENȚIE: comenzile de mai jos ȘTERG DEFINITIV datele magazinului de pe server.

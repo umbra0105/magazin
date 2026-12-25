@@ -135,6 +135,11 @@ async function finalize(page: Page, email: string): Promise<void> {
   await page.getByLabel("Repetă parola").fill(PASSWORD);
   await page.getByRole("button", { name: "Creează contul și încheie instalarea" }).click();
   await expect(page.locator("[data-install-finished]")).toBeVisible();
+  // butonul de la final duce în administrare, nu în contul de client
+  await expect(page.locator("[data-install-finished] a")).toHaveAttribute(
+    "href",
+    "/autentificare?next=%2Fadmin",
+  );
 }
 
 async function expectClosed(page: Page): Promise<void> {
@@ -254,10 +259,11 @@ test("parcurgere completă cu pașii opționali, reluare după reîncărcare, ap
   await expectClosed(page);
 
   // contul creat intră în administrare; datele firmei sunt în subsolul vitrinei
-  await page.goto(`${BASE}/autentificare`);
+  await page.goto(`${BASE}/autentificare?next=%2Fadmin`);
   await page.getByLabel("Email").fill(OWNER_EMAIL);
   await page.getByLabel("Parolă", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Intră în cont" }).click();
+  await expect(page).toHaveURL(/\/admin/);
   await expect(page).not.toHaveURL(/autentificare/);
   await page.goto(`${BASE}/cautare`);
   await expect(page.getByRole("contentinfo")).toContainText(COMPANY);

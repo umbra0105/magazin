@@ -122,14 +122,14 @@ După finalizare poți șterge linia `INSTALL_CODE` din `docker/.env`.
 
 ## 6. După instalare
 
-- `https://<domeniu>/autentificare`: intri cu Owner-ul creat.
+- `https://<domeniu>/admin`: intri cu Owner-ul creat (autentificarea pornită de la `/autentificare` singură duce în contul de client).
 - `docker compose -f docker/docker-compose.prod.yml ps`: `app`, `worker`, `postgres`, `redis` și `caddy` trebuie să fie «healthy»; `migrate` arată «Exited (0)» (rulează o dată la fiecare pornire).
 - «Setări» → «Securitate» arată `Proxy-uri de încredere = 1`, fără avertisment.
 - Fișierele încărcate (imagini, documente) stau pe volumul `storage_data`, nu într-un bucket; trec și prin `backup.sh`.
 
 ### Autentificarea în doi pași: dacă ai pierdut telefonul
 
-În administrare, «Contul meu» → «Autentificare în doi pași» o activezi cu o aplicație de autentificare; păstrează codurile de rezervă în alt loc decât telefonul. Dacă pierzi telefonul:
+În administrare, meniul din dreapta sus → «Securitatea contului» → o activezi cu o aplicație de autentificare; păstrează codurile de rezervă în alt loc decât telefonul. Dacă pierzi telefonul:
 
 1. la autentificare alegi «Folosește un cod de rezervă»;
 2. fără coduri de rezervă, un Owner (sau, pentru conturi care nu sunt Owner, cine administrează utilizatorii) o resetează din «Setări» → «Utilizatori»;

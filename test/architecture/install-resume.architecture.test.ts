@@ -87,16 +87,16 @@ function world() {
 }
 
 /** O arhivă de imagini validă (release.json, images.tar), ca cea din pachet. */
-function releaseArchive(dir: string): string {
-  const parts = join(dir, "release");
+function releaseArchive(dir: string, version = "1.2.3"): string {
+  const parts = join(dir, `release-${version}`);
   mkdirSync(parts);
   writeFileSync(join(parts, "images.tar"), "imagini");
   const sum = createHash("sha256").update("imagini").digest("hex");
   writeFileSync(
     join(parts, "release.json"),
-    `{\n  "version": "1.2.3",\n  "imagesSha256": "${sum}"\n}\n`,
+    `{\n  "version": "${version}",\n  "imagesSha256": "${sum}"\n}\n`,
   );
-  const archive = join(dir, "ecom-release-1.2.3.tar.gz").replaceAll("\\", "/");
+  const archive = join(dir, `ecom-release-${version}.tar.gz`).replaceAll("\\", "/");
   const packed = spawnSync(
     BASH,
     [
@@ -162,6 +162,30 @@ describe("install.sh reluat după o oprire", { timeout: 180_000 }, () => {
     expect(againCalls).not.toMatch(/^load$/m);
     expect(againCalls).not.toContain("auth.trustedProxyHops");
     expect(readFileSync(join(w.dir, "crontab.txt"), "utf8")).toBe("");
+  });
+
+  it("după o actualizare rămân două arhive în images/: o instalare terminată se poate rula din nou", () => {
+    const w = world();
+    mkdirSync(join(w.dir, "images"));
+    cpSync(releaseArchive(w.dir, "1.2.3"), join(w.dir, "images/ecom-release-1.2.3.tar.gz"));
+    const first = w.install([]);
+    expect(first.status, first.output).toBe(0);
+    cpSync(releaseArchive(w.dir, "1.10.0"), join(w.dir, "images/ecom-release-1.10.0.tar.gz"));
+    w.calls();
+
+    const again = w.install([]);
+    expect(again.status, again.output).toBe(0);
+    expect(w.calls()).not.toMatch(/^load$/m);
+  });
+
+  it("la prima instalare, două arhive opresc instalarea (nu aleg eu)", () => {
+    const w = world();
+    mkdirSync(join(w.dir, "images"));
+    cpSync(releaseArchive(w.dir, "1.2.3"), join(w.dir, "images/ecom-release-1.2.3.tar.gz"));
+    cpSync(releaseArchive(w.dir, "1.10.0"), join(w.dir, "images/ecom-release-1.10.0.tar.gz"));
+    const result = w.install([]);
+    expect(result.status).toBe(1);
+    expect(result.output).toContain("mai multe arhive");
   });
 
   it("fără .env, dar cu baza existentă: se oprește, nu generează parole și spune ce faci", () => {
