@@ -1,11 +1,15 @@
 import type { ReactNode } from "react";
 import { getMessages } from "@/messages";
 import type { StorefrontChrome } from "@/lib/storefront-chrome";
+import { telHref } from "@/lib/storefront-chrome-rules";
 import { AnnouncementSlot } from "./announcement-slot";
 import { CheckoutHeader } from "./checkout-header";
 import { ConsentBanner } from "./consent-banner";
 import { AnalyticsBridge } from "./analytics/analytics-bridge";
 import { ConsentGate } from "./consent-gate";
+import { KitDock } from "./kit/kit-dock";
+import { KitFooter } from "./kit/kit-footer";
+import { KitHeader } from "./kit/kit-header";
 import { NewsletterForm } from "./newsletter/newsletter-form";
 import { StoreFooter } from "./store-footer";
 import { StoreHeader } from "./store-header";
@@ -40,6 +44,7 @@ export function StorefrontShell({
       data-container={chrome.container}
       data-header={chrome.headerVariant}
       data-card-layout={chrome.cardLayout}
+      {...(chrome.kit ? { "data-kit": chrome.kit.id } : {})}
       className="flex min-h-dvh flex-col bg-surface-page text-ink"
     >
       <a
@@ -55,6 +60,8 @@ export function StorefrontShell({
           logoUrl={chrome.logoUrl}
           backToCart={backToCart}
         />
+      ) : chrome.kit ? (
+        <KitHeader chrome={chrome} />
       ) : (
         <StoreHeader
           variant={chrome.headerVariant}
@@ -69,7 +76,13 @@ export function StorefrontShell({
       <main id="continut" className="flex-1">
         {children}
       </main>
-      {minimal ? null : (
+      {minimal ? null : chrome.kit ? (
+        <KitFooter
+          chrome={chrome}
+          year={year}
+          newsletter={chrome.newsletter ? <NewsletterForm /> : null}
+        />
+      ) : (
         <StoreFooter
           storeName={chrome.storeName}
           tagline={chrome.tagline}
@@ -83,6 +96,13 @@ export function StorefrontShell({
           newsletter={chrome.newsletter ? <NewsletterForm /> : null}
         />
       )}
+      {chrome.kit && !minimal ? (
+        <KitDock
+          tel={telHref(chrome.company.phone)}
+          quoteHref={chrome.kit.quoteHref}
+          quoteLabel={chrome.kit.quoteLabel}
+        />
+      ) : null}
       {consent ? (
         <>
           <ConsentBanner policyHref={chrome.cookiePolicyHref} />

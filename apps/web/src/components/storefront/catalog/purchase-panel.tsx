@@ -73,7 +73,10 @@ export function PurchasePanel({
   giftVoucher,
   privacyHref = null,
   vatNote = true,
+  stickyAlways = false,
 }: {
+  /** Cu un kit de aspect, bara de cumpărare de pe telefon stă mereu jos. */
+  stickyAlways?: boolean;
   productTitle: string;
   /** «TVA inclus» sub preț; oprit la o firmă neplătitoare de TVA. */
   vatNote?: boolean;
@@ -457,7 +460,7 @@ export function PurchasePanel({
           </>
         ) : null}
       </dl>
-      {priceVisible ? null : (
+      {priceVisible && !stickyAlways ? null : (
         <div
           data-sticky-bar
           className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-line-subtle bg-surface-page px-gutter py-3 lg:hidden"

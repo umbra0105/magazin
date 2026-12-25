@@ -1,0 +1,173 @@
+/*
+ * Carcasa unui kit de aspect (`[data-kit]`): antetul, butoanele, subsolul și bara de jos. Fără kit nimic de aici nu se aplică.
+ * Culorile vin din temă (`--kit-*` și tokenii vitrinei); mișcările dispar la «reducere mișcare».
+ */
+
+/* antetul: logo la mijloc, se strânge discret la derulare */
+[data-kit] [data-kit-header] {
+  background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+  backdrop-filter: blur(10px);
+}
+[data-kit] .kit-bar {
+  height: var(--sf-header-h);
+}
+[data-kit] .kit-logo {
+  height: 2.25rem;
+}
+[data-kit] .kit-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  background: linear-gradient(currentColor, currentColor) left calc(100% - 0.5rem) / 0 1px no-repeat;
+}
+[data-kit] .kit-nav-link:hover,
+[data-kit] .kit-nav-link:active,
+[data-kit] .kit-nav-link:focus-visible {
+  color: var(--sc-hover);
+  background-size: 100% 1px;
+}
+
+/* butoanele: umplere care crește din stânga la trecerea cu mouse-ul și la atingere */
+html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sc-hover);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+html
+  [data-kit]
+  .rounded-button:not(.rounded-full, input, select, textarea):is(
+    :focus-visible,
+    :active,
+    [data-pressed]
+  ) {
+  border-color: var(--sc-hover);
+  color: var(--color-bg);
+}
+html
+  [data-kit]
+  .rounded-button:not(.rounded-full, input, select, textarea):is(
+    :focus-visible,
+    :active,
+    [data-pressed]
+  )::before {
+  transform: scaleX(1);
+}
+@media (hover: hover) {
+  html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea):hover {
+    border-color: var(--sc-hover);
+    color: var(--color-bg);
+  }
+  html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea):hover::before {
+    transform: scaleX(1);
+  }
+}
+html [data-kit] :is(a, button).rounded-full:not(.bg-action):is(:hover, :active) {
+  color: var(--sc-hover);
+}
+
+/* subsolul */
+[data-kit] [data-kit-footer] {
+  background: var(--kit-footer, var(--card));
+  color: var(--kit-footer-ink, var(--color-fg));
+}
+[data-kit] .kit-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-align: left;
+}
+[data-kit] .kit-footer-link:is(:hover, :active, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+[data-kit] .kit-footer-legal {
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+/* bara fixă de jos, doar pe telefon */
+[data-kit-dock] {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.75rem;
+  padding: 0.625rem 1rem calc(0.625rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+/* bannerul de cookie-uri, câmpul în care se scrie și formularul de ofertă au locul lor */
+body:has([data-consent-banner]) [data-kit-dock],
+[data-kit]:has(textarea:focus, select:focus, input:not([type="checkbox"], [type="radio"]):focus)
+  [data-kit-dock] {
+  display: none;
+}
+@media (min-width: 48rem) {
+  [data-kit-dock] {
+    display: none;
+  }
+}
+@media (max-width: 47.999rem) {
+  [data-kit]:has([data-kit-dock]) [data-kit-footer] {
+    padding-bottom: 4.5rem;
+  }
+}
+@media (max-width: 63.999rem) {
+  [data-kit]:has([data-sticky-bar]) [data-kit-footer] {
+    padding-bottom: 5.5rem;
+  }
+}
+
+/* produsele din pagina de start: «Vezi toate produsele» pe toată lățimea, pe telefon */
+@media (max-width: 47.999rem) {
+  [data-kit] [data-block="products"] a.rounded-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea)::before {
+    transition: transform 0.35s ease;
+  }
+  html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea) {
+    transition:
+      color 0.25s,
+      border-color 0.25s;
+  }
+  [data-kit] .kit-nav-link {
+    transition:
+      background-size 0.25s ease,
+      color 0.25s;
+  }
+  [data-kit] [data-cart-badge] {
+    animation: kit-bump 0.45s ease;
+  }
+  @supports (animation-timeline: scroll()) {
+    [data-kit] .kit-bar {
+      animation: kit-shrink linear both;
+      animation-timeline: scroll();
+      animation-range: 0 8rem;
+    }
+  }
+}
+@keyframes kit-bump {
+  40% {
+    transform: scale(1.35);
+  }
+}
+@keyframes kit-shrink {
+  to {
+    height: calc(var(--sf-header-h) - 0.75rem);
+  }
+}

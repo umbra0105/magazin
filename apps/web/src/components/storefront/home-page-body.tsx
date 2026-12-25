@@ -6,7 +6,7 @@ import { JsonLdScript } from "@/components/storefront/json-ld";
 import type { PageView } from "@/lib/cms";
 import { blockPageContext } from "@/lib/block-page-context";
 import { getSettings } from "@/lib/services";
-import { organizationLd, websiteLd } from "@/lib/structured-data";
+import { localBusinessLd, organizationLd, websiteLd } from "@/lib/structured-data";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
 
 /**
@@ -24,6 +24,19 @@ export async function homePageBody(home: PageView) {
     ? `${origin}${chrome.logoUrl}`
     : (chrome.logoUrl ?? null);
 
+  // cu un kit, datele de contact se văd în subsol: firma locală apare doar din date completate
+  const business = chrome.kit
+    ? localBusinessLd({
+        base: appUrl,
+        name: chrome.storeName,
+        legalName: company.legalName,
+        logo,
+        address: company.address,
+        phone: company.phone,
+        email: company.email,
+      })
+    : null;
+
   return (
     <>
       <JsonLdScript
@@ -38,6 +51,7 @@ export async function homePageBody(home: PageView) {
             email: company.email,
           }),
           websiteLd(appUrl, chrome.storeName),
+          ...(business ? [business] : []),
         ]}
       />
       {campaign ? <Container className="pt-6 sm:pt-8">{campaign}</Container> : null}

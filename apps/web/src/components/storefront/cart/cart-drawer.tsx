@@ -51,7 +51,9 @@ export function HeaderCartButton() {
       >
         <ShoppingBag aria-hidden="true" className="size-6" />
         {lines > 0 ? (
+          // cheia repornește animația din kit la fiecare schimbare a numărului
           <span
+            key={lines}
             aria-hidden="true"
             data-cart-badge
             className="absolute -right-0.5 -top-0.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-action px-1 text-xs font-semibold tabular-nums text-action-fg"

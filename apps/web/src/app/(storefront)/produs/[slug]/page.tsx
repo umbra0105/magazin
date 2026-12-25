@@ -260,6 +260,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           </header>
           {defaultVariant ? (
             <PurchasePanel
+              stickyAlways={Boolean(chrome.kit)}
               productTitle={product.title}
               vatNote={company.isVatPayer}
               wishlist={chrome.slots.wishlist === "active"}

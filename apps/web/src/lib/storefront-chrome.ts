@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import {
+  blockAnchors,
   buildMenuTree,
   cardLayoutOf,
   containerWidthOf,
@@ -24,7 +25,7 @@ import {
   type ChromeAnnouncement,
 } from "@/components/storefront/announcement-slot";
 import { getActiveBanner } from "./banners";
-import { defaultMenus, getStorefrontMenus, type StorefrontMenus } from "./cms";
+import { defaultMenus, getHomePage, getStorefrontMenus, type StorefrontMenus } from "./cms";
 import { getPublishedLegalLinks } from "./legal-public";
 import { getStorage } from "./media";
 import {
@@ -45,7 +46,20 @@ import {
 /** Nivelurile de categorii din meniu: rădăcini, subcategorii, sub-subcategorii (mai adânc nu se afișează în meniu). */
 const MENU_LEVELS = 3;
 
+/** Kitul de aspect activ; fără el, carcasa vitrinei e cea standard. */
+export interface KitChrome {
+  id: string;
+  /** Textele din admin; gol = implicit (buton) sau nu apare (zona de lucru). */
+  quoteLabel: string;
+  serviceArea: string;
+  shopTitle: string;
+  shopDescription: string;
+  /** Formularul de ofertă de pe pagina de start, sau pagina de contact. */
+  quoteHref: string;
+}
+
 export interface StorefrontChrome {
+  kit?: KitChrome | null;
   storeName: string;
   tagline: string;
   logoUrl: string | null;
@@ -83,10 +97,12 @@ export interface StorefrontChrome {
 
 type ChromeBase = Omit<
   StorefrontChrome,
-  "menus" | "cookiePolicyHref" | "privacyPolicyHref" | "thirdPartyScripts" | "analytics"
+  "kit" | "menus" | "cookiePolicyHref" | "privacyPolicyHref" | "thirdPartyScripts" | "analytics"
 >;
+/** Ce se citește și se ține în cache; adresa formularului se află din pagina de start. */
+type ChromeRead = ChromeBase & { kit?: Omit<KitChrome, "quoteHref"> | null };
 
-const defaults = (): ChromeBase => ({
+const defaults = (): ChromeRead => ({
   storeName: settingGroups.general.storeName.parse(undefined),
   tagline: "",
   logoUrl: null,
@@ -107,7 +123,7 @@ const defaults = (): ChromeBase => ({
  * rămâne afișabilă, cu valorile implicite din registru (la fel ca tema).
  */
 export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
-  const [base, menus, banner, legalPages, scripts, analytics] = await Promise.all([
+  const [{ kit, ...base }, menus, banner, legalPages, scripts, analytics] = await Promise.all([
     loadChromeBase(),
     getStorefrontMenus(),
     getActiveBanner("announcement"),
@@ -117,6 +133,7 @@ export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
   ]);
   return {
     ...base,
+    kit: kit ? { ...kit, quoteHref: await quoteHref() } : null,
     announcement: chromeAnnouncement(base.announcement, banner),
     menus: { ...menus, "footer-legal": withLegalLinks(menus["footer-legal"], legalPages) },
     cookiePolicyHref: publishedLegalHref(legalPages, "cookies"),
@@ -126,9 +143,19 @@ export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
   };
 }
 
+/** Ancora formularului de ofertă de pe pagina de start publicată; fără formular, pagina de contact. */
+async function quoteHref(): Promise<string> {
+  const { blocks } = await getHomePage();
+  const shown = blocks.filter((block) => block.hidden !== true);
+  const form = shown.find((block) => block.type === "quoteForm");
+  const anchor = form ? blockAnchors(shown).get(form.id) : undefined;
+  return anchor ? `/#${anchor}` : "/contact";
+}
+
 /** Cadrul cu valorile implicite din registru, fără bază de date. */
 export const fallbackStorefrontChrome = (): StorefrontChrome => ({
   ...defaults(),
+  kit: null,
   menus: defaultMenus(),
   cookiePolicyHref: null,
   privacyPolicyHref: null,
@@ -171,7 +198,7 @@ async function loadAnalytics(): Promise<{
   }
 }
 
-async function loadChromeBase(): Promise<ChromeBase> {
+async function loadChromeBase(): Promise<ChromeRead> {
   try {
     return await readStorefrontChromeCached();
   } catch (error) {
@@ -188,7 +215,7 @@ async function loadChromeBase(): Promise<ChromeBase> {
  * excepțiile), deci o pană scurtă a bazei de date nu se păstrează 5 minute. Cache-ul se invalidează cu `storefront-chrome`
  * (setări, branding, flag-uri: `AdminWrites`) și cu `catalog` (categoriile din meniu), din aplicație sau din worker.
  */
-async function readStorefrontChrome(): Promise<ChromeBase> {
+async function readStorefrontChrome(): Promise<ChromeRead> {
   {
     const settings = getSettings();
     const [
@@ -200,6 +227,7 @@ async function readStorefrontChrome(): Promise<ChromeBase> {
       wishlistFlag,
       newsletterFlag,
       categories,
+      kit,
     ] = await Promise.all([
       settings.getGroup("general"),
       settings.getGroup("company"),
@@ -209,8 +237,19 @@ async function readStorefrontChrome(): Promise<ChromeBase> {
       getFeatureFlags().isEnabled("wishlist"),
       getFeatureFlags().isEnabled("newsletter"),
       createPrismaMenuStore(getDb(), { storage: getStorage() }).listCategories(),
+      settings.getGroup("kit"),
     ]);
     return {
+      kit:
+        kit.active === ""
+          ? null
+          : {
+              id: kit.active,
+              quoteLabel: kit.quoteLabel,
+              serviceArea: kit.serviceArea,
+              shopTitle: kit.shopTitle,
+              shopDescription: kit.shopDescription,
+            },
       storeName: general.storeName,
       tagline: general.storeTagline,
       logoUrl: branding.logoUrl,

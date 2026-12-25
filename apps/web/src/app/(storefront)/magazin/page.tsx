@@ -11,6 +11,7 @@ import { Container } from "@ecom/ui";
 import { Breadcrumbs } from "@/components/storefront/catalog/breadcrumbs";
 import { CatalogListing } from "@/components/storefront/catalog/catalog-listing";
 import { JsonLdScript } from "@/components/storefront/json-ld";
+import { KitShopTools } from "@/components/storefront/kit/kit-shop-tools";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
 import { breadcrumbList } from "@/lib/structured-data";
 import { SHOP_PATH, listingHref } from "@/lib/storefront-urls";
@@ -26,14 +27,15 @@ export async function generateMetadata({
   searchParams: Promise<SearchParams>;
 }): Promise<Metadata> {
   const query = await searchParams;
-  const { storeName } = await getStorefrontChrome();
+  const { storeName, kit } = await getStorefrontChrome();
+  const title = kit?.shopTitle || m.shop.title;
   const page = parseListingPage(query["pagina"]);
   const variant =
     parseListingSort(query["sortare"]) !== "recommended" ||
     hasActiveFilters(parseListingFilters(query));
   return {
-    title: page > 1 ? `${m.shop.title} - ${m.pagination.page(page)}` : m.shop.title,
-    description: m.shop.metaDescription(storeName),
+    title: page > 1 ? `${title} - ${m.pagination.page(page)}` : title,
+    description: kit?.shopDescription || m.shop.metaDescription(storeName),
     alternates: { canonical: listingHref(SHOP_PATH, { page }) },
     robots: variant ? { index: false, follow: true } : undefined,
   };
@@ -42,6 +44,7 @@ export async function generateMetadata({
 export default async function ShopPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const query = await searchParams;
   const chrome = await getStorefrontChrome();
+  const title = chrome.kit?.shopTitle || m.shop.title;
   return (
     <Container className="flex flex-col gap-8 py-8 sm:py-12">
       <JsonLdScript
@@ -51,7 +54,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         ])}
       />
       <Breadcrumbs items={[{ name: m.breadcrumbs.home, href: "/" }]} current={m.breadcrumbs.shop} />
-      <h1 className="heading-display text-headline text-balance">{m.shop.title}</h1>
+      <h1 className="heading-display text-headline text-balance">{title}</h1>
+      {chrome.kit ? <KitShopTools menu={chrome.menu} /> : null}
       <CatalogListing
         base={SHOP_PATH}
         scope={{}}

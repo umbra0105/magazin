@@ -5,6 +5,16 @@ export const showcaseRo = {
   previous: "Serviciul anterior",
   next: "Serviciul următor",
   compare: "Compară cele două fotografii",
+  chrome: {
+    call: "Sună",
+    quote: "Cere o ofertă",
+    dock: "Contact rapid",
+    search: "Caută în magazin",
+    searchAction: "Caută",
+    links: "Linkuri",
+    serviceArea: "Zona de lucru",
+    categories: "Categorii",
+  },
   offer: {
     formLabel: "Cerere de ofertă",
     name: "Numele tău",
