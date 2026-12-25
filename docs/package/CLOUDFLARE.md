@@ -13,9 +13,9 @@ Nu se folosesc chei sau API Cloudflare.
 
 ## Setarea în Cloudflare
 
-1. Înregistrarea DNS rămâne întâi **«DNS only»** (nor gri), până când Caddy obține certificatul.
+1. Înregistrările DNS ale domeniului **și ale «www»** rămân întâi **«DNS only»** (nor gri), până când Caddy obține certificatele.
 2. «SSL/TLS»: **Full (strict)**. Nu «Flexible».
-3. Apoi «Proxied» (nor portocaliu).
+3. Apoi «Proxied» (nor portocaliu), la amândouă. Redirecționarea «www» → domeniu o face Caddy, și prin Cloudflare.
 4. Oprite: «Rocket Loader», «Email Address Obfuscation» (injectează scripturi pe care politica de securitate le blochează),
    «Always Use HTTPS» (Caddy redirecționează deja) și regulile «Cache everything» (ar putea servi pagina unui client altuia).
 

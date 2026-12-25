@@ -9,7 +9,7 @@ instalarea pe un VPS real și pe Coolify real, build-ul pe un VPS mic, copia de 
 
 ## 1. Pregătirea serverului
 
-1. Un VPS cu Ubuntu 24.04, minim 2 vCPU, 4 GB RAM și 40 GB disc. Serverul doar RULEAZĂ magazinul: imaginile se construiesc pe calculatorul tău (§4). Pe un Ubuntu gol, pașii 2–4 de mai jos îi face `prepare-server.sh` din pachet (`bash prepare-server.sh`, ca root); restul listei e pentru cine pregătește serverul de mână.
+1. Un VPS cu Ubuntu 24.04, minim 2 vCPU, 4 GB RAM și 40 GB disc. Serverul doar RULEAZĂ magazinul: imaginile se construiesc pe calculatorul tău (§4). Pe un Ubuntu gol, pașii 2–4 de mai jos îi face `prepare-server.sh` din pachet (`bash prepare-server.sh`, ca root; dacă root nu are o cheie SSH — server primit cu parolă — cere cheia publică înainte de orice modificare, iar `--ask-key` o cere și când root are una); restul listei e pentru cine pregătește serverul de mână.
 2. Un utilizator fără drepturi de root, cu `sudo`, și autentificare SSH doar cu chei:
    ```bash
    adduser deploy && usermod -aG sudo deploy
@@ -36,6 +36,10 @@ instalarea pe un VPS real și pe Coolify real, build-ul pe un VPS mic, copia de 
 
 Înregistrarea DNS de tip A (și AAAA, dacă ai IPv6) a domeniului magazinului trebuie să arate spre IP-ul serverului ÎNAINTE de instalare:
 Caddy cere certificatul la prima pornire și are nevoie de porturile 80 și 443 deschise către internet. Folosește domeniul exact așa cum îl vor scrie clienții.
+
+La domeniul principal (`exemplu.ro`, `exemplu.com.ro`) adaugă și «www» (CNAME `www` → domeniu sau A): Caddy îl redirecționează permanent
+la domeniu, cu cale și parametri, cu certificat propriu. La un subdomeniu (`magazin.exemplu.ro`) nu se cere nimic pentru `www.`; se poate
+porni cu `--www`, iar `--no-www` oprește redirecționarea. Un domeniu dat cu «www.» e refuzat (fără `--no-www`).
 
 ## 3. Restricția de ieșire (egress)
 
@@ -85,13 +89,14 @@ Serverul nu construiește nimic; imaginile de bază de date, Redis și Caddy se 
 Scriptul:
 - verifică Docker, Compose și `openssl`;
 - **validează domeniul** (litere mici, fără `https://`, fără `/`; `APP_URL` rezultat e `https://<domeniu>`, URL-ul public real: altfel autentificarea dă `INVALID_ORIGIN`);
-- **generează local** `APP_KEY`, parolele Postgres și Redis (nu se afișează, nu pleacă nicăieri) și `INSTALL_CODE` și le scrie în `docker/.env`, cu permisiuni `600`; nu suprascrie niciodată un `.env` existent;
+- **generează local** `APP_KEY`, parolele Postgres și Redis (nu se afișează, nu pleacă nicăieri) și `INSTALL_CODE` și le scrie în `docker/.env`, cu permisiuni `600`, printr-un fișier temporar redenumit;
 - încarcă imaginile din `images/` (într-o clonă a depozitului, fără arhivă, le construiește una câte una), pornește stiva, rulează migrările, creează utilizatorul de bază de date al aplicației (fără drept de modificare a jurnalului de audit) și seed-ul de bază;
+- **se poate rula din nou** după o oprire la mijloc: parolele și `APP_KEY` din `.env` rămân (se actualizează doar adresele); lipsurile se completează numai cât timp nu există volumul bazei de date; dacă baza există și `.env` lipsește sau e stricat, se oprește și trimite la capitolul «Instalarea nu se poate relua» din instrucțiuni. `docker/.env.instalat` marchează o instalare terminată: la o nouă rulare nu se schimbă versiunea, `auth.trustedProxyHops` sau programarea copiei;
 - programează copia zilnică (`scripts/schedule-backups.sh`, ultimele 7 în `backups/zilnice`; se sare cu `--no-schedule`);
 - setează `auth.trustedProxyHops = 1` (în ambele profiluri: adresa clientului se citește din antetul pus de proxy);
 - la sfârșit, după «Gata», **afișează o singură dată codul de instalare** (`INSTALL_CODE`): îl introduci în pasul 1 al asistentului. Îl găsești și în `docker/.env`. Contul Owner NU se mai cere în terminal: îl creezi în asistent (cu `--with-owner` îl poți crea în terminal, dar atunci asistentul nu se mai deschide).
 
-Opțiuni utile: `--no-caddy` (panou cu proxy propriu), `--skip-build` (imaginile sunt deja în Docker), `--images FIȘIER` (altă arhivă de imagini), `--with-owner` (contul în terminal), `--write-env-only` (doar scrie `.env`, pentru un panou), `--check-only` (doar validează domeniul).
+Opțiuni utile: `--www` / `--no-www` (vezi §2), `--no-caddy` (panou cu proxy propriu), `--skip-build` (imaginile sunt deja în Docker), `--images FIȘIER` (altă arhivă de imagini), `--with-owner` (contul în terminal), `--write-env-only` (doar scrie `.env`, pentru un panou), `--check-only` (doar validează domeniul).
 
 ### ⚠️ APP_KEY
 
