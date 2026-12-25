@@ -834,6 +834,30 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
         : [],
   },
   {
+    key: "internal.backup_problem",
+    label: "Alertă internă: copia de siguranță zilnică nu reușește",
+    description:
+      "Trimis la apariția problemei și cel mult o dată pe zi cât ține (copia programată a eșuat sau lipsește de peste 26 de ore), către aceiași destinatari ca alerta de stoc: utilizatori activi cu email verificat și permisiunea de stoc, reverificați la trimitere.",
+    audience: "internal",
+    wired: true,
+    phaseNote: null,
+    variables: [
+      COMMON.magazin,
+      v("problema", "Ce s-a întâmplat", "Ultima copie programată a eșuat."),
+      v("ultima", "Ultima copie programată reușită", "ieri, 03:00"),
+      v("linkAdmin", "Linkul panoului din admin", "https://magazin.exemplu/admin"),
+    ],
+    defaultSubject: "Copia de siguranță zilnică nu reușește – {{magazin}}",
+    heading: "Copia de siguranță zilnică nu reușește",
+    preview: "Verifică pe server copia de siguranță a magazinului.",
+    defaultIntro:
+      "{{problema}} Ultima copie reușită: {{ultima}}. Până nu reușește o copie nouă, o defecțiune a serverului poate pierde datele de atunci încoace. Vezi în instrucțiuni capitolul despre copii sau cere ajutorul celui care a instalat magazinul.",
+    build: (context) =>
+      context.vars["linkAdmin"]
+        ? [{ type: "button", label: "Vezi starea copiei", link: context.vars["linkAdmin"] }]
+        : [],
+  },
+  {
     key: "internal.contact_message",
     label: "Alertă internă: mesaj nou din formularul de contact",
     description:

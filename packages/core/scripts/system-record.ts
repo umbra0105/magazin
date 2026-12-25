@@ -3,10 +3,14 @@
  *   align                                              aliniază `system.appVersion` cu versiunea din cod
  *   update --from V --to V --result R [--note TEXT]    adaugă o intrare în istoricul actualizărilor
  *   available --version V [--notes TEXT]               înregistrează versiunea disponibilă (dintr-un manifest local)
+ *   backup --event E [...]                             starea copiei zilnice programate (mini-faza alerta-copie):
+ *          scheduled --time HH:MM | unscheduled | success | failed | after-update --started ISO
+ *          restored --scheduled yes|no [--time HH:MM]
  * Fără apeluri către exterior; scrie doar în chei `system.*`, cu audit.
  */
 import { parseArgs } from "node:util";
 import { APP_VERSION } from "@ecom/config";
+import { recordBackupEvent, type BackupEvent } from "../src/system/backup-status";
 import { alignAppVersion } from "../src/system/version";
 import {
   recordAvailableUpdate,
@@ -27,9 +31,53 @@ const { values } = parseArgs({
     note: { type: "string" },
     version: { type: "string" },
     notes: { type: "string" },
+    event: { type: "string" },
+    time: { type: "string" },
+    started: { type: "string" },
+    scheduled: { type: "string" },
   },
 });
 const db = getDb();
+
+/** `--time` doar în forma «HH:MM»; altfel comanda se refuză, nu se scrie o oră stricată. */
+function clockTime(value: string | undefined): string {
+  if (!value || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+    throw new Error("--time cere ora în forma HH:MM");
+  }
+  return value;
+}
+
+function backupEvent(): BackupEvent {
+  const { event, time, started, scheduled } = values;
+  switch (event) {
+    case "scheduled":
+      return { type: "scheduled", time: clockTime(time) };
+    case "unscheduled":
+      return { type: "unscheduled" };
+    case "success":
+      return { type: "success" };
+    case "failed":
+      return { type: "failed" };
+    case "after-update": {
+      const startedAt = new Date(started ?? "");
+      if (Number.isNaN(startedAt.getTime())) throw new Error("after-update cere --started (ISO)");
+      return { type: "after_update", startedAt };
+    }
+    case "restored":
+      if (scheduled !== "yes" && scheduled !== "no") {
+        throw new Error("restored cere --scheduled yes|no");
+      }
+      return {
+        type: "restored",
+        scheduled: scheduled === "yes",
+        ...(time ? { time: clockTime(time) } : {}),
+      };
+    default:
+      throw new Error(
+        "backup cere --event scheduled|unscheduled|success|failed|after-update|restored",
+      );
+  }
+}
 
 try {
   if (command === "align") {
@@ -59,8 +107,12 @@ try {
         ? `disponibilă: ${values.version}`
         : "versiunea nu e mai nouă decât cea instalată",
     );
+  } else if (command === "backup") {
+    const event = backupEvent();
+    await db.$transaction((tx) => recordBackupEvent(tx, event));
+    console.log(`copie de siguranță: ${values.event}`);
   } else {
-    throw new Error("comandă necunoscută; folosește: align | update | available");
+    throw new Error("comandă necunoscută; folosește: align | update | available | backup");
   }
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));

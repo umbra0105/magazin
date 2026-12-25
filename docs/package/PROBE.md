@@ -45,3 +45,24 @@ propriu), care a primit **doar folderul `server/`** din pachet, prin `ssh`/`scp`
 - ecranele Cloudflare, Brevo și ale furnizorului de VPS; emailul real;
 - dublu-clicul din Explorer (scripturile au fost pornite din linia de comandă) și parola cheii SSH;
 - o bază mare de comenzi și multe fișiere (copia din probă are 0,6 MB).
+
+## Avertismentul pentru copia zilnică (mini-faza `alerta-copie`, 2026-12-25)
+
+Pachet construit din ramură și instalat din folderul `server/` ca proiect separat, cu limite de memorie, porturi doar pe
+`127.0.0.1` și un server de email de probă. `cron` a fost înlocuit cu un `crontab` de probă: s-a rulat exact comanda din
+linia scrisă de `schedule-backups.sh` (pornirea de către `cron` e dovedită mai sus).
+
+| Probă | Rezultat |
+| --- | --- |
+| instalare nouă | cardul «Programată», nicio alarmă, niciun email |
+| copie programată reușită | «La zi», cu ora României |
+| copie stricată intenționat (`--out /proc/proba`) | «Eșuată» imediat; o notificare și un singur email, și după o a doua rulare a verificării; copia bună rămasă |
+| copie reușită după eșec | «La zi», notificarea ștearsă, fără alt email |
+| momente mutate cu 30 de ore în urmă (doar în baza de probă) | «Întârziată», email nou |
+| `schedule-backups.sh --remove` | «Oprită», fără email, notificarea ștearsă |
+| restaurare din copia făcută de probă | avertismentul închis, fără email |
+| chei și parole din `.env` căutate în email, jurnale și `jurnal.log` | niciuna |
+
+Proba a arătat că după restaurare sau reprogramare cardul spunea «La zi» și cu o reușită veche; acum spune «Programată»
+(reparat după probă, dovedit prin teste, nu pe o imagine nouă). Prima construire a pachetului a căzut în compilare
+(legătura cu Docker închisă; cauza probabilă, memoria mașinii virtuale de 4 GB); a doua, cu aceleași setări, a reușit.

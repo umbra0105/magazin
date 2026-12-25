@@ -114,6 +114,13 @@ const DESTINATIONS: readonly Destination[] = [
     page: "[id]/page.tsx",
     pagePermission: "orders.read",
   },
+  {
+    // copia de siguranță zilnică (alerta-copie): duce la Panou, care cere doar acces în administrare
+    writer: "system/backup-alert.ts",
+    permission: "inventory.write",
+    page: "../page.tsx",
+    pagePermission: "admin.access",
+  },
 ];
 
 function sourceFiles(dir: string): string[] {
@@ -129,7 +136,9 @@ describe("notificările din clopoțel: destinația", () => {
     for (const d of DESTINATIONS) {
       const source = readFileSync(join(ADMIN_PAGES, d.page), "utf8");
       const match = /requireAdmin\(\{[^}]*permission:\s*"([a-z_.]+)"/.exec(source);
-      expect(match?.[1], d.page).toBe(d.pagePermission);
+      // fără permisiune proprie, `requireAdmin()` cere doar accesul în administrare
+      const required = match?.[1] ?? (/requireAdmin\(\)/.test(source) ? "admin.access" : undefined);
+      expect(required, d.page).toBe(d.pagePermission);
     }
   });
 
@@ -157,6 +166,7 @@ describe("notificările din clopoțel: destinația", () => {
   it("toate tipurile de notificare sunt cunoscute (plată, rambursare, notificare blocată, email, ofertă, factură)", () => {
     expect([...NOTIFICATION_KINDS].sort()).toEqual(
       [
+        "backup_problem",
         "digital_ip_anomaly",
         "email_failed",
         "invoice_failed",

@@ -4,6 +4,7 @@
  */
 import { getLogger } from "@ecom/shared";
 import { startAuthRetentionFromEnv } from "./auth-retention";
+import { startBackupJobsFromEnv } from "./backup-jobs";
 import { startBlogJobsFromEnv } from "./blog-jobs";
 import { startContactJobsFromEnv } from "./contact-jobs";
 import { startImageImportWorkerFromEnv } from "./image-import-runtime";
@@ -57,6 +58,7 @@ const contactJobs = startContactJobsFromEnv();
 const reviewJobs = startReviewJobsFromEnv();
 const abandonedCartJobs = startAbandonedCartJobsFromEnv();
 const reportJobs = startReportJobsFromEnv();
+const backupJobs = startBackupJobsFromEnv();
 logger.info(
   {
     queues: [
@@ -93,6 +95,7 @@ async function shutdown(signal: string): Promise<void> {
     reviewJobs.close();
     abandonedCartJobs.close();
     reportJobs.close();
+    backupJobs.close();
     await paymentJobs.close();
     await invoiceJobs.close();
     await orderEmailJobs.close();

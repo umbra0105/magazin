@@ -17,7 +17,14 @@ describe("cheile de sistem", () => {
   });
 
   it("system.* sunt chei de sistem (Faza 19): versiune, istoric, actualizare disponibilă, integritate", () => {
-    const names = ["appVersion", "availableUpdate", "integrity", "updateHistory"];
+    const names = [
+      "appVersion",
+      "availableUpdate",
+      "backup",
+      "backupAlert",
+      "integrity",
+      "updateHistory",
+    ];
     expect(Object.keys(settingGroups.system).sort()).toEqual(names);
     for (const name of names) expect(isSystemSettingKey(`system.${name}`), name).toBe(true);
     expect(isSystemSettingKey("systemx.appVersion")).toBe(false);
@@ -25,6 +32,8 @@ describe("cheile de sistem", () => {
     expect(settingGroups.system.updateHistory.parse(undefined)).toEqual([]);
     expect(settingGroups.system.availableUpdate.parse(undefined)).toBeNull();
     expect(settingGroups.system.integrity.parse(undefined)).toBeNull();
+    expect(settingGroups.system.backup.parse(undefined)).toBeNull();
+    expect(settingGroups.system.backupAlert.parse(undefined)).toBeNull();
   });
 
   it("checklistul «Primii pași» are exact cele două chei, cu valori implicite «nimic făcut»", () => {

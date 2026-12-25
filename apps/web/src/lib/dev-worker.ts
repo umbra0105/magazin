@@ -15,6 +15,7 @@ import {
   startOrderJobsFromEnv,
   startPaymentJobsFromEnv,
   startStockJobsFromEnv,
+  startBackupJobsFromEnv,
 } from "@ecom/jobs";
 import { getLogger } from "@ecom/shared";
 
@@ -45,6 +46,7 @@ export function startDevEmailWorker(): void {
     startVoucherJobsFromEnv();
     startBlogJobsFromEnv();
     startContactJobsFromEnv();
+    startBackupJobsFromEnv();
     getLogger().info(
       {
         queues: ["emails", "media", "product-import", "nir-import", "product-import-images"],
@@ -74,6 +76,7 @@ export function startDevEmailWorker(): void {
           "voucher-expiry-warning",
           "blog-publish-scheduled",
           "contact-retention",
+          "system-backup-alert",
         ],
       },
       "workeri porniți în procesul de dezvoltare",

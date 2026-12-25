@@ -39,6 +39,28 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `alerta-copie` — Avertisment când copia zilnică nu reușește
+
+**Amânată pentru instalarea pe server** (decizia utilizatorului, 2026-12-25). Pasul P1 se face pe calculatorul tău, cu
+aplicația de dezvoltare (`npm.cmd run dev:web`, repornită după actualizarea codului); pașii S1–S5 cer serverul real.
+Comenzile de pe server se dau după `cd ~/magazin`.
+
+### Pe calculatorul tău
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| P1 | Deschide administrarea, pagina «Panou». Rezultat: NU apare cardul «Copia de siguranță zilnică» (pe calculatorul tău nu e programată nicio copie, deci nu există alarmă falsă). | Recomandat |
+
+### Pe serverul real (când îl ai)
+
+| Nr. | Pas | Importanță |
+| --- | --- | --- |
+| S1 | După instalare, deschide «Panou». Rezultat: cardul «Copia de siguranță zilnică» spune «Programată»; a doua zi spune «La zi», cu data și ora copiei de noapte (ora României). | Esențial |
+| S2 | Strică intenționat o copie (nu atinge copiile existente): `bash scripts/backup-daily.sh --scheduled --out /proc/proba`. Rezultat: comanda se termină cu «Eroare»; în câteva minute cardul «Eșuată» apare primul în «Panou», clopoțelul arată «Copia de siguranță zilnică nu reușește» și primești UN singur email (dacă emailul e configurat). | Esențial |
+| S3 | Fă apoi o copie bună: `bash scripts/backup-daily.sh --scheduled`. Rezultat: se termină cu «ARHIVA=…»; în câteva minute cardul spune «La zi», iar notificarea din clopoțel dispare. | Esențial |
+| S4 | `bash scripts/schedule-backups.sh --remove`. Rezultat: cardul spune «Oprită», fără email. Apoi pornește la loc: `bash scripts/schedule-backups.sh` (cu `--time` dacă vrei altă oră); cardul spune «Programată» sau «La zi». | Recomandat |
+| S5 | Fă un cont la un serviciu de monitorizare din afară și dă-i adresa `https://domeniul-tău/api/health`. Rezultat: serviciul arată magazinul «up»; la o oprire a serverului primești email de la el, nu de la magazin. | Recomandat |
+
 ## Faza 21 — Pachetul de instalare «website-LUMBRA-2027»
 
 **Amânată pentru instalarea pe server** (decizia utilizatorului, 2026-12-24). Pașii P1–P4 se fac pe calculatorul tău, cu

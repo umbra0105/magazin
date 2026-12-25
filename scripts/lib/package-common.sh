@@ -93,6 +93,13 @@ sha256_of() {
   fi
 }
 
+# Anunță aplicației starea copiei zilnice programate, prin comanda internă din containerul `migrate` (nicio cale deschisă din
+# internet). Fără o instalare (.env) nu are cui. Întoarce eroare dacă nu s-a putut; apelantul decide ce spune.
+record_backup() {
+  [ -f "$ENV_FILE" ] || return 1
+  compose run --rm --no-deps -T migrate node /app/dist/cli/system-record.mjs backup "$@" </dev/null >/dev/null 2>&1
+}
+
 # Așteaptă până când serviciile date sunt «healthy» (cel mult ~10 minute)
 wait_healthy() {
   local tries=0 ok service health

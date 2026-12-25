@@ -874,6 +874,26 @@ export const settingGroups = {
       })
       .nullable()
       .default(null),
+    /**
+     * Copia de siguranță zilnică programată pe server (mini-faza `alerta-copie`), cum o anunță scripturile prin
+     * `system-record.mjs backup`; `null` = nu s-a anunțat nicio programare (de exemplu pe PC-ul de dezvoltare). Momentele sunt ISO;
+     * gol = niciodată.
+     */
+    backup: z
+      .object({
+        scheduled: z.boolean(),
+        time: z.string().max(5).default(""),
+        since: z.string().max(40),
+        lastSuccessAt: z.string().max(40).default(""),
+        lastFailureAt: z.string().max(40).default(""),
+      })
+      .nullable()
+      .default(null),
+    /** Avertismentul activ despre copie (de când și ultimul email); `null` = nicio problemă deschisă. */
+    backupAlert: z
+      .object({ startedAt: z.string().max(40), lastEmailAt: z.string().max(40) })
+      .nullable()
+      .default(null),
     /** Rezultatul memorat al verificării de integritate a fișierelor core (doar avertisment). */
     integrity: z
       .object({

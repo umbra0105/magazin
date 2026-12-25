@@ -58,10 +58,11 @@ REST="$(grep -vF -- "$MARK" <<<"$CURRENT" || true)"
 if [ "$REMOVE" -eq 1 ]; then
   printf '%s\n' "$REST" | sed '/^$/d' | crontab -
   info "Am scos copia zilnică pentru proiectul «$PROJECT»."
+  record_backup --event unscheduled || info "Atenție: nu am putut anunța magazinul: pornește stiva și rulează din nou comanda, ca administrarea să știe că e oprită."
   exit 0
 fi
 
-COMMAND="bash '$ROOT/scripts/backup-daily.sh' --project '$PROJECT' --env-file '$ENV_FILE'"
+COMMAND="bash '$ROOT/scripts/backup-daily.sh' --scheduled --project '$PROJECT' --env-file '$ENV_FILE'"
 for ((i = 1; i < ${#COMPOSE_FILES[@]}; i++)); do COMMAND+=" --compose-file '${COMPOSE_FILES[$i]}'"; done
 mkdir -p "$ROOT/backups/zilnice"
 {
@@ -69,3 +70,4 @@ mkdir -p "$ROOT/backups/zilnice"
   printf '%s %s * * * %s >>%s 2>&1 %s\n' "$MINUTE" "$HOUR" "$COMMAND" "'$ROOT/backups/zilnice/jurnal.log'" "$MARK"
 } | crontab -
 info "Copia zilnică e programată la $TIME (ceasul serverului). Se păstrează ultimele 7, în $ROOT/backups/zilnice."
+record_backup --event scheduled --time "$TIME" || info "Atenție: nu am putut anunța magazinul: pornește stiva și rulează din nou comanda, ca avertismentul despre copii să funcționeze."

@@ -153,7 +153,8 @@ describe("programarea copiei (schedule-backups.sh)", { timeout: 60_000 }, () => 
 if [ "$1" = "-l" ]; then [ -f "$file" ] || exit 1; cat "$file"; else cat >"$file"; fi`;
 
   it("se poate rula de mai multe ori: o singură linie pentru proiect, restul crontab-ului rămâne", () => {
-    const w = world({ crontab });
+    // «docker» fals: programarea nu are voie să atingă un Docker real
+    const w = world({ crontab, docker: "exit 99" });
     const file = join(w.dir, "crontab.txt");
     writeFileSync(file, "0 1 * * * /usr/bin/altceva\n");
     for (const time of ["03:17", "04:30", "04:30"]) {
@@ -164,14 +165,14 @@ if [ "$1" = "-l" ]; then [ -f "$file" ] || exit 1; cat "$file"; else cat >"$file
     expect(lines).toHaveLength(2);
     expect(lines[0]).toBe("0 1 * * * /usr/bin/altceva");
     expect(lines[1]).toMatch(
-      /^30 04 \* \* \* bash '.*\/scripts\/backup-daily\.sh' --project 'ecom' --env-file '.*' >>'.*jurnal\.log' 2>&1 # ecom-backup-zilnic ecom$/,
+      /^30 04 \* \* \* bash '.*\/scripts\/backup-daily\.sh' --scheduled --project 'ecom' --env-file '.*' >>'.*jurnal\.log' 2>&1 # ecom-backup-zilnic ecom$/,
     );
     expect(w.run("schedule-backups.sh", ["--remove"]).status).toBe(0);
     expect(readFileSync(file, "utf8").trim()).toBe("0 1 * * * /usr/bin/altceva");
   });
 
   it("merge și când nu există încă un crontab; o oră greșită e refuzată", () => {
-    const w = world({ crontab });
+    const w = world({ crontab, docker: "exit 99" });
     expect(w.run("schedule-backups.sh", ["--time", "25:00"]).status).toBe(1);
     expect(existsSync(join(w.dir, "crontab.txt"))).toBe(false);
     expect(w.run("schedule-backups.sh").status).toBe(0);

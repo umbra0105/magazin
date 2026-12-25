@@ -244,6 +244,8 @@ describe("starea de sistem", () => {
         updateHistory: [],
         availableUpdate: null,
         integrity: null,
+        backup: null,
+        backupAlert: null,
       });
     }));
 
@@ -261,6 +263,8 @@ describe("starea de sistem", () => {
         updateHistory: [],
         availableUpdate: null,
         integrity: null,
+        backup: null,
+        backupAlert: null,
       });
     }));
 

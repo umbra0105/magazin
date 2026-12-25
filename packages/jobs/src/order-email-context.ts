@@ -8,6 +8,8 @@ import {
   salesSummary,
   scheduledReportRecipient,
   STOCK_SYNC_ALERT_TEMPLATE,
+  BACKUP_ALERT_TEMPLATE,
+  isBackupAlertRecipient,
   formatCompanyAddress,
   getOrderSummary,
   isInvoiceAlertRecipient,
@@ -630,6 +632,36 @@ export async function buildOrderEmailContext(
                 ? formatDateTime(takenAt, store.locale, store.timeZone)
                 : "niciodată",
             linkAdmin: `${base}/admin/produse/stoc`,
+          },
+          merchant,
+          legal,
+          order: null,
+        },
+      };
+    }
+    // copia de siguranță zilnică (mini-faza alerta-copie): aceiași destinatari ca alerta de stoc, reverificați la trimitere
+    if (dispatch.template === BACKUP_ALERT_TEMPLATE) {
+      if (!(await isBackupAlertRecipient(env.db, dispatch.recipient))) {
+        return { kind: "skip", reason: "destinatarul nu mai are drept la alerta de copie" };
+      }
+      const last =
+        typeof data["lastSuccessAt"] === "string" ? new Date(data["lastSuccessAt"]) : null;
+      return {
+        kind: "ready",
+        definition,
+        to: dispatch.recipient,
+        context: {
+          vars: {
+            magazin: store.storeName,
+            problema:
+              data["problem"] === "failed"
+                ? "Ultima copie de siguranță programată a eșuat."
+                : "Nicio copie de siguranță programată nu a reușit de peste 26 de ore.",
+            ultima:
+              last && !Number.isNaN(last.getTime())
+                ? formatDateTime(last, store.locale, store.timeZone)
+                : "niciodată",
+            linkAdmin: `${base}/admin`,
           },
           merchant,
           legal,

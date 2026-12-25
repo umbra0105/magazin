@@ -26,6 +26,8 @@ export const NOTIFICATION_KINDS = [
   "digital_ip_anomaly",
   /** O expediere a depășit pragul de zile lucrătoare (`shipping.lateAfterWorkdays`), neridicată sau nelivrată (Faza 20a): fără date personale. */
   "shipment_late",
+  /** Copia de siguranță zilnică a eșuat sau lipsește de peste 26 de ore (mini-faza `alerta-copie`): fără chei, parole sau căi. */
+  "backup_problem",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

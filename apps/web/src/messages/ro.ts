@@ -111,6 +111,27 @@ export const ro = {
     home: "Panou",
     dashboard: {
       title: "Panou de control",
+      /** Copia de siguranță zilnică programată pe server (doar cu `inventory.write`, aceiași oameni care primesc emailul). */
+      backup: {
+        heading: "Copia de siguranță zilnică",
+        status: {
+          ok: "La zi",
+          pending: "Programată",
+          off: "Oprită",
+          failed: "Eșuată",
+          overdue: "Întârziată",
+        },
+        explanation: {
+          pending: "Următoarea copie se face la ora programată.",
+          off: "Copia zilnică e oprită pe server: nu se face nicio copie automată.",
+          failed: "Ultima copie programată a eșuat.",
+          overdue: "Nicio copie programată reușită de peste 26 de ore.",
+        },
+        lastSuccess: (when: string) => `Ultima copie programată reușită: ${when}.`,
+        never: "Încă nu există o copie programată reușită.",
+        action:
+          "Deschide în instrucțiuni capitolul despre copii sau cere ajutorul celui care a instalat magazinul. Avertismentul dispare singur după următoarea copie reușită.",
+      },
       /** Cardurile de stoc (doar cu `inventory.read`), cu legături spre vederea «Stoc mic» a paginii Stoc. */
       stock: {
         heading: "Alerte de stoc",
