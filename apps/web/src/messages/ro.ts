@@ -122,7 +122,7 @@ export const ro = {
           overdue: "Întârziată",
         },
         explanation: {
-          pending: "Prima copie se face la ora programată.",
+          pending: "Următoarea copie se face la ora programată.",
           off: "Copia zilnică e oprită pe server: nu se face nicio copie automată.",
           failed: "Ultima copie programată a eșuat.",
           overdue: "Nicio copie programată reușită de peste 26 de ore.",

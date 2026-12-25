@@ -1,5 +1,15 @@
 # Jurnal de progres
 
+## 2026-12-25 · Sesiunea 76 · Mini-faza `alerta-copie` (mod A, ramura `faza-alerta-copie`)
+
+**Deciziile utilizatorului (2026-12-25):** mini-fază de mod A cu un singur PR; «am verificat, continuă» și «CI e verde» sunt date dinainte (poartă după CI verde); verificarea manuală e AMÂNATĂ pentru serverul real; fără dependențe noi; migrație preferabil niciuna.
+
+**Făcut:** avertisment pentru copia zilnică programată (card în Panou, notificare, email la apariție și cel mult unul pe zi), anunțată de scripturile serverului prin comanda internă din `migrate`; arhiva neterminată nu mai rămâne în folder; capitolul de copii din instrucțiuni; «Ajunge un VPS de 4 GB?» = da și planul rămas în `docs/06`; pașii în `docs/VERIFICARI.md`; proba din pachet cu Docker (`docs/package/PROBE.md`). **Nicio migrație, nicio dependență nouă.** Nicio comandă către `ecom` (nici `db:backup`).
+
+**Nedovedit:** pornirea de către `cron` cu linia nouă pe un server real; `update.sh` cu imagini reale (anunțul de după actualizare e dovedit cu un docker simulat); emailul printr-un furnizor real; monitorizarea externă.
+
+**De unde reiau:** `verify:full`, push pe `faza-alerta-copie`, PR draft, CI, poarta (`npm.cmd run gate:merge -- --faza alerta-copie`), CI pe `main`, reconstruirea folderului `local-data/pachet/website-LUMBRA-2027`.
+
 ## 2026-12-24 · Sesiunea 75 · Faza 21 — pachetul de instalare (mod C, ramura `faza-21`)
 
 **Deciziile utilizatorului (2026-12-24):** fără server real în faza asta; verificarea manuală e AMÂNATĂ pentru instalarea pe VPS; o singură dependență nouă de dezvoltare (`esbuild`); PDF-urile cu linkuri obișnuite sunt permise; faza e aprobată pe `origin/main` (PR #85), deci după CI verde se trece prin poartă.

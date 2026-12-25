@@ -28,7 +28,7 @@ export type BackupHealth =
   | "not_configured"
   /** programarea a fost scoasă (`schedule-backups.sh --remove`) */
   | "off"
-  /** programată, fără nicio copie încă, în primele 26 de ore */
+  /** programată, fără nicio problemă, dar și fără o copie reușită recentă (instalare nouă, restaurare, reprogramare) */
   | "pending"
   | "ok"
   /** ultima copie programată a eșuat */
@@ -70,7 +70,9 @@ export function evaluateBackup(state: BackupState | null, now: Date): BackupStat
   if (now.getTime() - reference > BACKUP_MAX_AGE_HOURS * 3_600_000) {
     return { ...base, health: "overdue" };
   }
-  return { ...base, health: success ? "ok" : "pending" };
+  // «la zi» doar cu o copie reușită recentă: după o restaurare sau reprogramare, o reușită veche nu e «la zi»
+  const recent = success > 0 && now.getTime() - success <= BACKUP_MAX_AGE_HOURS * 3_600_000;
+  return { ...base, health: recent ? "ok" : "pending" };
 }
 
 /** Starea nouă după un eveniment de pe server. `alertActive` = există deja un avertisment deschis. */

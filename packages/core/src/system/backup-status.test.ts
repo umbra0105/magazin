@@ -61,6 +61,12 @@ describe("evaluateBackup", () => {
     expect(health(state({ lastSuccessAt: hoursAgo(26.1) }))).toBe("overdue");
   });
 
+  it("fereastră repornită (restaurare, reprogramare) cu o reușită veche: «programată», nu «la zi»", () => {
+    const restarted = state({ since: hoursAgo(1), lastSuccessAt: hoursAgo(30) });
+    expect(health(restarted)).toBe("pending");
+    expect(evaluateBackup(restarted, NOW).lastSuccessAt?.toISOString()).toBe(hoursAgo(30));
+  });
+
   it("un eșec după ultima reușită e o problemă imediat, și la o instalare nouă", () => {
     expect(health(state({ lastSuccessAt: hoursAgo(9), lastFailureAt: hoursAgo(1) }))).toBe(
       "failed",
@@ -159,7 +165,8 @@ describe("applyBackupEvent: evenimentele de pe server", () => {
   it("după restaurare, cu programare pe acest server: nicio alarmă din datele vechi ale copiei", () => {
     const old = state({ lastSuccessAt: hoursAgo(300), lastFailureAt: hoursAgo(200) });
     const next = apply(old, { type: "restored", scheduled: true, time: "04:00" });
-    expect(health(next)).toBe("ok");
+    // nicio problemă, dar nici «la zi»: ultima reușită e de acum 300 de ore
+    expect(health(next)).toBe("pending");
     expect(next).toMatchObject({ time: "04:00", since: NOW.toISOString(), lastFailureAt: "" });
     const later = new Date(NOW.getTime() + 27 * 3_600_000);
     expect(evaluateBackup(next, later).health).toBe("overdue");
