@@ -937,7 +937,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Construirea pachetului: într-un folder temporar; cel vechi se înlocuiește doar după reușită; `BUILD-MEMORIE.md` spune adevărul
 - [x] «www» redirecționat la domeniu (doar la domeniul principal) _(probat cu un Caddy real: 301 cu calea și parametrii, certificat pentru ambele nume)_
 - [x] Instalarea oprită la mijloc se poate relua, cu aceleași parole și aceeași `APP_KEY`
-- [ ] Server primit cu parolă, fără cheie SSH: `magazin` nu rămâne inaccesibil
+- [x] Server primit cu parolă, fără cheie SSH: `magazin` nu rămâne inaccesibil
 - [ ] Instrucțiunile rescrise pentru cineva care nu a văzut un terminal
 - [ ] Recitire ca începător (sub-agent), apoi reparațiile
 - [ ] Pașii de verificare în `docs/VERIFICARI.md`
