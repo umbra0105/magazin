@@ -41,7 +41,8 @@ export function KpiContent({ label, value, detail }: KpiContentProps) {
       <span className="text-label text-ink-secondary">{label}</span>
       {isNumber ? (
         <span data-value className="text-kpi tabular-nums">
-          {value}
+          {/* Pe cardul îngust rândul se rupe între sumă și monedă, nu în mijlocul ei. */}
+          {typeof value === "string" ? value.replace(/\u00a0/g, " ") : value}
         </span>
       ) : (
         <span data-value>{value}</span>

@@ -44,6 +44,7 @@ const MODE_A = [
   "reparatii",
   "alerta-copie",
   "ghid-instalare",
+  "verificare-completa",
 ];
 const MODE_B = [
   "8",
@@ -1238,6 +1239,36 @@ describe("docs/20 §3: rândul mini-fazei ghid-instalare", () => {
     "`APP_KEY` pierdut sau afișat în loguri",
     "o comandă către `ecom`",
     "un test intermitent în zona fazei",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza verificare-completa (proba punct cu punct, modul A)", () => {
+  it("modul A; ramura faza-verificare-completa și etichetele ei", () => {
+    expect(modeOf("verificare-completa")).toBe("A");
+    expect(branchOf("verificare-completa")).toBe("faza-verificare-completa");
+    expect(tagsOf("verificare-completa")).toEqual({
+      pre: "pre-faza-verificare-completa",
+      done: "faza-verificare-completa-completa",
+    });
+    expect(isValidPhaseId("verificare-completa")).toBe(true);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei verificare-completa", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`verificare-completa` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑",
+    "o comandă către `ecom`",
+    "pierdere de date",
+    "secrete sau date reale în repo",
+    "un test existent slăbit",
   ])("lista de opriri numește: %s", (phrase) => {
     expect(entry).toContain(phrase);
   });

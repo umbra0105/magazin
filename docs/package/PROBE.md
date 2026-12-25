@@ -79,3 +79,24 @@ existent.
 | instalare oprită la mijloc (întrerupere după 45 s) și reluată | terminată; `APP_KEY` aceeași |
 | «www» (cu certificate interne) | https: 301 la domeniu, cu calea și parametrii; http: 308 |
 | rulare a treia, după instalare | nu reîncarcă versiunea; `APP_KEY` aceeași |
+
+### După îmbinare: instalare curată din folderul final
+
+Pachet reconstruit din `main` (`fb27de61`), montat doar pentru citire pe containerul «calculator»; «server» nou, gol,
+primit doar cu parolă. Comenzile din instrucțiunile din folder, tastate în sesiuni interactive.
+
+| Capitol | Rezultat |
+| --- | --- |
+| 2, 4, 5 | cheie creată, conectare, `apt update && apt upgrade -y` fără erori |
+| 6 | a cerut cheia publică; «Server pregătit»; `magazin` intră cu cheia, cu fereastra de root deschisă |
+| 7, 8 | ambele nume se rezolvă; pachet copiat; `sha256sum -c` fără nicio linie greșită |
+| 9 | «Gata», cu `/admin` și «www»; codul de instalare; comanda pentru APP_KEY o afișează (valoarea nu a fost păstrată) |
+| 10 | asistentul fără cerințe roșii; butonul final duce în `/admin`; cardul: «Programată»; `www` ajunge la domeniu și în browser |
+| «www» | https: 301 cu calea și parametrii; http: 308 |
+| 13 | `schedule-backups.sh --time`, apoi copia pornită de `cron` (nu de probă), arhivă și jurnal corecte; cardul: «La zi» |
+| 16 | cele 5 servicii «healthy» |
+
+Abateri față de instrucțiuni, toate din lipsa unui server real: `--local-certs` (fără DNS public); calculatorul e Linux, nu
+PowerShell (`cat` în loc de `Get-Content | Set-Clipboard`, căi cu `/`); fără `systemd` (Docker și `cron` pornite manual,
+repornirea containerului în loc de `reboot`); asistentul completat de un script de browser printr-un redirecționator pe
+`127.0.0.1`. Neparcurse: capitolele 3, 11, 12, 14, 15.

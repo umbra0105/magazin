@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Verificare MANUALĂ (în afara CI): cum deschide Excel un fișier CSV, citind celulele după deschidere.
 

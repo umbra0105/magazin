@@ -137,7 +137,7 @@ record_after_update() {
 }
 
 health_json() {
-  compose exec -T app node -e "fetch('http://127.0.0.1:3000/api/health').then((r) => r.text()).then((t) => process.stdout.write(t), () => process.exit(1))" 2>/dev/null || true
+  compose exec -T app node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/api/health').then((r) => r.text()).then((t) => process.stdout.write(t), () => process.exit(1))" 2>/dev/null || true
 }
 
 health_version() {

@@ -8,7 +8,7 @@
 #
 # Comenzi (în ordinea probei):
 #   bump VERSIUNE [--failing-migration]   pune VERSIUNE în packages/config/src/version.ts, adaugă o secțiune în CHANGELOG.md și,
-#                                         cu --failing-migration, o migrare de PROBĂ care pică (SELECT 1/0)
+#                                         cu --failing-migration, o migrare de PROBĂ care pică pe o bază cu date
 #   build                                 construiește imaginile proiectului de probă din arborele curent (app + worker); dacă stiva e deja
 #                                         instalată, păstrează întâi imaginile instalate (eticheta «installed»), ca `update.sh` să le poată marca «rollback»
 #   pack                                  împachetează imaginile construite într-o arhivă în local-data/update-probe/releases și pune
@@ -42,7 +42,7 @@ case "$cmd" in
     printf '\n## [%s] - %s\n\n- Versiune de PROBĂ pentru verificarea actualizării (nu se comite).\n' "$version" "$(date -u +%Y-%m-%d)" >>"$ROOT/CHANGELOG.md"
     if [ "${1:-}" = "--failing-migration" ]; then
       mkdir -p "$(dirname "$MIGRATION")"
-      printf -- '-- MIGRARE DE PROBĂ (dev-update-probe.sh): pică intenționat; nu se comite niciodată\nSELECT 1/0;\n' >"$MIGRATION"
+      printf -- '-- MIGRARE DE PROBĂ (dev-update-probe.sh): pică intenționat; nu se comite niciodată\n-- Pică doar pe o bază cu date: build-ul imaginii aplică toate migrările pe o bază goală și trebuie să treacă.\nDO $p$ BEGIN IF EXISTS (SELECT 1 FROM "user") THEN RAISE EXCEPTION USING MESSAGE = $m$migrare de proba: pica intentionat$m$; END IF; END $p$;\n' >"$MIGRATION"
       info "Am adăugat migrarea de probă care pică: $MIGRATION"
     fi
     info "Versiunea din cod: $version. După probă rulează: scripts/dev-update-probe.sh restore-tree"
@@ -75,6 +75,9 @@ case "$cmd" in
     [ -f "$ENV_FILE" ] || fail "Rulează întâi: build"
     "$ROOT/scripts/install.sh" --skip-build --no-caddy --domain magazin.localhost --project "$PROJECT" --env-file "$ENV_FILE" \
       --compose-file docker/docker-compose.probe.yml 2>&1 || true
+    # install.sh scrie mereu «https://domeniu»; proba nu are Caddy și se deschide pe http, portul 8080
+    sed -i 's#^APP_URL=.*#APP_URL=http://magazin.localhost:8080#' "$ENV_FILE"
+    compose up -d
     # după install, versiunea instalată e cea de pe «current»: eticheta «installed» veche (dintr-o probă anterioară) se șterge
     for image in app worker; do docker rmi "$PROJECT-$image:installed" >/dev/null 2>&1 || true; done
     info "Stiva de probă: http://magazin.localhost:8080 (Owner: creează-l cu asistentul /install sau cu install.sh --with-owner)."
@@ -82,14 +85,14 @@ case "$cmd" in
   seed)
     compose exec -T postgres psql -U ecom -d ecom -v ON_ERROR_STOP=1 -q -c "insert into setting (key, \"group\", value, \"updatedAt\") values ('probe.marker', 'probe', to_jsonb('martor-'||now()::text), now()) on conflict (key) do nothing"
     compose exec -T postgres psql -U ecom -d ecom -t -A -c "select 'martor: ' || value::text from setting where key = 'probe.marker'"
-    compose exec -T postgres psql -U ecom -d ecom -t -A -c "select 'comenzi: ' || count(*) from \"order\""
+    compose exec -T postgres psql -U ecom -d ecom -t -A -c "select 'comenzi: ' || count(*) from customer_order"
     ;;
   verify)
     info "Sănătate:"
     compose exec -T app node -e "fetch('http://127.0.0.1:8080/api/health').then((r) => r.text()).then(console.log)"
     compose exec -T postgres psql -U ecom -d ecom -t -A -c "select 'martor: ' || coalesce((select value::text from setting where key = 'probe.marker'), 'LIPSEȘTE')"
     compose exec -T postgres psql -U ecom -d ecom -t -A -c "select 'versiune în bază: ' || coalesce((select value::text from setting where key = 'system.appVersion'), 'nesetată')"
-    compose exec -T postgres psql -U ecom -d ecom -t -A -c "select 'comenzi: ' || count(*) from \"order\""
+    compose exec -T postgres psql -U ecom -d ecom -t -A -c "select 'comenzi: ' || count(*) from customer_order"
     compose images 2>/dev/null || true
     ;;
   update)
