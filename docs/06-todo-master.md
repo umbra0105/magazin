@@ -941,7 +941,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Instrucțiunile rescrise pentru cineva care nu a văzut un terminal
 - [x] Recitire ca începător (sub-agent), apoi reparațiile _(16 găsite care blocau sau încurcau, 11 mărunte; reparate în text și, unde era cod, cu test)_
 - [x] Pașii de verificare în `docs/VERIFICARI.md`
-- [ ] `verify:full`, PR, CI, poartă, pachet reconstruit din `main` și instalare curată de probă
+- [x] `verify:full`, PR, CI, poartă, pachet reconstruit din `main` și instalare curată de probă _(PR #88, îmbinat la `fb27de61`, CI verde pe `main`; proba în `docs/package/PROBE.md`)_
 
 ## Între Faza 21 și VPS
 
@@ -950,7 +950,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 ## Planul rămas (stabilit cu utilizatorul, 2026-12-25; se actualizează după fiecare pas)
 
 1. [x] Mini-faza `alerta-copie`: avertisment pentru copia zilnică (admin și email), arhiva neterminată, «4 GB?», pachet refăcut.
-1b. [ ] Mini-faza `ghid-instalare`: un începător poate instala magazinul (secțiunea de mai jos).
+1b. [x] Mini-faza `ghid-instalare`: un începător poate instala magazinul (secțiunea de mai jos).
 2. [ ] Pregătirile utilizatorului (până la 2 ianuarie): citit instrucțiunile din pachet; cumpărat VPS-ul (4 GB, cu trecere la 6 GB); conturi Oblio, wootPRO, Brevo, Cloudflare, Netopia (cererea devreme); texte legale și avocat (vouchere la retur, «cel mai mic preț din 30 de zile»); contabil (storno la rambursare parțială); fișierul cu produse.
 3. [ ] Instalarea pe server (împreună): instrucțiuni, setări, produse, pagini legale, monitorizare externă (server căzut), depozit GitHub privat.
 4. [ ] Testul de 30 de zile (început cel târziu la 2 ianuarie): publicul poate comanda; verificările amânate (lista adaptată pentru server ÎNAINTE de început); comandă reală cu card, retur și rambursare; emailuri; Search Console, Analytics, Merchant; kituri de temă în paralel (2–3 variante).

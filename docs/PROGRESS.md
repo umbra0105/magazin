@@ -10,7 +10,9 @@
 
 **Nedovedit:** certificatul Let's Encrypt și DNS-ul reale, ecranele furnizorului, Cloudflare și Brevo, dublu-clicul din Explorer, repornirea cu `systemd`.
 
-**De unde reiau:** `verify:full`, push pe `faza-ghid-instalare`, PR draft, CI, poarta (`npm.cmd run gate:merge -- --faza ghid-instalare`), CI pe `main`, reconstruirea folderului `local-data/pachet/website-LUMBRA-2027` și instalarea curată de probă.
+**Încheiat:** `verify:full` (unitare 6776, integrare 4757 pe fiecare bază, E2E 847, 0 picate), PR #88 îmbinat prin poartă la `fb27de61`, CI verde pe `main`; pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main`; instalare curată de probă reușită (`docs/package/PROBE.md`). Aceste consemnări sunt pe ramura `faza-ghid-instalare`, după îmbinare; nu sunt pe `main`.
+
+**De unde reiau:** pașii utilizatorului din planul rămas (`docs/06`, punctul 2): citit instrucțiunile din pachet, cumpărat VPS-ul, conturile.
 
 ## 2026-12-25 · Sesiunea 76 · Mini-faza `alerta-copie` (mod A, ramura `faza-alerta-copie`)
 
