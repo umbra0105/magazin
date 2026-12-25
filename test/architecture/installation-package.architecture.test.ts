@@ -55,7 +55,7 @@ function world(fakes: Record<string, string> = {}) {
 }
 
 // scripturile pornesc multe procese; pe Windows (Git Bash) durează câteva secunde
-describe("construirea imaginii încape pe un calculator cu 4 GB pentru Docker", () => {
+describe("construirea imaginii cere cât mai puțină memorie", () => {
   it("fără cache de compilare, pe cel mult 2 nuclee, doar la construirea imaginii", () => {
     const dockerfile = read("Dockerfile");
     expect(dockerfile).toMatch(/NEXT_BUILD_LOW_MEMORY=1/);

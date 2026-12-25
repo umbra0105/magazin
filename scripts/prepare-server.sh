@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Pregătește un server Ubuntu 24.04 pentru magazin: Docker (din depozitul oficial), cron, firewall (SSH, 80, 443), 2 GB de
 # swap și un utilizator obișnuit cu acces la Docker. Se poate rula de oricâte ori. NU modifică configurația SSH și deschide
-# porturile SSH în firewall ÎNAINTE de a-l porni, ca să nu te încuie afară.
+# porturile SSH în firewall ÎNAINTE de a-l porni, ca să nu te încuie afară. Utilizatorul nu are parolă: se conectează doar
+# cu cheie. Dacă serverul a fost primit cu parolă (root nu are cheie), cheia publică se cere ÎNAINTE de orice modificare.
 set -euo pipefail
 
 usage() {
@@ -9,6 +10,8 @@ usage() {
 Folosire: (ca root) ./scripts/prepare-server.sh [opțiuni]
 
   --user NUME        utilizatorul care va administra magazinul (implicit «magazin»); primește cheile SSH ale lui root
+                     sau, dacă root nu are, cheia publică pe care o lipești când ți se cere
+  --ask-key          cere o cheie publică și când root are deja una (dacă «magazin» nu te lasă să intri)
   --swap-gb N        mărimea fișierului de swap (implicit 2)
   --no-swap          nu atinge swap-ul
   --no-firewall      nu atinge firewall-ul
@@ -26,6 +29,7 @@ NEW_USER="magazin"
 SWAP_GB=2
 SWAP=1
 FIREWALL=1
+ASK_KEY=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --user)
@@ -38,6 +42,7 @@ while [ $# -gt 0 ]; do
       SWAP_GB="$2"
       shift 2
       ;;
+    --ask-key) ASK_KEY=1; shift ;;
     --no-swap) SWAP=0; shift ;;
     --no-firewall) FIREWALL=0; shift ;;
     --help | -h)
@@ -59,6 +64,52 @@ done
 . /etc/os-release
 [ "${ID:-}" = "ubuntu" ] || fail "Scriptul e făcut pentru Ubuntu (aici: ${ID:-necunoscut})."
 [ "${VERSION_ID:-}" = "24.04" ] || info "Atenție: scriptul e verificat pentru Ubuntu 24.04 (aici: ${VERSION_ID:-necunoscut})."
+
+# liniile cu o cheie publică ce deschide un terminal: nu comentariile și nu cele legate de o comandă (unii furnizori pun la
+# root o cheie cu «command=», care doar afișează un mesaj)
+usable_keys() {
+  [ -r "$1" ] || return 0
+  tr -d '\r' <"$1" | grep -E '(^|[[:space:]])(ssh-(ed25519|rsa)|ecdsa-sha2-nistp(256|384|521)|sk-(ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com)[[:space:]]+AAAA' | grep -v -e '^[[:space:]]*#' -e 'command=' || true
+}
+
+# o cheie publică lipită: tipul, apoi datele în base64 și, opțional, un comentariu
+valid_public_key() {
+  local pattern='^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|sk-(ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com)[[:space:]]+AAAA[A-Za-z0-9+/]+=*([[:space:]].*)?$'
+  [[ "$1" =~ $pattern ]]
+}
+
+ROOT_KEYS="$(usable_keys /root/.ssh/authorized_keys)"
+OWN_KEYS=""
+EXISTING_HOME="$(getent passwd "$NEW_USER" | cut -d : -f 6 || true)"
+[ -z "$EXISTING_HOME" ] || OWN_KEYS="$(usable_keys "$EXISTING_HOME/.ssh/authorized_keys")"
+PASTED=""
+if { [ -z "$ROOT_KEYS" ] || [ "$ASK_KEY" -eq 1 ]; } && [ -t 0 ]; then
+  [ -n "$ROOT_KEYS" ] || info "Serverul nu are o cheie SSH pentru root (de obicei: ai primit o parolă)."
+  info "Utilizatorul «$NEW_USER» nu are parolă: se conectează doar cu cheia ta. Lipește acum cheia ta PUBLICĂ, linia care începe cu «ssh-ed25519» (vezi"
+  info "instrucțiunile, «Cheia SSH»), apoi apasă Enter."
+  [ -z "$OWN_KEYS" ] || info "Dacă «$NEW_USER» intră deja cu cheia ta, apasă doar Enter."
+  for attempt in 1 2 3; do
+    printf 'Cheia publică: '
+    IFS= read -r PASTED || PASTED=""
+    PASTED="${PASTED//$'\r'/}"
+    PASTED="${PASTED#"${PASTED%%[![:space:]]*}"}"
+    [ -z "$PASTED" ] || valid_public_key "$PASTED" || {
+      if [[ "$PASTED" == *"PRIVATE KEY"* ]]; then
+        # restul rândurilor lipite se aruncă, să nu ajungă în linia de comandă
+        while IFS= read -r -t 1 _; do :; done
+        info "Aceea e cheia PRIVATĂ: nu o pune niciodată pe server. Ai nevoie de fișierul care se termină în «.pub»."
+      else
+        info "Nu pare o cheie publică (încercarea $attempt din 3). Copiaz-o întreagă, pe un singur rând."
+      fi
+      PASTED=""
+      continue
+    }
+    break
+  done
+fi
+if [ -z "$ROOT_KEYS" ] && [ -z "$OWN_KEYS" ] && [ -z "$PASTED" ]; then
+  fail "Fără o cheie SSH, utilizatorul «$NEW_USER» ar rămâne inaccesibil, deci nu am schimbat nimic. Rulează din nou «bash prepare-server.sh» într-un terminal obișnuit (după «ssh root@ADRESA») și lipește cheia publică atunci când ți se cere."
+fi
 
 export DEBIAN_FRONTEND=noninteractive
 info "1. Pachete de bază..."
@@ -92,16 +143,13 @@ HOME_DIR="$(getent passwd "$NEW_USER" | cut -d : -f 6)"
 install -d -m 700 -o "$NEW_USER" -g "$NEW_USER" "$HOME_DIR/.ssh"
 AUTHORIZED="$HOME_DIR/.ssh/authorized_keys"
 touch "$AUTHORIZED"
-if [ -s /root/.ssh/authorized_keys ]; then
-  # adaugă doar cheile care lipsesc; nu scoate nimic
-  while IFS= read -r key || [ -n "$key" ]; do
-    [ -n "$key" ] || continue
-    grep -qxF -- "$key" "$AUTHORIZED" || printf '%s\n' "$key" >>"$AUTHORIZED"
-  done </root/.ssh/authorized_keys
-else
-  info "   ATENȚIE: root nu are chei SSH în /root/.ssh/authorized_keys. Pune cheia ta publică în $AUTHORIZED,"
-  info "   altfel nu te vei putea conecta cu utilizatorul «$NEW_USER» (contul nu are parolă)."
-fi
+# adaugă doar cheile care lipsesc; nu scoate nimic (un rând fără sfârșit de linie nu se lipește de următorul)
+[ ! -s "$AUTHORIZED" ] || [ -z "$(tail -c 1 "$AUTHORIZED")" ] || printf '\n' >>"$AUTHORIZED"
+while IFS= read -r key; do
+  [ -n "$key" ] || continue
+  grep -qxF -- "$key" "$AUTHORIZED" || printf '%s\n' "$key" >>"$AUTHORIZED"
+done <<<"$ROOT_KEYS
+$PASTED"
 chown "$NEW_USER:$NEW_USER" "$AUTHORIZED"
 chmod 600 "$AUTHORIZED"
 

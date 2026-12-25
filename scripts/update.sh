@@ -218,7 +218,7 @@ on_exit() {
   info ""
   info "🛑 REVENIREA AUTOMATĂ A EȘUAT. Magazinul poate fi oprit. NU șterge nimic."
   [ -n "$BACKUP_ARCHIVE" ] && info "Copia de siguranță de dinainte: $BACKUP_ARCHIVE"
-  info "Pași: vezi docs/package/ACTUALIZARE.md, secțiunea «Dacă revenirea automată eșuează». Jurnal: $LOG"
+  info "Pași: instrucțiunile magazinului, capitolul 15, «Revenirea automată a eșuat» (sau docs/package/ACTUALIZARE.md). Jurnal: $LOG"
   exit 3
 }
 trap on_exit EXIT

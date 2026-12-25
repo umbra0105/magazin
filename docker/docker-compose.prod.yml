@@ -230,6 +230,8 @@ services:
       - "443:443/udp"
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-}
+      # «www.domeniu», redirecționat la domeniu; fără el, un nume inexistent pe http (fără certificat)
+      WWW_ADDRESS: ${WWW_ADDRESS:-http://www.invalid}
       CADDY_GLOBAL_OPTIONS: ${CADDY_GLOBAL_OPTIONS:-}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro

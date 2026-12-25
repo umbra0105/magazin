@@ -1,10 +1,14 @@
 # Memoria și timpul build-ului imaginii
 
 **Răspuns scurt: serverul NU construiește nimic. Construiești pachetul pe calculatorul tău
-(`node scripts/package/build-package.mjs`) și încarci folderul pe server (`INSTALARE.md`).** Pentru construire ajunge
-Docker Desktop cu 4 GB; nu trebuie să-i mărești memoria.
+(`node scripts/package/build-package.mjs`) și încarci folderul pe server (`INSTALARE.md`).** Pentru construire dă-i lui
+Docker Desktop **6 GB**. Cu 4 GB construirea încape la limită: a reușit la 2026-12-24, dar a căzut de două ori la
+2026-12-25 (proba și pachetul final din mini-faza `alerta-copie`).
 
-## Ce face construirea să încapă în 4 GB
+Folderul pachetului se înlocuiește doar după o construire reușită: pachetul nou se face într-un folder temporar de lângă el,
+iar dacă ceva eșuează, cel vechi rămâne cum era.
+
+## Ce ține memoria jos
 
 - cache-ul webpack oprit (doar în imagine: `NEXT_BUILD_LOW_MEMORY=1`);
 - cel mult 2 nuclee (`taskset -c 0,1` în `scripts/image-build.sh`) și un singur proces de lucru (`NEXT_BUILD_CPUS=1`);

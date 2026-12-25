@@ -77,7 +77,10 @@ export function InstallWizardUi({ view, data }: { view: InstallView; data: Insta
           <p>{m.finished.text}</p>
           <p className="text-body text-ink-secondary">{m.finished.appKey}</p>
           <p className="text-body text-ink-secondary">{m.finished.installCode}</p>
-          <Link href="/autentificare" className={buttonVariants({ className: "self-start" })}>
+          <Link
+            href="/autentificare?next=%2Fadmin"
+            className={buttonVariants({ className: "self-start" })}
+          >
             {m.finished.login}
           </Link>
         </div>

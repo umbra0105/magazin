@@ -46,7 +46,7 @@ RUN pnpm config set store-dir /pnpm/store && pnpm install --frozen-lockfile --of
 COPY . .
 # Limita de heap a lui `next build`, măsurată (vezi documentația pachetului). Nu rămâne în imaginea finală.
 ARG BUILD_HEAP_MB=2560
-# câte procese de generare a paginilor (fiecare cere memorie): build-ul încape pe un calculator cu 4 GB pentru Docker
+# câte procese de generare a paginilor (fiecare cere memorie); recomandat 6 GB pentru Docker, cu 4 GB încape la limită
 ARG NEXT_BUILD_CPUS=1
 RUN NEXT_OUTPUT=standalone NEXT_BUILD_LOW_MEMORY=1 NEXT_BUILD_CPUS=${NEXT_BUILD_CPUS} NODE_OPTIONS=--max-old-space-size=${BUILD_HEAP_MB} bash scripts/image-build.sh
 
