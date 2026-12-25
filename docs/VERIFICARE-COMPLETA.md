@@ -7,13 +7,24 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 
 **Stare: în lucru.** Testele citate au trecut pe codul verificat: 11.540 unitare și de integrare, 847 de browser și 3 pe S3.
 
+## Probleme nereparate (de la cea mai gravă)
+
+1. **`admin:unlock` nu deblochează în aplicația pornită** (securitate / acces; nereparat, conform regulii). Comanda scrie
+   «Blocările și contoarele de eșecuri … au fost șterse», dar aplicația păstrează o copie a blocării în memoria procesului
+   (`ResilientCounterStore.set` scrie și în memorie, `ttl` ia maximul), pe care comanda, rulată în alt proces, nu o poate
+   șterge. Parola corectă de pe aceeași adresă primește 429 până la expirare (15 minute, iar la blocări repetate până la
+   24 de ore) sau până la repornirea aplicației. **Pași:** pune 6 parole greșite pe un cont, rulează
+   `admin:unlock <email>`, apoi intră cu parola corectă de pe același calculator: «Prea multe încercări».
+   **Ocolire acum:** după `admin:unlock`, repornește aplicația (verificat: conectarea merge imediat). Același mecanism
+   ține și blocările de la al doilea factor și de la parola cerută din sesiune.
+
 ## Totaluri
 
 | Secțiune | Puncte | Trecut | Picat | Nu se poate de pe PC | Depășit |
 | --- | --- | --- | --- | --- | --- |
-| FAZA 1 — FUNDAȚIA PROIECTULUI | 5 | 2 | 0 | 1 | 0 (2 încă fără verdict) |
-| FAZA 2 — BAZĂ DE DATE, SETĂRI, AUTENTIFICARE | 13 | 11 | 0 | 0 | 0 (2 încă fără verdict) |
-| FAZA 3 — MEDIA | 14 | 13 | 0 | 0 | 0 (1 încă fără verdict) |
+| FAZA 1 — FUNDAȚIA PROIECTULUI | 5 | 4 | 0 | 1 | 0 |
+| FAZA 2 — BAZĂ DE DATE, SETĂRI, AUTENTIFICARE | 13 | 12 | 1 | 0 | 0 |
+| FAZA 3 — MEDIA | 14 | 14 | 0 | 0 | 0 |
 | FAZA 4 — CATALOG: MODEL ȘI ADMINISTRARE | 34 | 21 | 0 | 0 | 0 (13 încă fără verdict) |
 | FAZA 5 — STOC | 13 | 9 | 0 | 0 | 0 (4 încă fără verdict) |
 | Redesignul adminului | 6 | 4 | 0 | 0 | 0 (2 încă fără verdict) |
@@ -71,15 +82,15 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | FAZA 21 — PACHETUL DE INSTALARE | 12 | 2 | 0 | 8 | 0 (2 încă fără verdict) |
 | Mini-faza ghid-instalare (din docs/VERIFICARI.md) | 8 | 1 | 0 | 7 | 0 |
 | Mini-faza alerta-copie (din docs/VERIFICARI.md) | 6 | 1 | 0 | 2 | 0 (3 încă fără verdict) |
-| **Total** | **559** | **388** | **0** | **36** | **7** (128 încă fără verdict) |
+| **Total** | **559** | **392** | **1** | **36** | **7** (123 încă fără verdict) |
 
 ## FAZA 1 — FUNDAȚIA PROIECTULUI
 
 | Punct | Ce se verifică | Verdict | Cum / ce lipsește |
 | --- | --- | --- | --- |
 | 1 ★ | Pe un calculator curat (nu pe al tău: ar folosi aceleași containere și aceeași bază),… | **NU SE POATE DE PE PC** | Cere un calculator curat: pe acesta pnpm e blocat, iar porturile și containerele sunt ale tale. Instalarea pe curat din pachet e probată la Faza 17/21, iar CI pornește de la o clonă nouă. |
-| 2 ★ | Deschide http://localhost:3000/, http://localhost:3000/admin și… | — |  |
-| 3 | docker stop ecom-dev-redis-1, reîncarcă http://localhost:3000/api/health, apoi docker… | — |  |
+| 2 ★ | Deschide http://localhost:3000/, http://localhost:3000/admin și… | **TRECUT** | În aplicația de probă: vitrina se încarcă («Magazin online»), /admin duce la autentificare, /api/health arată «ok» cu versiunea 0.1.0. |
+| 3 | docker stop ecom-dev-redis-1, reîncarcă http://localhost:3000/api/health, apoi docker… | **TRECUT** | În aplicația de probă, cu Redis-ul meu oprit: 503 «degraded»; după repornire 200 «ok». |
 | 4 | Rulează node scripts/run-all.mjs lint, apoi node scripts/run-all.mjs typecheck, apoi… | **TRECUT** | Rulate în această sesiune: suita unitară și de integrare și `verify:full` de la final (lint, typecheck, unitare). |
 | 5 | Cu git status curat, rulează git commit --allow-empty -m "test prost". Dacă totuși… | **TRECUT** | Făcut: `git commit --allow-empty -m "test prost"` pe ramură a fost refuzat de hook (cod 1, «type may not be empty»); nimic de anulat. |
 
@@ -93,12 +104,12 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 4 ★ | La /inregistrare creează un client de probă: întâi cu o parolă de 5 caractere, apoi cu… | **TRECUT** | E2E faza2 «Faza 2 cap-coadă: înregistrare → email → login → fără admin → rol Suport →…» E2E auth «înregistrare: parolă nouă cu autocomplete=new-password și cerință de lungime» |
 | 5 | Deschide emailul în Mailpit (http://localhost:8025), urmează linkul, apasă butonul;… | **TRECUT** | E2E email «înregistrare → email → link → cont verificat → login; linkul nu mai merge a…» E2E admin «clientul fără roluri nu intră în admin» |
 | 6 ★ | La /autentificare greșește parola clientului de probă de mai multe ori la rând. | **TRECUT** | E2E auth «după 5 încercări, a 6-a spune în română peste câte minute poți reîncerca» |
-| 7 | Cât e blocat, intră cu alt cont; apoi npm.cmd run admin:unlock -- emailul-clientului și… | — |  |
+| 7 | Cât e blocat, intră cu alt cont; apoi npm.cmd run admin:unlock -- emailul-clientului și… | **PICAT** | Deblocarea din linia de comandă nu are efect în aplicația pornită: scrie că blocarea a fost ștearsă, dar parola corectă primește în continuare «Prea multe încercări» de pe aceeași adresă, până la expirare sau repornirea aplicației. Vezi «Probleme nereparate». |
 | 8 ★ | La /recuperare-parola cere resetarea pentru clientul de probă, urmează linkul din… | **TRECUT** | E2E email «am uitat parola → email → resetare → login cu parola nouă; linkul nu mai merge» |
 | 9 ★ | «Setări» → «Utilizatori» → «Invită un coleg» cu rolul «Suport clienți»; acceptă… | **TRECUT** | E2E users-roles «Owner invită un email, destinatarul își face contul și vede doar ce permite…» E2E admin «Suport: meniul ascunde ce nu are voie, iar ruta interzisă duce la „Acces…» |
 | 10 | npm.cmd run dev:age-session -- emailul-tău 9, apoi reîncarcă /admin. | **TRECUT** | E2E admin «sesiune de admin mai veche decât limita: redirect la autentificare cu…» |
 | 11 | npm.cmd run dev:flag -- blog on, reîncarcă adminul și vitrina; apoi npm.cmd run dev:flag… | **TRECUT** | E2E admin «un flag pornit arată funcția în meniu, unul oprit o ascunde (și ruta dă 404)» E2E content16c «un articol programat nu se vede, publicat apare în blog și în sitemap; cu…» |
-| 12 ★ | Deschide «Jurnal de audit» și caută acțiunile de la pașii de mai sus (creare de cont,… | — |  |
+| 12 ★ | Deschide «Jurnal de audit» și caută acțiunile de la pașii de mai sus (creare de cont,… | **TRECUT** | În aplicația de probă: jurnalul are crearea conturilor (cli:admin:create) și deblocarea (cli:admin:unlock); nicio parolă în detalii sau în pagină. |
 | 13 | Pe /admin, apasă Tab de la începutul paginii; apoi îngustează fereastra la mărimea unui… | **TRECUT** | E2E admin «tastatură: skip-link primul, meniul utilizatorului cu Enter/Escape» E2E admin «telefon: sidebar-ul e ascuns și se deschide din buton; Escape îl închide» |
 
 ## FAZA 3 — MEDIA
@@ -109,7 +120,7 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 | 2 | Ca proprietar deschide http://localhost:3000/admin/media. | **TRECUT** | E2E media «Owner: încarcă 3 imagini, se procesează singure, editează, folder, caută, șterge» |
 | 3 ★ | Trage 3 imagini în zona de încărcare. | **TRECUT** | E2E media «Owner: încarcă 3 imagini, se procesează singure, editează, folder, caută, șterge» E2E media «imagine de ~12 MB (între 10 și 20 MB): încărcată ÎNTREAGĂ, originalul stocat…» |
 | 4 | Încearcă fals.jpg și imaginea de peste 20 MB. | **TRECUT** | test image «HTML, text și octeți aleatorii» test upload-handler «peste limită» |
-| 5 | Clic dreapta pe o miniatură → deschide imaginea într-o filă nouă. | — |  |
+| 5 | Clic dreapta pe o miniatură → deschide imaginea într-o filă nouă. | **TRECUT** | În aplicația de probă: adresa miniaturii e un identificator («…/public/media/<id>/thumb.<hash>.webp»), fără numele fișierului și fără «original». |
 | 6 ★ | Într-o fereastră privată deschide http://localhost:9000/ecom/ (rădăcina stocării). | **TRECUT** | Făcut: rădăcina bucketului de probă răspunde anonim cu 403 AccessDenied (nu listează fișierele). |
 | 7 | Pe o imagine: completează «Text alternativ» și «Taguri», salvează, apoi caută tagul în… | **TRECUT** | E2E media «Owner: încarcă 3 imagini, se procesează singure, editează, folder, caută, șterge» |
 | 8 | «Folder nou», mută o imagine în el, apoi încearcă să creezi un folder cu același nume. | **TRECUT** | test library «nume unic în același părinte» E2E media «Owner: încarcă 3 imagini, se procesează singure, editează, folder, caută, șterge» |
