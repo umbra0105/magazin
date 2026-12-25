@@ -312,3 +312,36 @@ test("fără pașii opționali, pe ecran îngust: email sărit, fără siglă, f
   expect(left?.count).toBe("0");
   await expectClosed(page);
 });
+
+test("kitul ales la pasul «Aspect», pe telefon: magazinul nou pornește cu el, cu texte neutre", async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  await installSql("DELETE FROM user_role");
+  await installSql("DELETE FROM setting WHERE key LIKE 'install.%'");
+  await clearInstallRedis();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enterCode(page);
+  await next(page).click();
+  await storeAndCompany(page);
+  await page.getByRole("radio", { name: /^Servicii \+ magazin/ }).check();
+  await page.getByRole("radio", { name: /^Neutre/ }).check();
+  await fitsScreen(page, "aspect cu kit");
+  await next(page).click();
+  await expect(step(page, "email")).toBeVisible();
+  await page.getByRole("button", { name: "Sari peste / Continuă" }).click();
+  await expect(step(page, "content")).toBeVisible();
+  await next(page).click();
+  await finalize(page, `third-${OWNER_EMAIL}`);
+  await expectClosed(page);
+
+  // pagina de start și meniul kitului sunt publicate direct, fără nimic de apăsat în administrare
+  await page.goto(`${BASE}/`);
+  await expect(page.locator('[data-kit="services-shop"]')).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("[data-kit-dock]")).toHaveCount(1);
+  await expect(page.locator("[data-quote-form]")).toHaveCount(1);
+  expect(await page.locator("main").innerText()).not.toMatch(/piscin|saun/i);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

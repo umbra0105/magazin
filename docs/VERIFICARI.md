@@ -39,6 +39,23 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `kit-1` — kitul de aspect «Servicii + magazin»
+
+**Pornire:** fără migrații. Oprește și repornește serverul de dezvoltare (nucleul s-a schimbat). Adresa: `http://localhost:3000`. Contul: proprietarul magazinului. Telefon: instanța de probă din raportul fazei.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | Înainte de orice, deschide pagina de start într-o fereastră privată. Rezultat: arată ca înainte (fără kit ales nu se schimbă nimic). | Esențial | de verificat în luna de probă |
+| 2 | «Setări» → «Aspect»: la kitul «Servicii + magazin» alege textele «Piscine și saune» → «Aplică kitul» → citește lista din fereastră → «Aplică». Rezultat: culorile și literele se schimbă; pagina de start publică rămâne cea de dinainte până o publici din «Conținut» → «Pagini». | Esențial | de verificat în luna de probă |
+| 3 | «Conținut» → «Pagini» → «Pagina de start» → «Publică». Deschide magazinul pe telefon. Rezultat: antet cu meniu, logo și coș; serviciile în cerc; jos bara «Sună» și «Cere o ofertă», care dispare în coș și la comandă. | Dacă ai timp | de verificat în luna de probă |
+| 4 | Pe telefon, trimite formularul de ofertă de jos (nume, telefon, email, mesaj, acordul). Rezultat: confirmare; cererea apare în «Conținut» → «Mesaje de contact». | Esențial | de verificat în luna de probă |
+| 5 | În editorul paginii de start: «Ascunde» la o secțiune, mută alta mai sus, «Publică». Rezultat: magazinul arată la fel ca editorul. | Dacă ai timp | de verificat în luna de probă |
+| 6 | Pune fotografii la imaginea de sus și la «înainte și după», cu text alternativ, și publică. Rezultat: fotografiile se schimbă singure, cursorul compară cele două. | Dacă ai timp | de verificat în luna de probă |
+| 7 | Deschide adresa unei pagini de servicii înainte s-o publici (de exemplu `/proiectare`). Rezultat: nu e găsită; după «Publică» apare și legătura din pagina de start. | Esențial | de verificat în luna de probă |
+| 8 | «Setări» → «Aspect»: schimbă o culoare din «Culorile kitului» și salvează, apoi «Revino la culorile kitului» și salvează. Rezultat: magazinul urmează fiecare salvare. | Dacă ai timp | de verificat în luna de probă |
+| 9 | Pe un produs, pe telefon: «Adaugă în coș». Rezultat: bara de cumpărare rămâne jos, cifra apare pe coș. | Dacă ai timp | de verificat în luna de probă |
+| 10 | «Revino la aspectul standard». Rezultat: antetul, subsolul și culorile de dinainte; paginile și secțiunile create rămân. | Esențial | de verificat în luna de probă |
+
 ## Mini-faza `ghid-instalare` — Un începător poate instala magazinul
 
 **Amânată pentru instalarea pe serverul real** (decizia utilizatorului, 2026-12-25). Urmezi «instructiuni-LUMBRA-2027.txt»

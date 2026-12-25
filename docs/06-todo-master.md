@@ -955,11 +955,11 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 > Primul kit de aspect («servicii de piscine + magazin»), ales la instalare sau aplicat din admin. Telefonul e ținta principală. Un singur PR (draft). **Poarta numai după «am verificat, continuă» și «CI e verde».** Fără dependențe și fără migrații. Kit neales = niciun pixel schimbat.
 
 - [x] `kit-1` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [~] Nucleul: registrul de kituri, tema kitului (culori în plus, litere), blocurile noi de pagină, aplicarea și dezactivarea cu permisiuni și audit
-- [ ] Vitrina în kit: antet, meniu, subsol, bara de jos, mișcările, secțiunile paginii de start, magazin, produs, coș
-- [ ] Formularul de ofertă, paginile de servicii, SEO
-- [ ] Administrarea: aplicarea kitului, editarea secțiunilor; alegerea la `/install`
-- [ ] E2E la 390 px, capturi comparate cu macheta, parcurgerea cu un sub-agent, `verify:full`, documentele, PR, CI, previzualizarea pentru telefon
+- [x] Nucleul: registrul de kituri (aspectul separat de textele de pornire: «Neutre», «Piscine și saune»), tema kitului (toate culorile editabile, litere, forme), 7 blocuri noi de pagină cu ascundere și reordonare, aplicarea și dezactivarea cu permisiuni și audit
+- [x] Vitrina în kit: antet, meniu, subsol, bara de jos, mișcările, secțiunile paginii de start, magazin, produs, coș
+- [x] Formularul de ofertă, paginile de servicii, SEO
+- [x] Administrarea: aplicarea kitului, editarea secțiunilor; alegerea la `/install`
+- [~] E2E la 390 px, capturi comparate cu macheta, parcurgerea cu un sub-agent, `verify:full`, documentele, PR, CI, previzualizarea pentru telefon
 
 ## Între Faza 21 și VPS
 

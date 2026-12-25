@@ -111,7 +111,7 @@ Deschide `https://<domeniu>/install` imediat după `install.sh`. Cât nu există
 2. **Cerințe** (doar stare): Node, baza de date și extensiile `pg_trgm` și `unaccent`, migrațiile aplicate, Redis, stocarea, `APP_KEY`, `APP_URL`, proxy-urile de încredere. Ce e cu roșu oprește.
 3. **Magazin:** denumire, fus orar, cota de TVA, țările în care vinzi.
 4. **Firmă:** datele care apar în subsol, pe facturi, în emailuri și în paginile legale.
-5. **Aspect:** temă, culoare de accent, siglă și iconiță (cel mult 5 MB fiecare).
+5. **Aspect:** «Standard» (o temă) sau kitul «Servicii + magazin», cu textele de pornire «Piscine și saune» ori «Neutre»; culoare de accent, siglă și iconiță (cel mult 5 MB fiecare). Se schimbă oricând din «Setări» → «Aspect».
 6. **Email (opțional):** serverul SMTP și un email de test.
 7. **Conținut:** ciornele paginilor legale (rămân nepublicate; consultă un avocat), meniurile implicite și, dacă bifezi, date demo (se șterg din «Setări» → «Date demo»).
 8. **Administrator:** contul Owner. După el instalarea se închide definitiv: `/install` dă 404.

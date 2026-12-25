@@ -27,6 +27,17 @@
   background-size: 100% 1px;
 }
 
+/* cardul de produs: alb, cu linie subțire, iar butonul de cumpărare cu contur */
+html [data-kit] article[data-layout] {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+html [data-kit] [data-card-footer] .rounded-button:not(:disabled) {
+  background: transparent;
+  border: 1px solid var(--color-action);
+  color: var(--color-action);
+}
+
 /* butoanele: umplere care crește din stânga la trecerea cu mouse-ul și la atingere */
 html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea) {
   position: relative;

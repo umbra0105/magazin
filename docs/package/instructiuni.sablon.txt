@@ -299,6 +299,26 @@ pornire). Scrii codul de instalare, apoi urmezi pașii de pe ecran: cerințele (
 (nume, TVA, țările în care vinzi), firma, aspectul, emailul (se poate sări), conținutul (ciornele paginilor legale
 și meniurile) și contul tău de proprietar. După el, asistentul se închide definitiv.
 
+La pasul «Aspect» alegi:
+  - «Standard»: magazin clasic, cu una dintre teme; sau
+  - «Servicii + magazin»: pentru o firmă care oferă servicii și vinde și produse. Atunci alegi și textele de
+    pornire: «Piscine și saune» sau «Neutre» (locuri de completat, pentru orice domeniu).
+Alegerea se poate schimba oricând din Setări > Aspect.
+
+LOGO, FOTOGRAFII ȘI TEXTE (după instalare, în administrare)
+  - Logo și iconița din fila browserului: Setări > Aspect. Fără logo apare numele magazinului. Tot acolo schimbi
+    toate culorile, literele, forma butoanelor, și ai «Revino la culorile kitului». Apoi salvezi.
+  - Telefonul și datele firmei din subsol și de pe butonul «Sună»: datele firmei, din Setări. Fără telefon,
+    butonul «Sună» nu apare.
+  - Textele și fotografiile paginii de start: Conținut > Pagini > Pagina de start. Fiecare secțiune se poate
+    rescrie, muta mai sus sau mai jos și ascunde. La final apeși «Publică».
+  - Paginile de servicii sunt ciorne: le completezi și le publici pe rând. Până nu publici o pagină, pagina de
+    start nu are legătură spre ea.
+  - Mărimi recomandate pentru fotografii (scrise și lângă fiecare câmp, în administrare): imaginea mare de sus,
+    pe înălțime, cel puțin 1200 × 1600 pixeli; serviciile din cerc, pătrată, 600 × 600; înainte/după, două
+    fotografii din același loc, 1200 × 1600; lucrările din galerie, 1200 × 1500. Scrie la fiecare fotografie
+    «Text alternativ»: ce se vede în ea. O secțiune fără fotografii arată îngrijit sau nu apare.
+
 Apoi:
   - intri în administrare la https://DOMENIUL/admin (îți cere autentificarea) și activezi autentificarea în doi
     pași din meniul din dreapta sus > «Securitatea contului»;

@@ -270,9 +270,14 @@ test("textele neutre și alte culori: nimic despre piscine, aspectul rămâne î
   await login(page, "/admin/setari/aspect");
   await applyKit(page, "Neutre");
   const colors = page.getByRole("group", { name: "Culorile kitului" });
-  await colors.getByLabel("La atingere și la trecerea cu mouse-ul").fill("#8a2f62");
-  await colors.getByLabel("Subsol").fill("#2b1d3a");
-  await page.getByRole("group", { name: "Tema deschisă" }).getByLabel("Acțiune").fill("#4a2a5e");
+  await colors
+    .getByRole("textbox", { name: "La atingere și la trecerea cu mouse-ul" })
+    .fill("#8a2f62");
+  await colors.getByRole("textbox", { name: "Subsol", exact: true }).fill("#2b1d3a");
+  await page
+    .getByRole("group", { name: "Tema deschisă" })
+    .getByRole("textbox", { name: "Acțiune", exact: true })
+    .fill("#4a2a5e");
   await page.getByRole("button", { name: "Salvează aspectul" }).click();
   await expect(page.getByText("Aspectul a fost salvat.")).toBeVisible();
   expect(await (await page.request.get("/theme.css")).text()).toContain("#8a2f62");
