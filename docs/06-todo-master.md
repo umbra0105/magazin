@@ -924,7 +924,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 
 - [x] `alerta-copie` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
 - [x] Arhiva neterminată: la eșec, `backup.sh` nu lasă arhive, sume sau chei incomplete și nu șterge copiile bune _(teste întâi 8 roșii din 9; inclusiv un `sha256sum` eșuat, care trecea drept copie reușită)_
-- [ ] Avertisment pentru copia zilnică: admin și email, la eșec sau peste 26 de ore fără reușită; dispare la următoarea copie reușită
+- [x] Avertisment pentru copia zilnică: admin și email, la eșec sau peste 26 de ore fără reușită; dispare la următoarea copie reușită
 - [ ] Capitolul de copii din instrucțiunile pachetului
 - [ ] Pasul «Ajunge un VPS de 4 GB?», planul rămas și pașii de verificare
 - [ ] Proba din pachet cu Docker, `verify:full`, PR, CI, poartă, pachet reconstruit

@@ -11,6 +11,7 @@ Folosire: scripts/backup-daily.sh [opțiuni]
 
   --out DIR                folderul copiilor (implicit ./backups/zilnice; cheile în DIR/chei)
   --keep N                 câte copii se păstrează (implicit 7)
+  --scheduled              copia programată (o pune schedule-backups.sh): rezultatul se anunță în administrare
   --project NUME           proiectul Compose (implicit «ecom»)
   --env-file CALE          fișierul .env (implicit docker/.env)
   --compose-file CALE      un fișier Compose în plus (probe locale); se poate repeta
@@ -20,6 +21,7 @@ TEXT
 
 OUT="$ROOT/backups/zilnice"
 KEEP=7
+SCHEDULED=0
 PASS=()
 while [ $# -gt 0 ]; do
   if common_option "$@"; then
@@ -38,6 +40,7 @@ while [ $# -gt 0 ]; do
       KEEP="$2"
       shift 2
       ;;
+    --scheduled) SCHEDULED=1; shift ;;
     --help | -h)
       usage
       exit 0
@@ -50,7 +53,19 @@ done
 info "== Copia zilnică, $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 # resturile unei copii oprite brusc (server repornit, proces omorât) nu sunt copii și ocupă loc; cele de azi pot fi în lucru
 if [ -d "$OUT" ]; then find "$OUT" -maxdepth 2 -type f -name '.partial-*' -mmin +1440 -delete; fi
-bash "$ROOT/scripts/backup.sh" --out "$OUT" --key-out "$OUT/chei" "${PASS[@]}"
+# doar copia programată se anunță: nu cea cerută de pe PC sau de mână
+announce() {
+  [ "$SCHEDULED" -eq 1 ] || return 0
+  record_backup --event "$1" || info "Atenție: nu am putut anunța magazinul despre copie (rulează stiva?). Avertismentul din administrare poate fi inexact."
+}
+
+status=0
+bash "$ROOT/scripts/backup.sh" --out "$OUT" --key-out "$OUT/chei" "${PASS[@]}" || status=$?
+if [ "$status" -ne 0 ]; then
+  announce failed
+  exit "$status"
+fi
+announce success
 
 # numele conțin data și ora (UTC), deci ordinea alfabetică este ordinea în timp
 shopt -s nullglob

@@ -118,6 +118,7 @@ PHASE="verify"
 OLD_VERSION=""
 NEW_VERSION=""
 BACKUP_ARCHIVE=""
+UPDATE_STARTED=""
 FINISHED=0
 
 # Comanda de înregistrare a istoricului, rulată în containerul `migrate` al versiunii care rulează acum.
@@ -127,6 +128,12 @@ record_history() {
   compose run --rm --no-deps migrate node /app/dist/cli/system-record.mjs update \
     --from "$OLD_VERSION" --to "$NEW_VERSION" --result "$result" --note "$note" >/dev/null 2>&1 \
     || info "Atenție: nu am putut scrie intrarea în istoricul din administrare (rezultat: $result)."
+}
+
+# după oprirea magazinului (reușită sau revenire), fereastra copiei zilnice pornește din nou: fără avertisment fals
+record_after_update() {
+  [ -n "$UPDATE_STARTED" ] || return 0
+  record_backup --event after-update --started "$UPDATE_STARTED" || true
 }
 
 health_json() {
@@ -187,6 +194,7 @@ recover() {
     [ "$restored" -eq 1 ] && info "Baza de date și fișierele au fost refăcute din copia: $BACKUP_ARCHIVE"
     NEW_VERSION="${NEW_VERSION:-$OLD_VERSION}"
     record_history rolled_back "revenit la $OLD_VERSION la pasul $PHASE: $(printf '%s' "$why" | tr '\n' ' ' | cut -c1-120)"
+    record_after_update
     return 0
   fi
   info "Versiunea $OLD_VERSION nu a devenit sănătoasă după revenire."
@@ -316,6 +324,7 @@ fi
 info ""
 info "Opresc aplicația și worker-ul (de acum magazinul nu răspunde până la sfârșit)..."
 PHASE="stopped"
+UPDATE_STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 compose stop app worker >/dev/null
 
 info "Copie de siguranță (baza și fișierele)..."
@@ -355,6 +364,7 @@ compose up -d >/dev/null
 PHASE="done"
 FINISHED=1
 record_history success "actualizare reușită; copia: $(basename "$BACKUP_ARCHIVE")"
+record_after_update
 info ""
 info "✅ Actualizare reușită: $OLD_VERSION → $NEW_VERSION."
 info "Copia de siguranță de dinainte: $BACKUP_ARCHIVE (păstreaz-o cel puțin până verifici magazinul)."

@@ -576,6 +576,70 @@ describe("alerta «sincronizarea Oblio e neactualizată»: reverificarea la trim
   });
 });
 
+describe("alerta «copia de siguranță zilnică nu reușește»: textul și reverificarea la trimitere", () => {
+  let seq = 0;
+
+  async function queueAlert(h: Harness, role: string, data: Record<string, unknown>) {
+    const id = `u-copie-${++seq}-${Date.now()}`;
+    const email = `${id}@exemplu.test`;
+    await h.tx.user.create({ data: { id, name: "Copie", email, emailVerified: true } });
+    const found = await h.tx.role.findUniqueOrThrow({ where: { key: role } });
+    await h.tx.userRole.create({ data: { userId: id, roleId: found.id } });
+    await enqueueDispatches(h.tx, [
+      {
+        template: "internal.backup_problem",
+        eventKey: `backup:test:${seq}`,
+        recipient: email,
+        audience: "internal",
+        data: data as never,
+      },
+    ]);
+    return h.tx.emailDispatch.findFirstOrThrow({
+      where: { template: "internal.backup_problem", recipient: email },
+    });
+  }
+
+  it("eșec fără nicio reușită: spune că a eșuat, «niciodată» și legătura spre Panou", async () => {
+    await harness(async (h) => {
+      const row = await queueAlert(h, "manager", { problem: "failed", lastSuccessAt: null });
+      const { sent, run } = setup(h);
+      await run(row.id);
+      const { message } = sent[0] as Sent;
+      expect(message.subject).toContain("Copia de siguranță zilnică nu reușește");
+      expect(message.text).toContain("Ultima copie de siguranță programată a eșuat.");
+      expect(message.text).toContain("niciodată");
+      expect(message.text).toContain("https://magazin.test/admin");
+    });
+  });
+
+  it("întârziere: spune de cât timp nu mai reușește și nu conține chei sau căi", async () => {
+    await harness(async (h) => {
+      const row = await queueAlert(h, "manager", {
+        problem: "overdue",
+        lastSuccessAt: new Date(NOW.getTime() - 30 * 3_600_000).toISOString(),
+      });
+      const { sent, run } = setup(h);
+      await run(row.id);
+      const { message } = sent[0] as Sent;
+      expect(message.text).toContain("de peste 26 de ore");
+      expect(message.text).not.toContain("niciodată");
+      expect(`${message.text} ${message.html}`).not.toMatch(/app-key|APP_KEY|backups\//);
+    });
+  });
+
+  it("fără dreptul de stoc: nu se trimite", async () => {
+    await harness(async (h) => {
+      const row = await queueAlert(h, "support", { problem: "failed", lastSuccessAt: null });
+      const { sent, run } = setup(h);
+      await run(row.id);
+      expect(sent).toHaveLength(0);
+      expect(await h.tx.emailDispatch.findUniqueOrThrow({ where: { id: row.id } })).toMatchObject({
+        status: "skipped",
+      });
+    });
+  });
+});
+
 describe("comanda cu cupon (Faza 17a)", () => {
   it("emailul de confirmare arată rândul de reducere cu codul; subiectul nu conține codul", async () => {
     await harness(async (h) => {

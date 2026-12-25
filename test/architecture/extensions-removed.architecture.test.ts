@@ -24,8 +24,11 @@ describe("copia de siguranță are exact trei fișiere", () => {
 
   it("backup.sh scrie și verifică doar db.dump, storage.tar și MANIFEST.txt", () => {
     expect(backup).not.toMatch(/extensions|--extensions-dir|EXT_DIR/i);
-    expect(backup).toMatch(/-czf "\$ARCHIVE" db\.dump storage\.tar MANIFEST\.txt/);
-    expect(backup).toMatch(/grep -qx 'MANIFEST\.txt db\.dump storage\.tar '/);
+    // arhiva se scrie sub un nume temporar, se verifică și abia apoi primește numele ei
+    expect(backup).toMatch(/-czf "\$PART_ARCHIVE" db\.dump storage\.tar MANIFEST\.txt\n/);
+    expect(backup).toMatch(/host_tar -tzf "\$PART_ARCHIVE" \| sort/);
+    expect(backup).toMatch(/\[ "\$LISTING" = 'MANIFEST\.txt db\.dump storage\.tar ' \] \|\| fail/);
+    expect(backup).toMatch(/mv -- "\$PART_ARCHIVE" "\$ARCHIVE"/);
     expect(backup).toMatch(/exact cele trei fișiere/);
   });
 
@@ -132,10 +135,12 @@ describe("grupul «Sistem» are doar «Actualizări» și «Cozi de lucru» (Faz
 });
 
 describe("registrul de setări fără chei de extensii", () => {
-  it("system.* are doar cheile actualizărilor", () => {
+  it("system.* are doar cheile actualizărilor și ale copiei zilnice", () => {
     expect(Object.keys(settingGroups.system).sort()).toEqual([
       "appVersion",
       "availableUpdate",
+      "backup",
+      "backupAlert",
       "integrity",
       "updateHistory",
     ]);

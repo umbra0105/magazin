@@ -129,5 +129,20 @@ info "Pornesc stiva (migrările și seed-ul rulează o dată; Redis începe cura
 compose up -d
 wait_healthy app worker postgres redis || fail "Serviciile nu au devenit «healthy» după restaurare. Vezi jurnalele."
 
+# datele din copie sunt ale momentului ei: spunem aplicației dacă ACEST server are copia programată, altfel ar rămâne programarea
+# din copie și ar apărea un avertisment fals. La revenirea din update.sh (--keep-env) anunță update.sh.
+if [ "$KEEP_ENV" -ne 1 ]; then
+  CRONTAB_NOW="$(crontab -l 2>/dev/null || true)"
+  LINE="$(grep -E -- "^[0-9]{1,2} [0-9]{1,2} .* --scheduled .*# ecom-backup-zilnic $PROJECT\$" <<<"$CRONTAB_NOW" | head -n 1 || true)"
+  WARNING="Atenție: nu am putut anunța magazinul despre copia zilnică; rulează ./scripts/schedule-backups.sh."
+  if [[ "$LINE" =~ ^([0-9]{1,2})\ ([0-9]{1,2})\  ]]; then
+    AT="$(printf '%02d:%02d' "$((10#${BASH_REMATCH[2]}))" "$((10#${BASH_REMATCH[1]}))")"
+    record_backup --event restored --scheduled yes --time "$AT" || info "$WARNING"
+  else
+    record_backup --event restored --scheduled no || info "$WARNING"
+    info "Pe acest server copia zilnică nu e programată: rulează ./scripts/schedule-backups.sh."
+  fi
+fi
+
 info ""
 info "Restaurare încheiată. Autentifică-te cu conturile din copie. Verifică produsele, imaginile și comenzile."

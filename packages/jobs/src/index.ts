@@ -17,6 +17,7 @@ export * from "./image-import-queue";
 export * from "./image-import-worker";
 export * from "./image-import-runtime";
 export * from "./auth-retention";
+export * from "./backup-jobs";
 export * from "./periodic-job";
 export * from "./stock-jobs";
 export * from "./cart-jobs";

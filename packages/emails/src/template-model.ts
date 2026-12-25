@@ -127,6 +127,7 @@ export const TEMPLATE_KEYS = [
   "internal.stock_out",
   "internal.installation_request",
   "internal.stock_sync_stale",
+  "internal.backup_problem",
   "internal.contact_message",
   "internal.invoice_failed",
   "internal.report_sales",

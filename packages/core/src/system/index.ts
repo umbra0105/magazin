@@ -5,3 +5,5 @@ export * from "./changelog";
 export * from "./integrity";
 export * from "./integrity-service";
 export * from "./queue-monitor";
+export * from "./backup-status";
+export * from "./backup-alert";
