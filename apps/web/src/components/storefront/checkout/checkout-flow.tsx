@@ -20,6 +20,7 @@ import {
   type FieldErrors,
 } from "@/lib/checkout-validation";
 import { getStoreMessages } from "@/messages/store";
+import { billingSummary } from "./billing-summary";
 import { FIELD, Field, TEXTAREA } from "./fields";
 import { PointsChoice } from "./points-choice";
 import { applyCoupon, removeCoupon } from "../cart/cart-store";
@@ -577,13 +578,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
     }
     if (id === "shipping") return pickupFrom ?? chosenOffer?.label ?? null;
     if (id === "billing") {
-      return values.isCompany
-        ? `${values.companyName} · ${values.vatId}`
-        : values.billingSame
-          ? isPickup
-            ? m.billingSamePickup
-            : m.billingSame
-          : values.billing.fullName;
+      return billingSummary(values, { digitalOnly: props.digital.only, isPickup }, m);
     }
     if (id === "payment")
       return preview?.methods?.find((x) => x.method === values.paymentMethod)?.label ?? null;
