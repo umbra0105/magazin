@@ -934,7 +934,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 > Un singur PR; poarta după «am verificat, continuă» și «CI e verde», date dinainte; verificarea manuală e AMÂNATĂ pentru serverul real. Fără dependențe noi și fără migrații.
 
 - [x] `ghid-instalare` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [ ] Construirea pachetului: într-un folder temporar; cel vechi se înlocuiește doar după reușită; `BUILD-MEMORIE.md` spune adevărul
+- [x] Construirea pachetului: într-un folder temporar; cel vechi se înlocuiește doar după reușită; `BUILD-MEMORIE.md` spune adevărul
 - [ ] «www» redirecționat la domeniu (doar la domeniul principal)
 - [ ] Instalarea oprită la mijloc se poate relua, cu aceleași parole și aceeași `APP_KEY`
 - [ ] Server primit cu parolă, fără cheie SSH: `magazin` nu rămâne inaccesibil

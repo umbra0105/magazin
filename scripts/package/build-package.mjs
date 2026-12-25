@@ -4,6 +4,9 @@
 //   node scripts/package/build-package.mjs --name NUME-FOLDER [--out CALE] [--skip-build]
 //
 // Cere Docker pornit și, pe Windows, Git pentru Windows (pentru `bash`). Serverul nu construiește nimic: doar încarcă.
+//
+// Pachetul nou se face într-un folder temporar de lângă cel cerut; cel vechi se înlocuiește doar după o construire reușită,
+// iar la eșec rămâne neatins.
 import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import {
@@ -14,12 +17,13 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { forbiddenInImage, forbiddenInPackage, workspaceSources } from "./verify-contents.mjs";
 
@@ -27,9 +31,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 /** Proiectul Compose sub care se construiesc imaginile pachetului (nu cel al unei instalări sau al dezvoltării). */
 const IMAGE_PROJECT = "ecom-pachet";
 
+/** O oprire cu mesaj: se aruncă, nu iese din proces, ca folderele temporare să fie șterse. */
+class BuildError extends Error {}
+
 function fail(message) {
-  console.error(`Eroare: ${message}`);
-  process.exit(1);
+  throw new BuildError(message);
 }
 
 function options(argv) {
@@ -148,22 +154,76 @@ function listFiles(dir) {
   return result.sort();
 }
 
+/** Șterge un folder făcut de acest script (instrucțiunile din el sunt doar pentru citire). */
+function removeFolder(dir) {
+  if (!existsSync(dir)) return;
+  for (const file of listFiles(dir)) chmodSync(join(dir, file), 0o666);
+  rmSync(dir, { recursive: true, force: true });
+}
+
+/** Pune folderul nou în locul celui vechi; dacă nu se poate, cel vechi rămâne (sau revine) cum era. */
+export function replaceFolder(fresh, target) {
+  if (!existsSync(fresh)) throw new Error(`folderul nou nu există: ${fresh}`);
+  const old = join(dirname(target), `.${basename(target)}.vechi-${process.pid}-${Date.now()}`);
+  const replacing = existsSync(target);
+  if (replacing) renameSync(target, old);
+  try {
+    renameSync(fresh, target);
+  } catch (error) {
+    if (replacing) renameSync(old, target);
+    throw error;
+  }
+  try {
+    removeFolder(old);
+  } catch {
+    console.warn(`Atenție: folderul vechi a rămas în ${old}; îl poți șterge tu.`);
+  }
+}
+
 async function main() {
   const { name, out, skipBuild } = options(process.argv.slice(2));
-  const suffix = suffixOf(name);
   const target = resolve(out ?? join(root, "local-data", "pachet", name));
   if (target === root || root.startsWith(target)) fail("folderul de ieșire nu poate fi depozitul.");
-  if (existsSync(target)) {
-    // se reface de la zero doar un folder făcut tot de acest script
-    if (!existsSync(join(target, "server", "SUME.sha256")) && readdirSync(target).length > 0) {
-      fail(
-        `${target} există și nu pare un pachet făcut de acest script; alege alt --out sau golește-l tu.`,
-      );
-    }
-    for (const file of listFiles(target)) chmodSync(join(target, file), 0o666);
-    rmSync(target, { recursive: true, force: true });
+  // se înlocuiește doar un folder făcut tot de acest script
+  if (
+    existsSync(target) &&
+    !existsSync(join(target, "server", "SUME.sha256")) &&
+    readdirSync(target).length > 0
+  ) {
+    fail(
+      `${target} există și nu pare un pachet făcut de acest script; alege alt --out sau golește-l tu.`,
+    );
   }
 
+  mkdirSync(dirname(target), { recursive: true });
+  // lângă folderul cerut, deci pe același disc: înlocuirea e o simplă redenumire
+  const staging = mkdtempSync(join(dirname(target), `.${basename(target)}.nou-`));
+  process.once("SIGINT", () => {
+    removeFolder(staging);
+    process.exit(130);
+  });
+  let keep = false;
+  try {
+    const summary = await assemble({ name, skipBuild, folder: staging });
+    try {
+      replaceFolder(staging, target);
+    } catch (error) {
+      keep = true;
+      fail(
+        `pachetul nou e gata în ${staging}, dar nu pot înlocui ${target}. Închide ferestrele și programele ` +
+          `care au deschis ceva din folderul vechi și construiește din nou. (${error.message})`,
+      );
+    }
+    console.log(`\nPachet gata: ${target}`);
+    console.log(summary);
+  } finally {
+    if (!keep) removeFolder(staging);
+  }
+}
+
+/** Construiește imaginile și umple `folder` cu tot pachetul; întoarce rezumatul de afișat. */
+async function assemble({ name, skipBuild, folder }) {
+  const suffix = suffixOf(name);
   const bash = bashPath();
   const work = mkdtempSync(join(tmpdir(), "ecom-pachet-"));
   try {
@@ -199,7 +259,7 @@ async function main() {
     }
     for (const service of ["app", "worker"]) verifyImage(`${IMAGE_PROJECT}-${service}:current`);
 
-    const images = join(target, "server", "images");
+    const images = join(folder, "server", "images");
     mkdirSync(images, { recursive: true });
     run(bash, [
       "scripts/release-pack.sh",
@@ -223,24 +283,24 @@ async function main() {
     "lib/package-common",
     "lib/semver",
   ]) {
-    copyLf(`scripts/${script}.sh`, join(target, "server", "scripts", `${script}.sh`));
+    copyLf(`scripts/${script}.sh`, join(folder, "server", "scripts", `${script}.sh`));
   }
   for (const file of ["docker-compose.prod.yml", "Caddyfile", "env.production.example"]) {
-    copyLf(`docker/${file}`, join(target, "server", "docker", file));
+    copyLf(`docker/${file}`, join(folder, "server", "docker", file));
   }
   for (const file of ["CHANGELOG.md", "THIRD-PARTY-NOTICES.md"]) {
-    copyLf(file, join(target, "server", file));
+    copyLf(file, join(folder, "server", file));
   }
 
   const fill = (text) => text.replaceAll("{{NUME}}", name).replaceAll("{{SUFIX}}", suffix);
   const pc = "scripts/package/pc";
   for (const file of readdirSync(join(root, pc))) {
     const text = fill(readFileSync(join(root, pc, file), "utf8"));
-    writeWindows(join(target, "pc", file), text, {
+    writeWindows(join(folder, "pc", file), text, {
       bom: file.endsWith(".ps1") || file.endsWith(".txt"),
     });
   }
-  const instructions = join(target, `instructiuni-${suffix}.txt`);
+  const instructions = join(folder, `instructiuni-${suffix}.txt`);
   writeWindows(
     instructions,
     fill(readFileSync(join(root, "docs/package/instructiuni.sablon.txt"), "utf8")),
@@ -250,23 +310,29 @@ async function main() {
   );
 
   // sumele fișierelor de pe server, ca încărcarea să se poată verifica acolo cu `sha256sum -c SUME.sha256`
-  const serverDir = join(target, "server");
+  const serverDir = join(folder, "server");
   const sums = [];
   for (const file of listFiles(serverDir)) {
     sums.push(`${await sha256File(join(serverDir, file))}  ${file}`);
   }
   writeFileSync(join(serverDir, "SUME.sha256"), `${sums.join("\n")}\n`);
 
-  const files = listFiles(target);
+  const files = listFiles(folder);
   const extra = forbiddenInPackage(files);
   if (extra.length > 0) fail(`în folder au ajuns fișiere neașteptate: ${extra.join(", ")}`);
   chmodSync(instructions, 0o444);
 
-  const bytes = files.reduce((total, file) => total + statSync(join(target, file)).size, 0);
-  console.log(`\nPachet gata: ${target}`);
-  console.log(`${files.length} fișiere, ${(bytes / 1024 / 1024).toFixed(0)} MB.`);
+  const bytes = files.reduce((total, file) => total + statSync(join(folder, file)).size, 0);
+  return `${files.length} fișiere, ${(bytes / 1024 / 1024).toFixed(0)} MB.`;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  await main();
+  try {
+    await main();
+  } catch (error) {
+    console.error(
+      `Eroare: ${error instanceof BuildError ? error.message : (error.stack ?? error)}`,
+    );
+    process.exitCode = 1;
+  }
 }
