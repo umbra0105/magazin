@@ -378,3 +378,27 @@ describe("ghidul de verificare numește comenzi care există în imagini", () =>
     expect(read("docs/VERIFICARI.md")).not.toContain("/app/packages/core/scripts/");
   });
 });
+
+describe("proba de actualizare (dev-update-probe.sh) se poate urma cum scrie ghidul", () => {
+  const probe = () => read("scripts/dev-update-probe.sh");
+
+  it("numără comenzile din tabelul care există în bază", () => {
+    expect(read("packages/db/prisma/schema.prisma")).toContain('@@map("customer_order")');
+    expect(probe()).toContain("from customer_order");
+    expect(probe()).not.toContain('\\"order\\"');
+  });
+
+  it("după `install`, adresa rămâne cea din ghid (http, portul 8080), nu https fără Caddy", () => {
+    const install = /\n {2}install\)\n([\s\S]*?)\n {4};;/.exec(probe())?.[1] ?? "";
+    const afterInstaller = install.slice(install.indexOf("scripts/install.sh"));
+    expect(afterInstaller).toContain("APP_URL=http://magazin.localhost:8080");
+    expect(afterInstaller).toContain("compose up -d");
+  });
+
+  it("migrarea de probă pică doar pe o bază cu date: build-ul imaginii aplică migrările pe o bază goală", () => {
+    const sql = /printf -- '([^']*)' >"\$MIGRATION"/.exec(probe())?.[1] ?? "";
+    expect(sql).toContain('IF EXISTS (SELECT 1 FROM "user")');
+    expect(sql).toContain("RAISE EXCEPTION");
+    expect(sql).not.toContain("SELECT 1/0");
+  });
+});
