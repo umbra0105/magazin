@@ -85,3 +85,10 @@ describe("prepare-server.sh: cheia se cere înainte de orice modificare", () => 
     expect(script).toContain("--disabled-password");
   });
 });
+
+describe("prepare-server.sh --ask-key", () => {
+  it("cere cheia și când root are deja una (ieșirea din «magazin» îmi cere parolă)", () => {
+    expect(script).toContain("--ask-key) ASK_KEY=1");
+    expect(script).toContain('[ "$ASK_KEY" -eq 1 ]; } && [ -t 0 ]');
+  });
+});

@@ -11,6 +11,7 @@ Folosire: (ca root) ./scripts/prepare-server.sh [opțiuni]
 
   --user NUME        utilizatorul care va administra magazinul (implicit «magazin»); primește cheile SSH ale lui root
                      sau, dacă root nu are, cheia publică pe care o lipești când ți se cere
+  --ask-key          cere o cheie publică și când root are deja una (dacă «magazin» nu te lasă să intri)
   --swap-gb N        mărimea fișierului de swap (implicit 2)
   --no-swap          nu atinge swap-ul
   --no-firewall      nu atinge firewall-ul
@@ -28,6 +29,7 @@ NEW_USER="magazin"
 SWAP_GB=2
 SWAP=1
 FIREWALL=1
+ASK_KEY=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --user)
@@ -40,6 +42,7 @@ while [ $# -gt 0 ]; do
       SWAP_GB="$2"
       shift 2
       ;;
+    --ask-key) ASK_KEY=1; shift ;;
     --no-swap) SWAP=0; shift ;;
     --no-firewall) FIREWALL=0; shift ;;
     --help | -h)
@@ -80,9 +83,9 @@ OWN_KEYS=""
 EXISTING_HOME="$(getent passwd "$NEW_USER" | cut -d : -f 6 || true)"
 [ -z "$EXISTING_HOME" ] || OWN_KEYS="$(usable_keys "$EXISTING_HOME/.ssh/authorized_keys")"
 PASTED=""
-if [ -z "$ROOT_KEYS" ] && [ -t 0 ]; then
-  info "Serverul nu are o cheie SSH pentru root (de obicei: ai primit o parolă). Utilizatorul «$NEW_USER» nu are parolă:"
-  info "se conectează doar cu cheia ta. Lipește acum cheia ta PUBLICĂ, linia care începe cu «ssh-ed25519» (vezi"
+if { [ -z "$ROOT_KEYS" ] || [ "$ASK_KEY" -eq 1 ]; } && [ -t 0 ]; then
+  [ -n "$ROOT_KEYS" ] || info "Serverul nu are o cheie SSH pentru root (de obicei: ai primit o parolă)."
+  info "Utilizatorul «$NEW_USER» nu are parolă: se conectează doar cu cheia ta. Lipește acum cheia ta PUBLICĂ, linia care începe cu «ssh-ed25519» (vezi"
   info "instrucțiunile, «Cheia SSH»), apoi apasă Enter."
   [ -z "$OWN_KEYS" ] || info "Dacă «$NEW_USER» intră deja cu cheia ta, apasă doar Enter."
   for attempt in 1 2 3; do
