@@ -34,7 +34,7 @@ export function GalleryBlock({ data, context, anchor }: BlockProps<"gallery">) {
   if (items.length === 0) return null;
   const title = blockText(data.title, context) ?? "";
   return (
-    <ShowcaseSection anchor={anchor} tone="muted">
+    <ShowcaseSection block="gallery" anchor={anchor} tone="muted">
       <ShowcaseTitle title={title} />
       <SnapGallery label={title} items={items} />
     </ShowcaseSection>

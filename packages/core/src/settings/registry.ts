@@ -9,7 +9,7 @@ import {
 } from "../storefront/appearance";
 import { z } from "zod";
 import { brandingConfigSchema } from "../branding/tokens";
-import { KIT_IDS } from "../kits/ids";
+import { KIT_IDS, KIT_TEXT_IDS } from "../kits/ids";
 import { INSTALL_STEPS } from "../install/steps";
 import { normalizeHostname } from "../media/host";
 import { isValidCalendarDate } from "../inventory/workdays";
@@ -851,6 +851,11 @@ export const settingGroups = {
     /** Sesiunile asistentului emise până la acest moment (ms) nu mai sunt valabile. */
     sessionsRevokedAt: z.number().int().min(0).default(0),
     steps: z.array(z.enum(INSTALL_STEPS)).default([]),
+    /** Kitul de aspect ales la pasul «Aspect», aplicat după pasul de conținut; `null` = aspectul standard. */
+    kit: z
+      .object({ kitId: z.enum(KIT_IDS), textsId: z.enum(KIT_TEXT_IDS) })
+      .nullable()
+      .default(null),
     /** Datele demo create de asistent; `null` = nu există. */
     demoData: z
       .object({ categoryIds: z.array(z.string()), productIds: z.array(z.string()) })

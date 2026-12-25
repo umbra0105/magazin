@@ -16,6 +16,8 @@ import { checkContrast, type ContrastWarning } from "../branding/contrast";
 import { renderScopedThemeCss } from "../branding/css";
 import { configFromPreset } from "../branding/presets";
 import { PRESET_KEYS, type BrandingConfig } from "../branding/tokens";
+import { KIT_IDS, KIT_TEXT_IDS } from "../kits/ids";
+import { findKit } from "../kits/registry";
 import { sanitizeFileName } from "../media/file-name";
 import type { MediaService } from "../media/media-service";
 import { planCompanySettings } from "../settings/company-input";
@@ -32,7 +34,13 @@ import { isInstalled, readInstallState, type InstallDb, type InstallState } from
 import { INSTALLER_ACTOR } from "./installer";
 import type { Requirement } from "./requirements";
 import { MediaError } from "../media/errors";
-import { lockInstall, markInstallStep, readInstallValue, writeInstallValue } from "./state";
+import {
+  lockInstall,
+  markInstallStep,
+  readInstallValue,
+  writeInstallValue,
+  deleteInstallValue,
+} from "./state";
 import { INSTALL_STEPS, type InstallStep } from "./steps";
 
 /** Asistentul nu există (instalare încheiată sau, în producție, fără cod): răspunsul e 404. */
@@ -95,6 +103,8 @@ export interface InstallWizardDeps {
     legalDrafts: () => Promise<number>;
     menus: () => Promise<number>;
     demo: () => Promise<unknown>;
+    /** Aplică kitul ales (pe magazin gol, cu pagina și meniurile publicate); `null` îl scoate. */
+    kit: (choice: KitChoice | null) => Promise<unknown>;
   };
 }
 
@@ -121,12 +131,21 @@ const companyStepSchema = z.strictObject({
   bankName: z.string(),
 });
 
-const appearanceSchema = z.strictObject({
-  preset: z.enum(PRESET_KEYS),
-  accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  logoUrl: z.string().max(500).nullable().optional(),
-  faviconUrl: z.string().max(500).nullable().optional(),
-});
+const appearanceSchema = z
+  .strictObject({
+    preset: z.enum(PRESET_KEYS),
+    accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    logoUrl: z.string().max(500).nullable().optional(),
+    faviconUrl: z.string().max(500).nullable().optional(),
+    /** Kitul de aspect; gol = aspectul standard. */
+    kit: z.enum(["", ...KIT_IDS]).optional(),
+    kitTexts: z.enum(KIT_TEXT_IDS).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.kit && !value.kitTexts) {
+      ctx.addIssue({ code: "custom", path: ["kitTexts"], message: "kitTexts" });
+    }
+  });
 
 const adminSchema = z.strictObject({
   name: z.string().max(200),
@@ -139,6 +158,8 @@ const fieldErrors = (fields: readonly string[]): StepResult => ({
   ok: false,
   errors: Object.fromEntries(fields.map((field) => [field, field])),
 });
+
+type KitChoice = NonNullable<z.output<(typeof settingGroups.install)["kit"]>>;
 
 const contentSchema = z.strictObject({
   legalDrafts: z.boolean(),
@@ -168,7 +189,9 @@ function chosenBranding(
   current: BrandingConfig,
   input: z.infer<typeof appearanceSchema>,
 ): BrandingConfig {
-  const { preset, accent, logoUrl, faviconUrl } = input;
+  const { accent, logoUrl, faviconUrl } = input;
+  // cu un kit, tema e a lui
+  const preset = (input.kit && findKit(input.kit)?.preset) || input.preset;
   const base: BrandingConfig =
     preset === current.preset
       ? structuredClone(current)
@@ -338,6 +361,9 @@ export function createInstallWizard(deps: InstallWizardDeps) {
             await deps.counters.delete("install-demo");
           }
         }
+        // după meniurile implicite și datele demo: meniul și pagina de start sunt ale kitului
+        const kit = await readInstallValue(deps.db, "kit");
+        if (kit) await deps.content.kit(kit);
         return { ok: true };
       });
     },
@@ -456,8 +482,17 @@ export function createInstallWizard(deps: InstallWizardDeps) {
       return step(token, "appearance", async () => {
         const parsed = appearanceSchema.safeParse(raw);
         if (!parsed.success) return fieldErrors(issueFields(parsed.error));
+        const { kit, kitTexts } = parsed.data;
+        const choice = kit ? { kitId: kit, textsId: kitTexts! } : null;
+        const previous = await readInstallValue(deps.db, "kit");
+        const contentDone = (await doneSteps()).includes("content");
+        // răzgândit după pasul de conținut: kitul se scoate înaintea temei alese
+        if (!choice && previous && contentDone) await deps.content.kit(null);
+        if (choice) await writeInstallValue(deps.db, "kit", choice);
+        else if (previous) await deleteInstallValue(deps.db, "kit");
         const base = chosenBranding(await deps.branding.getConfig(), parsed.data);
         await deps.writes.saveBranding(base, INSTALLER_ACTOR);
+        if (choice && contentDone) await deps.content.kit(choice);
         return { ok: true };
       });
     },

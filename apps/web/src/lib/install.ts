@@ -7,6 +7,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   INSTALLER_ACTOR,
+  INSTALLER_SUBJECT,
   checkRequirements,
   createDefaultMenus,
   createDemoData,
@@ -20,6 +21,7 @@ import {
 } from "@ecom/core";
 import { getDb, type PrismaClient } from "@ecom/db";
 import { getAdminWrites, getAudit } from "./admin-writes";
+import { getKitService } from "./cms-admin";
 import { getCategoryService, getProductLifecycleService, getProductService } from "./catalog";
 import type { InstallHandlerDeps } from "./install-handler";
 import { getLegalService } from "./legal-admin";
@@ -84,6 +86,27 @@ export function getInstallWizard(): InstallWizard {
       legalDrafts: () => generateLegalDrafts(getLegalService()),
       menus: () => createDefaultMenus(getDb(), getAudit()),
       demo: () => createDemoData(demoDeps()),
+      kit: async (choice) => {
+        // drepturile kitului, doar pentru această acțiune a asistentului
+        const subject = {
+          ...INSTALLER_SUBJECT,
+          permissions: new Set([
+            ...INSTALLER_SUBJECT.permissions,
+            "settings.write",
+            "content.read",
+            "content.write",
+          ]),
+        };
+        if (choice) {
+          await getKitService().apply(subject, {
+            ...choice,
+            publishHome: true,
+            replaceMenu: true,
+          });
+        } else {
+          await getKitService().deactivate(subject);
+        }
+      },
     },
   });
 }

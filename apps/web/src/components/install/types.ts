@@ -1,4 +1,4 @@
-import type { PresetKey, Requirement } from "@ecom/core";
+import type { KitId, KitTextsId, PresetKey, Requirement } from "@ecom/core";
 import type { SettingsForm } from "@/components/admin/appearance/appearance-form";
 import type { SmtpFormProps } from "@/components/admin/email/smtp-form";
 
@@ -30,6 +30,9 @@ export interface AppearanceValues {
   accent: string;
   logoUrl: string | null;
   faviconUrl: string | null;
+  /** Kitul de aspect; gol = aspectul standard. */
+  kit: KitId | "";
+  kitTexts: KitTextsId;
 }
 
 /** Ce primește interfața de la server. Nu conține codul de instalare, parole sau chei. */
@@ -41,6 +44,8 @@ export interface InstallData {
   company: CompanyStepValues;
   appearance: AppearanceValues;
   presets: { key: PresetKey; label: string; accent: string }[];
+  kits: { id: KitId; name: string; description: string; preset: PresetKey; accent: string }[];
+  kitTexts: { id: KitTextsId; name: string; description: string }[];
   previewSettings: SettingsForm;
   smtp: SmtpFormProps["initial"];
   minPasswordLength: number;

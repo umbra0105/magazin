@@ -61,7 +61,7 @@ export function ServiceRingBlock({ data, context, anchor }: BlockProps<"serviceR
     };
   });
   return (
-    <ShowcaseSection anchor={anchor}>
+    <ShowcaseSection block="serviceRing" anchor={anchor}>
       <ShowcaseTitle
         title={blockText(data.title, context) ?? ""}
         lede={blockText(data.text, context)}

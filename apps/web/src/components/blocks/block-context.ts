@@ -10,6 +10,8 @@ export interface BlockContext {
   format: StorefrontFormat;
   images: Record<string, PageImage>;
   /** Paginile publicate: o secțiune de prezentare nu trimite spre o pagină nepublicată. */
+  /** Cu un kit de aspect activ (schimbă așezarea unor blocuri). */
+  kit?: boolean;
   publishedSlugs?: ReadonlySet<string>;
   /** Textul de informare al formularului de ofertă; fără el, formularul nu se arată. */
   offer?: { consentText: string; privacyHref: string | null };

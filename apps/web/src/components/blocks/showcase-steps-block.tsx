@@ -24,7 +24,7 @@ export function ProcessStepsBlock({ data, context, anchor }: BlockProps<"process
     );
   };
   return (
-    <ShowcaseSection anchor={anchor}>
+    <ShowcaseSection block="processSteps" anchor={anchor}>
       <ShowcaseTitle title={blockText(data.title, context) ?? ""} />
       <ProcessLine>
         <ol>

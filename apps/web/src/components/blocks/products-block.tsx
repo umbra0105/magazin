@@ -31,18 +31,17 @@ export async function ProductsBlock({ data, context }: BlockProps<"products">) {
   const title = blockText(data.title, context) ?? "";
   const lede = blockText(data.text, context);
   const more = blockButton(data.linkLabel, data.linkHref, context);
+  const button = more ? (
+    <ContentLink link={more.link} className={storeButtonVariants({ variant: "secondary" })}>
+      {more.label}
+    </ContentLink>
+  ) : undefined;
   return (
-    <section className="flex flex-col gap-8">
+    <section className="flex flex-col gap-8" {...(context.kit && { "data-block": "products" })}>
       <SectionHeading
         title={title}
         {...(lede ? { lede } : {})}
-        action={
-          more ? (
-            <ContentLink link={more.link} className={storeButtonVariants({ variant: "secondary" })}>
-              {more.label}
-            </ContentLink>
-          ) : undefined
-        }
+        action={context.kit ? undefined : button}
       />
       <ProductGrid
         products={products}
@@ -50,6 +49,9 @@ export async function ProductsBlock({ data, context }: BlockProps<"products">) {
         layout={context.cardLayout}
         label={title}
       />
+      {context.kit && button ? (
+        <div className="flex justify-center max-sm:*:w-full">{button}</div>
+      ) : null}
     </section>
   );
 }

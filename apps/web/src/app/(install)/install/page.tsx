@@ -5,7 +5,9 @@ import type { CSSProperties } from "react";
 import {
   InstallClosedError,
   PRESETS,
-  PRESET_KEYS,
+  KITS,
+  KIT_TEXTS,
+  STANDARD_PRESET_KEYS,
   adminBrandStyle,
   configFromPreset,
   hasDemoData,
@@ -69,8 +71,18 @@ async function loadData(
       accent: branding.colors.light.accent,
       logoUrl: branding.logoUrl,
       faviconUrl: branding.faviconUrl,
+      kit: KITS.find((kit) => kit.preset === branding.preset)?.id ?? "",
+      kitTexts: KIT_TEXTS[0]!.id,
     },
-    presets: PRESET_KEYS.map((key) => ({
+    kits: KITS.map((kit) => ({
+      id: kit.id,
+      name: kit.name,
+      description: kit.description,
+      preset: kit.preset,
+      accent: PRESETS[kit.preset].colors.light.accent,
+    })),
+    kitTexts: KIT_TEXTS.map(({ id, name, description }) => ({ id, name, description })),
+    presets: STANDARD_PRESET_KEYS.map((key) => ({
       key,
       label: PRESETS[key].label,
       accent: PRESETS[key].colors.light.accent,

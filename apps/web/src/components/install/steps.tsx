@@ -423,6 +423,17 @@ export function AppearanceStep(props: DataProps) {
     }));
   };
 
+  const pickLook = (id: (typeof values)["kit"]) => {
+    const kit = props.data.kits.find((entry) => entry.id === id);
+    const standard = props.data.presets[0]!;
+    setValues((previous) => ({
+      ...previous,
+      kit: id,
+      preset: kit?.preset ?? standard.key,
+      accent: kit?.accent ?? standard.accent,
+    }));
+  };
+
   const work = async () => {
     if (!/^#[0-9a-fA-F]{6}$/.test(values.accent)) return form.fail({ accent: "accent" });
     if (await form.submit("appearance", values)) props.onDone();
@@ -432,6 +443,47 @@ export function AppearanceStep(props: DataProps) {
     <form noValidate onSubmit={onSubmit(() => void work())} className="flex flex-col gap-4">
       <p className="text-body text-ink-secondary">{t.description}</p>
       <fieldset className="flex flex-col gap-2">
+        <legend className="text-label">{t.look}</legend>
+        {[
+          { id: "" as const, name: t.standard, description: t.standardHelp },
+          ...props.data.kits,
+        ].map((entry) => (
+          <label key={entry.id} className="flex min-h-11 items-start gap-2">
+            <input
+              type="radio"
+              name="kit"
+              className="mt-1 size-4 accent-brand"
+              checked={values.kit === entry.id}
+              onChange={() => pickLook(entry.id)}
+            />
+            <span>
+              <span className="block">{entry.name}</span>
+              <span className="block text-label text-ink-secondary">{entry.description}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      {values.kit ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-label">{t.kitTexts}</legend>
+          {props.data.kitTexts.map((entry) => (
+            <label key={entry.id} className="flex min-h-11 items-start gap-2">
+              <input
+                type="radio"
+                name="kit-texts"
+                className="mt-1 size-4 accent-brand"
+                checked={values.kitTexts === entry.id}
+                onChange={() => setValues((previous) => ({ ...previous, kitTexts: entry.id }))}
+              />
+              <span>
+                <span className="block">{entry.name}</span>
+                <span className="block text-label text-ink-secondary">{entry.description}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+      <fieldset className="flex flex-col gap-2" hidden={values.kit !== ""}>
         <legend className="text-label">{t.preset}</legend>
         <div className="flex flex-wrap gap-4">
           {props.data.presets.map((entry) => (

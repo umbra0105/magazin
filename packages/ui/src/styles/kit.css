@@ -129,13 +129,6 @@ body:has([data-consent-banner]) [data-kit-dock],
   }
 }
 
-/* produsele din pagina de start: «Vezi toate produsele» pe toată lățimea, pe telefon */
-@media (max-width: 47.999rem) {
-  [data-kit] [data-block="products"] a.rounded-button {
-    width: 100%;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html [data-kit] .rounded-button:not(.rounded-full, input, select, textarea)::before {
     transition: transform 0.35s ease;

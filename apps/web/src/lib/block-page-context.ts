@@ -28,6 +28,7 @@ export async function blockPageContext(
     cardLayout: chrome.cardLayout,
     format,
     images: page.images,
+    ...(chrome.kit && { kit: true }),
   };
   if (!page.blocks.some((block) => SHOWCASE.has(block.type))) return context;
   context.publishedSlugs = await getPublishedSlugs();

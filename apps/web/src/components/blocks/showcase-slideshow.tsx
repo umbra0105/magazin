@@ -57,6 +57,7 @@ export function Slideshow({
       id={id}
       data-showcase
       data-showcase-hero
+      data-block="slideshowHero"
       {...(count === 0 ? { "data-empty": true } : {})}
       className={className}
       onPointerDown={(event) => {

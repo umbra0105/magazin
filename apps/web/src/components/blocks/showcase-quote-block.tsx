@@ -7,7 +7,7 @@ import { ShowcaseSection, ShowcaseTitle } from "./showcase-section";
 export function QuoteFormBlock({ data, context, anchor }: BlockProps<"quoteForm">) {
   if (!context.offer) return null;
   return (
-    <ShowcaseSection anchor={anchor} tone="muted" className="items-center">
+    <ShowcaseSection block="quoteForm" anchor={anchor} tone="muted" className="items-center">
       <ShowcaseTitle
         title={blockText(data.title, context) ?? ""}
         lede={blockText(data.text, context)}

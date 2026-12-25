@@ -90,6 +90,8 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "system-screens.spec.ts",
   // capturile Fazei 20c (rulează doar cu CAPTURE_DIR): pornesc comutatorul 2FA, comun întregii suite
   "faza20c-capturi.spec.ts",
+  // kitul de aspect (kit-1): aplică tema, pagina de start și meniurile kitului, comune întregii aplicații
+  "kit.spec.ts",
 ];
 
 export const orderFlowSpecPattern = new RegExp(

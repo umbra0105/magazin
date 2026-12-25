@@ -191,7 +191,10 @@ export class KitService {
       this.deps.settings.get("kit.active"),
       this.deps.branding.getConfig(),
     ]);
-    if (active === "") await this.setting(subject, "kit.previous", current);
+    // tema kitului deja pusă (asistentul de instalare) nu e «aspectul dinainte»
+    if (active === "" && current.preset !== kit.preset) {
+      await this.setting(subject, "kit.previous", current);
+    }
     // o reaplicare păstrează culorile ajustate din admin
     if (current.preset !== kit.preset) {
       await this.deps.writes.saveBranding(kitTheme(kit, current), this.actor(subject));

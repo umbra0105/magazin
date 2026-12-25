@@ -11,7 +11,12 @@ export function FeatureBandBlock({ data, context, anchor }: BlockProps<"featureB
   const button = showcaseButton(data.buttonLabel, data.buttonHref, context);
   const more = showcaseButton(data.moreLabel, data.moreHref, context);
   return (
-    <section id={anchor} data-showcase className="showcase-section showcase-night">
+    <section
+      id={anchor}
+      data-showcase
+      data-block="featureBand"
+      className="showcase-section showcase-night"
+    >
       {image && data.image ? (
         <StoreImage
           src={image.src}

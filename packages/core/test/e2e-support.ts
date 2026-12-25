@@ -4063,6 +4063,34 @@ export async function removeAllE2eVouchers(): Promise<void> {
 }
 
 /** Tabelele conținutului (Faza 16a), în ordinea în care se inserează (părinții întâi). */
+/**
+ * Ia deoparte setările cu cheile date (prefixe) și le șterge; funcția întoarsă le pune la loc exact. Cine o cheamă
+ * invalidează apoi cache-ul serverului.
+ */
+export async function holdE2eSettings(prefixes: readonly string[]): Promise<() => Promise<void>> {
+  const patterns = prefixes.map((prefix) => `${prefix}%`);
+  const drop = () =>
+    withClient(async (db) => {
+      await db.query(`delete from setting where key like any($1::text[])`, [patterns]);
+    });
+  const held = await withClient(async (db) => {
+    const result = await db.query(
+      `select key, value::text as value from setting where key like any($1::text[])`,
+      [patterns],
+    );
+    return Object.fromEntries(
+      result.rows.map((row) => [row.key as string, JSON.parse(row.value as string) as unknown]),
+    );
+  });
+  await drop();
+  await withRedis((redis) => redis.del("ecom:settings:v1"));
+  return async () => {
+    await drop();
+    await setE2eSettings(held);
+    await withRedis((redis) => redis.del("ecom:settings:v1"));
+  };
+}
+
 const CMS_TABLES = ["page", "page_media", "menu", "menu_item"] as const;
 export type E2eCmsSnapshot = Record<(typeof CMS_TABLES)[number], string>;
 

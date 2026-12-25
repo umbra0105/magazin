@@ -59,6 +59,7 @@ function wizardOn(tx: TestTx, options: Options = {}) {
   const clock = { now: Date.now() };
   const uploads: string[] = [];
   const demoRuns: number[] = [];
+  const kitRuns: unknown[] = [];
   const legal = new LegalService({ db: client, audit, facts: async () => emptyLegalFacts() });
   const wizard = createInstallWizard({
     audit,
@@ -73,6 +74,7 @@ function wizardOn(tx: TestTx, options: Options = {}) {
       legalDrafts: () => generateLegalDrafts(legal),
       menus: () => createDefaultMenus(client, audit),
       demo: async () => demoRuns.push(1),
+      kit: async (choice) => void kitRuns.push(choice),
     },
     db: client,
     transaction: (fn) => fn(client),
@@ -87,7 +89,7 @@ function wizardOn(tx: TestTx, options: Options = {}) {
     now: () => clock.now,
     requirements: async () => options.requirements ?? [{ id: "database", level: "ok" }],
   });
-  return { wizard, writes, settings, branding, clock, uploads, demoRuns };
+  return { wizard, writes, settings, branding, clock, uploads, demoRuns, kitRuns };
 }
 
 /** O instalare nouă: datele de bază, fără niciun utilizator cu rol și fără chei de instalare. */
@@ -410,6 +412,50 @@ describe("conținutul de pornire și imaginile", () => {
       await wizard.saveContent(token, { legalDrafts: true, menus: true, demo: true });
       expect(await tx.legalDocumentVersion.count()).toBe(6);
       expect(demoRuns).toHaveLength(1);
+    });
+  });
+
+  it("kitul ales la «Aspect» se aplică după pasul de conținut, cu textele alese", async () => {
+    await fresh(async (tx) => {
+      const { wizard, branding, kitRuns } = wizardOn(tx);
+      const token = await tokenOf(wizard);
+      await wizard.confirmRequirements(token);
+      await wizard.saveStore(token, STORE);
+      await wizard.saveCompany(token, COMPANY);
+      const choice = { preset: "minimal", accent: "#a8865a" };
+      // un kit fără texte sau o cheie necunoscută se refuză
+      expect(await wizard.saveAppearance(token, { ...choice, kit: "services-shop" })).toMatchObject(
+        { ok: false },
+      );
+      expect(await wizard.saveAppearance(token, { ...choice, kit: "altul" })).toMatchObject({
+        ok: false,
+      });
+      expect(
+        await wizard.saveAppearance(token, {
+          ...choice,
+          kit: "services-shop",
+          kitTexts: "neutral",
+        }),
+      ).toEqual({ ok: true });
+      // tema e a kitului de la început; conținutul vine după meniurile implicite
+      expect((await branding.getConfig()).preset).toBe("atelier");
+      expect(kitRuns).toEqual([]);
+      await wizard.runStep(token, "email", async () => undefined);
+      await wizard.saveContent(token, { legalDrafts: false, menus: true, demo: false });
+      expect(kitRuns).toEqual([{ kitId: "services-shop", textsId: "neutral" }]);
+      // răzgândit: aspectul standard scoate kitul
+      await wizard.saveAppearance(token, { ...choice, kit: "" });
+      expect(kitRuns.at(-1)).toBeNull();
+      expect((await branding.getConfig()).preset).toBe("minimal");
+    });
+  });
+
+  it("fără kit ales, pasul de conținut nu cheamă nimic din kituri", async () => {
+    await fresh(async (tx) => {
+      const { wizard, kitRuns } = wizardOn(tx);
+      const token = await tokenOf(wizard);
+      await walk(wizard, token);
+      expect(kitRuns).toEqual([]);
     });
   });
 

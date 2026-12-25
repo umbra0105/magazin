@@ -27,7 +27,7 @@ export function BeforeAfterBlock({ data, context, anchor }: BlockProps<"beforeAf
   const button = showcaseButton(data.buttonLabel, data.buttonHref, context);
   const more = showcaseButton(data.moreLabel, data.moreHref, context);
   return (
-    <ShowcaseSection anchor={anchor} className="items-center">
+    <ShowcaseSection block="beforeAfter" anchor={anchor} className="items-center">
       <ShowcaseTitle
         title={blockText(data.title, context) ?? ""}
         lede={blockText(data.text, context)}

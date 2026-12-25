@@ -100,6 +100,10 @@ export const installRo = {
   },
   appearance: {
     description: "Tema, culoarea de accent, sigla și iconița. Totul se schimbă oricând din Setări.",
+    look: "Aspectul magazinului",
+    standard: "Standard",
+    standardHelp: "Magazin clasic; alegi mai jos una dintre teme.",
+    kitTexts: "Textele de pornire",
     preset: "Temă",
     accent: "Culoarea de accent (format #rrggbb)",
     accentError: "Scrie culoarea ca #rrggbb.",

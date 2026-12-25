@@ -3,11 +3,14 @@ import type { ReactNode } from "react";
 
 /** O secțiune de prezentare pe toată lățimea: ancora din adresă, fundalul și titlul centrat. */
 export function ShowcaseSection({
+  block,
   anchor,
   tone = "page",
   className,
   children,
 }: {
+  /** Tipul secțiunii (`data-block`), pentru stil și verificări. */
+  block: string;
   anchor?: string | undefined;
   tone?: "page" | "muted" | "night";
   className?: string;
@@ -17,6 +20,7 @@ export function ShowcaseSection({
     <section
       id={anchor}
       data-showcase
+      data-block={block}
       className={cn(
         "showcase-section py-14 sm:py-16",
         tone === "muted" && "bg-card",
