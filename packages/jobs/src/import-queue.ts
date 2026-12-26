@@ -42,7 +42,7 @@ export async function enqueueProductImport(queue: ImportQueue, importId: string)
 /**
  * Un job EȘUAT (reținut 24 h pentru diagnostic) sau terminat cu același `jobId` face ca un `add` nou să fie ignorat de
  * BullMQ: importul rămânea blocat, iar «Reia» nu făcea nimic (Blocul C, C-17). Un asemenea job se scoate înainte de `add`; unul
- * în așteptare sau în lucru rămâne (aceeași cerere repetată nu dublează jobul). Folosit și de coada de imagini.
+ * în așteptare sau în lucru rămâne (aceeași cerere repetată nu dublează jobul). Folosit și de coada de imagini și de cea de facturare.
  */
 export async function removeFinishedJob(
   queue: {
