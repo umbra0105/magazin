@@ -65,6 +65,7 @@ const MODE_B = [
   "19",
   "20c",
   "oblio",
+  "cerinte-legale",
 ];
 const MODE_C = ["6", "7", "18b", "21", "22"];
 
