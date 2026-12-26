@@ -957,7 +957,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Facturile și proformele rămase «în așteptare» se emit singure după configurarea furnizorului (la fel stornoul care își așteaptă factura și factura care își așteaptă proforma); niciodată de două ori; se deblochează și cele deja blocate _(`fe39e50d`: lucrarea încheiată se scoate din coadă înainte de repunere; 7 teste roșii înainte; reprodus în aplicația de probă)_
 - [x] `admin:unlock` deblochează magazinul pornit (conectare, al doilea factor, parola din sesiune), fără repornire și fără să slăbească apărarea _(`297b954a`: semn de deblocare în Redis, după care aplicația renunță la copia din memorie; 5 teste roșii înainte; reprodus în aplicația de probă)_
 - [x] `kit-1` abandonat și «teme de aspect» consemnate; pașii în `docs/VERIFICARI.md`
-- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #91, îmbinat la `0089fe84`, CI verde pe `main`)_
 
 ## Între Faza 21 și VPS
 

@@ -10,7 +10,9 @@
 
 **Nedovedit:** emiterea cu un cont Oblio real; comportamentul pe server real.
 
-**De unde reiau:** `verify:full` pe codul final, push pe `faza-reparatii-2`, PR draft, CI, poarta, pachetul reconstruit din `main`. După îmbinare, serverul de dezvoltare și workerul trebuie repornite (schimbări în nucleu și în joburi). Apoi: planul rămas din `docs/06`, punctul 2.
+**Încheiat:** `verify:full` (unitare 6815, integrare 4766 pe fiecare bază, E2E 847, 0 picate, 0 sărite), PR #91 îmbinat prin poartă la `0089fe84`, CI verde pe `main`, pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (cele 16 sume de control și suma imaginii se potrivesc; fără probă nouă de instalare din el). Serverul de dezvoltare și workerul trebuie repornite (schimbări în nucleu și în joburi; fără migrații).
+
+**De unde reiau:** planul rămas din `docs/06`, punctul 2 (pregătirile utilizatorului).
 
 ## 2026-12-25 · Sesiunea 78 · Mini-faza `verificare-completa` (mod A, ramura `faza-verificare-completa`)
 
