@@ -45,6 +45,7 @@ const MODE_A = [
   "alerta-copie",
   "ghid-instalare",
   "verificare-completa",
+  "reparatii-2",
 ];
 const MODE_B = [
   "8",
@@ -1269,6 +1270,38 @@ describe("docs/20 §3: rândul mini-fazei verificare-completa", () => {
     "pierdere de date",
     "secrete sau date reale în repo",
     "un test existent slăbit",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza reparatii-2 (facturile în așteptare și deblocarea conturilor, modul A)", () => {
+  it("modul A; ramura faza-reparatii-2 și etichetele ei", () => {
+    expect(modeOf("reparatii-2")).toBe("A");
+    expect(branchOf("reparatii-2")).toBe("faza-reparatii-2");
+    expect(tagsOf("reparatii-2")).toEqual({
+      pre: "pre-faza-reparatii-2",
+      done: "faza-reparatii-2-completa",
+    });
+    expect(isValidPhaseId("reparatii-2")).toBe(true);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei reparatii-2", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`reparatii-2` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑",
+    "factură sau storno dublu",
+    "a sumelor, a TVA-ului, a comenzilor sau a plăților",
+    "limite de conectare slăbite",
+    "migrație sau dependență nouă",
+    "un test existent slăbit",
+    "o comandă către `ecom`",
   ])("lista de opriri numește: %s", (phrase) => {
     expect(entry).toContain(phrase);
   });

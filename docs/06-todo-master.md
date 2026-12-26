@@ -950,6 +950,15 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Verdict pentru fiecare punct, pe faze; repararea greșelilor mici și dovedite, cu test _(559 de puncte: 511 trecute, 1 picat, 36 care nu se pot de pe PC, 11 depășite; `docs/VERIFICARE-COMPLETA.md`)_
 - [x] `local-data/verificari-de-facut-de-mine.txt`, `verify:full`, PR, CI, poartă, pachetul reconstruit dacă s-a schimbat cod _(PR #89, îmbinat la `59609a67`, CI verde pe `main`)_
 
+## Mini-fază `reparatii-2` (modul A, ramura `faza-reparatii-2`; decisă de utilizator la 2026-12-26)
+> Un singur PR; poarta după «am verificat, continuă» și «CI e verde», date dinainte; verificarea manuală e pe serverul real. Fără dependențe, fără migrații, fără butoane sau ecrane noi.
+
+- [x] `reparatii-2` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [ ] Facturile și proformele rămase «în așteptare» se emit singure după configurarea furnizorului (la fel stornoul care își așteaptă factura și factura care își așteaptă proforma); niciodată de două ori; se deblochează și cele deja blocate
+- [ ] `admin:unlock` deblochează magazinul pornit (conectare, al doilea factor, parola din sesiune), fără repornire și fără să slăbească apărarea
+- [ ] `kit-1` abandonat și «teme de aspect» consemnate; pașii în `docs/VERIFICARI.md`
+- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+
 ## Între Faza 21 și VPS
 
 - [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.
