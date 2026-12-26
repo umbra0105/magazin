@@ -75,7 +75,7 @@ Fundație → Setări & branding → Media → Catalog → Stoc → Design syste
 → Storefront → Prețuri & coș → Checkout → Plăți → Admin comenzi & email
 → AWB → Facturare → Cont client & retururi → Produse digitale → Grupuri de clienți
 → CMS → Marketing & SEO → Instalator → Update → Rapoarte
-→ Împachetare → Lansare (→ Kituri → post-lansare; eMAG **anulat (decizia utilizatorului, 2026-12-17)**)
+→ Împachetare → Lansare (→ Teme de aspect → post-lansare; eMAG **anulat (decizia utilizatorului, 2026-12-17)**)
 ```
 
 Nu o schimba. Fiecare pas depinde direct de cel dinainte.
@@ -86,7 +86,7 @@ Nu o schimba. Fiecare pas depinde direct de cel dinainte.
 
 1. **Etapa 1** — Fazele 0-17: construiești și lansezi magazinul tău
 2. **Etapa 2** — Fazele 18, 19, 21: instalator, actualizări, împachetare
-3. **Etapa 3** — Kituri de temă, apoi post-lansare (fosta Fază 22b, eMAG Marketplace, **anulat (decizia utilizatorului, 2026-12-17)**)
+3. **Etapa 3** — Teme de aspect, apoi post-lansare (fosta Fază 22b, eMAG Marketplace, **anulat (decizia utilizatorului, 2026-12-17)**)
 
 Nu construi instalatorul înainte să ai un magazin care vinde. Vei descoperi în primele două luni de operare zeci de lucruri pe care nu le anticipăm acum, și e mult mai ieftin să le repari într-o instalare decât în douăzeci.
 

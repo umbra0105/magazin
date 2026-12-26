@@ -39,6 +39,17 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `reparatii-2` — Facturile în așteptare și deblocarea conturilor
+
+**De făcut pe serverul real** (decizia utilizatorului, 2026-12-26). Comenzile de pe server se dau după `cd ~/magazin`.
+R1 emite o factură adevărată în contul Oblio: folosește o comandă de test și stornează factura după.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| R1 | «Setări» → «Facturare»: la Oblio debifează «Furnizor activ», salvează. Plasează o comandă de test cu ramburs și așteaptă un minut: în comandă factura e «în așteptare», «Furnizorul de facturare nu e configurat». Bifează la loc și salvează. Rezultat: în câteva minute factura e emisă singură; în contul Oblio există un singur document pentru comandă. | Esențial | de verificat în luna de probă |
+| R2 | Cu un cont de client de test, greșește parola până apare «Prea multe încercări». Pe server: comanda «Cont blocat» din instrucțiuni, cu emailul contului. Fără să repornești nimic, intră cu parola corectă de pe același calculator. Rezultat: intri. | Esențial | de verificat în luna de probă |
+| R3 | Cu plata prin transfer: plasează o comandă cât Oblio e dezactivat, confirmă încasarea, apoi activează Oblio. Rezultat: se emit singure proforma și apoi factura, câte una. | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `ghid-instalare` — Un începător poate instala magazinul
 
 **Amânată pentru instalarea pe serverul real** (decizia utilizatorului, 2026-12-25). Urmezi «instructiuni-LUMBRA-2027.txt»
