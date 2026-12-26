@@ -1,5 +1,17 @@
 # Jurnal de progres
 
+## 2026-12-26 · Sesiunea 79 · Mini-faza `reparatii-2` (mod A, ramura `faza-reparatii-2`)
+
+**Deciziile utilizatorului (2026-12-26):** se repară cele două probleme rămase din verificarea completă; `kit-1` e abandonat (nimic din `faza-kit-1` nu se îmbină), iar în locul kiturilor vin «temele de aspect»; «am verificat, continuă» și «CI e verde» sunt date dinainte; verificarea manuală e pe serverul real; fără dependențe, migrații, butoane sau ecrane noi.
+
+**Făcut:** (1) documentele fiscale «în așteptare» se emit singure: lucrarea încheiată cu același identificator se scoate din coadă înainte de repunere (`fe39e50d`); o lucrare în curs sau în așteptare nu se dublează, iar documentul se revendică atomic în bază. (2) `admin:unlock` lasă în Redis un semn de deblocare, după care aplicația pornită renunță la copia blocării din memorie; fără semn (Redis căzut sau golit) blocarea rămâne (`297b954a`). Ambele reproduse în aplicația de probă: factura blocată pe codul vechi s-a emis singură cu cel nou, iar contul blocat se deschide după comandă, fără repornire.
+
+**Observații (nemodificate):** un document care așteaptă un furnizor neconfigurat se reîncearcă în fiecare minut, fără alertă dacă așteptarea durează; blocarea unei adrese IP nu ține de cont și expiră singură; fără proxy de încredere (`auth.trustedProxyHops = 0`) pragul de blocare e triplat.
+
+**Nedovedit:** emiterea cu un cont Oblio real; comportamentul pe server real.
+
+**De unde reiau:** `verify:full` pe codul final, push pe `faza-reparatii-2`, PR draft, CI, poarta, pachetul reconstruit din `main`. După îmbinare, serverul de dezvoltare și workerul trebuie repornite (schimbări în nucleu și în joburi). Apoi: planul rămas din `docs/06`, punctul 2.
+
 ## 2026-12-25 · Sesiunea 78 · Mini-faza `verificare-completa` (mod A, ramura `faza-verificare-completa`)
 
 **Deciziile utilizatorului (2026-12-25):** fiecare punct din lista veche de verificări, plus pașii din `docs/VERIFICARI.md` care lipseau, primește un verdict; greșelile mici și dovedite se repară cu test; problemele de bani, securitate sau date personale se raportează, nu se repară; «am verificat, continuă» și «CI e verde» sunt date dinainte; testele și probele se rulează pe rând.
@@ -10,7 +22,9 @@
 
 **Nedovedit:** ce cere server real, conturi reale, telefon, contabil sau avocat (`local-data/verificari-de-facut-de-mine.txt`).
 
-**De unde reiau:** `verify:full`, push pe `faza-verificare-completa`, PR draft, CI, poarta (`npm.cmd run gate:merge -- --faza verificare-completa`), reconstruirea folderului `local-data/pachet/website-LUMBRA-2027`. Serverul de dezvoltare se repornește după îmbinare.
+**Încheiat:** `verify:full` (unitare 6797, integrare 4757 pe fiecare bază, E2E 847, 0 picate, 0 sărite), PR #89 îmbinat prin poartă la `59609a67`, CI verde pe `main`, pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (cele 16 sume de control se potrivesc; fără probă nouă de instalare din el). Serverul de dezvoltare nu cere repornire (fără schimbări în nucleu și fără migrații).
+
+**De unde reiau:** planul rămas din `docs/06`, punctul 2 (pregătirile utilizatorului). De decis: cele două probleme nereparate.
 
 ## 2026-12-25 · Sesiunea 77 · Mini-faza `ghid-instalare` (mod A, ramura `faza-ghid-instalare`)
 

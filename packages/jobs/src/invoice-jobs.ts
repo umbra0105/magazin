@@ -6,7 +6,7 @@ import {
   RedisOblioLimiter,
   readDemoGuardEnv,
 } from "@ecom/core";
-import { getDb } from "@ecom/db";
+import { getDb, type PrismaClient } from "@ecom/db";
 import { getLogger } from "@ecom/shared";
 import type { Queue, Worker } from "bullmq";
 import {
@@ -14,6 +14,7 @@ import {
   enqueueInvoice,
   startInvoiceWorker,
   type InvoiceJob,
+  type InvoiceQueue,
 } from "./invoice-queue";
 import { startPeriodicJob, type PeriodicJobHandle, type PeriodicJobLogger } from "./periodic-job";
 
@@ -59,6 +60,22 @@ export function createInvoiceServiceFromEnv(): InvoiceService {
   return new InvoiceService({ db, source: config });
 }
 
+/** Un ciclu al măturătorului: recuperarea documentelor rămase «în emitere», apoi punerea în coadă a celor scadente. */
+export async function sweepDueInvoices(deps: {
+  service: Pick<InvoiceService, "recoverStale" | "listDueIds">;
+  db: Pick<PrismaClient, "invoice">;
+  queue: InvoiceQueue;
+}): Promise<{ recovered: number; enqueued: number }> {
+  const recovered = await deps.service.recoverStale();
+  const ids = await deps.service.listDueIds(50);
+  const due = await deps.db.invoice.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, attempts: true },
+  });
+  for (const doc of due) await enqueueInvoice(deps.queue, doc.id, doc.attempts);
+  return { recovered, enqueued: due.length };
+}
+
 export function startInvoiceJobsFromEnv(): InvoiceJobsHandle {
   const env = loadEnv();
   const logger: PeriodicJobLogger = getLogger();
@@ -78,16 +95,7 @@ export function startInvoiceJobsFromEnv(): InvoiceJobsHandle {
     startPeriodicJob({
       name: "invoice-sweep",
       schedule: INVOICE_JOB_SCHEDULES.sweep,
-      run: async () => {
-        const recovered = await service.recoverStale();
-        const ids = await service.listDueIds(50);
-        const due = await db.invoice.findMany({
-          where: { id: { in: ids } },
-          select: { id: true, attempts: true },
-        });
-        for (const doc of due) await enqueueInvoice(queue, doc.id, doc.attempts);
-        return { recovered, enqueued: due.length };
-      },
+      run: () => sweepDueInvoices({ service, db, queue }),
       summarize: (r) => (r.recovered === 0 && r.enqueued === 0 ? null : r),
       logger,
       initialDelayMs: 20_000,

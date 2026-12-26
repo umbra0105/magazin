@@ -9,7 +9,8 @@ import { MemoryCounterStore, RedisCounterStore, ResilientCounterStore } from "./
 import { createRedisSecondaryStorage } from "./redis-storage";
 
 const db = getDb();
-const redis = new Redis(process.env["REDIS_URL"] ?? "redis://localhost:6379");
+const redisUrl = process.env["REDIS_URL"] ?? "redis://localhost:6379";
+const redis = new Redis(redisUrl);
 const RUN = randomBytes(4).toString("hex");
 const emails: string[] = [];
 
@@ -147,6 +148,36 @@ describe("rate limiting și blocare pe Better Auth", () => {
     expect((await failureOf(signIn(auth, u.email, u.password, headers)))?.status).toBe(429);
     await guard.unlock(u.email);
     expect(await failureOf(signIn(auth, u.email, u.password, headers))).toBeNull();
+  });
+
+  it("comanda din alt proces (doar pe Redis) deblochează magazinul pornit, care are copia în memorie", async () => {
+    const other = new Redis(redisUrl, { maxRetriesPerRequest: 1 });
+    try {
+      const settings = authSettings({ requireEmailVerification: false, trustedProxyHops: 1 });
+      const store = new ResilientCounterStore(
+        new RedisCounterStore(redis),
+        new MemoryCounterStore(),
+        { warn: vi.fn() },
+      );
+      const auth = createAuth({
+        db,
+        guard: new AuthGuard(store, settings),
+        secondaryStorage: createRedisSecondaryStorage(redis),
+        appUrl: "http://localhost:3000",
+        secret: randomBytes(32).toString("base64"),
+        isProduction: false,
+        settings,
+      });
+      const headers = new Headers({ "x-forwarded-for": "203.0.113.34" });
+      const u = newUser();
+      await auth.api.signUpEmail({ body: u, headers });
+      for (let i = 0; i < 5; i++) await failureOf(signIn(auth, u.email, rand(), headers));
+      expect((await failureOf(signIn(auth, u.email, u.password, headers)))?.status).toBe(429);
+      await new AuthGuard(new RedisCounterStore(other), settings).unlock(u.email);
+      expect(await failureOf(signIn(auth, u.email, u.password, headers))).toBeNull();
+    } finally {
+      other.disconnect();
+    }
   });
 
   it("un login reușit resetează contorul de eșecuri al perechii", async () => {

@@ -76,7 +76,7 @@ export class AuthGuard {
     );
     const pairKey = this.pairKey(email, ip);
     const remaining = await Promise.all([
-      this.store.ttl(`lock:pair:${pairKey}`),
+      this.store.ttl(`lock:pair:${pairKey}`, emailFingerprint(email)),
       ip ? this.store.ttl(`lock:ip:${ip}`) : Promise.resolve(0),
     ]);
     const seconds = Math.max(...remaining);
@@ -143,7 +143,7 @@ export class AuthGuard {
 
   /** Secundele rămase din blocarea perechii (email, IP); 0 = nicio blocare. */
   lockRemainingSeconds(email: string, ip: string | null): Promise<number> {
-    return this.store.ttl(`lock:pair:${this.pairKey(email, ip)}`);
+    return this.store.ttl(`lock:pair:${this.pairKey(email, ip)}`, emailFingerprint(email));
   }
 
   /** Folosit de `pnpm admin:unlock`: ridică blocările și eșecurile emailului, de pe TOATE adresele. */
@@ -161,6 +161,8 @@ export class AuthGuard {
       await this.store.deleteByPrefix(`${prefix}:${fingerprint}:`);
     }
     await this.store.delete(`lfail:email:${fingerprint}`);
+    // aplicația pornită are și o copie a blocărilor în memorie: semnul acesta o face să renunțe la ele
+    await this.store.revoke(fingerprint, DAY_SECONDS);
   }
 
   /**
@@ -173,7 +175,7 @@ export class AuthGuard {
     const { loginMaxAttempts: max, loginWindowMinutes: win } = this.settings;
     const fingerprint = emailFingerprint(email);
     const locked = await Promise.all([
-      this.store.ttl(`lock:2fa:${fingerprint}`),
+      this.store.ttl(`lock:2fa:${fingerprint}`, fingerprint),
       ip ? this.store.ttl(`lock:2fa-ip:${ip}`) : Promise.resolve(0),
     ]);
     const seconds = Math.max(...locked);
@@ -222,7 +224,7 @@ export class AuthGuard {
   async checkSessionPassword(email: string): Promise<number> {
     const { loginMaxAttempts: max, loginWindowMinutes: win } = this.settings;
     const fingerprint = emailFingerprint(email);
-    const seconds = await this.store.ttl(`lock:sesspw:${fingerprint}`);
+    const seconds = await this.store.ttl(`lock:sesspw:${fingerprint}`, fingerprint);
     if (seconds > 0) throw new RateLimitedError(seconds);
     const { count, ttlSeconds } = await this.store.increment(`sesspw:try:${fingerprint}`, win * 60);
     if (count > max) throw new RateLimitedError(ttlSeconds);

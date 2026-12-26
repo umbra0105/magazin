@@ -81,6 +81,8 @@ describe("DeniedAuditGate (Redis real)", () => {
       ttl: async () => 0,
       delete: async () => undefined,
       deleteByPrefix: async () => undefined,
+      revoke: async () => undefined,
+      revokedAgoMs: async () => null,
     };
     const gate = new DeniedAuditGate(broken, {
       perActor: 1,

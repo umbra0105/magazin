@@ -8,14 +8,14 @@ Integrări (planul din 2026-12-23): **Netopia** (EuPlătesc rămâne oprit la LI
 
 ## Planul din 2026-12-23 (decizia utilizatorului; textul complet al deciziilor: `10`, Partea I)
 
-**Înlocuiește ordinea veche a fazelor și deciziile vechi care îl contrazic** (inclusiv ordinea din «Kituri» și «Strategie de ordonare»).
+**Înlocuiește ordinea veche a fazelor și deciziile vechi care îl contrazic** (inclusiv ordinea din «Kituri», azi «Teme de aspect», și din «Strategie de ordonare»).
 
 1. Mini-faza `woot` (wootPRO rămâne singurul curier integrat).
 2. Mini-faza Oblio (Oblio în locul SmartBill: facturi, storno, stoc).
 3. Faza 22: reparațiile în cod.
 4. Faza 21: pachetul de instalare «website-LUMBRA-2027».
 5. VPS-ul (cumpărat de utilizator) și instalarea.
-6. Testul de 30 de zile calendaristice (kiturile de temă se lucrează în paralel).
+6. Testul de 30 de zile calendaristice (temele de aspect se pot lucra în paralel).
 7. LIVE. După LIVE: easybox și căutarea globală din admin.
 8. Fază nouă: vânzarea către alți clienți.
 9. Întreținerea (Faza 23).
@@ -948,7 +948,16 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 
 - [x] `verificare-completa` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
 - [x] Verdict pentru fiecare punct, pe faze; repararea greșelilor mici și dovedite, cu test _(559 de puncte: 511 trecute, 1 picat, 36 care nu se pot de pe PC, 11 depășite; `docs/VERIFICARE-COMPLETA.md`)_
-- [~] `local-data/verificari-de-facut-de-mine.txt`, `verify:full`, PR, CI, poartă, pachetul reconstruit dacă s-a schimbat cod
+- [x] `local-data/verificari-de-facut-de-mine.txt`, `verify:full`, PR, CI, poartă, pachetul reconstruit dacă s-a schimbat cod _(PR #89, îmbinat la `59609a67`, CI verde pe `main`)_
+
+## Mini-fază `reparatii-2` (modul A, ramura `faza-reparatii-2`; decisă de utilizator la 2026-12-26)
+> Un singur PR; poarta după «am verificat, continuă» și «CI e verde», date dinainte; verificarea manuală e pe serverul real. Fără dependențe, fără migrații, fără butoane sau ecrane noi.
+
+- [x] `reparatii-2` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Facturile și proformele rămase «în așteptare» se emit singure după configurarea furnizorului (la fel stornoul care își așteaptă factura și factura care își așteaptă proforma); niciodată de două ori; se deblochează și cele deja blocate _(`fe39e50d`: lucrarea încheiată se scoate din coadă înainte de repunere; 7 teste roșii înainte; reprodus în aplicația de probă)_
+- [x] `admin:unlock` deblochează magazinul pornit (conectare, al doilea factor, parola din sesiune), fără repornire și fără să slăbească apărarea _(`297b954a`: semn de deblocare în Redis, după care aplicația renunță la copia din memorie; 5 teste roșii înainte; reprodus în aplicația de probă)_
+- [x] `kit-1` abandonat și «teme de aspect» consemnate; pașii în `docs/VERIFICARI.md`
+- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 
@@ -960,7 +969,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 1b. [x] Mini-faza `ghid-instalare`: un începător poate instala magazinul (secțiunea de mai jos).
 2. [ ] Pregătirile utilizatorului (până la 2 ianuarie): citit instrucțiunile din pachet; cumpărat VPS-ul (4 GB, cu trecere la 6 GB); conturi Oblio, wootPRO, Brevo, Cloudflare, Netopia (cererea devreme); texte legale și avocat (vouchere la retur, «cel mai mic preț din 30 de zile»); contabil (storno la rambursare parțială); fișierul cu produse.
 3. [ ] Instalarea pe server (împreună): instrucțiuni, setări, produse, pagini legale, monitorizare externă (server căzut), depozit GitHub privat.
-4. [ ] Testul de 30 de zile (început cel târziu la 2 ianuarie): publicul poate comanda; verificările amânate (lista adaptată pentru server ÎNAINTE de început); comandă reală cu card, retur și rambursare; emailuri; Search Console, Analytics, Merchant; kituri de temă în paralel (2–3 variante).
+4. [ ] Testul de 30 de zile (început cel târziu la 2 ianuarie): publicul poate comanda; verificările amânate (lista adaptată pentru server ÎNAINTE de început); comandă reală cu card, retur și rambursare; emailuri; Search Console, Analytics, Merchant; temele de aspect se pot lucra în paralel (vezi «FAZA TEME DE ASPECT»).
 5. [ ] LIVE, ținta 1 februarie 2027: ramburs, OP, Netopia (EuPlătesc oprit).
 6. [ ] După LIVE: easybox; căutarea globală din admin; decizia despre calculatorul de preț; vânzarea către alți clienți (licențe, manuale, audit, font local, notificări de licență); întreținere.
 
@@ -974,7 +983,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 
 ## TESTUL DE 30 DE ZILE (fază distinctă, neînregistrată)
 
-Publicul poate comanda; toate funcțiile și grupurile de clienți pornite; Cloudflare gratuit. LIVE poate aluneca, testul rămâne de 30 de zile calendaristice. În paralel se lucrează la kiturile de temă, fără a le instala pe server în timpul testului.
+Publicul poate comanda; toate funcțiile și grupurile de clienți pornite; Cloudflare gratuit. LIVE poate aluneca, testul rămâne de 30 de zile calendaristice. În paralel se pot lucra temele de aspect, fără a le instala pe server în timpul testului.
 
 - [ ] Search Console, Analytics și Merchant
 - [ ] ⚠️ **Stoc, operare (din D1.5):** cine răspunde de sincronizarea cu Oblio; raportul de sincronizare fără coduri necunoscute la produsele active (SKU = cod Oblio); inventariere fizică periodică (cel puțin la început de sezon) și raportul de diferențe; retururile și anulările prin storno, fără stoc adăugat de mână; numărăm fizic 20 de produse și comparăm cu aplicația
@@ -1010,17 +1019,18 @@ Puncte mutate din Faza 21 (2026-12-23):
 - [ ] Documentația de livrat: README, MANUAL-ADMIN, CHANGELOG, RUNBOOK, LEGAL
 - [ ] **Instalare de la zero pe un VPS gol, cronometrată** — țintă sub 15 minute
 
-## FAZA KITURI — Template kits (kituri de temă pe tematici; se înregistrează la pregătirea ei)
+## FAZA TEME DE ASPECT (fostă «FAZA KITURI»; se înregistrează la pregătirea ei)
 
-**Ordinea (decizia utilizatorului, 2026-12-13): kiturile se fac la final, după lansare; infrastructura pentru kituri se pregătește atunci.** Ordinea fazelor: mini-faza `ci-memorie` → mini-faza «curieri» → 18 → 19 → 20 → 21 → 22 → Kituri → 23 (**decizia utilizatorului, 2026-12-17:** Faza 22b, eMAG, a fost scoasă din plan; kiturile vin înainte de 23, după lansarea din 22).
+**2026-12-26 (decizia utilizatorului): `kit-1` este abandonat.** Nu există mecanism de kituri cu seturi de texte; din ramura `faza-kit-1` nu se preia și nu se îmbină nimic; în «Aspect» rămân culorile și fonturile ca înainte. Temele de aspect se fac altfel, într-o fază viitoare.
 
-> **2026-12-23:** kiturile se lucrează în paralel cu testul de 30 de zile, fără a fi instalate pe server în timpul testului. Ordinea de mai sus e istorică; cea valabilă e în «Planul din 2026-12-23».
+Scopul (decizia utilizatorului, 2026-12-26): **8 teme white-label**: 3 de prezentare de servicii, 3 de magazin online, 2 de tip landing page. Utilizatorul alege tema și se aplică tot aspectul; elementele se modifică apoi separat, în locurile obișnuite. Faza nu e încă înregistrată în `PHASE_MODES`.
 
-Scopul (decizia utilizatorului, 2026-12-02): kituri complete, ca pe ThemeForest, care schimbă tot aspectul: culori, butoane, fonturi, grafică, structura paginilor; tematici de exemplu piscine, construcții, medical, marketplace. Dependențe: șabloanele de pagină din Faza 16b, presetele din Faza 6, editorul de temă din Faza 6; faza vine după lansare (Faza 22). Faza nu e încă înregistrată în `PHASE_MODES`.
+- [ ] 3 teme de prezentare de servicii
+- [ ] 3 teme de magazin online
+- [ ] 2 teme de tip landing page
+- [ ] Alegerea temei: se aplică tot aspectul; elementele se modifică apoi separat, în locurile obișnuite
 
-- [ ] **Treapta 1:** un kit = un pachet de setări (preset, paletă, fonturi, variante de header, footer și card, șablon de pagină de start din 16b, meniuri și texte implicite); «Aplică kitul» din admin, cu confirmare; kituri noi adăugate ca date
-- [ ] Alegerea unui kit în instalator (instalatorul se face în Faza 18c, fără kituri; punctul aparține acestei faze)
-- [ ] **Treapta 2:** design cu adevărat diferit pe kit: variante noi de componente, grafică și iconițe cu licență clară, teste vizuale pe kit; fiecare kit e un proiect de design, nu se face dintr-o dată
+_Istoric, înlocuit de decizia de mai sus: planul din 2026-12-02 vorbea de kituri în două trepte (pachete de setări, apoi design propriu pe kit); ordinea din 2026-12-13 le punea după lansare; la 2026-12-23 se lucrau în paralel cu testul de 30 de zile._
 
 ## FAZA 23 — Post-lansare (continuu)
 - [ ] Monitorizare zilnică: Sentry, plăți eșuate, joburi blocate, AWB-uri neconfirmate
@@ -1196,7 +1206,7 @@ ETAPA 2 — Transformarea în produs
   → abia acum devine un pachet vandabil
 
 ETAPA 3 — Extindere
-  Kituri de temă, apoi post-lansare (Faza 23)
+  Teme de aspect, apoi post-lansare (Faza 23)
   (eMAG Marketplace, fosta Fază 22b, a fost anulat la 2026-12-17)
 ```
 

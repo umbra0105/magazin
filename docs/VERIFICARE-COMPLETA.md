@@ -9,6 +9,8 @@ exact acel comportament), **PICAT**, **NU SE POATE DE PE PC** (spune ce lipseșt
 
 ## Probleme nereparate (de la cea mai gravă)
 
+**Amândouă sunt reparate în mini-faza `reparatii-2` (2026-12-26):** facturile în așteptare se emit singure (`fe39e50d`), iar `admin:unlock` deblochează magazinul pornit, fără repornire (`297b954a`). Textul de mai jos descrie starea de la data verificării.
+
 1. **Facturile și proformele rămase în așteptare nu se mai emit singure** (facturare; nereparat, conform regulii). Dacă
    la prima încercare furnizorul de facturare nu e configurat (sau nu e activ), documentul rămâne «în așteptare» și
    **nu se emite nici după ce configurezi furnizorul**. Magazinul îl repune în coadă la fiecare 15 secunde, dar coada

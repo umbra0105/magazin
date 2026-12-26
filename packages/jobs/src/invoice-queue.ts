@@ -1,11 +1,15 @@
 import { Queue, Worker, type JobsOptions } from "bullmq";
 import { redisConnectionFromUrl } from "./connection";
 import type { JobLogger } from "./email-processor";
+import { removeFinishedJob } from "./import-queue";
 
 /**
  * Coada `invoices` (Faza 13): emiterea documentelor fiscale din outbox-ul `invoice`. Jobul poartă DOAR identificatorul documentului
- * (nicio sumă, niciun nume, nicio cheie în Redis); `jobId` = documentul și încercarea lui, deci același document nu se pune de două ori
- * în coadă. Reîncercările cu backoff, alerta și rezultatul nesigur le ține baza de date (outbox-ul), nu BullMQ: un job eșuat
+ * (nicio sumă, niciun nume, nicio cheie în Redis); `jobId` = documentul și încercarea lui, deci cât timp lucrarea așteaptă sau e în
+ * lucru același document nu se pune de două ori. O lucrare ÎNCHEIATĂ cu același id (terminată sau eșuată) se scoate înainte de
+ * `add`: un document care așteaptă (furnizor neconfigurat, proforma sau factura încă în emitere, «Reîncearcă») nu schimbă numărul
+ * încercării, deci altfel BullMQ l-ar ignora. Garanția că un document nu se emite de două ori NU e coada, ci baza de date
+ * (preluarea atomică `queued` → `issuing`; un rezultat nesigur nu mai ajunge în `queued` fără admin). Reîncercările cu backoff, alerta și rezultatul nesigur le ține baza de date (outbox-ul), nu BullMQ: un job eșuat
  * din BullMQ nu retrimite singur o emitere (risc de document dublu), de aceea `attempts: 1`. Un SINGUR lucrător, o emitere o
  * dată: și protecția față de limitele de apeluri Oblio (respectate de limitatorul comun din Redis).
  */
@@ -33,13 +37,15 @@ export function createInvoiceQueue(
   });
 }
 
-/** `attempt` = câte încercări are documentul până acum: o nouă încercare e alt job, iar aceeași încercare nu se dublează. */
+/** `attempt` = câte încercări are documentul până acum. Sigur de apelat oricât: cât timp lucrarea e în viață nu se dublează. */
 export async function enqueueInvoice(
   queue: InvoiceQueue,
   invoiceId: string,
   attempt: number,
 ): Promise<void> {
-  await queue.add("issue", { invoiceId }, { jobId: `invoice-${invoiceId}-${attempt}` });
+  const jobId = `invoice-${invoiceId}-${attempt}`;
+  await removeFinishedJob(queue, jobId);
+  await queue.add("issue", { invoiceId }, { jobId });
 }
 
 export interface InvoiceWorkerOptions {
