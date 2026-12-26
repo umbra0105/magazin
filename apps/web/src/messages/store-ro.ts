@@ -854,6 +854,37 @@ export const storeRo = {
       call: (phone: string) => `Sună la ${phone}`,
     },
     /** Funcția de retragere din contract (OUG 34/2014 art. 11^1): textele butoanelor sunt cele din lege. */
+    /** Notificarea armonizată despre garanția legală (Regulamentul (UE) 2025/1960). `text` e textul fișierului oficial. */
+    guarantee: {
+      footer: "Garanția legală",
+      summary: "Drepturile tale privind garanția legală (minimum 2 ani)",
+      title: "Garanția legală",
+      description: "Drepturile cumpărătorului în baza garanției legale de conformitate.",
+      lede: "Notificarea Uniunii Europene despre garanția legală, pentru bunurile vândute în magazin.",
+      alt: "Notificarea Uniunii Europene despre garanția legală de conformitate de minimum doi ani; textul ei este mai jos.",
+      europe: "europa.eu/youreurope/garanții",
+      fullSize: "Deschide notificarea la mărime completă",
+      textSummary: "Textul notificării",
+      close: "Închide",
+      text: [
+        "Protecția oferită de garanția legală minimă de doi ani pentru bunurile vândute în Uniunea Europeană",
+        "Consumatorii își pot exercita drepturile în baza garanției legale de conformitate, de exemplu în cazul în care bunurile:",
+        ["nu corespund descrierii;", "nu funcționează astfel cum a fost prevăzut."],
+        "Vânzătorii sunt răspunzători pentru orice neconformitate care exista în momentul livrării bunurilor și care este constatată în timpul perioadei de garanție legală. Vânzătorii care se află într-o astfel de situație au obligația să ofere:",
+        [
+          "repararea gratuită sau înlocuirea gratuită a bunului în cauză;",
+          "în unele cazuri, o reducere de preț sau rambursarea integrală.",
+        ],
+        "Ce puteți face dacă bunurile primite sunt neconforme:",
+        [
+          "contactați-l cât mai curând posibil pe vânzător pentru a-i semnala problema;",
+          "furnizați o dovadă care să ateste achiziționarea bunului, de exemplu o chitanță, o factură sau un extras de cont.",
+        ],
+        "În unele țări, perioada de garanție legală este mai lungă. Pentru bunurile de ocazie, se poate aplica o perioadă mai scurtă, însă aceasta nu poate fi mai mică de un an.",
+        "Pentru mai multe informații cu privire la drepturile pe care le aveți într-o anumită țară, scanați codul QR de mai jos sau adresați-vă vânzătorului.",
+        "Vânzătorii și producătorii pot oferi și garanții comerciale, care se aplică independent de garanția legală. De exemplu, puteți vedea această etichetă GARAN, care reprezintă o garanție comercială de durabilitate oferită fără costuri suplimentare de către producător și care acoperă întregul bun.",
+      ] satisfies Array<string | string[]> as Array<string | string[]>,
+    },
     withdrawal: {
       link: "Retrageți-vă din contract aici",
       title: "Retragerea din contract",

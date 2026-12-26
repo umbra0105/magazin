@@ -1,5 +1,6 @@
 import Link from "@/components/store-link";
 import type { FooterVariant, MenuNode, PublicMenuItem } from "@ecom/core";
+import { GUARANTEE_PATH } from "@ecom/shared/legal";
 import { Container, cn } from "@ecom/ui";
 import { getMessages } from "@/messages";
 import { telHref } from "@/lib/storefront-chrome-rules";
@@ -10,6 +11,7 @@ import { ALL_PRODUCTS_HREF } from "./store-header";
 import { WithdrawalLink } from "./withdrawal/withdrawal-link";
 
 const m = getMessages().storefront.footer;
+const guarantee = getMessages().storefront.guarantee.footer;
 
 export interface StoreFooterProps {
   storeName: string;
@@ -83,7 +85,7 @@ export function StoreFooter({
       href={legal.salUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex h-12.5 w-62.5 max-w-full items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      className="flex h-12.5 w-62.5 max-w-full items-center rounded-sm lg:justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       data-sal-pictogram
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- fișierul oficial nu se recomprimă */}
@@ -116,6 +118,11 @@ export function StoreFooter({
             </ContentLink>
           </li>
         ))}
+        <li>
+          <Link href={GUARANTEE_PATH} className={LINK}>
+            {guarantee}
+          </Link>
+        </li>
         <li>
           <ConsentSettingsButton className={LINK} />
         </li>

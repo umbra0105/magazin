@@ -35,6 +35,25 @@ describe("confirmarea comenzii și retragerea", () => {
   });
 });
 
+describe("confirmarea comenzii și garanția legală", () => {
+  const definition = def("order.confirmation");
+  const context = sampleContext(definition);
+
+  it("trimite la notificarea armonizată și la pagina Your Europe", async () => {
+    const { text } = await renderTemplateEmail(theme, definition.key, context);
+    expect(text).toContain("/garantie-legala");
+    expect(text).toContain("europa.eu/youreurope/garanții");
+  });
+
+  it("o comandă fără produse fizice nu primește legăturile garanției pentru bunuri", async () => {
+    const order = { ...context.order! };
+    delete order.guarantee;
+    const { text } = await renderTemplateEmail(theme, definition.key, { ...context, order });
+    expect(text).not.toContain("/garantie-legala");
+    expect(text).not.toContain("youreurope");
+  });
+});
+
 describe("catalogul șabloanelor", () => {
   it("fiecare cheie din listă are o definiție, fără dubluri", () => {
     expect(TEMPLATE_CATALOG.map((d) => d.key).sort()).toEqual([...TEMPLATE_KEYS].sort());

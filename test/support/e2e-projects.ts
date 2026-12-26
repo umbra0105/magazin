@@ -32,7 +32,8 @@ export const globalStateSpecPattern = new RegExp(
  * (mini-faza `ridicare-incasare`): pornește aceleași puncte și aceleași setări de checkout. Și `vouchers.spec.ts` (Faza 15c):
  * pornește flag-ul `vouchers`, tratamentul fiscal și facturarea DEMO, comune întregii aplicații. Și `card-add-to-cart.spec.ts`
  * (mini-faza `card-adauga-in-cos`): își pune produsele primele pe pagina de start (ordinea recomandată, comună), pornește flag-ul
- * `wishlist` și scrie setările de checkout. Și `content.spec.ts` (Faza 16a): schimbă pagina de start și meniurile vitrinei,
+ * `wishlist` și scrie setările de checkout; la fel
+ * `cerinte-legale-capturi.spec.ts`. Și `content.spec.ts` (Faza 16a): schimbă pagina de start și meniurile vitrinei,
  * comune întregii aplicații (le readuce la final). Și `content16c.spec.ts` (Faza 16c): pornește flag-urile `blog` și `faq`,
  * afișează bannere pe pagina de start și schimbă setările formularului de contact. Și `legal.spec.ts` (Faza 16d): publică pagini legale,
  * ceea ce schimbă acordul de la comandă și subsolul vitrinei (le golește la final). Și `checkout-refusals.spec.ts`: pornește furnizorul de card DEMO, comun aplicației. Capturile fazelor,
@@ -54,10 +55,13 @@ export const globalStateSpecPattern = new RegExp(
  * Și `two-factor.spec.ts` (Faza 20c): pornește comutatorul «2FA obligatorie», care ar trimite la configurare orice alt cont de
  * admin din teste (îl șterge la final; `global-setup` îl oprește și după o rulare întreruptă).
  * Și `retragere.spec.ts` (mini-faza `cerinte-legale`): pune destinatarii interni, comuni aplicației.
+ * Și `garantie-legala.spec.ts` (aceeași mini-fază): scrie setările de checkout.
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "orders-offers.spec.ts",
   "retragere.spec.ts",
+  "garantie-legala.spec.ts",
+  "cerinte-legale-capturi.spec.ts",
   "loyalty.spec.ts",
   "pickup-collect.spec.ts",
   "vouchers.spec.ts",

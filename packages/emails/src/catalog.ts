@@ -199,6 +199,22 @@ function confirmationLegalBlocks(context: TemplateContext, order: OrderEmailMode
         "Produsele beneficiază de garanția legală de conformitate. Durata și condițiile ei sunt cele prevăzute de lege; dacă un produs nu corespunde comenzii, ne poți scrie și îți răspundem.",
       ],
     },
+    ...(order.guarantee
+      ? [
+          {
+            type: "link" as const,
+            text: "Ai garanție legală de conformitate de minimum doi ani pentru bunurile cumpărate. Notificarea Uniunii Europene:",
+            label: "Drepturile tale privind garanția legală",
+            link: order.guarantee.link,
+          },
+          {
+            type: "link" as const,
+            text: "Mai multe despre drepturile tale în Uniunea Europeană:",
+            label: "pagina «Your Europe» despre garanții",
+            link: order.guarantee.euLink,
+          },
+        ]
+      : []),
     {
       type: "section",
       title: "Reclamații și soluționarea litigiilor",

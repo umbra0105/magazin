@@ -34,6 +34,8 @@ export const RESERVED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   "anpc-sal-sol",
   // funcția de retragere din contract
   "retragere",
+  // notificarea despre garanția legală
+  "garantie-legala",
   "drepturile-persoanei",
   "politica-cookie-uri",
   "politica-de-confidentialitate",

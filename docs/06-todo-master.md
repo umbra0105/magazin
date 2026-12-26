@@ -965,9 +965,9 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] `cerinte-legale` → «B» în `PHASE_MODES` (cu test), această secțiune, lista modului B din `docs/20` §3
 - [x] Pasul 0: textele oficiale confirmate la sursă (OUG 18/2026, Regulamentul (UE) 2025/1960, Ordinele ANPC 270/2026 și 505/2026)
 - [x] A. Funcția de retragere din contract: legătură pe toată vitrina, fără cont, confirmare separată, email cu data și ora, declarația în admin
-- [~] B. ANPC: pictograma SAL oficială, fără SOL, legătura spre anpc.ro
-- [ ] C. Notificarea armonizată despre garanția legală
-- [ ] D. Auditul celorlalte cerințe din OUG 18/2026
+- [x] B. ANPC: pictograma SAL oficială, fără SOL, legătura spre anpc.ro
+- [x] C. Notificarea armonizată despre garanția legală
+- [x] D. Auditul celorlalte cerințe din OUG 18/2026
 - [ ] `verify:full`, PR draft, CI, poartă după aprobare, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS

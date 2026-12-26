@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { can, WithdrawalError } from "@ecom/core";
 import { Button, Label, Section, Textarea } from "@ecom/ui";
+import { CrumbLabel } from "@/components/admin/crumb-labels";
 import { PageHeader } from "@/components/admin/page-header";
 import { WithdrawalCheck } from "@/components/admin/returns/withdrawal-check";
 import { requireAdmin } from "@/lib/admin-page";
@@ -43,6 +44,7 @@ export default async function WithdrawalDetailPage({
   ] as const;
   return (
     <div className="flex max-w-3xl flex-col gap-8" data-admin-withdrawal>
+      <CrumbLabel label={m.detail.crumb(statement.number)} />
       <PageHeader title={m.detail.title(statement.number)} />
       <div className="flex flex-wrap items-center gap-3 text-body">
         <Link href="/admin/comenzi/retrageri" className="underline">

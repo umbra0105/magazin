@@ -85,6 +85,8 @@ export interface OrderEmailModel {
   hasOnOrderLines: boolean;
   /** Adresa funcției de retragere din contract, cu numărul comenzii precompletat. */
   withdrawalLink?: string;
+  /** Notificarea despre garanția legală (magazin și «Your Europe»); lipsește la comenzile fără produse fizice. */
+  guarantee?: { link: string; euLink: string };
   /**
    * Produsele digitale ale comenzii (Faza 14b): textul EXACT al bifei de renunțare la dreptul de retragere, reluat în confirmare
    * (dovada pe suport durabil), și regula accesului (după plată, sau după livrarea confirmată la ramburs mixt).

@@ -43,3 +43,8 @@ export function findLegalPlaceholders(text: string): string[] {
  */
 export const ANPC_URL = "https://www.anpc.ro";
 export const SAL_URL = "https://reclamatiisal.anpc.ro";
+
+/** Pagina magazinului cu notificarea armonizată despre garanția legală (Regulamentul (UE) 2025/1960). */
+export const GUARANTEE_PATH = "/garantie-legala";
+/** Destinația codului QR din notificare: pagina «Your Europe» despre garanții (redirecționează în română). */
+export const GUARANTEE_EU_URL = "https://europa.eu/youreurope/garanții";

@@ -18,6 +18,7 @@ export const adminOrdersRo = {
     payment: "Plată",
     template: "Șablon",
     newOffer: "Ofertă nouă",
+    withdrawal: "Declarație",
   },
   count: (n: number) => comenzi(n),
   views: {

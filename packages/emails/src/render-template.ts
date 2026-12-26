@@ -125,6 +125,10 @@ export const SAMPLE_ORDER: OrderEmailModel = {
   },
   hasOnOrderLines: false,
   withdrawalLink: "https://magazin.exemplu/retragere?comanda=1024",
+  guarantee: {
+    link: "https://magazin.exemplu/garantie-legala",
+    euLink: "https://europa.eu/youreurope/garanții",
+  },
 };
 
 /** Contextul de probă al unui șablon: variabilele lui cu valorile de probă, comerciantul și comanda fictive. */

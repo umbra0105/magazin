@@ -30,6 +30,7 @@ export const adminReturnsRo = {
     hidden: "Date ascunse",
     detail: {
       title: (number: number) => `Declarația de retragere nr. ${number}`,
+      crumb: (number: number) => `nr. ${number}`,
       back: "Înapoi la declarații",
       content: "Ce a trimis cumpărătorul",
       name: "Nume și prenume",

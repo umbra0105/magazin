@@ -35,6 +35,7 @@ import {
   type OrderSummary,
 } from "@ecom/core";
 import { formatQuantityWithUnit, pluralRo, quantityFromTicks, storeMoneyText } from "@ecom/shared";
+import { GUARANTEE_EU_URL, GUARANTEE_PATH } from "@ecom/shared/legal";
 import type {
   MerchantModel,
   OrderEmailModel,
@@ -911,6 +912,10 @@ export async function buildOrderEmailContext(
         ...orderModelOf(summary, store),
         // funcția de retragere din contract: adresa apare în confirmarea comenzii (OUG 34/2014 art. 11^1)
         withdrawalLink: `${base}/retragere?comanda=${encodeURIComponent(summary.number)}`,
+        // garanția legală privește bunurile: o comandă doar digitală nu primește notificarea
+        ...(summary.shipping.kind === "digital"
+          ? {}
+          : { guarantee: { link: `${base}${GUARANTEE_PATH}`, euLink: GUARANTEE_EU_URL } }),
       },
     },
   };

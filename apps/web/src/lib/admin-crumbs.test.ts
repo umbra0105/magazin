@@ -12,6 +12,7 @@ const texts: CrumbTexts = {
   payment: "Plată",
   template: "Șablon",
   newOffer: "Ofertă nouă",
+  withdrawal: "Declarație",
 };
 const nav = (id: string): string =>
   ({
@@ -20,6 +21,7 @@ const nav = (id: string): string =>
     payments: "Plăți",
     offers: "Oferte de plată",
     emailTemplates: "Șabloane email",
+    withdrawals: "Declarații de retragere",
     installRequests: "Cereri de instalare",
   })[id] ?? id;
 
@@ -37,6 +39,12 @@ describe("firimiturile detaliilor din «Comenzi»", () => {
       "Toate comenzile",
       "E2E-000900",
     ]);
+  });
+
+  it("declarația de retragere: numărul ei, iar până atunci numele generic", () => {
+    const path = "/admin/comenzi/retrageri/cmx9";
+    expect(crumbsOf(path, { [path]: "nr. 206" }).at(-1)).toBe("nr. 206");
+    expect(crumbsOf(path).at(-1)).toBe("Declarație");
   });
 
   it("oferta și plata: numărul ofertei (OF-0066), respectiv al comenzii plății", () => {
