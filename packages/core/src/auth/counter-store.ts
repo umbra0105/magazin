@@ -6,15 +6,27 @@ export interface CounterStore {
   increment(key: string, ttlSeconds: number): Promise<{ count: number; ttlSeconds: number }>;
   /** Pune un marcaj cu expirare (ex. cont blocat). */
   set(key: string, ttlSeconds: number): Promise<void>;
-  /** Secundele rămase până la expirare; 0 dacă cheia nu există. */
-  ttl(key: string): Promise<number>;
+  /**
+   * Secundele rămase până la expirare; 0 dacă cheia nu există. `revocableBy` spune sub ce domeniu poate fi ridicat marcajul
+   * din alt proces (`revoke`); îl folosește doar depozitul cu copie în memorie.
+   */
+  ttl(key: string, revocableBy?: string): Promise<number>;
   delete(...keys: string[]): Promise<void>;
   /** Șterge toate cheile care încep cu `prefix` (rar: deblocarea unui cont, fără a cunoaște adresele IP). */
   deleteByPrefix(prefix: string): Promise<void>;
+  /**
+   * «Marcajele de sub `scope` puse până acum sunt ridicate»: semnul pe care deblocarea din alt proces (`admin:unlock`) îl lasă
+   * pentru aplicația pornită, care are și o copie în memorie. `ttlSeconds` acoperă cel mai lung marcaj posibil.
+   */
+  revoke(scope: string, ttlSeconds: number): Promise<void>;
+  /** Acum câte milisecunde s-a cerut ultimul `revoke(scope)` încă valabil; `null` dacă nu s-a cerut. */
+  revokedAgoMs(scope: string): Promise<number | null>;
 }
 
+const REVOKED = "revoked:";
+
 export class MemoryCounterStore implements CounterStore {
-  private readonly entries = new Map<string, { count: number; expiresAt: number }>();
+  private readonly entries = new Map<string, { count: number; expiresAt: number; setAt: number }>();
   private static readonly MAX_ENTRIES = 50_000;
 
   constructor(private readonly now: () => number = Date.now) {}
@@ -50,12 +62,27 @@ export class MemoryCounterStore implements CounterStore {
     }
     this.prune();
     const expiresAt = this.now() + ttlSeconds * 1000;
-    this.entries.set(key, { count: 1, expiresAt });
+    this.entries.set(key, { count: 1, expiresAt, setAt: this.now() });
     return { count: 1, ttlSeconds };
   }
 
   async set(key: string, ttlSeconds: number): Promise<void> {
-    this.entries.set(key, { count: 1, expiresAt: this.now() + ttlSeconds * 1000 });
+    const now = this.now();
+    this.entries.set(key, { count: 1, expiresAt: now + ttlSeconds * 1000, setAt: now });
+  }
+
+  /** Când a fost pus marcajul (sau deschisă fereastra contorului); `null` dacă nu există. */
+  markedAt(key: string): number | null {
+    return this.live(key)?.setAt ?? null;
+  }
+
+  async revoke(scope: string, ttlSeconds: number): Promise<void> {
+    await this.set(REVOKED + scope, ttlSeconds);
+  }
+
+  async revokedAgoMs(scope: string): Promise<number | null> {
+    const at = this.markedAt(REVOKED + scope);
+    return at === null ? null : this.now() - at;
   }
 
   async ttl(key: string): Promise<number> {
@@ -80,6 +107,14 @@ local v = redis.call('INCR', KEYS[1])
 if v == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
 return {v, redis.call('TTL', KEYS[1])}`;
 
+// valoarea marcajului = durata lui totală; «trecut» = durata minus ce a mai rămas, deci doar după ceasul lui Redis
+const REVOKED_AGO_SCRIPT = `
+local total = redis.call('GET', KEYS[1])
+if not total then return -1 end
+local left = redis.call('PTTL', KEYS[1])
+if left < 0 then return -1 end
+return tonumber(total) - left`;
+
 export class RedisCounterStore implements CounterStore {
   constructor(private readonly redis: Redis) {}
 
@@ -101,6 +136,16 @@ export class RedisCounterStore implements CounterStore {
 
   async delete(...keys: string[]): Promise<void> {
     if (keys.length > 0) await this.redis.del(...keys.map((k) => PREFIX + k));
+  }
+
+  async revoke(scope: string, ttlSeconds: number): Promise<void> {
+    const ms = ttlSeconds * 1000;
+    await this.redis.set(PREFIX + REVOKED + scope, String(ms), "PX", ms);
+  }
+
+  async revokedAgoMs(scope: string): Promise<number | null> {
+    const ago = (await this.redis.eval(REVOKED_AGO_SCRIPT, 1, PREFIX + REVOKED + scope)) as number;
+    return ago < 0 ? null : ago;
   }
 
   async deleteByPrefix(prefix: string): Promise<void> {
@@ -128,15 +173,17 @@ export interface ResilientLogger {
  * Redis ca sursă principală; dacă nu răspunde (eroare sau depășirea timpului) se folosește un depozit
  * în memoria procesului, cu aceleași limite (fail-closed: limitarea nu dispare când pică Redis).
  * Marcajele de blocare se scriu în ambele locuri și se citesc din ambele, deci o blocare pusă cât
- * Redis era căzut (sau înainte) nu se pierde în același proces. Avertismentul în log e limitat
- * la unul pe minut.
+ * Redis era căzut (sau înainte) nu se pierde în același proces. Copia din memorie cedează într-un
+ * singur caz: Redis răspunde, nu mai are marcajul și spune că s-a cerut o deblocare (`revoke`) DUPĂ
+ * ce copia a fost pusă (`admin:unlock`, care rulează în alt proces). Un Redis căzut sau golit nu
+ * ridică nimic. Avertismentul în log e limitat la unul pe minut.
  */
 export class ResilientCounterStore implements CounterStore {
   private lastWarnAt = 0;
 
   constructor(
     private readonly primary: CounterStore,
-    private readonly fallback: CounterStore,
+    private readonly fallback: CounterStore & { markedAt(key: string): number | null },
     private readonly logger: ResilientLogger,
     private readonly timeoutMs = 300,
     private readonly now: () => number = Date.now,
@@ -178,12 +225,37 @@ export class ResilientCounterStore implements CounterStore {
     await this.tryPrimary(() => this.primary.set(key, ttlSeconds));
   }
 
-  async ttl(key: string): Promise<number> {
+  async ttl(key: string, revocableBy?: string): Promise<number> {
     const [local, remote] = await Promise.all([
       this.fallback.ttl(key),
       this.tryPrimary(() => this.primary.ttl(key)),
     ]);
+    if (revocableBy && local > 0 && remote.ok && remote.value === 0) {
+      if (await this.revokedAfterLocal(key, revocableBy)) {
+        await this.fallback.delete(key);
+        return 0;
+      }
+    }
     return Math.max(local, remote.ok ? remote.value : 0);
+  }
+
+  /** La îndoială, «nu»: momentul deblocării se ia cel mai devreme cu putință (dinaintea întrebării). */
+  private async revokedAfterLocal(key: string, scope: string): Promise<boolean> {
+    const markedAt = this.fallback.markedAt(key);
+    if (markedAt === null) return false;
+    const asked = this.now();
+    const ago = await this.tryPrimary(() => this.primary.revokedAgoMs(scope));
+    return ago.ok && ago.value !== null && markedAt < asked - ago.value;
+  }
+
+  async revoke(scope: string, ttlSeconds: number): Promise<void> {
+    await this.fallback.revoke(scope, ttlSeconds);
+    await this.tryPrimary(() => this.primary.revoke(scope, ttlSeconds));
+  }
+
+  async revokedAgoMs(scope: string): Promise<number | null> {
+    const r = await this.tryPrimary(() => this.primary.revokedAgoMs(scope));
+    return r.ok ? r.value : this.fallback.revokedAgoMs(scope);
   }
 
   async delete(...keys: string[]): Promise<void> {

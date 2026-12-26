@@ -1,8 +1,8 @@
 /**
  * Deblochează un cont blocat după prea multe încercări de login: `pnpm admin:unlock <email>`.
- * Scoate blocarea și contorul de eșecuri din Redis. Nu cere și nu afișează parole.
- * Limita de cereri pe perechea IP+email (5 / 15 minute) expiră singură; dacă ai încercat tu de
- * mai multe ori de pe același IP, mai poți primi "prea multe încercări" până la expirarea ferestrei.
+ * Scoate blocările și contoarele de eșecuri din Redis și lasă semnul după care magazinul pornit
+ * renunță și la copia lui din memorie: nu trebuie repornit. Nu cere și nu afișează parole.
+ * Blocarea unei ADRESE IP (multe eșecuri de pe aceeași adresă) nu ține de cont și expiră singură.
  */
 import { Redis } from "ioredis";
 import { z } from "zod";
