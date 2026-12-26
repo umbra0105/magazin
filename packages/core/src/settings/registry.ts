@@ -8,6 +8,7 @@ import {
   isSafeAnnouncementHref,
 } from "../storefront/appearance";
 import { z } from "zod";
+import { ANPC_URL, SAL_URL } from "@ecom/shared/legal";
 import { INSTALL_STEPS } from "../install/steps";
 import { normalizeHostname } from "../media/host";
 import { isValidCalendarDate } from "../inventory/workdays";
@@ -24,6 +25,13 @@ const oblioManagement = z.object({
   workStation: z.string().trim().max(100),
   management: z.string().trim().min(1).max(100),
 });
+
+/** O adresă cerută de lege: golită, revine la cea oficială (și la instalările care au salvat-o goală). */
+const officialUrl = (url: string) =>
+  z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.string().default(url),
+  );
 
 export const settingGroups = {
   general: {
@@ -456,9 +464,8 @@ export const settingGroups = {
     leaseMinutes: z.number().int().min(2).max(120).default(10),
   },
   legal: {
-    anpcUrl: z.string().default(""),
-    salUrl: z.string().default(""),
-    odrUrl: z.string().default(""),
+    anpcUrl: officialUrl(ANPC_URL),
+    salUrl: officialUrl(SAL_URL),
   },
   auth: {
     /** Clienții trebuie să-și verifice emailul. Oprit = magazin fără SMTP nu își blochează înregistrările. */

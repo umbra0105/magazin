@@ -25,7 +25,6 @@ export const companySettingsSchema = z.strictObject({
   contactRetentionDays: z.string().max(10),
   anpcUrl: z.string().max(500),
   salUrl: z.string().max(500),
-  odrUrl: z.string().max(500),
 });
 
 export type CompanySettingsInput = z.infer<typeof companySettingsSchema>;
@@ -70,7 +69,7 @@ export function planCompanySettings(raw: unknown): CompanyPlan {
   if (email !== "" && !EMAIL.test(email)) errors["email"] = "email";
   if (iban !== "" && !IBAN.test(iban.replace(/\s+/g, ""))) errors["iban"] = "iban";
   if (!/^[A-Z]{2}$/.test(country)) errors["country"] = "country";
-  for (const key of ["anpcUrl", "salUrl", "odrUrl"] as const) {
+  for (const key of ["anpcUrl", "salUrl"] as const) {
     const value = d[key].trim();
     if (value !== "" && !isHttps(value)) errors[key] = "url";
   }
@@ -100,7 +99,6 @@ export function planCompanySettings(raw: unknown): CompanyPlan {
     ["contact.retentionDays", retention(d.contactRetentionDays), "contactRetentionDays"],
     ["legal.anpcUrl", d.anpcUrl.trim(), "anpcUrl"],
     ["legal.salUrl", d.salUrl.trim(), "salUrl"],
-    ["legal.odrUrl", d.odrUrl.trim(), "odrUrl"],
   ];
   for (const [key, value, field] of next) {
     if (errors[field]) continue;

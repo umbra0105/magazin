@@ -28,7 +28,6 @@ export interface CompanyValues {
   contactRetentionDays: string;
   anpcUrl: string;
   salUrl: string;
-  odrUrl: string;
 }
 
 type TextKey = Exclude<keyof CompanyValues, "isVatPayer">;
@@ -113,7 +112,7 @@ function Form({
     const days = form.contactRetentionDays.trim();
     if (!/^\d{1,4}$/.test(days) || Number(days) < 30 || Number(days) > 1825)
       found["contactRetentionDays"] = "retentionDays";
-    for (const key of ["anpcUrl", "salUrl", "odrUrl"] as const) {
+    for (const key of ["anpcUrl", "salUrl"] as const) {
       const value = form[key].trim();
       if (value !== "" && !/^https:\/\/\S+$/.test(value)) found[key] = "url";
     }
@@ -224,7 +223,6 @@ function Form({
         <div className="grid gap-4 md:grid-cols-2">
           {text("anpcUrl", m.anpcUrl)}
           {text("salUrl", m.salUrl)}
-          {text("odrUrl", m.odrUrl)}
         </div>
       </Section>
       <Section id="company-vat" title={m.sections.vat}>

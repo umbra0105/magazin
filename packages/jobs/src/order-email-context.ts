@@ -70,7 +70,7 @@ export interface StoreEmailSettings {
     iban: string;
     bankName: string;
   };
-  legal: { anpcUrl: string; salUrl: string; odrUrl: string };
+  legal: { anpcUrl: string; salUrl: string };
 }
 
 export interface OrderEmailContextEnv {

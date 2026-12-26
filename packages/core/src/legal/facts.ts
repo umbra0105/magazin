@@ -51,7 +51,7 @@ export interface LegalFacts {
     guestCartDays: number;
     sessionDays: number;
   };
-  legal: { anpcUrl: string; salUrl: string; odrUrl: string };
+  legal: { anpcUrl: string; salUrl: string };
 }
 
 export interface LegalFactsSources {
@@ -151,7 +151,6 @@ export async function readLegalFacts(sources: LegalFactsSources): Promise<LegalF
     legal: {
       anpcUrl: legal.anpcUrl.trim(),
       salUrl: legal.salUrl.trim(),
-      odrUrl: legal.odrUrl.trim(),
     },
   };
 }

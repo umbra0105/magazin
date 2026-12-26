@@ -375,7 +375,6 @@ export default async function StorefrontGalleryPage({
           legal={{
             anpcUrl: "https://exemplu.test/anpc",
             salUrl: "https://exemplu.test/sal",
-            odrUrl: "https://exemplu.test/sol",
           }}
           infoLinks={footerLinks([
             ["delivery", "/livrare-si-plata"],

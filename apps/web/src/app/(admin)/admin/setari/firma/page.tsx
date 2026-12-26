@@ -51,7 +51,6 @@ export default async function CompanyPage() {
           contactRetentionDays: String(contact.retentionDays),
           anpcUrl: legal.anpcUrl,
           salUrl: legal.salUrl,
-          odrUrl: legal.odrUrl,
         }}
       />
     </div>

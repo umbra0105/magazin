@@ -425,7 +425,12 @@ test.describe("variante de aspect: header sticlă, footer compact, bară de anun
     ]) {
       await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(1);
     }
-    await expect(footer.getByRole("link", { name: /ANPC/ })).toHaveCount(1);
+    await expect(footer.getByRole("link", { name: /^ANPC/ })).toHaveCount(1);
+    // pictograma SAL oficială, cu legătura spre platforma ANPC; fără platforma SOL, închisă
+    const sal = footer.locator("a[data-sal-pictogram]");
+    await expect(sal).toHaveCount(1);
+    await expect(sal.getByRole("img", { name: /SAL/ })).toBeVisible();
+    await expect(footer).not.toContainText("SOL");
     await expect(footer).toContainText("RO00000000");
     const compact = (await footer.boundingBox())?.height ?? 0;
     await page.goto(gallery("minimal", "deschisa", "&footer=default"));

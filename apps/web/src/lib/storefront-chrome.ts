@@ -19,6 +19,7 @@ import {
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getLogger } from "@ecom/shared";
+import { ANPC_URL, SAL_URL } from "@ecom/shared/legal";
 import {
   chromeAnnouncement,
   type ChromeAnnouncement,
@@ -68,7 +69,7 @@ export interface StorefrontChrome {
     phone: string;
     email: string;
   };
-  legal: { anpcUrl: string; salUrl: string; odrUrl: string };
+  legal: { anpcUrl: string; salUrl: string };
   /** Meniurile editabile din admin (Faza 16a): subsolul și legăturile din meniul mare, după categorii. */
   menus: StorefrontMenus;
   /** Adresa politicii de cookie-uri, doar când e publicată (Faza 16d): bannerul leagă spre ea numai atunci. */
@@ -99,7 +100,7 @@ const defaults = (): ChromeBase => ({
   cardLayout: "vertical",
   announcement: null,
   company: { legalName: "", vatId: "", tradeRegisterNo: "", address: "", phone: "", email: "" },
-  legal: { anpcUrl: "", salUrl: "", odrUrl: "" },
+  legal: { anpcUrl: ANPC_URL, salUrl: SAL_URL },
 });
 
 /**
@@ -237,7 +238,7 @@ async function readStorefrontChrome(): Promise<ChromeBase> {
         phone: company.phone,
         email: company.email,
       },
-      legal: { anpcUrl: legal.anpcUrl, salUrl: legal.salUrl, odrUrl: legal.odrUrl },
+      legal: { anpcUrl: legal.anpcUrl, salUrl: legal.salUrl },
     };
   }
 }

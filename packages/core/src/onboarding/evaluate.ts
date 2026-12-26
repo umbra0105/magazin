@@ -55,7 +55,6 @@ export interface CompanyFacts {
   contactRetentionDays: number;
   anpcUrl: string;
   salUrl: string;
-  odrUrl: string;
 }
 
 /** Ce citește checklistul. Fiecare metodă e o interogare mică; niciuna nu întoarce un secret. */
@@ -136,7 +135,6 @@ function companyDone(facts: CompanyFacts): boolean {
     contactRetentionDays: String(facts.contactRetentionDays),
     anpcUrl: facts.anpcUrl,
     salUrl: facts.salUrl,
-    odrUrl: facts.odrUrl,
   }).ok;
 }
 

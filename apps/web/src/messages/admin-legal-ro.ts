@@ -89,7 +89,7 @@ export const adminLegalRo = {
     summary: (text: string) => `Ce s-a schimbat: ${text}`,
   },
   anpcData:
-    "Adresele ANPC, SAL și SOL se completează în «Setări» → «Firmă»; apoi generează sau editează ciorna.",
+    "Adresele ANPC și SAL se completează în «Setări» → «Firmă»; apoi generează sau editează ciorna.",
   anpcDataLink: "Deschide datele firmei",
   preview: {
     title: "Previzualizare — pagină legală",

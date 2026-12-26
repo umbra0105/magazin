@@ -140,11 +140,11 @@ describe("emailul de confirmare: informațiile precontractuale", () => {
       has("Formularul-model de retragere");
       has("Vă informez prin prezenta că renunț la contractul");
       has("Garanția legală");
-      // reclamații și ANPC / SAL / SOL
+      // reclamații și ANPC / SAL
       has("Reclamații");
       has("https://anpc.exemplu.invalid");
       has("https://sal.exemplu.invalid");
-      has("https://sol.exemplu.invalid");
+      expect(text).not.toMatch(/\bSOL\b|soluționare online/i);
     }
   });
 
@@ -181,10 +181,10 @@ describe("emailul de confirmare: informațiile precontractuale", () => {
     }
   });
 
-  it("linkurile către ANPC, SAL și SOL apar doar dacă sunt setate; datele goale ale comerciantului se omit", async () => {
+  it("linkurile către ANPC și SAL apar doar dacă sunt setate; datele goale ale comerciantului se omit", async () => {
     const { text } = await renderTemplateEmail(theme, d.key, {
       ...context,
-      legal: { anpcUrl: "", salUrl: "", odrUrl: "" },
+      legal: { anpcUrl: "", salUrl: "" },
       merchant: { ...SAMPLE_MERCHANT, tradeRegisterNo: "", phone: "" },
     });
     const lower = text.toLowerCase();

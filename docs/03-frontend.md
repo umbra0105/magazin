@@ -133,7 +133,7 @@ Formular (nume, email, telefon, subiect, mesaj, atașament opțional) cu honeypo
 
 ## 3. Componente partajate (design system)
 
-**Layout**: `Header` (sticky, cu search, cont, wishlist, cart badge) · `MegaMenu` · `MobileNav` (drawer) · `Footer` (coloane configurabile + ANPC/SOL + plăți acceptate) · `AnnouncementBar` · `Breadcrumbs`
+**Layout**: `Header` (sticky, cu search, cont, wishlist, cart badge) · `MegaMenu` · `MobileNav` (drawer) · `Footer` (coloane configurabile + ANPC/SAL + plăți acceptate) · `AnnouncementBar` · `Breadcrumbs`
 
 **Comerț**: `ProductCard` · `ProductGrid` · `PriceDisplay` (gestionează preț redus, Omnibus și prețul de partener — singura componentă care afișează prețuri) · `VariantSelector` · `QuantityStepper` · `AddToCartButton` · `StockBadge` · `Rating` · `WishlistButton` · `CartDrawer` · `OrderSummary` · `ShippingSelector` · `PaymentSelector` · `AddressForm` (cu județe/localități RO) · `CouponInput`
 

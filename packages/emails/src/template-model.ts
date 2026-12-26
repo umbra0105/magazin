@@ -22,7 +22,6 @@ export interface MerchantModel {
 export interface LegalLinksModel {
   anpcUrl: string;
   salUrl: string;
-  odrUrl: string;
 }
 
 export interface OrderLineModel {

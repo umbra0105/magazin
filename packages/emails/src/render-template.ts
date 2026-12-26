@@ -135,7 +135,6 @@ export function sampleContext(definition: TemplateDefinition): TemplateContext {
     legal: {
       anpcUrl: "https://anpc.exemplu.invalid",
       salUrl: "https://sal.exemplu.invalid",
-      odrUrl: "https://sol.exemplu.invalid",
     },
     order: SAMPLE_ORDER,
   };

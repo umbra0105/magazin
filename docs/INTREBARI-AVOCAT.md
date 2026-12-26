@@ -248,7 +248,7 @@ Răspuns:
 ## 9. Emailurile comenzilor (adăugată în Faza 11)
 
 Emailul de confirmare conține acum informațiile precontractuale (identitatea comerciantului din setări, produsele, prețul total cu TVA și
-costul livrării, plata, livrarea și termenul, dreptul de retragere, formularul-model, garanția, reclamațiile și linkurile ANPC / SAL / SOL, dacă
+costul livrării, plata, livrarea și termenul, dreptul de retragere, formularul-model, garanția, reclamațiile și linkurile ANPC / SAL, dacă
 sunt setate). Formulările de mai jos sunt PRUDENTE și provizorii; nu citează niciun temei legal. Textele stau în `packages/emails/src/catalog.ts`.
 
 **9.1. Dreptul de retragere și produsele «La comandă».** În email scriem: «Ai dreptul să te retragi din contract, fără să dai vreun motiv, în
@@ -268,7 +268,7 @@ lege», fără durată. Trebuie menționată durata (și, la produsele cu garan�
 
 Răspuns:
 
-**9.4. Reclamații, ANPC, SAL și SOL.** Punem datele de contact ale magazinului pentru reclamații și, dacă sunt setate, linkurile ANPC, SAL și SOL.
+**9.4. Reclamații, ANPC și SAL.** Punem datele de contact ale magazinului pentru reclamații și linkurile ANPC și SAL (platforma SOL s-a închis la 20 iulie 2025 și nu mai apare).
 Sunt suficiente aceste informații în email, sau trebuie și un text explicit despre procedura de reclamație și termenele de răspuns?
 
 Răspuns:
@@ -362,7 +362,7 @@ Răspuns:
 
 Magazinul primește pagini legale cu versiuni: fiecare publicare creează o versiune nouă, versiunile publicate nu se mai pot modifica sau șterge, iar comanda reține ce versiune a Termenilor și a Politicii de confidențialitate a acceptat clientul. Aplicația generează doar **ciorne** precompletate cu datele firmei, marcate «de revizuit de avocat»; nimic nu se publică fără bifa «revizuit juridic». Textele finale vin de la avocat.
 
-**16.1. Paginile obligatorii.** Avem șase pagini: Termeni și condiții, Politica de confidențialitate, Politica de cookie-uri, Politica de retur (cu un formular-model de retragere, de imprimat), Drepturile persoanei vizate și ANPC / SAL / SOL. Pentru un magazin ca al nostru lipsește vreuna obligatorie (de exemplu informații precontractuale la distanță, livrare și plată, garanții)? Ce trebuie să apară pe pagina ANPC / SAL / SOL și e încă necesară legătura SOL? E suficient formularul de retragere ca secțiune de pagină, sau trebuie și un fișier de descărcat sau un formular online?
+**16.1. Paginile obligatorii.** Avem șase pagini: Termeni și condiții, Politica de confidențialitate, Politica de cookie-uri, Politica de retur (cu un formular-model de retragere, de imprimat), Drepturile persoanei vizate și ANPC / SAL. Pentru un magazin ca al nostru lipsește vreuna obligatorie (de exemplu informații precontractuale la distanță, livrare și plată, garanții)? Ce trebuie să apară pe pagina ANPC / SAL? E suficient formularul de retragere ca secțiune de pagină, sau trebuie și un fișier de descărcat sau un formular online?
 
 Răspuns:
 

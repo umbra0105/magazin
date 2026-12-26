@@ -58,7 +58,7 @@ const store: StoreEmailSettings = {
     iban: "",
     bankName: "",
   },
-  legal: { anpcUrl: "", salUrl: "", odrUrl: "" },
+  legal: { anpcUrl: "", salUrl: "" },
 };
 
 const RUN = { jobId: "j1", attempt: 1, maxAttempts: 5 };

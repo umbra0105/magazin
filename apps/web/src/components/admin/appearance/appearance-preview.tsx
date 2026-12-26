@@ -9,6 +9,7 @@ import {
   type StorePillTone,
 } from "@ecom/ui";
 import type { MenuNode } from "@ecom/core";
+import { ANPC_URL, SAL_URL } from "@ecom/shared/legal";
 import { StoreFooter } from "@/components/storefront/store-footer";
 import { StoreHeader } from "@/components/storefront/store-header";
 import { getMessages } from "@/messages";
@@ -148,7 +149,7 @@ export function AppearancePreview({
           phone: "",
           email: gallery.footerCompany.email,
         }}
-        legal={{ anpcUrl: "", salUrl: "", odrUrl: "" }}
+        legal={{ anpcUrl: ANPC_URL, salUrl: SAL_URL }}
         infoLinks={demoLinks(["delivery", "warranty", "faq", "about", "contact"])}
         legalLinks={demoLinks(["terms", "privacy", "cookies", "returns"])}
         year={new Date().getFullYear()}

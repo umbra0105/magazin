@@ -150,12 +150,11 @@ function complaintsParagraphs(context: TemplateContext): string[] {
     contact
       ? `Pentru reclamații, ne poți scrie sau suna la ${contact}.`
       : "Pentru reclamații, ne poți contacta la datele din acest email.",
-    "Dacă nu ajungem la o înțelegere, poți apela la entitățile de soluționare alternativă a litigiilor și la platforma europeană de soluționare online a litigiilor.",
+    "Dacă nu ajungem la o înțelegere, poți apela la soluționarea alternativă a litigiilor (SAL) a ANPC.",
   ];
   const links = [
     legal.anpcUrl ? `ANPC: ${legal.anpcUrl}` : "",
     legal.salUrl ? `Soluționarea alternativă a litigiilor (SAL): ${legal.salUrl}` : "",
-    legal.odrUrl ? `Soluționarea online a litigiilor (SOL): ${legal.odrUrl}` : "",
   ].filter((line) => line !== "");
   return [...out, ...links];
 }

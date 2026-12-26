@@ -11,7 +11,7 @@
 - [ ] Date de contact: email, telefon, adresă
 - [ ] Link către **ANPC** (Autoritatea Națională pentru Protecția Consumatorilor)
 - [ ] Link către **SAL** (Soluționarea Alternativă a Litigiilor)
-- [ ] ⚠️ Platforma europeană **SOL/ODR a fost închisă în iulie 2025** — verifică ce linkuri mai sunt obligatorii, multe magazine încă le afișează din inerție
+- [x] ⚠️ Platforma europeană **SOL/ODR s-a închis la 20 iulie 2025**: nu se mai afișează. Obligatorii pe prima pagină: legătura spre www.anpc.ro (Ordinul ANPC 505/2026) și pictograma SAL cu legătura spre reclamatiisal.anpc.ro (Ordinul ANPC 270/2026)
 - [ ] Politici: Termeni și condiții · Confidențialitate · Cookie-uri · Retur · GDPR · Livrare · Garanții
 
 ### 1.2 Drepturile consumatorului

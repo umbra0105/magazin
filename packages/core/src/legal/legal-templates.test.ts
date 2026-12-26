@@ -76,20 +76,31 @@ describe("date lipsă", () => {
     },
   );
 
-  it("adresele ANPC, SAL și SOL lipsă sau nesigure rămân «de completat»", () => {
+  it("adresele ANPC și SAL lipsă sau nesigure rămân «de completat»", () => {
     expect(findLegalPlaceholders(empty("anpc").html).join(" ")).toMatch(/ANPC/);
     const unsafe = full("anpc", {
-      legal: { anpcUrl: "http://nesigur.example", salUrl: "javascript:x", odrUrl: "" },
+      legal: { anpcUrl: "http://nesigur.example", salUrl: "javascript:x" },
     });
     expect(unsafe.html).not.toContain("nesigur.example");
     expect(unsafe.html).not.toContain("javascript:");
-    expect(findLegalPlaceholders(unsafe.html).length).toBeGreaterThanOrEqual(3);
+    expect(findLegalPlaceholders(unsafe.html).length).toBeGreaterThanOrEqual(2);
   });
 
   it("orice ciornă păstrează locuri pe care doar omul și avocatul le pot completa (nu se publică așa)", () => {
     for (const kind of LEGAL_KINDS) {
       const draft = full(kind);
       expect(legalPlaceholdersIn(draft.title, draft.html).length, kind).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("platforma SOL, închisă la 20 iulie 2025", () => {
+  it("nu apare în nicio ciornă", () => {
+    for (const kind of LEGAL_KINDS) {
+      const { html, title } = full(kind);
+      // adresa paginii («/anpc-sal-sol») e fixată în baza de date și rămâne: contează textul
+      const text = `${title} ${html}`.replaceAll("/anpc-sal-sol", "");
+      expect(text, kind).not.toMatch(/\bSOL\b|soluționare online|consumers\/odr/i);
     }
   });
 });

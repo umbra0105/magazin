@@ -88,7 +88,7 @@ describe("firimiturile paginilor legale (Faza 16d)", () => {
 
   it("tipul: numele paginii, nu cheia tehnică", () => {
     expect(legalCrumbLabel("terms", null, "/x/terms", {}, texts)).toBe("Termeni și condiții");
-    expect(legalCrumbLabel("anpc", null, "/x/anpc", {}, texts)).toBe("ANPC, SAL și SOL");
+    expect(legalCrumbLabel("anpc", null, "/x/anpc", {}, texts)).toBe("ANPC și SAL");
   });
 
   it("versiunea: numărul înregistrat de pagină, niciodată id-ul intern", () => {

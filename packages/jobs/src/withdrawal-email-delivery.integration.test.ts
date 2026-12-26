@@ -62,7 +62,7 @@ const STORE: StoreEmailSettings = {
     iban: "",
     bankName: "",
   },
-  legal: { anpcUrl: "https://anpc.test", salUrl: "https://sal.test", odrUrl: "" },
+  legal: { anpcUrl: "https://anpc.test", salUrl: "https://sal.test" },
 };
 
 async function send(tx: TestTx) {

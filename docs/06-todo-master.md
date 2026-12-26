@@ -964,8 +964,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 
 - [x] `cerinte-legale` → «B» în `PHASE_MODES` (cu test), această secțiune, lista modului B din `docs/20` §3
 - [x] Pasul 0: textele oficiale confirmate la sursă (OUG 18/2026, Regulamentul (UE) 2025/1960, Ordinele ANPC 270/2026 și 505/2026)
-- [~] A. Funcția de retragere din contract: legătură pe toată vitrina, fără cont, confirmare separată, email cu data și ora, declarația în admin
-- [ ] B. ANPC: pictograma SAL oficială, fără SOL, legătura spre anpc.ro
+- [x] A. Funcția de retragere din contract: legătură pe toată vitrina, fără cont, confirmare separată, email cu data și ora, declarația în admin
+- [~] B. ANPC: pictograma SAL oficială, fără SOL, legătura spre anpc.ro
 - [ ] C. Notificarea armonizată despre garanția legală
 - [ ] D. Auditul celorlalte cerințe din OUG 18/2026
 - [ ] `verify:full`, PR draft, CI, poartă după aprobare, pachetul reconstruit din `main`
@@ -1003,7 +1003,7 @@ Publicul poate comanda; toate funcțiile și grupurile de clienți pornite; Clou
 - [ ] **Comandă reală** cu card real → livrare → retur → rambursare
 - [ ] ⚠️ **Plăți cu procesatori reali (din Faza 10), conform `05` §9:** comandă reală cu card prin Netopia ȘI prin EuPlătesc, urmată de rambursare parțială și totală; webhook-ul ajunge (IPN-uri respinse = 0); statusul 3/5 (Netopia) și acțiunea 0 (EuPlătesc) confirmă comanda; Netopia: dacă endpointul de status nu apare în specificația oficială, rămâne doar IPN-ul; notat și în `docs/FINISAJE.md`
 - [ ] Verificare emailuri (SPF/DKIM/DMARC, nu ajung în spam)
-- [ ] ⚠️ **Publicarea paginilor legale înainte de lansare (Faza 16d):** cel puțin Termenii și condițiile și Politica de confidențialitate au o versiune publicată, revizuită de avocat («Conținut» → «Pagini legale»); fără ele comenzile salvează acordul provizoriu `provizoriu-1`, iar paginile spun «în curs de redactare». Tot atunci: politica de cookie-uri, politica de retur (cu formularul de retragere), drepturile persoanei, ANPC / SAL / SOL, și o comandă de test care arată versiunea acceptată
+- [ ] ⚠️ **Publicarea paginilor legale înainte de lansare (Faza 16d):** cel puțin Termenii și condițiile și Politica de confidențialitate au o versiune publicată, revizuită de avocat («Conținut» → «Pagini legale»); fără ele comenzile salvează acordul provizoriu `provizoriu-1`, iar paginile spun «în curs de redactare». Tot atunci: politica de cookie-uri, politica de retur (cu formularul de retragere), drepturile persoanei, ANPC / SAL, și o comandă de test care arată versiunea acceptată
 - [ ] Checklist legal complet din `05-integrari-romania.md` §9
 - [ ] ⚠️ **Pentru avocat:** `audit_log.actorLabel` conține emailul unei persoane, iar jurnalul nu se poate șterge (trigger în DB). Verifică compatibilitatea cu dreptul la ștergere din GDPR (temei legal, termen de păstrare, anonimizare, ce se răspunde la o cerere de ștergere) și documentează decizia în politica de confidențialitate
 - [ ] Verificare cu contabilul: TVA, facturi, e-Factura, proforme

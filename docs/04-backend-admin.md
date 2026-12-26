@@ -442,7 +442,7 @@ Livrare        zone, metode, tarife, praguri, taxă ramburs, depozite
 Plăți          metode active, ordine, chei API, mod test/live, taxe suplimentare
 Checkout       câmpuri obligatorii, guest checkout on/off, acorduri, politici
 Emailuri       expeditor, SMTP/provider, template-uri, notificări interne
-Legal          politici, ANPC/SOL, versiuni, cookie banner
+Legal          politici, ANPC/SAL, versiuni, cookie banner
 Aspect         temă, culori, fonturi, logo, favicon, layout homepage
 Notificări     cine primește ce
 Domenii        domenii custom, SSL, redirecturi

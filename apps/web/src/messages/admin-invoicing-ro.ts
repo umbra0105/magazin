@@ -46,7 +46,6 @@ export const adminInvoicingRo = {
       "Text scurt (de exemplu «Luni–Vineri, 09:00–17:00»), fără HTML. Se arată lângă adresa de ridicare în checkout, la confirmare, în pagina comenzii și în email, doar când e completat.",
     anpcUrl: "Adresa paginii ANPC",
     salUrl: "Adresa paginii SAL",
-    odrUrl: "Adresa platformei ODR",
     vatRate: "Cota standard de TVA",
     vatRateValue: (percent: string) => `${percent}%`,
     vatRateHelp:

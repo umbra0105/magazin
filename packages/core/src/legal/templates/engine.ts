@@ -151,7 +151,6 @@ export type MarkerName = keyof typeof MARKERS;
 const URLS = {
   anpc: { label: "adresa https a paginii ANPC", value: (f: LegalFacts) => f.legal.anpcUrl },
   sal: { label: "adresa https a paginii SAL", value: (f: LegalFacts) => f.legal.salUrl },
-  sol: { label: "adresa https a platformei SOL", value: (f: LegalFacts) => f.legal.odrUrl },
 };
 
 const CONSENT_ENTRY = COOKIE_REGISTRY.find((c) => c.purpose === "consent") as CookieEntry;

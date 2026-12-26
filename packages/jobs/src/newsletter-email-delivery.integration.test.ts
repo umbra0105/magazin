@@ -69,7 +69,7 @@ const STORE: StoreEmailSettings = {
     iban: "RO49AAAA1B31007593840000",
     bankName: "Banca Test",
   },
-  legal: { anpcUrl: "https://anpc.test", salUrl: "https://sal.test", odrUrl: "https://sol.test" },
+  legal: { anpcUrl: "https://anpc.test", salUrl: "https://sal.test" },
 };
 const NOW = new Date(Date.now());
 

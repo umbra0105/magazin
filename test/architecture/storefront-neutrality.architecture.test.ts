@@ -49,6 +49,16 @@ export const URL_EXCEPTIONS: ReadonlyArray<{ path: string; host: string; why: st
     host: "www.googletagmanager.com",
     why: "încărcătorul GA4: doar cu ID-ul de măsurare din setări și doar după acordul pentru cookie-uri analitice",
   },
+  {
+    path: "packages/shared/src/legal.ts",
+    host: "www.anpc.ro",
+    why: "adresă oficială impusă de lege oricărui magazin din România; e doar valoarea implicită a setării, nu date ale unei firme",
+  },
+  {
+    path: "packages/shared/src/legal.ts",
+    host: "reclamatiisal.anpc.ro",
+    why: "adresă oficială impusă de lege oricărui magazin din România; e doar valoarea implicită a setării, nu date ale unei firme",
+  },
 ];
 
 const EMAIL = /[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)/g;
