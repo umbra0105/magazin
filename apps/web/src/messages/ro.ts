@@ -745,6 +745,8 @@ export const ro = {
       perExtraKg: "Tarif pe fiecare kg început în plus",
       freeAbove: "Transport gratuit de la (opțional)",
       codFee: "Taxă de ramburs",
+      codFeeHelp:
+        "Legea (OUG 18/2026) interzice să ceri cumpărătorului mai mult decât te costă pe tine încasarea rambursului (comisionul curierului).",
       days: "Termen estimat, în zile (opțional)",
       save: "Salvează zona",
       saving: "Se salvează…",

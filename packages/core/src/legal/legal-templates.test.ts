@@ -105,6 +105,15 @@ describe("platforma SOL, închisă la 20 iulie 2025", () => {
   });
 });
 
+describe("garanția legală în Termeni (OUG 34/2014 art. 6 alin. (1) lit. l și l^2)", () => {
+  it("spune durata minimă, trimite la notificare și pomenește conținutul digital", () => {
+    const { html } = full("terms");
+    expect(html).toContain("minimum doi ani");
+    expect(html).toContain('href="/garantie-legala"');
+    expect(html).toContain("Conținutul digital și serviciile digitale beneficiază");
+  });
+});
+
 describe("datele din setări ajung în text", () => {
   it("firma, contactul, termenele și limitele", () => {
     const { html } = full("terms");

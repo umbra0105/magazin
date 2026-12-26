@@ -158,6 +158,12 @@ export const termsTemplate: LegalTemplate = {
     {
       title: "Garanția",
       blocks: [
+        {
+          p: "Bunurile au garanție legală de conformitate de minimum doi ani de la livrare. Notificarea Uniunii Europene despre drepturile tale: {{garantie}}.",
+        },
+        {
+          p: "Conținutul digital și serviciile digitale beneficiază și ele de garanția legală de conformitate.",
+        },
         { p: "[de completat: garanția legală și garanția comercială, de confirmat cu avocatul]" },
       ],
     },

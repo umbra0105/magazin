@@ -390,6 +390,7 @@ function ZoneFormDialog({
     name: "price" | "perExtraKg" | "freeAbove" | "codFee" | "includedKg",
     label: string,
     unit: string,
+    help?: string,
   ) => (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={`zone-${name}`}>
@@ -402,8 +403,15 @@ function ZoneFormDialog({
         inputMode="decimal"
         autoComplete="off"
         {...(errors[name] && { "aria-invalid": true as const })}
-        {...(describe(name) && { "aria-describedby": describe(name) })}
+        aria-describedby={
+          [help && `zone-${name}-help`, describe(name)].filter(Boolean).join(" ") || undefined
+        }
       />
+      {help ? (
+        <p id={`zone-${name}-help`} className="text-label text-ink-secondary">
+          {help}
+        </p>
+      ) : null}
       {errorFor(name)}
     </div>
   );
@@ -508,7 +516,7 @@ function ZoneFormDialog({
           {form.type === "weight" && amount("includedKg", m.includedKg, "kg")}
           {form.type === "weight" && amount("perExtraKg", m.perExtraKg, currency)}
           {amount("freeAbove", m.freeAbove, currency)}
-          {amount("codFee", m.codFee, currency)}
+          {amount("codFee", m.codFee, currency, m.codFeeHelp)}
           {text("days", m.days, { inputMode: "numeric", max: 3, className: "max-w-32" })}
         </div>
 

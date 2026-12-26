@@ -533,3 +533,33 @@ Răspuns:
 **19.8. Memoria locală a browserului pentru dedublarea comenzii.** Ca evenimentul «comandă plasată» să plece o singură dată, după acordul pentru cookie-uri analitice păstrăm în memoria locală a browserului (nu în cookie) numerele ultimelor 50 de comenzi trimise (cheia «ecom:ga4:purchases», fără date personale). Intră sub aceeași regulă de acord ca cookie-urile analitice? Trebuie menționată în politica de cookie-uri, la «Date păstrate în browser, în afara cookie-urilor»?
 
 Răspuns:
+
+## 20. Cerințele din 2026 (adăugată în mini-faza `cerinte-legale`)
+
+**20.1. Mărimea pictogramei SAL.** Ordinul ANPC 270/2026 cere o pictogramă de 250 × 50 px, iar fișierul oficial de pe anpc.ro («PICTOGRAMA SAL ONLINE», descărcat la 2026-12-26) are 201 × 50 px. Îl afișăm nemodificat, la mărimea lui, într-o zonă de 250 × 50 px. E suficient, sau există un alt fișier care trebuie folosit?
+
+Răspuns:
+
+**20.2. Notificarea despre garanție în emailul de confirmare.** Ghidul Comisiei spune că notificarea ar trebui inclusă și în emailul de confirmare. Acum punem în email o frază despre cei doi ani, o legătură spre notificarea de pe site și una spre «Your Europe». Trebuie imaginea în corpul emailului sau atașată?
+
+Răspuns:
+
+**20.3. Afișarea la clic.** Pe pagina de produs și în checkout se vede fraza «Drepturile tale privind garanția legală (minimum 2 ani)», iar notificarea apare la clic (una dintre variantele din ghidul Comisiei). E suficient de «vizibil»?
+
+Răspuns:
+
+**20.4. Păstrarea declarațiilor de retragere.** Declarația (nume, email, numărul comenzii, produsele) se păstrează ca dovadă și rămâne și după ștergerea contului clientului. Cât timp trebuie păstrată și trebuie menționată separat în politica de confidențialitate?
+
+Răspuns:
+
+**20.5. Declarații care nu se potrivesc cu o comandă.** Înregistrăm orice declarație (comandă negăsită, email diferit, termen depășit, produs exceptat) și trimitem confirmarea de primire, fără să spunem public dacă există comanda. Formularea din email e potrivită? Trebuie răspuns separat când declarația nu produce efecte?
+
+Răspuns:
+
+**20.6. Adresa paginii ANPC.** Pagina legală a rămas la adresa `/anpc-sal-sol` (fixată în baza de date), deși nu mai pomenește platforma SOL. E o problemă?
+
+Răspuns:
+
+**20.7. Garanția legală în Termeni.** Ciorna spune acum «minimum doi ani de la livrare» pentru bunuri și pomenește conținutul digital. Restul secțiunii (bunuri de ocazie, garanția comercială) rămâne de completat de tine.
+
+Răspuns:

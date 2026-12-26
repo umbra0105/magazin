@@ -78,6 +78,7 @@ export function DigitalProductSection({ digital }: { digital: StorefrontDigitalD
       ) : null}
       <p className="text-sm text-ink-secondary">{m.accountNote}</p>
       <p className="text-sm text-ink-secondary">{m.codNote}</p>
+      <p className="text-sm text-ink-secondary">{m.legalGuarantee}</p>
     </div>
   );
 }

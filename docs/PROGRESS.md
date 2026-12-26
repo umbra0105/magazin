@@ -1,5 +1,17 @@
 # Jurnal de progres
 
+## 2026-12-26 · Sesiunea 80 · Mini-faza `cerinte-legale` (mod B, ramura `faza-cerinte-legale`)
+
+**Făcut:** funcția de retragere din contract fără cont (`/retragere`, declarația în «Comenzi» → «Declarații de retragere», emailuri, export de cont); pictograma SAL oficială și legătura ANPC, SOL scos; notificarea armonizată despre garanția legală (produs, checkout, ofertă, `/garantie-legala`, emailul de confirmare); auditul OUG 18/2026 în `docs/AUDIT-OUG18-2026.md`, cu două completări mici (nota la taxa de ramburs, garanția legală în ciorna Termenilor și la produsele digitale).
+
+**Diferențe față de prompt și de textele oficiale:** fișierul SAL oficial are 201 × 50 px, nu 250 × 50 (afișat nemodificat într-o zonă de 250 × 50); regulamentul (UE) 2025/1960 nu s-a putut deschide pe EUR-Lex, așa că afișarea urmează ghidul practic al Comisiei; în emailul de confirmare notificarea e prin legături, nu ca imagine; pagina ANPC rămâne la adresa `/anpc-sal-sol`. Întrebările sunt în `INTREBARI-AVOCAT.md` §20.
+
+**Fără `db:backup`:** citește baza `ecom`, iar promptul interzice comenzile către ea.
+
+**De regenerat și republicat de utilizator (după avocat):** Termeni și condiții, Politica de retur, ANPC și SAL. Versiunile publicate nu se suprascriu.
+
+**De unde reiau:** verificarea utilizatorului (`VERIFICARI.md`), linia din `AUTONOM-APROBARI.md`, poarta și pachetul reconstruit.
+
 ## 2026-12-26 · Sesiunea 79 · Mini-faza `reparatii-2` (mod A, ramura `faza-reparatii-2`)
 
 **Deciziile utilizatorului (2026-12-26):** se repară cele două probleme rămase din verificarea completă; `kit-1` e abandonat (nimic din `faza-kit-1` nu se îmbină), iar în locul kiturilor vin «temele de aspect»; «am verificat, continuă» și «CI e verde» sunt date dinainte; verificarea manuală e pe serverul real; fără dependențe, migrații, butoane sau ecrane noi.

@@ -7,6 +7,7 @@ import {
   type LegalKind,
   storeMoneyText,
 } from "@ecom/shared";
+import { GUARANTEE_PATH } from "@ecom/shared/legal";
 import { cookiePurposesRo, legalTitlesRo } from "@ecom/shared/legal-texts-ro";
 import type { LegalFacts } from "../facts";
 
@@ -187,6 +188,7 @@ const WITHDRAWAL_LINK = { href: "/retragere", label: "Retrageți-vă din contrac
 function marker(token: string, facts: LegalFacts, used: Record<string, string>): string {
   const [kind, argument] = token.split(":") as [string, string | undefined];
   if (token === "retragere") return link(WITHDRAWAL_LINK.href, WITHDRAWAL_LINK.label);
+  if (token === "garantie") return link(GUARANTEE_PATH, "Garanția legală");
   if (kind === "pagina" && argument) {
     const page = argument as LegalKind;
     return link(legalPath(page), legalTitlesRo[page]);
