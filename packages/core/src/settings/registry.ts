@@ -10,6 +10,7 @@ import {
 import { z } from "zod";
 import { brandingConfigSchema } from "../branding/tokens";
 import { KIT_IDS, KIT_TEXT_IDS } from "../kits/ids";
+import { kitPagesSchema, kitSiteSchema, standardSiteSchema } from "../kits/state-schema";
 import { INSTALL_STEPS } from "../install/steps";
 import { normalizeHostname } from "../media/host";
 import { isValidCalendarDate } from "../inventory/workdays";
@@ -844,6 +845,17 @@ export const settingGroups = {
     previous: z.union([z.literal(false), brandingConfigSchema]).default(false),
   },
   /**
+   * Chei de SISTEM ale kitului de aspect: cele două «fețe» ale magazinului (standard și kit) și paginile create de kit. Le
+   * scrie doar serviciul kitului; nu le citește nicio pagină a vitrinei.
+   */
+  kitState: {
+    /** Pagina de start și meniurile de dinainte de kit (`false` = nimic păstrat). */
+    before: z.union([z.literal(false), standardSiteSchema]).default(false),
+    /** Magazinul cu kit, cum era la revenirea la aspectul standard (`false` = nimic păstrat). */
+    saved: z.union([z.literal(false), kitSiteSchema]).default(false),
+    pages: kitPagesSchema.default([]),
+  },
+  /**
    * Chei de SISTEM ale asistentului de instalare (Faza 18c): le scrie doar modulul `install`. Nu apar în ecrane, nu se pot
    * scrie prin `AdminWrites` (nici cu `settings.write`) și nu se seamănă: rândul lipsă înseamnă «nimic făcut».
    */
@@ -995,7 +1007,7 @@ export const SECURITY_WRITE_MAX: Partial<Record<string, number>> = {
 
 /** Cheie de sistem (scrisă doar de instalator sau de checklist): nu se editează din Setări și nu primește rând din seed. */
 export function isSystemSettingKey(key: string): boolean {
-  return key.startsWith("install.") || key.startsWith("onboarding.") || key.startsWith("system.");
+  return ["install.", "onboarding.", "system.", "kitState."].some((group) => key.startsWith(group));
 }
 
 /** Cheia e una de securitate? (și una inexistentă dintr-un grup de securitate: mai întâi permisiunea). */

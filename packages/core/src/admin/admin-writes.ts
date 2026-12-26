@@ -209,7 +209,27 @@ export function createAdminWrites(deps: AdminWriteDeps) {
     },
   );
 
-  return { updateSetting, setFeatureFlag, saveBranding, saveIntegration };
+  /**
+   * Starea kitului de aspect (`kitState.*`): conține textele paginilor, deci în jurnal intră doar că s-a scris, nu ce.
+   * Permisiunile le verifică serviciul kitului.
+   */
+  const saveKitState = async (
+    key: "kitState.before" | "kitState.saved" | "kitState.pages",
+    value: unknown,
+    actor: AuditActor,
+  ): Promise<void> => {
+    await settings.set(key, value);
+    await audit.record({
+      actorId: actor.id,
+      actorLabel: actor.label,
+      action: "settings.update",
+      entity: "setting",
+      entityId: key,
+      after: { stored: value !== false },
+    });
+  };
+
+  return { updateSetting, setFeatureFlag, saveBranding, saveIntegration, saveKitState };
 }
 
 export type AdminWrites = ReturnType<typeof createAdminWrites>;

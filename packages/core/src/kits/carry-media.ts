@@ -42,12 +42,9 @@ interface Section {
   hidden?: boolean | undefined;
 }
 
-export function carryMedia<T extends Section>(
-  previous: readonly Section[],
-  next: readonly T[],
-): T[] {
+function pair<T extends Section, P extends Section>(previous: readonly P[], next: readonly T[]) {
   const free = [...previous];
-  return next.map((block) => {
+  const sections = next.map((block) => {
     const at = free.findIndex((other) => other.type === block.type);
     if (at < 0) return block;
     const [old] = free.splice(at, 1);
@@ -57,4 +54,26 @@ export function carryMedia<T extends Section>(
       ...(old!.hidden && { hidden: true as const }),
     } as T;
   });
+  return { sections, own: free };
+}
+
+export function carryMedia<T extends Section>(
+  previous: readonly Section[],
+  next: readonly T[],
+): T[] {
+  return pair(previous, next).sections;
+}
+
+/**
+ * Ca `carryMedia`, dar secțiunile fără pereche (adăugate de proprietar, deci nescrise de kit) rămân și ele, înaintea
+ * formularului de la final.
+ */
+export function replaceKitSections<T extends Section>(
+  previous: readonly T[],
+  next: readonly T[],
+): T[] {
+  const { sections, own } = pair(previous, next);
+  const form = sections.map((block) => block.type).lastIndexOf("quoteForm");
+  const at = form < 0 ? sections.length : form;
+  return [...sections.slice(0, at), ...own, ...sections.slice(at)];
 }

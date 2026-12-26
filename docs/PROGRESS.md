@@ -1,5 +1,12 @@
 # Jurnal de progres
 
+## 2026-12-26 · Mini-faza `kit-1` ABANDONATĂ de utilizator
+
+Utilizatorul a renunțat la `kit-1`: PR #90 închis fără îmbinare, ramura `faza-kit-1` păstrată. Nu se reia și nu se îmbină decât la cererea
+lui. Ultimul commit al ramurii este NETERMINAT și NEVERIFICAT: «Schimbă textele de pornire» și revenirea completă la standard există doar în
+`packages/core` (fără interfață, fără E2E; ultima rulare citită a testelor kitului: 20 din 21, iar corecția testului picat nu a fost
+reconfirmată).
+
 ## 2026-12-26 · Sesiunea 79 · Mini-faza `kit-1` (mod A, ramura `faza-kit-1`)
 
 **Deciziile utilizatorului (2026-12-25):** un singur kit de aspect, ales la `/install` și din «Aspect»; telefonul e ținta principală; aspectul și textele de pornire sunt alegeri separate («Neutre» / «Piscine și saune»); nimic specific unei firme; fără dependențe și fără migrații; poarta doar după «am verificat, continuă» și «CI e verde».
