@@ -959,6 +959,17 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] `kit-1` abandonat și «teme de aspect» consemnate; pașii în `docs/VERIFICARI.md`
 - [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #91, îmbinat la `0089fe84`, CI verde pe `main`)_
 
+## Mini-fază `cerinte-legale` (modul B, ramura `faza-cerinte-legale`; cerută de utilizator la 2026-12-26)
+> Cerințele pentru magazinele online din 2026, înaintea testului public de 30 de zile (cel târziu 2 ianuarie 2027). Se îmbină numai după verificarea utilizatorului și linia din `docs/AUTONOM-APROBARI.md`.
+
+- [x] `cerinte-legale` → «B» în `PHASE_MODES` (cu test), această secțiune, lista modului B din `docs/20` §3
+- [ ] Pasul 0: textele oficiale confirmate la sursă (OUG 18/2026, Regulamentul (UE) 2025/1960, Ordinele ANPC 270/2026 și 505/2026)
+- [ ] A. Funcția de retragere din contract: legătură pe toată vitrina, fără cont, confirmare separată, email cu data și ora, declarația în admin
+- [ ] B. ANPC: pictograma SAL oficială, fără SOL, legătura spre anpc.ro
+- [ ] C. Notificarea armonizată despre garanția legală
+- [ ] D. Auditul celorlalte cerințe din OUG 18/2026
+- [ ] `verify:full`, PR draft, CI, poartă după aprobare, pachetul reconstruit din `main`
+
 ## Între Faza 21 și VPS
 
 - [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.
