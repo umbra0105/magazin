@@ -133,8 +133,12 @@ function inspectControls(page: Page) {
       `${el.tagName.toLowerCase()}[${el.getAttribute("name") ?? el.getAttribute("type") ?? ""}] ${(el.textContent ?? "").trim().slice(0, 30)}`;
     const opacity = (el: Element | null): number =>
       el ? Number(getComputedStyle(el).opacity) * opacity(el.parentElement) : 1;
+    // un buton `popovertarget` îl execută browserul, fără scripturi (dovedit în «garantie-legala»): nu are ce aștepta
     const controls = Array.from(document.querySelectorAll<HTMLElement>(selector)).filter(
-      (el) => el.checkVisibility() && !el.closest("header, [data-consent-settings]"),
+      (el) =>
+        el.checkVisibility() &&
+        !el.closest("header, [data-consent-settings]") &&
+        !el.matches("button[popovertarget]"),
     );
     return {
       enabled: controls.filter((el) => !el.matches(":disabled")).map(name),

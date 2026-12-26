@@ -2,6 +2,7 @@ import { getDb } from "@ecom/db";
 import { DomainError, ForbiddenError, UnauthenticatedError } from "@ecom/shared";
 import { afterAll, describe, expect, it } from "vitest";
 import { AuditService } from "../audit/audit-service";
+import { LEGAL_TEMPLATES } from "./templates";
 import { createPrismaFeatureFlagStore, FeatureFlagService } from "../features";
 import { createPrismaSettingsStore } from "../settings/prisma-store";
 import { SettingsService } from "../settings/settings-service";
@@ -61,7 +62,7 @@ describe("generarea unei ciorne", () => {
         status: "draft",
         versionNumber: 1,
         reviewedAt: null,
-        generatedFromTemplate: 1,
+        generatedFromTemplate: LEGAL_TEMPLATES.terms.version,
       });
       expect(read.contentHtml).toContain("Santinelă Comerț");
       expect(read.generatorNotes.join(" ")).toContain("nerevizuit juridic");

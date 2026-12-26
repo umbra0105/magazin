@@ -65,6 +65,14 @@ async function expectWholeNotice(page: Page) {
   expect(await region.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 }
 
+// fereastra e nativă (`popover`): butonul nu așteaptă scripturile paginii, de aceea «forms-activation» îl lasă activ
+test("fraza deschide notificarea și fără scripturile paginii", async ({ page }) => {
+  await page.route(/\.js(\?.*)?$/, (route) => route.abort());
+  await page.goto(`/produs/${physical.slug}`);
+  await page.locator("[data-guarantee-notice]").getByRole("button", { name: SUMMARY }).click();
+  await expectReadableNotice(page);
+});
+
 test("produs fizic, la 360 px: fraza e la vedere, notificarea apare la clic și se poate citi", async ({
   page,
 }) => {
