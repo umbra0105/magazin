@@ -1,4 +1,4 @@
-import type { BlockType } from "@ecom/core";
+import { blockAnchors, type BlockType } from "@ecom/core";
 import type { BlockContext } from "@/components/blocks/block-context";
 import { getPublishedSlugs, type PageView } from "@/lib/cms";
 import { getSettings } from "@/lib/services";
@@ -32,6 +32,9 @@ export async function blockPageContext(
   };
   if (!page.blocks.some((block) => SHOWCASE.has(block.type))) return context;
   context.publishedSlugs = await getPublishedSlugs();
+  // pe pagina de start (și în previzualizarea ciornei) contează secțiunile ei, pe celelalte cele publicate
+  const sections = page.slug === null ? blockAnchors(page.blocks).values() : chrome.kit?.anchors;
+  if (sections) context.sections = new Set(sections);
   if (page.blocks.some((block) => block.type === "quoteForm")) {
     const settings = getSettings();
     const [general, company, contact] = await Promise.all([

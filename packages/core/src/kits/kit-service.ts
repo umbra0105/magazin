@@ -11,6 +11,7 @@ import { parseInput } from "../cms/page-support";
 import type { Db } from "../db-tx";
 import { assertCan, type PermissionSubject } from "../rbac/can";
 import type { SettingsService } from "../settings/settings-service";
+import { carryMedia } from "./carry-media";
 import { KIT_IDS, KIT_TEXT_IDS, type KitId } from "./ids";
 import { KIT_TEXTS, findKit, findKitTexts, homeBlocksOf, pageBlocksOf } from "./registry";
 import type { Kit, KitTexts } from "./types";
@@ -25,6 +26,8 @@ import type { Kit, KitTexts } from "./types";
 export const applyKitSchema = z.strictObject({
   kitId: z.enum(KIT_IDS, { error: "Alege un aspect din listă." }),
   textsId: z.enum(KIT_TEXT_IDS, { error: "Alege textele de pornire." }),
+  /** Scrie pe pagina de start secțiunile și textele kitului (fotografiile din secțiunile de același fel rămân). */
+  rewriteHome: z.boolean(),
   /** Publică imediat pagina de start a kitului (înlocuiește ce văd vizitatorii). */
   publishHome: z.boolean(),
   /** Înlocuiește meniurile deja completate. */
@@ -71,12 +74,15 @@ export class KitService {
 
   async apply(subject: PermissionSubject | null, input: unknown): Promise<KitApplyResult> {
     assertKitWrite(subject);
-    const { kitId, textsId, publishHome, replaceMenu } = parseInput(applyKitSchema, input);
+    const parsed = parseInput(applyKitSchema, input);
+    const { kitId, textsId, rewriteHome, replaceMenu } = parsed;
+    // fără rescriere nu e nimic de publicat: ciorna proprietarului nu se publică de aici
+    const publishHome = rewriteHome && parsed.publishHome;
     const kit = findKit(kitId)!;
     const texts = findKitTexts(textsId)!;
 
     const pages = await this.createPages(subject, texts);
-    await this.writeHome(subject, kit, texts, publishHome);
+    if (rewriteHome) await this.writeHome(subject, kit, texts, publishHome);
     const menuReplaced = await this.writeMenus(subject, texts, replaceMenu);
     await this.activate(subject, kit, texts);
 
@@ -111,6 +117,7 @@ export class KitService {
       this.actor(subject),
     );
     await this.setting(subject, "kit.active", "");
+    await this.setting(subject, "kit.textsId", "");
     await this.setting(subject, "kit.previous", false);
     await this.record(subject, "kit.deactivate", { kitId: active });
   }
@@ -152,7 +159,7 @@ export class KitService {
       seoTitle: texts.home.seoTitle,
       seoDescription: texts.home.seoDescription,
       noindex: current.noindex,
-      blocks: homeBlocksOf(kit, texts),
+      blocks: carryMedia(current.blocks, homeBlocksOf(kit, texts)),
     });
     if (publish) await this.deps.pages.publish(subject, id);
   }
@@ -200,6 +207,7 @@ export class KitService {
       await this.deps.writes.saveBranding(kitTheme(kit, current), this.actor(subject));
     }
     await this.setting(subject, "kit.active", kit.id);
+    await this.setting(subject, "kit.textsId", texts.id);
     // titlul magazinului urmează setul de texte, dar unul scris de proprietar rămâne
     const title = await this.deps.settings.get("kit.shopTitle");
     const isStarting = KIT_TEXTS.some((other) => other.shopTitle === title);

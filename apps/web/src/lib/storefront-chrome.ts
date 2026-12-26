@@ -26,6 +26,7 @@ import {
 } from "@/components/storefront/announcement-slot";
 import { getActiveBanner } from "./banners";
 import { defaultMenus, getHomePage, getStorefrontMenus, type StorefrontMenus } from "./cms";
+import { sectionHref } from "./section-links";
 import { getPublishedLegalLinks } from "./legal-public";
 import { getStorage } from "./media";
 import {
@@ -56,6 +57,8 @@ export interface KitChrome {
   shopDescription: string;
   /** Formularul de ofertă de pe pagina de start, sau pagina de contact. */
   quoteHref: string;
+  /** Secțiunile paginii de start publicate spre care se poate trimite («/#nume»). */
+  anchors: string[];
 }
 
 export interface StorefrontChrome {
@@ -100,7 +103,7 @@ type ChromeBase = Omit<
   "kit" | "menus" | "cookiePolicyHref" | "privacyPolicyHref" | "thirdPartyScripts" | "analytics"
 >;
 /** Ce se citește și se ține în cache; adresa formularului se află din pagina de start. */
-type ChromeRead = ChromeBase & { kit?: Omit<KitChrome, "quoteHref"> | null };
+type ChromeRead = ChromeBase & { kit?: Omit<KitChrome, "quoteHref" | "anchors"> | null };
 
 const defaults = (): ChromeRead => ({
   storeName: settingGroups.general.storeName.parse(undefined),
@@ -131,11 +134,17 @@ export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
     loadThirdPartyScripts(),
     loadAnalytics(),
   ]);
+  const home = kit ? await homeSections() : null;
   return {
     ...base,
-    kit: kit ? { ...kit, quoteHref: await quoteHref() } : null,
+    kit: kit && home ? { ...kit, ...home } : null,
     announcement: chromeAnnouncement(base.announcement, banner),
-    menus: { ...menus, "footer-legal": withLegalLinks(menus["footer-legal"], legalPages) },
+    menus: {
+      ...menus,
+      // meniul nu trimite spre o secțiune ascunsă sau fără conținut
+      ...(home && { "header-extra": sectionLinks(menus["header-extra"], new Set(home.anchors)) }),
+      "footer-legal": withLegalLinks(menus["footer-legal"], legalPages),
+    },
     cookiePolicyHref: publishedLegalHref(legalPages, "cookies"),
     privacyPolicyHref: publishedLegalHref(legalPages, "privacy"),
     thirdPartyScripts: [...scripts, ...analytics.scripts],
@@ -143,13 +152,20 @@ export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
   };
 }
 
-/** Ancora formularului de ofertă de pe pagina de start publicată; fără formular, pagina de contact. */
-async function quoteHref(): Promise<string> {
+/** Secțiunile paginii de start publicate și unde duce «Cere o ofertă»: formularul de acolo, altfel pagina de contact. */
+async function homeSections(): Promise<Pick<KitChrome, "quoteHref" | "anchors">> {
   const { blocks } = await getHomePage();
-  const shown = blocks.filter((block) => block.hidden !== true);
-  const form = shown.find((block) => block.type === "quoteForm");
-  const anchor = form ? blockAnchors(shown).get(form.id) : undefined;
-  return anchor ? `/#${anchor}` : "/contact";
+  const names = blockAnchors(blocks);
+  const form = blocks.find((block) => block.type === "quoteForm" && block.hidden !== true);
+  const anchor = form ? names.get(form.id) : undefined;
+  return { quoteHref: anchor ? `/#${anchor}` : "/contact", anchors: [...names.values()] };
+}
+
+function sectionLinks<T extends { href: string }>(items: T[], anchors: ReadonlySet<string>): T[] {
+  return items.flatMap((item) => {
+    const href = sectionHref(item.href, anchors);
+    return href === null ? [] : [{ ...item, href }];
+  });
 }
 
 /** Cadrul cu valorile implicite din registru, fără bază de date. */

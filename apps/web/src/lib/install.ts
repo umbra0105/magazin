@@ -100,6 +100,7 @@ export function getInstallWizard(): InstallWizard {
         if (choice) {
           await getKitService().apply(subject, {
             ...choice,
+            rewriteHome: true,
             publishHome: true,
             replaceMenu: true,
           });

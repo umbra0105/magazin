@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import type { KitTextsId } from "@ecom/core";
 import { Button, Dialog, Input, Label, Section, Textarea } from "@ecom/ui";
 import {
@@ -23,14 +23,24 @@ export interface KitPanelValues {
 export interface KitPanelProps {
   kit: { id: string; name: string; description: string };
   active: boolean;
-  texts: { id: KitTextsId; name: string; description: string; pages: string[] }[];
+  texts: {
+    id: KitTextsId;
+    name: string;
+    description: string;
+    pages: string[];
+    shopTitle: string;
+  }[];
+  /** Textele aplicate ultima dată; preselectate. */
+  activeTextsId: KitTextsId | "";
   values: KitPanelValues;
 }
 
 /** Alegerea aspectului (kitului), separat de textele de pornire, cu confirmare înainte de orice scriere. */
-export function KitPanel({ kit, active, texts, values }: KitPanelProps) {
+export function KitPanel({ kit, active, texts, activeTextsId, values }: KitPanelProps) {
   const router = useRouter();
-  const [textsId, setTextsId] = useState<KitTextsId>(texts[0]!.id);
+  const [textsId, setTextsId] = useState<KitTextsId>(activeTextsId || texts[0]!.id);
+  // la prima aplicare pagina de start primește secțiunile kitului; la «Aplică din nou» rămâne a proprietarului
+  const [rewriteHome, setRewriteHome] = useState(!active);
   const [publishHome, setPublishHome] = useState(false);
   const [replaceMenu, setReplaceMenu] = useState(false);
   const [dialog, setDialog] = useState<"apply" | "off" | null>(null);
@@ -39,6 +49,17 @@ export function KitPanel({ kit, active, texts, values }: KitPanelProps) {
   const [problem, setProblem] = useState("");
   const [pending, start] = useTransition();
   const chosen = texts.find((entry) => entry.id === textsId)!;
+  // o aplicare poate schimba textele (titlul magazinului): formularul arată ce e salvat, nu ce era la deschidere
+  const { serviceArea, quoteLabel, shopTitle, shopDescription } = values;
+  useEffect(
+    () => setForm({ serviceArea, quoteLabel, shopTitle, shopDescription }),
+    [serviceArea, quoteLabel, shopTitle, shopDescription],
+  );
+  // titlul paginii «Magazin» urmează setul de texte, dacă nu l-a scris proprietarul
+  const shopTitleChanges =
+    values.shopTitle !== chosen.shopTitle &&
+    values.shopTitle !== "" &&
+    texts.some((entry) => entry.shopTitle === values.shopTitle);
 
   const run = (work: () => Promise<string | null>) => {
     setDialog(null);
@@ -58,9 +79,17 @@ export function KitPanel({ kit, active, texts, values }: KitPanelProps) {
 
   const apply = () =>
     run(async () => {
-      const response = await applyKit({ kitId: kit.id, textsId, publishHome, replaceMenu });
+      const response = await applyKit({
+        kitId: kit.id,
+        textsId,
+        rewriteHome,
+        publishHome: rewriteHome && publishHome,
+        replaceMenu,
+      });
       if (!response.ok) return null;
       const { pagesCreated, pagesSkipped, menuReplaced, homePublished } = response.result;
+      // de acum pagina de start e a proprietarului: o nouă rescriere se bifează din nou
+      setRewriteHome(false);
       return m.applied(pagesCreated.length, pagesSkipped.length, menuReplaced, homePublished);
     });
   const off = () => run(async () => ((await deactivateKit({})).ok ? m.deactivated : null));
@@ -118,7 +147,17 @@ export function KitPanel({ kit, active, texts, values }: KitPanelProps) {
           <input
             type="checkbox"
             className="size-4"
-            checked={publishHome}
+            checked={rewriteHome}
+            onChange={(event) => setRewriteHome(event.target.checked)}
+          />
+          <span>{m.rewriteHome}</span>
+        </label>
+        <label className="flex min-h-11 items-center gap-2">
+          <input
+            type="checkbox"
+            className="size-4"
+            disabled={!rewriteHome}
+            checked={rewriteHome && publishHome}
             onChange={(event) => setPublishHome(event.target.checked)}
           />
           <span>{m.publishHome}</span>
@@ -188,9 +227,16 @@ export function KitPanel({ kit, active, texts, values }: KitPanelProps) {
       >
         <ul className="mb-4 flex list-disc flex-col gap-1 pl-5 text-body" data-kit-changes>
           <li>{m.changes.look}</li>
-          <li>{publishHome ? m.changes.homePublished : m.changes.homeDraft}</li>
+          <li>
+            {!rewriteHome
+              ? m.changes.homeKept
+              : publishHome
+                ? m.changes.homePublished
+                : m.changes.homeDraft}
+          </li>
           <li>{m.changes.pages(chosen.pages.join(", "))}</li>
           <li>{replaceMenu ? m.changes.menuReplaced : m.changes.menuKept}</li>
+          {shopTitleChanges ? <li>{m.changes.shopTitle(chosen.shopTitle)}</li> : null}
           <li>{m.changes.unsaved}</li>
         </ul>
         <div className="flex justify-end gap-2">

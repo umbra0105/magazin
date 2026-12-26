@@ -55,6 +55,8 @@ sesiunea fazei din `docs/PROGRESS.md`).
 | 8 | «Setări» → «Aspect»: schimbă o culoare din «Culorile kitului» și salvează, apoi «Revino la culorile kitului» și salvează. Rezultat: magazinul urmează fiecare salvare. | Dacă ai timp | de verificat în luna de probă |
 | 9 | Pe un produs, pe telefon: «Adaugă în coș». Rezultat: bara de cumpărare rămâne jos, cifra apare pe coș. | Dacă ai timp | de verificat în luna de probă |
 | 10 | «Revino la aspectul standard». Rezultat: antetul, subsolul și culorile de dinainte; paginile și secțiunile create rămân. | Esențial | de verificat în luna de probă |
+| 11 | «Setări» → «Aspect» → «Aplică din nou», fără să bifezi «Rescrie pagina de start», apoi «Aplică». Rezultat: pagina de start rămâne cu textele și fotografiile tale. | Esențial | de verificat în luna de probă |
+| 12 | În formularul de ofertă scrie «abc» la telefon. Rezultat: cere un număr valid; după un număr corect, confirmarea apare pe ecran. | Dacă ai timp | de verificat în luna de probă |
 
 ## Mini-faza `ghid-instalare` — Un începător poate instala magazinul
 

@@ -101,6 +101,11 @@ html [data-kit] :is(a, button).rounded-full:not(.bg-action):is(:hover, :active) 
   color: var(--sc-hover);
 }
 
+/* câmpul greșit adus în vedere nu ajunge sub antetul lipit */
+[data-kit] :is(input, textarea, select) {
+  scroll-margin-top: calc(var(--sf-header-h) + 2rem);
+}
+
 /* subsolul */
 [data-kit] [data-kit-footer] {
   background: var(--kit-footer, var(--card));

@@ -826,6 +826,8 @@ export const settingGroups = {
    */
   kit: {
     active: z.enum(["", ...KIT_IDS]).default(""),
+    /** Setul de texte aplicat ultima dată (preselectat la «Aplică din nou»). */
+    textsId: z.enum(["", ...KIT_TEXT_IDS]).default(""),
     /** Zona de lucru, în subsol (de exemplu județele în care se lucrează); gol = nu apare. */
     serviceArea: z
       .string()

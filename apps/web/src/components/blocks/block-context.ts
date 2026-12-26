@@ -13,6 +13,8 @@ export interface BlockContext {
   /** Cu un kit de aspect activ (schimbă așezarea unor blocuri). */
   kit?: boolean;
   publishedSlugs?: ReadonlySet<string>;
+  /** Secțiunile paginii de start spre care se poate trimite; lipsă = nu se cunosc. */
+  sections?: ReadonlySet<string>;
   /** Textul de informare al formularului de ofertă; fără el, formularul nu se arată. */
   offer?: { consentText: string; privacyHref: string | null };
 }

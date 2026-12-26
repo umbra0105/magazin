@@ -105,11 +105,14 @@ async function applyKit(page: Page, texts: "Piscine și saune" | "Neutre") {
   await page.goto("/admin/setari/aspect");
   const panel = page.locator("[data-kit-panel]");
   await panel.getByRole("radio", { name: new RegExp(`^${texts}`) }).check();
+  // la «Aplică din nou» rescrierea paginii de start nu e bifată
+  await panel.getByRole("checkbox", { name: /Rescrie pagina de start/ }).check();
   await panel.getByRole("checkbox", { name: /Publică imediat/ }).check();
   await panel.getByRole("checkbox", { name: /Înlocuiește meniurile/ }).check();
   await panel.getByRole("button", { name: /^Aplică/ }).click();
   const dialog = page.locator('[data-surface="admin"] dialog[open]');
-  await expect(dialog.locator("[data-kit-changes] li")).toHaveCount(5);
+  // la schimbarea setului de texte se anunță și titlul paginii «Magazin»
+  await expect(dialog.locator("[data-kit-changes] li")).toHaveCount(texts === "Neutre" ? 6 : 5);
   await dialog.getByRole("button", { name: "Aplică", exact: true }).click();
   await expect(panel.getByRole("status")).toContainText("Kitul a fost aplicat.");
 }
@@ -237,6 +240,11 @@ test("formularul de ofertă cere telefonul și trimite cererea", async ({ page }
   await form.scrollIntoViewIfNeeded();
   await form.getByRole("button", { name: "Trimite cererea" }).click();
   await expect(form.getByText("Scrie numărul de telefon.")).toBeVisible();
+  // focusul ajunge pe primul câmp greșit; abia apoi se scrie în altul
+  await expect(form.getByLabel("Numele tău")).toBeFocused();
+  await form.getByLabel("Telefon").fill("abc");
+  await form.getByRole("button", { name: "Trimite cererea" }).click();
+  await expect(form.getByText(/Scrie un număr de telefon valid/)).toBeVisible();
   await form.getByLabel("Numele tău").fill("Client de Probă");
   await form.getByLabel("Telefon").fill("0700 111 222");
   await form.getByLabel("Email").fill(`client-${tag}@example.test`);
@@ -245,7 +253,8 @@ test("formularul de ofertă cere telefonul și trimite cererea", async ({ page }
   // apărarea contra spamului refuză un formular completat prea repede (jetonul cere câteva secunde)
   await page.waitForTimeout(3500);
   await form.getByRole("button", { name: "Trimite cererea" }).click();
-  await expect(page.locator("[data-quote-sent]")).toBeVisible();
+  // confirmarea apare pe ecran, nu deasupra sau dedesubtul lui
+  await expect(page.locator("[data-quote-sent]")).toBeInViewport();
 });
 
 test("o secțiune ascunsă din editor nu se mai vede în magazin", async ({ page }) => {
@@ -261,6 +270,8 @@ test("o secțiune ascunsă din editor nu se mai vede în magazin", async ({ page
   await page.goto("/");
   await expect(page.locator('[data-block="featureBand"]')).toHaveCount(0);
   await expect(page.locator('[data-block="processSteps"]')).toHaveCount(1);
+  // meniul nu trimite spre secțiunea ascunsă
+  await expect(page.locator('[data-kit-header] a[href="/#special"]')).toHaveCount(0);
 });
 
 test("textele neutre și alte culori: nimic despre piscine, aspectul rămâne întreg", async ({

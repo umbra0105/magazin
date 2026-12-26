@@ -1,4 +1,5 @@
 import { ValidationError } from "@ecom/shared";
+import { isPhoneNumber } from "@ecom/shared/phone";
 import { z } from "zod";
 
 /** Regulile formularului de contact (Faza 16c): limitele câmpurilor, mesajele lor și numărarea linkurilor. */
@@ -43,6 +44,7 @@ const optional = (max: number) =>
     .transform((value) => value ?? null);
 
 const PHONE_REQUIRED = "Scrie numărul de telefon.";
+const PHONE_INVALID = "Scrie un număr de telefon valid, cu cel puțin 6 cifre.";
 
 const contactFields = z.strictObject({
   /** Formularul de ofertă cere și telefonul; restul regulilor sunt aceleași. */
@@ -62,8 +64,11 @@ const contactFields = z.strictObject({
 });
 
 export const contactInputSchema = contactFields.superRefine((value, context) => {
-  if (value.form === "offer" && value.phone === null) {
+  if (value.form !== "offer") return;
+  if (value.phone === null) {
     context.addIssue({ code: "custom", path: ["phone"], message: PHONE_REQUIRED });
+  } else if (!isPhoneNumber(value.phone)) {
+    context.addIssue({ code: "custom", path: ["phone"], message: PHONE_INVALID });
   }
 });
 

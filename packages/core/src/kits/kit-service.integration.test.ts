@@ -80,7 +80,13 @@ async function world(tx: TestTx): Promise<World> {
 const run = <T>(fn: (w: World) => Promise<T>) =>
   inRolledBackTransaction(db, async (tx) => fn(await world(tx)));
 
-const options = { kitId: KIT.id, textsId: TEXTS.id, publishHome: false, replaceMenu: false };
+const options = {
+  kitId: KIT.id,
+  textsId: TEXTS.id,
+  rewriteHome: true,
+  publishHome: false,
+  replaceMenu: false,
+};
 
 const pageBySlug = (w: World, slug: string) => w.tx.page.findUnique({ where: { slug } });
 const home = (w: World) => w.tx.page.findUniqueOrThrow({ where: { key: HOME_PAGE_KEY } });
@@ -203,6 +209,24 @@ describe("aplicarea", () => {
       await w.kits.apply(installer, { ...options, publishHome: true });
       expect((await pageBySlug(w, "saune"))?.authorId).toBeNull();
       expect((await home(w)).authorId).toBeNull();
+    });
+  });
+});
+
+describe("aplicarea din nou", () => {
+  it("fără acordul de a rescrie, pagina de start și textele proprietarului rămân neatinse", async () => {
+    await run(async (w) => {
+      await w.kits.apply(w.owner, { ...options, publishHome: true });
+      const before = await home(w);
+      const result = await w.kits.apply(w.owner, {
+        ...options,
+        textsId: "neutral",
+        rewriteHome: false,
+        publishHome: true,
+      });
+      expect(result.homePublished).toBe(false);
+      expect(await home(w)).toEqual(before);
+      expect(await w.settings.get("kit.textsId")).toBe("neutral");
     });
   });
 });

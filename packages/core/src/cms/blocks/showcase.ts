@@ -73,7 +73,7 @@ const service = z.strictObject({
   icon: choice(SERVICE_ICONS),
   /** Pictograma proprie, în locul celei din listă. */
   iconImage: mediaValue.default(null),
-  title: requiredText(60, TITLE_REQUIRED),
+  title: requiredText(60, "Scrie numele serviciului."),
   text: optionalText(300),
   image: mediaValue,
   href: linkValue,
@@ -139,7 +139,7 @@ const step = z.strictObject({
   drawing: choice(STEP_DRAWINGS),
   /** Desenul propriu, în locul celui din listă. */
   drawingImage: mediaValue.default(null),
-  title: requiredText(40, TITLE_REQUIRED),
+  title: requiredText(40, "Scrie numele etapei."),
   text: optionalText(160),
 });
 

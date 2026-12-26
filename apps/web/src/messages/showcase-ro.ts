@@ -28,6 +28,7 @@ export const showcaseRo = {
     errors: {
       name: "Scrie numele.",
       phone: "Scrie numărul de telefon.",
+      phoneInvalid: "Scrie un număr de telefon valid, cu cel puțin 6 cifre.",
       email: "Scrie o adresă de email validă.",
       message: "Scrie ce îți dorești.",
       consent: "Bifează acordul ca să putem primi cererea.",

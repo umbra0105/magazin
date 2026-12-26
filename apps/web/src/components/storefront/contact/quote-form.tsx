@@ -3,6 +3,7 @@
 import Link from "@/components/store-link";
 import { UntilActive } from "@/components/until-active";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { isPhoneNumber } from "@ecom/shared/phone";
 import { StoreButton } from "@ecom/ui";
 import { FIELD, Field, TEXTAREA } from "@/components/storefront/checkout/fields";
 import { getStoreMessages } from "@/messages/store";
@@ -42,6 +43,14 @@ export function QuoteForm({
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<"idle" | "sending" | "sent" | "limited" | "failed">("idle");
 
+  const sentRef = useRef<HTMLParagraphElement>(null);
+  // formularul dispare după trimitere: confirmarea se aduce pe ecran și primește focusul
+  useEffect(() => {
+    if (state !== "sent") return;
+    sentRef.current?.focus({ preventScroll: true });
+    sentRef.current?.scrollIntoView({ block: "center" });
+  }, [state]);
+
   const id = (name: string) => `${base}-${name}`;
   const ticket = () => (token.current ??= fetchToken().catch(() => ""));
 
@@ -78,6 +87,7 @@ export function QuoteForm({
     const found: Errors = {};
     if (!values.name) found.name = m.errors.name;
     if (!values.phone) found.phone = m.errors.phone;
+    else if (!isPhoneNumber(values.phone)) found.phone = m.errors.phoneInvalid;
     if (!EMAIL.test(values.email)) found.email = m.errors.email;
     if (!values.message) found.message = m.errors.message;
     if (data.get("consent") !== "on") found.consent = m.errors.consent;
@@ -112,6 +122,8 @@ export function QuoteForm({
   if (state === "sent") {
     return (
       <p
+        ref={sentRef}
+        tabIndex={-1}
         role="status"
         className="rounded-card bg-surface-page p-6 text-center font-medium"
         data-quote-sent

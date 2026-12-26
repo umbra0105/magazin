@@ -44,6 +44,7 @@ import {
   type BrandingForm,
   type ColorValues,
 } from "./appearance-form";
+import { savableImageUrl } from "./savable-image-url";
 import { AppearancePreview } from "./appearance-preview";
 
 const m = getMessages().admin.appearance;
@@ -823,7 +824,8 @@ async function uploadImage(file: File): Promise<string | null> {
       body: file,
     });
     const body = (await response.json()) as { url?: unknown };
-    return response.ok && typeof body.url === "string" ? body.url : null;
+    if (!response.ok || typeof body.url !== "string") return null;
+    return savableImageUrl(body.url, window.location.origin);
   } catch {
     return null;
   }

@@ -1,4 +1,5 @@
 import { isReservedPageSlug } from "@ecom/core";
+import { sectionHref } from "@/lib/section-links";
 import type { BlockContext } from "./block-context";
 import { blockButton } from "./block-text";
 
@@ -12,5 +13,6 @@ const PAGE_PATH = /^\/([a-z0-9-]+)(?:[?#].*)?$/;
 export function showcaseButton(label: string, href: string, context: BlockContext) {
   const slug = PAGE_PATH.exec(href)?.[1];
   if (slug && !isReservedPageSlug(slug) && context.publishedSlugs?.has(slug) !== true) return null;
-  return blockButton(label, href, context);
+  const target = sectionHref(href, context.sections);
+  return target === null ? null : blockButton(label, target, context);
 }

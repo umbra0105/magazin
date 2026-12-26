@@ -109,7 +109,9 @@ export default async function AppearancePage() {
                 name: texts.name,
                 description: texts.description,
                 pages: texts.pages.map((item) => item.title),
+                shopTitle: texts.shopTitle,
               }))}
+              activeTextsId={kit.textsId}
               values={{
                 serviceArea: kit.serviceArea,
                 quoteLabel: kit.quoteLabel,

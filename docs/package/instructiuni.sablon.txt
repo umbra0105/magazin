@@ -303,7 +303,9 @@ La pasul «Aspect» alegi:
   - «Standard»: magazin clasic, cu una dintre teme; sau
   - «Servicii + magazin»: pentru o firmă care oferă servicii și vinde și produse. Atunci alegi și textele de
     pornire: «Piscine și saune» sau «Neutre» (locuri de completat, pentru orice domeniu).
-Alegerea se poate schimba oricând din Setări > Aspect.
+Alegerea se poate schimba oricând din Setări > Aspect. «Aplică din nou» nu îți rescrie pagina de start decât
+dacă bifezi «Rescrie pagina de start»; atunci textele, serviciile, etapele și ordinea de acum se pierd. Fotografiile de sus, de la comparație, din
+galerie și din bandă rămân; la servicii și etape, doar cele cu același desen.
 
 LOGO, FOTOGRAFII ȘI TEXTE (după instalare, în administrare)
   - Logo și iconița din fila browserului: Setări > Aspect. Fără logo apare numele magazinului. Tot acolo schimbi

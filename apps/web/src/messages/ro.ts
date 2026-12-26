@@ -256,6 +256,7 @@ export const ro = {
         help: "Un kit schimbă cum arată magazinul: așezarea, culorile, literele, butoanele și secțiunile paginii de start. Textele de pornire se aleg separat și le poți rescrie oricând.",
         activeName: (name: string) => `${name} (activ)`,
         texts: "Texte de pornire",
+        rewriteHome: "Rescrie pagina de start cu secțiunile și textele de pornire",
         publishHome: "Publică imediat pagina de start a kitului (înlocuiește ce văd vizitatorii)",
         replaceMenu: "Înlocuiește meniurile pe care le-am completat deja",
         apply: "Aplică kitul",
@@ -266,9 +267,14 @@ export const ro = {
         changes: {
           look: "Culorile, literele, butoanele, antetul și subsolul se schimbă imediat. Logo-ul și faviconul rămân.",
           homePublished:
-            "Pagina de start primește secțiunile kitului și se publică imediat: vizitatorii o văd pe cea nouă.",
+            "Pagina de start primește secțiunile și textele kitului și se publică imediat. Textele, serviciile, etapele și ordinea de acum se pierd și nu se pot aduce înapoi. Fotografiile de sus, de la comparație, din galerie și din bandă rămân; la servicii și etape, doar cele cu același desen. Toate fișierele rămân în Media.",
           homeDraft:
-            "Pagina de start primește secțiunile kitului ca ciornă (ciorna de acum se înlocuiește). Vizitatorii văd pagina de acum până o publici.",
+            "Pagina de start primește secțiunile și textele kitului ca ciornă: ciorna de acum, cu textele și ordinea ei, se pierde. Fotografiile de sus, de la comparație, din galerie și din bandă rămân; la servicii și etape, doar cele cu același desen. Toate fișierele rămân în Media. Vizitatorii văd pagina de acum până o publici.",
+          homeKept: "Pagina de start rămâne exact cum e, cu textele și fotografiile tale.",
+          shopTitle: (title: string) =>
+            title
+              ? `Titlul paginii «Magazin» se schimbă imediat în «${title}».`
+              : "Titlul paginii «Magazin» revine imediat la cel implicit («Toate produsele»).",
           pages: (titles: string) =>
             `Se creează ca ciorne paginile: ${titles}. O pagină care există deja la aceeași adresă rămâne cum e.`,
           menuReplaced: "Meniul de sus și legăturile din subsol se înlocuiesc cu cele ale kitului.",
