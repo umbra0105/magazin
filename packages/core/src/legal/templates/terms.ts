@@ -3,7 +3,7 @@ import { activeNotes, commonNotes } from "./notes";
 
 /** Termeni și condiții: ciorna. Faptele despre magazin vin din marcaje; restul rămâne «de completat». */
 export const termsTemplate: LegalTemplate = {
-  version: 1,
+  version: 2,
   notes: (facts) => [
     ...commonNotes(facts),
     ...activeNotes(facts),
@@ -118,6 +118,9 @@ export const termsTemplate: LegalTemplate = {
       blocks: [
         {
           p: "Termenul de retragere este de {{zileRetragere}} de la primirea produselor. Condițiile sunt în {{pagina:returns}}.",
+        },
+        {
+          p: "Te poți retrage din contract și online, fără cont: {{retragere}}. Legătura e pe fiecare pagină a magazinului; primești pe email confirmarea de primire, cu data și ora trimiterii.",
         },
       ],
     },

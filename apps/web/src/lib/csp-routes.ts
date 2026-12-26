@@ -22,6 +22,7 @@ export const STRICT_PAGE_PATTERNS: readonly string[] = [
   "/mentenanta",
   "/oferta/[jeton]",
   "/anpc-sal-sol",
+  "/retragere",
   "/blog",
   "/blog/[slug]",
   "/blog/categorie/[slug]",

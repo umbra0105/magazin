@@ -233,6 +233,7 @@ export const ro = {
       invoices: "Facturi",
       uninvoiced: "Fără factură",
       returns: "Retururi",
+      withdrawals: "Declarații de retragere",
       companyData: "Datele firmei",
       invoicingSettings: "Facturare",
       digitalAccess: "Acces digital",

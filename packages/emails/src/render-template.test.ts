@@ -26,6 +26,15 @@ const def = (key: string) => {
   return found;
 };
 
+describe("confirmarea comenzii și retragerea", () => {
+  it("spune unde e funcția de retragere din contract, cu adresa ei", async () => {
+    const definition = def("order.confirmation");
+    const mail = await renderTemplateEmail(theme, definition.key, sampleContext(definition));
+    expect(mail.text).toContain("Retrageți-vă din contract aici");
+    expect(mail.text).toContain("/retragere?comanda=");
+  });
+});
+
 describe("catalogul șabloanelor", () => {
   it("fiecare cheie din listă are o definiție, fără dubluri", () => {
     expect(TEMPLATE_CATALOG.map((d) => d.key).sort()).toEqual([...TEMPLATE_KEYS].sort());

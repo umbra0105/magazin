@@ -853,6 +853,67 @@ export const storeRo = {
       cartSoon: "Coșul nu e activ în această previzualizare.",
       call: (phone: string) => `Sună la ${phone}`,
     },
+    /** Funcția de retragere din contract (OUG 34/2014 art. 11^1): textele butoanelor sunt cele din lege. */
+    withdrawal: {
+      link: "Retrageți-vă din contract aici",
+      title: "Retragerea din contract",
+      description: "Trimite declarația de retragere din contract, fără cont și fără motiv.",
+      intro:
+        "Te poți retrage din contract fără să explici de ce și fără cont. Completează datele de mai jos.",
+      window: (days: string) => `Termenul de retragere este de ${days} de la primirea produselor.`,
+      terms: "Condițiile de retur și rambursare",
+      formLabel: "Declarația de retragere",
+      name: "Nume și prenume",
+      orderRef: "Numărul comenzii",
+      orderRefHelp: "Îl găsești în emailul de confirmare a comenzii.",
+      email: "Email pentru confirmare",
+      emailHelp: "Aici primești confirmarea, cu data și ora.",
+      items: "Produsele de care te retragi (opțional)",
+      itemsHelp: "Dacă lași câmpul gol, declarația privește toată comanda.",
+      wholeOrder: "Toată comanda",
+      next: "Continuă",
+      reviewTitle: "Verifică declarația",
+      statement:
+        "Declar că mă retrag din contractul de vânzare încheiat prin comanda de mai jos. Declarația se trimite când apeși butonul de confirmare.",
+      confirm: "Confirmați retragerea",
+      back: "Modifică datele",
+      sending: "Se trimite…",
+      doneTitle: "Declarația de retragere a fost trimisă",
+      doneNumber: "Declarația nr.",
+      doneAt: "Data și ora trimiterii",
+      doneEmail: (email: string) =>
+        `Trimitem confirmarea la ${email}. Dacă nu o vezi în câteva minute, verifică și dosarul de spam.`,
+      limited:
+        "Ai trimis deja mai multe declarații într-un timp scurt. Încearcă din nou peste o oră sau scrie-ne.",
+      failed: "Declarația nu a putut fi trimisă. Încearcă din nou sau scrie-ne.",
+      writeUs: (email: string) => `Ne poți scrie și la ${email}.`,
+      errors: {
+        name: {
+          required: "Scrie numele și prenumele.",
+          invalid: "Numele nu este valid.",
+          tooLong: "Numele este prea lung.",
+          link: "Nu pune adrese de internet în acest câmp.",
+        },
+        orderRef: {
+          required: "Scrie numărul comenzii.",
+          invalid: "Numărul comenzii nu este valid.",
+          tooLong: "Numărul comenzii este prea lung.",
+          link: "Nu pune adrese de internet în acest câmp.",
+        },
+        email: {
+          required: "Scrie adresa de email.",
+          invalid: "Adresa de email nu este validă.",
+          tooLong: "Adresa de email este prea lungă.",
+          link: "Nu pune adrese de internet în acest câmp.",
+        },
+        items: {
+          required: "Completează câmpul.",
+          invalid: "Textul nu este valid.",
+          tooLong: "Textul este prea lung (cel mult 1.000 de caractere).",
+          link: "Nu pune adrese de internet în acest câmp.",
+        },
+      },
+    },
     footer: {
       label: "Subsol",
       shop: "Magazin",

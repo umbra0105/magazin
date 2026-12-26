@@ -9,6 +9,7 @@ import { ConsentGate } from "./consent-gate";
 import { NewsletterForm } from "./newsletter/newsletter-form";
 import { StoreFooter } from "./store-footer";
 import { StoreHeader } from "./store-header";
+import { WithdrawalLink } from "./withdrawal/withdrawal-link";
 
 const m = getMessages().storefront;
 
@@ -69,6 +70,12 @@ export function StorefrontShell({
       <main id="continut" className="flex-1">
         {children}
       </main>
+      {/* checkout-ul și oferta n-au subsol, dar legătura de retragere rămâne pe toată vitrina */}
+      {minimal ? (
+        <div className="border-t border-line-subtle px-4 py-3 text-center text-sm">
+          <WithdrawalLink className="inline-flex min-h-11 items-center rounded-sm underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" />
+        </div>
+      ) : null}
       {minimal ? null : (
         <StoreFooter
           storeName={chrome.storeName}

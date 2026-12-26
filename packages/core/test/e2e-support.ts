@@ -5127,3 +5127,36 @@ export async function setE2eProductSeo(
     }
   });
 }
+
+/** Declarațiile de retragere ale fișierului (după eticheta din adresă), cu șabloanele emailurilor puse în coadă. */
+export async function readE2eWithdrawals(
+  tag: string,
+): Promise<{ number: number; email: string; orderMatch: string; templates: string[] }[]> {
+  return withClient(async (db) => {
+    const result = await db.query(
+      `select w.number, w.email, w."orderMatch",
+              array(select d.template from email_dispatch d
+                    where d."eventKey" = 'withdrawal:' || w.id order by d.template) as templates
+       from withdrawal_statement w where w.email like $1 order by w.number`,
+      [`%${tag}%`],
+    );
+    return result.rows as {
+      number: number;
+      email: string;
+      orderMatch: string;
+      templates: string[];
+    }[];
+  });
+}
+
+export async function removeE2eWithdrawals(tag: string): Promise<void> {
+  const like = `%${tag}%`;
+  await withClient(async (db) => {
+    await db.query(
+      `delete from email_dispatch d using withdrawal_statement w
+       where d."eventKey" = 'withdrawal:' || w.id and w.email like $1`,
+      [like],
+    );
+    await db.query(`delete from withdrawal_statement where email like $1`, [like]);
+  });
+}

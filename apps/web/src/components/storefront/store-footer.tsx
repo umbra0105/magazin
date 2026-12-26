@@ -6,6 +6,7 @@ import { telHref } from "@/lib/storefront-chrome-rules";
 import { ConsentSettingsButton } from "./consent-banner";
 import { ContentLink } from "./menu-link";
 import { ALL_PRODUCTS_HREF } from "./store-header";
+import { WithdrawalLink } from "./withdrawal/withdrawal-link";
 
 const m = getMessages().storefront.footer;
 
@@ -35,6 +36,10 @@ export interface StoreFooterProps {
 
 const LINK =
   "rounded-sm text-ink-secondary transition-colors duration-(--motion) hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
+
+/** Legătura de retragere trebuie să fie ușor de găsit (OUG 34/2014 art. 11^1): iese în față, cu chenar. */
+const WITHDRAWAL =
+  "inline-flex min-h-11 items-center rounded-button border border-line-input px-4 py-2 font-semibold text-ink transition-colors duration-(--motion) hover:bg-surface-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
 function Column({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -77,7 +82,10 @@ export function StoreFooter({
   );
   const legalNav = (
     <nav aria-label={m.legal}>
-      <ul className="flex flex-wrap gap-x-6 gap-y-2 lg:justify-end">
+      <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 lg:justify-end">
+        <li>
+          <WithdrawalLink className={WITHDRAWAL} />
+        </li>
         {legalLinks.map((link) => (
           <li key={link.id}>
             <ContentLink link={link} className={LINK}>

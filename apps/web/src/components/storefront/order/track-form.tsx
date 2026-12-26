@@ -11,6 +11,7 @@ import { getStoreMessages } from "@/messages/store";
 import { UntilActive } from "@/components/until-active";
 import { FIELD, Field } from "../checkout/fields";
 import { OrderSummaryView } from "./order-summary-view";
+import { WithdrawalLink } from "../withdrawal/withdrawal-link";
 
 const m = getStoreMessages().storefront.order;
 
@@ -105,6 +106,12 @@ export function TrackForm({
             format={format}
             timeZone={timeZone}
           />
+          <p>
+            <WithdrawalLink
+              orderNumber={order.number}
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
+            />
+          </p>
         </section>
       ) : null}
     </div>

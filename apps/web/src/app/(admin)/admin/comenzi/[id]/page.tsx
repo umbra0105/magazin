@@ -41,6 +41,8 @@ import {
 } from "@/lib/order-tones";
 import { getCarrierRuntime } from "@/lib/shipping";
 import { getSettings } from "@/lib/services";
+import { WithdrawalCheck } from "@/components/admin/returns/withdrawal-check";
+import { getWithdrawalService } from "@/lib/withdrawal";
 import { getMessages } from "@/messages";
 
 const t = getMessages().admin.orders;
@@ -155,6 +157,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const billingAddress = detail.addresses?.find((a) => a.kind === "billing") ?? null;
   const pickup = detail.shipping.kind === "pickup";
   const orderReturns = can(subject, "returns.view") ? await listOrderReturns(db, detail.id) : [];
+  const withdrawals = can(subject, "returns.view")
+    ? await getWithdrawalService().listForOrder(subject, detail.id)
+    : [];
 
   // ridicarea personală: butonul e hotărât în nucleu; aici se aplică doar permisiunea (serverul o reverifică la apăsare)
   const pickupAction = pickupActionFor({
@@ -590,6 +595,24 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             canManage={can(subject, "digital.manage")}
             canRefund={can(subject, "digital.manage") && can(subject, "orders.refund")}
           />
+        </Section>
+      ) : null}
+
+      {withdrawals.length > 0 ? (
+        <Section
+          id="withdrawals"
+          title={getMessages().admin.returns.withdrawals.orderSection.title}
+        >
+          <ul className="flex flex-col gap-2" data-order-withdrawals>
+            {withdrawals.map((w) => (
+              <li key={w.id} className="flex flex-wrap items-center gap-3">
+                <Link href={`/admin/comenzi/retrageri/${w.id}`} className="underline">
+                  {getMessages().admin.returns.withdrawals.orderSection.link(w.number)}
+                </Link>
+                <WithdrawalCheck row={w} />
+              </li>
+            ))}
+          </ul>
         </Section>
       ) : null}
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/store-link";
+import { WithdrawalLink } from "@/components/storefront/withdrawal/withdrawal-link";
 import { notFound } from "next/navigation";
 import { formatQuantityWithUnit, pluralRo, quantityFromTicks } from "@ecom/shared";
 import { AccountError, getAccountOrder, type AccountAddressView } from "@ecom/core";
@@ -317,6 +318,12 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ i
         ) : (
           <p className="text-sm text-ink-secondary">{m.detail.returnNothingLeft}</p>
         )}
+        <p>
+          <WithdrawalLink
+            orderNumber={order.number}
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+          />
+        </p>
       </section>
 
       <ReorderButton orderId={order.id} />

@@ -124,6 +124,7 @@ export const SAMPLE_ORDER: OrderEmailModel = {
     termText: "aproximativ 3 zile",
   },
   hasOnOrderLines: false,
+  withdrawalLink: "https://magazin.exemplu/retragere?comanda=1024",
 };
 
 /** Contextul de probă al unui șablon: variabilele lui cu valorile de probă, comerciantul și comanda fictive. */

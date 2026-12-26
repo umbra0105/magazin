@@ -1,5 +1,7 @@
 import {
   CONTACT_EMAIL_TEMPLATE,
+  WITHDRAWAL_ACK_TEMPLATE,
+  WITHDRAWAL_INTERNAL_TEMPLATE,
   LATE_REPORT_TEMPLATE,
   SALES_REPORT_TEMPLATE,
   listLateShipments,
@@ -280,6 +282,20 @@ const MONEY_TEMPLATES: ReadonlySet<string> = new Set([
   "order.payment_failed",
 ]);
 
+/** Ce are de verificat echipa la o declarație de retragere, în cuvinte. */
+function withdrawalCheckText(statement: {
+  orderMatch: string;
+  deadline: string;
+  hasException: boolean;
+}): string {
+  const notes: string[] = [];
+  if (statement.orderMatch === "not_found") notes.push("comanda negăsită");
+  if (statement.orderMatch === "email_mismatch") notes.push("emailul diferă de cel al comenzii");
+  if (statement.deadline === "expired") notes.push("termenul de retragere pare depășit");
+  if (statement.hasException) notes.push("comandă cu conținut digital sau voucher");
+  return notes.length === 0 ? "Comandă găsită, în termen" : notes.join("; ");
+}
+
 /** Contextul emailurilor de voucher: voucherul și destinatarul se REVERIFICĂ la trimitere. */
 async function voucherEmailContext(
   env: OrderEmailContextEnv,
@@ -539,6 +555,48 @@ export async function buildOrderEmailContext(
     dispatch.template === "voucher.expiring"
   ) {
     return voucherEmailContext(env, dispatch, definition);
+  }
+
+  // declarația de retragere: conținutul se citește din declarație la trimitere; coada ține doar identificatorul
+  if (
+    dispatch.template === WITHDRAWAL_ACK_TEMPLATE ||
+    dispatch.template === WITHDRAWAL_INTERNAL_TEMPLATE
+  ) {
+    const id = typeof data["withdrawalId"] === "string" ? data["withdrawalId"] : "";
+    const statement = id ? await env.db.withdrawalStatement.findUnique({ where: { id } }) : null;
+    if (!statement) return { kind: "skip", reason: "declarația de retragere nu există" };
+    const internal = dispatch.template === WITHDRAWAL_INTERNAL_TEMPLATE;
+    return {
+      kind: "ready",
+      definition,
+      to: dispatch.recipient,
+      context: {
+        vars: {
+          magazin: store.storeName,
+          numar: String(statement.number),
+          nume: statement.name,
+          email: statement.email,
+          comanda: statement.orderRef,
+          ...(internal
+            ? {
+                stare: withdrawalCheckText(statement),
+                linkAdmin: `${base}/admin/comenzi/retrageri/${statement.id}`,
+              }
+            : {
+                produse: statement.items
+                  ? statement.items
+                      .split("\n")
+                      .filter((row) => row.trim() !== "")
+                      .join("; ")
+                  : "Toată comanda (nu au fost indicate produse)",
+                dataOra: formatDateTime(statement.submittedAt, store.locale, store.timeZone),
+              }),
+        },
+        merchant,
+        legal,
+        order: null,
+      },
+    };
   }
 
   // --- notificări interne fără comandă (nu se citește nicio comandă) ---
@@ -845,6 +903,15 @@ export async function buildOrderEmailContext(
     kind: "ready",
     definition,
     to: dispatch.recipient,
-    context: { vars, merchant, legal, order: orderModelOf(summary, store) },
+    context: {
+      vars,
+      merchant,
+      legal,
+      order: {
+        ...orderModelOf(summary, store),
+        // funcția de retragere din contract: adresa apare în confirmarea comenzii (OUG 34/2014 art. 11^1)
+        withdrawalLink: `${base}/retragere?comanda=${encodeURIComponent(summary.number)}`,
+      },
+    },
   };
 }

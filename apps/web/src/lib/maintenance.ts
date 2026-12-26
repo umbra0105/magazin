@@ -20,6 +20,8 @@ const EXEMPT_SECTIONS = [
   "/recuperare-parola",
   "/resetare-parola",
   "/verificare-email",
+  // funcția de retragere din contract trebuie să rămână la îndemână pe tot termenul (OUG 34/2014 art. 11^1)
+  "/retragere",
 ];
 const EXEMPT_FILES = [
   "/theme.css",

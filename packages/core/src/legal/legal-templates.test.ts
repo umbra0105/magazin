@@ -54,6 +54,13 @@ describe("șabloanele", () => {
   });
 });
 
+describe("funcția de retragere din contract", () => {
+  it.each(["terms", "returns"] as const)("%s: spune că există și unde e", (kind) => {
+    const { html } = full(kind);
+    expect(html).toContain('<a href="/retragere">Retrageți-vă din contract aici</a>');
+  });
+});
+
 describe("date lipsă", () => {
   it.each(["terms", "privacy", "returns", "gdpr", "anpc"] as const)(
     "%s: datele firmei necompletate rămân «de completat», nu spații goale",

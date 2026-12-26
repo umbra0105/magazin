@@ -963,8 +963,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 > Cerințele pentru magazinele online din 2026, înaintea testului public de 30 de zile (cel târziu 2 ianuarie 2027). Se îmbină numai după verificarea utilizatorului și linia din `docs/AUTONOM-APROBARI.md`.
 
 - [x] `cerinte-legale` → «B» în `PHASE_MODES` (cu test), această secțiune, lista modului B din `docs/20` §3
-- [ ] Pasul 0: textele oficiale confirmate la sursă (OUG 18/2026, Regulamentul (UE) 2025/1960, Ordinele ANPC 270/2026 și 505/2026)
-- [ ] A. Funcția de retragere din contract: legătură pe toată vitrina, fără cont, confirmare separată, email cu data și ora, declarația în admin
+- [x] Pasul 0: textele oficiale confirmate la sursă (OUG 18/2026, Regulamentul (UE) 2025/1960, Ordinele ANPC 270/2026 și 505/2026)
+- [~] A. Funcția de retragere din contract: legătură pe toată vitrina, fără cont, confirmare separată, email cu data și ora, declarația în admin
 - [ ] B. ANPC: pictograma SAL oficială, fără SOL, legătura spre anpc.ro
 - [ ] C. Notificarea armonizată despre garanția legală
 - [ ] D. Auditul celorlalte cerințe din OUG 18/2026

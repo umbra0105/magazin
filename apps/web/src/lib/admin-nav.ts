@@ -69,6 +69,7 @@ export type AdminNavItemId =
   | "invoices"
   | "uninvoiced"
   | "returns"
+  | "withdrawals"
   | "companyData"
   | "invoicingSettings"
   | "digitalAccess"
@@ -174,6 +175,8 @@ export const ORDERS_ITEMS: readonly AdminNavItem[] = [
   { id: "invoices", href: "/admin/comenzi/facturi", permission: "invoices.read" },
   { id: "uninvoiced", href: "/admin/comenzi/fara-factura", permission: "invoices.read" },
   { id: "returns", href: "/admin/comenzi/retururi", permission: "returns.view" },
+  // declarațiile de retragere trimise din vitrină (OUG 34/2014 art. 11^1)
+  { id: "withdrawals", href: "/admin/comenzi/retrageri", permission: "returns.view" },
   // drepturile de acces ale clienților la produsele digitale (Faza 14b), cu căutare după comandă sau email
   { id: "digitalAccess", href: "/admin/comenzi/digital", permission: "digital.view" },
   { id: "offers", href: "/admin/comenzi/oferte", permission: "orders.offers" },

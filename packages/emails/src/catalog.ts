@@ -178,6 +178,16 @@ function confirmationLegalBlocks(context: TemplateContext, order: OrderEmailMode
           : "Excepție: produsele marcate «La comandă» (aduse special pentru tine). Comanda aceasta nu conține astfel de produse.",
       ],
     },
+    ...(order.withdrawalLink
+      ? [
+          {
+            type: "link",
+            text: "Te poți retrage și online, fără cont: completezi datele, apeși «Confirmați retragerea» și primești pe email confirmarea, cu data și ora.",
+            label: "Retrageți-vă din contract aici",
+            link: order.withdrawalLink,
+          } satisfies EmailBlock,
+        ]
+      : []),
     {
       type: "section",
       title: "Formularul-model de retragere",
@@ -894,6 +904,98 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
             {
               type: "button",
               label: "Deschide mesajul",
+              link: context.vars["linkAdmin"],
+            } satisfies EmailBlock,
+          ]
+        : []),
+    ],
+  },
+  {
+    key: "withdrawal.acknowledgment",
+    label: "Confirmarea primirii declarației de retragere",
+    description:
+      "Trimis cumpărătorului imediat după «Confirmați retragerea», cu conținutul declarației și data și ora trimiterii (suport durabil cerut de OUG 34/2014 art. 11^1). Conținutul se citește din declarație la trimitere.",
+    audience: "customer",
+    wired: true,
+    phaseNote: null,
+    variables: [
+      COMMON.magazin,
+      v("numar", "Numărul declarației", "12"),
+      v("nume", "Numele din declarație", "Ana Popescu"),
+      v("email", "Emailul din declarație", "ana@magazin.exemplu"),
+      v("comanda", "Numărul comenzii scris de cumpărător", "1024"),
+      v("produse", "Produsele vizate", "Pompă de filtrare"),
+      v("dataOra", "Data și ora trimiterii", "10 iulie 2030, 14:05"),
+    ],
+    defaultSubject: "Am primit declarația de retragere nr. {{numar}} – {{magazin}}",
+    heading: "Am primit declarația de retragere",
+    preview: "Declarația nr. {{numar}} a fost primită pe {{dataOra}}.",
+    defaultIntro:
+      "Confirmăm primirea declarației tale de retragere din contract. Păstrează acest email ca dovadă.",
+    build: (context) => [
+      {
+        type: "keyvalue",
+        title: "Conținutul declarației",
+        rows: [
+          { label: "Declarația nr.", value: context.vars["numar"] ?? "" },
+          { label: "Nume", value: context.vars["nume"] ?? "" },
+          { label: "Numărul comenzii", value: context.vars["comanda"] ?? "" },
+          { label: "Email pentru confirmare", value: context.vars["email"] ?? "" },
+          { label: "Produse vizate", value: context.vars["produse"] ?? "" },
+          { label: "Data și ora trimiterii", value: context.vars["dataOra"] ?? "" },
+        ],
+      },
+      {
+        type: "section",
+        title: "Ce urmează",
+        paragraphs: [
+          "Verificăm declarația și te contactăm cu pașii pentru returul produselor și pentru rambursare.",
+        ],
+      },
+    ],
+  },
+  {
+    key: "internal.withdrawal",
+    label: "Alertă internă: declarație de retragere",
+    description:
+      "Trimis către destinatarii interni (email.internalRecipients) la fiecare declarație de retragere trimisă din vitrină. Banii și stocul nu se mișcă singuri: declarația se prelucrează din admin.",
+    audience: "internal",
+    wired: true,
+    phaseNote: null,
+    variables: [
+      COMMON.magazin,
+      v("numar", "Numărul declarației", "12"),
+      v("nume", "Numele din declarație", "Ana Popescu"),
+      v("email", "Emailul din declarație", "ana@magazin.exemplu"),
+      v("comanda", "Numărul comenzii scris de cumpărător", "1024"),
+      v("stare", "Ce trebuie verificat", "Comandă găsită, în termen"),
+      v(
+        "linkAdmin",
+        "Linkul declarației în admin",
+        "https://magazin.exemplu/admin/comenzi/retrageri",
+      ),
+    ],
+    defaultSubject: "Declarație de retragere nr. {{numar}} – {{magazin}}",
+    heading: "Declarație de retragere nouă",
+    preview: "Un cumpărător s-a retras din contract.",
+    defaultIntro:
+      "Ai primit o declarație de retragere. Rambursarea și returul se fac din comandă, ca de obicei.",
+    build: (context) => [
+      {
+        type: "keyvalue",
+        rows: [
+          { label: "Declarația nr.", value: context.vars["numar"] ?? "" },
+          { label: "Nume", value: context.vars["nume"] ?? "" },
+          { label: "Email", value: context.vars["email"] ?? "" },
+          { label: "Numărul comenzii", value: context.vars["comanda"] ?? "" },
+          { label: "De verificat", value: context.vars["stare"] ?? "" },
+        ],
+      },
+      ...(context.vars["linkAdmin"]
+        ? [
+            {
+              type: "button",
+              label: "Deschide declarația",
               link: context.vars["linkAdmin"],
             } satisfies EmailBlock,
           ]

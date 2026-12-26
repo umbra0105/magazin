@@ -53,9 +53,11 @@ export const globalStateSpecPattern = new RegExp(
  * (le șterge la început și la final); la fel `faza18d-capturi.spec.ts`
  * Și `two-factor.spec.ts` (Faza 20c): pornește comutatorul «2FA obligatorie», care ar trimite la configurare orice alt cont de
  * admin din teste (îl șterge la final; `global-setup` îl oprește și după o rulare întreruptă).
+ * Și `retragere.spec.ts` (mini-faza `cerinte-legale`): pune destinatarii interni, comuni aplicației.
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "orders-offers.spec.ts",
+  "retragere.spec.ts",
   "loyalty.spec.ts",
   "pickup-collect.spec.ts",
   "vouchers.spec.ts",

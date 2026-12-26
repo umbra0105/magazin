@@ -182,8 +182,12 @@ const missing = (label: string) => escape(legalPlaceholder(label));
 
 const link = (href: string, label: string) => `<a href="${attribute(href)}">${escape(label)}</a>`;
 
+/** Funcția de retragere din contract: aceeași adresă și același text ca legătura din subsol. */
+const WITHDRAWAL_LINK = { href: "/retragere", label: "Retrageți-vă din contract aici" };
+
 function marker(token: string, facts: LegalFacts, used: Record<string, string>): string {
   const [kind, argument] = token.split(":") as [string, string | undefined];
+  if (token === "retragere") return link(WITHDRAWAL_LINK.href, WITHDRAWAL_LINK.label);
   if (kind === "pagina" && argument) {
     const page = argument as LegalKind;
     return link(legalPath(page), legalTitlesRo[page]);
