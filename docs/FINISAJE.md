@@ -423,3 +423,4 @@ O intrare e o linie care începe cu căsuța de stare, apoi severitatea ca prim 
 - [ ] S3 | Kit: previzualizarea paginii nu arată antetul, subsolul și bara de jos ale kitului; culorile se scriu ca cod (#…), fără paletă de ales | proprietarul vede rezultatul complet abia în magazin | -
 - [ ] S3 | Kit: pe telefon culcat bara de jos nu apare; paginile de cont nu au antetul kitului; coșul gol are mult spațiu alb | aspect, fără funcție pierdută | -
 - [ ] S3 | Previzualizarea din «Setări» → «Aspect» are texte-exemplu despre piscine și pompe (există dinainte de mini-faza `kit-1`) | e doar macheta mică din ecran, nu ajunge în magazin; un proprietar din alt domeniu vede exemplul cu piscine | -
+- [ ] S3 | Testele de integrare ale coșului numără toate coșurile din bază (există dinainte de `kit-1`) | orice coș rămas în `ecom_test` le face să pice, deși codul e bun | -

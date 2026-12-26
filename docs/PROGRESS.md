@@ -1,5 +1,19 @@
 # Jurnal de progres
 
+## 2026-12-26 · Sesiunea 79 · Mini-faza `kit-1` (mod A, ramura `faza-kit-1`)
+
+**Deciziile utilizatorului (2026-12-25):** un singur kit de aspect, ales la `/install` și din «Aspect»; telefonul e ținta principală; aspectul și textele de pornire sunt alegeri separate («Neutre» / «Piscine și saune»); nimic specific unei firme; fără dependențe și fără migrații; poarta doar după «am verificat, continuă» și «CI e verde».
+
+**Făcut:** kitul «Servicii + magazin» ca date (culori, litere, butoane, secțiuni); 7 secțiuni noi de pagină, cu ascundere și reordonare; antet, meniu, subsol, bara de jos, magazin, produs și coș; formular de ofertă cu telefon obligatoriu; pagini de servicii ca ciorne; alegerea la instalare și aplicarea din admin, cu confirmare. **Nicio migrație, nicio dependență nouă.**
+
+**Reparat după parcurgerea unui sub-agent, cu teste întâi:** reaplicarea kitului putea șterge fotografiile și textele proprietarului (acum pagina de start se rescrie doar cu bifă); telefon fără cifre acceptat; confirmarea formularului în afara ecranului; legături spre secțiuni ascunse; încărcarea logo-ului pe `http`. La verificarea completă, specul nou al kitului lăsa coșuri în `ecom_test` și pica testele coșului; acum își șterge coșul și cererea de probă.
+
+**Rămas (S3):** în `docs/FINISAJE.md`.
+
+**Nedovedit:** telefon real; fotografiile proprietarului (probele au folosit fotografiile din machetă, doar local).
+
+**De unde reiau:** `verify:full` pe codul final, push pe `faza-kit-1`, PR draft, CI, previzualizarea pentru telefon (`local-data/probe-kit1/`), apoi aștept confirmarea utilizatorului; după ea poarta (`npm.cmd run gate:merge -- --faza kit-1`), CI pe `main`, reconstruirea `local-data/pachet/website-LUMBRA-2027`.
+
 ## 2026-12-25 · Sesiunea 78 · Mini-faza `verificare-completa` (mod A, ramura `faza-verificare-completa`)
 
 **Deciziile utilizatorului (2026-12-25):** fiecare punct din lista veche de verificări, plus pașii din `docs/VERIFICARI.md` care lipseau, primește un verdict; greșelile mici și dovedite se repară cu test; problemele de bani, securitate sau date personale se raportează, nu se repară; «am verificat, continuă» și «CI e verde» sunt date dinainte; testele și probele se rulează pe rând.

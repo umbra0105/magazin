@@ -5,6 +5,8 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 import {
   holdE2eSettings,
   promoteE2eUser,
+  removeE2e16c,
+  removeE2eCarts,
   removeE2eProducts,
   resetE2eAppearance,
   restoreE2eCms,
@@ -131,7 +133,10 @@ test.afterAll(async ({ baseURL }) => {
   await restoreE2eCms(snapshot);
   await restoreSettings();
   await resetE2eAppearance();
+  // coșul și cererea de ofertă rămase în bază ar strica testele care le numără
+  await removeE2eCarts();
   await removeE2eProducts();
+  await removeE2e16c(tag);
   await revalidate(baseURL as string);
 });
 

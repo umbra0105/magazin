@@ -4157,11 +4157,13 @@ export async function seedE2eChosenProducts(
          values (gen_random_uuid()::text, $1, $2, 'active', false, 'instock', now(), now()) returning id`,
         [slug, title],
       );
-      await db.query(
+      const variant = await db.query(
         `insert into product_variant (id, "productId", sku, price, "costPrice", "costPriceDate", "isDefault", "updatedAt")
-         values (gen_random_uuid()::text, $1, $2, 12345, $3, now(), true, now())`,
+         values (gen_random_uuid()::text, $1, $2, 12345, $3, now(), true, now()) returning id`,
         [product.rows[0]?.id as string, `E2E-ALES-${tag}-${n}`.toUpperCase(), E2E_COST_SENTINEL],
       );
+      // pus în coș de un test: coșul se șterge cu `removeE2eCarts`
+      trackedCartVariants.add(variant.rows[0]?.id as string);
     }
   });
   return products;
