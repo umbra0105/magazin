@@ -186,6 +186,17 @@ const typeSchema = z.strictObject({
   name: required(PORTFOLIO_TYPE_NAME_MAX, "Numele este obligatoriu."),
 });
 
+/** Verificarea unei lucrări FĂRĂ scriere (pachetul de conținut o face înainte de a crea ceva). */
+export function assertPortfolioWorkInput(input: unknown): void {
+  const data = parseInput(saveSchema, input);
+  const issues: CmsIssue[] = [];
+  for (const field of PORTFOLIO_RICH_FIELDS) {
+    const problem = portfolioLinkProblem(data[field]);
+    if (problem) issues.push({ path: field, message: problem });
+  }
+  if (issues.length > 0) throw cmsValidationError(issues);
+}
+
 type WorkRow = Prisma.PortfolioWorkGetPayload<Record<string, never>>;
 type Direction = "up" | "down";
 

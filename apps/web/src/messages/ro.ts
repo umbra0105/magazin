@@ -283,6 +283,53 @@ export const ro = {
         footerInfoTitle: "Titlul coloanei a doua",
         footerLegalTitle: "Titlul coloanei legale",
       },
+      package: {
+        title: "Încarcă un pachet de conținut",
+        help: "Un fișier .zip cu pagini, lucrări, meniuri, logo-uri și texte pregătite pentru magazinul tău. Nu aduce produse, date de firmă, telefon sau email.",
+        rules:
+          "Paginile și lucrările intră ciornă, iar ce există deja rămâne cum este. Meniurile, logo-urile și textele temei se aplică imediat.",
+        file: "Pachetul de conținut (.zip)",
+        chooseFile: "Alege pachetul",
+        check: "Verifică pachetul",
+        checking: "Se verifică…",
+        apply: "Încarcă pachetul",
+        applying: "Se încarcă…",
+        done: "Pachetul a fost încărcat. Paginile și lucrările noi sunt ciorne: previzualizează-le și publică-le din Conținut.",
+        planTitle: (name: string) => `Ce se va întâmpla cu pachetul «${name}»`,
+        newPages: "Pagini noi (ciornă)",
+        homeDraft:
+          "Pagina de start: ciorna ei se înlocuiește cu cea din pachet. Pagina publicată rămâne până publici tu.",
+        homeKeep: "Pagina de start are modificări nepublicate: nu se atinge.",
+        keptPages: "Pagini care există deja (rămân cum sunt)",
+        newWorks: "Lucrări noi (ciornă)",
+        keptWorks: "Lucrări care există deja (rămân cum sunt)",
+        newTypes: "Tipuri de lucrare noi (se adaugă imediat)",
+        menus: "Elemente adăugate imediat în meniuri",
+        menuNames: {
+          "header-extra": "Meniul din antet",
+          "footer-services": "Subsol: prima coloană",
+          "footer-info": "Subsol: coloana a doua",
+          "footer-legal": "Subsol: legal",
+        },
+        theme: "Completate imediat la «Antetul și subsolul temei»",
+        images: (count: number) => `Imagini noi în biblioteca media: ${count}`,
+        portfolioOff:
+          "Funcția «Lucrări» este oprită: lucrările intră în administrare, dar nu se văd în magazin până o pornești din Setări, Funcționalități.",
+        nothing: "Tot ce conține pachetul există deja. Nu e nimic de încărcat.",
+        confirmTitle: "Încarci pachetul?",
+        confirmBody:
+          "Paginile și lucrările intră ciornă. Meniurile, logo-urile și textele temei se schimbă imediat în magazin. Pagina se reîncarcă după încărcare, iar modificările nesalvate din acest ecran se pierd.",
+        confirm: "Da, încarcă",
+        cancel: "Renunță",
+        close: "Închide fereastra",
+        noFile: "Alege întâi fișierul pachetului.",
+        errors: {
+          tooLarge: "Fișierul este prea mare.",
+          forbidden: "Nu ai permisiunile necesare: conținut, media și setări.",
+          rateLimited: "Prea multe încercări. Așteaptă câteva minute.",
+          failed: "Pachetul nu a putut fi încărcat. Încearcă din nou.",
+        },
+      },
       sections: {
         preset: "Preset",
         presetHelp:
