@@ -10,11 +10,11 @@
 
 **De regenerat și republicat de utilizator (după avocat):** Termeni și condiții, Politica de retur, ANPC și SAL. Versiunile publicate nu se suprascriu.
 
-**Stare (2026-12-27):** utilizatorul a scris «aprobat» (PR #93), cu verificarea manuală amânată pentru luna de test; `main` e adus în ramură. Urmează verificarea completă, poarta și pachetul.
+**Încheiat (2026-12-27):** `verify:full` (unitare 6838, integrare 4784 pe fiecare bază, E2E 858, 0 picate, 0 sărite), PR #92 îmbinat prin poartă la `911d49bb`, CI verde pe `main`, pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit (sumele de control se potrivesc; fără probă nouă de instalare din el).
 
 **De făcut de utilizator:** migrarea pe baza de dezvoltare (`npm.cmd run db:deploy` din `packages\db`) și repornirea serverului și a workerului; pașii din `VERIFICARI.md` în luna de test; regenerarea paginilor legale după avocat.
 
-**De unde reiau:** dacă PR #92 e deja îmbinat, pachetul reconstruit din `main`; altfel `verify:full` și `gate:merge -- --faza cerinte-legale`.
+**De unde reiau:** planul rămas din `docs/06`, punctul 2 (pregătirile utilizatorului).
 
 ## 2026-12-26 · Sesiunea 79 · Mini-faza `reparatii-2` (mod A, ramura `faza-reparatii-2`)
 
