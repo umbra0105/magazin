@@ -981,7 +981,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 > Ecranul «Setări» → «Funcții», care pornește și oprește funcțiile opționale într-o instalare din pachet.
 
 - [x] `functii-optionale` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [!] **🛑 Oprirea «Vouchere cadou» și «Puncte de loialitate» poate pierde banii sau drepturile unui client.** Vouchere: cât funcția e oprită, clientul nu își poate folosi voucherul și nu îl vede în cont, adminul nu poate face retragerea, iar expirarea curge mai departe. Puncte: cât e oprită nu expiră, dar la repornire loturile cu termenul trecut între timp expiră imediat, fără să fi putut fi folosite. Se așteaptă decizia utilizatorului.
+- [~] **Oprirea «Vouchere cadou» și «Puncte de loialitate»: varianta A** (decizia utilizatorului, 2026-12-27). Refuz pe server cât există «sold»: vouchere active cu sold neexpirat, puncte neexpirate, vouchere cumpărate și neemise, comenzi neîncheiate care folosesc sau cumpără voucher ori puncte, puncte în așteptare. La bifa din «Setări» → «Puncte de loialitate» doar un avertisment, fără schimbare de comportament. Doar vânzarea de vouchere se oprește punând produsul «Voucher cadou» pe «Ciornă» (probat; spus în refuz și în ecran).
 - [ ] Ecranul, testele, proba pe aplicația de producție cu lucrător, instrucțiunile, `VERIFICARI.md`, `verify:full`, PR, CI, poartă, pachetul reconstruit
 
 ## Între Faza 21 și VPS
@@ -1035,6 +1035,7 @@ Publicul poate comanda; toate funcțiile și grupurile de clienți pornite; Clou
 - [ ] Faza «Teme editabile»: celelalte 8 teme, una câte una (vezi «FAZA TEME DE ASPECT»)
 - [ ] Easybox, doar cu cardul sau OP (alegerea easybox ascunde rambursul și invers)
 - [ ] Căutarea globală din admin
+- [ ] Oprirea «parțială» a voucherelor și a punctelor (varianta B de la `functii-optionale`, amânată de utilizator la 2026-12-27): funcția oprită nu mai vinde și nu mai acordă, dar soldurile rămase se pot folosi până la expirare (schimbă finalizarea comenzii)
 
 ## VÂNZAREA CĂTRE ALȚI CLIENȚI (fază nouă, neînregistrată; după LIVE)
 

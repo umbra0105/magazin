@@ -26,6 +26,12 @@ import { createDueVouchers, warnExpiringVouchers } from "./voucher-purchase";
 import { VOUCHER_CONSENT_DEFAULT_VERSION } from "./voucher-settings";
 import { issueVoucher, heldForOrder, verifyVoucherBalances } from "./voucher-ledger";
 import { inTx } from "../db-tx";
+import { FeatureFlagService } from "../features/feature-flag-service";
+import { createPrismaFeatureFlagStore } from "../features/prisma-store";
+import { FeatureDisableBlockedError } from "../features/disable-errors";
+import { readDisableBlockers } from "../features/disable-impact";
+import { lockMoneyFlags } from "../features/money-flags";
+import { whileHeld } from "../test-utils/flag-race";
 
 /**
  * Voucherul pe comenzi la cereri SIMULTANE, cap-coadă, pe date COMISE și conexiuni separate (Faza 15c): două comenzi cu
@@ -517,5 +523,59 @@ describe("joburile voucherelor rulate simultan", () => {
         await db.emailDispatch.count({ where: { eventKey: `voucher-warning:${made.voucherId}` } }),
       ).toBe(1);
     }
+  });
+});
+
+describe("oprirea funcției «Vouchere cadou» în timp ce se plasează o comandă", () => {
+  const flags = new FeatureFlagService(createPrismaFeatureFlagStore(db), {
+    get: async () => null,
+    set: async () => undefined,
+    del: async () => undefined,
+  });
+  const turnOn = () =>
+    db.featureFlag.update({ where: { key: "vouchers" }, data: { enabled: true } });
+  const turnOff = (tx: Prisma.TransactionClient) =>
+    tx.featureFlag.update({ where: { key: "vouchers" }, data: { enabled: false } });
+
+  it("comanda cu voucher pornită cât oprirea nu e comisă: așteaptă și e refuzată, iar soldul rămâne întreg", async () => {
+    const voucher = await makeVoucher(20_000);
+    const owner = await buyer();
+    const input = await inputFor(owner, voucher.code);
+    const result = await whileHeld(db, turnOff, () => checkoutService().place(owner, input));
+    await turnOn();
+    expect(result).toMatchObject({ status: "rejected", reason: { code: "VOUCHER_UNAVAILABLE" } });
+    expect(await db.order.count({ where: { voucherId: voucher.id } })).toBe(0);
+    expect(await balanceOf(voucher.id)).toBe(20_000);
+  });
+
+  it("oprirea cerută cât o comandă e în curs de plasare: o așteaptă, o numără și e refuzată", async () => {
+    const balance = async () =>
+      (await readDisableBlockers(db, "vouchers", new Date())).find(
+        (line) => line.code === "vouchers_balance",
+      )?.amountMinor ?? 0;
+    const before = await balance();
+    const result = await whileHeld(
+      db,
+      async (tx) => {
+        await lockMoneyFlags(tx);
+        const made = await issueVoucher(tx, {
+          valueMinor: 20_000,
+          expiresAt: new Date(Date.now() + 200 * 86_400_000),
+          prefix: "",
+          now: new Date(),
+        });
+        vouchers.push(made.voucherId);
+      },
+      () => flags.setEnabled("vouchers", false),
+    );
+    expect(result.status).toBe("rejected");
+    const reason = (result as PromiseRejectedResult).reason as FeatureDisableBlockedError;
+    expect(reason).toBeInstanceOf(FeatureDisableBlockedError);
+    expect(reason.blockers.find((line) => line.code === "vouchers_balance")?.amountMinor).toBe(
+      before + 20_000,
+    );
+    expect((await db.featureFlag.findUniqueOrThrow({ where: { key: "vouchers" } })).enabled).toBe(
+      true,
+    );
   });
 });
