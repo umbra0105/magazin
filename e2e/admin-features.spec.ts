@@ -69,7 +69,7 @@ test("pornită: pagina răspunde și apare în meniu și sitemap; oprită: 404 �
     "aria-current",
     "page",
   );
-  await expect(page.locator("[data-feature]")).toHaveCount(13);
+  await expect(page.locator("[data-feature]")).toHaveCount(14);
   expect(await statusOf(page, "/blog")).toBe(404);
   expect(await statusOf(page, "/intrebari-frecvente")).toBe(404);
 

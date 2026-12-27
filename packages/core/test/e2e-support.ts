@@ -5174,3 +5174,18 @@ export async function removeE2eWithdrawals(tag: string): Promise<void> {
     await db.query(`delete from withdrawal_statement where email like $1`, [like]);
   });
 }
+
+/** Lucrările, tipurile și fișierele de probă ale modulului «Lucrări» (mini-faza `lucrari`): doar cele cu eticheta fișierului. */
+export async function removeE2ePortfolio(tag: string): Promise<void> {
+  const like = `%${tag}%`;
+  await withClient(async (db) => {
+    await db.query(
+      `delete from slug_redirect where kind = 'portfolio'
+       and "targetId" in (select id from portfolio_work where title like $1)`,
+      [like],
+    );
+    await db.query(`delete from portfolio_work where title like $1`, [like]);
+    await db.query(`delete from portfolio_type where name like $1`, [like]);
+    await db.query(`delete from media where "originalName" like $1`, [like]);
+  });
+}

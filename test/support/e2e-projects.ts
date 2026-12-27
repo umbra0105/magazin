@@ -61,6 +61,7 @@ export const globalStateSpecPattern = new RegExp(
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "admin-features.spec.ts",
+  "portfolio.spec.ts",
   "orders-offers.spec.ts",
   "retragere.spec.ts",
   "garantie-legala.spec.ts",
