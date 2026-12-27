@@ -177,6 +177,7 @@ const notices: Record<NoticeCode, (value: number) => string> = {
   wishlist_items: (n) => count(n, "produs salvat la favorite", "produse salvate la favorite"),
   warehouse_stock: (n) =>
     countFeminine(n, "poziție de stoc în alte depozite", "poziții de stoc în alte depozite"),
+  parts_diagrams: (n) => countFeminine(n, "fișă explodată", "fișe explodate"),
   installation_open: (n) =>
     countFeminine(n, "cerere de instalare nerezolvată", "cereri de instalare nerezolvate"),
   newsletter_confirmed: (n) => count(n, "abonat confirmat", "abonați confirmați"),

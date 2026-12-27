@@ -1,3 +1,4 @@
+import { createPrismaPartsDiagramStore } from "../catalog/parts-diagram-service";
 import type { Db } from "../db-tx";
 import { readDisableBlockers, type ImpactLine } from "./disable-impact";
 import type { FeatureKey } from "./registry";
@@ -14,6 +15,7 @@ export type NoticeCode =
   | "review_requests_queued"
   | "wishlist_items"
   | "warehouse_stock"
+  | "parts_diagrams"
   | "installation_open"
   | "newsletter_confirmed"
   | "newsletter_pending"
@@ -53,6 +55,10 @@ const NOTICES: Partial<Record<FeatureKey, ReadonlyArray<readonly [NoticeCode, Co
           where: { physical: { gt: 0 }, warehouse: { isDefault: false } },
         }),
     ],
+  ],
+  // prin magazinul serviciului de fișe (nu direct prin delegatele Prisma); numărătoarea se cere doar cu funcția pornită
+  partsDiagrams: [
+    ["parts_diagrams", async (db) => (await createPrismaPartsDiagramStore(db).list()).length],
   ],
   installationRequests: [
     [

@@ -77,6 +77,23 @@ describe("readFeatureImpact: ce rămâne ascuns la oprire", () => {
     });
   });
 
+  it("fișele explodate salvate", async () => {
+    await inRolledBackTransaction(db, async (tx) => {
+      const before = await count(tx, "partsDiagrams", "parts_diagrams");
+      const media = await tx.media.create({
+        data: {
+          storageKey: `fi/${uid()}.png`,
+          checksum: uid(),
+          originalName: "fisa.png",
+          mime: "image/png",
+          sizeBytes: 10,
+        },
+      });
+      await tx.partsDiagram.create({ data: { title: `Fișă ${uid()}`, mediaId: media.id } });
+      expect((await count(tx, "partsDiagrams", "parts_diagrams")) - before).toBe(1);
+    });
+  });
+
   it("favorite salvate și stoc în depozite secundare", async () => {
     await inRolledBackTransaction(db, async (tx) => {
       const saved = await count(tx, "wishlist", "wishlist_items");

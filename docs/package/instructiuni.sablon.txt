@@ -355,6 +355,14 @@ Apoi:
   - plățile, curierul și facturarea se configurează din administrare, la «Setări».
 Paginile legale rămân nepublicate până le verifică un avocat.
 
+FUNCȚIILE OPȚIONALE sunt oprite la instalare. Le pornești din administrare, la Setări > Funcții, una câte una.
+Fiecare spune acolo ce apare în magazin, ce mai ai de configurat și unde. Pornește doar ce folosești:
+  - blog și întrebări frecvente: adaugă apoi legătura spre ele la Conținut > Meniuri;
+  - recenzii, newsletter, coș abandonat și vouchere cadou: au nevoie de emailul configurat (capitolul 12);
+  - puncte de loialitate și vouchere cadou: alege întâi, cu contabilul, tratamentul TVA;
+  - feed Google Merchant și Analytics: au nevoie de conturile tale Google.
+Oprirea nu șterge nimic. Voucherele și punctele nu se pot opri cât clienții au sold sau comenzi în curs.
+
 
 11. CLOUDFLARE (opțional, plan gratuit)
 Cloudflare ascunde adresa serverului, oprește o parte din atacuri și grăbește imaginile. Cere mutarea domeniului în
