@@ -9,7 +9,7 @@ import type { Prisma } from "@ecom/db";
  * (magazinele de produse, categorii și branduri), ca să nu existe o adresă schimbată fără istoric.
  */
 
-export type RedirectKind = "product" | "category" | "brand";
+export type RedirectKind = "product" | "category" | "brand" | "portfolio";
 
 export interface RedirectEntry {
   kind: RedirectKind;
@@ -29,7 +29,7 @@ export function redirectKey(key: string): string {
   return key.trim().toLowerCase();
 }
 
-/** Produs sau brand: o adresă veche devine redirecționare doar dacă s-a schimbat cu adevărat (nu doar litere mari/mici). */
+/** Produs, brand sau lucrare: o adresă veche devine redirecționare doar dacă s-a schimbat cu adevărat (nu doar litere mari/mici). */
 export function planSlugRedirects(
   kind: Exclude<RedirectKind, "category">,
   targetId: string,

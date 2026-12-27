@@ -13,6 +13,7 @@ model User {
   email                  String
   emailVerified          Boolean                 @default(false)
   image                  String?
+  portfolioWorks         PortfolioWork[]
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @updatedAt
   sessions               Session[]
@@ -367,6 +368,8 @@ model Media {
   banners             BannerMedia[]
   /// Coperta sau o imagine din textul unui articol (Faza 16c); FK Restrict
   blogPosts           BlogPostMedia[]
+  /// Fotografiile unei lucrări din portofoliu (mini-faza `lucrari`); FK Restrict
+  portfolioWorks      PortfolioWorkMedia[]
   createdAt           DateTime                  @default(now())
   updatedAt           DateTime                  @updatedAt
 
@@ -1344,7 +1347,7 @@ model BackInStockAlert {
 /// străină (legătură polimorfă): vitrina verifică la citire că ținta există încă. Nu are lanțuri: pointează mereu spre entitate.
 model SlugRedirect {
   id        String   @id @default(cuid())
-  /// "product" | "category" | "brand" (CHECK în migrație)
+  /// "product" | "category" | "brand" | "portfolio" (CHECK în migrație)
   kind      String
   oldKey    String
   targetId  String
@@ -2725,33 +2728,35 @@ model CartDiscount {
 /// Pagină de conținut. Ciorna (`title`, `slug`, SEO, `draftContent`) și varianta publicată (`published*`) sunt copii separate:
 /// vizitatorii citesc DOAR coloanele `published*`, deci nicio editare nu li se vede până la «Publică».
 model Page {
-  id                      String      @id @default(cuid())
+  id                      String          @id @default(cuid())
   /// "home" = pagina de start (adresa «/»); restul NULL (CHECK în migrație)
-  key                     String?     @unique
+  key                     String?         @unique
   /// Adresa din ciornă; NULL doar la pagina de start (CHECK în migrație)
-  slug                    String?     @unique
+  slug                    String?         @unique
   title                   String
   /// Lista de blocuri a ciornei: [{ id, type, data }]
-  draftContent            Json        @default("[]")
+  draftContent            Json            @default("[]")
   seoTitle                String?
   seoDescription          String?
-  noindex                 Boolean     @default(false)
+  noindex                 Boolean         @default(false)
   /// "draft" | "published" (CHECK în migrație)
-  status                  String      @default("draft")
+  status                  String          @default("draft")
   /// Varianta publicată: toate NULL cât pagina nu e publicată (CHECK în migrație)
   publishedContent        Json?
   publishedTitle          String?
   /// Adresa publică «/<publishedSlug>»; NULL la pagina de start
-  publishedSlug           String?     @unique
+  publishedSlug           String?         @unique
   publishedSeoTitle       String?
   publishedSeoDescription String?
   publishedNoindex        Boolean?
   publishedAt             DateTime?
   authorId                String?
-  author                  User?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  author                  User?           @relation(fields: [authorId], references: [id], onDelete: SetNull)
   media                   PageMedia[]
-  createdAt               DateTime    @default(now())
-  updatedAt               DateTime    @updatedAt
+  /// Lucrările care trimit spre pagina aceasta (mini-faza `lucrari`)
+  portfolioWorks          PortfolioWork[]
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
 
   @@index([status])
   @@index([authorId])
@@ -3242,4 +3247,86 @@ model WithdrawalStatement {
   @@index([handledAt, submittedAt])
   @@index([email])
   @@map("withdrawal_statement")
+}
+
+/// Tipurile de lucrări din portofoliu (flag `portfolio`): listă editată din administrare, niciunul scris în cod.
+model PortfolioType {
+  id        String          @id @default(cuid())
+  /// Adresa din filtrul public (`?tip=…`); se generează o dată, la creare
+  slug      String          @unique
+  /// Unic fără diferență de majuscule (index pe `lower(name)` în migrație)
+  name      String
+  sortOrder Int             @default(0)
+  works     PortfolioWork[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@map("portfolio_type")
+}
+
+/// O lucrare din portofoliu. Obligatorii: titlul, iar la publicare și fotografia principală (CHECK în migrație). Textele
+/// bogate sunt HTML sanitizat, scris doar prin serviciu; etapele, echipamentele și întrebările sunt liste JSON de text simplu.
+model PortfolioWork {
+  id             String               @id @default(cuid())
+  slug           String               @unique
+  title          String
+  typeId         String?
+  type           PortfolioType?       @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  locality       String?
+  coverMediaId   String?
+  coverAlt       String?
+  /// [{ mediaId, alt }], în ordinea de afișare
+  gallery        Json                 @default("[]")
+  clientRequest  String?
+  /// [{ title, text }]
+  steps          Json                 @default("[]")
+  /// ["…"]
+  equipment      Json                 @default("[]")
+  duration       String?
+  suitedFor      String?
+  costFactors    String?
+  maintenance    String?
+  /// [{ question, answer }]
+  faq            Json                 @default("[]")
+  /// «Înainte / după»: amândouă sau niciuna (CHECK în migrație)
+  beforeMediaId  String?
+  beforeAlt      String?
+  afterMediaId   String?
+  afterAlt       String?
+  /// Pagina de serviciu spre care trimite lucrarea; se arată doar cât pagina e publicată
+  servicePageId  String?
+  servicePage    Page?                @relation(fields: [servicePageId], references: [id], onDelete: SetNull)
+  ctaText        String?
+  seoTitle       String?
+  seoDescription String?
+  noindex        Boolean              @default(false)
+  /// "draft" | "published" (CHECK în migrație)
+  status         String               @default("draft")
+  /// Doar la "published" (CHECK în migrație)
+  publishedAt    DateTime?
+  sortOrder      Int                  @default(0)
+  authorId       String?
+  author         User?                @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  media          PortfolioWorkMedia[]
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  @@index([status, sortOrder])
+  @@index([typeId])
+  @@index([servicePageId])
+  @@index([authorId])
+  @@map("portfolio_work")
+}
+
+/// Fișierele media folosite de o lucrare (principală, galerie, «înainte / după»), ținute la zi la scriere.
+model PortfolioWorkMedia {
+  workId    String
+  work      PortfolioWork @relation(fields: [workId], references: [id], onDelete: Cascade)
+  mediaId   String
+  media     Media         @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  createdAt DateTime      @default(now())
+
+  @@id([workId, mediaId])
+  @@index([mediaId])
+  @@map("portfolio_work_media")
 }

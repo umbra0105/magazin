@@ -9,6 +9,10 @@ import {
   createPageMediaUsageProvider,
   PAGE_MEDIA_USAGE_PROVIDER,
 } from "../cms/media-usage";
+import {
+  createPortfolioMediaUsageProvider,
+  PORTFOLIO_MEDIA_USAGE_PROVIDER,
+} from "../portfolio/media-usage";
 import { MediaUsageRegistry, type MediaUsage, type MediaUsageProvider } from "../media/usage";
 
 type Db = Pick<
@@ -22,6 +26,7 @@ type Db = Pick<
   | "blockPresetMedia"
   | "bannerMedia"
   | "blogPostMedia"
+  | "portfolioWorkMedia"
 >;
 
 export const PRODUCT_MEDIA_USAGE_PROVIDER = "product-media";
@@ -207,6 +212,7 @@ export const MEDIA_REFERENCING_MODELS: Readonly<Record<string, string>> = {
   BlockPresetMedia: BLOCK_PRESET_MEDIA_USAGE_PROVIDER,
   BannerMedia: BANNER_MEDIA_USAGE_PROVIDER,
   BlogPostMedia: BLOG_MEDIA_USAGE_PROVIDER,
+  PortfolioWorkMedia: PORTFOLIO_MEDIA_USAGE_PROVIDER,
 };
 
 /**
@@ -224,5 +230,6 @@ export function createMediaUsageRegistry(db: Db): MediaUsageRegistry {
   registry.register(createBlockPresetMediaUsageProvider(db));
   registry.register(createBannerMediaUsageProvider(db));
   registry.register(createBlogMediaUsageProvider(db));
+  registry.register(createPortfolioMediaUsageProvider(db));
   return registry;
 }

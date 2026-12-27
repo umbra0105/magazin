@@ -988,9 +988,9 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 ## Mini-fază `lucrari` (modul A, ramura `faza-lucrari`; decisă de utilizator la 2026-12-27)
 > Modulul «Lucrări» (portofoliu), cu aspectul actual al magazinului. Prima dintre cele trei faze ale temei piscine360: apoi tema «Piatră și apă» și editorul direct pe site (vezi «FAZA TEME DE ASPECT»).
 
-- [~] `lucrari` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [ ] Tabele noi (lucrări și tipuri), serviciile din nucleu, funcția opțională «Lucrări», fișierele folosite nu se pot șterge
-- [ ] Ecranul «Conținut» → «Lucrări» (lucrări și tipuri), pe telefon, cu reordonare și previzualizare
+- [x] `lucrari` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Tabele noi (lucrări și tipuri), serviciile din nucleu, funcția opțională «Lucrări», fișierele folosite nu se pot șterge
+- [~] Ecranul «Conținut» → «Lucrări» (lucrări și tipuri), pe telefon, cu reordonare și previzualizare
 - [ ] Paginile publice `/lucrari` și `/lucrari/<adresa>`, meniu, sitemap, date structurate, redirecționări, formularul de contact precompletat
 - [ ] Proba pe imaginile de producție cu lucrător, capturi la 390 și 1440 px, `VERIFICARI.md`, instrucțiunile pachetului
 - [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`

@@ -41,6 +41,12 @@ export const cmsBlogTextsRo = {
   blockTitle: "Din blog",
 } as const;
 
+/** Textele alternative de rezervă ale fotografiilor unei lucrări, când administratorul nu scrie altele (mini-faza `lucrari`). */
+export const cmsPortfolioTextsRo = {
+  beforeAlt: "Înainte",
+  afterAlt: "După",
+} as const;
+
 /** Valorile cu care pornește un bloc nou adăugat din editor. */
 export const cmsBlockTextsRo = {
   heroTitle: "{magazin}",
