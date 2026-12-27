@@ -1,5 +1,17 @@
 # Jurnal de progres
 
+## 2026-12-27 · Sesiunea 82 · Mini-faza `functii-optionale` (mod A, ramura `faza-functii-optionale`): 🛑
+
+**Deciziile utilizatorului (2026-12-27):** ecran «Setări» → «Funcții» cu toate funcțiile din registru; acțiunea, permisiunea și jurnalul existente; implicit oprite; oprirea nu șterge date; fiecare probată într-o aplicație de producție cu lucrător; «am verificat, continuă» și «CI e verde» sunt date dinainte; tema piscine360 se instalează pe server în timpul testului, prin actualizare, gata și probată până la 2027-01-20.
+
+**Confirmat în cod:** `setFeatureFlag` nu are niciun ecran; `dev:flag` refuză producția și nu intră în pachet.
+
+**🛑 De decis (oprirea «Vouchere cadou» și «Puncte de loialitate»):** vouchere: cu funcția oprită nu se pot folosi (`voucher-settings.ts`), pagina `/cont/vouchere` dă 404, ecranele și retragerea din admin sunt închise, iar jobul de expirare rulează mai departe (`voucher-ledger.ts`, `expireDueVouchers`). Puncte: cu programul oprit joburile nu fac nimic (`loyalty-jobs.ts`), dar la repornire loturile cu termenul trecut expiră imediat; nimic nu prelungește termenul. Variante: (A, recomandată) ecranul refuză oprirea cât există sold neexpirat, cu număr și sumă; (B) oprire doar pentru vânzare și acordare, soldurile rămân folosibile (schimbare în checkout); (C) oprire permisă, cu avertisment și număr; (D) termenele se prelungesc cu durata opririi (schimbare în registre).
+
+**Făcut:** faza în `PHASE_MODES` (cu test) și în `docs/20`; commitul de documentație `despre-pachet` adus în ramură. Fără cod de ecran, fără push, fără comenzi către `ecom` (nici `db:backup`), niciun proces sau container pornit.
+
+**De unde reiau:** după răspunsul utilizatorului, ecranul și testele lui.
+
 ## 2026-12-27 · Sesiunea 81 · Mini-faza `despre-pachet` (mod A, ramura `faza-despre-pachet`)
 
 **Făcut:** secțiunea «Despre acest pachet» la începutul instrucțiunilor de instalare (și în cuprins), cu fiecare afirmație verificată în cod și cu test; planul de teme consemnat în `docs/06` (tema piscine360 înainte de LIVE, faza «Teme editabile» după LIVE).
