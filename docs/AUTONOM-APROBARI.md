@@ -41,6 +41,7 @@ Modul B:
 - Faza 19: aprobat, 2026-12-17, actualizări verificate
 - Faza 20c: aprobat, 2026-12-22, verificare manuală amânată pentru luna de test
 - Faza oblio: aprobat, 2026-12-23, verificare manuală amânată pentru luna de test
+- Faza cerinte-legale: aprobat, 2026-12-27, verificare manuală amânată pentru luna de test
 
 Modul C:
 
