@@ -19,7 +19,8 @@ export type NoticeCode =
   | "installation_open"
   | "newsletter_confirmed"
   | "newsletter_pending"
-  | "cart_reminders_queued";
+  | "cart_reminders_queued"
+  | "portfolio_published";
 
 export interface NoticeLine {
   code: NoticeCode;
@@ -78,6 +79,9 @@ const NOTICES: Partial<Record<FeatureKey, ReadonlyArray<readonly [NoticeCode, Co
       (db) => db.newsletterSubscriber.count({ where: { status: "confirmed" } }),
     ],
     ["newsletter_pending", (db) => db.newsletterSubscriber.count({ where: { status: "pending" } })],
+  ],
+  portfolio: [
+    ["portfolio_published", (db) => db.portfolioWork.count({ where: { status: "published" } })],
   ],
   abandonedCart: [
     [

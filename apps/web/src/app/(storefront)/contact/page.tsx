@@ -5,6 +5,7 @@ import { Container } from "@ecom/ui";
 import { Breadcrumbs } from "@/components/storefront/catalog/breadcrumbs";
 import { ContactForm } from "@/components/storefront/contact/contact-form";
 import { JsonLdScript } from "@/components/storefront/json-ld";
+import { portfolioContactTitle } from "@/lib/portfolio";
 import { getSettings } from "@/lib/services";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
 import { telHref } from "@/lib/storefront-chrome-rules";
@@ -30,7 +31,13 @@ export async function generateMetadata(): Promise<Metadata> {
 const link =
   "rounded-sm underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
-export default async function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // «Vreau ceva asemănător»: adresa poartă doar lucrarea; titlul îl pune serverul, numai pentru una publicată
+  const work = await portfolioContactTitle((await searchParams)["lucrare"]);
   const settings = getSettings();
   const [company, general, contact, chrome] = await Promise.all([
     settings.getGroup("company"),
@@ -123,6 +130,10 @@ export default async function ContactPage() {
         ) : null}
         <div className={details.length > 0 ? "lg:col-span-2" : "lg:col-span-2 lg:col-start-1"}>
           <ContactForm
+            key={work ?? ""}
+            {...(work && {
+              initialMessage: getMessages().storefront.portfolio.contactMessage(work),
+            })}
             token={issueContactToken(env.APP_KEY, new Date())}
             consentText={m.consent(operator, contact.retentionDays)}
             privacyHref={chrome.privacyPolicyHref}

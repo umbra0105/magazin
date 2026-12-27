@@ -5,17 +5,20 @@ import { getLogger, legalPath } from "@ecom/shared";
 import { blogSitemap } from "@/lib/blog";
 import { faqInSitemap } from "@/lib/faq";
 import { getPublishedLegalLinks } from "@/lib/legal-public";
+import { portfolioSitemap } from "@/lib/portfolio";
 import { type SitemapEntry } from "@/lib/seo-files";
 import { getCatalogReader } from "@/lib/storefront-catalog";
 import {
   BLOG_PATH,
   CONTACT_PATH,
   FAQ_PATH,
+  PORTFOLIO_PATH,
   SHOP_PATH,
   blogCategoryHref,
   blogPostHref,
   brandHref,
   categoryHref,
+  portfolioWorkHref,
   productHref,
 } from "@/lib/storefront-urls";
 
@@ -33,17 +36,18 @@ async function contentPages() {
 
 /**
  * Toate adresele din harta sitului, din date reale: adresa canonică a fiecărui produs, categorie și marcă, cu `lastmod` și imaginea
- * principală; conținutul (pagini, legale publicate, FAQ, blog) doar cât e vizibil, iar funcțiile cu flag oprit (blog, FAQ) nu
- * adaugă nimic. `lastmod` apare doar unde există o dată reală (paginile fixe nu au, nu se inventează una). Recenziile nu adaugă adrese.
+ * principală; conținutul (pagini, legale publicate, FAQ, blog) doar cât e vizibil, iar funcțiile cu flag oprit (blog, FAQ,
+ * lucrări) nu adaugă nimic. `lastmod` apare doar unde există o dată reală (paginile fixe nu au, nu se inventează una). Recenziile nu adaugă adrese.
  */
 export async function collectSitemapEntries(): Promise<SitemapEntry[]> {
   const base = loadEnv().APP_URL.replace(/\/+$/, "");
-  const [source, pages, blog, faq, legal] = await Promise.all([
+  const [source, pages, blog, faq, legal, works] = await Promise.all([
     getCatalogReader().listSitemapSource(),
     contentPages(),
     blogSitemap(),
     faqInSitemap(),
     getPublishedLegalLinks(),
+    portfolioSitemap(),
   ]);
   return [
     { loc: `${base}/` },
@@ -64,6 +68,16 @@ export async function collectSitemapEntries(): Promise<SitemapEntry[]> {
           ...blog.posts.map((p) => ({
             loc: `${base}${blogPostHref(p.slug)}`,
             lastmod: p.updatedAt,
+          })),
+        ]
+      : []),
+    // doar cu funcția «Lucrări» pornită; doar lucrările publicate și indexabile
+    ...(works
+      ? [
+          { loc: `${base}${PORTFOLIO_PATH}` },
+          ...works.map((work) => ({
+            loc: `${base}${portfolioWorkHref(work.slug)}`,
+            lastmod: work.updatedAt,
           })),
         ]
       : []),

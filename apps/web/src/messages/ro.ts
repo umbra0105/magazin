@@ -28,6 +28,7 @@ import { adminFeedRo } from "./admin-feed-ro";
 import { adminSeoAuditRo } from "./admin-seo-audit-ro";
 import { adminMarketingRo } from "./admin-marketing-ro";
 import { adminBlogRo } from "./admin-blog-ro";
+import { adminPortfolioRo } from "./admin-portfolio-ro";
 import { adminContactRo } from "./admin-contact-ro";
 import { adminFaqRo } from "./admin-faq-ro";
 import { adminLegalRo } from "./admin-legal-ro";
@@ -65,6 +66,7 @@ export const ro = {
     analytics: adminAnalyticsRo,
     seoAudit: adminSeoAuditRo,
     blog: adminBlogRo,
+    portfolio: adminPortfolioRo,
     faq: adminFaqRo,
     legal: adminLegalRo,
     contact: adminContactRo,
@@ -191,6 +193,7 @@ export const ro = {
       contentBlocks: "Blocuri salvate",
       contentBanners: "Bannere",
       contentBlog: "Blog",
+      contentPortfolio: "Lucrări",
       contentFaq: "Întrebări frecvente",
       contentLegal: "Pagini legale",
       contentContact: "Mesaje de contact",

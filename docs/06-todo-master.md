@@ -983,7 +983,17 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] `functii-optionale` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
 - [x] **Oprirea «Vouchere cadou» și «Puncte de loialitate»: varianta A** (decizia utilizatorului, 2026-12-27). Refuz pe server cât există «sold»: vouchere active cu sold neexpirat, puncte neexpirate, vouchere cumpărate și neemise, comenzi neîncheiate care folosesc sau cumpără voucher ori puncte, puncte în așteptare. La bifa din «Setări» → «Puncte de loialitate» doar un avertisment, fără schimbare de comportament. Doar vânzarea de vouchere se oprește punând produsul «Voucher cadou» pe «Ciornă» (probat; spus în refuz și în ecran).
 - [x] Ecranul «Setări» → «Funcții», testele, proba fiecărei funcții pe imaginile de producție cu lucrător, pasul din instrucțiuni, `VERIFICARI.md`
-- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit
+- [x] `verify:full`, PR #95, CI, poartă (`41eef7ef`), CI verde pe `main`, pachetul reconstruit
+
+## Mini-fază `lucrari` (modul A, ramura `faza-lucrari`; decisă de utilizator la 2026-12-27)
+> Modulul «Lucrări» (portofoliu), cu aspectul actual al magazinului. Prima dintre cele trei faze ale temei piscine360: apoi tema «Piatră și apă» și editorul direct pe site (vezi «FAZA TEME DE ASPECT»).
+
+- [x] `lucrari` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Tabele noi (lucrări și tipuri), serviciile din nucleu, funcția opțională «Lucrări», fișierele folosite nu se pot șterge
+- [x] Ecranul «Conținut» → «Lucrări» (lucrări și tipuri), pe telefon, cu reordonare și previzualizare
+- [x] Paginile publice `/lucrari` și `/lucrari/<adresa>`, meniu, sitemap, date structurate, redirecționări, formularul de contact precompletat
+- [x] Proba pe imaginile de producție cu lucrător, capturi la 390 și 1440 px, `VERIFICARI.md`, instrucțiunile pachetului
+- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 
@@ -1010,7 +1020,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 
 ## TESTUL DE 30 DE ZILE (fază distinctă, neînregistrată)
 
-Publicul poate comanda; toate funcțiile și grupurile de clienți pornite; Cloudflare gratuit. LIVE poate aluneca, testul rămâne de 30 de zile calendaristice. În paralel se pot lucra temele de aspect, fără a le instala pe server în timpul testului.
+Publicul poate comanda; toate funcțiile și grupurile de clienți pornite; Cloudflare gratuit. LIVE poate aluneca, testul rămâne de 30 de zile calendaristice. În paralel se pot lucra temele de aspect; tema piscine360 se instalează pe server în timpul testului, prin actualizare (restul temelor nu).
 
 - [ ] Search Console, Analytics și Merchant
 - [ ] ⚠️ **Stoc, operare (din D1.5):** cine răspunde de sincronizarea cu Oblio; raportul de sincronizare fără coduri necunoscute la produsele active (SKU = cod Oblio); inventariere fizică periodică (cel puțin la început de sezon) și raportul de diferențe; retururile și anulările prin storno, fără stoc adăugat de mână; numărăm fizic 20 de produse și comparăm cu aplicația
@@ -1055,11 +1065,14 @@ Puncte mutate din Faza 21 (2026-12-23):
 Planul (decizia utilizatorului, 2026-12-26), în două părți. Fiecare parte se înregistrează în `PHASE_MODES` la pregătirea ei.
 
 ### 1. Înainte de LIVE: tema piscine360
-- [ ] Tema piscine360 în magazin, cu tot conținutul editabil din admin
-- [ ] Modulul de lucrări
-- [ ] Gata și testată până la **2027-01-20**; dacă nu, LIVE cu aspectul actual
+Aprobată (2026-12-27): tema piscine360 v2, «Piatră și apă» (în `local-data/teme/p4/`). Se face în trei faze, în această ordine (decizia utilizatorului, 2026-12-27):
 
-_Nehotărât: dacă tema se instalează pe server în timpul testului de 30 de zile sau abia după el. Regula de până acum spunea că temele nu se instalează pe server în timpul testului._
+- [ ] 1. Mini-faza `lucrari`: modulul «Lucrări» (portofoliu), cu aspectul actual al magazinului (secțiunea ei de mai sus)
+- [ ] 2. Tema «Piatră și apă» ca temă de aspect care se alege din administrare, cu blocurile și mișcarea ei, plus încărcarea din administrare a conținutului piscine360 (ținut în `local-data/`, nu în cod)
+- [ ] 3. Editor direct pe site, doar pentru administrator («Mod editare»): texte, fotografii, secțiuni și elementele din ele, stilul fiecărei secțiuni, meniu, antet, subsol; ciornă, publicare și revenire la versiunea dinainte; fără libertate totală de poziționare
+- [ ] Tot conținutul editabil din admin, gata și testat până la **2027-01-20**; dacă nu, LIVE cu aspectul actual
+
+Se instalează pe server în timpul testului de 30 de zile, prin actualizare (hotărât, 2026-12-27).
 
 ### 2. După LIVE: faza «Teme editabile»
 Celelalte **8 teme white-label**, una câte una: 3 de prezentare de servicii, 3 de magazin online, 2 de tip landing page.

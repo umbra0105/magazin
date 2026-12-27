@@ -42,6 +42,7 @@ interface Row {
 const FEATURE_PATHS = [
   ["/blog", "blog"],
   ["/intrebari-frecvente", "faq"],
+  ["/lucrari", "portfolio"],
 ] as const;
 
 function offFeatureUrl(url: string, on: ReadonlySet<string>): boolean {

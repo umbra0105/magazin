@@ -1,5 +1,21 @@
 # Jurnal de progres
 
+## 2026-12-27 · Sesiunea 83 · Mini-faza `lucrari` (mod A, ramura `faza-lucrari`)
+
+**Deciziile utilizatorului (2026-12-27):** prima dintre cele trei faze ale temei piscine360 (lucrări; apoi tema «Piatră și apă»; apoi editorul direct pe site), cu aspectul actual al magazinului; funcție opțională «Lucrări», oprită implicit; «Am verificat, continuă» și «CI e verde» date dinainte; verificarea manuală în luna de test.
+
+**Făcut:** tabelele `portfolio_type`, `portfolio_work`, `portfolio_work_media`; serviciile din `packages/core/src/portfolio` (permisiunile și jurnalul conținutului, textele bogate curățate la scriere și la afișare); ecranul «Conținut» → «Lucrări» cu tipurile editabile, galeria, reordonarea și previzualizarea; `/lucrari` și `/lucrari/<adresa>` cu filtru pe tip, sitemap, date structurate, redirecționare la schimbarea adresei și «Vreau ceva asemănător» spre formularul de contact; fotografia folosită într-o lucrare nu se poate șterge din «Media».
+
+**Găsit pe parcurs și reparat (S2):** «Caută» din selectorul de fotografii trimitea și formularul paginii din spate, deci salva lucrarea (același tipar la articole și la bannere). Reparat în selector, cu verificare E2E văzută întâi picând.
+
+**Proba pe imaginile de producție** (proiect Compose propriu, cu lucrător; șters după): instalare cu asistentul, funcția pornită din «Funcții», trei lucrări cu fotografii încărcate și prelucrate, ciorna invizibilă public, capturi la 390 și 1440 px privite, fără derulare laterală și fără erori în consolă.
+
+**Fără `db:backup`:** citește `ecom`, pe care promptul nu o permite atinsă.
+
+**Migrația `20261227090000_portfolio`** (doar tabele noi și lista de feluri din `slug_redirect` lărgită): o aplică utilizatorul cu `npm.cmd run db:migrate`, apoi repornește serverul de dezvoltare și workerul.
+
+**Rămâne pentru fazele 2 și 3:** tema «Piatră și apă» ca temă care se alege din administrare, cu încărcarea conținutului; editorul direct pe site. **De unde reiau:** poarta și îmbinarea mini-fazei, apoi planul rămas din `docs/06`.
+
 ## 2026-12-27 · Sesiunea 82 · Mini-faza `functii-optionale` (mod A, ramura `faza-functii-optionale`)
 
 **Deciziile utilizatorului (2026-12-27):** ecran «Setări» → «Funcții» cu toate funcțiile din registru; acțiunea, permisiunea și jurnalul existente; implicit oprite; oprirea nu șterge date; fiecare probată într-o aplicație de producție cu lucrător; «am verificat, continuă» și «CI e verde» sunt date dinainte; tema piscine360 se instalează pe server în timpul testului, prin actualizare, gata și probată până la 2027-01-20. După 🛑: varianta A, cu «sold» care include și ce e în curs; la bifa punctelor doar un avertisment; varianta B «După LIVE».
@@ -12,7 +28,9 @@
 
 **Rămase cunoscute:** bifa de instalare apare și cu funcția oprită; rambursarea târzie pe o comandă plătită cu voucher (notată la varianta B în `06`).
 
-**Fără migrații.** Serverul de dezvoltare și workerul trebuie repornite (s-a schimbat nucleul). **De unde reiau:** `verify:full`, PR, CI, poartă, pachetul reconstruit.
+**Încheiat:** `verify:full` (unitare 6858, integrare 4807 pe fiecare bază, E2E 861, 0 picate, 0 sărite, 0 intermitente), PR #95 îmbinat prin poartă la `41eef7ef`, CI verde pe `main`, pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (sumele de control se potrivesc; proba de instalare s-a făcut pe imaginile din ramură, nu pe pachetul final).
+
+**Fără migrații.** Serverul de dezvoltare și workerul trebuie repornite (s-a schimbat nucleul). **De unde reiau:** planul rămas din `docs/06`, punctul 2 (pregătirile utilizatorului).
 
 ## 2026-12-27 · Sesiunea 81 · Mini-faza `despre-pachet` (mod A, ramura `faza-despre-pachet`)
 

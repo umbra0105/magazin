@@ -140,6 +140,17 @@ const features: Record<FeatureKey, FeatureHelp> = {
     links: [{ href: "/admin/marketing/analytics", label: "Analytics" }],
     off: "Magazinul nu mai încarcă Google Analytics. ID-ul rămâne salvat.",
   },
+  portfolio: {
+    appears:
+      "Pagina «Lucrări» a magazinului (adresa /lucrari), cu lucrările publicate, și ecranul «Conținut» → «Lucrări».",
+    configure:
+      "Adaugă lucrările în «Conținut» → «Lucrări». Legătura spre pagină nu apare singură în meniul magazinului: adaug-o, cu adresa /lucrari, în «Conținut» → «Meniuri».",
+    links: [
+      { href: "/admin/continut/lucrari", label: "Lucrări" },
+      { href: "/admin/continut/meniuri", label: "Meniuri" },
+    ],
+    off: "Paginile lucrărilor nu mai există, iar legăturile spre ele dispar din meniuri și din harta site-ului. Lucrările și fotografiile rămân salvate.",
+  },
 };
 
 export interface ImpactNumbers {
@@ -183,6 +194,7 @@ const notices: Record<NoticeCode, (value: number) => string> = {
   newsletter_confirmed: (n) => count(n, "abonat confirmat", "abonați confirmați"),
   newsletter_pending: (n) => countFeminine(n, "abonare neconfirmată", "abonări neconfirmate"),
   cart_reminders_queued: (n) => count(n, "memento netrimis", "mementouri netrimise"),
+  portfolio_published: (n) => countFeminine(n, "lucrare publicată", "lucrări publicate"),
 };
 
 export const adminFeaturesRo = {

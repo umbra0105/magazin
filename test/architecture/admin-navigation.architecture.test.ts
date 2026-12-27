@@ -183,12 +183,14 @@ describe("grupul «Conținut» din meniu (Faza 16a, același model ca «Catalog�
       ["contentBlocks", "/admin/continut/blocuri", "content.read"],
       ["contentBanners", "/admin/continut/bannere", "content.read"],
       ["contentBlog", "/admin/continut/blog", "content.read"],
+      ["contentPortfolio", "/admin/continut/lucrari", "content.read"],
       ["contentFaq", "/admin/continut/intrebari-frecvente", "content.read"],
       ["contentLegal", "/admin/continut/pagini-legale", "legal.read"],
       ["contentContact", "/admin/continut/mesaje", "contact.read"],
     ]);
     expect(CONTENT_ITEMS.find((item) => item.id === "contentFaq")?.feature).toBe("faq");
     expect(CONTENT_ITEMS.find((item) => item.id === "contentBlog")?.feature).toBe("blog");
+    expect(CONTENT_ITEMS.find((item) => item.id === "contentPortfolio")?.feature).toBe("portfolio");
     const urls = new Set(pages.map((p) => p.url));
     expect(urls.has(group?.href ?? "/nu-exista")).toBe(true);
     for (const item of CONTENT_ITEMS) expect(urls.has(item.href), item.href).toBe(true);

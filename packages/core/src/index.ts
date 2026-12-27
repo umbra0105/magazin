@@ -20,6 +20,7 @@ export * from "./channels";
 export * from "./inventory";
 export * from "./storefront";
 export * from "./cms";
+export * from "./portfolio";
 export * from "./contact";
 export * from "./withdrawal";
 export * from "./legal";

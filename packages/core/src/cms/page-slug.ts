@@ -60,6 +60,8 @@ export const RESERVED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   // blogul și întrebările frecvente (Faza 16c)
   "blog",
   "intrebari-frecvente",
+  // portofoliul (mini-faza `lucrari`)
+  "lucrari",
   // newsletter (Faza 17c): pagina de confirmare, cea de dezabonare și cea cu rezultatul
   "confirmare-newsletter",
   "dezabonare-newsletter",

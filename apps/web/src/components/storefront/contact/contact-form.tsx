@@ -22,11 +22,14 @@ export function ContactForm({
   token,
   consentText,
   privacyHref,
+  initialMessage,
 }: {
   token: string;
   consentText: string;
   /** Politica de confidențialitate, doar când e publicată. */
   privacyHref: string | null;
+  /** Mesajul cu care se deschide formularul (de exemplu venind de la o lucrare); vizitatorul îl poate schimba. */
+  initialMessage?: string;
 }) {
   const base = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -131,7 +134,14 @@ export function ContactForm({
       </div>
       <Field id={id("message")} label={m.message} error={errors.message}>
         {(props) => (
-          <textarea {...props} name="message" rows={6} maxLength={5000} className={TEXTAREA} />
+          <textarea
+            {...props}
+            name="message"
+            rows={6}
+            maxLength={5000}
+            defaultValue={initialMessage}
+            className={TEXTAREA}
+          />
         )}
       </Field>
       {/* capcană pentru roboți: un om nu vede și nu completează câmpul */}
