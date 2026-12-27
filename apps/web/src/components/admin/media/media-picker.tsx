@@ -201,6 +201,9 @@ export function MediaPicker({
           className="grid grid-cols-4 items-end gap-3 sm:flex sm:flex-wrap"
           onSubmit={(e) => {
             e.preventDefault();
+            // selectorul stă într-un portal, dar în arborele React rămâne în formularul paginii: fără oprire,
+            // «Caută» ar trimite și formularul din spate (și ar salva lucrarea, articolul sau bannerul)
+            e.stopPropagation();
             submitFilters();
           }}
         >

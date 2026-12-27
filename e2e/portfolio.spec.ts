@@ -103,6 +103,9 @@ test("ciorna: se completează de pe telefon și nu se vede public în niciun fel
   await page.locator("[data-gallery-field] > button").click();
   await uploadAndPick(page, photoFile, [180, 90, 40]);
   await expect(page.locator("[data-gallery-item]")).toHaveCount(1);
+  // «Caută» din selector nu trimite formularul lucrării din spate: nimic nu se salvează fără «Salvează»
+  await expect(saveStatus(page, "Lucrarea a fost salvată.")).toHaveCount(0);
+  await expect(page.locator("[data-unsaved-mark]")).toBeVisible();
   await page
     .locator('[data-rich-field="clientRequest"] [contenteditable="true"]')
     .fill("Clientul a cerut o piscină mică.");
