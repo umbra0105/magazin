@@ -992,8 +992,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Tabele noi (lucrări și tipuri), serviciile din nucleu, funcția opțională «Lucrări», fișierele folosite nu se pot șterge
 - [x] Ecranul «Conținut» → «Lucrări» (lucrări și tipuri), pe telefon, cu reordonare și previzualizare
 - [x] Paginile publice `/lucrari` și `/lucrari/<adresa>`, meniu, sitemap, date structurate, redirecționări, formularul de contact precompletat
-- [~] Proba pe imaginile de producție cu lucrător, capturi la 390 și 1440 px, `VERIFICARI.md`, instrucțiunile pachetului
-- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] Proba pe imaginile de producție cu lucrător, capturi la 390 și 1440 px, `VERIFICARI.md`, instrucțiunile pachetului
+- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 

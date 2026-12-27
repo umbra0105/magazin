@@ -39,6 +39,21 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `lucrari` — Portofoliul «Lucrări»
+
+**Pornire:** oprește serverul de dezvoltare și workerul, apoi `npm.cmd run db:migrate` (migrația nouă `20261227090000_portfolio`, doar tabele noi), apoi `npm.cmd run dev:web` și, într-o a doua fereastră, `npm.cmd run worker`. Contul: proprietarul magazinului.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | «Setări» → «Funcții» → pornește «Lucrări». «Conținut» → «Lucrări» → «Lucrare nouă»: scrie un titlu, apasă «Creează ciorna», alege fotografia principală (încarcă una nouă din selector) și 2 fotografii în galerie, «Salvează», apoi «Publică» și «Vezi în magazin». Rezultat: pagina arată fotografiile și numai secțiunile completate. | Esențial | de verificat în luna de probă |
+| 2 | Creează încă o lucrare și las-o ciornă. Într-o fereastră privată deschide `/lucrari` și adresa ciornei (`/lucrari/adresa`). Rezultat: ciorna lipsește din listă, iar adresa ei nu e găsită. | Esențial | de verificat în luna de probă |
+| 3 | În «Media» încearcă să ștergi fotografia principală a lucrării publicate. Rezultat: «Fișierul este folosit», cu legătura «Lucrare: …». | Esențial | de verificat în luna de probă |
+| 4 | Pe pagina lucrării apasă «Vreau ceva asemănător». Rezultat: formularul de contact are deja titlul lucrării în mesaj; trimite-l și îl găsești în «Conținut» → «Mesaje». | Dacă ai timp | de verificat în luna de probă |
+| 5 | «Conținut» → «Lucrări» → «Tipuri de lucrări»: adaugă un tip, alege-l la o lucrare și salvează. Pe `/lucrari` apare filtrul cu acel tip. | Dacă ai timp | de verificat în luna de probă |
+| 6 | De pe telefon (sau o fereastră îngustă): completează etape, echipamente și o întrebare, mută-le cu săgețile, «Salvează». Rezultat: ordinea rămâne și pe pagina publică; nu există derulare laterală. | Dacă ai timp | de verificat în luna de probă |
+| 7 | Schimbă adresa unei lucrări publicate și deschide adresa veche. Rezultat: ajungi la cea nouă. | Dacă ai timp | de verificat în luna de probă |
+| 8 | «Conținut» → «Meniuri»: adaugă în antet o legătură cu adresa `/lucrari`, salvează. Apoi oprește funcția «Lucrări». Rezultat: legătura dispare din meniu și `/lucrari` nu mai e găsită; după repornire revin, cu lucrările neschimbate. | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `functii-optionale` — Pornirea și oprirea funcțiilor din administrare
 
 **Pornire:** pe magazinul instalat (sau pe serverul de dezvoltare repornit, cu lucrătorul pornit). Contul: proprietarul. Fă pașii
