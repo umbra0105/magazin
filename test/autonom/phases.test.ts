@@ -46,6 +46,7 @@ const MODE_A = [
   "ghid-instalare",
   "verificare-completa",
   "reparatii-2",
+  "despre-pachet",
 ];
 const MODE_B = [
   "8",
@@ -1338,6 +1339,38 @@ describe("docs/20 §3: rândul mini-fazei cerinte-legale", () => {
     "dependență nouă",
     "date ale firmei utilizatorului în cod",
     "o comandă către `ecom`",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza despre-pachet (prezentarea din instrucțiunile de instalare, modul A)", () => {
+  it("modul A; ramura faza-despre-pachet și etichetele ei", () => {
+    expect(modeOf("despre-pachet")).toBe("A");
+    expect(branchOf("despre-pachet")).toBe("faza-despre-pachet");
+    expect(tagsOf("despre-pachet")).toEqual({
+      pre: "pre-faza-despre-pachet",
+      done: "faza-despre-pachet-completa",
+    });
+    expect(isValidPhaseId("despre-pachet")).toBe(true);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei despre-pachet", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`despre-pachet` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑",
+    "cod de aplicație",
+    "dependență",
+    "migrație",
+    "`.github/`",
+    "`audit_log`",
+    "un test existent slăbit",
   ])("lista de opriri numește: %s", (phrase) => {
     expect(entry).toContain(phrase);
   });

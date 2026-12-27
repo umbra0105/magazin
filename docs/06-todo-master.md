@@ -968,7 +968,14 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] B. ANPC: pictograma SAL oficială, fără SOL, legătura spre anpc.ro
 - [x] C. Notificarea armonizată despre garanția legală
 - [x] D. Auditul celorlalte cerințe din OUG 18/2026
-- [~] `verify:full`, PR draft, CI, poartă după aprobare, pachetul reconstruit din `main`
+- [x] `verify:full`, PR draft, CI, poartă după aprobare, pachetul reconstruit din `main`
+
+## Mini-fază `despre-pachet` (modul A, ramura `faza-despre-pachet`; decisă de utilizator la 2026-12-26)
+> Instrucțiunile de instalare din pachet primesc o prezentare a produsului. Doar documentație și testul ei: fără cod de aplicație, dependențe sau migrații.
+
+- [x] `despre-pachet` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Secțiunea «Despre acest pachet» la începutul `instructiuni.sablon.txt`, cu fiecare afirmație verificată în cod, și testul ei
+- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 
@@ -981,8 +988,9 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 2. [ ] Pregătirile utilizatorului (până la 2 ianuarie): citit instrucțiunile din pachet; cumpărat VPS-ul (4 GB, cu trecere la 6 GB); conturi Oblio, wootPRO, Brevo, Cloudflare, Netopia (cererea devreme); texte legale și avocat (vouchere la retur, «cel mai mic preț din 30 de zile»); contabil (storno la rambursare parțială); fișierul cu produse.
 3. [ ] Instalarea pe server (împreună): instrucțiuni, setări, produse, pagini legale, monitorizare externă (server căzut), depozit GitHub privat.
 4. [ ] Testul de 30 de zile (început cel târziu la 2 ianuarie): publicul poate comanda; verificările amânate (lista adaptată pentru server ÎNAINTE de început); comandă reală cu card, retur și rambursare; emailuri; Search Console, Analytics, Merchant; temele de aspect se pot lucra în paralel (vezi «FAZA TEME DE ASPECT»).
+4b. [ ] **Înainte de LIVE: tema piscine360 în magazin**, cu tot conținutul editabil din admin (și modulul de lucrări), gata și testată până la **2027-01-20**; altfel LIVE cu aspectul actual (decizia utilizatorului, 2026-12-26).
 5. [ ] LIVE, ținta 1 februarie 2027: ramburs, OP, Netopia (EuPlătesc oprit).
-6. [ ] După LIVE: easybox; căutarea globală din admin; decizia despre calculatorul de preț; vânzarea către alți clienți (licențe, manuale, audit, font local, notificări de licență); întreținere.
+6. [ ] După LIVE: faza «Teme editabile» (celelalte 8 teme, una câte una; vezi «FAZA TEME DE ASPECT»); easybox; căutarea globală din admin; decizia despre calculatorul de preț; vânzarea către alți clienți (licențe, manuale, audit, font local, notificări de licență); întreținere.
 
 ## PASUL 5 — VPS și instalare (după Faza 21)
 
@@ -1017,6 +1025,7 @@ Publicul poate comanda; toate funcțiile și grupurile de clienți pornite; Clou
 - [ ] Depozitul GitHub devine privat (după urcarea pe VPS)
 
 ### După LIVE
+- [ ] Faza «Teme editabile»: celelalte 8 teme, una câte una (vezi «FAZA TEME DE ASPECT»)
 - [ ] Easybox, doar cu cardul sau OP (alegerea easybox ascunde rambursul și invers)
 - [ ] Căutarea globală din admin
 
@@ -1034,12 +1043,24 @@ Puncte mutate din Faza 21 (2026-12-23):
 
 **2026-12-26 (decizia utilizatorului): `kit-1` este abandonat.** Nu există mecanism de kituri cu seturi de texte; din ramura `faza-kit-1` nu se preia și nu se îmbină nimic; în «Aspect» rămân culorile și fonturile ca înainte. Temele de aspect se fac altfel, într-o fază viitoare.
 
-Scopul (decizia utilizatorului, 2026-12-26): **8 teme white-label**: 3 de prezentare de servicii, 3 de magazin online, 2 de tip landing page. Utilizatorul alege tema și se aplică tot aspectul; elementele se modifică apoi separat, în locurile obișnuite. Faza nu e încă înregistrată în `PHASE_MODES`.
+Planul (decizia utilizatorului, 2026-12-26), în două părți. Fiecare parte se înregistrează în `PHASE_MODES` la pregătirea ei.
 
+### 1. Înainte de LIVE: tema piscine360
+- [ ] Tema piscine360 în magazin, cu tot conținutul editabil din admin
+- [ ] Modulul de lucrări
+- [ ] Gata și testată până la **2027-01-20**; dacă nu, LIVE cu aspectul actual
+
+_Nehotărât: dacă tema se instalează pe server în timpul testului de 30 de zile sau abia după el. Regula de până acum spunea că temele nu se instalează pe server în timpul testului._
+
+### 2. După LIVE: faza «Teme editabile»
+Celelalte **8 teme white-label**, una câte una: 3 de prezentare de servicii, 3 de magazin online, 2 de tip landing page.
+
+- [ ] Orice text, fotografie sau element din temă se poate modifica, adăuga, șterge și reordona din admin
+- [ ] La schimbarea temei nu se pierde conținutul
+- [ ] Alegerea temei: se aplică tot aspectul
 - [ ] 3 teme de prezentare de servicii
 - [ ] 3 teme de magazin online
 - [ ] 2 teme de tip landing page
-- [ ] Alegerea temei: se aplică tot aspectul; elementele se modifică apoi separat, în locurile obișnuite
 
 _Istoric, înlocuit de decizia de mai sus: planul din 2026-12-02 vorbea de kituri în două trepte (pachete de setări, apoi design propriu pe kit); ordinea din 2026-12-13 le punea după lansare; la 2026-12-23 se lucrau în paralel cu testul de 30 de zile._
 

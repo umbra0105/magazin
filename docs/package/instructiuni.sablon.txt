@@ -1,6 +1,53 @@
 INSTRUCȚIUNI - {{NUME}}
 Cum pui magazinul tău online, pas cu pas. Sunt scrise pentru cineva care nu a mai văzut un terminal.
 
+DESPRE ACEST PACHET
+
+CE ESTE
+Un magazin online complet, pe care îl instalezi pe serverul tău: o instalare înseamnă un magazin. Este
+«white-label»: numele, sigla, culorile, paginile, textele emailurilor, datele firmei și legăturile cu alte servicii
+le pui din administrare, fără să modifici programul. Este gândit pentru România și este în limba română: vânzare în
+România, prețuri în lei cu TVA inclus, plată ramburs, prin transfer bancar sau cu cardul.
+
+CE POATE FACE
+- Magazin: categorii și produse cu variante, căutare și filtre, coș, comandă cu sau fără cont.
+- Vânzare: comenzi, oferte de preț, facturi și stornări, livrări cu tarife pe zone, retururi (și cererea de
+  retragere din contract, fără cont), cupoane de reducere, prețuri pe grupuri de clienți, produse digitale (filme,
+  fișiere sau linkuri, pentru clienții cu cont).
+- Administrare: produse și stoc, import din fișiere Excel sau CSV (și din WooCommerce), conturi pentru angajați cu
+  drepturi diferite, autentificare în doi pași, jurnal al modificărilor, rapoarte (și trimise pe email).
+- Prezentare de firmă: pagini proprii, meniuri, bannere și formular de contact.
+- Legături cu alte servicii: Oblio (facturare și stoc), wootPRO (curierat), Netopia și EuPlătesc (plată cu cardul),
+  Brevo sau alt server de email (SMTP), ANAF (datele firmei după CUI), Bunny Stream (filmele produselor digitale).
+  În afară de ANAF, fiecare cere contul tău și cheile lui, puse în administrare. Legăturile nu au fost încă probate
+  cu conturi reale: probează-le cu ale tale înainte de prima comandă adevărată.
+
+CUM ARATĂ
+- Din administrare alegi aspectul: unul din trei modele de pornire (fiecare cu forma lui de butoane), apoi
+  culorile, fonturile (Inter, Manrope, Montserrat, Open Sans, Lora, Playfair Display), rotunjirea colțurilor, sigla,
+  antetul, subsolul, o bară de anunț și, dacă vrei, o temă închisă pentru vizitatorii care o folosesc.
+- Paginile, inclusiv prima pagină, se construiesc din blocuri reutilizabile, pornind de la șabloane.
+- Se potrivește pe telefon și pe calculator. Ecranele principale au fost verificate cu un instrument automat de
+  accesibilitate (contrast, etichete), nu și cu un cititor de ecran real.
+- Pentru motoarele de căutare: titluri și descrieri, hartă a site-ului, date structurate și un audit SEO în
+  administrare.
+
+CUM ESTE CONSTRUIT
+- Limbaj: TypeScript. Aplicația: Next.js 15 și React 19, cu stiluri Tailwind CSS 4, pe Node.js 24.
+- Date: PostgreSQL 16, prin Prisma. Redis 7 pentru cozi, sesiuni și limitarea încercărilor.
+- Lucrările din fundal (de exemplu emailurile și facturile) le face un proces separat, «worker», cu BullMQ.
+- Conturi: Better Auth; parolele se păstrează doar ca amprentă Argon2, nu pot fi citite. Cheile de plăți, curier,
+  facturare și email se păstrează criptate.
+- Imaginile sunt prelucrate cu sharp. Fișierele stau pe discul serverului.
+- Pe server rulează cu Docker Compose: aplicația, worker-ul, baza de date, Redis și Caddy, care obține singur
+  certificatul https.
+- Copie de siguranță zilnică automată. La actualizare, dacă ceva nu merge, revine singur la versiunea veche.
+- Codul e împărțit în module (nucleu, bază de date, emailuri, integrări, lucrări din fundal, interfață).
+- Fiecare versiune trece prin mii de teste automate, inclusiv în browser.
+
+Nu trebuie să știi să programezi ca să îl instalezi: urmează capitolele de mai jos, în ordine.
+
+
 Citește întâi capitolul 0. Apoi mergi în ordine, de la 1 la 10, fără să sari peste pași. Restul capitolelor
 sunt pentru mai târziu (email, copii de siguranță, actualizări, probleme).
 
@@ -8,6 +55,7 @@ Atenție: ecranele serviciilor din afară (furnizorul serverului, registratorul 
 nu au putut fi verificate. Denumirile butoanelor de acolo pot diferi de cele scrise aici.
 
 CUPRINS
+  -  Despre acest pachet (chiar la început)
   0. Noțiuni de bază
   1. Ce ai nevoie
   2. Cheia SSH (o singură dată)
