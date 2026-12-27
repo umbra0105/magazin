@@ -983,7 +983,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] `functii-optionale` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
 - [x] **Oprirea «Vouchere cadou» și «Puncte de loialitate»: varianta A** (decizia utilizatorului, 2026-12-27). Refuz pe server cât există «sold»: vouchere active cu sold neexpirat, puncte neexpirate, vouchere cumpărate și neemise, comenzi neîncheiate care folosesc sau cumpără voucher ori puncte, puncte în așteptare. La bifa din «Setări» → «Puncte de loialitate» doar un avertisment, fără schimbare de comportament. Doar vânzarea de vouchere se oprește punând produsul «Voucher cadou» pe «Ciornă» (probat; spus în refuz și în ecran).
 - [x] Ecranul «Setări» → «Funcții», testele, proba fiecărei funcții pe imaginile de producție cu lucrător, pasul din instrucțiuni, `VERIFICARI.md`
-- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit
+- [x] `verify:full`, PR #95, CI, poartă (`41eef7ef`), CI verde pe `main`, pachetul reconstruit
 
 ## Între Faza 21 și VPS
 

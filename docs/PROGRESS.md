@@ -12,7 +12,9 @@
 
 **Rămase cunoscute:** bifa de instalare apare și cu funcția oprită; rambursarea târzie pe o comandă plătită cu voucher (notată la varianta B în `06`).
 
-**Fără migrații.** Serverul de dezvoltare și workerul trebuie repornite (s-a schimbat nucleul). **De unde reiau:** `verify:full`, PR, CI, poartă, pachetul reconstruit.
+**Încheiat:** `verify:full` (unitare 6858, integrare 4807 pe fiecare bază, E2E 861, 0 picate, 0 sărite, 0 intermitente), PR #95 îmbinat prin poartă la `41eef7ef`, CI verde pe `main`, pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (sumele de control se potrivesc; proba de instalare s-a făcut pe imaginile din ramură, nu pe pachetul final).
+
+**Fără migrații.** Serverul de dezvoltare și workerul trebuie repornite (s-a schimbat nucleul). **De unde reiau:** planul rămas din `docs/06`, punctul 2 (pregătirile utilizatorului).
 
 ## 2026-12-27 · Sesiunea 81 · Mini-faza `despre-pachet` (mod A, ramura `faza-despre-pachet`)
 
