@@ -24,6 +24,12 @@ export const mapsSearchHref = (address: string): string =>
 export const FAQ_PATH = "/intrebari-frecvente";
 export const BLOG_PATH = "/blog";
 export const blogPostHref = (slug: string): string => `${BLOG_PATH}/${slug}`;
+export const PORTFOLIO_PATH = "/lucrari";
+export const portfolioWorkHref = (slug: string): string => `${PORTFOLIO_PATH}/${slug}`;
+/** Filtrul pe tip al listei de lucrări. */
+export const portfolioTypeHref = (slug: string): string => `${PORTFOLIO_PATH}?tip=${slug}`;
+/** Formularul de contact cu titlul lucrării deja în mesaj (titlul îl rezolvă serverul). */
+export const portfolioContactHref = (slug: string): string => `${CONTACT_PATH}?lucrare=${slug}`;
 export const blogCategoryHref = (slug: string): string => `${BLOG_PATH}/categorie/${slug}`;
 /** Pagina 1 nu are parametru: o singură adresă pentru același conținut. */
 export const blogPageHref = (base: string, page: number): string =>

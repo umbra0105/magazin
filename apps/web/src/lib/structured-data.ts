@@ -59,6 +59,34 @@ export function articleLd(input: {
   };
 }
 
+/** `CreativeWork` pentru o lucrare din portofoliu: aceleași date ca pagina, doar ce e completat. */
+export function workLd(input: {
+  base: string;
+  href: string;
+  name: string;
+  description: string | null;
+  published: string;
+  modified: string;
+  locality: string | null;
+  images: readonly string[];
+}): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: input.name,
+    ...(input.description ? { description: input.description } : {}),
+    datePublished: input.published,
+    dateModified: input.modified,
+    mainEntityOfPage: abs(input.base, input.href),
+    ...(input.locality ? { locationCreated: { "@type": "Place", name: input.locality } } : {}),
+    ...(input.images.length > 0
+      ? {
+          image: input.images.map((src) => (src.startsWith("/") ? abs(input.base, src) : src)),
+        }
+      : {}),
+  };
+}
+
 /** `FAQPage` doar din întrebările afișate (cele publicate); răspunsul e HTML-ul curățat din pagină. */
 export function faqLd(items: readonly { question: string; answerHtml: string }[]): JsonLd {
   return {
