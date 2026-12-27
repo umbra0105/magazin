@@ -38,6 +38,16 @@ const AWARE = new Set([
   "apps/web/src/app/(admin)/admin/produse/depozite/page.tsx",
 ]);
 
+/**
+ * Ecranul «Setări» → «Funcții» enumeră TOATE flag-urile, deci trebuie să-l numească și pe acesta (textele lui și numărul de
+ * poziții de stoc ascunse la oprire). Excepția e doar de la numire: importul codului de multi-depozit și scrierea în tabela de
+ * depozite rămân interzise.
+ */
+const NAMES_ALL_FLAGS = new Set([
+  "packages/core/src/features/feature-impact.ts",
+  "apps/web/src/messages/admin-features-ro.ts",
+]);
+
 /** Singurele fișiere care scriu în tabela de depozite (seed-ul creează «Depozit principal») */
 const WAREHOUSE_WRITERS = new Set([
   "packages/core/src/inventory/warehouse-store.ts",
@@ -66,7 +76,7 @@ export function findMultiWarehouseViolations(files: readonly SourceFile[]): stri
           `${file.path}: importă codul de multi-depozit (rezervările, importul și disponibilitatea nu depind de el)`,
         );
       }
-      if (FLAG_MENTION.test(file.content)) {
+      if (FLAG_MENTION.test(file.content) && !NAMES_ALL_FLAGS.has(file.path)) {
         problems.push(`${file.path}: numește flag-ul multiWarehouse fără să fie în lista permisă`);
       }
     }
@@ -109,7 +119,7 @@ describe("multiWarehouse: codul de multi-depozit rămâne separat de restul stoc
 
   it("scanează sursele (nu trece în gol) și lista permisă există", () => {
     expect(files.length).toBeGreaterThan(500);
-    for (const path of AWARE)
+    for (const path of [...AWARE, ...NAMES_ALL_FLAGS])
       expect(
         files.some((f) => f.path === path),
         path,
@@ -343,6 +353,20 @@ describe("findMultiWarehouseViolations pe fișiere sintetice (testul pică când
     ]);
     expect(problems).toHaveLength(2);
     expect(problems[0]).toContain("tabela de depozite");
+  });
+
+  it("ecranul «Funcții» poate numi flag-ul, dar tot nu are voie să importe codul de depozite sau să scrie depozite", () => {
+    for (const path of NAMES_ALL_FLAGS) {
+      expect(
+        findMultiWarehouseViolations([{ path, content: "const a = { multiWarehouse: 1 };" }]),
+      ).toEqual([]);
+      expect(
+        findMultiWarehouseViolations([
+          { path, content: `import { WarehouseService } from "../inventory/warehouse-service";` },
+          { path, content: "await db.warehouse.update({ where: { id }, data: { name } });" },
+        ]),
+      ).toHaveLength(2);
+    }
   });
 
   it("nu dă fals pozitive: fișierele permise, citirea depozitelor, testele și fixture-urile", () => {

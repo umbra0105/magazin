@@ -56,8 +56,11 @@ export const globalStateSpecPattern = new RegExp(
  * admin din teste (îl șterge la final; `global-setup` îl oprește și după o rulare întreruptă).
  * Și `retragere.spec.ts` (mini-faza `cerinte-legale`): pune destinatarii interni, comuni aplicației.
  * Și `garantie-legala.spec.ts` (aceeași mini-fază): scrie setările de checkout.
+ * Și `admin-features.spec.ts` (mini-faza `functii-optionale`): pornește și oprește din ecran flag-urile `blog`, `faq` și
+ * `wishlist` și pornește programul de puncte; le oprește la final.
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
+  "admin-features.spec.ts",
   "orders-offers.spec.ts",
   "retragere.spec.ts",
   "garantie-legala.spec.ts",

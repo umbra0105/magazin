@@ -96,6 +96,8 @@ export const adminLoyaltyRo = {
     sections: { program: "Programul", earn: "Acumulare", redeem: "Folosire", expiry: "Expirare" },
     enabled: "Programul de puncte este activ",
     enabledHelp: "Cu programul oprit nu se acumulează, nu se folosesc și nu expiră puncte.",
+    enabledWarning:
+      "Atenție la repornire: punctele al căror termen a trecut cât programul a fost oprit expiră imediat, fără ca clienții să le fi putut folosi.",
     vatMode: "Tratamentul TVA al reducerii din puncte",
     vatModeNone: "Nestabilit (punctele nu se pot folosi)",
     vatModeReduced: "Reducere pe factură: baza TVA se micșorează",

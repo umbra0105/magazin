@@ -189,6 +189,9 @@ function Form({ initial, currency }: { initial: LoyaltySettingsValues; currency:
       <Section id="loyalty-program" title={m.sections.program}>
         {toggle("enabled", m.enabled)}
         <p className="text-label text-ink-secondary">{m.enabledHelp}</p>
+        <p className="text-label text-ink-secondary" data-loyalty-restart-warning>
+          {m.enabledWarning}
+        </p>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${base}-vatMode`}>{m.vatMode}</Label>
           <Select
