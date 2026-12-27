@@ -968,7 +968,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] B. ANPC: pictograma SAL oficială, fără SOL, legătura spre anpc.ro
 - [x] C. Notificarea armonizată despre garanția legală
 - [x] D. Auditul celorlalte cerințe din OUG 18/2026
-- [ ] `verify:full`, PR draft, CI, poartă după aprobare, pachetul reconstruit din `main`
+- [~] `verify:full`, PR draft, CI, poartă după aprobare, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 

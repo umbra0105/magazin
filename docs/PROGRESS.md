@@ -10,9 +10,11 @@
 
 **De regenerat și republicat de utilizator (după avocat):** Termeni și condiții, Politica de retur, ANPC și SAL. Versiunile publicate nu se suprascriu.
 
-**Stare (2026-12-27):** `verify:full` pe `567525ae`: integrare 4784 pe fiecare bază și E2E 858 verzi; un singur test unitar picat, fiindcă lipsește linia fazei în `AUTONOM-APROBARI.md`. PR draft, CI roșu pe același test.
+**Stare (2026-12-27):** utilizatorul a scris «aprobat» (PR #93), cu verificarea manuală amânată pentru luna de test; `main` e adus în ramură. Urmează verificarea completă, poarta și pachetul.
 
-**De unde reiau:** verificarea utilizatorului (`VERIFICARI.md`) și linia lui din `AUTONOM-APROBARI.md`; apoi `origin/main` în ramură, `verify:full`, poarta și pachetul reconstruit.
+**De făcut de utilizator:** migrarea pe baza de dezvoltare (`npm.cmd run db:deploy` din `packages\db`) și repornirea serverului și a workerului; pașii din `VERIFICARI.md` în luna de test; regenerarea paginilor legale după avocat.
+
+**De unde reiau:** dacă PR #92 e deja îmbinat, pachetul reconstruit din `main`; altfel `verify:full` și `gate:merge -- --faza cerinte-legale`.
 
 ## 2026-12-26 · Sesiunea 79 · Mini-faza `reparatii-2` (mod A, ramura `faza-reparatii-2`)
 
