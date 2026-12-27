@@ -14,7 +14,7 @@
 
 **Migrația `20261227090000_portfolio`** (doar tabele noi și lista de feluri din `slug_redirect` lărgită): o aplică utilizatorul cu `npm.cmd run db:migrate`, apoi repornește serverul de dezvoltare și workerul.
 
-**Rămâne pentru fazele 2 și 3:** tema «Piatră și apă» ca temă care se alege din administrare, cu încărcarea conținutului; editorul direct pe site. **De unde reiau:** poarta și îmbinarea mini-fazei, apoi planul rămas din `docs/06`.
+**Rămâne pentru fazele 2 și 3:** tema «Piatră și apă» ca temă care se alege din administrare, cu încărcarea conținutului; editorul direct pe site. **Încheiată:** îmbinată prin poartă (PR #96, `d9c3fb5e`), CI verde pe `main`, pachetul reconstruit din `main`. **De unde reiau:** faza 2 a temei (tema «Piatră și apă»), din `docs/06` «FAZA TEME DE ASPECT».
 
 ## 2026-12-27 · Sesiunea 82 · Mini-faza `functii-optionale` (mod A, ramura `faza-functii-optionale`)
 
