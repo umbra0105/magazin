@@ -4,7 +4,12 @@ import type { Db } from "../db-tx";
 import { rawMediaIds } from "./blocks/content";
 import { BLOCK_DEFINITIONS, type Block } from "./blocks/definitions";
 import type { FieldSpec, MediaFieldValue } from "./blocks/fields";
-import { PAGE_SEO_DESCRIPTION_MAX, PAGE_SEO_TITLE_MAX, PAGE_TITLE_MAX } from "./constants";
+import {
+  PAGE_PLACEMENTS,
+  PAGE_SEO_DESCRIPTION_MAX,
+  PAGE_SEO_TITLE_MAX,
+  PAGE_TITLE_MAX,
+} from "./constants";
 import { cmsValidationError, type CmsIssue } from "./errors";
 
 /** Ajutoarele serviciului paginilor: validarea la margine, imaginile folosite și legăturile cu biblioteca media. */
@@ -40,6 +45,8 @@ export const draftSchema = z.object({
   seoTitle: optional(PAGE_SEO_TITLE_MAX),
   seoDescription: optional(PAGE_SEO_DESCRIPTION_MAX),
   noindex: z.boolean({ error: "Valoare invalidă." }),
+  /** Lipsă = rămâne cum e; `null` = pagina e la adresa ei. */
+  placement: z.enum(PAGE_PLACEMENTS, { error: "Alege unde se afișează pagina." }).nullish(),
   blocks: z.unknown(),
 });
 

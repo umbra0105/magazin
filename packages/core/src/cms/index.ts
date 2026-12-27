@@ -11,7 +11,13 @@ export {
   BENEFIT_ICONS,
   BLOCK_DEFINITIONS,
   BLOCK_TYPES,
+  HERO_HEIGHTS,
+  ILLUSTRATIONS,
+  PHOTO_LAYOUTS,
   PRODUCT_SOURCES,
+  SECTION_EFFECTS,
+  SECTION_TONES,
+  WORK_LAYOUTS,
   isBlockType,
   type BenefitIcon,
   type Block,
@@ -25,6 +31,7 @@ export {
   blockMediaIds,
   createDefaultBlockData,
   sanitizeBlockHtml,
+  visibleBlocks,
   type SkippedBlock,
 } from "./blocks/content";
 export { defaultHomeBlocks, DEFAULT_MENU_ITEMS } from "./defaults";

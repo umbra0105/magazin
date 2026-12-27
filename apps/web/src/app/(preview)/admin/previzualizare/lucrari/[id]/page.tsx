@@ -32,10 +32,8 @@ export default async function PortfolioPreview({ params }: { params: Promise<{ i
   const heading = (
     <h1 className="heading-display text-headline text-balance break-words">{work.title}</h1>
   );
-  const [chrome, body] = await Promise.all([
-    getStorefrontChrome(),
-    workPageBody(work, [], heading),
-  ]);
+  const chrome = await getStorefrontChrome();
+  const body = await workPageBody(work, [], heading, chrome.theme);
 
   return (
     <>

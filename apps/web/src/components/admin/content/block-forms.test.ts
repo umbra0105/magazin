@@ -62,7 +62,7 @@ describe.each(BLOCK_TYPES)("blocul %s în administrare", (type) => {
           idBase: "bloc",
           errors: {},
           env: {
-            options: { categories: [], brands: [], collections: [] },
+            options: { categories: [], brands: [], collections: [], workTypes: [] },
             thumbs: {},
             setThumb: () => undefined,
             canPickMedia: true,
@@ -101,7 +101,7 @@ describe("blocul «Produse» cu produse alese manual", () => {
           idBase: "bloc",
           errors: {},
           env: {
-            options: { categories: [], brands: [], collections: [] },
+            options: { categories: [], brands: [], collections: [], workTypes: [] },
             thumbs: {},
             setThumb: () => undefined,
             canPickMedia: true,

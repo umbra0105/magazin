@@ -1,5 +1,6 @@
 "use server";
 
+import { isDeepStrictEqual } from "node:util";
 import {
   appearanceInputSchema,
   brandingConfigSchema,
@@ -58,11 +59,35 @@ export const saveAppearance = withPermission(
     const writes = getAdminWrites();
     const { warnings } = await writes.saveBranding(parsed.data.branding, actor(subject));
     const current = await getSettings().getGroup("appearance");
+    const { themeStyle, themeContent } = parsed.data;
+    // setările temei se scriu înaintea alegerii ei, ca vitrina să nu treacă prin culorile vechi
+    if (themeStyle) {
+      const saved = await getSettings().getGroup("themeStyles");
+      if (!isDeepStrictEqual(saved.stoneWater, themeStyle))
+        await writes.updateSetting(
+          { key: "themeStyles.stoneWater", value: themeStyle },
+          actor(subject),
+        );
+    }
+    if (themeContent) {
+      const saved = await getSettings().getGroup("themeContent");
+      if (!isDeepStrictEqual(saved.values, themeContent))
+        await writes.updateSetting(
+          { key: "themeContent.values", value: themeContent },
+          actor(subject),
+        );
+    }
     for (const [name, value] of Object.entries(parsed.data.settings)) {
       if (current[name as keyof typeof current] === value) continue;
       await writes.updateSetting({ key: `appearance.${name}`, value }, actor(subject));
     }
-    return { ok: true, warnings };
+    return {
+      ok: true,
+      warnings:
+        themeStyle && parsed.data.settings.theme !== "default"
+          ? checkContrast(themeStyle)
+          : warnings,
+    };
   },
   { action: "appearance.update", entity: "branding" },
 );

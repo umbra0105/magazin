@@ -8,7 +8,26 @@ export type PageStatus = (typeof PAGE_STATUSES)[number];
 /** Cheia paginii de start: singura pagină cu cheie; adresa ei publică e «/», deci nu are slug. */
 export const HOME_PAGE_KEY = "home";
 
-export const MENU_KEYS = ["footer-info", "footer-legal", "header-extra"] as const;
+/**
+ * O pagină cu «loc» se afișează pe o pagină a magazinului (lista de lucrări, contactul) în loc de adresa ei. Aceleași valori
+ * ca în CHECK-urile din migrație.
+ */
+export const PAGE_PLACEMENTS = ["works", "contact"] as const;
+export type PagePlacement = (typeof PAGE_PLACEMENTS)[number];
+export const PLACEMENT_PATHS: Readonly<Record<PagePlacement, string>> = {
+  works: "/lucrari",
+  contact: "/contact",
+};
+export const placementOf = (value: unknown): PagePlacement | null =>
+  PAGE_PLACEMENTS.find((placement) => placement === value) ?? null;
+
+/** `footer-services`: prima coloană a subsolului în temele de aspect. */
+export const MENU_KEYS = [
+  "footer-info",
+  "footer-legal",
+  "header-extra",
+  "footer-services",
+] as const;
 export type MenuKey = (typeof MENU_KEYS)[number];
 
 export const MENU_LINK_TYPES = [
@@ -28,6 +47,7 @@ export const MENU_DEFAULT_DEPTH: Readonly<Record<MenuKey, number>> = {
   "footer-info": 1,
   "footer-legal": 1,
   "header-extra": 1,
+  "footer-services": 1,
 };
 
 export const MENU_MAX_ITEMS = 30;

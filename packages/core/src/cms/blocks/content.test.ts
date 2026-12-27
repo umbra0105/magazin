@@ -8,6 +8,7 @@ import {
   normalizeBlocks,
   parseStoredBlocks,
   rawMediaIds,
+  visibleBlocks,
 } from "./content";
 import { BLOCK_DEFINITIONS, BLOCK_TYPES, type BlockType } from "./definitions";
 import type { FieldSpec } from "./fields";
@@ -32,7 +33,7 @@ const issuesOf = (input: unknown): string[] => {
 };
 
 describe("registrul de blocuri", () => {
-  it("are exact cele 8 blocuri ale primei versiuni și «Din blog» (Faza 16c)", () => {
+  it("are blocurile primei versiuni, «Din blog» (Faza 16c) și secțiunile temelor de aspect", () => {
     expect([...BLOCK_TYPES].sort()).toEqual(
       [
         "benefitsBar",
@@ -44,6 +45,20 @@ describe("registrul de blocuri", () => {
         "products",
         "richText",
         "textWithImage",
+        // secțiunile adăugate de mini-faza `tema-piatra-apa`, cu nume generice
+        "beforeAfter",
+        "callToAction",
+        "cards",
+        "contactForm",
+        "featureBand",
+        "intro",
+        "pageContent",
+        "photoGroup",
+        "pointList",
+        "portfolioWorks",
+        "questions",
+        "steps",
+        "titledText",
       ].sort(),
     );
   });
@@ -55,7 +70,12 @@ describe("registrul de blocuri", () => {
       const defaults = definition.defaults() as Record<string, unknown>;
       expect(definition.schema.safeParse(defaults).success).toBe(true);
       // opționale în schemă și absente din valorile de pornire, ca blocurile deja salvate să rămână neschimbate
-      const optional = type === "products" ? ["productIds"] : [];
+      const optional =
+        type === "products"
+          ? ["productIds", "image"]
+          : type === "hero"
+            ? ["kicker", "secondButtonLabel", "secondButtonHref", "mobileImage", "height"]
+            : [];
       expect(definition.fields.map((field) => field.name).sort()).toEqual(
         [...Object.keys(defaults), ...optional].sort(),
       );
@@ -243,5 +263,54 @@ describe("legăturile din «Text liber»: doar https:// sau cale internă cu «/
     expect((blocks[0]?.data as { html: string }).html).toBe(
       `<p>poștă nesigur <a href="/bun">bun</a></p>`,
     );
+  });
+});
+
+describe("ascunderea blocurilor și a elementelor (mini-faza `tema-piatra-apa`)", () => {
+  it("un bloc ascuns rămâne în ciornă, dar nu se arată", () => {
+    const saved = normalizeBlocks([
+      { ...block("richText", { html: "<p>a</p>" }, "bloc000001"), hidden: true },
+      block("richText", { html: "<p>b</p>" }, "bloc000002"),
+    ]);
+    expect(saved.map((b) => b.hidden ?? false)).toEqual([true, false]);
+    expect(parseStoredBlocks(saved).blocks).toEqual(saved);
+    expect(visibleBlocks(saved).map((b) => b.id)).toEqual(["bloc000002"]);
+  });
+
+  it("un element ascuns dintr-o listă rămâne în ciornă, dar nu se arată", () => {
+    const saved = normalizeBlocks([
+      block("benefitsBar", {
+        items: [
+          { icon: "truck", title: "vizibil", text: "" },
+          { icon: "truck", title: "ascuns", text: "", hidden: true },
+        ],
+      }),
+    ]);
+    const titles = (list: ReturnType<typeof visibleBlocks>) =>
+      (list[0]?.data as { items: { title: string }[] }).items.map((item) => item.title);
+    expect(titles(saved)).toEqual(["vizibil", "ascuns"]);
+    expect(titles(visibleBlocks(saved))).toEqual(["vizibil"]);
+  });
+
+  it("blocurile salvate fără aceste câmpuri rămân neschimbate, iar fără nimic ascuns lista e aceeași", () => {
+    const saved = normalizeBlocks(defaultHomeBlocks());
+    expect(saved).toEqual(defaultHomeBlocks());
+    expect(visibleBlocks(saved)).toEqual(saved);
+    expect(saved.every((b) => !("hidden" in b))).toBe(true);
+  });
+
+  it("secțiunile noi refuză legături periculoase și imagini fără text alternativ", () => {
+    for (const type of ["callToAction", "featureBand"] as const) {
+      expect(
+        issuesOf([block(type, { buttonLabel: "x", buttonHref: "javascript:alert(1)" })]),
+      ).toEqual(["blocks.0.data.buttonHref"]);
+    }
+    const card = { title: "a", text: "", image: null, href: "", linkLabel: "" };
+    expect(
+      issuesOf([block("cards", { items: [{ ...card, href: "javascript:alert(1)" }] })]),
+    ).toEqual(["blocks.0.data.items.0.href"]);
+    expect(
+      issuesOf([block("cards", { items: [{ ...card, image: { mediaId: MEDIA_A, alt: " " } }] })]),
+    ).toEqual(["blocks.0.data.items.0.image.alt"]);
   });
 });

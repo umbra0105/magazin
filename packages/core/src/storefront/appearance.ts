@@ -3,6 +3,13 @@
  * cadrul vitrinei (ce variantă se desenează) și editorul de temă din admin (ce se oferă). Un singur loc, ca cele trei să nu
  * difere. Valorile sunt chei stabile, nu etichete (etichetele sunt în mesaje).
  */
+/**
+ * Temele vitrinei. `default` e tema de până acum (culorile și literele din `Branding`); celelalte își țin stilul separat
+ * (`themeStyles.*`), ca trecerea de la una la alta să nu piardă nimic.
+ */
+export const STOREFRONT_THEMES = ["default", "stone-water"] as const;
+export type StorefrontTheme = (typeof STOREFRONT_THEMES)[number];
+
 export const HEADER_VARIANTS = ["default", "glass"] as const;
 export type HeaderVariant = (typeof HEADER_VARIANTS)[number];
 
@@ -35,6 +42,8 @@ function pick<T extends string>(allowed: readonly T[], value: unknown, fallback:
 }
 
 /** Valorile necunoscute (setări vechi, rânduri editate de mână) cad pe valoarea implicită: vitrina nu pică din cauza unei setări. */
+export const storefrontThemeOf = (value: unknown): StorefrontTheme =>
+  pick(STOREFRONT_THEMES, value, "default");
 export const headerVariantOf = (value: unknown): HeaderVariant =>
   pick(HEADER_VARIANTS, value, "default");
 export const footerVariantOf = (value: unknown): FooterVariant =>

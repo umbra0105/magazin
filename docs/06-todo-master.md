@@ -999,9 +999,9 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 > Tema «Piatră și apă» ca temă de aspect aleasă din administrare, cu tot conținutul editabil. A doua dintre cele trei faze ale temei (vezi «FAZA TEME DE ASPECT»).
 
 - [x] `tema-piatra-apa` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [ ] Alegerea temei în «Aspect», culorile, literele și logo-urile temei
-- [ ] Blocurile noi (generice), ascunderea și reordonarea secțiunilor și a elementelor
-- [ ] Aspectul temei: antet, subsol, mișcare, paginile din machetă
+- [x] Alegerea temei în «Aspect», culorile, literele și logo-urile temei
+- [x] Blocurile noi (generice), ascunderea și reordonarea secțiunilor și a elementelor
+- [~] Aspectul temei: antet, subsol, mișcare, paginile din machetă
 - [ ] Încărcarea unui pachet de conținut (ciorne, fără suprascriere) și previzualizarea ciornei
 - [ ] Probe pe build de producție, actualizare cu `update.sh`, capturi, `VERIFICARI.md`, instrucțiunile pachetului
 - [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`

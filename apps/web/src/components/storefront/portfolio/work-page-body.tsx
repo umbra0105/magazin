@@ -1,4 +1,4 @@
-import type { PublicPhoto, PublicWork, PublicWorkCard } from "@ecom/core";
+import type { PublicPhoto, PublicWork, PublicWorkCard, StorefrontTheme } from "@ecom/core";
 import type { ReactNode } from "react";
 import { Container, StoreCard, storeButtonVariants } from "@ecom/ui";
 import Link from "@/components/store-link";
@@ -7,6 +7,7 @@ import { Breadcrumbs } from "@/components/storefront/catalog/breadcrumbs";
 import { renderBlogHtml } from "@/lib/blog-rich-text";
 import { PORTFOLIO_PATH, portfolioContactHref } from "@/lib/storefront-urls";
 import { getMessages } from "@/messages";
+import { THEME_FRAMES } from "@/themes/frames";
 import { WorkCards, workKicker } from "./work-cards";
 import { WorkPhoto } from "./work-photo";
 
@@ -36,7 +37,11 @@ export async function workPageBody(
   others: readonly PublicWorkCard[],
   /** Titlul paginii (`h1`): îl pune pagina, ca la restul vitrinei. */
   heading: ReactNode,
+  theme: StorefrontTheme = "default",
 ) {
+  // o temă de aspect are pagina ei, cu titlul în capul cu fotografie
+  const themed = THEME_FRAMES[theme]?.workPage;
+  if (themed) return themed(work, others);
   const [clientRequest, suitedFor, costFactors, maintenance] = await Promise.all(
     [work.clientRequest, work.suitedFor, work.costFactors, work.maintenance].map((value) =>
       renderBlogHtml(value),

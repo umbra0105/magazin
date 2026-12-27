@@ -113,6 +113,31 @@ export async function listPublicWorks(
   return rows.map((row) => card(row, images));
 }
 
+/**
+ * Lucrările pentru previzualizarea din administrare: și ciornele, marcate. Cere `content.read`, verificat AICI; nu se
+ * folosește în nicio pagină publică.
+ */
+export async function listPreviewWorks(
+  db: Db,
+  storage: StorageDriver,
+  subject: PermissionSubject | null,
+  options: { typeSlug?: string; take?: number } = {},
+): Promise<(PublicWorkCard & { draft: boolean })[]> {
+  assertCan(subject, "content.read");
+  const rows = await db.portfolioWork.findMany({
+    where: { ...(options.typeSlug !== undefined && { type: { slug: options.typeSlug } }) },
+    orderBy: PORTFOLIO_WORK_ORDER,
+    take: options.take ?? LIMIT,
+    select: { ...CARD, status: true },
+  });
+  const images = await resolvePageImages(
+    db,
+    storage,
+    rows.flatMap((row) => (row.coverMediaId ? [row.coverMediaId] : [])),
+  );
+  return rows.map((row) => ({ ...card(row, images), draft: row.status !== "published" }));
+}
+
 /** Tipurile cu cel puțin o lucrare publicată, în ordinea din admin (filtrul public). */
 export function listPublicWorkTypes(db: Db): Promise<PublicWorkType[]> {
   return db.portfolioType.findMany({

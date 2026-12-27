@@ -32,6 +32,8 @@ interface Item {
   targetLabel: string;
   url: string;
   openInNewTab: boolean;
+  /** Rămâne în meniu, dar nu se arată în magazin. */
+  hidden: boolean;
   /** Ținta salvată nu se vede în magazin (ștearsă, nepublicată sau inactivă). */
   missing: boolean;
   children: Item[];
@@ -52,6 +54,7 @@ function fromView(view: MenuItemView): Item {
     targetLabel: view.targetLabel ?? "",
     url: view.url ?? "",
     openInNewTab: view.openInNewTab,
+    hidden: view.hidden,
     missing: view.missing,
     children: view.children.map(fromView),
   };
@@ -63,6 +66,7 @@ const toInput = (item: Item): Record<string, unknown> => ({
   targetId: item.linkType === "url" ? null : item.targetId,
   url: item.linkType === "url" ? item.url : null,
   openInNewTab: item.openInNewTab,
+  ...(item.hidden ? { hidden: true } : {}),
   ...(item.children.length > 0 ? { children: item.children.map(toInput) } : {}),
 });
 
@@ -77,6 +81,7 @@ const emptyItem = (): Item => ({
   targetLabel: "",
   url: "",
   openInNewTab: false,
+  hidden: false,
   missing: false,
   children: [],
 });
@@ -359,6 +364,15 @@ function ItemList(props: ItemListProps) {
                     onChange={(event) => set(index, { openInNewTab: event.target.checked })}
                   />
                   {m.newTab}
+                </label>
+                <label className="flex min-h-(--control-h) items-center gap-2 text-body">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-brand"
+                    checked={item.hidden}
+                    onChange={(event) => set(index, { hidden: event.target.checked })}
+                  />
+                  {m.hidden}
                 </label>
                 {canWrite ? (
                   <div className="flex gap-2">

@@ -76,6 +76,7 @@ async function loadData(
       accent: PRESETS[key].colors.light.accent,
     })),
     previewSettings: {
+      theme: "default",
       headerVariant: "default",
       footerVariant: "default",
       containerWidth: "xl",

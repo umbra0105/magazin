@@ -48,7 +48,12 @@ function parseBlock(input: unknown, index: number, strict: boolean): Parsed {
       })),
     };
   }
-  const block = { id, type, data: result.data } as Block;
+  const block = {
+    id,
+    type,
+    data: result.data,
+    ...(input["hidden"] === true && { hidden: true as const }),
+  } as Block;
   if (block.type === "richText") {
     try {
       if (strict && hasForbiddenLink(block.data.html)) return fail(`${at}.data.html`, LINK_MESSAGE);
@@ -104,6 +109,25 @@ export function normalizeBlocks(input: unknown): Block[] {
     ]);
   }
   return blocks;
+}
+
+/**
+ * Ce se arată vizitatorului: fără blocurile ascunse și fără elementele ascunse din liste. Se aplică la citirea publică și
+ * în previzualizare; editorul și legăturile cu biblioteca media lucrează pe lista întreagă.
+ */
+export function visibleBlocks(blocks: readonly Block[]): Block[] {
+  return blocks.flatMap((block) => {
+    if (block.hidden) return [];
+    const data = block.data as Record<string, unknown>;
+    let next = data;
+    for (const field of BLOCK_DEFINITIONS[block.type].fields as readonly FieldSpec[]) {
+      const value = data[field.name];
+      if (field.kind !== "items" || !Array.isArray(value)) continue;
+      const shown = value.filter((item) => !(isRecord(item) && item["hidden"] === true));
+      if (shown.length !== value.length) next = { ...next, [field.name]: shown };
+    }
+    return [next === data ? block : ({ ...block, data: next } as Block)];
+  });
 }
 
 export interface SkippedBlock {

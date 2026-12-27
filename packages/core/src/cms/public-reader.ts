@@ -1,8 +1,8 @@
 import { getLogger } from "@ecom/shared";
 import type { Db } from "../db-tx";
-import { parseStoredBlocks } from "./blocks/content";
+import { parseStoredBlocks, visibleBlocks } from "./blocks/content";
 import type { Block } from "./blocks/definitions";
-import { HOME_PAGE_KEY, type MenuKey } from "./constants";
+import { HOME_PAGE_KEY, type MenuKey, type PagePlacement } from "./constants";
 import { publicItems, readMenus, type PublicMenuItem } from "./menu-read";
 import { isPageSlugShape } from "./page-slug";
 
@@ -71,7 +71,7 @@ function toPublic(row: PublicRow | null): PublicPage | null {
     seoDescription: row.publishedSeoDescription,
     noindex: row.publishedNoindex ?? false,
     publishedAt: row.publishedAt,
-    blocks,
+    blocks: visibleBlocks(blocks),
   };
 }
 
@@ -83,7 +83,18 @@ export class CmsPublicReader {
     if (!isPageSlugShape(slug)) return null;
     return toPublic(
       await this.db.page.findFirst({
-        where: { publishedSlug: slug, status: "published", key: null },
+        // o pagină cu loc se vede doar pe pagina magazinului care o poartă, nu și la adresa ei
+        where: { publishedSlug: slug, status: "published", key: null, publishedPlacement: null },
+        select: PUBLIC_FIELDS,
+      }),
+    );
+  }
+
+  /** Pagina publicată care îmbracă o pagină a magazinului, sau `null`. */
+  async getPublishedPlacement(placement: PagePlacement): Promise<PublicPage | null> {
+    return toPublic(
+      await this.db.page.findFirst({
+        where: { publishedPlacement: placement, status: "published", key: null },
         select: PUBLIC_FIELDS,
       }),
     );
@@ -101,7 +112,12 @@ export class CmsPublicReader {
   /** Paginile din harta sitului: publicate și indexabile (pagina de start e deja «/»). */
   async listSitemapPages(): Promise<{ slug: string; publishedAt: Date }[]> {
     const rows = await this.db.page.findMany({
-      where: { status: "published", publishedNoindex: false, key: null },
+      where: {
+        status: "published",
+        publishedNoindex: false,
+        key: null,
+        publishedPlacement: null,
+      },
       select: { publishedSlug: true, publishedAt: true },
       orderBy: { publishedSlug: "asc" },
       take: 10_000,

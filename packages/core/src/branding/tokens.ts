@@ -42,7 +42,7 @@ const hexColor = z
     return `#${hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex}`;
   });
 
-const colorSet = z.strictObject({
+export const colorSet = z.strictObject({
   bg: hexColor,
   fg: hexColor,
   muted: hexColor,
@@ -63,6 +63,12 @@ export const FONT_FAMILIES = {
   openSans: { label: "Open Sans", cssVar: "--font-open-sans", kind: "sans" },
   lora: { label: "Lora", cssVar: "--font-lora", kind: "serif" },
   playfairDisplay: { label: "Playfair Display", cssVar: "--font-playfair-display", kind: "serif" },
+  cormorantGaramond: {
+    label: "Cormorant Garamond",
+    cssVar: "--font-cormorant-garamond",
+    kind: "serif",
+  },
+  instrumentSans: { label: "Instrument Sans", cssVar: "--font-instrument-sans", kind: "sans" },
 } as const;
 export type FontKey = keyof typeof FONT_FAMILIES;
 export const FONT_KEYS = Object.keys(FONT_FAMILIES) as [FontKey, ...FontKey[]];

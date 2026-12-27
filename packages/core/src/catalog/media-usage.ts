@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@ecom/db";
+import { themeContentSchema } from "../branding/theme-style";
 import {
   BANNER_MEDIA_USAGE_PROVIDER,
   BLOCK_PRESET_MEDIA_USAGE_PROVIDER,
@@ -27,6 +28,7 @@ type Db = Pick<
   | "bannerMedia"
   | "blogPostMedia"
   | "portfolioWorkMedia"
+  | "setting"
 >;
 
 export const PRODUCT_MEDIA_USAGE_PROVIDER = "product-media";
@@ -36,6 +38,7 @@ export const PRODUCT_DESCRIPTION_MEDIA_USAGE_PROVIDER = "product-description-med
 export const PARTS_DIAGRAM_MEDIA_USAGE_PROVIDER = "parts-diagram-media";
 export const CATEGORY_MEDIA_USAGE_PROVIDER = "category-media";
 export const BRAND_MEDIA_USAGE_PROVIDER = "brand-media";
+export const THEME_MEDIA_USAGE_PROVIDER = "theme-media";
 
 /** Tipurile de utilizare raportate de provider (chei stabile, nu text afișat). */
 export const PRODUCT_USAGE_KINDS = { product: "product", variant: "product_variant" } as const;
@@ -196,6 +199,27 @@ export function createBrandMediaUsageProvider(db: Db): MediaUsageProvider {
   };
 }
 
+/** Logo-urile temelor de aspect: referite dintr-o setare (fără relație în bază), deci raportate de aici. */
+export function createThemeMediaUsageProvider(db: Db): MediaUsageProvider {
+  return {
+    name: THEME_MEDIA_USAGE_PROVIDER,
+    async findUsages(mediaIds) {
+      const out = new Map<string, MediaUsage[]>();
+      if (mediaIds.length === 0) return out;
+      const row = await db.setting.findUnique({ where: { key: "themeContent.values" } });
+      const value = themeContentSchema.safeParse(row?.value);
+      if (!value.success) return out;
+      for (const mediaId of [value.data.logoMediaId, value.data.logoOnDarkMediaId]) {
+        if (!mediaId || !mediaIds.includes(mediaId)) continue;
+        out.set(mediaId, [
+          { kind: "theme", label: "Aspect: logo-ul temei", href: "/admin/setari/aspect" },
+        ]);
+      }
+      return out;
+    },
+  };
+}
+
 /**
  * Modelele Prisma care referă `Media` printr-o relație și providerul care le raportează. E lista pe
  * care o verifică testul de arhitectură: un model nou care referă `Media` fără intrare aici (sau fără
@@ -231,5 +255,6 @@ export function createMediaUsageRegistry(db: Db): MediaUsageRegistry {
   registry.register(createBannerMediaUsageProvider(db));
   registry.register(createBlogMediaUsageProvider(db));
   registry.register(createPortfolioMediaUsageProvider(db));
+  registry.register(createThemeMediaUsageProvider(db));
   return registry;
 }

@@ -1,8 +1,24 @@
-import { configFromPreset, DEFAULT_PRESET, renderThemeCss, themeEtag } from "@ecom/core";
+import {
+  configFromPreset,
+  DEFAULT_PRESET,
+  renderThemeCss,
+  themedBranding,
+  themeEtag,
+} from "@ecom/core";
 import { getLogger } from "@ecom/shared";
-import { getBranding } from "@/lib/services";
+import { getBranding, getSettings } from "@/lib/services";
 
 export const dynamic = "force-dynamic";
+
+/** Tema implicită folosește `Branding`; o temă de aspect își pune peste el culorile și literele ei. */
+async function theme(): Promise<{ css: string; etag: string }> {
+  const settings = getSettings();
+  const { theme: chosen } = await settings.getGroup("appearance");
+  if (chosen === "default") return getBranding().getTheme();
+  const { stoneWater } = await settings.getGroup("themeStyles");
+  const css = renderThemeCss(themedBranding(await getBranding().getConfig(), stoneWater));
+  return { css, etag: themeEtag(css) };
+}
 
 /**
  * CSS-ul temei, generat din `Branding`. Layout-ul îl cere printr-un <link rel="stylesheet"> din
@@ -15,7 +31,7 @@ export async function GET(request: Request) {
   let etag: string;
   let cacheControl = "no-cache";
   try {
-    ({ css, etag } = await getBranding().getTheme());
+    ({ css, etag } = await theme());
   } catch (error) {
     // DB și Redis indisponibile: tema implicită, fără cache, ca site-ul să rămână lizibil.
     getLogger().error({ err: error }, "nu pot citi Branding, servesc tema implicită");

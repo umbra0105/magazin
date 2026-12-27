@@ -4,6 +4,7 @@ import {
   isDirty,
   isHexColor,
   normalizeErrors,
+  toPreviewBranding,
   toSavePayload,
   type AppearanceForm,
   type BrandingForm,
@@ -36,7 +37,24 @@ const branding = (over: Partial<BrandingForm> = {}): BrandingForm => ({
 
 const form = (over: Partial<AppearanceForm> = {}): AppearanceForm => ({
   branding: branding(),
+  themeStyle: {
+    colors: { light: colors("#f0ece4"), dark: colors("#101820") },
+    fonts: { heading: "cormorantGaramond", body: "instrumentSans" },
+    radius: "md",
+    darkMode: false,
+  },
+  themeContent: {
+    logoMediaId: null,
+    logoOnDarkMediaId: null,
+    headerCtaLabel: "",
+    headerCtaHref: "",
+    footerIntro: "",
+    footerNavTitle: "",
+    footerInfoTitle: "",
+    footerLegalTitle: "",
+  },
   settings: {
+    theme: "default",
     headerVariant: "default",
     footerVariant: "default",
     containerWidth: "xl",
@@ -47,6 +65,18 @@ const form = (over: Partial<AppearanceForm> = {}): AppearanceForm => ({
     announcementTone: "brand",
   },
   ...over,
+});
+
+describe("previzualizarea culorilor", () => {
+  it("arată culorile magazinului în tema clasică și pe ale temei când e aleasă", () => {
+    const classic = form();
+    expect(toPreviewBranding(classic).colors.light.bg).toBe("#ffffff");
+    const themed = form({ settings: { ...classic.settings, theme: "stone-water" } });
+    expect(toPreviewBranding(themed).colors.light.bg).toBe("#f0ece4");
+    expect(toPreviewBranding(themed).fonts.heading).toBe("cormorantGaramond");
+    // culorile magazinului se trimit neatinse la salvare
+    expect(toSavePayload(themed).branding.colors.light.bg).toBe("#ffffff");
+  });
 });
 
 describe("isHexColor", () => {

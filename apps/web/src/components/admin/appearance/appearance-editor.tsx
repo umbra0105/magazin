@@ -14,6 +14,7 @@ import type {
   HeaderVariant,
   PresetKey,
   RadiusKey,
+  StorefrontTheme,
 } from "@ecom/core";
 import { previewAppearance, saveAppearance } from "@/app/(admin)/admin/setari/aspect/actions";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
@@ -28,13 +29,21 @@ import {
   type AppearanceForm,
   type BrandingForm,
   type ColorValues,
+  type ThemeContentForm,
+  type ThemeStyleForm,
 } from "./appearance-form";
 import { AppearancePreview } from "./appearance-preview";
+import { ThemeLogoField } from "./theme-logo-field";
 
 const m = getMessages().admin.appearance;
 
 /** Alegerile oferite (vin de pe server, din aceleași liste ca validarea): clientul nu importă nucleul. */
 export interface AppearanceOptions {
+  themes: StorefrontTheme[];
+  /** Culorile și literele cu care pornește tema de aspect. */
+  themeDefaults: ThemeStyleForm;
+  canPickMedia: boolean;
+  logoThumbs: Record<string, string>;
   colorTokens: ColorToken[];
   fonts: { key: FontKey; label: string }[];
   radii: RadiusKey[];
@@ -166,29 +175,42 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
     setStatus(null);
     setForm((current) => ({ ...current, settings: { ...current.settings, ...patch } }));
   };
-  const setColor = (theme: Mode, token: ColorToken, value: string) => {
+  // cu o temă de aspect, culorile și literele se editează separat de cele din `Branding`
+  const themed = form.settings.theme !== "default";
+  const style: ThemeStyleForm = themed ? form.themeStyle : form.branding;
+  const patchStyle = (patch: Partial<ThemeStyleForm>) => {
     setStatus(null);
-    setForm((current) => ({
-      ...current,
-      branding: {
-        ...current.branding,
-        colors: {
-          ...current.branding.colors,
-          [theme]: { ...current.branding.colors[theme], [token]: value } as ColorValues,
-        },
-      },
-    }));
+    setForm((current) =>
+      current.settings.theme === "default"
+        ? { ...current, branding: { ...current.branding, ...patch } }
+        : { ...current, themeStyle: { ...current.themeStyle, ...patch } },
+    );
   };
+  const patchContent = (patch: Partial<ThemeContentForm>) => {
+    setStatus(null);
+    setForm((current) => ({ ...current, themeContent: { ...current.themeContent, ...patch } }));
+  };
+  const setColor = (mode: Mode, token: ColorToken, value: string) =>
+    patchStyle({
+      colors: {
+        ...style.colors,
+        [mode]: { ...style.colors[mode], [token]: value } as ColorValues,
+      },
+    });
+  const colorError = (path: string) =>
+    (themed ? errors[`themeStyle.${path}`] : undefined) ?? errors[path];
 
   // Previzualizarea: tema din formular trece prin server (validare + CSS din valori validate), cu întârziere ca să nu se
   // trimită o cerere la fiecare tastă; un răspuns mai vechi nu îl înlocuiește pe unul mai nou.
   const branding = form.branding;
+  const themeStyle = form.themeStyle;
+  const chosenTheme = form.settings.theme;
   useEffect(() => {
     const number = ++requestNo.current;
     setUpdating(true);
     const timer = setTimeout(() => {
       previewAppearance({
-        branding: toPreviewBranding({ branding, settings: form.settings }),
+        branding: toPreviewBranding(form),
         mode,
       })
         .then((result) => {
@@ -214,7 +236,7 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
     }, PREVIEW_DELAY_MS);
     return () => clearTimeout(timer);
     // `form.settings` nu influențează tema: previzualizarea se actualizează doar la schimbarea temei sau a modului afișat
-  }, [branding, mode]);
+  }, [branding, themeStyle, chosenTheme, mode]);
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -302,48 +324,83 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
         data-appearance-form
         className="flex max-w-3xl min-w-0 flex-col gap-8"
       >
-        <Section id="preset" title={m.sections.preset} description={m.sections.presetHelp}>
-          <div role="group" aria-label={m.sections.preset} className="grid gap-3 sm:grid-cols-3">
-            {options.presets.map((preset) => {
-              const current = form.branding.preset === preset.key;
-              return (
-                <div
-                  key={preset.key}
-                  className={cn(
-                    "flex flex-col gap-3 rounded-lg border p-3",
-                    current ? "border-brand" : "border-line-subtle",
-                  )}
-                >
-                  <p className="font-semibold">{preset.label}</p>
-                  <div className="flex gap-1.5" aria-hidden="true">
-                    {(["bg", "fg", "primary", "accent"] as const).map((token) => (
-                      <span
-                        key={token}
-                        className="size-5 rounded-full border border-line-input"
-                        style={{ backgroundColor: preset.form.colors.light[token] }}
-                      />
-                    ))}
-                  </div>
-                  {current ? (
-                    <p className="text-label text-ink-secondary">{m.preset.current}</p>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={disabled}
-                      onClick={() => setConfirmPreset(preset.key)}
-                    >
-                      {m.preset.apply}
-                      <span className="sr-only"> {preset.label}</span>
-                    </Button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+        <Section id="theme" title={m.theme.title} description={m.theme.help}>
+          <Field id={id("theme")} label={m.theme.label}>
+            <Select
+              id={id("theme")}
+              value={form.settings.theme}
+              disabled={disabled}
+              onChange={(event) => patchSettings({ theme: event.target.value as StorefrontTheme })}
+            >
+              {options.themes.map((value) => (
+                <option key={value} value={value}>
+                  {m.theme.options[value]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {themed ? <p className="text-label text-ink-secondary">{m.theme.note}</p> : null}
         </Section>
 
-        <Section id="colors" title={m.sections.colors} description={m.sections.colorsHelp}>
+        {themed ? null : (
+          <Section id="preset" title={m.sections.preset} description={m.sections.presetHelp}>
+            <div role="group" aria-label={m.sections.preset} className="grid gap-3 sm:grid-cols-3">
+              {options.presets.map((preset) => {
+                const current = form.branding.preset === preset.key;
+                return (
+                  <div
+                    key={preset.key}
+                    className={cn(
+                      "flex flex-col gap-3 rounded-lg border p-3",
+                      current ? "border-brand" : "border-line-subtle",
+                    )}
+                  >
+                    <p className="font-semibold">{preset.label}</p>
+                    <div className="flex gap-1.5" aria-hidden="true">
+                      {(["bg", "fg", "primary", "accent"] as const).map((token) => (
+                        <span
+                          key={token}
+                          className="size-5 rounded-full border border-line-input"
+                          style={{ backgroundColor: preset.form.colors.light[token] }}
+                        />
+                      ))}
+                    </div>
+                    {current ? (
+                      <p className="text-label text-ink-secondary">{m.preset.current}</p>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={disabled}
+                        onClick={() => setConfirmPreset(preset.key)}
+                      >
+                        {m.preset.apply}
+                        <span className="sr-only"> {preset.label}</span>
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </Section>
+        )}
+
+        <Section
+          id="colors"
+          title={themed ? m.theme.colors : m.sections.colors}
+          description={m.sections.colorsHelp}
+        >
+          {themed ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="self-start"
+              disabled={disabled}
+              onClick={() => patchStyle(options.themeDefaults)}
+            >
+              {m.theme.reset}
+            </Button>
+          ) : null}
           {(["light", "dark"] as const).map((theme) => (
             <fieldset key={theme} className="flex flex-col gap-3">
               <legend className="mb-2 font-semibold">{m.colors[theme]}</legend>
@@ -353,8 +410,8 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
                     key={token}
                     id={id(`color-${theme}-${token}`)}
                     label={m.colors.tokens[token]}
-                    value={form.branding.colors[theme][token]}
-                    error={errors[`colors.${theme}.${token}`]}
+                    value={style.colors[theme][token]}
+                    error={colorError(`colors.${theme}.${token}`)}
                     disabled={disabled}
                     onChange={(value) => setColor(theme, token, value)}
                   />
@@ -365,9 +422,9 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
-              checked={form.branding.darkMode}
+              checked={style.darkMode}
               disabled={disabled}
-              onChange={(event) => patchBranding({ darkMode: event.target.checked })}
+              onChange={(event) => patchStyle({ darkMode: event.target.checked })}
               className="size-4"
             />
             <span>{m.colors.darkMode}</span>
@@ -398,11 +455,11 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
             <Field id={id("font-heading")} label={m.typography.headingFont}>
               <Select
                 id={id("font-heading")}
-                value={form.branding.fonts.heading}
+                value={style.fonts.heading}
                 disabled={disabled}
                 onChange={(event) =>
-                  patchBranding({
-                    fonts: { ...form.branding.fonts, heading: event.target.value as FontKey },
+                  patchStyle({
+                    fonts: { ...style.fonts, heading: event.target.value as FontKey },
                   })
                 }
               >
@@ -416,11 +473,11 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
             <Field id={id("font-body")} label={m.typography.bodyFont}>
               <Select
                 id={id("font-body")}
-                value={form.branding.fonts.body}
+                value={style.fonts.body}
                 disabled={disabled}
                 onChange={(event) =>
-                  patchBranding({
-                    fonts: { ...form.branding.fonts, body: event.target.value as FontKey },
+                  patchStyle({
+                    fonts: { ...style.fonts, body: event.target.value as FontKey },
                   })
                 }
               >
@@ -434,9 +491,9 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
             <Field id={id("radius")} label={m.typography.radius}>
               <Select
                 id={id("radius")}
-                value={form.branding.radius}
+                value={style.radius}
                 disabled={disabled}
-                onChange={(event) => patchBranding({ radius: event.target.value as RadiusKey })}
+                onChange={(event) => patchStyle({ radius: event.target.value as RadiusKey })}
               >
                 {options.radii.map((radius) => (
                   <option key={radius} value={radius}>
@@ -482,40 +539,90 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
           </div>
         </Section>
 
+        {themed ? (
+          <Section id="chrome" title={m.theme.chrome} description={m.theme.chromeHelp}>
+            {(
+              [
+                ["logoMediaId", m.theme.logo],
+                ["logoOnDarkMediaId", m.theme.logoOnDark],
+              ] as const
+            ).map(([key, label]) => (
+              <ThemeLogoField
+                key={key}
+                label={label}
+                mediaId={form.themeContent[key]}
+                thumbs={options.logoThumbs}
+                canPick={options.canPickMedia && !disabled}
+                dark={key === "logoOnDarkMediaId"}
+                onChange={(mediaId) => patchContent({ [key]: mediaId })}
+              />
+            ))}
+            {(
+              [
+                ["headerCtaLabel", m.theme.headerCtaLabel, 40],
+                ["headerCtaHref", m.theme.headerCtaHref, 500],
+                ["footerIntro", m.theme.footerIntro, 400],
+                ["footerNavTitle", m.theme.footerNavTitle, 40],
+                ["footerInfoTitle", m.theme.footerInfoTitle, 40],
+                ["footerLegalTitle", m.theme.footerLegalTitle, 40],
+              ] as const
+            ).map(([key, label, max]) => {
+              const error = errors[`themeContent.${key}`];
+              return (
+                <Field key={key} id={id(key)} label={label} error={error}>
+                  <Input
+                    id={id(key)}
+                    value={form.themeContent[key]}
+                    disabled={disabled}
+                    maxLength={max}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? `${id(key)}-error` : undefined}
+                    onChange={(event) => patchContent({ [key]: event.target.value })}
+                  />
+                </Field>
+              );
+            })}
+          </Section>
+        ) : null}
+
         <Section id="layout" title={m.sections.layout}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id={id("header")} label={m.layout.headerVariant}>
-              <Select
-                id={id("header")}
-                value={form.settings.headerVariant}
-                disabled={disabled}
-                onChange={(event) =>
-                  patchSettings({ headerVariant: event.target.value as HeaderVariant })
-                }
-              >
-                {options.headerVariants.map((value) => (
-                  <option key={value} value={value}>
-                    {m.layout.headerOptions[value]}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field id={id("footer")} label={m.layout.footerVariant}>
-              <Select
-                id={id("footer")}
-                value={form.settings.footerVariant}
-                disabled={disabled}
-                onChange={(event) =>
-                  patchSettings({ footerVariant: event.target.value as FooterVariant })
-                }
-              >
-                {options.footerVariants.map((value) => (
-                  <option key={value} value={value}>
-                    {m.layout.footerOptions[value]}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+            {themed ? null : (
+              <>
+                <Field id={id("header")} label={m.layout.headerVariant}>
+                  <Select
+                    id={id("header")}
+                    value={form.settings.headerVariant}
+                    disabled={disabled}
+                    onChange={(event) =>
+                      patchSettings({ headerVariant: event.target.value as HeaderVariant })
+                    }
+                  >
+                    {options.headerVariants.map((value) => (
+                      <option key={value} value={value}>
+                        {m.layout.headerOptions[value]}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field id={id("footer")} label={m.layout.footerVariant}>
+                  <Select
+                    id={id("footer")}
+                    value={form.settings.footerVariant}
+                    disabled={disabled}
+                    onChange={(event) =>
+                      patchSettings({ footerVariant: event.target.value as FooterVariant })
+                    }
+                  >
+                    {options.footerVariants.map((value) => (
+                      <option key={value} value={value}>
+                        {m.layout.footerOptions[value]}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </>
+            )}
             <Field id={id("container")} label={m.layout.containerWidth}>
               <Select
                 id={id("container")}
@@ -692,5 +799,7 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
 
 /** Erorile temei din răspunsurile anterioare ale previzualizării (cele ale setărilor, care vin doar la salvare, rămân). */
 function dropBrandingErrors(errors: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(Object.entries(errors).filter(([key]) => key.startsWith("settings.")));
+  return Object.fromEntries(
+    Object.entries(errors).filter(([key]) => /^(?:settings|themeContent)\./.test(key)),
+  );
 }

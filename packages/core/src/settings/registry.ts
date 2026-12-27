@@ -6,7 +6,14 @@ import {
   FOOTER_VARIANTS,
   HEADER_VARIANTS,
   isSafeAnnouncementHref,
+  STOREFRONT_THEMES,
 } from "../storefront/appearance";
+import {
+  DEFAULT_THEME_CONTENT,
+  STONE_WATER_STYLE,
+  themeContentSchema,
+  themeStyleSchema,
+} from "../branding/theme-style";
 import { z } from "zod";
 import { ANPC_URL, SAL_URL } from "@ecom/shared/legal";
 import { INSTALL_STEPS } from "../install/steps";
@@ -813,6 +820,8 @@ export const settingGroups = {
     message: z.string().trim().max(300).default(""),
   },
   appearance: {
+    /** Tema de aspect a vitrinei. */
+    theme: z.enum(STOREFRONT_THEMES).default("default"),
     headerVariant: z.enum(HEADER_VARIANTS).default("default"),
     footerVariant: z.enum(FOOTER_VARIANTS).default("default"),
     containerWidth: z.enum(CONTAINER_WIDTHS).default("xl"),
@@ -825,6 +834,14 @@ export const settingGroups = {
       .refine(isSafeAnnouncementHref, "Folosește o cale locală (/…) sau o adresă https://")
       .default(""),
     announcementTone: z.enum(ANNOUNCEMENT_TONES).default("brand"),
+  },
+  /** Culorile și literele temelor de aspect (tema implicită stă în `Branding`). */
+  themeStyles: {
+    stoneWater: themeStyleSchema.default(STONE_WATER_STYLE),
+  },
+  /** Logo-urile și textele antetului și subsolului din temele de aspect, comune tuturor. */
+  themeContent: {
+    values: themeContentSchema.default(DEFAULT_THEME_CONTENT),
   },
   /**
    * Chei de SISTEM ale asistentului de instalare (Faza 18c): le scrie doar modulul `install`. Nu apar în ecrane, nu se pot

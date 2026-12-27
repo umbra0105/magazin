@@ -43,4 +43,5 @@ export const DEFAULT_MENU_ITEMS: Readonly<Record<MenuKey, readonly DefaultMenuIt
     { label: cmsMenuLabelsRo.privacy, url: "/politica-de-confidentialitate" },
   ],
   "header-extra": [],
+  "footer-services": [],
 };

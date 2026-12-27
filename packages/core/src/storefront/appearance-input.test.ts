@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { configFromPreset } from "../branding/presets";
+import { DEFAULT_THEME_CONTENT, STONE_WATER_STYLE } from "../branding/theme-style";
 import { appearanceInputSchema, issuesByField } from "./appearance-input";
 
 const valid = () => ({
   branding: configFromPreset("minimal"),
   settings: {
+    theme: "default",
     headerVariant: "glass",
     footerVariant: "compact",
     containerWidth: "2xl",
@@ -52,6 +54,37 @@ describe("appearanceInputSchema (ce primește acțiunea de salvare din editorul 
       expect(Object.keys(byField)).toEqual(["branding.customCss"]);
       expect(byField["branding.customCss"]).toBeTruthy();
     }
+  });
+});
+
+describe("setările temei de aspect", () => {
+  const themed = (patch: Record<string, unknown>) =>
+    appearanceInputSchema.safeParse({
+      ...valid(),
+      themeStyle: structuredClone(STONE_WATER_STYLE),
+      themeContent: { ...DEFAULT_THEME_CONTENT, ...patch },
+    });
+
+  it("acceptă stilul și textele temei", () => {
+    expect(themed({ headerCtaLabel: "Cere ofertă", headerCtaHref: "/contact" }).success).toBe(true);
+  });
+
+  it("respinge legăturile periculoase, textele prea lungi și cheile necunoscute", () => {
+    for (const patch of [
+      { headerCtaHref: "javascript:alert(1)" },
+      { headerCtaHref: "data:text/html,x" },
+      { footerIntro: "a".repeat(401) },
+      { altceva: "x" },
+    ])
+      expect(themed(patch).success, JSON.stringify(patch)).toBe(false);
+    const style = { ...structuredClone(STONE_WATER_STYLE), customCss: "body{}" };
+    expect(appearanceInputSchema.safeParse({ ...valid(), themeStyle: style }).success).toBe(false);
+    expect(
+      appearanceInputSchema.safeParse({
+        ...valid(),
+        settings: { ...valid().settings, theme: "alta" },
+      }).success,
+    ).toBe(false);
   });
 });
 

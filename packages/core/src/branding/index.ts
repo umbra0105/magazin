@@ -3,6 +3,7 @@ export * from "./presets";
 export * from "./contrast";
 export * from "./admin-brand";
 export * from "./css";
+export * from "./theme-style";
 export * from "./branding-service";
 export { createPrismaBrandingStore } from "./prisma-store";
 export {
