@@ -59,7 +59,7 @@ const STORE: StoreEmailSettings = {
     iban: "RO49AAAA1B31007593840000",
     bankName: "Banca Test",
   },
-  legal: { anpcUrl: "https://anpc.test", salUrl: "https://sal.test", odrUrl: "https://sol.test" },
+  legal: { anpcUrl: "https://anpc.test", salUrl: "https://sal.test" },
 };
 const ACTOR = { id: "user-1", label: "Manager Test" };
 const TO = "client.oferta@exemplu.ro";

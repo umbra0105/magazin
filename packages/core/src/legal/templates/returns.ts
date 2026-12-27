@@ -4,7 +4,7 @@ import { activeNotes, commonNotes } from "./notes";
 
 /** Politica de retur: ciorna, cu formularul-model de retragere la sfârșit (de acolo se imprimă). */
 export const returnsTemplate: LegalTemplate = {
-  version: 1,
+  version: 2,
   notes: (facts) => [
     ...commonNotes(facts),
     ...activeNotes(facts),
@@ -23,10 +23,21 @@ export const returnsTemplate: LegalTemplate = {
       ],
     },
     {
+      title: "Funcția de retragere din contract",
+      blocks: [
+        {
+          p: "Te poți retrage din contract online, fără cont și fără motiv: {{retragere}}. Legătura e pe fiecare pagină a magazinului, pe pagina de urmărire a comenzii și în cont.",
+        },
+        {
+          p: "Completezi numele, numărul comenzii și adresa de email, apoi apeși «Confirmați retragerea». Îți trimitem fără întârzieri nejustificate, pe email, confirmarea de primire, cu conținutul declarației și data și ora trimiterii.",
+        },
+      ],
+    },
+    {
       title: "Cum anunți returul",
       blocks: [
         {
-          p: "Poți cere returul din contul tău, din comanda respectivă, ne poți scrie la {{email}} sau poți folosi formularul de mai jos.",
+          p: "Poți folosi {{retragere}}, poți cere returul din contul tău, din comanda respectivă, ne poți scrie la {{email}} sau poți folosi formularul de mai jos.",
         },
       ],
     },

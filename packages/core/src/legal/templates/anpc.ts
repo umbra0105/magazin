@@ -1,12 +1,12 @@
 import type { LegalTemplate } from "./engine";
 import { commonNotes } from "./notes";
 
-/** ANPC, SAL și SOL: ciorna. Adresele vin din setări; fără o adresă https rămân «de completat». */
+/** ANPC și SAL: ciorna (platforma europeană SOL s-a închis la 20 iulie 2025). Adresele vin din setări; fără o adresă https rămân «de completat». */
 export const anpcTemplate: LegalTemplate = {
-  version: 1,
+  version: 2,
   notes: (facts) => [
     ...commonNotes(facts),
-    "Adresele ANPC, SAL și SOL sunt cele din formularul «Date ANPC/SAL/SOL»; informația obligatorie o confirmă avocatul.",
+    "Adresele ANPC și SAL sunt cele din «Setări» → «Firmă»; informația obligatorie o confirmă avocatul.",
   ],
   sections: [
     {
@@ -22,7 +22,6 @@ export const anpcTemplate: LegalTemplate = {
           list: [
             "ANPC: {{adresa:anpc}}",
             "Soluționarea alternativă a litigiilor (SAL): {{adresa:sal}}",
-            "Soluționarea online a litigiilor (SOL): {{adresa:sol}}",
           ],
         },
         {

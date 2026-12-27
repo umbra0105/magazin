@@ -278,6 +278,33 @@ const KEYS_WITHOUT_POINTS = [
   "digitalPurchases",
 ];
 
+describe("exportul GDPR și declarațiile de retragere", () => {
+  it("include declarațiile de pe adresa verificată, nu pe ale altui client", async () => {
+    await harness(async (h) => {
+      const a = await client(h, "a@exemplu.ro");
+      await h.tx.user.update({ where: { id: a.id }, data: { emailVerified: true } });
+      const declare = (email: string, orderRef: string) =>
+        h.tx.withdrawalStatement.create({
+          data: {
+            name: "Nume",
+            orderRef,
+            email,
+            orderMatch: "not_found",
+            deadline: "unknown",
+            clientKey: `cheie-${orderRef}`,
+            submittedAt: NOW,
+          },
+        });
+      await declare("a@exemplu.ro", "de-a-lui-a");
+      await declare("b@exemplu.ro", "de-a-lui-b");
+      const dump = await buildAccountExport(h.tx, a, NOW);
+      const text = JSON.stringify(dump["withdrawals"]);
+      expect(text).toContain("de-a-lui-a");
+      expect(text).not.toContain("de-a-lui-b");
+    });
+  });
+});
+
 describe("exportul GDPR și punctele de loialitate", () => {
   it("sold, în așteptare cu data, istoric, loturi; fără motivul ajustării și fără datele altui client", async () => {
     await harness(async (h) => {

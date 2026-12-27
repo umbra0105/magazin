@@ -90,7 +90,7 @@ export async function loadStoreEmailSettings(
       iban: company.iban,
       bankName: company.bankName,
     },
-    legal: { anpcUrl: legal.anpcUrl, salUrl: legal.salUrl, odrUrl: legal.odrUrl },
+    legal: { anpcUrl: legal.anpcUrl, salUrl: legal.salUrl },
   };
 }
 

@@ -7,6 +7,7 @@ import {
   type LegalKind,
   storeMoneyText,
 } from "@ecom/shared";
+import { GUARANTEE_PATH } from "@ecom/shared/legal";
 import { cookiePurposesRo, legalTitlesRo } from "@ecom/shared/legal-texts-ro";
 import type { LegalFacts } from "../facts";
 
@@ -151,7 +152,6 @@ export type MarkerName = keyof typeof MARKERS;
 const URLS = {
   anpc: { label: "adresa https a paginii ANPC", value: (f: LegalFacts) => f.legal.anpcUrl },
   sal: { label: "adresa https a paginii SAL", value: (f: LegalFacts) => f.legal.salUrl },
-  sol: { label: "adresa https a platformei SOL", value: (f: LegalFacts) => f.legal.odrUrl },
 };
 
 const CONSENT_ENTRY = COOKIE_REGISTRY.find((c) => c.purpose === "consent") as CookieEntry;
@@ -182,8 +182,13 @@ const missing = (label: string) => escape(legalPlaceholder(label));
 
 const link = (href: string, label: string) => `<a href="${attribute(href)}">${escape(label)}</a>`;
 
+/** Funcția de retragere din contract: aceeași adresă și același text ca legătura din subsol. */
+const WITHDRAWAL_LINK = { href: "/retragere", label: "Retrageți-vă din contract aici" };
+
 function marker(token: string, facts: LegalFacts, used: Record<string, string>): string {
   const [kind, argument] = token.split(":") as [string, string | undefined];
+  if (token === "retragere") return link(WITHDRAWAL_LINK.href, WITHDRAWAL_LINK.label);
+  if (token === "garantie") return link(GUARANTEE_PATH, "Garanția legală");
   if (kind === "pagina" && argument) {
     const page = argument as LegalKind;
     return link(legalPath(page), legalTitlesRo[page]);

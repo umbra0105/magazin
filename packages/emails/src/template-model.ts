@@ -22,7 +22,6 @@ export interface MerchantModel {
 export interface LegalLinksModel {
   anpcUrl: string;
   salUrl: string;
-  odrUrl: string;
 }
 
 export interface OrderLineModel {
@@ -84,6 +83,10 @@ export interface OrderEmailModel {
   loyalty?: { pointsUsed: string | null; pointsToEarn: string | null };
   /** Cel puțin o linie «La comandă»: se adaugă nota despre retragere. */
   hasOnOrderLines: boolean;
+  /** Adresa funcției de retragere din contract, cu numărul comenzii precompletat. */
+  withdrawalLink?: string;
+  /** Notificarea despre garanția legală (magazin și «Your Europe»); lipsește la comenzile fără produse fizice. */
+  guarantee?: { link: string; euLink: string };
   /**
    * Produsele digitale ale comenzii (Faza 14b): textul EXACT al bifei de renunțare la dreptul de retragere, reluat în confirmare
    * (dovada pe suport durabil), și regula accesului (după plată, sau după livrarea confirmată la ramburs mixt).
@@ -129,6 +132,8 @@ export const TEMPLATE_KEYS = [
   "internal.stock_sync_stale",
   "internal.backup_problem",
   "internal.contact_message",
+  "internal.withdrawal",
+  "withdrawal.acknowledgment",
   "internal.invoice_failed",
   "internal.report_sales",
   "internal.report_late",

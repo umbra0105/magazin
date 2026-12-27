@@ -86,7 +86,7 @@ Legendă prioritate: **[MVP]** = fără asta nu poți vinde · **[Val 1]** = în
 ## A5. Conținut și pagini
 - [MVP] Homepage editabil din admin (secțiuni drag & drop)
 - [MVP] Pagini statice: Despre noi, Contact, Livrare, Plată
-- [MVP] Pagini legale: Termeni și condiții, Politica de confidențialitate, Politica de cookie-uri, Politica de retur, GDPR, ANPC/SOL
+- [MVP] Pagini legale: Termeni și condiții, Politica de confidențialitate, Politica de cookie-uri, Politica de retur, GDPR, ANPC/SAL
 - [MVP] Formular de contact funcțional
 - [MVP] 404 / 500 personalizate
 - [V1] Blog / articole cu categorii și autori
@@ -202,7 +202,7 @@ al prețurilor de achiziție (NIR), din șablonul magazinului.
 ## B6. Conformitate legală (România/UE) — **fără astea nu ai voie să vinzi**
 Detaliat în fișierul 05. Minim:
 - [ ] Date complete firmă în footer și pe facturi (denumire, CUI, Reg. Com., sediu, capital, contact)
-- [ ] Link ANPC + link platforma SOL/ODR + SAL în footer
+- [ ] Link ANPC (www.anpc.ro) + pictograma SAL în footer (platforma SOL s-a închis la 20 iulie 2025)
 - [ ] Termeni și condiții, drept de retragere 14 zile + formular de retur tip
 - [ ] Politica de confidențialitate + politica de cookie-uri + banner de consimțământ real (blocare scripturi până la accept)
 - [ ] Registru de prelucrări GDPR, procedură de ștergere/export date

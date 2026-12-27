@@ -149,6 +149,24 @@ export async function buildAccountExport(
       },
     },
   });
+  // declarațiile de retragere: ale comenzilor contului și, doar pentru o adresă verificată, cele trimise de pe ea
+  const withdrawals = await db.withdrawalStatement.findMany({
+    where: {
+      OR: [
+        { order: { customerId: user.id }, orderMatch: "matched" },
+        ...(account?.emailVerified ? [{ email: account.email.toLowerCase() }] : []),
+      ],
+    },
+    orderBy: { submittedAt: "asc" },
+    select: {
+      number: true,
+      submittedAt: true,
+      name: true,
+      email: true,
+      orderRef: true,
+      items: true,
+    },
+  });
   const digital = await buildDigitalExport(db, user.id);
   const loyalty = await buildLoyaltyExport(db, user.id);
   const vouchers = await buildVoucherExport(db, user);
@@ -247,6 +265,14 @@ export async function buildAccountExport(
         condition: i.condition,
       })),
     })),
+    ...(withdrawals.length > 0
+      ? {
+          withdrawals: withdrawals.map((w) => ({
+            ...w,
+            submittedAt: w.submittedAt.toISOString(),
+          })),
+        }
+      : {}),
     // achizițiile digitale și accesările proprii (Faza 14b): fără cheie de stocare, jeton, IP sau user-agent
     digitalPurchases: digital.purchases,
     // punctele de loialitate: doar cu programul pornit și cu istoric sau puncte în așteptare

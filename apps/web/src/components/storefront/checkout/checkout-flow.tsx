@@ -20,6 +20,7 @@ import {
   type FieldErrors,
 } from "@/lib/checkout-validation";
 import { getStoreMessages } from "@/messages/store";
+import { LegalGuaranteeNotice } from "../legal-guarantee";
 import { billingSummary } from "./billing-summary";
 import { FIELD, Field, TEXTAREA } from "./fields";
 import { PointsChoice } from "./points-choice";
@@ -1427,6 +1428,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                   {problem}
                 </p>
               ) : null}
+              {props.digital.only ? null : <LegalGuaranteeNotice />}
               <StoreButton
                 type="submit"
                 size="lg"

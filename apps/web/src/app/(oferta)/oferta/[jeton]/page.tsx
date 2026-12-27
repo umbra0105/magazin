@@ -4,6 +4,7 @@ import { readCheckoutConsent, type PublicOffer } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { Container, storeButtonVariants } from "@ecom/ui";
 import { OfferContinue } from "@/components/storefront/offer/offer-continue";
+import { LegalGuaranteeNotice } from "@/components/storefront/legal-guarantee";
 import { OfferPay } from "@/components/storefront/offer/offer-pay";
 import { allowCheckoutRequest } from "@/lib/checkout";
 import { formatStoreMoney } from "@/lib/money-input";
@@ -169,6 +170,7 @@ export default async function OfferPage({ params }: { params: Promise<{ jeton: s
               </div>
             </dl>
           </section>
+          <LegalGuaranteeNotice />
           <OfferPay token={jeton} consent={consent} />
         </div>
       </div>

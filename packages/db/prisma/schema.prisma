@@ -8,47 +8,47 @@ datasource db {
 }
 
 model User {
-  id                  String                  @id
-  name                String
-  email               String
-  emailVerified       Boolean                 @default(false)
-  image               String?
-  createdAt           DateTime                @default(now())
-  updatedAt           DateTime                @updatedAt
-  sessions            Session[]
-  accounts            Account[]
+  id                     String                  @id
+  name                   String
+  email                  String
+  emailVerified          Boolean                 @default(false)
+  image                  String?
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  sessions               Session[]
+  accounts               Account[]
   /// Faza 20c: autentificarea în doi pași (doar conturile de administrare).
-  twoFactorEnabled    Boolean                 @default(false)
-  twoFactor           TwoFactor?
-  roles               UserRole[]
-  mediaUploads        Media[]
-  productImports      ProductImport[]
-  cart                Cart?
-  savedOrderViews     OrderSavedView[]
-  notificationReads   AdminNotificationRead[]
+  twoFactorEnabled       Boolean                 @default(false)
+  twoFactor              TwoFactor?
+  roles                  UserRole[]
+  mediaUploads           Media[]
+  productImports         ProductImport[]
+  cart                   Cart?
+  savedOrderViews        OrderSavedView[]
+  notificationReads      AdminNotificationRead[]
   /// Faza 14: anonimizarea contului (ștergere cerută de client); după ea contul nu mai poate fi folosit.
-  anonymizedAt        DateTime?
-  customerAddresses   CustomerAddress[]
-  wishlistItems       WishlistItem[]
-  preference          CustomerPreference?
-  returnRequests      ReturnRequest[]
-  digitalEntitlements DigitalEntitlement[]
+  anonymizedAt           DateTime?
+  customerAddresses      CustomerAddress[]
+  wishlistItems          WishlistItem[]
+  preference             CustomerPreference?
+  returnRequests         ReturnRequest[]
+  digitalEntitlements    DigitalEntitlement[]
   /// Faza 15: grupul de clienți (prețuri de grup). Nul = «Client standard» (prețul public). Atribuit MANUAL, de admin.
-  customerGroupId     String?
-  customerGroup       CustomerGroup?          @relation(fields: [customerGroupId], references: [id], onDelete: Restrict)
-  nirImports          NirImport[]
-  loyaltyAccount      LoyaltyAccount?
+  customerGroupId        String?
+  customerGroup          CustomerGroup?          @relation(fields: [customerGroupId], references: [id], onDelete: Restrict)
+  nirImports             NirImport[]
+  loyaltyAccount         LoyaltyAccount?
   /// Faza 16a: paginile de conținut create de utilizator.
-  authoredPages       Page[]
-  authoredPresets     BlockPreset[]
-  banners             Banner[]
-  blogPosts           BlogPost[]
+  authoredPages          Page[]
+  authoredPresets        BlockPreset[]
+  banners                Banner[]
+  blogPosts              BlogPost[]
   /// Invitațiile de cont de administrare trimise de utilizator (mini-faza utilizatori-roluri).
-  adminInvitations    AdminInvitation[]
+  adminInvitations       AdminInvitation[]
   /// Faza 17b: recenziile clientului, cererile de recenzie primite și dezabonarea de la ele (doar relații, fără coloane).
-  reviews             Review[]
-  reviewRequests      ReviewRequest[]
-  reviewRequestOptOut ReviewRequestOptOut?
+  reviews                Review[]
+  reviewRequests         ReviewRequest[]
+  reviewRequestOptOut    ReviewRequestOptOut?
   newsletterSubscriber   NewsletterSubscriber?
   abandonedCartReminders AbandonedCartReminder[]
 
@@ -1444,10 +1444,10 @@ model OrderCounter {
 /// Comanda (Faza 9: doar oaspete, `customerId` gol; plata: ramburs sau transfer bancar). Trei statusuri separate, cu tranziții
 /// validate de state machine (`packages/core/src/orders`); valorile sunt păzite de CHECK în migrație.
 model Order {
-  id                     String               @id @default(cuid())
-  number                 String               @unique
+  id                     String                @id @default(cuid())
+  number                 String                @unique
   channelId              String
-  channel                SalesChannel         @relation(fields: [channelId], references: [id], onDelete: Restrict)
+  channel                SalesChannel          @relation(fields: [channelId], references: [id], onDelete: Restrict)
   externalId             String?
   /// JSON brut de la canalul extern (eMAG), pentru depanare; nul la comenzile web.
   externalData           Json?
@@ -1456,36 +1456,36 @@ model Order {
   customerId             String?
   email                  String
   phone                  String
-  currency               String               @default("RON")
+  currency               String                @default("RON")
   /// pending | confirmed | processing | completed | cancelled | returned | draft
-  status                 String               @default("pending")
+  status                 String                @default("pending")
   /// pending | authorized | paid | partially_refunded | refunded | failed | cancelled | chargeback
-  paymentStatus          String               @default("pending")
+  paymentStatus          String                @default("pending")
   /// unfulfilled | partially_fulfilled | fulfilled | in_transit | delivered | returned | cancelled
-  fulfillmentStatus      String               @default("unfulfilled")
+  fulfillmentStatus      String                @default("unfulfilled")
   subtotalMinor          Int
-  discountMinor          Int                  @default(0)
+  discountMinor          Int                   @default(0)
   shippingMinor          Int
-  codFeeMinor            Int                  @default(0)
+  codFeeMinor            Int                   @default(0)
   /// TVA extras din transport și din taxa de ramburs (sume cu TVA inclus, ca liniile; docs/09 §2).
-  shippingTaxMinor       Int                  @default(0)
-  codFeeTaxMinor         Int                  @default(0)
+  shippingTaxMinor       Int                   @default(0)
+  codFeeTaxMinor         Int                   @default(0)
   /// TVA total = suma TVA pe linii + shippingTaxMinor + codFeeTaxMinor (verificat în bază, la commit).
   taxMinor               Int
   totalMinor             Int
   /// Cota standard de TVA la plasare, în puncte de bază (2100 = 21%), ca snapshot.
   taxRateBps             Int
-  groupPricingType       String               @default("none")
+  groupPricingType       String                @default("none")
   /// Faza 15: grupul clientului la plasare (snapshot): id-ul, procentul și avantajul acordat (prețul public curent minus ce a plătit,
   /// în bani). Avantajul e calculat de motor și NU conține costul. Nu se recalculează după plasare.
   customerGroupId        String?
-  customerGroup          CustomerGroup?       @relation(fields: [customerGroupId], references: [id], onDelete: Restrict)
+  customerGroup          CustomerGroup?        @relation(fields: [customerGroupId], references: [id], onDelete: Restrict)
   groupDiscountBps       Int?
   groupMarkupBps         Int?
-  groupAdvantageMinor    Int                  @default(0)
+  groupAdvantageMinor    Int                   @default(0)
   /// Faza 15b: instantaneul punctelor de loialitate la plasare. `discountMinor` conține valoarea punctelor folosite.
   loyaltyCustomerId      String?
-  loyaltyPointsUsed      Int                  @default(0)
+  loyaltyPointsUsed      Int                   @default(0)
   loyaltyPointValueMinor Int?
   loyaltyVatMode         String?
   /// Rata de acumulare la plasare (bani pentru 1 punct); gol = comanda nu aduce puncte (oaspete, partener, program oprit).
@@ -1498,9 +1498,9 @@ model Order {
   /// totalul dinaintea voucherului; de plată în bani = `totalMinor − voucherAmountMinor`. `voucherShippingMinor` = partea care
   /// acoperă transportul; restul e pe linii (`order_line.voucherShareMinor`).
   voucherId              String?
-  voucher                Voucher?             @relation(fields: [voucherId], references: [id], onDelete: Restrict)
-  voucherAmountMinor     Int                  @default(0)
-  voucherShippingMinor   Int                  @default(0)
+  voucher                Voucher?              @relation(fields: [voucherId], references: [id], onDelete: Restrict)
+  voucherAmountMinor     Int                   @default(0)
+  voucherShippingMinor   Int                   @default(0)
   /// Bifa legală separată de la cumpărarea unui voucher: momentul, textul exact și versiunea (toate trei sau niciuna).
   voucherConsentAt       DateTime?
   voucherConsentText     String?
@@ -1512,7 +1512,7 @@ model Order {
   paymentMethod          String
   customerNote           String?
   adminNote              String?
-  installationRequested  Boolean              @default(false)
+  installationRequested  Boolean               @default(false)
   installationNote       String?
   /// Starea de urmărire a cererii de instalare (docs/15 §4): requested | contacted | scheduled | done | declined; nulă dacă nu s-a
   /// cerut instalare (CHECK în migrație). Schimbările scriu OrderEvent și audit.
@@ -1529,9 +1529,9 @@ model Order {
   /// automat. Nul la ramburs și transfer.
   paymentRetryDeadlineAt DateTime?
   /// Cheia de idempotență a plasării (protecție la dublu-click): aceeași cheie întoarce aceeași comandă.
-  idempotencyKey         String               @unique
-  source                 String               @default("web")
-  placedAt               DateTime             @default(now())
+  idempotencyKey         String                @unique
+  source                 String                @default("web")
+  placedAt               DateTime              @default(now())
   confirmedAt            DateTime?
   cancelledAt            DateTime?
   /// Marcajul «La furnizor» (Faza 11, decizia 2026-11-19): NU e stare și nu atinge stocul, banii sau statusurile. Toate nule
@@ -1540,8 +1540,8 @@ model Order {
   supplierMarkedBy       String?
   supplierName           String?
   supplierNote           String?
-  createdAt              DateTime             @default(now())
-  updatedAt              DateTime             @updatedAt
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime              @updatedAt
   lines                  OrderLine[]
   /// Faza 17a: utilizarea cuponului (cel mult una pe comandă).
   discountUsage          DiscountUsage?
@@ -1561,6 +1561,7 @@ model Order {
   shipments              Shipment[]
   invoices               Invoice[]
   returns                ReturnRequest[]
+  withdrawalStatements   WithdrawalStatement[]
   digitalEntitlements    DigitalEntitlement[]
   /// Faza 14b: bifa de renunțare la dreptul de retragere (doar la comenzile cu linii digitale): momentul, textul EXACT și versiunea
   /// textului acceptat, separate de Termeni. Toate trei nule sau toate trei setate (CHECK în migrație).
@@ -2633,9 +2634,9 @@ model VoucherTransaction {
 
 /// Cuponul cu cod. Un lot generat în masă are câte un rând pe cod, legate prin `batchId`.
 model Discount {
-  id                     String          @id @default(cuid())
+  id                     String                   @id @default(cuid())
   /// NORMALIZAT (majuscule, cifre și «-»). Nu ajunge în loguri, audit, adrese sau mesaje de eroare.
-  code                   String          @unique
+  code                   String                   @unique
   /// Numele intern, pentru administrare.
   name                   String
   /// percent | fixed | free_shipping
@@ -2648,27 +2649,27 @@ model Discount {
   maxDiscountMinor       Int?
   /// Valoarea minimă a produselor, după prețul de grup și înainte de cupon.
   minSubtotalMinor       Int?
-  excludedProductIds     String[]        @default([])
-  excludedCategoryIds    String[]        @default([])
+  excludedProductIds     String[]                 @default([])
+  excludedCategoryIds    String[]                 @default([])
   /// Gol = toate grupurile de clienți.
-  customerGroupIds       String[]        @default([])
-  notForDiscountedGroups Boolean         @default(false)
-  firstOrderOnly         Boolean         @default(false)
+  customerGroupIds       String[]                 @default([])
+  notForDiscountedGroups Boolean                  @default(false)
+  firstOrderOnly         Boolean                  @default(false)
   /// Nul = nelimitat.
   usageLimit             Int?
   usageLimitPerCustomer  Int?
   startsAt               DateTime?
   /// Exclusiv: la `endsAt` codul nu mai e valabil.
   endsAt                 DateTime?
-  isActive               Boolean         @default(true)
+  isActive               Boolean                  @default(true)
   /// Doar la transport gratuit; gol = clasele din setarea `checkout.freeShippingClasses`.
-  freeShippingClasses    String[]        @default([])
+  freeShippingClasses    String[]                 @default([])
   /// Doar la transport gratuit: cât transport acoperă cel mult, în bani.
   maxShippingMinor       Int?
   batchId                String?
   createdById            String?
-  createdAt              DateTime        @default(now())
-  updatedAt              DateTime        @default(now()) @updatedAt
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @default(now()) @updatedAt
   usages                 DiscountUsage[]
   carts                  CartDiscount[]
   newsletterWelcome      NewsletterWelcomeCoupon?
@@ -3144,19 +3145,19 @@ model ReviewRequestOptOut {
 /// (sincronizate în aceeași tranzacție). `confirmedAt` = PRIMA confirmare (rămâne și după dezabonare sau reabonare); `unsubscribedAt`
 /// nenul exact când status = unsubscribed (CHECK). `consentText` și `consentAt` = textul EXACT arătat și momentul ultimei decizii.
 model NewsletterSubscriber {
-  id                     String                  @id @default(cuid())
-  email                  String                  @unique
-  status                 String                  @default("pending")
+  id                     String                   @id @default(cuid())
+  email                  String                   @unique
+  status                 String                   @default("pending")
   source                 String
-  userId                 String?                 @unique
-  user                   User?                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId                 String?                  @unique
+  user                   User?                    @relation(fields: [userId], references: [id], onDelete: Cascade)
   consentText            String
   consentAt              DateTime
   confirmedAt            DateTime?
   unsubscribedAt         DateTime?
   lastConfirmationSentAt DateTime?
-  createdAt              DateTime                @default(now())
-  updatedAt              DateTime                @updatedAt
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
   welcomeCoupon          NewsletterWelcomeCoupon?
 
   @@index([status, createdAt])
@@ -3209,4 +3210,36 @@ model AbandonedCartReminder {
   @@index([userId, createdAt])
   @@index([status, createdAt])
   @@map("abandoned_cart_reminder")
+}
+
+/// Declarația de retragere din contract (OUG 34/2014 art. 11^1): ce a trimis cumpărătorul din vitrină, cu data și ora.
+/// Nu schimbă bani, stoc sau stări. Se păstrează și când comanda nu se găsește sau termenul a trecut (doar marcată).
+model WithdrawalStatement {
+  id           String    @id @default(cuid())
+  number       Int       @unique @default(autoincrement())
+  name         String
+  /// Numărul comenzii așa cum l-a scris cumpărătorul.
+  orderRef     String
+  email        String
+  /// Produsele vizate, opțional, text liber.
+  items        String?
+  orderId      String?
+  order        Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  /// matched | email_mismatch | not_found (CHECK în migrare)
+  orderMatch   String
+  /// within | expired | unknown (CHECK în migrare)
+  deadline     String
+  /// Comanda are conținut digital cu renunțare la retragere sau un voucher cumpărat: de verificat de administrator.
+  hasException Boolean   @default(false)
+  clientKey    String    @unique
+  submittedAt  DateTime
+  handledAt    DateTime?
+  handledBy    String?
+  handledNote  String?
+  createdAt    DateTime  @default(now())
+
+  @@index([orderId])
+  @@index([handledAt, submittedAt])
+  @@index([email])
+  @@map("withdrawal_statement")
 }

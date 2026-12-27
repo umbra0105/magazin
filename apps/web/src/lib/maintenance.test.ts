@@ -17,6 +17,7 @@ describe("isMaintenanceExempt: ce rămâne accesibil în mentenanță", () => {
       "/recuperare-parola",
       "/resetare-parola",
       "/verificare-email",
+      "/retragere",
       "/_next/static/x.js",
       "/theme.css",
       "/theme-light.css",

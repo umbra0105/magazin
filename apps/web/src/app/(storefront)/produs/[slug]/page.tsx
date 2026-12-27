@@ -11,6 +11,7 @@ import { availabilityText } from "@/components/storefront/catalog/availability";
 import { ProductGallery } from "@/components/storefront/catalog/product-gallery";
 import { ProductGrid } from "@/components/storefront/catalog/product-grid";
 import { ProductTabs, type ProductTab } from "@/components/storefront/catalog/product-tabs";
+import { LegalGuaranteeNotice } from "@/components/storefront/legal-guarantee";
 import { PurchasePanel } from "@/components/storefront/catalog/purchase-panel";
 import { SpecsTable } from "@/components/storefront/catalog/specs-table";
 import { DownloadsList, PartsTab } from "@/components/storefront/catalog/product-extras";
@@ -306,6 +307,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               }))}
             />
           ) : null}
+          {/* garanția legală privește bunurile, nu conținutul digital și nu voucherul cadou */}
+          {product.isDigital || product.isGiftVoucher ? null : <LegalGuaranteeNotice />}
         </div>
       </div>
 

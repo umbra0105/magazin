@@ -94,6 +94,7 @@ export const digitalRo = {
       n === 1
         ? "Poți descărca fișierele o singură dată."
         : `Poți descărca fișierele de cel mult ${n} ori.`,
+    legalGuarantee: "Conținutul digital beneficiază de garanția legală de conformitate.",
     codNote:
       "La comenzile mixte cu plata la livrare, accesul digital se activează după livrarea confirmată a produselor fizice.",
   },

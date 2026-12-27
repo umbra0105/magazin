@@ -54,6 +54,13 @@ describe("șabloanele", () => {
   });
 });
 
+describe("funcția de retragere din contract", () => {
+  it.each(["terms", "returns"] as const)("%s: spune că există și unde e", (kind) => {
+    const { html } = full(kind);
+    expect(html).toContain('<a href="/retragere">Retrageți-vă din contract aici</a>');
+  });
+});
+
 describe("date lipsă", () => {
   it.each(["terms", "privacy", "returns", "gdpr", "anpc"] as const)(
     "%s: datele firmei necompletate rămân «de completat», nu spații goale",
@@ -69,14 +76,14 @@ describe("date lipsă", () => {
     },
   );
 
-  it("adresele ANPC, SAL și SOL lipsă sau nesigure rămân «de completat»", () => {
+  it("adresele ANPC și SAL lipsă sau nesigure rămân «de completat»", () => {
     expect(findLegalPlaceholders(empty("anpc").html).join(" ")).toMatch(/ANPC/);
     const unsafe = full("anpc", {
-      legal: { anpcUrl: "http://nesigur.example", salUrl: "javascript:x", odrUrl: "" },
+      legal: { anpcUrl: "http://nesigur.example", salUrl: "javascript:x" },
     });
     expect(unsafe.html).not.toContain("nesigur.example");
     expect(unsafe.html).not.toContain("javascript:");
-    expect(findLegalPlaceholders(unsafe.html).length).toBeGreaterThanOrEqual(3);
+    expect(findLegalPlaceholders(unsafe.html).length).toBeGreaterThanOrEqual(2);
   });
 
   it("orice ciornă păstrează locuri pe care doar omul și avocatul le pot completa (nu se publică așa)", () => {
@@ -84,6 +91,26 @@ describe("date lipsă", () => {
       const draft = full(kind);
       expect(legalPlaceholdersIn(draft.title, draft.html).length, kind).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("platforma SOL, închisă la 20 iulie 2025", () => {
+  it("nu apare în nicio ciornă", () => {
+    for (const kind of LEGAL_KINDS) {
+      const { html, title } = full(kind);
+      // adresa paginii («/anpc-sal-sol») e fixată în baza de date și rămâne: contează textul
+      const text = `${title} ${html}`.replaceAll("/anpc-sal-sol", "");
+      expect(text, kind).not.toMatch(/\bSOL\b|soluționare online|consumers\/odr/i);
+    }
+  });
+});
+
+describe("garanția legală în Termeni (OUG 34/2014 art. 6 alin. (1) lit. l și l^2)", () => {
+  it("spune durata minimă, trimite la notificare și pomenește conținutul digital", () => {
+    const { html } = full("terms");
+    expect(html).toContain("minimum doi ani");
+    expect(html).toContain('href="/garantie-legala"');
+    expect(html).toContain("Conținutul digital și serviciile digitale beneficiază");
   });
 });
 

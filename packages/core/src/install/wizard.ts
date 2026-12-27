@@ -444,7 +444,6 @@ export function createInstallWizard(deps: InstallWizardDeps) {
           contactRetentionDays: String(contact.retentionDays),
           anpcUrl: legal.anpcUrl,
           salUrl: legal.salUrl,
-          odrUrl: legal.odrUrl,
         });
         if (!plan.ok) return plan;
         await writeChanged(plan.writes);

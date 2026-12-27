@@ -1,5 +1,21 @@
 # Jurnal de progres
 
+## 2026-12-26 · Sesiunea 80 · Mini-faza `cerinte-legale` (mod B, ramura `faza-cerinte-legale`)
+
+**Făcut:** funcția de retragere din contract fără cont (`/retragere`, declarația în «Comenzi» → «Declarații de retragere», emailuri, export de cont); pictograma SAL oficială și legătura ANPC, SOL scos; notificarea armonizată despre garanția legală (produs, checkout, ofertă, `/garantie-legala`, emailul de confirmare); auditul OUG 18/2026 în `docs/AUDIT-OUG18-2026.md`, cu două completări mici (nota la taxa de ramburs, garanția legală în ciorna Termenilor și la produsele digitale).
+
+**Diferențe față de prompt și de textele oficiale:** fișierul SAL oficial are 201 × 50 px, nu 250 × 50 (afișat nemodificat într-o zonă de 250 × 50); regulamentul (UE) 2025/1960 nu s-a putut deschide pe EUR-Lex, așa că afișarea urmează ghidul practic al Comisiei; în emailul de confirmare notificarea e prin legături, nu ca imagine; pagina ANPC rămâne la adresa `/anpc-sal-sol`. Întrebările sunt în `INTREBARI-AVOCAT.md` §20.
+
+**Fără `db:backup`:** citește baza `ecom`, iar promptul interzice comenzile către ea.
+
+**De regenerat și republicat de utilizator (după avocat):** Termeni și condiții, Politica de retur, ANPC și SAL. Versiunile publicate nu se suprascriu.
+
+**Stare (2026-12-27):** utilizatorul a scris «aprobat» (PR #93), cu verificarea manuală amânată pentru luna de test; `main` e adus în ramură. Urmează verificarea completă, poarta și pachetul.
+
+**De făcut de utilizator:** migrarea pe baza de dezvoltare (`npm.cmd run db:deploy` din `packages\db`) și repornirea serverului și a workerului; pașii din `VERIFICARI.md` în luna de test; regenerarea paginilor legale după avocat.
+
+**De unde reiau:** dacă PR #92 e deja îmbinat, pachetul reconstruit din `main`; altfel `verify:full` și `gate:merge -- --faza cerinte-legale`.
+
 ## 2026-12-26 · Sesiunea 79 · Mini-faza `reparatii-2` (mod A, ramura `faza-reparatii-2`)
 
 **Deciziile utilizatorului (2026-12-26):** se repară cele două probleme rămase din verificarea completă; `kit-1` e abandonat (nimic din `faza-kit-1` nu se îmbină), iar în locul kiturilor vin «temele de aspect»; «am verificat, continuă» și «CI e verde» sunt date dinainte; verificarea manuală e pe serverul real; fără dependențe, migrații, butoane sau ecrane noi.
@@ -10,7 +26,9 @@
 
 **Nedovedit:** emiterea cu un cont Oblio real; comportamentul pe server real.
 
-**De unde reiau:** `verify:full` pe codul final, push pe `faza-reparatii-2`, PR draft, CI, poarta, pachetul reconstruit din `main`. După îmbinare, serverul de dezvoltare și workerul trebuie repornite (schimbări în nucleu și în joburi). Apoi: planul rămas din `docs/06`, punctul 2.
+**Încheiat:** `verify:full` (unitare 6815, integrare 4766 pe fiecare bază, E2E 847, 0 picate, 0 sărite), PR #91 îmbinat prin poartă la `0089fe84`, CI verde pe `main`, pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (cele 16 sume de control și suma imaginii se potrivesc; fără probă nouă de instalare din el). Serverul de dezvoltare și workerul trebuie repornite (schimbări în nucleu și în joburi; fără migrații).
+
+**De unde reiau:** planul rămas din `docs/06`, punctul 2 (pregătirile utilizatorului).
 
 ## 2026-12-25 · Sesiunea 78 · Mini-faza `verificare-completa` (mod A, ramura `faza-verificare-completa`)
 

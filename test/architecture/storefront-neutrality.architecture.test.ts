@@ -35,6 +35,16 @@ const RESERVED_HOST =
 /** Excepții de URL, pe fișier și gazdă; fiecare spune de ce nu e un link către cineva. */
 export const URL_EXCEPTIONS: ReadonlyArray<{ path: string; host: string; why: string }> = [
   {
+    path: "packages/emails/src/render-template.ts",
+    host: "europa.eu",
+    why: "datele de previzualizare a confirmării: aceeași pagină «Your Europe» pe care o primește clientul",
+  },
+  {
+    path: "packages/shared/src/legal.ts",
+    host: "europa.eu",
+    why: "pagina «Your Europe» despre garanții, cerută de ghidul Comisiei pentru notificarea armonizată",
+  },
+  {
     path: "apps/web/src/lib/seo-files.ts",
     host: "www.google.com",
     why: "spațiul de nume XML al sitemap-ului de imagini (`/schemas/sitemap-image/1.1`)",
@@ -48,6 +58,16 @@ export const URL_EXCEPTIONS: ReadonlyArray<{ path: string; host: string; why: st
     path: "apps/web/src/lib/third-party-scripts.ts",
     host: "www.googletagmanager.com",
     why: "încărcătorul GA4: doar cu ID-ul de măsurare din setări și doar după acordul pentru cookie-uri analitice",
+  },
+  {
+    path: "packages/shared/src/legal.ts",
+    host: "www.anpc.ro",
+    why: "adresă oficială impusă de lege oricărui magazin din România; e doar valoarea implicită a setării, nu date ale unei firme",
+  },
+  {
+    path: "packages/shared/src/legal.ts",
+    host: "reclamatiisal.anpc.ro",
+    why: "adresă oficială impusă de lege oricărui magazin din România; e doar valoarea implicită a setării, nu date ale unei firme",
   },
 ];
 

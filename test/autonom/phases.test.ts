@@ -1307,3 +1307,38 @@ describe("docs/20 §3: rândul mini-fazei reparatii-2", () => {
     expect(entry).toContain(phrase);
   });
 });
+
+describe("mini-faza cerinte-legale (retragerea din contract, ANPC și notificarea de garanție, modul B)", () => {
+  it("modul B; ramura faza-cerinte-legale și etichetele ei", () => {
+    expect(modeOf("cerinte-legale")).toBe("B");
+    expect(branchOf("cerinte-legale")).toBe("faza-cerinte-legale");
+    expect(tagsOf("cerinte-legale")).toEqual({
+      pre: "pre-faza-cerinte-legale",
+      done: "faza-cerinte-legale-completa",
+    });
+    expect(isValidPhaseId("cerinte-legale")).toBe(true);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei cerinte-legale", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **B — autonom cu poartă umană**"));
+  const entry = row?.split("`cerinte-legale` (")[1] ?? "";
+
+  it.each([
+    "cu linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑",
+    "declarație de retragere refuzată sau pierdută",
+    "bani sau stoc mișcați automat",
+    "dacă o comandă sau un email există",
+    "o migrare care nu e doar aditivă",
+    "o pagină legală deja publicată suprascrisă",
+    "fișier oficial modificat sau luat din altă sursă",
+    "dependență nouă",
+    "date ale firmei utilizatorului în cod",
+    "o comandă către `ecom`",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});

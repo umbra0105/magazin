@@ -2,6 +2,7 @@ import Link from "@/components/store-link";
 import type { CSSProperties, ReactNode } from "react";
 import { adminBrandStyle, resolveAdminBrand } from "@ecom/core";
 import { AdminSurface } from "@/components/admin/admin-surface";
+import { WithdrawalLink } from "@/components/storefront/withdrawal/withdrawal-link";
 import { getBranding, getSettings } from "@/lib/services";
 
 /**
@@ -31,6 +32,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
           {storeName}
         </Link>
         <main className="w-full max-w-md">{children}</main>
+        <WithdrawalLink className="inline-flex min-h-11 items-center rounded-md text-body underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" />
       </div>
     </AdminSurface>
   );

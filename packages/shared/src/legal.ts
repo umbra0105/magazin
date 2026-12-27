@@ -35,3 +35,16 @@ export function findLegalPlaceholders(text: string): string[] {
   const plain = text.replace(/[\s\u00a0\u200b]+/gu, " ");
   return [...plain.matchAll(PLACEHOLDER)].map((match) => match[0].trim());
 }
+
+/**
+ * Adresele oficiale cerute de lege pentru magazinele online: valorile implicite ale setărilor `legal.*` (editabile din
+ * «Setări» → «Firmă»; golite, revin la acestea). Sursele: Ordinul ANPC 72/2010 modificat prin Ordinul 505/2026 (www.anpc.ro,
+ * pe prima pagină) și Ordinul ANPC 449/2022 modificat prin Ordinul 270/2026 (pictograma SAL și platforma ei).
+ */
+export const ANPC_URL = "https://www.anpc.ro";
+export const SAL_URL = "https://reclamatiisal.anpc.ro";
+
+/** Pagina magazinului cu notificarea armonizată despre garanția legală (Regulamentul (UE) 2025/1960). */
+export const GUARANTEE_PATH = "/garantie-legala";
+/** Destinația codului QR din notificare: pagina «Your Europe» despre garanții (redirecționează în română). */
+export const GUARANTEE_EU_URL = "https://europa.eu/youreurope/garanții";

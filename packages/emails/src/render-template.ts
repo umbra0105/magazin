@@ -124,6 +124,11 @@ export const SAMPLE_ORDER: OrderEmailModel = {
     termText: "aproximativ 3 zile",
   },
   hasOnOrderLines: false,
+  withdrawalLink: "https://magazin.exemplu/retragere?comanda=1024",
+  guarantee: {
+    link: "https://magazin.exemplu/garantie-legala",
+    euLink: "https://europa.eu/youreurope/garanții",
+  },
 };
 
 /** Contextul de probă al unui șablon: variabilele lui cu valorile de probă, comerciantul și comanda fictive. */
@@ -134,7 +139,6 @@ export function sampleContext(definition: TemplateDefinition): TemplateContext {
     legal: {
       anpcUrl: "https://anpc.exemplu.invalid",
       salUrl: "https://sal.exemplu.invalid",
-      odrUrl: "https://sol.exemplu.invalid",
     },
     order: SAMPLE_ORDER,
   };

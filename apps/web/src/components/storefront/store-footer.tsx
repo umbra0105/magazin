@@ -1,13 +1,17 @@
 import Link from "@/components/store-link";
 import type { FooterVariant, MenuNode, PublicMenuItem } from "@ecom/core";
+import { GUARANTEE_PATH } from "@ecom/shared/legal";
 import { Container, cn } from "@ecom/ui";
 import { getMessages } from "@/messages";
 import { telHref } from "@/lib/storefront-chrome-rules";
 import { ConsentSettingsButton } from "./consent-banner";
 import { ContentLink } from "./menu-link";
+import salPictogram from "./legal-assets/anpc-sal.png";
 import { ALL_PRODUCTS_HREF } from "./store-header";
+import { WithdrawalLink } from "./withdrawal/withdrawal-link";
 
 const m = getMessages().storefront.footer;
+const guarantee = getMessages().storefront.guarantee.footer;
 
 export interface StoreFooterProps {
   storeName: string;
@@ -24,8 +28,8 @@ export interface StoreFooterProps {
   /** Meniurile «Informații» și cel legal din admin (doar elementele cu adresă). O listă goală ascunde coloana. */
   infoLinks: readonly PublicMenuItem[];
   legalLinks: readonly PublicMenuItem[];
-  /** Adresele ANPC, SAL și SOL din setări; un câmp gol nu produce legătură. */
-  legal: { anpcUrl: string; salUrl: string; odrUrl: string };
+  /** Adresele ANPC și SAL din setări (implicit cele oficiale); o adresă care nu e web nu produce legătură. */
+  legal: { anpcUrl: string; salUrl: string };
   year: number;
   /** `default`: coloane de linkuri + bara legală; `compact`: un singur bloc (firmă și linkuri legale). */
   variant?: FooterVariant;
@@ -35,6 +39,12 @@ export interface StoreFooterProps {
 
 const LINK =
   "rounded-sm text-ink-secondary transition-colors duration-(--motion) hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
+
+/** Legătura de retragere trebuie să fie ușor de găsit (OUG 34/2014 art. 11^1): iese în față, cu chenar. */
+const WITHDRAWAL =
+  "inline-flex min-h-11 items-center rounded-button border border-line-input px-4 py-2 font-semibold text-ink transition-colors duration-(--motion) hover:bg-surface-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
+
+const WEB = /^https?:\/\//;
 
 function Column({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -47,7 +57,7 @@ function Column({ title, children }: { title: string; children: React.ReactNode 
 
 /**
  * Footer-ul vitrinei (docs/21 §2.3): coloane de linkuri (categorii, informații, contact), datele firmei, linkurile legale și
- * ANPC / SAL / SOL din setări (cele goale nu apar). Toate sunt `<a href>`; categoriile din footer sunt și plasa de siguranță a
+ * ANPC (legătură) și SAL (pictograma oficială) din setări. Toate sunt `<a href>`; categoriile din footer sunt și plasa de siguranță a
  * navigării fără JavaScript. Titlurile coloanelor sunt `h2` (pagina are un singur `h1`, pus de pagină).
  */
 export function StoreFooter({
@@ -63,11 +73,31 @@ export function StoreFooter({
   newsletter = null,
 }: StoreFooterProps) {
   const tel = telHref(company.phone);
-  const external = [
-    { key: "anpc", label: m.anpc, href: legal.anpcUrl },
-    { key: "sal", label: m.sal, href: legal.salUrl },
-    { key: "odr", label: m.odr, href: legal.odrUrl },
-  ].filter((link) => /^https?:\/\//.test(link.href));
+  const external = [{ key: "anpc", label: m.anpc, href: legal.anpcUrl }].filter((link) =>
+    WEB.test(link.href),
+  );
+  /*
+   * Pictograma SAL oficială (Ordinul ANPC 449/2022, modificat prin 270/2026): fișierul descărcat de pe anpc.ro, neschimbat
+   * și nedeformat, la mărimea lui (201 × 50 px), într-o zonă de 250 × 50 px. De aceea nu trece prin `next/image`.
+   */
+  const sal = WEB.test(legal.salUrl) ? (
+    <a
+      href={legal.salUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex h-12.5 w-62.5 max-w-full items-center rounded-sm lg:justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      data-sal-pictogram
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- fișierul oficial nu se recomprimă */}
+      <img
+        src={salPictogram.src}
+        width={salPictogram.width}
+        height={salPictogram.height}
+        alt={m.sal}
+        className="h-auto max-w-full"
+      />
+    </a>
+  ) : null;
   const companyLines = (
     <div className="flex flex-col gap-1 text-ink-secondary">
       <p>{m.copyright(year, company.legalName || storeName)}</p>
@@ -77,7 +107,10 @@ export function StoreFooter({
   );
   const legalNav = (
     <nav aria-label={m.legal}>
-      <ul className="flex flex-wrap gap-x-6 gap-y-2 lg:justify-end">
+      <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 lg:justify-end">
+        <li>
+          <WithdrawalLink className={WITHDRAWAL} />
+        </li>
         {legalLinks.map((link) => (
           <li key={link.id}>
             <ContentLink link={link} className={LINK}>
@@ -85,6 +118,11 @@ export function StoreFooter({
             </ContentLink>
           </li>
         ))}
+        <li>
+          <Link href={GUARANTEE_PATH} className={LINK}>
+            {guarantee}
+          </Link>
+        </li>
         <li>
           <ConsentSettingsButton className={LINK} />
         </li>
@@ -121,7 +159,10 @@ export function StoreFooter({
             ) : null}
             {newsletter ? <div className="mt-6 max-w-sm">{newsletter}</div> : null}
           </div>
-          {legalNav}
+          <div className="flex flex-col gap-4 lg:items-end">
+            {legalNav}
+            {sal}
+          </div>
         </Container>
       </footer>
     );
@@ -185,7 +226,10 @@ export function StoreFooter({
       <div className="border-t border-line-subtle">
         <Container className="flex flex-col gap-6 py-8 text-sm lg:flex-row lg:items-start lg:justify-between">
           <div className="lg:w-1/3 lg:shrink-0">{companyLines}</div>
-          {legalNav}
+          <div className="flex flex-col gap-4 lg:items-end">
+            {legalNav}
+            {sal}
+          </div>
         </Container>
       </div>
     </footer>

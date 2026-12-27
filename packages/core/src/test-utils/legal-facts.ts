@@ -43,7 +43,7 @@ export function emptyLegalFacts(over: Partial<LegalFacts> = {}): LegalFacts {
       guestCartDays: 30,
       sessionDays: 30,
     },
-    legal: { anpcUrl: "", salUrl: "", odrUrl: "" },
+    legal: { anpcUrl: "", salUrl: "" },
     ...over,
   };
 }
@@ -88,7 +88,6 @@ export function fullLegalFacts(over: Partial<LegalFacts> = {}): LegalFacts {
     legal: {
       anpcUrl: "https://anpc.santinela.example",
       salUrl: "https://sal.santinela.example",
-      odrUrl: "https://sol.santinela.example",
     },
     ...over,
   });

@@ -39,6 +39,26 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `cerinte-legale` — retragerea din contract, ANPC și garanția legală
+
+**Pornire (PowerShell, în `X:\360\magazin`):** oprește serverul de dezvoltare și workerul. Din `packages\db` rulează
+`npm.cmd run db:deploy` (migrația nouă `20261226090000_withdrawal_statement`, doar un tabel nou), apoi din rădăcină
+`npm.cmd run dev:web` și, într-o a doua fereastră, `npm.cmd run worker`. Adresa: `http://localhost:3000`; emailurile de probă:
+`http://localhost:8025`. Contul: proprietarul magazinului.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | Într-o fereastră privată deschide pagina de start și coboară la subsol. Rezultat: «Retrageți-vă din contract aici», «Garanția legală», «ANPC – Protecția consumatorilor» și pictograma ANPC «Soluționarea alternativă a litigiilor»; nimic despre SOL. Clic pe pictogramă: se deschide `reclamatiisal.anpc.ro`. | Esențial | de verificat în luna de probă |
+| 2 | Tot în fereastra privată, «Retrageți-vă din contract aici». Scrie numele „Ana Test”, comanda „PROBA-1”, emailul `ana.test@exemplu.ro` → «Continuă» → «Confirmați retragerea». Rezultat: numărul declarației cu data și ora; în `localhost:8025` apare în cel mult un minut emailul către Ana, cu ce a scris, data și ora. | Dacă ai timp | de verificat în luna de probă |
+| 3 | Plasează fără cont o comandă cu ramburs (un produs fizic, emailul `ana.test@exemplu.ro`), notează numărul ei, apoi trimite retragerea cu acest număr și același email. În administrare «Comenzi» → «Declarații de retragere»: declarația e legată de comandă, iar pe pagina comenzii apare secțiunea «Declarații de retragere». Rezultat: starea comenzii, banii și stocul au rămas neschimbate. | Esențial | de verificat în luna de probă |
+| 4 | Deschide declarația din pasul 2 («Comanda negăsită»), scrie o notă și «Marchează ca prelucrată». Rezultat: trece la prelucrate, cu numele tău și ora. | Dacă ai timp | de verificat în luna de probă |
+| 5 | Pe pagina unui produs fizic, apasă «Drepturile tale privind garanția legală (minimum 2 ani)». Rezultat: fereastră cu notificarea albastră a Uniunii Europene, întreagă pe calculator; se închide cu «Închide» sau Esc. Pe o fereastră îngustă (cât un telefon) se citește și se glisează în lateral. | Esențial | de verificat în luna de probă |
+| 6 | În coș → finalizarea comenzii, ajungi la ultimul pas. Rezultat: aceeași frază stă deasupra butonului «Plasează comanda». | Dacă ai timp | de verificat în luna de probă |
+| 7 | Deschide în `localhost:8025` emailul de confirmare al comenzii din pasul 3. Rezultat: conține «Retrageți-vă din contract aici» și «Drepturile tale privind garanția legală»; legăturile se deschid și pagina nu e albă. | Esențial | de verificat în luna de probă |
+| 8 | «Setări» → «Firmă». Rezultat: nu mai există câmpul SOL/ODR; adresele ANPC și SAL sunt `https://www.anpc.ro` și `https://reclamatiisal.anpc.ro` (dacă ai scris altădată altele, pune-le pe acestea). | Esențial | de verificat în luna de probă |
+| 9 | «Conținut» → «Pagini legale» → la «Termeni și condiții», «Politica de retur» și «ANPC și SAL» generează o ciornă nouă. Rezultat: apar funcția de retragere, garanția de minimum doi ani și nimic despre SOL. Publicarea o faci după avocat. | Dacă ai timp | de verificat în luna de probă |
+| 10 | «Setări» → «Livrare» → editează o zonă. Rezultat: sub «Taxă de ramburs» apare nota că nu poate depăși costul tău. | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `reparatii-2` — Facturile în așteptare și deblocarea conturilor
 
 **De făcut pe serverul real** (decizia utilizatorului, 2026-12-26). Comenzile de pe server se dau după `cd ~/magazin`.

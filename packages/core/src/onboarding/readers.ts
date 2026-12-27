@@ -63,7 +63,6 @@ export function createOnboardingReaders(deps: OnboardingReaderDeps): OnboardingR
         contactRetentionDays: contact.retentionDays,
         anpcUrl: legal.anpcUrl,
         salUrl: legal.salUrl,
-        odrUrl: legal.odrUrl,
       };
     },
 

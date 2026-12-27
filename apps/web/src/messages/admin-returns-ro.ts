@@ -3,6 +3,57 @@
  * comandă. Codurile de eroare ale serviciilor (`RETURN_*`, `REFUND_*`, `PAYMENT_*`) se traduc aici.
  */
 export const adminReturnsRo = {
+  withdrawals: {
+    title: "Declarații de retragere",
+    description:
+      "Declarațiile trimise de cumpărători din «Retrageți-vă din contract aici». Banii și stocul nu se mișcă singuri: returul și rambursarea se fac din comandă, apoi marchezi declarația ca prelucrată.",
+    view: "Arată",
+    views: { open: "De prelucrat", handled: "Prelucrate", all: "Toate" },
+    filter: "Filtrează",
+    empty: "Nu există declarații pentru filtrul ales.",
+    cols: {
+      number: "Declarația",
+      submitted: "Trimisă la",
+      order: "Comanda",
+      name: "Nume",
+      check: "De verificat",
+      state: "Stare",
+    },
+    check: {
+      not_found: "Comanda negăsită",
+      email_mismatch: "Email diferit",
+      expired: "Termen depășit",
+      exception: "Conținut digital sau voucher",
+      ok: "În ordine",
+    },
+    state: { open: "De prelucrat", handled: "Prelucrată" },
+    hidden: "Date ascunse",
+    detail: {
+      title: (number: number) => `Declarația de retragere nr. ${number}`,
+      crumb: (number: number) => `nr. ${number}`,
+      back: "Înapoi la declarații",
+      content: "Ce a trimis cumpărătorul",
+      name: "Nume și prenume",
+      email: "Email pentru confirmare",
+      orderRef: "Numărul comenzii scris de cumpărător",
+      items: "Produse vizate",
+      wholeOrder: "Toată comanda (nu au fost indicate produse)",
+      submitted: "Data și ora trimiterii",
+      order: "Comanda găsită",
+      openOrder: (number: string) => `Deschide comanda ${number}`,
+      noOrder:
+        "Nu există o comandă cu acest număr. Caută comanda după numele sau adresa cumpărătorului.",
+      handle: "Prelucrare",
+      note: "Notă internă (opțional)",
+      noteHelp: "De exemplu: cum s-a rezolvat. Cumpărătorul nu o vede.",
+      markHandled: "Marchează ca prelucrată",
+      handledBy: (who: string, when: string) => `Prelucrată de ${who} la ${when}.`,
+    },
+    orderSection: {
+      title: "Declarații de retragere",
+      link: (number: number) => `Declarația nr. ${number}`,
+    },
+  },
   title: "Retururi",
   description:
     "Cererile de retur ale clienților: aprobare sau respingere, AWB-ul de retur, recepția coletului, inspecția, rambursarea și repunerea pe stoc.",

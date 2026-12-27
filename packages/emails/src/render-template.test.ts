@@ -26,6 +26,34 @@ const def = (key: string) => {
   return found;
 };
 
+describe("confirmarea comenzii și retragerea", () => {
+  it("spune unde e funcția de retragere din contract, cu adresa ei", async () => {
+    const definition = def("order.confirmation");
+    const mail = await renderTemplateEmail(theme, definition.key, sampleContext(definition));
+    expect(mail.text).toContain("Retrageți-vă din contract aici");
+    expect(mail.text).toContain("/retragere?comanda=");
+  });
+});
+
+describe("confirmarea comenzii și garanția legală", () => {
+  const definition = def("order.confirmation");
+  const context = sampleContext(definition);
+
+  it("trimite la notificarea armonizată și la pagina Your Europe", async () => {
+    const { text } = await renderTemplateEmail(theme, definition.key, context);
+    expect(text).toContain("/garantie-legala");
+    expect(text).toContain("europa.eu/youreurope/garanții");
+  });
+
+  it("o comandă fără produse fizice nu primește legăturile garanției pentru bunuri", async () => {
+    const order = { ...context.order! };
+    delete order.guarantee;
+    const { text } = await renderTemplateEmail(theme, definition.key, { ...context, order });
+    expect(text).not.toContain("/garantie-legala");
+    expect(text).not.toContain("youreurope");
+  });
+});
+
 describe("catalogul șabloanelor", () => {
   it("fiecare cheie din listă are o definiție, fără dubluri", () => {
     expect(TEMPLATE_CATALOG.map((d) => d.key).sort()).toEqual([...TEMPLATE_KEYS].sort());
@@ -131,11 +159,11 @@ describe("emailul de confirmare: informațiile precontractuale", () => {
       has("Formularul-model de retragere");
       has("Vă informez prin prezenta că renunț la contractul");
       has("Garanția legală");
-      // reclamații și ANPC / SAL / SOL
+      // reclamații și ANPC / SAL
       has("Reclamații");
       has("https://anpc.exemplu.invalid");
       has("https://sal.exemplu.invalid");
-      has("https://sol.exemplu.invalid");
+      expect(text).not.toMatch(/\bSOL\b|soluționare online/i);
     }
   });
 
@@ -172,10 +200,10 @@ describe("emailul de confirmare: informațiile precontractuale", () => {
     }
   });
 
-  it("linkurile către ANPC, SAL și SOL apar doar dacă sunt setate; datele goale ale comerciantului se omit", async () => {
+  it("linkurile către ANPC și SAL apar doar dacă sunt setate; datele goale ale comerciantului se omit", async () => {
     const { text } = await renderTemplateEmail(theme, d.key, {
       ...context,
-      legal: { anpcUrl: "", salUrl: "", odrUrl: "" },
+      legal: { anpcUrl: "", salUrl: "" },
       merchant: { ...SAMPLE_MERCHANT, tradeRegisterNo: "", phone: "" },
     });
     const lower = text.toLowerCase();

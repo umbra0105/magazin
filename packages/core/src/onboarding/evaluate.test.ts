@@ -32,7 +32,6 @@ const FULL_COMPANY: CompanyFacts = {
   contactRetentionDays: 365,
   anpcUrl: "",
   salUrl: "",
-  odrUrl: "",
 };
 
 /** Cititoare care întorc starea «totul făcut», cu contoare de apeluri. */

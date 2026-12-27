@@ -12,6 +12,7 @@ export interface CrumbTexts {
   payment: string;
   template: string;
   newOffer: string;
+  withdrawal: string;
 }
 
 /** Elementele grupului «Comenzi» care au pagină de detaliu sub ele (id-urile din `admin-nav`). */
@@ -20,6 +21,7 @@ const DETAIL_SECTIONS = {
   offers: "offer",
   payments: "payment",
   emailTemplates: "template",
+  withdrawals: "withdrawal",
 } as const satisfies Record<string, keyof CrumbTexts>;
 
 export function detailCrumbLabel(

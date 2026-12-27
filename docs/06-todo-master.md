@@ -957,7 +957,18 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Facturile și proformele rămase «în așteptare» se emit singure după configurarea furnizorului (la fel stornoul care își așteaptă factura și factura care își așteaptă proforma); niciodată de două ori; se deblochează și cele deja blocate _(`fe39e50d`: lucrarea încheiată se scoate din coadă înainte de repunere; 7 teste roșii înainte; reprodus în aplicația de probă)_
 - [x] `admin:unlock` deblochează magazinul pornit (conectare, al doilea factor, parola din sesiune), fără repornire și fără să slăbească apărarea _(`297b954a`: semn de deblocare în Redis, după care aplicația renunță la copia din memorie; 5 teste roșii înainte; reprodus în aplicația de probă)_
 - [x] `kit-1` abandonat și «teme de aspect» consemnate; pașii în `docs/VERIFICARI.md`
-- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #91, îmbinat la `0089fe84`, CI verde pe `main`)_
+
+## Mini-fază `cerinte-legale` (modul B, ramura `faza-cerinte-legale`; cerută de utilizator la 2026-12-26)
+> Cerințele pentru magazinele online din 2026, înaintea testului public de 30 de zile (cel târziu 2 ianuarie 2027). Se îmbină numai după verificarea utilizatorului și linia din `docs/AUTONOM-APROBARI.md`.
+
+- [x] `cerinte-legale` → «B» în `PHASE_MODES` (cu test), această secțiune, lista modului B din `docs/20` §3
+- [x] Pasul 0: textele oficiale confirmate la sursă (OUG 18/2026, Regulamentul (UE) 2025/1960, Ordinele ANPC 270/2026 și 505/2026)
+- [x] A. Funcția de retragere din contract: legătură pe toată vitrina, fără cont, confirmare separată, email cu data și ora, declarația în admin
+- [x] B. ANPC: pictograma SAL oficială, fără SOL, legătura spre anpc.ro
+- [x] C. Notificarea armonizată despre garanția legală
+- [x] D. Auditul celorlalte cerințe din OUG 18/2026
+- [~] `verify:full`, PR draft, CI, poartă după aprobare, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 
@@ -992,7 +1003,7 @@ Publicul poate comanda; toate funcțiile și grupurile de clienți pornite; Clou
 - [ ] **Comandă reală** cu card real → livrare → retur → rambursare
 - [ ] ⚠️ **Plăți cu procesatori reali (din Faza 10), conform `05` §9:** comandă reală cu card prin Netopia ȘI prin EuPlătesc, urmată de rambursare parțială și totală; webhook-ul ajunge (IPN-uri respinse = 0); statusul 3/5 (Netopia) și acțiunea 0 (EuPlătesc) confirmă comanda; Netopia: dacă endpointul de status nu apare în specificația oficială, rămâne doar IPN-ul; notat și în `docs/FINISAJE.md`
 - [ ] Verificare emailuri (SPF/DKIM/DMARC, nu ajung în spam)
-- [ ] ⚠️ **Publicarea paginilor legale înainte de lansare (Faza 16d):** cel puțin Termenii și condițiile și Politica de confidențialitate au o versiune publicată, revizuită de avocat («Conținut» → «Pagini legale»); fără ele comenzile salvează acordul provizoriu `provizoriu-1`, iar paginile spun «în curs de redactare». Tot atunci: politica de cookie-uri, politica de retur (cu formularul de retragere), drepturile persoanei, ANPC / SAL / SOL, și o comandă de test care arată versiunea acceptată
+- [ ] ⚠️ **Publicarea paginilor legale înainte de lansare (Faza 16d):** cel puțin Termenii și condițiile și Politica de confidențialitate au o versiune publicată, revizuită de avocat («Conținut» → «Pagini legale»); fără ele comenzile salvează acordul provizoriu `provizoriu-1`, iar paginile spun «în curs de redactare». Tot atunci: politica de cookie-uri, politica de retur (cu formularul de retragere), drepturile persoanei, ANPC / SAL, și o comandă de test care arată versiunea acceptată
 - [ ] Checklist legal complet din `05-integrari-romania.md` §9
 - [ ] ⚠️ **Pentru avocat:** `audit_log.actorLabel` conține emailul unei persoane, iar jurnalul nu se poate șterge (trigger în DB). Verifică compatibilitatea cu dreptul la ștergere din GDPR (temei legal, termen de păstrare, anonimizare, ce se răspunde la o cerere de ștergere) și documentează decizia în politica de confidențialitate
 - [ ] Verificare cu contabilul: TVA, facturi, e-Factura, proforme

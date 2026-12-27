@@ -16,5 +16,8 @@
 *.woff2 binary
 *.pdf binary
 
+# Fișiere oficiale afișate nemodificate (pictograma ANPC, notificarea UE): octeții rămân cei descărcați
+apps/web/src/components/storefront/legal-assets/*.svg binary
+
 # Arhive de dependențe copiate în repo (vendor/): binare, fără normalizarea terminațiilor de linie
 *.tgz binary

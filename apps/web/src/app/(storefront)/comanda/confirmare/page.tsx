@@ -6,6 +6,7 @@ import { Container, storeButtonVariants } from "@ecom/ui";
 import { getDb } from "@ecom/db";
 import { AnalyticsEvent } from "@/components/storefront/analytics/analytics-event";
 import { OrderSummaryView } from "@/components/storefront/order/order-summary-view";
+import { WithdrawalLink } from "@/components/storefront/withdrawal/withdrawal-link";
 import { readBankDetails, readOrderAccess } from "@/lib/checkout";
 import { getCardPayments } from "@/lib/payments";
 import { formatDateTime } from "@/lib/format-date";
@@ -146,6 +147,9 @@ export default async function OrderConfirmationPage() {
           <Link href="/comanda/urmarire" className="underline underline-offset-4">
             {m.trackLink}
           </Link>
+        </p>
+        <p>
+          <WithdrawalLink orderNumber={summary.number} className="underline underline-offset-4" />
         </p>
       </section>
 

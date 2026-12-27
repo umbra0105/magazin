@@ -22,7 +22,7 @@ export const legalTitlesRo: Readonly<Record<LegalKind, string>> = {
   cookies: "Politica de cookie-uri",
   returns: "Politica de retur",
   gdpr: "Drepturile persoanei vizate",
-  anpc: "ANPC, SAL și SOL",
+  anpc: "ANPC și SAL",
 };
 
 /**
