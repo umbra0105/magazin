@@ -1001,9 +1001,9 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] `tema-piatra-apa` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
 - [x] Alegerea temei în «Aspect», culorile, literele și logo-urile temei
 - [x] Blocurile noi (generice), ascunderea și reordonarea secțiunilor și a elementelor
-- [~] Aspectul temei: antet, subsol, mișcare, paginile din machetă
-- [ ] Încărcarea unui pachet de conținut (ciorne, fără suprascriere) și previzualizarea ciornei
-- [ ] Probe pe build de producție, actualizare cu `update.sh`, capturi, `VERIFICARI.md`, instrucțiunile pachetului
+- [x] Aspectul temei: antet, subsol, mișcare, paginile din machetă
+- [x] Încărcarea unui pachet de conținut (ciorne, fără suprascriere) și previzualizarea ciornei
+- [~] Probe pe build de producție, actualizare cu `update.sh`, capturi, `VERIFICARI.md`, instrucțiunile pachetului
 - [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS

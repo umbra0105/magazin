@@ -59,7 +59,7 @@ export default async function CartPage() {
     : (await listProductsCached({}, "recommended", 0, SUGGESTIONS, format)).items;
 
   return (
-    <Container className="flex flex-col gap-10 py-8 sm:py-12">
+    <Container className="flex flex-col gap-10 py-8 sm:py-12" data-page="cart">
       {analytics ? <AnalyticsEvent event={analytics} /> : null}
       <h1 className="heading-display text-4xl sm:text-5xl">{m.title}</h1>
       {points ? (

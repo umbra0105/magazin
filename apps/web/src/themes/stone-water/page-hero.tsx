@@ -7,18 +7,21 @@ export function StonePageHero({
   trail,
   title,
   kicker,
+  height = "medium",
 }: {
   photo: ReactNode | null;
   trail: Crumb[];
   title: string;
   kicker?: string | undefined;
+  /** categoriile au un cap mai scund, ca produsele să se vadă din primul ecran */
+  height?: "medium" | "low" | undefined;
 }) {
   return (
     <section
       className="th-hero"
       data-hero
       data-first=""
-      data-height={photo ? "medium" : "low"}
+      data-height={photo ? height : "low"}
       {...(!photo && { "data-plain": "" })}
     >
       {photo ? <span className="th-hero-photo">{photo}</span> : null}

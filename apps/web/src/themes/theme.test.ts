@@ -167,6 +167,71 @@ describe("deschiderea paginii în tema «Piatră și apă»", () => {
   });
 });
 
+describe("forme ale secțiunilor", () => {
+  const images = { mediaaaaaaaa1: image };
+
+  it(
+    "un card cu fotografie «înainte» compară, iar cursorul nu stă într-o legătură",
+    TIMEOUT,
+    async () => {
+      const cards = block("cards", {
+        items: [
+          {
+            title: "Card",
+            text: "",
+            image: media,
+            beforeImage: media,
+            href: "/undeva",
+            linkLabel: "",
+          },
+        ],
+      });
+      const out = await page([cards], { images });
+      expect(out).toContain('type="range"');
+      // orice legătură din card se închide înainte de cursor sau începe după el
+      for (const link of out.match(/<a[\s\S]*?<\/a>/g) ?? [])
+        expect(link).not.toContain('type="range"');
+      expect(out).toContain('href="/undeva"');
+    },
+  );
+
+  it("punctele fără explicații devin listă cu bife; cu explicații rămân", TIMEOUT, async () => {
+    const points = (text: string) =>
+      block("pointList", {
+        title: "Ce influențează",
+        text: "Nota",
+        items: [{ title: "Unu", text }],
+      });
+    const short = await page([points("")]);
+    expect(short).toContain("sec-checks");
+    expect(short.indexOf("Nota")).toBeGreaterThan(short.indexOf("Unu"));
+    expect(await page([points("Explicație")])).not.toContain("sec-checks");
+  });
+
+  it("secțiunea are ancora din titlu, ca un buton să poată duce la ea", TIMEOUT, async () => {
+    const out = await page([
+      block("pointList", { title: "Ce includem în preț", items: [{ title: "Unu", text: "" }] }),
+    ]);
+    expect(out).toContain('id="sectiune-ce-includem-in-pret"');
+  });
+
+  it("banda închisă arată rândurile scrise sub text", TIMEOUT, async () => {
+    const out = await page([
+      block("featureBand", { title: "Saune", items: [{ title: "Lemn de molid" }] }),
+    ]);
+    expect(out).toMatch(/sec-band-list[\s\S]*Lemn de molid/);
+  });
+
+  it("un magazin fără produse nu arată secțiunea, nici fotografia ei", TIMEOUT, async () => {
+    const out = await page(
+      [block("products", { title: "Din magazin", image: media }), block("richText")],
+      { images },
+    );
+    expect(out).not.toContain("Din magazin");
+    expect(out).not.toContain("data-block-media");
+  });
+});
+
 describe("locul conținutului propriu al unei pagini", () => {
   it("apare la sfârșit dacă niciun bloc nu îl pune; la contact, un formular îl înlocuiește", async () => {
     const { placedBlocks } = await import("@/components/storefront/content-page-body");

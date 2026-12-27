@@ -25,7 +25,7 @@ export const THEME_FRAMES: Readonly<Partial<Record<StorefrontTheme, ThemeFrame>>
     header: (chrome) => <StoneHeader chrome={chrome} />,
     footer: (chrome, year) => <StoneFooter chrome={chrome} year={year} />,
     extras: () => <Reveal />,
-    pageHero: (props) => <StonePageHero {...props} />,
+    pageHero: (props) => <StonePageHero {...props} height="low" />,
     workPage: (work, others) => <StoneWorkPage work={work} others={others} />,
   },
 };

@@ -10,20 +10,15 @@ export function PoolPlan() {
     pathLength: 1,
   } as const;
   return (
-    <svg className="sec-plan" viewBox="0 0 400 260" aria-hidden="true" focusable="false">
-      {/* conturul și bordura */}
-      <path {...line} d="M20 24h360v212H20z" />
-      <path {...line} d="M36 40h328v180H36z" />
-      {/* scările din colț */}
-      <path {...line} d="M36 76h36M36 112h72M72 40v36M108 40v72" />
-      {/* linia de adâncime */}
-      <path {...line} d="M150 40c20 60 20 120 0 180" />
-      {/* filtrarea: conducte și pompă */}
-      <path {...line} d="M364 80h24v170H240v-14" />
-      <circle {...line} cx="240" cy="220" r="10" />
-      {/* apa */}
-      <path {...line} d="M180 110c18-8 36-8 54 0s36 8 54 0 36-8 54 0" />
-      <path {...line} d="M180 150c18-8 36-8 54 0s36 8 54 0 36-8 54 0" />
+    <svg className="sec-plan" viewBox="0 0 320 210" aria-hidden="true" focusable="false">
+      {/* conturul bazinului, cu capătul rotunjit */}
+      <path {...line} d="M34 34h180a72 72 0 0 1 0 144H34a12 12 0 0 1-12-12V46a12 12 0 0 1 12-12Z" />
+      {/* treptele */}
+      <path {...line} d="M22 70h36v72H22M36 82h36M36 94h36M36 106h36M36 118h36M36 130h36" />
+      {/* liniile de cotă */}
+      <path {...line} d="M22 18h264M22 12v12M286 12v12M306 34v144M300 34h12M300 178h12" />
+      {/* scurgerea */}
+      <circle {...line} fill="currentColor" cx="232" cy="106" r="6" />
     </svg>
   );
 }

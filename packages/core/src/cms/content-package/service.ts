@@ -384,7 +384,8 @@ export class ContentPackageService {
       pageIds.set(home.key, id);
     }
 
-    for (const [index, work] of manifest.works.entries()) {
+    // o lucrare nouă trece în fața celor dinainte: se creează de la coadă, ca lista să urmeze ordinea din pachet
+    for (const [index, work] of [...manifest.works.entries()].reverse()) {
       if (plan.works[index]?.action !== "create") continue;
       const { id } = await this.deps.works.create(subject, { title: work.title, slug: work.slug });
       try {

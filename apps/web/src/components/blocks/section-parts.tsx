@@ -1,4 +1,4 @@
-import { isExternalHttps, isSafeLink } from "@ecom/core";
+import { isExternalHttps, isSafeLink, slugify } from "@ecom/core";
 import type { ReactNode } from "react";
 import { ContentLink } from "@/components/storefront/menu-link";
 import type { BlockContext } from "./block-context";
@@ -9,14 +9,24 @@ import { blockButton, blockText } from "./block-text";
  * aspectul îl dă foaia de stil a temei. Nicio componentă de aici nu are text propriu.
  */
 
+/**
+ * Ancora unei secțiuni, din titlul ei: un buton al paginii poate duce la ea («/adresa-paginii#sectiune-titlul»).
+ */
+export function sectionAnchor(title: string | undefined, context: BlockContext) {
+  const text = blockText(title ?? "", context);
+  return text ? `sectiune-${slugify(text)}` : undefined;
+}
+
 export function Section({
   name,
+  id,
   tone = "plain",
   effect,
   layout,
   children,
 }: {
   name: string;
+  id?: string | undefined;
   tone?: string | undefined;
   /** Mișcarea decorativă cerută de bloc; o desenează doar temele care o au. */
   effect?: string | undefined;
@@ -26,6 +36,7 @@ export function Section({
   return (
     <section
       className="sec"
+      {...(id && { id })}
       data-section={name}
       data-tone={tone}
       {...(layout && { "data-layout": layout })}

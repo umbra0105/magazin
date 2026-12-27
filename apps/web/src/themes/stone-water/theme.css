@@ -82,7 +82,7 @@ html [data-surface="storefront"][data-theme="stone-water"] {
   }
   .sec[data-tone="dark"] .sec-kicker,
   .th-hero .sec-kicker {
-    color: var(--th-water);
+    color: var(--th-on-dark);
   }
   .sec-title {
     font-size: clamp(2.15rem, 1.6rem + 2.4vw, 3.5rem);
@@ -159,8 +159,21 @@ html [data-surface="storefront"][data-theme="stone-water"] {
   .sec-lead {
     font-family: var(--font-heading);
     font-size: clamp(1.6rem, 1.25rem + 1.6vw, 2.5rem);
+    font-weight: 500;
     line-height: 1.3;
     max-width: 25em;
+  }
+  [data-section="text"] .sec-text {
+    color: var(--color-fg);
+  }
+  .sec[data-tone="dark"][data-section="text"] .sec-text {
+    color: var(--th-on-dark-soft);
+  }
+  .sec-more {
+    gap: 0.5rem;
+  }
+  .sec-more::after {
+    content: "→" / "";
   }
   .sec-facts {
     width: 100%;
@@ -210,6 +223,32 @@ html [data-surface="storefront"][data-theme="stone-water"] {
   .sec-card:nth-child(4n + 4) .sec-photo {
     aspect-ratio: 5 / 4;
   }
+  .sec-card-body {
+    gap: 0.4rem;
+    align-items: flex-start;
+  }
+  /* pe telefon, textul urmează fotografia deplasată */
+  @media (max-width: 56.249rem) {
+    .sec-card:nth-child(4n + 3) .sec-card-body {
+      padding-left: 1.75rem;
+    }
+  }
+  /* formularul primul, datele firmei după el */
+  [data-contact-panel] > [data-contact-details] {
+    order: 2;
+  }
+  .sec-points h3 {
+    text-wrap: wrap;
+  }
+  [data-work-section="clientRequest"] h2.sec-kicker {
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: 0.2em;
+  }
+  [data-work-section="clientRequest"] .sec-lead * {
+    font-size: inherit;
+    line-height: inherit;
+  }
   .sec-card .sec-text {
     max-width: 40ch;
   }
@@ -241,6 +280,27 @@ html [data-surface="storefront"][data-theme="stone-water"] {
     margin-top: -2.5rem;
     padding: 0 var(--th-gutter) 4.5rem;
     z-index: 2;
+  }
+  .sec-band-list {
+    margin-block: 0.25rem 0.75rem;
+    border-top: 1px solid var(--th-line-dark);
+  }
+  .sec-band-list > li {
+    padding-block: 0.875rem;
+    border-bottom-color: var(--th-line-dark);
+    font-family: var(--font-heading);
+    font-size: 1.45rem;
+    line-height: 1.25;
+  }
+  [data-section="band"] .sec-button {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--th-on-dark) 55%, transparent);
+    color: var(--th-on-dark);
+  }
+  [data-section="band"] .sec-button::after,
+  .th-hero .sec-button:not(.sec-button-ghost)::after {
+    content: "→" / "";
+    margin-left: 0.6rem;
   }
 
   /* ---------- îndemn pe fotografie ---------- */
@@ -305,6 +365,23 @@ html [data-surface="storefront"][data-theme="stone-water"] {
     margin-block: 1rem 0.5rem;
     max-width: 26rem;
     color: var(--color-primary);
+  }
+
+  /* linia de apă de deasupra pașilor */
+  [data-section="steps"]:not([data-tone="plain"])::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% + 30rem);
+    height: 1.5rem;
+    background: var(--th-water);
+    opacity: 0.45;
+    mask: url("./assets/wave.svg") repeat-x left top / 30rem 1.5rem;
+    animation: th-wave 22s linear infinite;
+  }
+  [data-section="steps"][data-tone="tinted"]::before {
+    background: var(--color-primary);
   }
 
   /* ---------- puncte, text, întrebări: titlul în stânga, conținutul în dreapta ---------- */
@@ -440,6 +517,34 @@ html [data-surface="storefront"][data-theme="stone-water"] {
   .sec-work .sec-subtitle {
     font-size: 1.6rem;
   }
+  [data-section="works"][data-layout="carousel"] .sec-head {
+    min-height: 3rem;
+    padding-right: 7.5rem;
+  }
+  .sec-carousel {
+    position: relative;
+  }
+  /* săgețile stau în dreapta titlului, deasupra rândului */
+  .sec-carousel-buttons {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 1.75rem);
+    margin: 0;
+  }
+  [data-work-filter] {
+    justify-content: center;
+  }
+  [data-work-filter] a {
+    border: 1px solid var(--th-field);
+    border-radius: var(--th-radius);
+    background: transparent;
+    color: var(--color-fg);
+  }
+  [data-work-filter] a[aria-current="page"] {
+    border-color: var(--th-dark);
+    background: var(--th-dark);
+    color: var(--th-on-dark);
+  }
   .sec-carousel-buttons button {
     border-color: var(--th-field);
     border-radius: var(--th-radius);
@@ -454,13 +559,28 @@ html [data-surface="storefront"][data-theme="stone-water"] {
   .sec-compare {
     border-radius: var(--th-radius);
   }
+  /* mânerul cursorului */
+  .sec-compare-line::after {
+    content: "‹ ›" / "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    transform: translate(-50%, -50%);
+  }
   .sec-compare-label {
     background: color-mix(in srgb, var(--th-deep) 78%, transparent);
     color: var(--th-on-dark);
   }
 
   /* ---------- cererea de ofertă ---------- */
-  [data-section="contact"] {
+  .sec[data-section="contact"] {
     background: var(--color-bg);
   }
   [data-section="contact"] .sec-inner {
@@ -576,6 +696,50 @@ html [data-surface="storefront"][data-theme="stone-water"] {
     background: var(--th-water);
   }
 
+  /* ---------- pagini ale magazinului ---------- */
+  [data-block="products"] [data-block-media] img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  [data-category-intro] {
+    align-self: center;
+    max-width: 30em;
+    font-family: var(--font-heading);
+    font-size: clamp(1.6rem, 1.25rem + 1.2vw, 2.1rem);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--color-fg);
+    text-align: center;
+  }
+  [data-page="product"] h1 {
+    font-size: clamp(2.1rem, 1.6rem + 1.8vw, 3.1rem);
+    line-height: 1.08;
+  }
+  [data-page="cart"] > h1,
+  [data-page="cart"] > [data-cart-points],
+  [data-page="cart"] > [data-cart-page-slot] {
+    width: 100%;
+    max-width: 45rem;
+    margin-inline: auto;
+  }
+  [data-page="cart"] > h1 {
+    text-align: center;
+  }
+  [data-legal-page] {
+    max-width: 45rem;
+  }
+  [data-legal-provisional] {
+    max-width: 48rem;
+  }
+  [data-legal-page] h1 {
+    font-size: clamp(2.3rem, 1.8rem + 2vw, 3.5rem);
+  }
+  div:has(> [data-legal-page]) > nav {
+    width: 100%;
+    max-width: 45rem;
+    margin-inline: auto;
+  }
+
   /* ---------- produse: carduri fără chenar, cu «+» rotund ---------- */
   article[data-layout] {
     background: transparent;
@@ -608,8 +772,8 @@ html [data-surface="storefront"][data-theme="stone-water"] {
     padding: 0;
     border-radius: 50%;
     font-size: 0;
-    border: 1px solid var(--th-field);
-    background: transparent;
+    border: 1px solid var(--th-line);
+    background: var(--color-bg);
     color: var(--color-fg);
   }
   article[data-layout] [data-card-footer] :is([data-quick-add], [data-card-choose])::before {
@@ -625,6 +789,20 @@ html [data-surface="storefront"][data-theme="stone-water"] {
     background: var(--color-primary);
     border-color: var(--color-primary);
     color: var(--color-primary-fg);
+  }
+
+  /* «+» stă pe fotografie, în colțul din dreapta sus (sub inimă, când lista de dorințe e pornită) */
+  article[data-layout="vertical"] [data-card-footer] {
+    min-height: 0;
+    margin: 0;
+  }
+  article[data-layout="vertical"] [data-card-footer] > span {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
+  }
+  article[data-layout="vertical"]:has(> div:first-child > span.right-2) [data-card-footer] > span {
+    top: 3.75rem;
   }
 
   /* ---------- antet ---------- */
@@ -716,7 +894,7 @@ html [data-surface="storefront"][data-theme="stone-water"] {
     height: 0.9rem;
   }
   .th-phone {
-    display: none;
+    display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     min-height: 2.75rem;
@@ -729,6 +907,15 @@ html [data-surface="storefront"][data-theme="stone-water"] {
   .th-phone svg {
     width: 1.15rem;
     height: 1.15rem;
+  }
+  .th-phone span:not(.sr-only) {
+    display: none;
+  }
+  /* pe cele mai înguste ecrane nu mai e loc în antet; numărul rămâne în subsol */
+  @media (max-width: 22.49rem) {
+    .th-phone {
+      display: none;
+    }
   }
   .th-wide,
   .th-cta.sec-button {
@@ -807,9 +994,26 @@ html [data-surface="storefront"][data-theme="stone-water"] {
     object-fit: contain;
     object-position: left;
   }
-  .th-footer-brand > p {
+  .th-footer-brand {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+  }
+  .th-footer-contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .th-footer-contact svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .th-footer-brand {
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--th-line-dark);
+  }
+  .th-footer-about > p {
     max-width: 40ch;
-    margin-top: 0.75rem;
     color: var(--th-on-dark-soft);
   }
   .th-footer-newsletter {
@@ -871,6 +1075,9 @@ html [data-surface="storefront"][data-theme="stone-water"] {
     white-space: nowrap;
     overflow: hidden;
     user-select: none;
+  }
+  .th-footer-name::before {
+    content: attr(data-name);
   }
 
   /* ---------- mișcare ---------- */
@@ -996,11 +1203,41 @@ html [data-surface="storefront"][data-theme="stone-water"] {
       gap: 3rem;
       padding-top: 6rem;
     }
+    .th-footer-brand {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3rem;
+    }
+    .th-footer-legal .th-anpc {
+      margin-left: auto;
+    }
     .th-footer-brand,
     .th-footer-legal,
     .th-footer-company,
     .th-footer-name {
       grid-column: 1 / -1;
+    }
+  }
+  /* pe telefon, textul de deschidere stă sus, centrat, iar butoanele jos, alăturate */
+  @media (max-width: 56.249rem) {
+    .th-hero[data-height="full"] .th-hero-inner {
+      flex: 1;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: calc(var(--th-bar) + 4svh);
+      text-align: center;
+    }
+    .th-hero[data-height="full"] .sec-actions {
+      flex-wrap: nowrap;
+      width: min(100%, 28.75rem);
+      margin-top: auto;
+    }
+    .th-hero[data-height="full"] .sec-button {
+      flex: 1;
+      padding-inline: 0.5rem;
+      font-size: 0.975rem;
+    }
+    .th-hero[data-height="full"] .sec-button::after {
+      content: none;
     }
   }
   @media (min-width: 56.25rem) {
@@ -1029,15 +1266,19 @@ html [data-surface="storefront"][data-theme="stone-water"] {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: 1.5rem;
-      align-content: end;
-      align-items: end;
     }
     .sec-card .sec-card-link > :not(.sec-photo) {
       grid-column: 9 / -1;
+      grid-row: 1;
+      align-self: end;
+    }
+    .sec-card:nth-child(4n + 2) .sec-card-link > :not(.sec-photo),
+    .sec-card:nth-child(4n + 3) .sec-card-link > :not(.sec-photo) {
+      align-self: center;
     }
     .sec-card .sec-card-link > .sec-photo {
       grid-column: 1 / 8;
-      grid-row: 1 / span 6;
+      grid-row: 1;
       width: auto;
       margin: 0;
       aspect-ratio: 4 / 3;
@@ -1130,6 +1371,15 @@ html [data-surface="storefront"][data-theme="stone-water"] {
     [data-section="photos"][data-layout="wide"] .sec-inner {
       padding-block: 0;
     }
+    [data-layout="mosaic"] .sec-gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    [data-layout="mosaic"] .sec-gallery > li:first-child {
+      grid-column: 1 / -1;
+    }
+    [data-layout="mosaic"] .sec-gallery > li:first-child .sec-photo {
+      aspect-ratio: 16 / 9;
+    }
     [data-layout="wide"] .sec-photo {
       aspect-ratio: 21 / 9;
       max-height: 80vh;
@@ -1167,6 +1417,19 @@ html [data-surface="storefront"][data-theme="stone-water"] {
 
     .th-hero-inner {
       padding-bottom: 8svh;
+    }
+    .th-hero[data-height="full"] .th-hero-title {
+      max-width: 12em;
+      font-size: clamp(3rem, 1rem + 3.8vw, 4.75rem);
+    }
+    .sec-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    [data-block="products"] [data-block-media] img {
+      aspect-ratio: 21 / 8;
+    }
+    [data-block="products"] ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     .th-hero::after {
       background:
@@ -1247,12 +1510,6 @@ html [data-surface="storefront"][data-theme="stone-water"] {
       color: var(--th-on-dark);
       font-size: 0.94rem;
       white-space: nowrap;
-    }
-    .th-phone {
-      display: inline-flex;
-    }
-    .th-phone span:not(.sr-only) {
-      display: none;
     }
   }
   @media (min-width: 93.75rem) {

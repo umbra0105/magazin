@@ -132,7 +132,7 @@ export async function StoneWorkPage({
 
         {work.gallery.length > 0 ? (
           <div data-work-section="gallery">
-            <Section name="photos" layout="offset">
+            <Section name="photos" layout="mosaic">
               <h2 className="sec-title">{m.gallery}</h2>
               <ul className="sec-gallery">
                 {work.gallery.map((photo, index) => (
@@ -160,7 +160,7 @@ export async function StoneWorkPage({
 
         {work.faq.length > 0 ? (
           <div data-work-section="faq">
-            <Section name="questions" tone="tinted">
+            <Section name="questions">
               <h2 className="sec-title">{m.faq}</h2>
               <div className="sec-questions">
                 {work.faq.map((item, index) => (
@@ -187,8 +187,7 @@ export async function StoneWorkPage({
         ) : null}
         <div className="sec-column">
           <header className="sec-head">
-            <h2 className="sec-title">{m.ctaTitle}</h2>
-            {work.ctaText ? <p className="sec-text">{work.ctaText}</p> : null}
+            <h2 className="sec-title">{work.ctaText || m.ctaTitle}</h2>
           </header>
           <div className="sec-actions">
             <Link href={portfolioContactHref(work.slug)} className="sec-button">
@@ -210,7 +209,7 @@ export async function StoneWorkPage({
           <Section name="works">
             <h2 className="sec-title">{m.others}</h2>
             <ul className="sec-grid">
-              {others.map((other) => (
+              {others.slice(0, 2).map((other) => (
                 <WorkCard key={other.id} work={other} />
               ))}
             </ul>

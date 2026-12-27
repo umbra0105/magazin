@@ -225,6 +225,8 @@ const cards = z.strictObject({
       title: requiredText(80, TITLE_REQUIRED),
       text: optionalText(300),
       image: mediaValue,
+      // cu o fotografie «înainte», cardul arată cele două suprapuse, cu cursor
+      beforeImage: mediaValue.optional(),
       href: linkValue,
       linkLabel: optionalText(60),
     }),
@@ -250,6 +252,7 @@ const featureBand = z
     image: mediaValue,
     effect: choice(SECTION_EFFECTS),
     ...twoButtons,
+    items: listOf(listEntry({ title: requiredText(80, TITLE_REQUIRED) }), 0, 6).optional(),
   })
   .superRefine(pairedLink("buttonLabel", "buttonHref"))
   .superRefine(pairedLink("secondButtonLabel", "secondButtonHref"));
@@ -552,6 +555,7 @@ export const BLOCK_DEFINITIONS = {
         text("title", 80, true),
         area("text", 300),
         media("image"),
+        media("beforeImage"),
         { name: "href", kind: "link" },
         text("linkLabel", 60),
       ]),
@@ -560,7 +564,9 @@ export const BLOCK_DEFINITIONS = {
       kicker: "",
       title: s.cardsTitle,
       text: "",
-      items: [{ title: s.cardTitle, text: "", image: null, href: "", linkLabel: "" }],
+      items: [
+        { title: s.cardTitle, text: "", image: null, beforeImage: null, href: "", linkLabel: "" },
+      ],
     }),
   },
   beforeAfter: {
@@ -591,6 +597,7 @@ export const BLOCK_DEFINITIONS = {
       media("image"),
       pick("effect", SECTION_EFFECTS),
       ...TWO_BUTTON_FIELDS,
+      itemList(0, 6, [text("title", 80, true)]),
     ] satisfies FieldSpec[],
     defaults: (): z.input<typeof featureBand> => ({
       kicker: "",
@@ -599,6 +606,7 @@ export const BLOCK_DEFINITIONS = {
       image: null,
       effect: "none",
       ...NO_BUTTONS,
+      items: [],
     }),
   },
   callToAction: {

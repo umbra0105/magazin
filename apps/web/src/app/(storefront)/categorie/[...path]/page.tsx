@@ -146,7 +146,7 @@ export default async function CategoryPage({
       })
     : undefined;
   const intro = category.description ? (
-    <p className="max-w-3xl whitespace-pre-line text-lede text-ink-secondary">
+    <p className="max-w-3xl whitespace-pre-line text-lede text-ink-secondary" data-category-intro>
       {category.description}
     </p>
   ) : null;

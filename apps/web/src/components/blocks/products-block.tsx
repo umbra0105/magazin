@@ -33,9 +33,9 @@ export async function ProductsBlock({ data, context }: BlockProps<"products">) {
   const lede = blockText(data.text, context);
   const more = blockButton(data.linkLabel, data.linkHref, context);
   return (
-    <section className="flex flex-col gap-8">
+    <section className="flex flex-col gap-8" data-block="products">
       {hasImage(data.image, context) ? (
-        <div className="overflow-hidden rounded-card bg-media">
+        <div className="overflow-hidden rounded-card bg-media" data-block-media>
           <BlockImage
             media={data.image}
             context={context}

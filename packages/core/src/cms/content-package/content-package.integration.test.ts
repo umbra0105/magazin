@@ -9,7 +9,7 @@ import { AuditService } from "../../audit/audit-service";
 import { DEFAULT_THEME_CONTENT, type ThemeContent } from "../../branding/theme-style";
 import { MediaService } from "../../media/media-service";
 import { createPrismaMediaStore } from "../../media/media-store";
-import { PortfolioService } from "../../portfolio/service";
+import { PORTFOLIO_WORK_ORDER, PortfolioService } from "../../portfolio/service";
 import type { PermissionSubject } from "../../rbac/can";
 import { cmsWorld, heroBlock, roleSubject, textBlock, uid } from "../../test-utils/cms-fixtures";
 import { inRolledBackTransaction } from "../../test-utils/rollback";
@@ -221,6 +221,23 @@ describe("pachetul de conținut", () => {
       expect(theme()).toMatchObject({ headerCtaLabel: "Ofertă", footerIntro: "Despre noi" });
       expect(theme().logoMediaId).not.toBeNull();
       expect(audit.rows.map((entry) => entry.action)).toContain("cms.package.apply");
+    });
+  });
+
+  it("lucrările se listează în ordinea din pachet", async () => {
+    await run(async ({ service, admin, tx }) => {
+      const { bytes, tag } = await sample((m) => {
+        const first = m.works?.[0];
+        if (first)
+          m.works?.push({ ...first, title: `A doua ${first.title}`, slug: `${first.slug}-2` });
+      });
+      await service.apply(admin, bytes);
+      const rows = await tx.portfolioWork.findMany({
+        where: { slug: { startsWith: `lucrare-${tag}` } },
+        orderBy: PORTFOLIO_WORK_ORDER,
+        select: { slug: true },
+      });
+      expect(rows.map((row) => row.slug)).toEqual([`lucrare-${tag}`, `lucrare-${tag}-2`]);
     });
   });
 

@@ -134,6 +134,26 @@ html [data-surface="storefront"] {
   .sec-card-link > .sec-photo {
     aspect-ratio: 4 / 3;
   }
+  .sec-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .sec-card .sec-compare {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .sec[id] {
+    scroll-margin-top: var(--sf-header-total, 0px);
+  }
+  .sec-band-list {
+    align-self: stretch;
+  }
+  .sec-band-list > li {
+    padding-block: 0.625rem;
+    border-bottom: 1px solid currentcolor;
+  }
   .sec-steps {
     counter-reset: step;
   }
@@ -198,7 +218,13 @@ html [data-surface="storefront"] {
   [data-section="cta"] .sec-backdrop + .sec-column {
     color: var(--sf-on-image);
   }
+  /* fotografia de fundal acoperă toată secțiunea, iar textul stă deasupra ei */
+  [data-section="cta"] .sec-inner {
+    position: static;
+  }
   [data-section="cta"] .sec-column {
+    position: relative;
+    z-index: 2;
     align-items: center;
     text-align: center;
   }

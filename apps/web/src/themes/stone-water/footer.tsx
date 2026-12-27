@@ -1,3 +1,4 @@
+import { Mail, Phone } from "lucide-react";
 import { isExternalHttps } from "@ecom/core";
 import { GUARANTEE_PATH } from "@ecom/shared/legal";
 import Link from "@/components/store-link";
@@ -51,23 +52,33 @@ export function StoneFooter({ chrome, year }: { chrome: StorefrontChrome; year: 
             storeName={storeName}
             className="th-footer-logo"
           />
-          {themeChrome.footerIntro ? <p>{themeChrome.footerIntro}</p> : null}
-          {tel ? (
-            <p>
-              <a href={tel}>{company.phone}</a>
-            </p>
-          ) : null}
-          {company.email ? (
-            <p>
-              <a href={`mailto:${company.email}`}>{company.email}</a>
-            </p>
-          ) : null}
-          {company.address ? <p>{company.address}</p> : null}
-          {chrome.newsletter ? (
-            <div className="th-footer-newsletter">
-              <NewsletterForm />
-            </div>
-          ) : null}
+          <div className="th-footer-about">
+            {themeChrome.footerIntro ? <p>{themeChrome.footerIntro}</p> : null}
+            {chrome.newsletter ? (
+              <div className="th-footer-newsletter">
+                <NewsletterForm />
+              </div>
+            ) : null}
+          </div>
+          <div className="th-footer-contact">
+            {tel ? (
+              <p>
+                <a href={tel}>
+                  <Phone aria-hidden="true" />
+                  {company.phone}
+                </a>
+              </p>
+            ) : null}
+            {company.email ? (
+              <p>
+                <a href={`mailto:${company.email}`}>
+                  <Mail aria-hidden="true" />
+                  {company.email}
+                </a>
+              </p>
+            ) : null}
+            {company.address ? <p>{company.address}</p> : null}
+          </div>
         </div>
         <Column title={themeChrome.footerNavTitle} links={chrome.menus["footer-services"]} />
         <Column title={themeChrome.footerInfoTitle} links={chrome.menus["footer-info"]} />
@@ -103,9 +114,8 @@ export function StoneFooter({ chrome, year }: { chrome: StorefrontChrome; year: 
           {company.vatId ? <p>{m.vatId(company.vatId)}</p> : null}
           {company.tradeRegisterNo ? <p>{m.tradeRegister(company.tradeRegisterNo)}</p> : null}
         </div>
-        <p aria-hidden="true" className="th-footer-name">
-          {storeName}
-        </p>
+        {/* ornament: numele se citește din logo; scris din CSS, ca să nu fie un text palid în pagină */}
+        <div aria-hidden="true" className="th-footer-name" data-name={storeName} />
       </div>
     </footer>
   );

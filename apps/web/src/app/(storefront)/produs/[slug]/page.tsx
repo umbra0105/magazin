@@ -175,7 +175,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   ];
 
   return (
-    <Container className="flex flex-col gap-10 py-8 sm:py-12">
+    <Container className="flex flex-col gap-10 py-8 sm:py-12" data-page="product">
       <JsonLdScript
         data={[
           breadcrumbList(appUrl, [

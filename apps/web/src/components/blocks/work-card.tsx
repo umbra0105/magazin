@@ -5,6 +5,7 @@ import { portfolioWorkHref } from "@/lib/storefront-urls";
 import { getStoreMessages } from "@/messages/store";
 
 const m = getStoreMessages().storefront.sections;
+const portfolio = getStoreMessages().storefront.portfolio;
 
 export type ShownWork = PublicWorkCard & { draft?: boolean };
 
@@ -33,6 +34,9 @@ export function WorkCard({ work, headingLevel = 3 }: { work: ShownWork; headingL
           {[work.type?.name, work.locality].filter(Boolean).join(" · ")}
         </span>
         <Heading className="sec-subtitle">{work.title}</Heading>
+        <span aria-hidden="true" className="sec-more">
+          {portfolio.open}
+        </span>
       </Link>
     </li>
   );
