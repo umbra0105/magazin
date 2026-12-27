@@ -57,6 +57,26 @@ describe("instrucțiunile: fiecare comandă spune unde se rulează", () => {
   });
 });
 
+describe("instrucțiunile: prezentarea de la început", () => {
+  const start = lines.indexOf("DESPRE ACEST PACHET");
+  const end = lines.findIndex((line) => line.startsWith("Citește întâi capitolul 0."));
+  const section = lines.slice(start, end);
+
+  it("«Despre acest pachet» stă după titlu și înaintea îndemnului de a începe, fără număr de capitol", () => {
+    expect(start).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(start);
+    for (const heading of ["CE ESTE", "CE POATE FACE", "CUM ARATĂ", "CUM ESTE CONSTRUIT"]) {
+      expect(section).toContain(heading);
+    }
+    expect(section.filter((line) => /^\s*\d+\. /.test(line))).toEqual([]);
+    expect(text).toContain("  -  Despre acest pachet (chiar la început)");
+  });
+
+  it("nicio linie din secțiune nu începe cu patru spații (ar fi luată drept comandă)", () => {
+    expect(section.filter((line) => /^( {4}|\t)/.test(line))).toEqual([]);
+  });
+});
+
 describe("instrucțiunile: ce trebuie să conțină", () => {
   it("capitolul la care trimite install.sh există", () => {
     expect(read("scripts/install.sh")).toContain("«Instalarea nu se poate relua»");
