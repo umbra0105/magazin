@@ -970,6 +970,13 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] D. Auditul celorlalte cerințe din OUG 18/2026
 - [x] `verify:full`, PR draft, CI, poartă după aprobare, pachetul reconstruit din `main`
 
+## Mini-fază `despre-pachet` (modul A, ramura `faza-despre-pachet`; decisă de utilizator la 2026-12-26)
+> Instrucțiunile de instalare din pachet primesc o prezentare a produsului. Doar documentație și testul ei: fără cod de aplicație, dependențe sau migrații.
+
+- [x] `despre-pachet` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [~] Secțiunea «Despre acest pachet» la începutul `instructiuni.sablon.txt`, cu fiecare afirmație verificată în cod, și testul ei
+- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+
 ## Între Faza 21 și VPS
 
 - [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.
