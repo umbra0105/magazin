@@ -995,6 +995,17 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Proba pe imaginile de producție cu lucrător, capturi la 390 și 1440 px, `VERIFICARI.md`, instrucțiunile pachetului
 - [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
+## Mini-fază `tema-piatra-apa` (modul A, ramura `faza-tema-piatra-apa`; decisă de utilizator la 2026-12-27)
+> Tema «Piatră și apă» ca temă de aspect aleasă din administrare, cu tot conținutul editabil. A doua dintre cele trei faze ale temei (vezi «FAZA TEME DE ASPECT»).
+
+- [x] `tema-piatra-apa` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [ ] Alegerea temei în «Aspect», culorile, literele și logo-urile temei
+- [ ] Blocurile noi (generice), ascunderea și reordonarea secțiunilor și a elementelor
+- [ ] Aspectul temei: antet, subsol, mișcare, paginile din machetă
+- [ ] Încărcarea unui pachet de conținut (ciorne, fără suprascriere) și previzualizarea ciornei
+- [ ] Probe pe build de producție, actualizare cu `update.sh`, capturi, `VERIFICARI.md`, instrucțiunile pachetului
+- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+
 ## Între Faza 21 și VPS
 
 - [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.
