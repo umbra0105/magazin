@@ -8,7 +8,9 @@
 
 **Nehotărât:** dacă tema piscine360 se instalează pe server în timpul testului de 30 de zile.
 
-**De unde reiau:** `verify:full`, PR, CI, poartă și pachetul reconstruit; apoi planul rămas din `docs/06`, punctul 2.
+**Încheiat:** `verify:full` (unitare 6849, integrare 4784 pe fiecare bază, E2E 858, 0 picate, 0 sărite, 0 intermitente), PR #94 îmbinat prin poartă la `8aae57cb`, CI verde pe `main`, pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (sumele de control se potrivesc; fără probă nouă de instalare din el). Fără migrații; serverul de dezvoltare nu trebuie repornit pentru această fază.
+
+**De unde reiau:** planul rămas din `docs/06`, punctul 2 (pregătirile utilizatorului).
 
 ## 2026-12-26 · Sesiunea 80 · Mini-faza `cerinte-legale` (mod B, ramura `faza-cerinte-legale`)
 

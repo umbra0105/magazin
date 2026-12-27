@@ -975,7 +975,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 
 - [x] `despre-pachet` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
 - [x] Secțiunea «Despre acest pachet» la începutul `instructiuni.sablon.txt`, cu fiecare afirmație verificată în cod, și testul ei
-- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #94, îmbinat la `8aae57cb`, CI verde pe `main`)_
 
 ## Între Faza 21 și VPS
 
