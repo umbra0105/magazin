@@ -1,5 +1,19 @@
 # Jurnal de progres
 
+## 2026-12-27 · Sesiunea 82 · Mini-faza `functii-optionale` (mod A, ramura `faza-functii-optionale`)
+
+**Deciziile utilizatorului (2026-12-27):** ecran «Setări» → «Funcții» cu toate funcțiile din registru; acțiunea, permisiunea și jurnalul existente; implicit oprite; oprirea nu șterge date; fiecare probată într-o aplicație de producție cu lucrător; «am verificat, continuă» și «CI e verde» sunt date dinainte; tema piscine360 se instalează pe server în timpul testului, prin actualizare, gata și probată până la 2027-01-20. După 🛑: varianta A, cu «sold» care include și ce e în curs; la bifa punctelor doar un avertisment; varianta B «După LIVE».
+
+**Făcut:** ecranul «Setări» → «Funcții» (`settings.write`); refuzul opririi voucherelor și a punctelor pe server (în magazinul de flag-uri, deci pentru orice cale), cu blocarea rândului de flag, iar finalizarea comenzii blochează partajat aceleași rânduri, ca o comandă în curs să nu treacă pe lângă oprire; numerele de la confirmare; avertismentul din «Puncte de loialitate»; pasul din instrucțiuni și prezentarea de la început; `VERIFICARI.md`. «Ciornă» la produsul «Voucher cadou» oprește vânzarea și lasă voucherele emise folosibile (dovedit prin test și la probă). Garda de multi-depozit permite acum și NUMIREA flag-ului în cele două fișiere care enumeră toate funcțiile; importul codului și scrierea depozitelor rămân interzise, cu test.
+
+**«Comandă neîncheiată»:** nu e anulată și nici returnată; are o cerere de retur deschisă, sau, fără rambursare integrală, e neplătită, are produse fizice nelivrate ori termenul de retur încă deschis.
+
+**Proba pe imaginile de producție** (construite din ramură, proiect Compose propriu, cu lucrător și Mailpit; șterse după): instalare cu asistentul; 13 din 13 oprite la început; toate pornite din ecran și folosite; refuzurile cu număr și sumă; «Ciornă»; celelalte 11 oprite din ecran, cu 404 și dispariție din sitemap și din pagina produsului; fără erori în jurnale. Nedovedit: conturi reale (Google, SMTP real, Oblio).
+
+**Rămase cunoscute:** bifa de instalare apare și cu funcția oprită; rambursarea târzie pe o comandă plătită cu voucher (notată la varianta B în `06`).
+
+**Fără migrații.** Serverul de dezvoltare și workerul trebuie repornite (s-a schimbat nucleul). **De unde reiau:** `verify:full`, PR, CI, poartă, pachetul reconstruit.
+
 ## 2026-12-27 · Sesiunea 81 · Mini-faza `despre-pachet` (mod A, ramura `faza-despre-pachet`)
 
 **Făcut:** secțiunea «Despre acest pachet» la începutul instrucțiunilor de instalare (și în cuprins), cu fiecare afirmație verificată în cod și cu test; planul de teme consemnat în `docs/06` (tema piscine360 înainte de LIVE, faza «Teme editabile» după LIVE).
@@ -8,7 +22,9 @@
 
 **Nehotărât:** dacă tema piscine360 se instalează pe server în timpul testului de 30 de zile.
 
-**De unde reiau:** `verify:full`, PR, CI, poartă și pachetul reconstruit; apoi planul rămas din `docs/06`, punctul 2.
+**Încheiat:** `verify:full` (unitare 6849, integrare 4784 pe fiecare bază, E2E 858, 0 picate, 0 sărite, 0 intermitente), PR #94 îmbinat prin poartă la `8aae57cb`, CI verde pe `main`, pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (sumele de control se potrivesc; fără probă nouă de instalare din el). Fără migrații; serverul de dezvoltare nu trebuie repornit pentru această fază.
+
+**De unde reiau:** planul rămas din `docs/06`, punctul 2 (pregătirile utilizatorului).
 
 ## 2026-12-26 · Sesiunea 80 · Mini-faza `cerinte-legale` (mod B, ramura `faza-cerinte-legale`)
 

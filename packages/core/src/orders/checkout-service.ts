@@ -54,6 +54,9 @@ import {
   type PaymentMethod,
   type PaymentMethodAvailability,
 } from "./payment-rules";
+import { lockMoneyFlags } from "../features/money-flags";
+
+const POINTS_UNAVAILABLE_MESSAGE = "Punctele de loialitate nu pot fi folosite la această comandă";
 
 /**
  * Checkout-ul (Faza 9): previzualizarea pentru interfață (livrare, metode de plată, totaluri) și plasarea comenzii, ATOMICĂ.
@@ -1205,11 +1208,9 @@ export class CheckoutService {
     }
     if (loyaltyPoints > 0) {
       if (!ctx.loyalty.redeemAvailable || owner.kind !== "user") {
-        throw new OrderError(
-          "ORDER_POINTS_UNAVAILABLE",
-          "Punctele de loialitate nu pot fi folosite la această comandă",
-          { field: "loyaltyPoints" },
-        );
+        throw new OrderError("ORDER_POINTS_UNAVAILABLE", POINTS_UNAVAILABLE_MESSAGE, {
+          field: "loyaltyPoints",
+        });
       }
       const maxPoints = this.redeemLimit(ctx, owner, charged.priceMinor);
       if (loyaltyPoints > maxPoints || loyaltyPoints < ctx.loyalty.minRedeemPoints) {
@@ -1337,6 +1338,18 @@ export class CheckoutService {
         };
       }
 
+      // voucherele și punctele: flag-urile se recitesc și se blochează în tranzacția comenzii, deci oprirea lor din
+      // administrare (`features/prisma-store.ts`) fie numără comanda aceasta, fie e văzută de ea
+      const moneyFlags = await lockMoneyFlags(tx);
+      if (prepared.voucherUse && !moneyFlags.vouchers) {
+        throw new VoucherError("VOUCHER_UNAVAILABLE", VOUCHER_UNAVAILABLE_MESSAGE);
+      }
+      if (prepared.loyaltyPoints > 0 && !moneyFlags.loyalty) {
+        throw new OrderError("ORDER_POINTS_UNAVAILABLE", POINTS_UNAVAILABLE_MESSAGE, {
+          field: "loyaltyPoints",
+        });
+      }
+
       // textul și versiunea de pe comandă: citite acum, din bază, în tranzacția care o scrie (Faza 16d)
       const consent = await readCheckoutConsent(tx);
       assertCheckoutConsent(input.consent.version, consent);
@@ -1408,7 +1421,10 @@ export class CheckoutService {
         owner.kind === "user" ? await loadCustomerPricing(tx, owner.userId) : NO_GROUP_PRICING;
       // instantaneul punctelor: doar cu programul activ și un cumpărător autentificat; partenerii nu acumulează
       const earns =
-        ctx.loyalty.active && buyerId !== null && (groupPricing.record?.earnsLoyaltyPoints ?? true);
+        moneyFlags.loyalty &&
+        ctx.loyalty.active &&
+        buyerId !== null &&
+        (groupPricing.record?.earnsLoyaltyPoints ?? true);
       const loyaltySnapshot =
         buyerId !== null && (earns || loyaltyPoints > 0)
           ? {

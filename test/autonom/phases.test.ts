@@ -47,6 +47,7 @@ const MODE_A = [
   "verificare-completa",
   "reparatii-2",
   "despre-pachet",
+  "functii-optionale",
 ];
 const MODE_B = [
   "8",
@@ -1370,6 +1371,37 @@ describe("docs/20 §3: rândul mini-fazei despre-pachet", () => {
     "migrație",
     "`.github/`",
     "`audit_log`",
+    "un test existent slăbit",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza functii-optionale (pornirea și oprirea funcțiilor din administrare, modul A)", () => {
+  it("modul A; ramura faza-functii-optionale și etichetele ei", () => {
+    expect(modeOf("functii-optionale")).toBe("A");
+    expect(branchOf("functii-optionale")).toBe("faza-functii-optionale");
+    expect(tagsOf("functii-optionale")).toEqual({
+      pre: "pre-faza-functii-optionale",
+      done: "faza-functii-optionale-completa",
+    });
+    expect(isValidPhaseId("functii-optionale")).toBe(true);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei functii-optionale", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`functii-optionale` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑",
+    "dependență nouă",
+    "migrație",
+    "`.github/`",
+    "bani, sold sau puncte ale unui client pierdute",
     "un test existent slăbit",
   ])("lista de opriri numește: %s", (phrase) => {
     expect(entry).toContain(phrase);

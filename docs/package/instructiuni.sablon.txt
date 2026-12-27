@@ -22,6 +22,11 @@ CE POATE FACE
   În afară de ANAF, fiecare cere contul tău și cheile lui, puse în administrare. Legăturile nu au fost încă probate
   cu conturi reale: probează-le cu ale tale înainte de prima comandă adevărată.
 
+- Funcții opționale, pe care le pornești din Setări > Funcții: blog, întrebări frecvente, recenzii, listă de
+  dorințe, vouchere cadou, puncte de loialitate, newsletter, mementouri pentru coșul abandonat, fișe explodate cu
+  piese de schimb, cereri de instalare, mai multe depozite, lista de produse pentru Google Merchant și măsurarea
+  vizitelor cu Google Analytics. Legăturile cu Google nu au fost probate cu conturi reale.
+
 CUM ARATĂ
 - Din administrare alegi aspectul: unul din trei modele de pornire (fiecare cu forma lui de butoane), apoi
   culorile, fonturile (Inter, Manrope, Montserrat, Open Sans, Lora, Playfair Display), rotunjirea colțurilor, sigla,
@@ -354,6 +359,14 @@ Apoi:
   - pe «Panou», cardul «Copia de siguranță zilnică» spune «Programată»;
   - plățile, curierul și facturarea se configurează din administrare, la «Setări».
 Paginile legale rămân nepublicate până le verifică un avocat.
+
+FUNCȚIILE OPȚIONALE sunt oprite la instalare. Le pornești din administrare, la Setări > Funcții, una câte una.
+Fiecare spune acolo ce apare în magazin, ce mai ai de configurat și unde. Pornește doar ce folosești:
+  - blog și întrebări frecvente: adaugă apoi legătura spre ele la Conținut > Meniuri;
+  - recenzii, newsletter, coș abandonat și vouchere cadou: au nevoie de emailul configurat (capitolul 12);
+  - puncte de loialitate și vouchere cadou: alege întâi, cu contabilul, tratamentul TVA;
+  - feed Google Merchant și Analytics: au nevoie de conturile tale Google.
+Oprirea nu șterge nimic. Voucherele și punctele nu se pot opri cât clienții au sold sau comenzi în curs.
 
 
 11. CLOUDFLARE (opțional, plan gratuit)

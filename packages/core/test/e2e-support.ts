@@ -3954,6 +3954,20 @@ export async function enableE2eLoyalty(): Promise<void> {
   await setE2eFeatureFlag("loyalty", true);
 }
 
+/**
+ * Șterge conturile de puncte ale utilizatorilor de TEST (cu loturile și mișcările lor). Doar din specuri din proiectul izolat, care
+ * rulează singure: oprirea funcției de puncte cere să nu mai existe sold.
+ */
+export async function removeE2eLoyaltyAccounts(): Promise<void> {
+  await withClient(async (db) => {
+    await db.query(
+      `delete from loyalty_account where "customerId" in
+         (select id from "user" where email like '%@example.test' or email like $1)`,
+      [`%${E2E_ORDER_EMAIL_DOMAIN}`],
+    );
+  });
+}
+
 export async function disableE2eLoyalty(): Promise<void> {
   await clearE2eSettings(E2E_LOYALTY_SETTINGS);
   await setE2eFeatureFlag("loyalty", false);

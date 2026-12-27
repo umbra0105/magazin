@@ -50,6 +50,7 @@ export type AdminNavItemId =
   | "queues"
   | "appearance"
   | "maintenance"
+  | "features"
   | "securitySettings"
   | "cartSettings"
   | "shippingZones"
@@ -287,6 +288,8 @@ export function itemHref(
 export const SETTINGS_ITEMS: readonly AdminNavItem[] = [
   { id: "appearance", href: "/admin/setari/aspect", permission: "settings.read" },
   { id: "maintenance", href: "/admin/setari/mentenanta", permission: "settings.read" },
+  // funcțiile opționale: pornire și oprire, cu dreptul de a schimba setările
+  { id: "features", href: "/admin/setari/functii", permission: "settings.write" },
   // datele firmei (facturare, subsol, JSON-LD, ridicare): citire cu `settings.read`, salvare cu `settings.write`
   { id: "companyData", href: "/admin/setari/firma", permission: "settings.read" },
   { id: "cartSettings", href: "/admin/setari/cos", permission: "settings.read" },

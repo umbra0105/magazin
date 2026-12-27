@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { isErrorWithCode } from "@ecom/shared";
 import {
   FEATURE_KEYS,
   can,
@@ -53,7 +54,15 @@ const flagInput = z.object({ key: z.enum(FEATURE_KEYS), enabled: z.boolean() });
 export const setFeatureFlag = withPermission(
   "settings.write",
   async (input: unknown, subject) => {
-    await getAdminWrites().setFeatureFlag(flagInput.parse(input), actor(subject));
+    try {
+      await getAdminWrites().setFeatureFlag(flagInput.parse(input), actor(subject));
+    } catch (error) {
+      // refuzul de oprire e un răspuns, nu o eroare de server: mesajul (cu indicația) ajunge la ecran
+      if (isErrorWithCode(error, "FEATURE_DISABLE_BLOCKED")) {
+        return { ok: false as const, message: error.message };
+      }
+      throw error;
+    }
     return { ok: true as const };
   },
   { action: "feature_flag.update", entity: "feature_flag" },

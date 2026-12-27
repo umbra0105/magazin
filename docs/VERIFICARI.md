@@ -39,6 +39,27 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `functii-optionale` — Pornirea și oprirea funcțiilor din administrare
+
+**Pornire:** pe magazinul instalat (sau pe serverul de dezvoltare repornit, cu lucrătorul pornit). Contul: proprietarul. Fă pașii
+cu voucher **înainte de a porni facturarea pe contul real**: «Marchează plătit» ar emite o factură adevărată pentru o comandă de
+probă.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | «Setări» → «Funcții»: pornește «Blog» și deschide `/blog` într-o fereastră privată; oprește-l și reîncarcă. Rezultat: întâi pagina, apoi «Pagina nu a fost găsită». | Esențial | de verificat în luna de probă |
+| 2 | Cu emailul configurat, pornește «Newsletter», abonează-te din subsol cu adresa ta și confirmă din email. Rezultat: vine emailul de confirmare, apoi cel cu codul de reducere de 10% (dovada că lucrează și procesul din fundal). | Esențial | de verificat în luna de probă |
+| 3 | Pornește «Vouchere cadou», în «Setări» → «Vouchere cadou» alege tratamentul TVA și activează vânzarea, cumpără un voucher prin transfer bancar și marchează comanda plătită. Apoi încearcă să oprești funcția. Rezultat: refuz, cu «un voucher cu sold neexpirat» și suma. | Esențial | de verificat în luna de probă |
+| 4 | Pune produsul «Voucher cadou» pe «Ciornă». Rezultat: pagina lui nu mai e găsită, iar codul din email se aplică în continuare la finalizarea altei comenzi (nu o plasa). | Esențial | de verificat în luna de probă |
+| 5 | Pornește «Puncte de loialitate», dă 100 de puncte unui client de probă din «Clienți» → «Puncte» și încearcă să oprești funcția: refuz. Ajustează cu -100 și oprește din nou. Rezultat: reușește. | Esențial | de verificat în luna de probă |
+| 6 | Intră cu un cont de angajat «Suport clienți». Rezultat: «Funcții» nu apare în meniu, iar `/admin/setari/functii` duce la «Acces interzis». | Dacă ai timp | de verificat în luna de probă |
+| 7 | «Listă de dorințe»: apasă inima la un produs, conectat ca un client. Rezultat: produsul apare în «Favorite». | Dacă ai timp | de verificat în luna de probă |
+| 8 | «Recenzii produse»: scrie o recenzie din contul de client și aprob-o în «Marketing» → «Recenzii». Rezultat: apare pe pagina produsului. | Dacă ai timp | de verificat în luna de probă |
+| 9 | «Feed de produse Google Merchant»: la un produs cu imagine, «Regenerează acum» în «Marketing» → «Feed Merchant», apoi deschide `/feed/google.xml`. Rezultat: produsul e în listă (cele fără imagine sunt la «Excluse»). | Dacă ai timp | de verificat în luna de probă |
+| 10 | «Analytics»: pune ID-ul de măsurare, intră în magazin într-o fereastră privată și apasă «Acceptă tot». Rezultat: vizita apare în Google Analytics, la «Timp real». | Dacă ai timp | de verificat în luna de probă |
+| 11 | «Coș abandonat»: în «Marketing» → «Coș abandonat» pune momentele `1, 600, 1200`; cu un client care are acordul de marketing, lasă un produs în coș. Rezultat: emailul vine în câteva minute. Pune apoi la loc `60, 1440, 4320`. | Dacă ai timp | de verificat în luna de probă |
+| 12 | «Fișe explodate», «Cereri de instalare», «Întrebări frecvente», «Multi-depozit»: pornește-le pe cele de care ai nevoie, adaugă câte un element, apoi oprește una. Rezultat: confirmarea spune cu număr ce rămâne salvat. | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `cerinte-legale` — retragerea din contract, ANPC și garanția legală
 
 **Pornire (PowerShell, în `X:\360\magazin`):** oprește serverul de dezvoltare și workerul. Din `packages\db` rulează

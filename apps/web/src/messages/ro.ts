@@ -19,6 +19,7 @@ import { installRo } from "./install-ro";
 import { adminShippingRo } from "./admin-shipping-ro";
 import { adminReportsRo } from "./admin-reports-ro";
 import { adminVouchersRo } from "./admin-vouchers-ro";
+import { adminFeaturesRo } from "./admin-features-ro";
 import { adminBannersRo } from "./admin-banners-ro";
 import { adminDiscountsRo } from "./admin-discounts-ro";
 import { adminReviewsRo } from "./admin-reviews-ro";
@@ -87,6 +88,8 @@ export const ro = {
     loyalty: adminLoyaltyRo,
     /** Voucherele cadou (Faza 15c): textele stau în `admin-vouchers-ro.ts`. */
     vouchers: adminVouchersRo,
+    /** Funcțiile opționale («Setări» → «Funcții»): textele stau în `admin-features-ro.ts`. */
+    features: adminFeaturesRo,
     email: adminEmailRo,
     notifications: {
       title: "Notificări",
@@ -178,6 +181,7 @@ export const ro = {
       loyaltyPoints: "Puncte",
       loyaltyDebt: "Datorie în puncte",
       loyaltySettings: "Puncte de loialitate",
+      features: "Funcții",
       voucherList: "Vouchere cadou",
       voucherDebt: "Datorie în vouchere",
       voucherSettings: "Vouchere cadou",

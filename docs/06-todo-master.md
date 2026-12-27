@@ -975,7 +975,15 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 
 - [x] `despre-pachet` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
 - [x] Secțiunea «Despre acest pachet» la începutul `instructiuni.sablon.txt`, cu fiecare afirmație verificată în cod, și testul ei
-- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #94, îmbinat la `8aae57cb`, CI verde pe `main`)_
+
+## Mini-fază `functii-optionale` (modul A, ramura `faza-functii-optionale`; decisă de utilizator la 2026-12-27)
+> Ecranul «Setări» → «Funcții», care pornește și oprește funcțiile opționale într-o instalare din pachet.
+
+- [x] `functii-optionale` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] **Oprirea «Vouchere cadou» și «Puncte de loialitate»: varianta A** (decizia utilizatorului, 2026-12-27). Refuz pe server cât există «sold»: vouchere active cu sold neexpirat, puncte neexpirate, vouchere cumpărate și neemise, comenzi neîncheiate care folosesc sau cumpără voucher ori puncte, puncte în așteptare. La bifa din «Setări» → «Puncte de loialitate» doar un avertisment, fără schimbare de comportament. Doar vânzarea de vouchere se oprește punând produsul «Voucher cadou» pe «Ciornă» (probat; spus în refuz și în ecran).
+- [x] Ecranul «Setări» → «Funcții», testele, proba fiecărei funcții pe imaginile de producție cu lucrător, pasul din instrucțiuni, `VERIFICARI.md`
+- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit
 
 ## Între Faza 21 și VPS
 
@@ -988,7 +996,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 2. [ ] Pregătirile utilizatorului (până la 2 ianuarie): citit instrucțiunile din pachet; cumpărat VPS-ul (4 GB, cu trecere la 6 GB); conturi Oblio, wootPRO, Brevo, Cloudflare, Netopia (cererea devreme); texte legale și avocat (vouchere la retur, «cel mai mic preț din 30 de zile»); contabil (storno la rambursare parțială); fișierul cu produse.
 3. [ ] Instalarea pe server (împreună): instrucțiuni, setări, produse, pagini legale, monitorizare externă (server căzut), depozit GitHub privat.
 4. [ ] Testul de 30 de zile (început cel târziu la 2 ianuarie): publicul poate comanda; verificările amânate (lista adaptată pentru server ÎNAINTE de început); comandă reală cu card, retur și rambursare; emailuri; Search Console, Analytics, Merchant; temele de aspect se pot lucra în paralel (vezi «FAZA TEME DE ASPECT»).
-4b. [ ] **Înainte de LIVE: tema piscine360 în magazin**, cu tot conținutul editabil din admin (și modulul de lucrări), gata și testată până la **2027-01-20**; altfel LIVE cu aspectul actual (decizia utilizatorului, 2026-12-26).
+4b. [ ] **Înainte de LIVE: tema piscine360 în magazin**, cu tot conținutul editabil din admin (și modulul de lucrări), gata și testată până la **2027-01-20**; altfel LIVE cu aspectul actual (decizia utilizatorului, 2026-12-26). Se instalează pe server în timpul testului de 30 de zile, prin actualizare, gata și probată până la aceeași dată (decizia utilizatorului, 2026-12-27).
 5. [ ] LIVE, ținta 1 februarie 2027: ramburs, OP, Netopia (EuPlătesc oprit).
 6. [ ] După LIVE: faza «Teme editabile» (celelalte 8 teme, una câte una; vezi «FAZA TEME DE ASPECT»); easybox; căutarea globală din admin; decizia despre calculatorul de preț; vânzarea către alți clienți (licențe, manuale, audit, font local, notificări de licență); întreținere.
 
@@ -1028,6 +1036,7 @@ Publicul poate comanda; toate funcțiile și grupurile de clienți pornite; Clou
 - [ ] Faza «Teme editabile»: celelalte 8 teme, una câte una (vezi «FAZA TEME DE ASPECT»)
 - [ ] Easybox, doar cu cardul sau OP (alegerea easybox ascunde rambursul și invers)
 - [ ] Căutarea globală din admin
+- [ ] Oprirea «parțială» a voucherelor și a punctelor (varianta B de la `functii-optionale`, amânată de utilizator la 2026-12-27): funcția oprită nu mai vinde și nu mai acordă, dar soldurile rămase se pot folosi până la expirare (schimbă finalizarea comenzii). Ar acoperi și restul cunoscut al variantei A: o rambursare făcută de magazin după încheierea unei comenzi plătite cu voucher pune bani înapoi pe voucher, iar cu funcția oprită clientul nu îi poate folosi până la repornire (valabilitatea curge)
 
 ## VÂNZAREA CĂTRE ALȚI CLIENȚI (fază nouă, neînregistrată; după LIVE)
 

@@ -31,6 +31,7 @@ import {
 } from "../test-utils/stock-fixtures";
 import { adjustPoints, readBalance } from "./ledger";
 import { grantDuePoints } from "./order-loyalty";
+import { whileHeld } from "../test-utils/flag-race";
 
 /**
  * Punctele la cereri SIMULTANE, cap-coadă, pe date COMISE și conexiuni separate (Faza 15b): aceleași puncte într-o singură
@@ -52,6 +53,8 @@ let variantId = "";
 let localityCode = 0;
 const sirutaCodes: number[] = [];
 const users: string[] = [];
+/** Comenzi fără cumpărător de puncte, pe care curățarea nu le găsește după cont. */
+const ordersWithoutPoints: string[] = [];
 
 const storage = new LocalStorageDriver({
   rootDir: "unused-in-test",
@@ -186,7 +189,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   const orders = await db.order.findMany({
-    where: { loyaltyCustomerId: { in: users } },
+    where: { OR: [{ loyaltyCustomerId: { in: users } }, { id: { in: ordersWithoutPoints } }] },
     select: { id: true },
   });
   await db.cart.deleteMany({ where: { userId: { in: users } } });
@@ -549,5 +552,38 @@ describe("«ridicată și încasată» cerută de mai multe ori deodată", () =>
       const paid = (await paymentsOf(orderId)).filter((p) => p.status === "paid");
       expect(paid).toHaveLength(order.paymentStatus === "paid" ? 1 : 0);
     }
+  });
+});
+
+describe("oprirea funcției «Puncte de loialitate» în timp ce se plasează o comandă", () => {
+  const turnOff = (tx: Prisma.TransactionClient) =>
+    tx.featureFlag.update({ where: { key: "loyalty" }, data: { enabled: false } });
+  const turnOn = () =>
+    db.featureFlag.update({ where: { key: "loyalty" }, data: { enabled: true } });
+
+  it("comanda cu puncte pornită cât oprirea nu e comisă: așteaptă și e refuzată, iar punctele rămân", async () => {
+    const { id, owner } = await buyer(100);
+    const input = await inputFor(owner, 100);
+    const result = await whileHeld(db, turnOff, () => checkoutService().place(owner, input));
+    await turnOn();
+    expect(result).toMatchObject({
+      status: "rejected",
+      reason: { code: "ORDER_POINTS_UNAVAILABLE" },
+    });
+    expect(await db.order.count({ where: { loyaltyCustomerId: id } })).toBe(0);
+    expect(await invariant(id)).toBe(100);
+  });
+
+  it("comanda fără puncte, la fel: se plasează, dar nu mai promite puncte", async () => {
+    const { owner } = await buyer(0);
+    const input = await inputFor(owner, 0);
+    const result = await whileHeld(db, turnOff, () => checkoutService().place(owner, input));
+    await turnOn();
+    expect(result.status).toBe("fulfilled");
+    const orderId = (result as PromiseFulfilledResult<{ orderId: string }>).value.orderId;
+    ordersWithoutPoints.push(orderId);
+    const order = await db.order.findUniqueOrThrow({ where: { id: orderId } });
+    expect(order.loyaltyEarnRateMinor).toBeNull();
+    expect(order.loyaltyPointsToEarn).toBeNull();
   });
 });
