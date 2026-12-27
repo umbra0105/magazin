@@ -95,6 +95,7 @@ export type AdminNavItemId =
   | "contentBlocks"
   | "contentBanners"
   | "contentBlog"
+  | "contentPortfolio"
   | "contentFaq"
   | "contentLegal"
   | "contentContact";
@@ -349,6 +350,12 @@ export const CONTENT_ITEMS: readonly AdminNavItem[] = [
   { id: "contentBlocks", href: "/admin/continut/blocuri", permission: "content.read" },
   { id: "contentBanners", href: "/admin/continut/bannere", permission: "content.read" },
   { id: "contentBlog", href: "/admin/continut/blog", permission: "content.read", feature: "blog" },
+  {
+    id: "contentPortfolio",
+    href: "/admin/continut/lucrari",
+    permission: "content.read",
+    feature: "portfolio",
+  },
   {
     id: "contentFaq",
     href: "/admin/continut/intrebari-frecvente",

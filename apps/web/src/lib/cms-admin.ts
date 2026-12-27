@@ -2,6 +2,7 @@ import { revalidateTag } from "next/cache";
 import {
   BannerService,
   BlogService,
+  PortfolioService,
   FaqService,
   MenuService,
   PageService,
@@ -38,6 +39,7 @@ export const getBlogService = (): BlogService =>
     ...deps(),
     getTimeZone: async () => (await getSettings().getGroup("regional")).timezone,
   });
+export const getPortfolioService = (): PortfolioService => new PortfolioService(deps());
 export const getFaqService = (): FaqService => new FaqService(deps());
 export const getBannerService = (): BannerService =>
   new BannerService({

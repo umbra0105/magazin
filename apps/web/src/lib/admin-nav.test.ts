@@ -145,6 +145,14 @@ describe("visibleNav", () => {
     expect(contentFor("warehouse", ["blog"])).toEqual([]);
   });
 
+  it("«Lucrări» apare în «Conținut» doar cu funcția pornită și cu drept de conținut", () => {
+    expect(contentFor("owner")).not.toContain("contentPortfolio");
+    expect(contentFor("editor")).not.toContain("contentPortfolio");
+    expect(contentFor("editor", ["portfolio"])).toContain("contentPortfolio");
+    expect(contentFor("support", ["portfolio"])).not.toContain("contentPortfolio");
+    expect(contentFor("warehouse", ["portfolio"])).toEqual([]);
+  });
+
   it("mesajele de contact (date personale): Suport vede din «Conținut» doar căsuța; Editorul și Depozitul nu o văd", () => {
     expect(contentFor("support", ["blog", "faq"])).toEqual(["contentContact"]);
     expect(

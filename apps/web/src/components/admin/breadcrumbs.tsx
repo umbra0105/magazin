@@ -41,6 +41,13 @@ export function Breadcrumbs() {
         if (raw === "categorii") return m.blog.categoriesTitle;
         return labels[href] ?? m.blog.crumb;
       }
+      // /admin/continut/lucrari/{nou,tipuri,<id>}
+      if (section === "contentPortfolio") {
+        if (previous !== null) return null;
+        if (raw === "nou") return m.portfolio.create.title;
+        if (raw === "tipuri") return m.portfolio.type.title;
+        return labels[href] ?? m.portfolio.crumb;
+      }
       // /admin/continut/pagini-legale/<tip>[/<id>]: numele paginii, apoi «Versiunea N»
       if (section === "contentLegal") {
         return legalCrumbLabel(raw, previous, href, labels, m.legal.history);
