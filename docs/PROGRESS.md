@@ -1,5 +1,15 @@
 # Jurnal de progres
 
+## 2026-12-27 · Sesiunea 81 · Mini-faza `despre-pachet` (mod A, ramura `faza-despre-pachet`)
+
+**Făcut:** secțiunea «Despre acest pachet» la începutul instrucțiunilor de instalare (și în cuprins), cu fiecare afirmație verificată în cod și cu test; planul de teme consemnat în `docs/06` (tema piscine360 înainte de LIVE, faza «Teme editabile» după LIVE).
+
+**De decis de utilizator, înainte de testul de 30 de zile:** într-o instalare din pachet funcțiile opționale nu se pot porni. Sunt oprite implicit, acțiunea `setFeatureFlag` din administrare nu are niciun ecran, iar `dev:flag` și `db:seed:store` nu intră în pachet. Planul testului cere «toate funcțiile pornite». Ar fi cod de aplicație: nu a intrat în faza aceasta.
+
+**Nehotărât:** dacă tema piscine360 se instalează pe server în timpul testului de 30 de zile.
+
+**De unde reiau:** `verify:full`, PR, CI, poartă și pachetul reconstruit; apoi planul rămas din `docs/06`, punctul 2.
+
 ## 2026-12-26 · Sesiunea 80 · Mini-faza `cerinte-legale` (mod B, ramura `faza-cerinte-legale`)
 
 **Făcut:** funcția de retragere din contract fără cont (`/retragere`, declarația în «Comenzi» → «Declarații de retragere», emailuri, export de cont); pictograma SAL oficială și legătura ANPC, SOL scos; notificarea armonizată despre garanția legală (produs, checkout, ofertă, `/garantie-legala`, emailul de confirmare); auditul OUG 18/2026 în `docs/AUDIT-OUG18-2026.md`, cu două completări mici (nota la taxa de ramburs, garanția legală în ciorna Termenilor și la produsele digitale).

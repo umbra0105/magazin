@@ -974,7 +974,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 > Instrucțiunile de instalare din pachet primesc o prezentare a produsului. Doar documentație și testul ei: fără cod de aplicație, dependențe sau migrații.
 
 - [x] `despre-pachet` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [~] Secțiunea «Despre acest pachet» la începutul `instructiuni.sablon.txt`, cu fiecare afirmație verificată în cod, și testul ei
+- [x] Secțiunea «Despre acest pachet» la începutul `instructiuni.sablon.txt`, cu fiecare afirmație verificată în cod, și testul ei
 - [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
