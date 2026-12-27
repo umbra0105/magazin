@@ -22,6 +22,11 @@ CE POATE FACE
   În afară de ANAF, fiecare cere contul tău și cheile lui, puse în administrare. Legăturile nu au fost încă probate
   cu conturi reale: probează-le cu ale tale înainte de prima comandă adevărată.
 
+- Funcții opționale, pe care le pornești din Setări > Funcții: blog, întrebări frecvente, recenzii, listă de
+  dorințe, vouchere cadou, puncte de loialitate, newsletter, mementouri pentru coșul abandonat, fișe explodate cu
+  piese de schimb, cereri de instalare, mai multe depozite, lista de produse pentru Google Merchant și măsurarea
+  vizitelor cu Google Analytics. Legăturile cu Google nu au fost probate cu conturi reale.
+
 CUM ARATĂ
 - Din administrare alegi aspectul: unul din trei modele de pornire (fiecare cu forma lui de butoane), apoi
   culorile, fonturile (Inter, Manrope, Montserrat, Open Sans, Lora, Playfair Display), rotunjirea colțurilor, sigla,

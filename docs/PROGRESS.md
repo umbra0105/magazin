@@ -1,16 +1,18 @@
 # Jurnal de progres
 
-## 2026-12-27 · Sesiunea 82 · Mini-faza `functii-optionale` (mod A, ramura `faza-functii-optionale`): 🛑
+## 2026-12-27 · Sesiunea 82 · Mini-faza `functii-optionale` (mod A, ramura `faza-functii-optionale`)
 
-**Deciziile utilizatorului (2026-12-27):** ecran «Setări» → «Funcții» cu toate funcțiile din registru; acțiunea, permisiunea și jurnalul existente; implicit oprite; oprirea nu șterge date; fiecare probată într-o aplicație de producție cu lucrător; «am verificat, continuă» și «CI e verde» sunt date dinainte; tema piscine360 se instalează pe server în timpul testului, prin actualizare, gata și probată până la 2027-01-20.
+**Deciziile utilizatorului (2026-12-27):** ecran «Setări» → «Funcții» cu toate funcțiile din registru; acțiunea, permisiunea și jurnalul existente; implicit oprite; oprirea nu șterge date; fiecare probată într-o aplicație de producție cu lucrător; «am verificat, continuă» și «CI e verde» sunt date dinainte; tema piscine360 se instalează pe server în timpul testului, prin actualizare, gata și probată până la 2027-01-20. După 🛑: varianta A, cu «sold» care include și ce e în curs; la bifa punctelor doar un avertisment; varianta B «După LIVE».
 
-**Confirmat în cod:** `setFeatureFlag` nu are niciun ecran; `dev:flag` refuză producția și nu intră în pachet.
+**Făcut:** ecranul «Setări» → «Funcții» (`settings.write`); refuzul opririi voucherelor și a punctelor pe server (în magazinul de flag-uri, deci pentru orice cale), cu blocarea rândului de flag, iar finalizarea comenzii blochează partajat aceleași rânduri, ca o comandă în curs să nu treacă pe lângă oprire; numerele de la confirmare; avertismentul din «Puncte de loialitate»; pasul din instrucțiuni și prezentarea de la început; `VERIFICARI.md`. «Ciornă» la produsul «Voucher cadou» oprește vânzarea și lasă voucherele emise folosibile (dovedit prin test și la probă). Garda de multi-depozit permite acum și NUMIREA flag-ului în cele două fișiere care enumeră toate funcțiile; importul codului și scrierea depozitelor rămân interzise, cu test.
 
-**🛑 De decis (oprirea «Vouchere cadou» și «Puncte de loialitate»):** vouchere: cu funcția oprită nu se pot folosi (`voucher-settings.ts`), pagina `/cont/vouchere` dă 404, ecranele și retragerea din admin sunt închise, iar jobul de expirare rulează mai departe (`voucher-ledger.ts`, `expireDueVouchers`). Puncte: cu programul oprit joburile nu fac nimic (`loyalty-jobs.ts`), dar la repornire loturile cu termenul trecut expiră imediat; nimic nu prelungește termenul. Variante: (A, recomandată) ecranul refuză oprirea cât există sold neexpirat, cu număr și sumă; (B) oprire doar pentru vânzare și acordare, soldurile rămân folosibile (schimbare în checkout); (C) oprire permisă, cu avertisment și număr; (D) termenele se prelungesc cu durata opririi (schimbare în registre).
+**«Comandă neîncheiată»:** nu e anulată și nici returnată; are o cerere de retur deschisă, sau, fără rambursare integrală, e neplătită, are produse fizice nelivrate ori termenul de retur încă deschis.
 
-**Făcut:** faza în `PHASE_MODES` (cu test) și în `docs/20`; commitul de documentație `despre-pachet` adus în ramură. Fără cod de ecran, fără push, fără comenzi către `ecom` (nici `db:backup`), niciun proces sau container pornit.
+**Proba pe imaginile de producție** (construite din ramură, proiect Compose propriu, cu lucrător și Mailpit; șterse după): instalare cu asistentul; 13 din 13 oprite la început; toate pornite din ecran și folosite; refuzurile cu număr și sumă; «Ciornă»; celelalte 11 oprite din ecran, cu 404 și dispariție din sitemap și din pagina produsului; fără erori în jurnale. Nedovedit: conturi reale (Google, SMTP real, Oblio).
 
-**De unde reiau:** după răspunsul utilizatorului, ecranul și testele lui.
+**Rămase cunoscute:** bifa de instalare apare și cu funcția oprită; rambursarea târzie pe o comandă plătită cu voucher (notată la varianta B în `06`).
+
+**Fără migrații.** Serverul de dezvoltare și workerul trebuie repornite (s-a schimbat nucleul). **De unde reiau:** `verify:full`, PR, CI, poartă, pachetul reconstruit.
 
 ## 2026-12-27 · Sesiunea 81 · Mini-faza `despre-pachet` (mod A, ramura `faza-despre-pachet`)
 
