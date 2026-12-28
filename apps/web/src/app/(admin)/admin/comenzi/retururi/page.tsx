@@ -110,7 +110,7 @@ export default async function ReturnsPage({
           {m.empty}
         </p>
       ) : (
-        <Table stacked aria-label={m.title}>
+        <Table stacked="rows" aria-label={m.title}>
           <THead>
             <Tr>
               <Th priority="primary">{m.cols.number}</Th>
@@ -128,17 +128,17 @@ export default async function ReturnsPage({
           <TBody>
             {list.rows.map((row) => (
               <Tr key={row.id} data-return-row>
-                <Td priority="primary">
+                <Td stack="title">
                   <Link href={`/admin/comenzi/retururi/${row.id}`} className="underline">
                     R-{row.number}
                   </Link>
                 </Td>
-                <Td priority="primary">
+                <Td className="relative z-10">
                   <Link href={`/admin/comenzi/${row.orderId}`} className="underline">
                     {row.orderNumber}
                   </Link>
                 </Td>
-                <Td priority="primary">
+                <Td stack="badge">
                   <Badge variant={TONE[row.status] ?? "neutral"}>
                     {m.status[row.status] ?? row.status}
                   </Badge>

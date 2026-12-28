@@ -61,7 +61,7 @@ export default async function LoyaltyCustomersPage({
           {m.empty}
         </p>
       ) : (
-        <Table stacked aria-label={m.title}>
+        <Table stacked="rows" aria-label={m.title}>
           <THead>
             <Tr>
               <Th>{m.columns.name}</Th>
@@ -73,10 +73,14 @@ export default async function LoyaltyCustomersPage({
           <TBody>
             {rows.map((row) => (
               <Tr key={row.id} data-points-customer={row.id}>
-                <Td className="font-medium">{row.name}</Td>
-                <Td>{row.email}</Td>
-                <Td numeric>{row.balance.toLocaleString("ro-RO")}</Td>
-                <Td>
+                <Td stack="title" className="font-medium">
+                  {row.name}
+                </Td>
+                <Td className="min-w-0 break-all">{row.email}</Td>
+                <Td numeric stack="value">
+                  {row.balance.toLocaleString("ro-RO")}
+                </Td>
+                <Td stack="end">
                   <Link href={`/admin/clienti/puncte/${row.id}`} className="underline">
                     {m.open}
                     <span className="sr-only"> {row.name}</span>

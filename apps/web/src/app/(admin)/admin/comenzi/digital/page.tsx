@@ -96,7 +96,7 @@ export default async function DigitalAccessPage({
       {result.rows.length === 0 ? (
         <p className="text-ink-secondary">{q || status !== "all" ? m.empty : m.emptyAll}</p>
       ) : (
-        <Table stacked aria-label={m.title}>
+        <Table stacked="rows" aria-label={m.title}>
           <THead>
             <Tr>
               <Th priority="primary">{m.columns.product}</Th>
@@ -130,7 +130,7 @@ export default async function DigitalAccessPage({
                     ? `${row.downloadCount} (${m.unlimited})`
                     : `${row.downloadCount} / ${row.maxDownloads}`}
                 </Td>
-                <Td priority="primary">
+                <Td stack="badge">
                   <Badge variant={row.revokedAt ? "danger" : "success"}>
                     {row.revokedAt
                       ? getMessages().digitalAdmin.order.revoked

@@ -169,7 +169,7 @@ export function DiscountList({
           })}
         />
       ) : (
-        <Table stacked aria-label={m.title}>
+        <Table stacked="rows" aria-label={m.title}>
           <THead>
             <Tr>
               <Th>{m.columns.discount}</Th>
@@ -195,12 +195,12 @@ export function DiscountList({
                     {row.code}
                   </span>
                 </RowHeader>
-                <Td>
+                <Td stack="badge">
                   <Badge variant={DISCOUNT_STATUS_VARIANT[row.status]} data-discount-status>
                     {m.status[row.status]}
                   </Badge>
                 </Td>
-                <Td>
+                <Td stack="value">
                   <span className="whitespace-nowrap tabular-nums">{row.valueText}</span>
                 </Td>
                 <Td priority="secondary" numeric>

@@ -98,7 +98,7 @@ export default async function CustomerSalesPage({
         </p>
       )}
       {report && report.rows.length > 0 && (
-        <Table stacked aria-label={m.title}>
+        <Table stacked="rows" aria-label={m.title}>
           <THead>
             <Tr>
               <Th>{m.columns.group}</Th>
@@ -114,23 +114,37 @@ export default async function CustomerSalesPage({
           <TBody>
             {report.rows.map((row) => (
               <Tr key={row.groupId ?? "none"} data-sales-row={row.groupId ?? "none"}>
-                <Td className="font-medium">{row.groupName ?? m.noGroup}</Td>
-                <Td numeric>{row.orders.toLocaleString("ro-RO")}</Td>
+                <Td stack="title" className="font-medium">
+                  {row.groupName ?? m.noGroup}
+                </Td>
+                <Td numeric data-label={m.columns.orders}>
+                  {row.orders.toLocaleString("ro-RO")}
+                </Td>
                 {report.financial && (
                   <>
-                    <Td numeric>{money(row.totalMinor)}</Td>
-                    <Td numeric>{money(row.advantageMinor)}</Td>
+                    <Td numeric stack="value">
+                      {money(row.totalMinor)}
+                    </Td>
+                    <Td numeric data-label={m.columns.advantage}>
+                      {money(row.advantageMinor)}
+                    </Td>
                   </>
                 )}
               </Tr>
             ))}
             <Tr data-sales-total className="font-semibold">
-              <Td>{m.total}</Td>
-              <Td numeric>{report.totals.orders.toLocaleString("ro-RO")}</Td>
+              <Td stack="title">{m.total}</Td>
+              <Td numeric data-label={m.columns.orders}>
+                {report.totals.orders.toLocaleString("ro-RO")}
+              </Td>
               {report.financial && (
                 <>
-                  <Td numeric>{money(report.totals.totalMinor)}</Td>
-                  <Td numeric>{money(report.totals.advantageMinor)}</Td>
+                  <Td numeric stack="value">
+                    {money(report.totals.totalMinor)}
+                  </Td>
+                  <Td numeric data-label={m.columns.advantage}>
+                    {money(report.totals.advantageMinor)}
+                  </Td>
                 </>
               )}
             </Tr>

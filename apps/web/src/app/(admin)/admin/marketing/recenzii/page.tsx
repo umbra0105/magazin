@@ -190,7 +190,7 @@ export default async function ReviewsPage({
           />
         )
       ) : (
-        <Table stacked aria-label={m.listLabel}>
+        <Table stacked="rows" aria-label={m.listLabel}>
           <THead>
             <Tr>
               <Th>{m.columns.review}</Th>
@@ -220,10 +220,10 @@ export default async function ReviewsPage({
                       {m.rating(row.rating)}
                     </span>
                   </Rating>
-                  <span className="mt-1 block max-w-prose break-words text-label font-normal text-ink-secondary">
+                  <span className="mt-1 block max-w-prose break-words text-label font-normal text-ink-secondary max-md:hidden">
                     {row.excerpt}
                   </span>
-                  <span className="mt-1 flex flex-wrap gap-1.5">
+                  <span className="mt-1 flex flex-wrap gap-1.5 max-md:hidden">
                     {row.isVerified ? (
                       <Badge variant="info">{m.badges.verified}</Badge>
                     ) : (
@@ -233,7 +233,7 @@ export default async function ReviewsPage({
                     {row.hasReply ? <Badge variant="neutral">{m.badges.reply}</Badge> : null}
                   </span>
                 </RowHeader>
-                <Td>
+                <Td stack="value">
                   <Badge variant={REVIEW_STATUS_VARIANT[row.status]} dot data-review-status>
                     {m.status[row.status]}
                   </Badge>

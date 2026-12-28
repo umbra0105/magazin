@@ -111,7 +111,7 @@ export default async function ContactMessagesPage({
           <EmptyState title={m.empty.title} description={m.empty.description} />
         )
       ) : (
-        <Table stacked aria-label={m.listLabel}>
+        <Table stacked="rows" aria-label={m.listLabel}>
           <THead>
             <Tr>
               <Th>{m.columns.sender}</Th>
@@ -131,16 +131,16 @@ export default async function ContactMessagesPage({
                   >
                     {row.name}
                   </Link>
-                  <span className="block break-all text-label font-normal text-ink-secondary">
+                  <span className="block break-all text-label font-normal text-ink-secondary max-md:hidden">
                     {row.email}
                   </span>
                 </RowHeader>
-                <Td>
+                <Td stack="badge">
                   <Badge variant={CONTACT_STATUS_VARIANT[row.status]} dot data-message-status>
                     {m.status[row.status]}
                   </Badge>
                 </Td>
-                <Td className="break-words">
+                <Td className="min-w-0 flex-1 break-words max-md:truncate">
                   {row.subject ?? <span className="text-ink-secondary">{m.noSubject}</span>}
                 </Td>
                 <Td priority="secondary" className="whitespace-nowrap">

@@ -69,7 +69,7 @@ export default async function WithdrawalsPage({
           {m.empty}
         </p>
       ) : (
-        <Table stacked aria-label={m.title}>
+        <Table stacked="rows" aria-label={m.title}>
           <THead>
             <Tr>
               <Th priority="primary">{m.cols.number}</Th>
@@ -83,12 +83,12 @@ export default async function WithdrawalsPage({
           <TBody>
             {list.rows.map((row) => (
               <Tr key={row.id} data-withdrawal-row>
-                <Td priority="primary">
+                <Td stack="title">
                   <Link href={`/admin/comenzi/retrageri/${row.id}`} className="underline">
                     {row.number}
                   </Link>
                 </Td>
-                <Td priority="primary">
+                <Td className="relative z-10">
                   {row.orderId && row.orderNumber ? (
                     <Link href={`/admin/comenzi/${row.orderId}`} className="underline">
                       {row.orderNumber}
@@ -97,7 +97,7 @@ export default async function WithdrawalsPage({
                     <span className="break-all">{row.orderRef}</span>
                   )}
                 </Td>
-                <Td priority="primary">
+                <Td stack="badge">
                   <WithdrawalCheck row={row} />
                 </Td>
                 <Td priority="secondary">{row.name || m.hidden}</Td>

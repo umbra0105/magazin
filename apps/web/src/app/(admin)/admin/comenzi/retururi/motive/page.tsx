@@ -90,7 +90,7 @@ export default async function ReturnReasonsPage({
           {r.empty}
         </p>
       ) : (
-        <Table stacked aria-label={r.title}>
+        <Table stacked="rows" aria-label={r.title}>
           <THead>
             <Tr>
               <Th priority="primary">{r.cols.reason}</Th>
@@ -108,8 +108,8 @@ export default async function ReturnReasonsPage({
           <TBody>
             {rows.map((row) => (
               <Tr key={row.reasonCode} data-report-row>
-                <Td priority="primary">{m.reasons[row.reasonCode] ?? row.reasonCode}</Td>
-                <Td priority="primary" numeric>
+                <Td stack="title">{m.reasons[row.reasonCode] ?? row.reasonCode}</Td>
+                <Td numeric stack="value">
                   {row.returns}
                 </Td>
                 <Td priority="secondary" numeric>

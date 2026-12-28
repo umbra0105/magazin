@@ -192,7 +192,7 @@ export default async function SubscribersPage({
           <EmptyState title={m.empty.title} description={m.empty.description} />
         )
       ) : (
-        <Table stacked aria-label={m.listLabel}>
+        <Table stacked="rows" aria-label={m.listLabel}>
           <THead>
             <Tr>
               <Th>{m.columns.subscriber}</Th>
@@ -213,7 +213,7 @@ export default async function SubscribersPage({
                     </span>
                   ) : null}
                 </RowHeader>
-                <Td>
+                <Td stack="badge">
                   <Badge variant={STATUS_VARIANT[row.status]} dot data-subscriber-status>
                     {m.status[row.status]}
                   </Badge>
@@ -223,7 +223,7 @@ export default async function SubscribersPage({
                   {formatDateTime(row.consentAt, regional.locale, regional.timezone)}
                 </Td>
                 {canManage ? (
-                  <Td stack="actions">
+                  <Td stack="end" className="relative z-10">
                     <SubscriberActions id={row.id} unsubscribed={row.status === "unsubscribed"} />
                   </Td>
                 ) : null}
