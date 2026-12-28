@@ -104,7 +104,8 @@ describe("contrastul la orice culoare", () => {
       if (failures(colorSetOf(values)).length > 0) bad.push(values.join(" "));
     }
     expect(bad).toEqual([]);
-  });
+    // Calcul pur, dar greu: cu toți lucrătorii porniți trece de cele 5 s implicite.
+  }, 60_000);
 
   it("verificarea chiar prinde o pereche necitibilă", () => {
     const palette = deriveAdminPalette(configFromPreset(DEFAULT_PRESET).colors.light);
