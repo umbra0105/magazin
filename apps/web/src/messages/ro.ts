@@ -277,6 +277,7 @@ export const ro = {
       contentPortfolio: "Lucrări",
       contentFaq: "Întrebări frecvente",
       contentLegal: "Pagini legale",
+      contentPackage: "Încărcare conținut",
       contentContact: "Mesaje de contact",
       reports: "Rapoarte",
       reportsSales: "Vânzări",
@@ -373,6 +374,7 @@ export const ro = {
         footerLegalTitle: "Titlul coloanei legale",
       },
       package: {
+        screenTitle: "Încărcare conținut",
         title: "Încarcă un pachet de conținut",
         help: "Un fișier .zip cu pagini, lucrări, meniuri, logo-uri și texte pregătite pentru magazinul tău. Nu aduce produse, date de firmă, telefon sau email.",
         rules:
