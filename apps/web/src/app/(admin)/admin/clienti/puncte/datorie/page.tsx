@@ -73,7 +73,7 @@ export default async function LoyaltyDebtPage() {
         {report.months.length === 0 ? (
           <p className="text-body text-ink-secondary">{m.empty}</p>
         ) : (
-          <Table stacked aria-label={m.monthsTitle}>
+          <Table stacked="rows" aria-label={m.monthsTitle}>
             <THead>
               <Tr>
                 <Th>{m.columns.month}</Th>
@@ -84,9 +84,13 @@ export default async function LoyaltyDebtPage() {
             <TBody>
               {report.months.map((row) => (
                 <Tr key={row.month} data-debt-month={row.month}>
-                  <Td>{month(row.month)}</Td>
-                  <Td numeric>{row.points.toLocaleString("ro-RO")}</Td>
-                  <Td numeric>{money(row.valueMinor)}</Td>
+                  <Td stack="title">{month(row.month)}</Td>
+                  <Td numeric data-label={m.columns.points}>
+                    {row.points.toLocaleString("ro-RO")}
+                  </Td>
+                  <Td numeric stack="value">
+                    {money(row.valueMinor)}
+                  </Td>
                 </Tr>
               ))}
             </TBody>
