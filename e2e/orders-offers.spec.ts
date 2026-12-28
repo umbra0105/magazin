@@ -99,7 +99,8 @@ async function placeTransfer(page: Page, email: string): Promise<string> {
 }
 
 const openOrder = async (page: Page, number: string) => {
-  await page.goto("/admin/comenzi");
+  // rândurile sunt ale tabelului; vederea implicită pe calculator e tabla
+  await page.goto("/admin/comenzi?afisare=tabel");
   const row = page.locator("[data-order-row]").filter({ hasText: number });
   await expect(row).toBeVisible();
   await row.getByRole("link", { name: number }).first().click();
@@ -183,9 +184,9 @@ test.describe("lista, detaliul și acțiunile", () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const phone = await context.newPage();
     await login(phone, manager, "/admin/comenzi");
-    const card = phone.locator("[data-order-row]").filter({ hasText: firstOrderNumber });
+    const card = phone.locator(`[data-order-item="${firstOrderNumber}"]`);
     await expect(card).toBeVisible();
-    // numele clientului apare și în cardul de telefon (nu doar în tabelul de pe calculator)
+    // numele clientului apare și în rândul de telefon (nu doar în tabelul de pe calculator)
     await expect(card.getByText("Ion Popescu")).toBeVisible();
 
     const views = phone.getByRole("navigation", { name: "Vederi ale listei de comenzi" });

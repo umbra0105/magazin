@@ -114,3 +114,27 @@ describe("vederile salvate păstrează doar filtrele", () => {
     expect(FILTER_PARAMS).not.toContain("pe-pagina" as never);
   });
 });
+
+describe("filtrul pe etapa de pe tablă (mini-faza admin-panou-comenzi)", () => {
+  it.each([
+    ["plata", "payment"],
+    ["pregatire", "prepare"],
+    ["trimis", "ready"],
+    ["drum", "road"],
+    ["livrate", "delivered"],
+    ["altele", "other"],
+  ])("etapa=%s ajunge în interogare ca «%s», cu eticheta ei", (slug, stage) => {
+    const parsed = parseOrderListParams(new URLSearchParams(`etapa=${slug}`), {
+      timeZone: TZ,
+      labels: { stages: { [stage]: `Etapa ${slug}` } },
+    });
+    expect(parsed.query.stage).toBe(stage);
+    expect(parsed.applied).toEqual([{ param: "etapa", label: `Etapa ${slug}` }]);
+  });
+
+  it("o etapă necunoscută se ignoră; etapa se păstrează în vederile salvate", () => {
+    expect(parse("etapa=hack").query.stage).toBeUndefined();
+    expect(parse("etapa=hack").applied).toEqual([]);
+    expect(sanitizeSavedQuery("etapa=drum&afisare=tabla")).toBe("etapa=drum");
+  });
+});

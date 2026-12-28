@@ -3,6 +3,7 @@ import {
   PAGE_SIZES,
   type OrderListQuery,
   type OrderSort,
+  type OrderStageFilter,
   type OrderView,
 } from "@ecom/core";
 import { zonedLocalToUtc } from "@ecom/shared";
@@ -27,6 +28,20 @@ const VIEW_SLUG: Record<OrderView, string> = {
   attention: "atentie",
   supplier: "furnizor",
 };
+/** Etapele tablei în adresă (mini-faza `admin-panou-comenzi`); «altele» = ce nu are loc pe tablă. */
+const STAGE_PARAM: Record<string, OrderStageFilter> = {
+  plata: "payment",
+  pregatire: "prepare",
+  trimis: "ready",
+  drum: "road",
+  livrate: "delivered",
+  altele: "other",
+};
+const STAGE_SLUG = Object.fromEntries(
+  Object.entries(STAGE_PARAM).map(([slug, id]) => [id, slug]),
+) as Record<OrderStageFilter, string>;
+export const stageSlug = (stage: OrderStageFilter): string => STAGE_SLUG[stage];
+
 const SORT_PARAM: Record<string, OrderSort> = {
   noi: "placed_desc",
   vechi: "placed_asc",
@@ -92,6 +107,7 @@ export const FILTER_PARAMS = [
   "furnizor",
   "atentie",
   "instalare",
+  "etapa",
   "sortare",
 ] as const;
 
@@ -252,6 +268,12 @@ export function parseOrderListParams(
   if (read(source, "atentie") === "1") {
     query.attention = true;
     applied.push({ param: "atentie", label: "Necesită atenție" });
+  }
+
+  const stage = STAGE_PARAM[read(source, "etapa")];
+  if (stage) {
+    query.stage = stage;
+    applied.push({ param: "etapa", label: L["stages"]?.[stage] ?? stage });
   }
 
   const sort = SORT_PARAM[read(source, "sortare")];

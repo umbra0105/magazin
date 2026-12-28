@@ -1,3 +1,4 @@
+import { ORDERS_LAYOUT_ATTRIBUTE, ORDERS_LAYOUT_STORAGE_KEY } from "./orders-layout-choice";
 import { SIDEBAR_ATTRIBUTE, SIDEBAR_STORAGE_KEY } from "./sidebar-choice";
 
 /**
@@ -88,4 +89,6 @@ export const THEME_INIT_SCRIPT =
   `try{var c=s.getItem(${JSON.stringify(THEME_STORAGE_KEY)});` +
   `if(c==="light"||c==="dark")document.documentElement.style.colorScheme=c}catch(e){}` +
   `try{if(s.getItem(${JSON.stringify(SIDEBAR_STORAGE_KEY)})==="collapsed")` +
-  `document.documentElement.setAttribute(${JSON.stringify(SIDEBAR_ATTRIBUTE)},"collapsed")}catch(e){}})();`;
+  `document.documentElement.setAttribute(${JSON.stringify(SIDEBAR_ATTRIBUTE)},"collapsed")}catch(e){}` +
+  `try{if(s.getItem(${JSON.stringify(ORDERS_LAYOUT_STORAGE_KEY)})==="tabel")` +
+  `document.documentElement.setAttribute(${JSON.stringify(ORDERS_LAYOUT_ATTRIBUTE)},"tabel")}catch(e){}})();`;

@@ -59,6 +59,7 @@ export const globalStateSpecPattern = new RegExp(
  * Și `admin-features.spec.ts` (mini-faza `functii-optionale`): pornește și oprește din ecran flag-urile `blog`, `faq` și
  * `wishlist` și pornește programul de puncte; le oprește la final.
  * Și `admin-temelie.spec.ts` (mini-faza `admin-temelie`): schimbă aspectul și tema, din care vin culorile adminului.
+ * Și `admin-panou-comenzi.spec.ts` (mini-faza cu același nume): compară cifrele din Panou cu listele, pe tot magazinul.
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "admin-features.spec.ts",
@@ -103,6 +104,9 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "faza20c-capturi.spec.ts",
   // schimbă aspectul (culorile adminului vin din el) și parcurge toate ecranele
   "admin-temelie.spec.ts",
+  // numără comenzile din tot magazinul (Panoul și tabla) și le compară cu listele: rulează singure
+  "admin-panou-comenzi.spec.ts",
+  "admin-panou-comenzi-capturi.spec.ts",
 ];
 
 export const orderFlowSpecPattern = new RegExp(

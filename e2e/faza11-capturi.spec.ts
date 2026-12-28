@@ -164,7 +164,7 @@ if (captureDir) {
     await expect(page.locator("[data-order-confirmation]")).toBeVisible();
     const number = /E2E-\d{6}/.exec(await page.locator("main").innerText())![0];
 
-    const admin = await adminPage(browser, "light", 1440, "/admin/comenzi");
+    const admin = await adminPage(browser, "light", 1440, "/admin/comenzi?afisare=tabel");
     await admin.page
       .locator("[data-order-row]")
       .filter({ hasText: number })
