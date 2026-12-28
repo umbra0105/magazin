@@ -15,8 +15,8 @@ const PAD_TOP = 12;
 const PAD_BOTTOM = 20;
 
 /**
- * Graficul vânzărilor pe zile (docs/17 §2.3 și §4): linia principală în culoarea `--chart-1` cu umplere în degrade (18% → 0), linia
- * perioadei anterioare PUNCTATĂ în `--chart-5` (diferența nu stă doar în culoare). Descriere text pentru cititoare de ecran și un tabel
+ * Graficul vânzărilor pe zile (docs/17 §2.3 și §4): linia principală în culoarea `--chart-line` cu umplere în degrade (18% → 0), linia
+ * perioadei anterioare PUNCTATĂ în `--chart-prev` (diferența nu stă doar în culoare). Descriere text pentru cititoare de ecran și un tabel
  * alternativ accesibil (`<details>`). Doar cu `reports.financial`: componenta primește sumele doar dacă utilizatorul le poate vedea.
  * Componentă de server: nu rulează JavaScript în browser.
  */
@@ -62,8 +62,8 @@ export function SalesChart({
       >
         <defs>
           <linearGradient id="sales-chart-fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="var(--chart-1)" stopOpacity="0.18" />
-            <stop offset="1" stopColor="var(--chart-1)" stopOpacity="0" />
+            <stop offset="0" stopColor="var(--chart-line)" stopOpacity="0.18" />
+            <stop offset="1" stopColor="var(--chart-line)" stopOpacity="0" />
           </linearGradient>
         </defs>
         <line
@@ -80,7 +80,7 @@ export function SalesChart({
           <path
             d={line(previous)}
             fill="none"
-            className="stroke-chart-5"
+            className="stroke-chart-prev"
             strokeWidth="2"
             vectorEffect="non-scaling-stroke"
             strokeDasharray="4 4"
@@ -90,7 +90,7 @@ export function SalesChart({
         <path
           d={line(current)}
           fill="none"
-          className="stroke-chart-1"
+          className="stroke-chart-line"
           strokeWidth="2"
           vectorEffect="non-scaling-stroke"
           data-chart-current
@@ -98,13 +98,13 @@ export function SalesChart({
       </svg>
       <ul className="flex flex-wrap gap-4 text-label text-ink-secondary">
         <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="inline-block h-0.5 w-6 bg-chart-1" />
+          <span aria-hidden="true" className="inline-block h-0.5 w-6 bg-chart-line" />
           {m.current}
         </li>
         <li className="flex items-center gap-2">
           <span
             aria-hidden="true"
-            className="inline-block w-6 border-t-2 border-dotted border-chart-5"
+            className="inline-block w-6 border-t-2 border-dotted border-chart-prev"
           />
           {m.previous}
         </li>

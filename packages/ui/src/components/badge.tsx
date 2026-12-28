@@ -3,13 +3,13 @@ import type { HTMLAttributes } from "react";
 import { cn } from "../lib/cn";
 
 /**
- * Pastila de stare (docs/17 §3, §2.2): rază pill, perechea fundal + text a tonului, 12 px / 500, fără bordură. Textul stării
+ * Pastila de stare (docs/17 §3, §2.2): colțurile butoanelor, perechea fundal + text a tonului, 12 px / 500, fără bordură. Textul stării
  * se scrie mereu (nu doar culoarea); `dot` adaugă punctul plin de 6 px în culoarea textului. Tonurile: `neutral` (neachitat,
  * ciornă, inactiv), `info` (executat, în curs), `success` (achitat, în stoc), `warning` (în așteptare, stoc mic,
  * neactualizat), `danger` (= «Problemă»: rambursat, epuizat, eroare).
  */
 export const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-label",
+  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-button px-2 py-0.5 text-label",
   {
     variants: {
       variant: {

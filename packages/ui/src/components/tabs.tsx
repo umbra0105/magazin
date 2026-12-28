@@ -102,13 +102,13 @@ export function Tabs({
 
   return (
     <div className={className}>
-      <div className={scrollable ? "relative border-b border-line-subtle" : undefined}>
+      <div className={scrollable ? "relative" : undefined}>
         <div
           ref={listRef}
           role="tablist"
           aria-label={label}
           className={
-            scrollable ? "relative -mb-px flex flex-nowrap gap-1 overflow-x-auto" : TAB_LIST_CLASS
+            scrollable ? "relative flex flex-nowrap gap-1 overflow-x-auto" : TAB_LIST_CLASS
           }
         >
           {tabs.map((tab, index) => {
@@ -128,7 +128,7 @@ export function Tabs({
                 tabIndex={selected ? 0 : -1}
                 onClick={() => select(tab.id)}
                 onKeyDown={(event) => onKeyDown(event, index)}
-                className={cn(tabClass(selected), scrollable && "mb-0 shrink-0 whitespace-nowrap")}
+                className={cn(tabClass(selected), scrollable && "shrink-0 whitespace-nowrap")}
               >
                 {tab.label}
                 {tab.badge}

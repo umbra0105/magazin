@@ -61,6 +61,11 @@
   --action-hover: color-mix(in oklab, var(--color-primary) 90%, transparent);
   --action-pressed: var(--color-primary);
   --action-fg: var(--color-primary-fg);
+  --action-edge: var(--color-primary);
+  --surface-tint: var(--surface-hover);
+  --kicker: var(--color-muted);
+  --chart-line: var(--color-success);
+  --chart-prev: var(--color-muted);
   --link: var(--color-primary);
   --brand: var(--color-primary);
   --on-brand: var(--color-primary-fg);
@@ -100,6 +105,7 @@
   --color-surface-canvas: var(--surface-canvas);
   --color-surface-subtle: var(--surface-subtle);
   --color-surface-hover: var(--surface-hover);
+  --color-surface-tint: var(--surface-tint);
   --color-line-subtle: var(--border-subtle);
   --color-line-control: var(--border-control);
   --color-line-input: var(--border-input);
@@ -111,9 +117,11 @@
   --color-action-hover: var(--action-hover);
   --color-action-pressed: var(--action-pressed);
   --color-action-fg: var(--action-fg);
+  --color-action-edge: var(--action-edge);
   --color-link: var(--link);
   --color-brand: var(--brand);
   --color-on-brand: var(--on-brand);
+  --color-kicker: var(--kicker);
   --color-scrim: var(--scrim);
   --color-tone-neutral-bg: var(--tone-neutral-bg);
   --color-tone-neutral-fg: var(--tone-neutral-fg);
@@ -130,6 +138,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-line: var(--chart-line);
+  --color-chart-prev: var(--chart-prev);
   --color-kpi-cyan: var(--kpi-cyan);
   --color-kpi-green: var(--kpi-green);
   --color-kpi-indigo: var(--kpi-indigo);
@@ -150,6 +160,8 @@
   /* Vitrina (valorile: storefront-tokens.css și /theme.css) */
   --radius-card: var(--radius-card);
   --radius-button: var(--radius-button);
+  --radius-field: var(--radius-field);
+  --radius-panel: var(--radius-panel);
   --spacing-section: var(--sf-section);
   --spacing-stack: var(--sf-stack);
   --spacing-gutter: var(--sf-gutter);
@@ -323,6 +335,10 @@ body {
 }
 .rich-text a:hover {
   color: var(--color-accent);
+}
+/* În administrare (previzualizări), legăturile din descrieri rămân citibile la orice culoare a magazinului. */
+[data-surface="admin"] .rich-text a {
+  color: var(--link);
 }
 .rich-text img {
   max-width: 100%;

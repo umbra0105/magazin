@@ -2,14 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import type { CSSProperties, ReactNode } from "react";
-import {
-  adminBrandStyle,
-  can,
-  listNotifications,
-  resolveAdminBrand,
-  unreadNotificationCount,
-} from "@ecom/core";
+import type { ReactNode } from "react";
+import { can, listNotifications, unreadNotificationCount } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import {
   Card,
@@ -26,6 +20,7 @@ import type { SidebarNavItem } from "@/components/admin/sidebar-nav";
 import { ADMIN_NAV, visibleNav } from "@/lib/admin-nav";
 import { getAdminAccess } from "@/lib/admin-page";
 import { getAdminCounters } from "@/lib/admin-counters";
+import { getAdminStyle } from "@/lib/admin-theme";
 import { formatDateTime } from "@/lib/format-date";
 import { getBranding, getFeatureFlags, getSettings } from "@/lib/services";
 import { THEME_INIT_SCRIPT } from "@/lib/theme-choice";
@@ -57,13 +52,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   // pus de middleware pe fiecare cerere a unei pagini dinamice; fără el scriptul de temă e blocat de politică
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
-  // Brandul magazinului (doar `accent`, cu garda de contrast) și sigla vin din Branding; cache-ul serviciului îl face ieftin.
-  const branding = await getBranding().getConfig();
-  const brandStyle = adminBrandStyle(resolveAdminBrand(branding.colors)) as CSSProperties;
+  // Culorile și colțurile vin din tema magazinului, sigla din Branding; cache-ul serviciilor le face ieftine.
+  const [branding, themeStyle] = await Promise.all([getBranding().getConfig(), getAdminStyle()]);
 
   if (decision.kind === "denied") {
     return (
-      <AdminSurface brandStyle={brandStyle}>
+      <AdminSurface themeStyle={themeStyle}>
         <ThemeSync />
         <div className="flex min-h-dvh items-center justify-center px-4 py-8">
           <main className="w-full max-w-md">
@@ -127,7 +121,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   }));
 
   return (
-    <AdminSurface brandStyle={brandStyle}>
+    <AdminSurface themeStyle={themeStyle}>
       {/* Aplică tema și starea barei laterale salvate înainte de primul paint (fără flash); vezi lib/theme-choice.ts. */}
       {/* nonce-ul politicii de conținut; browserul îl ascunde din DOM, de aceea fără avertisment la hidratare */}
       <script

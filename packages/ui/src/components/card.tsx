@@ -1,11 +1,11 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "../lib/cn";
 
-/** Card plat (docs/17 §1): bordură fină, fără umbră, fără degrade. */
+/** Card plat (docs/17 §1): suprafața cardului, colțurile cardurilor, bordură fină, fără umbră, fără degrade. */
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("rounded-lg border border-line-subtle bg-surface-page text-ink", className)}
+      className={cn("rounded-card border border-line-subtle bg-surface-subtle text-ink", className)}
       {...props}
     />
   );

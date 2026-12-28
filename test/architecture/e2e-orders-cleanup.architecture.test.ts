@@ -455,6 +455,7 @@ describe("specurile E2E reale", () => {
         "e2e/abandoned-cart.spec.ts",
         "e2e/accessibility.spec.ts",
         "e2e/account.spec.ts",
+        "e2e/admin-temelie-capturi.spec.ts",
         "e2e/card-add-to-cart.spec.ts",
         "e2e/card-payments.spec.ts",
         "e2e/checkout-digital.spec.ts",
