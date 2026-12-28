@@ -1026,8 +1026,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Panoul «Acasă», cu cifre egale cu listele spre care duc
 - [x] Comenzile pe calculator: tablă pe etape și «Tabel»
 - [x] Comenzile pe telefon: listă, panoul comenzii, selecție, filtre, «⋯»
-- [~] `docs/17`, capturi înainte și după, `VERIFICARI.md`, versiunea și proba de actualizare de la 0.3.0
-- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `docs/17`, capturi înainte și după, `VERIFICARI.md`, versiunea și proba de actualizare de la 0.3.0
+- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 

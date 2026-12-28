@@ -1,5 +1,17 @@
 # Jurnal de progres
 
+## 2026-12-28 · Sesiunea 86 · Mini-faza `admin-panou-comenzi` (mod A, ramura `faza-admin-panou-comenzi`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-admin-panou-comenzi.md` (Acasă și Comenzile după machete; nicio stare sau tranziție nouă; «Am verificat, continuă» și «CI e verde» date dinainte; verificarea manuală în luna de probă).
+
+**Făcut:** «Acasă» (vânzări pe 30 de zile, «De rezolvat acum», stoc, «De urmărit», «Starea magazinului», «Primii pași»); comenzile pe tablă pe etape și «Tabel» pe calculator, listă compactă cu panou de jos pe telefon; `CompactList` și `BottomSheet` comune în `@ecom/ui`; filtrele «Deschise» la retururi și «Cu probleme» la facturi; versiunea 0.4.0, fără migrări.
+
+**Teste adaptate la așezarea nouă (fără slăbire):** titlul «Acasă» în loc de «Panou de control», «Stoc» în loc de «Alerte de stoc», cele trei carduri de stoc sunt secțiunea «Stoc» (pe telefon se deschide înainte de verificare), legătura retururilor deschise are filtrul în adresă, comenzile se deschid din «Tabel».
+
+**Decizii autonome:** pe telefon «Ultimele 7 zile» stă închis, la o apăsare; variația fără date de comparat e spusă în cuvinte; «Mesaje noi» și «Recenzii de moderat» sunt rânduri separate, fiecare cu lista lui; «Primii pași» rămâne întreg sub carduri.
+
+**De unde reiau:** verificarea completă, PR, CI, poarta, pachetul din `main`. Urmează `admin-ecrane`: restul ecranelor, cu listele compacte comune pe telefon.
+
 ## 2026-12-28 · Sesiunea 85 · Mini-faza `admin-temelie` (mod A, ramura `faza-admin-temelie`)
 
 **Deciziile utilizatorului (2026-12-28):** designul nou al adminului după machetele din `local-data/admin-design/C-complet/` (telefon: `C-telefon/`), în trei faze; aceasta e temelia. Culorile și colțurile adminului vin din magazin (schimbă regula veche din `docs/17` §2.4); meniul are 9 intrări; căutarea din bara de sus caută doar ecrane; «Am verificat, continuă» și «CI e verde» date dinainte.

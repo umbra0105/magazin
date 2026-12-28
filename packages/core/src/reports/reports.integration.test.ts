@@ -10,7 +10,7 @@ import { resolveReportPeriod } from "./period";
 import { dailySales, salesReport, type SalesGrouping } from "./sales-report";
 import { dashboardIndicators } from "./dashboard";
 import { listInvoices } from "../invoicing/invoice-read";
-import { listAdminOrders } from "../orders/admin-order-list";
+import { listAdminOrders, listOrderBoard } from "../orders/admin-order-list";
 import { OPEN_RETURN_STATUSES } from "../returns/return-constants";
 import { listAdminReturns } from "../returns/return-read";
 
@@ -460,6 +460,41 @@ describe("număr FIX de interogări", () => {
       expect(few).toBeGreaterThan(0);
     });
   });
+
+  it("«Acasă» și tabla de comenzi: aceleași interogări cu 1 comandă și cu 8, fără câte una pe comandă", async () => {
+    await harness(async (h) => {
+      const everything = subject([
+        "orders.read",
+        "payments.view",
+        "returns.view",
+        "shipping.read",
+        "invoices.read",
+        "contact.read",
+        "reviews.read",
+        "reports.read",
+        "reports.financial",
+      ]);
+      const measure = async () => {
+        const dashboard = counting(h.tx);
+        await dashboardIndicators(dashboard.client, everything, {
+          now: NOW,
+          timeZone: TZ,
+          late: { timeZone: TZ, nonWorkingDates: [], lateAfterWorkdays: 2 },
+          features: { reviews: true },
+        });
+        const board = counting(h.tx);
+        await listOrderBoard(board.client, {}, { pii: true });
+        return { dashboard: dashboard.total(), board: board.total() };
+      };
+      await order(h, { placedAt: day(5) });
+      const few = await measure();
+      for (let i = 0; i < 7; i++) await order(h, { placedAt: day(6 + i) });
+      const many = await measure();
+      expect(many).toEqual(few);
+      expect(few.board).toBeGreaterThan(0);
+      expect(few.dashboard).toBeGreaterThan(0);
+    });
+  }, 60_000);
 });
 
 describe("Clienți: noi și recurenți, doar agregate", () => {
