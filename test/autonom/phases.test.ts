@@ -52,6 +52,7 @@ const MODE_A = [
   "tema-piatra-apa",
   "admin-temelie",
   "admin-panou-comenzi",
+  "admin-ecrane",
 ];
 const MODE_B = [
   "8",
@@ -1541,6 +1542,39 @@ describe("docs/20 §3: rândul mini-fazei admin-panou-comenzi", () => {
     "o schimbare în comenzi, bani, stoc, facturi sau în magazinul văzut de clienți",
     "o permisiune lărgită",
     "o funcție care nu mai e accesibilă",
+    "un test existent slăbit",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza admin-ecrane (designul nou al adminului, partea 3, modul A)", () => {
+  it("modul A; ramura faza-admin-ecrane și etichetele ei", () => {
+    expect(modeOf("admin-ecrane")).toBe("A");
+    expect(branchOf("admin-ecrane")).toBe("faza-admin-ecrane");
+    expect(tagsOf("admin-ecrane")).toEqual({
+      pre: "pre-faza-admin-ecrane",
+      done: "faza-admin-ecrane-completa",
+    });
+    expect(isValidPhaseId("admin-ecrane")).toBe(true);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei admin-ecrane", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`admin-ecrane` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑",
+    "dependență nouă",
+    "o migrare care modifică sau șterge date existente",
+    "`.github/`",
+    "un ecran, un câmp sau o funcție care nu mai e accesibilă",
+    "o permisiune lărgită",
+    "o schimbare în comenzi, bani, stoc, facturi sau în magazinul văzut de clienți",
     "un test existent slăbit",
   ])("lista de opriri numește: %s", (phrase) => {
     expect(entry).toContain(phrase);
