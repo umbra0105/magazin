@@ -397,7 +397,9 @@ test.describe("telefon", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await login(page, manager, "/admin/produse/depozite");
     await expect(page.getByRole("heading", { level: 1, name: "Depozite" })).toBeVisible();
-    await expect(row(page, CODE)).toBeVisible();
+    // pe telefon depozitele sunt o listă: rândul de tabel e ascuns
+    await expect(page.locator(`[data-phone-row="${CODE}"]`)).toBeVisible();
+    await expect(row(page, CODE)).toBeHidden();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -633,14 +635,15 @@ test.describe("Stoc cu mai multe depozite (13d)", () => {
         url.pathname.startsWith("/admin/produse/stoc/") &&
         url.searchParams.get("depozit") === W2_CODE,
     );
-    await expect(page.getByText("Transfer intrare")).toBeVisible();
+    // textul e și în lista de pe telefon (ascunsă pe calculator): contează cel vizibil
+    await expect(page.getByText("Transfer intrare").filter({ visible: true })).toBeVisible();
     await expect(page.getByText("Transfer ieșire")).toHaveCount(0);
     await page.goto(stockUrl());
     await stockRow(page, skuPcs)
       .getByRole("link", { name: /^Istoric/ })
       .click();
     await page.waitForURL((url) => url.pathname.startsWith("/admin/produse/stoc/"));
-    await expect(page.getByText("Transfer ieșire")).toBeVisible();
+    await expect(page.getByText("Transfer ieșire").filter({ visible: true })).toBeVisible();
     await expect(page.getByText("Transfer intrare")).toHaveCount(0);
   });
 
@@ -832,9 +835,9 @@ test.describe("Stoc cu mai multe depozite (13d)", () => {
       fullPage: true,
     });
 
-    await stockRow(page, skuPcs)
-      .getByRole("button", { name: `Transferă stoc: ${PCS_TITLE}` })
-      .click();
+    // pe telefon acțiunile rândului stau în panoul deschis la atingere
+    await page.locator(`[data-phone-row="${skuPcs}"]`).getByRole("button").click();
+    await page.getByRole("button", { name: `Transferă stoc: ${PCS_TITLE}` }).click();
     const dialog = page.getByRole("dialog", { name: `Transferă stoc: ${PCS_TITLE}` });
     await expect(dialog.getByLabel("Depozit destinație")).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Transferă" })).toBeVisible();

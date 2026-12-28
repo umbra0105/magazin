@@ -30,8 +30,9 @@ test.beforeAll(async ({ request, browser, baseURL }) => {
   test.setTimeout(900_000);
   seeded = await seedAdminScreens({ request, browser, baseURL: baseURL as string });
   // destule rânduri pe listele principale
+  // alt tag decât pregătirea comună: adresele brandurilor se numără de la 01 la fiecare apel
   await seedE2eBrandList(
-    tag,
+    `${tag}l`,
     Array.from({ length: 6 }, (_, index) => `Marcă de listă ${index} ${tag}`),
   );
   for (let index = 0; index < 7; index++) {
@@ -124,12 +125,14 @@ test("listele principale arată cel puțin 6 rânduri întregi la 390×844", asy
       const bottom =
         document.querySelector("[data-bottom-nav]")?.getBoundingClientRect().top ??
         window.innerHeight;
-      return [...document.querySelectorAll("main [data-phone-row], main tbody tr")].filter(
-        (row) => {
-          const box = row.getBoundingClientRect();
-          return row.checkVisibility() && box.height > 0 && box.top >= 0 && box.bottom <= bottom;
-        },
-      ).length;
+      return [
+        ...document.querySelectorAll(
+          "main [data-phone-row], main [data-order-item], main tbody tr",
+        ),
+      ].filter((row) => {
+        const box = row.getBoundingClientRect();
+        return row.checkVisibility() && box.height > 0 && box.top >= 0 && box.bottom <= bottom;
+      }).length;
     });
     if (count < 6) short.push(`${path}: ${count}`);
   }
@@ -197,7 +200,8 @@ test("pe telefon: selecția și acțiunile în masă, importul și exportul prod
     page.waitForEvent("download"),
     page.locator("[data-export-submit]").click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/\.csv$/);
+  // formatul implicit al exportului de produse
+  expect(download.suggestedFilename()).toMatch(/^export-produse-.+\.xlsx$/);
 
   await page.goto("/admin/produse");
   await page.getByRole("button", { name: "Mai multe" }).click();

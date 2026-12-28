@@ -135,7 +135,8 @@ interface TableScreen {
   actions: RegExp[];
   /** Celulele cu valori scurte care nu se rup (data-cell). */
   nowrap: string[];
-  /** Înălțimea maximă a cardului pe telefon (acțiunile stau în colțul din dreapta-sus, lângă nume). */
+  /** Rândul de probă din lista de pe telefon și înălțimea lui maximă (acțiunile stau în panoul rândului). */
+  phoneRow: (page: Page) => Locator;
   phoneMax: number;
 }
 
@@ -155,7 +156,8 @@ const TABLES: TableScreen[] = [
     },
     actions: [/^Editează unitatea/, /^(Dezactivează|Activează) unitatea/],
     nowrap: ["code", "symbol", "decimals", "usage"],
-    phoneMax: 84,
+    phoneRow: (page) => page.locator(`[data-phone-row="e2e${tag}a"]`),
+    phoneMax: 72,
   },
   {
     key: "branduri",
@@ -172,7 +174,8 @@ const TABLES: TableScreen[] = [
     },
     actions: [/^Editează brandul/, /^Șterge brandul/],
     nowrap: ["slug", "products", "lead-time"],
-    phoneMax: 76,
+    phoneRow: (page) => page.locator("[data-phone-row]").filter({ hasText: `Hayward ${tag}` }),
+    phoneMax: 72,
   },
   {
     key: "atribute",
@@ -189,7 +192,8 @@ const TABLES: TableScreen[] = [
     },
     actions: [/^Editează atributul/, /^Șterge atributul/],
     nowrap: ["code", "unit", "usage"],
-    phoneMax: 76,
+    phoneRow: (page) => page.locator(`[data-phone-row="e2e${tag}material"]`),
+    phoneMax: 72,
   },
 ];
 
@@ -261,29 +265,31 @@ test.describe("liste pe Table: Unități de măsură, Branduri, Atribute", () =>
       ).toBeLessThanOrEqual(0);
     });
 
-    test(`${screen.key}, 390 px: cardul de cel mult ${screen.phoneMax} px, acțiunile de 44 px în colțul din dreapta-sus, fără derulare orizontală`, async ({
+    test(`${screen.key}, 390 px: rândul de cel mult ${screen.phoneMax} px, acțiunile de 44 px în panoul rândului, fără derulare orizontală`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await login(page, account, screen.url);
-      const table = tableOf(page, screen);
-      await expect(table).toBeVisible();
-      await expect(table.locator("thead")).not.toBeInViewport();
+      const row = screen.phoneRow(page);
+      await expect(row).toBeVisible();
+      await expect(tableOf(page, screen)).toBeHidden();
       expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
-      const row = screen.row(page);
       await row.scrollIntoViewIfNeeded();
       const box = await row.boundingBox();
-      expect(box?.height ?? 999, "înălțimea cardului").toBeLessThanOrEqual(screen.phoneMax);
+      expect(box?.height ?? 999, "înălțimea rândului").toBeLessThanOrEqual(screen.phoneMax);
+      expect(box?.height ?? 0, "rândul întreg e ținta").toBeGreaterThanOrEqual(56);
+      expect(await primaryControls(page)).toEqual([screen.create]);
+      await row.getByRole("button").click();
+      const sheet = page.getByRole("dialog");
+      await expect(sheet).toBeVisible();
       for (const action of screen.actions) {
-        const button = row.getByRole("button", { name: action });
+        const button = sheet.getByRole("button", { name: action });
         await expect(button).toBeVisible();
         expect((await button.boundingBox())?.height ?? 0, "țintă de 44 px").toBeGreaterThanOrEqual(
           44,
         );
         expect((await button.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(44);
       }
-      await expectActionsBesideName(row, `${screen.key}, 390 px`);
-      expect(await primaryControls(page)).toEqual([screen.create]);
     });
   }
 });
@@ -353,18 +359,20 @@ test.describe("categorii: arbore cu rânduri uniforme", () => {
     expect(await primaryControls(page)).toEqual(["Categorie nouă"]);
   });
 
-  test("390 px: rândul de cel mult 132 px, cele 5 acțiuni de 44 px pe o singură linie, fără derulare orizontală", async ({
+  test("390 px: rândul de cel mult 72 px, cele 5 acțiuni de 44 px în panoul rândului, fără derulare orizontală", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await login(page, account, "/admin/produse/categorii");
     const row = page
-      .locator("[data-category-row]")
+      .locator("[data-phone-row]")
       .filter({ hasText: `Pompe ${tag}` })
       .first();
     await row.scrollIntoViewIfNeeded();
-    expect((await row.boundingBox())?.height ?? 999).toBeLessThanOrEqual(132);
-    const tops = new Set<number>();
+    expect((await row.boundingBox())?.height ?? 999).toBeLessThanOrEqual(72);
+    expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
+    await row.getByRole("button").click();
+    const sheet = page.getByRole("dialog");
     for (const name of [
       /^Mută .* mai sus$/,
       /^Mută .* mai jos$/,
@@ -372,47 +380,15 @@ test.describe("categorii: arbore cu rânduri uniforme", () => {
       /^Editează categoria/,
       /^Șterge categoria/,
     ]) {
-      const box = await row.getByRole("button", { name }).boundingBox();
-      tops.add(Math.round(box?.y ?? 0));
+      const button = sheet.getByRole("button", { name });
+      await expect(button, String(name)).toBeVisible();
+      const box = await button.boundingBox();
       expect(box?.height ?? 0, "țintă de 44 px").toBeGreaterThanOrEqual(44);
+      expect((box?.x ?? 0) + (box?.width ?? 999)).toBeLessThanOrEqual(390.5);
     }
-    expect([...tops].length, "acțiunile pe o singură linie").toBe(1);
     expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
   });
 });
-
-/**
- * Acțiunile cardului de pe telefon (Branduri, Unități, Atribute) stau în colțul din dreapta-sus, lângă nume: toate în prima bandă
- * a cardului (primii 52 px), lipite de marginea din dreapta, în interiorul cardului; textul numelui se oprește înaintea lor.
- */
-async function expectActionsBesideName(row: Locator, where: string) {
-  const box = await row.boundingBox();
-  const rowTop = box?.y ?? 0;
-  const rowRight = (box?.x ?? 0) + (box?.width ?? 0);
-  let firstLeft = Number.POSITIVE_INFINITY;
-  let lastRight = 0;
-  for (const button of await row.locator('[data-cell="actions"] button').all()) {
-    const b = await button.boundingBox();
-    expect(b?.y ?? 999, `${where}: acțiunea în prima bandă`).toBeLessThanOrEqual(rowTop + 12);
-    expect(
-      (b?.y ?? 0) + (b?.height ?? 0),
-      `${where}: acțiunea în interiorul cardului`,
-    ).toBeLessThanOrEqual((box?.y ?? 0) + (box?.height ?? 0) + 0.5);
-    firstLeft = Math.min(firstLeft, b?.x ?? 0);
-    lastRight = Math.max(lastRight, (b?.x ?? 0) + (b?.width ?? 0));
-  }
-  expect(rowRight - lastRight, `${where}: lipite de marginea din dreapta`).toBeLessThanOrEqual(16);
-  expect(lastRight, `${where}: în interiorul cardului`).toBeLessThanOrEqual(rowRight + 0.5);
-  // textul numelui (nu celula, care are umplutură) se oprește înaintea acțiunilor
-  const nameRight = await row.locator('th[scope="row"]').evaluate((cell) => {
-    const range = document.createRange();
-    range.selectNodeContents(cell);
-    return range.getBoundingClientRect().right;
-  });
-  expect(nameRight, `${where}: numele nu se suprapune cu acțiunile`).toBeLessThanOrEqual(
-    firstLeft + 0.5,
-  );
-}
 
 test.describe("acțiunile de rând: pictograme terțe (ghost), fără bordură în repaus", () => {
   const ROWS = [
@@ -595,13 +571,17 @@ test.describe("stări: listă goală, doar citire, texte lungi (pagina-harness)"
           expect(await css(text, "text-overflow")).toBe("ellipsis");
           expect((await text.boundingBox())?.height ?? 99).toBeLessThanOrEqual(24);
         }
-        // pe telefon, la ecranele cu tabel: acțiunile rămân în colțul cardului chiar și cu nume lung (nu sunt împinse în afară)
+        // pe telefon, la ecranele cu listă: rândurile rămân de două linii și în ecran chiar și cu nume lung
         if (width === 390 && item.key !== "categorii") {
-          for (const row of await page
-            .locator("[data-unit-row], [data-brand-row], [data-attribute-row]")
-            .all()) {
-            if (!(await row.isVisible())) continue;
-            await expectActionsBesideName(row, `${item.key} lung, 390 px`);
+          const rows = page.locator("[data-phone-row]");
+          await expect(rows.first()).toBeVisible();
+          for (const row of await rows.all()) {
+            const box = await row.boundingBox();
+            expect(
+              box?.height ?? 999,
+              `${item.key} lung, 390 px: rând de două linii`,
+            ).toBeLessThanOrEqual(72);
+            expect((box?.x ?? 0) + (box?.width ?? 999)).toBeLessThanOrEqual(390.5);
           }
         }
         // niciun rând nu e mai înalt de 200 px (numele lung se rupe pe cuvinte, nu în mijlocul lor)

@@ -76,6 +76,13 @@ test("cu funcția oprită nu există nici pagina, nici ecranul", async ({ page }
   expect((await page.goto(ADMIN))?.status()).toBe(404);
 });
 
+/** Pe telefon secțiunile formularului sunt închise: se deschid la atingerea titlului. */
+async function openSections(page: Page) {
+  const closed = page.locator('[data-collapsible-section] h2 button[aria-expanded="false"]');
+  await expect(closed.first()).toBeVisible();
+  while ((await closed.count()) > 0) await closed.first().click();
+}
+
 test("ciorna: se completează de pe telefon și nu se vede public în niciun fel", async ({
   page,
   browser,
@@ -95,6 +102,7 @@ test("ciorna: se completează de pe telefon și nu se vede public în niciun fel
   await expect(page.locator("#work-new-slug")).toHaveValue(slug);
   await page.locator("form button[type=submit]").click();
   await expect(page.locator("[data-work-status]")).toHaveText("Ciornă");
+  await openSections(page);
 
   await page.locator("#work-type").selectOption({ label: typeName });
   await page.locator("#work-locality").fill("Localitatea de probă");

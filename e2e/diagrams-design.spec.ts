@@ -231,20 +231,25 @@ test.describe("fișe explodate: lista", () => {
     expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
   });
 
-  test("390 px: carduri (mod stivuit) de cel mult 120 px, fără derulare orizontală, titlul lung nu rupe pagina", async ({
+  test("390 px: rânduri compacte de cel mult 72 px, rândul duce la fișă, fără derulare orizontală, titlul lung nu rupe pagina", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await login(page, account, HARNESS("lista", "lung"));
-    await expect(page.getByRole("table", { name: TABLE })).toBeVisible();
-    expect(await page.locator("table[data-stacked]").count()).toBe(1);
+    const phoneRow = (title: string) => page.locator(`[data-phone-row="${title}"]`);
+    await expect(phoneRow("Pompă de filtrare")).toBeVisible();
+    await expect(page.getByRole("table", { name: TABLE })).toBeHidden();
     expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
     for (const title of ["Pompă de filtrare", "Filtru cu nisip"]) {
-      const height = (await row(page, title).boundingBox())?.height ?? 0;
-      expect(height, `înălțimea cardului ${title}`).toBeLessThanOrEqual(120);
+      const height = (await phoneRow(title).boundingBox())?.height ?? 0;
+      expect(height, `înălțimea rândului ${title}`).toBeGreaterThanOrEqual(56);
+      expect(height, `înălțimea rândului ${title}`).toBeLessThanOrEqual(72);
+      await expect(phoneRow(title).getByRole("link")).toHaveAttribute(
+        "href",
+        /\/admin\/produse\/fise-explodate\//,
+      );
     }
-    const long = row(
-      page,
+    const long = phoneRow(
       "Pompă de căldură inverter cu agent frigorific ecologic pentru piscine rezidențiale",
     );
     expect((await long.boundingBox())?.width ?? 0).toBeLessThanOrEqual(390);
