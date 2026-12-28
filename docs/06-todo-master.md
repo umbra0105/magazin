@@ -1016,7 +1016,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Telefon: bara de sus, bara de jos, titlul, meniul complet; fără derulare laterală
 - [x] Toate ecranele de administrare și autentificarea trecute în revistă cu capturi, în ambele teme
 - [x] `docs/17`, `CLAUDE.md`, `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare de la 0.2.0
-- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #98, îmbinat la `1a86a65b`, CI verde pe `main`)_
 
 ## Între Faza 21 și VPS
 

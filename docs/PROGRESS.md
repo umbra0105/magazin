@@ -8,7 +8,9 @@
 
 **Teste adaptate la designul nou (fără slăbire):** culorile și colțurile așteptate sunt cele ale aspectului implicit, tabul activ e plin (nu subliniat), bara de salvare stă deasupra barei de jos sub 1024 px, iar verificarea «o singură acțiune principală» ignoră elementele care arată starea (`aria-current`, `aria-selected`). Garda veche a accentului (`admin-brand`) a fost înlocuită cu derivarea, după decizia 4.
 
-**De unde reiau:** fazele 2 (`admin-panou-comenzi`) și 3 (`admin-ecrane`), la cererea utilizatorului.
+**Verificări și îmbinare:** `verify:full` pe codul final: 7006 unitare, 4877 integrare pe fiecare bază, 870 E2E, niciun test picat (prima rulare a avut un singur test oprit de limita de 5 s; limita lui a fost ridicată, aserțiunea neschimbată). PR #98 prin poartă, commit `1a86a65b`, CI verde pe `main`; etichetele `pre-faza-admin-temelie` și `faza-admin-temelie-completa`. Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (0.3.0, sumele 16/16).
+
+**De unde reiau:** fazele 2 (`admin-panou-comenzi`) și 3 (`admin-ecrane`), la cererea utilizatorului. Acest commit de documentație e doar pe `main` local; se publică odată cu faza următoare.
 
 ## 2026-12-28 · Sesiunea 84 · Mini-faza `tema-piatra-apa` (mod A, ramura `faza-tema-piatra-apa`)
 
