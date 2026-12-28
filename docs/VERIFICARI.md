@@ -39,6 +39,18 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `admin-ecrane` — Designul nou al adminului, partea 3 (restul ecranelor)
+
+**Pornire:** oprește serverul de dezvoltare; `npm.cmd run db:backup`; în `packages\db` rulează `npm.cmd run db:deploy` (faza asta nu aduce nicio migrare); apoi `npm.cmd run dev:web`. Contul: proprietarul magazinului. Pașii 1–4 se fac pe telefon.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | «Produse»: atinge un produs și schimbă prețul din panoul de jos. Rezultat: prețul se salvează ca pe calculator și apare în listă. | Esențial | de verificat în luna de probă |
+| 2 | «Clienți»: atinge un client și schimbă-i grupul din panou. Rezultat: grupul nou apare în listă; cu un cont fără dreptul acesta, butonul nu există. | Esențial | de verificat în luna de probă |
+| 3 | «Setări» → «Firma»: deschide secțiunea de contact, scrie «abc» la email, închide secțiunea, apasă «Salvează». Rezultat: secțiunea se deschide singură, cursorul e pe câmpul greșit, restul câmpurilor sunt cum le-ai lăsat. | Esențial | de verificat în luna de probă |
+| 4 | «Produse» → «Selectează», bifează două produse, apoi «⋯» → «Exportă…». Rezultat: fișierul descărcat are doar cele două produse; deschis cu dublu-click în Excel are coloane separate și diacritice corecte («Preț», «Adresă»). | Dacă ai timp | de verificat în luna de probă |
+| 5 | Pe calculator: «Magazinul meu» → «Încărcare conținut». Rezultat: e ecranul de încărcare a pachetului de conținut, care nu mai stă în «Aspect». | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `admin-panou-comenzi` — Designul nou al adminului, partea 2 (Acasă și Comenzi)
 
 **Pornire:** oprește serverul de dezvoltare; `npm.cmd run db:backup`; în `packages\db` rulează `npm.cmd run db:deploy` (faza asta nu aduce nicio migrare); apoi `npm.cmd run dev:web`. Contul: proprietarul magazinului.
@@ -70,7 +82,7 @@ sesiunea fazei din `docs/PROGRESS.md`).
 | Nr. | Pas | Importanță | Stare |
 | --- | --- | --- | --- |
 | 1 | «Magazinul meu» → «Aspect și temă» → «Tema»: «Piatră și apă» → «Salvează aspectul». Deschide magazinul, apoi pune la loc tema de dinainte. Rezultat: conținutul e același în ambele teme; tema de dinainte arată ca înainte. | Esențial | de verificat în luna de probă |
-| 2 | «Funcții»: pornește «Lucrări». «Aspect» → «Încarcă un pachet de conținut»: alege `local-data\pachet-continut\piscine360-continut.zip`, «Verifică pachetul», citește ce se va întâmpla, «Încarcă pachetul». Rezultat: paginile și lucrările sunt ciorne; într-o fereastră privată magazinul nu arată nimic din ele. Încarcă fișierul încă o dată: «Nu e nimic de încărcat». | Esențial | de verificat în luna de probă |
+| 2 | «Funcții»: pornește «Lucrări». «Magazinul meu» → «Încărcare conținut»: alege `local-data\pachet-continut\piscine360-continut.zip`, «Verifică pachetul», citește ce se va întâmpla, «Încarcă pachetul». Rezultat: paginile și lucrările sunt ciorne; într-o fereastră privată magazinul nu arată nimic din ele. Încarcă fișierul încă o dată: «Nu e nimic de încărcat». | Esențial | de verificat în luna de probă |
 | 3 | Din editorul paginii de start, «Previzualizează». Înlocuiește textele cu «[exemplu]» și cele 5 lucrări de probă cu ale tale, apoi «Publică» pagină cu pagină. | Esențial | de verificat în luna de probă |
 | 4 | Cu tema «Piatră și apă», în subsol: «Retrageți-vă din contract aici», ANPC cu pictograma SAL, «Garanția legală». Rezultat: toate duc unde trebuie. | Esențial | de verificat în luna de probă |
 | 5 | Pe telefon: prima pagină, o pagină de servicii, coșul. Butonul de pauză din antet oprește mișcarea; nu există derulare laterală. | Dacă ai timp | de verificat în luna de probă |

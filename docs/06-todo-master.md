@@ -1029,6 +1029,16 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] `docs/17`, capturi înainte și după, `VERIFICARI.md`, versiunea și proba de actualizare de la 0.3.0
 - [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #99, îmbinat la `6931cce4`, CI verde pe `main`)_
 
+## Mini-fază `admin-ecrane` (modul A, ramura `faza-admin-ecrane`; decisă de utilizator la 2026-12-28)
+> Designul nou al adminului, partea 3: toate celelalte ecrane, după machetele direcției C (calculator: `C-complet/`; telefon: tiparele din `C-telefon/`). Nu se schimbă logica de comenzi, bani, stoc, facturi sau permisiuni; adresele rămân; magazinul văzut de clienți rămâne identic.
+
+- [x] `admin-ecrane` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Componentele comune de telefon și lista de produse; editorul de produs ca secțiuni
+- [x] Listele din Produse, Clienți, Comenzi, Bani, Promovare, Magazinul meu, Rapoarte și Setări pe telefon
+- [x] Secțiunile de formular închise pe telefon; zonele din «Roluri»; «Încărcare conținut» la «Magazinul meu»
+- [~] Teste pe toate ecranele, `docs/17`, capturi înainte și după, `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare de la 0.4.0
+- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+
 ## Între Faza 21 și VPS
 
 - [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.

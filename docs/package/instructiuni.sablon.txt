@@ -34,7 +34,8 @@ CUM ARATĂ
 - Două teme de aspect, alese din Magazinul meu > Aspect și temă: cea de bază și «Piatră și apă» (pentru firme care vând servicii
   și au un magazin alături). Schimbarea temei nu modifică și nu șterge conținutul.
 - Paginile, inclusiv prima pagină, se construiesc din blocuri reutilizabile, pornind de la șabloane.
-- Se potrivește pe telefon și pe calculator. Ecranele principale au fost verificate cu un instrument automat de
+- Se potrivește pe telefon și pe calculator. Pe telefon, listele din administrare au rânduri scurte, iar modificările se
+  fac dintr-un panou deschis la atingerea rândului. Ecranele au fost verificate cu un instrument automat de
   accesibilitate (contrast, etichete), nu și cu un cititor de ecran real.
 - Pentru motoarele de căutare: titluri și descrieri, hartă a site-ului, date structurate și un audit SEO în
   administrare.
@@ -370,10 +371,10 @@ Fiecare spune acolo ce apare în magazin, ce mai ai de configurat și unde. Porn
   - feed Google Merchant și Analytics: au nevoie de conturile tale Google.
 Oprirea nu șterge nimic. Voucherele și punctele nu se pot opri cât clienții au sold sau comenzi în curs.
 
-TEMA «PIATRĂ ȘI APĂ» (dacă o vrei). În administrare, la Magazinul meu > Aspect și temă:
-  1. la «Tema» alegi «Piatră și apă» și apeși «Salvează aspectul»;
-  2. dacă ai primit un fișier cu conținut pregătit (.zip): pornești întâi funcția «Lucrări», apoi la «Încarcă un pachet
-     de conținut» alegi fișierul, «Verifică pachetul», citești ce se va întâmpla și «Încarcă pachetul»;
+TEMA «PIATRĂ ȘI APĂ» (dacă o vrei). În administrare:
+  1. la Magazinul meu > Aspect și temă, la «Tema» alegi «Piatră și apă» și apeși «Salvează aspectul»;
+  2. dacă ai primit un fișier cu conținut pregătit (.zip): pornești întâi funcția «Lucrări», apoi la Magazinul meu >
+     Încărcare conținut alegi fișierul, «Verifică pachetul», citești ce se va întâmpla și «Încarcă pachetul»;
   3. paginile și lucrările intră ca ciorne: le citești, le corectezi și le publici una câte una (Magazinul meu > Pagini și
      Magazinul meu > Lucrări). Ce e deja publicat nu se suprascrie.
 Telefonul, emailul și datele firmei din antet și subsol vin din Setări > Firma, nu din fișier.
