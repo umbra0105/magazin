@@ -3,6 +3,17 @@
 Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Setări» → «Actualizări» o citește de aici.
 Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găsești la secțiunea versiunii.
 
+## [0.5.0] - 2026-12-28
+
+### Restul administrării, așezat din nou
+
+- Pe telefon, listele au rânduri de două linii; restul datelor și acțiunile se deschid la atingerea rândului. Bifele apar după «Selectează», iar importul, exportul și sortarea sunt în «⋯».
+- Pe telefon, în liste nu mai sunt câmpuri de editat: se schimbă în panoul rândului sau în fișă, cu aceleași acțiuni.
+- Formularele lungi au secțiuni care se închid, cu valoarea principală pe fiecare; la salvare, secțiunea cu greșeala se deschide.
+- «Încărcare conținut» are ecranul ei la «Magazinul meu» (nu mai e în «Aspect»).
+- În «Roluri», drepturile sunt grupate pe zone.
+- Magazinul văzut de clienți nu s-a schimbat. Fără migrări: actualizarea nu schimbă datele.
+
 ## [0.4.0] - 2026-12-28
 
 ### «Acasă» și «Comenzi», așezate din nou
