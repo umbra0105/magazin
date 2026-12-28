@@ -1018,6 +1018,17 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] `docs/17`, `CLAUDE.md`, `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare de la 0.2.0
 - [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #98, îmbinat la `1a86a65b`, CI verde pe `main`)_
 
+## Mini-fază `admin-panou-comenzi` (modul A, ramura `faza-admin-panou-comenzi`; decisă de utilizator la 2026-12-28)
+> Designul nou al adminului, partea 2: Panoul («Acasă») și Comenzile (tablă pe etape și tabel pe calculator, listă compactă pe telefon). Nicio stare sau tranziție nouă de comandă; logica de comenzi, bani, stoc, facturi și permisiuni rămâne neschimbată.
+
+- [x] `admin-panou-comenzi` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [~] Nucleul: etapele tablei, acțiunile permise pe stare și rol, interogarea tablei, cu teste
+- [ ] Panoul «Acasă», cu cifre egale cu listele spre care duc
+- [ ] Comenzile pe calculator: tablă pe etape și «Tabel»
+- [ ] Comenzile pe telefon: listă, panoul comenzii, selecție, filtre, «⋯»
+- [ ] `docs/17`, capturi înainte și după, `VERIFICARI.md`, versiunea și proba de actualizare de la 0.3.0
+- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+
 ## Între Faza 21 și VPS
 
 - [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.

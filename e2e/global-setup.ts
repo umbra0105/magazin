@@ -81,8 +81,10 @@ export default async function globalSetup(): Promise<void> {
     env: testEnv,
     stdio: "pipe",
   });
-  // Trimiterea emailurilor spre Mailpit (SMTP localhost:1025), ca testele cu email să ajungă la el.
-  execSync("node --import tsx packages/core/scripts/dev-mail.ts", {
+  // Trimiterea emailurilor spre Mailpit (SMTP localhost:1025), ca testele cu email să ajungă la el. `E2E_SMTP_PORT` (cu
+  // `MAILPIT_URL`) îndreaptă rularea spre alt Mailpit, când cel de dezvoltare nu trebuie atins.
+  const smtpPort = Number(process.env["E2E_SMTP_PORT"] ?? 1025);
+  execSync(`node --import tsx packages/core/scripts/dev-mail.ts --port ${smtpPort}`, {
     cwd: process.cwd(),
     env: testEnv,
     stdio: "pipe",

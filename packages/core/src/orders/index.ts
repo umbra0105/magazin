@@ -12,6 +12,8 @@ export * from "./order-state";
 export * from "./order-supplier";
 export * from "./admin-order-read";
 export * from "./admin-order-list";
+export * from "./order-availability";
+export * from "./order-stages";
 export * from "./order-saved-views";
 export * from "./order-installation";
 export * from "./order-actions";
