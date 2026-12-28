@@ -379,3 +379,77 @@ test("coloană lungă: primele fișe și legătura spre rest, cu același număr
   await expect(page.locator("[data-order-row]")).toHaveCount(total);
   await page.context().close();
 });
+
+test("«Acasă»: fiecare cifră din «De rezolvat acum» și «La furnizor» e egală cu lista spre care duce", async ({
+  browser,
+}) => {
+  const page = await signedIn(browser, owner, DESKTOP);
+  await expect(page.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
+  const rows = [
+    '[data-todo-row="process"]',
+    '[data-todo-row="attention"]',
+    '[data-todo-row="payment"]',
+    '[data-watch-row="supplier"]',
+  ];
+  for (const selector of rows) {
+    await page.goto("/admin");
+    const row = page.locator(selector);
+    const count = (await row.locator("[data-count]").innerText()).trim();
+    await row.click();
+    await expect(page).toHaveURL(/\/admin\/comenzi\?vedere=/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Comenzi (${count})`);
+  }
+  await page.context().close();
+});
+
+test("«Acasă»: fără sume la cine nu are dreptul; fără cardul comenzilor la cine nu vede comenzi", async ({
+  browser,
+  request,
+  baseURL,
+}) => {
+  for (const account of [warehouse, support]) {
+    const page = await signedIn(browser, account, DESKTOP);
+    await expect(page.locator('[data-todo-row="payment"]')).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/RON|\blei\b/);
+    await expect(page.locator("[data-sales-chart]")).toHaveCount(0);
+    await page.context().close();
+  }
+  const editor = await createAccount(request, baseURL as string, "editor");
+  const page = await signedIn(browser, editor, DESKTOP);
+  await expect(page.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
+  await expect(page.locator('[data-todo-row="process"]')).toHaveCount(0);
+  await expect(page.locator('[data-watch-row="supplier"]')).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText(/RON|\blei\b/);
+  await page.context().close();
+});
+
+test("«Acasă» pe telefon: «De rezolvat» primul, secțiuni care se deschid, fără derulare laterală, 44 px, ambele teme", async ({
+  browser,
+}) => {
+  const page = await signedIn(browser, owner, PHONE);
+  const problems: string[] = [];
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/admin");
+    await page.waitForLoadState("networkidle");
+    const todo = await page.locator("[data-todo]").boundingBox();
+    const sales = await page.locator("[data-sales-month]").boundingBox();
+    expect(todo?.y ?? 0).toBeLessThan(sales?.y ?? 0);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    problems.push(...(await accessibilityProblems(page)).map((p) => `${colorScheme} — ${p}`));
+    for (const name of [/^Stoc /, /^De urmărit/, /^Starea magazinului/]) {
+      const toggle = page.getByRole("button", { name });
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      expect((await toggle.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    }
+    await expect(page.locator('[data-watch-row="supplier"]')).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    problems.push(
+      ...(await accessibilityProblems(page)).map((p) => `${colorScheme} deschise — ${p}`),
+    );
+  }
+  expect(problems).toEqual([]);
+  await page.context().close();
+});

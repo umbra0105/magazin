@@ -375,7 +375,7 @@ test.describe("drepturi", () => {
     await setE2eFeatureFlag("multiWarehouse", true);
     const editor = await createAccount(request, baseURL as string, "editor");
     await login(page, editor, "/admin");
-    await expect(page.getByRole("heading", { level: 1, name: "Panou de control" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
     await expect(sidebar(page).getByRole("link", { name: "Depozite" })).toHaveCount(0);
     await page.goto("/admin/produse/depozite");
     await expect(page).toHaveURL(/\/admin\/acces-interzis$/);

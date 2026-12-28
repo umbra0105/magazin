@@ -233,8 +233,10 @@ test.describe("Panoul: cardurile de stoc (punctul 10b)", () => {
   }) => {
     const owner = await createAccount(request, baseURL as string, "owner");
     await login(page, owner, "/admin");
-    await expect(page.getByRole("heading", { level: 1, name: "Panou de control" })).toBeVisible();
-    await expect(alertsRegion(page).getByRole("heading", { name: "Alerte de stoc" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
+    await expect(
+      alertsRegion(page).getByRole("heading", { name: "Stoc", exact: true }),
+    ).toBeVisible();
 
     // numărătorile sunt pe tot depozitul (și produsele altor teste): cel puțin ce a pus acest fișier (Alge, Liner, Bec, Pompă)
     expect(await alertValue(page, "low-stock")).toBeGreaterThanOrEqual(4);
@@ -323,10 +325,7 @@ test.describe("Panoul: cardurile de stoc (punctul 10b)", () => {
     for (const role of ["editor", "support", "accountant"]) {
       const account = await createAccount(request, baseURL as string, role);
       await login(page, account, "/admin");
-      await expect(
-        page.getByRole("heading", { level: 1, name: "Panou de control" }),
-        role,
-      ).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Acasă" }), role).toBeVisible();
       await expect(alertsRegion(page), role).toHaveCount(0);
       await expect(page.locator("[data-alert]"), role).toHaveCount(0);
       await page.context().clearCookies();

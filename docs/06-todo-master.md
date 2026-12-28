@@ -1022,11 +1022,11 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 > Designul nou al adminului, partea 2: Panoul («Acasă») și Comenzile (tablă pe etape și tabel pe calculator, listă compactă pe telefon). Nicio stare sau tranziție nouă de comandă; logica de comenzi, bani, stoc, facturi și permisiuni rămâne neschimbată.
 
 - [x] `admin-panou-comenzi` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [~] Nucleul: etapele tablei, acțiunile permise pe stare și rol, interogarea tablei, cu teste
-- [ ] Panoul «Acasă», cu cifre egale cu listele spre care duc
-- [ ] Comenzile pe calculator: tablă pe etape și «Tabel»
-- [ ] Comenzile pe telefon: listă, panoul comenzii, selecție, filtre, «⋯»
-- [ ] `docs/17`, capturi înainte și după, `VERIFICARI.md`, versiunea și proba de actualizare de la 0.3.0
+- [x] Nucleul: etapele tablei, acțiunile permise pe stare și rol, interogarea tablei, cu teste
+- [x] Panoul «Acasă», cu cifre egale cu listele spre care duc
+- [x] Comenzile pe calculator: tablă pe etape și «Tabel»
+- [x] Comenzile pe telefon: listă, panoul comenzii, selecție, filtre, «⋯»
+- [~] `docs/17`, capturi înainte și după, `VERIFICARI.md`, versiunea și proba de actualizare de la 0.3.0
 - [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS

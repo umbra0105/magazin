@@ -113,7 +113,7 @@ test("Suport clienți: niciun ecran de configurare, deci niciun card; Panoul ră
   page,
 }) => {
   await login(page, support, "/admin");
-  await expect(page.getByRole("heading", { level: 1, name: "Panou de control" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
   await expect(card(page)).toHaveCount(0);
 });
 
@@ -173,9 +173,7 @@ test("Owner: «Ascunde lista» cere confirmare, apoi cardul dispare pentru toți
   const other = await browser.newContext();
   const otherPage = await other.newPage();
   await login(otherPage, admin, "/admin");
-  await expect(
-    otherPage.getByRole("heading", { level: 1, name: "Panou de control" }),
-  ).toBeVisible();
+  await expect(otherPage.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
   await expect(card(otherPage)).toHaveCount(0);
   await other.close();
 });

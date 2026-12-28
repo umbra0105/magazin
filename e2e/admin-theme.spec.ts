@@ -44,7 +44,7 @@ async function signInToAdmin(page: Page, account: Account, saved: string | null)
   await page.getByRole("button", { name: "Intră în cont" }).click();
   await page.waitForURL((url) => url.pathname === "/admin");
   // apare doar după ce adminul s-a afișat
-  await expect(page.getByRole("heading", { level: 1, name: "Panou de control" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
 }
 
 const adminBackground = (page: Page) =>

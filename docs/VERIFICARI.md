@@ -39,6 +39,18 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `admin-panou-comenzi` — Designul nou al adminului, partea 2 (Acasă și Comenzi)
+
+**Pornire:** oprește serverul de dezvoltare; `npm.cmd run db:backup`; în `packages\db` rulează `npm.cmd run db:deploy` (faza asta nu aduce nicio migrare); apoi `npm.cmd run dev:web`. Contul: proprietarul magazinului.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | Deschide «Acasă» și apasă pe rând cele trei cifre din «De rezolvat acum» legate de comenzi. Rezultat: lista care se deschide are în titlu aceeași cifră. | Esențial | de verificat în luna de probă |
+| 2 | «Comenzi» → «Tablă»: ia o comandă plătită sau cu ramburs și apasă butonul de pe fișă. Rezultat: se întâmplă același lucru ca din pagina comenzii (cu aceeași confirmare), iar fișa trece în coloana următoare. | Esențial | de verificat în luna de probă |
+| 3 | Intră cu un cont care nu are voie la sume sau la date personale (de exemplu «Depozit» sau «Contabil») și deschide «Acasă» și «Comenzi». Rezultat: nu vezi nimic în plus față de lista de dinainte. | Esențial | de verificat în luna de probă |
+| 4 | Pe telefon, «Comenzi»: atinge o comandă, apoi «Deschide comanda»; înapoi, «Selectează», bifează două comenzi. Rezultat: acțiunile din panou se potrivesc cu starea comenzii; lista nu derulează lateral. | Esențial | de verificat în luna de probă |
+| 5 | Pe calculator alege «Tabel», închide browserul și deschide din nou «Comenzi». Rezultat: rămâne «Tabel»; căutarea, filtrele, vederile salvate și exportul merg ca înainte. | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `admin-temelie` — Designul nou al adminului, partea 1
 
 **Pornire:** oprește serverul de dezvoltare; `npm.cmd run db:backup`; în `packages\db` rulează `npm.cmd run db:deploy` (faza asta nu aduce nicio migrare); apoi `npm.cmd run dev:web`. Contul: proprietarul magazinului.
