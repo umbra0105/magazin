@@ -1,5 +1,17 @@
 # Jurnal de progres
 
+## 2026-12-29 · Sesiunea 87 · Mini-faza `admin-ecrane` (mod A, ramura `faza-admin-ecrane`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-admin-ecrane.md` (restul ecranelor după machetele direcției C; nicio schimbare de logică; «Am verificat, continuă» și «CI e verde» date dinainte; verificarea manuală în luna de probă).
+
+**Făcut:** toate ecranele de administrare așezate (lista: `local-data/admin-ecrane/inventar.md`). Pe telefon: liste cu rânduri de două linii și restul în panoul de jos, fără câmpuri de editat în liste, secțiuni de formular închise care se deschid la greșeală, filtre într-o bară comună, export și setări în «⋯». Pe calculator: secțiunile ca niște carduri, filtrele pe un rând, drepturile din «Roluri» pe zone, ecranul «Încărcare conținut». Versiunea 0.5.0, fără migrări.
+
+**Teste adaptate la așezarea nouă (fără slăbire):** pe telefon rândurile se caută în lista compactă și acțiunile în panou; secțiunile din editorul de produs sunt carduri pe calculator (nu linii); bara de salvare de pe calculator e un card; pe telefon editorul nu mai are taburi derulabile, ci secțiuni; testele de tabel verifică separat clasele listei pe rânduri.
+
+**Proba de actualizare:** stivă din pachetul 0.4.0 cu date demo, `update.sh` la 0.5.0: fără migrări, datele neschimbate (135 de tabele amprentate; diferă doar istoricul actualizării, versiunea și autentificările probei).
+
+**De unde reiau:** `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`.
+
 ## 2026-12-28 · Sesiunea 86 · Mini-faza `admin-panou-comenzi` (mod A, ramura `faza-admin-panou-comenzi`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-admin-panou-comenzi.md` (Acasă și Comenzile după machete; nicio stare sau tranziție nouă; «Am verificat, continuă» și «CI e verde» date dinainte; verificarea manuală în luna de probă).

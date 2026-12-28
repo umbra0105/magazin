@@ -1036,8 +1036,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Componentele comune de telefon și lista de produse; editorul de produs ca secțiuni
 - [x] Listele din Produse, Clienți, Comenzi, Bani, Promovare, Magazinul meu, Rapoarte și Setări pe telefon
 - [x] Secțiunile de formular închise pe telefon; zonele din «Roluri»; «Încărcare conținut» la «Magazinul meu»
-- [~] Teste pe toate ecranele, `docs/17`, capturi înainte și după, `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare de la 0.4.0
-- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] Teste pe toate ecranele, `docs/17`, capturi înainte și după, `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare de la 0.4.0
+- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 
