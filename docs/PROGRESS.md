@@ -1,5 +1,15 @@
 # Jurnal de progres
 
+## 2026-12-28 · Sesiunea 85 · Mini-faza `admin-temelie` (mod A, ramura `faza-admin-temelie`)
+
+**Deciziile utilizatorului (2026-12-28):** designul nou al adminului după machetele din `local-data/admin-design/C-complet/` (telefon: `C-telefon/`), în trei faze; aceasta e temelia. Culorile și colțurile adminului vin din magazin (schimbă regula veche din `docs/17` §2.4); meniul are 9 intrări; căutarea din bara de sus caută doar ecrane; «Am verificat, continuă» și «CI e verde» date dinainte.
+
+**Făcut:** derivarea culorilor și a colțurilor din tema activă, cu gardă de contrast; meniul nou, «Caută un ecran» (Ctrl K), contoarele, bara de jos și cadrul de telefon; toate ecranele trecute în revistă cu capturi în ambele teme (`local-data/admin-temelie/inainte/` și `dupa/`); `docs/17`, `CLAUDE.md`, `VERIFICARI.md`, instrucțiunile pachetului; versiunea 0.3.0, fără migrări.
+
+**Teste adaptate la designul nou (fără slăbire):** culorile și colțurile așteptate sunt cele ale aspectului implicit, tabul activ e plin (nu subliniat), bara de salvare stă deasupra barei de jos sub 1024 px, iar verificarea «o singură acțiune principală» ignoră elementele care arată starea (`aria-current`, `aria-selected`). Garda veche a accentului (`admin-brand`) a fost înlocuită cu derivarea, după decizia 4.
+
+**De unde reiau:** fazele 2 (`admin-panou-comenzi`) și 3 (`admin-ecrane`), la cererea utilizatorului.
+
 ## 2026-12-28 · Sesiunea 84 · Mini-faza `tema-piatra-apa` (mod A, ramura `faza-tema-piatra-apa`)
 
 **Deciziile utilizatorului (2026-12-27):** tema aprobată din `local-data/teme/p4` devine temă de aspect aleasă din «Setări» → «Aspect»; tema actuală rămâne implicită; tot ce se vede vine din date; un singur editor pentru toate temele (faza 3); conținutul piscine360 se încarcă dintr-un fișier, ca ciorne; «Am verificat, continuă» și «CI e verde» date dinainte.

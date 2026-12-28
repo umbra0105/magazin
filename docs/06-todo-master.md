@@ -1015,8 +1015,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Meniul cu 9 intrări, bara de sus («Caută un ecran», Ctrl K), contoarele; fiecare ecran accesibil
 - [x] Telefon: bara de sus, bara de jos, titlul, meniul complet; fără derulare laterală
 - [x] Toate ecranele de administrare și autentificarea trecute în revistă cu capturi, în ambele teme
-- [~] `docs/17`, `CLAUDE.md`, `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare de la 0.2.0
-- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `docs/17`, `CLAUDE.md`, `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare de la 0.2.0
+- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 
