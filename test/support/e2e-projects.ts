@@ -58,6 +58,7 @@ export const globalStateSpecPattern = new RegExp(
  * Și `garantie-legala.spec.ts` (aceeași mini-fază): scrie setările de checkout.
  * Și `admin-features.spec.ts` (mini-faza `functii-optionale`): pornește și oprește din ecran flag-urile `blog`, `faq` și
  * `wishlist` și pornește programul de puncte; le oprește la final.
+ * Și `admin-temelie.spec.ts` (mini-faza `admin-temelie`): schimbă aspectul și tema, din care vin culorile adminului.
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "admin-features.spec.ts",
@@ -100,6 +101,8 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "system-screens.spec.ts",
   // capturile Fazei 20c (rulează doar cu CAPTURE_DIR): pornesc comutatorul 2FA, comun întregii suite
   "faza20c-capturi.spec.ts",
+  // schimbă aspectul (culorile adminului vin din el) și parcurge toate ecranele
+  "admin-temelie.spec.ts",
 ];
 
 export const orderFlowSpecPattern = new RegExp(

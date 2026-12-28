@@ -124,7 +124,7 @@ function EditorBody({
   const badge = (key: string) =>
     dirty.includes(key) ? (
       <span>
-        <span aria-hidden className="text-brand">
+        <span aria-hidden className="text-link">
           ●
         </span>
         <span className="sr-only"> ({e.unsavedMark})</span>

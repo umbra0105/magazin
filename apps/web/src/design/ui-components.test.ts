@@ -58,11 +58,13 @@ import {
 const html = (element: ReactElement): string => renderToStaticMarkup(element);
 
 describe("Button", () => {
-  it("principalul e neutru (action), nu culoarea magazinului", () => {
+  it("principalul ia culoarea din tokenul --action (derivat din magazin), nu o clasă de brand, și colțurile butoanelor", () => {
     const out = html(h(Button, null, "Salvează"));
     expect(out).toContain("bg-action");
     expect(out).toContain("text-action-fg");
     expect(out).not.toMatch(/bg-primary|text-primary/);
+    expect(out).toContain("rounded-button");
+    expect(out).toContain("border-action-edge");
     expect(out).toContain('type="button"');
   });
 
@@ -153,7 +155,7 @@ describe("Badge și Counter", () => {
       const out = html(h(Badge, { variant }, "Stare"));
       expect(out, variant).toContain(`bg-${tone}-bg`);
       expect(out, variant).toContain(`text-${tone}-fg`);
-      expect(out).toContain("rounded-full");
+      expect(out).toContain("rounded-button");
       // mărimea de 12 px nu se pierde la îmbinarea cu clasa de culoare (cn cunoaște scara tipografică)
       expect(out).toContain("text-label");
       expect(out).not.toContain("border");
@@ -177,8 +179,10 @@ describe("Badge și Counter", () => {
 });
 
 describe("Card și Progress", () => {
-  it("Card e plat: bordură fină, fără umbră", () => {
+  it("Card e plat: suprafața și colțurile cardului, bordură fină, fără umbră", () => {
     const out = html(h(Card, null, "x"));
+    expect(out).toContain("bg-surface-subtle");
+    expect(out).toContain("rounded-card");
     expect(out).toContain("border-line-subtle");
     expect(out).not.toContain("shadow");
   });
@@ -801,17 +805,18 @@ describe("starea notificărilor (pură)", () => {
 });
 
 describe("Tab-uri ca legături (vederi ale unei pagini)", () => {
-  it("activ: text principal și linie de 2 px; celelalte: text secundar; aceleași clase ca Tabs", () => {
+  it("activ: plin, în culoarea principală; celelalte: pe suprafața cardului, cu text secundar; colțurile butoanelor", () => {
     const active = tabClass(true);
-    expect(active).toContain("border-ink");
+    expect(active).toContain("bg-action");
     expect(active).toContain("font-medium");
-    expect(active).toContain("text-ink");
-    expect(active).toContain("border-b-2");
+    expect(active).toContain("text-action-fg");
+    expect(active).toContain("rounded-button");
     const inactive = tabClass(false);
-    expect(inactive).toContain("border-transparent");
+    expect(inactive).toContain("bg-surface-subtle");
     expect(inactive).toContain("text-ink-secondary");
-    expect(inactive).not.toContain("border-ink");
-    expect(TAB_LIST_CLASS).toContain("border-line-subtle");
+    expect(inactive).not.toContain("bg-action");
+    expect(inactive).toContain("rounded-button");
+    expect(TAB_LIST_CLASS).toContain("flex-wrap");
   });
 
   it("țintă de 44 px pe telefon (înălțimea controlului) și focus vizibil", () => {
@@ -901,11 +906,11 @@ describe("Pagination (docs/17 §3)", () => {
     expect(html(h(Pagination, { ...props, page: 2, pageCount: 5 }))).toContain("Pagina 2 din 5");
   });
 
-  it("butoane de 32 px cu rază mică de la md; 44 px pe telefon", () => {
+  it("butoane de 32 px cu colțurile butoanelor de la md; 44 px pe telefon", () => {
     const out = html(h(Pagination, { ...props, page: 2, pageCount: 5 }));
     expect(out).toContain("md:size-8");
     expect(out).toContain("size-11");
-    expect(out).toContain("rounded-sm");
+    expect(out).toContain("rounded-button");
   });
 
   it("legăturile se pot desena cu componenta aplicației (renderLink), cu aceleași clase și atribute", () => {
@@ -931,7 +936,7 @@ describe("KpiCard (card de indicator)", () => {
     ] as const) {
       const out = kpiCardVariants({ tone });
       expect(out).toContain(token);
-      expect(out).toContain("rounded-lg");
+      expect(out).toContain("rounded-card");
       expect(out).toContain("text-ink");
       expect(out).not.toMatch(/border|shadow/);
     }
@@ -985,10 +990,10 @@ describe("KpiCard (card de indicator)", () => {
 });
 
 describe("etichetă de filtru eliminabilă", () => {
-  it("pastilă neutră de 12 px cu focus vizibil și țintă de cel puțin 32 px", () => {
-    expect(filterChipClass).toContain("rounded-full");
-    expect(filterChipClass).toContain("bg-tone-neutral-bg");
-    expect(filterChipClass).toContain("text-tone-neutral-fg");
+  it("nuanță din culoarea principală, 12 px, focus vizibil și țintă de cel puțin 32 px", () => {
+    expect(filterChipClass).toContain("rounded-button");
+    expect(filterChipClass).toContain("bg-surface-tint");
+    expect(filterChipClass).toContain("text-ink");
     expect(filterChipClass).toContain("text-label");
     expect(filterChipClass).toContain("min-h-8");
     expect(filterChipClass).toContain("focus-visible:ring-brand");

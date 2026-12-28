@@ -100,7 +100,7 @@ test.describe("sistemul de design al adminului", () => {
     expect(external).toEqual([]);
   });
 
-  test("tokenii: butonul principal e neutru, fundalul alb, câmpul are 14 px și 36 px pe desktop", async ({
+  test("tokenii: butonul principal ia culoarea magazinului, fundalul e al lui, câmpul are 14 px și 36 px pe desktop", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -115,8 +115,9 @@ test.describe("sistemul de design al adminului", () => {
     const primary = page
       .locator('[data-gallery="buttons"]')
       .getByRole("button", { name: "Salvează", exact: true });
+    // principala aspectului implicit (#0b5cad), nu o culoare neutră a adminului
     expect(await primary.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
-      "rgb(48, 50, 54)",
+      "rgb(11, 92, 173)",
     );
     expect((await primary.boundingBox())?.height).toBe(36);
     const input = page.getByLabel("Denumire produs");
@@ -124,7 +125,7 @@ test.describe("sistemul de design al adminului", () => {
     expect(await input.evaluate((el) => getComputedStyle(el).fontSize)).toBe("14px");
     // bordura câmpului: 3:1 (--border-input)
     expect(await input.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe(
-      "rgb(138, 138, 138)",
+      "rgb(139, 142, 144)",
     );
   });
 
@@ -160,7 +161,7 @@ test.describe("sistemul de design al adminului", () => {
       page.getByRole("heading", { level: 1, name: "Galerie de componente" }),
     ).toBeVisible();
     expect(await surface(page).evaluate((el) => getComputedStyle(el).color)).toBe(
-      "rgb(26, 26, 26)",
+      "rgb(18, 23, 28)",
     );
 
     await page.getByRole("button", { name: "Meniul utilizatorului" }).click();
@@ -168,18 +169,18 @@ test.describe("sistemul de design al adminului", () => {
     await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
     await expect
       .poll(() => surface(page).evaluate((el) => getComputedStyle(el).backgroundColor))
-      .toBe("rgb(18, 19, 21)");
+      .toBe("rgb(13, 18, 23)");
     expect(await surface(page).evaluate((el) => getComputedStyle(el).color)).toBe(
-      "rgb(242, 242, 243)",
+      "rgb(241, 245, 248)",
     );
-    // butonul principal se inversează (deschis pe fundal închis)
+    // butonul principal ia principala temei închise a magazinului
     const primary = page
       .locator('[data-gallery="buttons"]')
       .getByRole("button", { name: "Salvează", exact: true });
     // butonul are tranziție de culoare (150 ms): se așteaptă valoarea finală
     await expect
       .poll(() => primary.evaluate((el) => getComputedStyle(el).backgroundColor))
-      .toBe("rgb(236, 236, 238)");
+      .toBe("rgb(90, 169, 242)");
 
     // panoul meniului rămâne deschis după alegere: «Luminos» e deja la îndemână
     await page.getByRole("button", { name: "Luminos" }).click();
@@ -193,7 +194,7 @@ test.describe("sistemul de design al adminului", () => {
     await login(page, account, GALLERY);
     await expect
       .poll(() => surface(page).evaluate((el) => getComputedStyle(el).backgroundColor))
-      .toBe("rgb(18, 19, 21)");
+      .toBe("rgb(13, 18, 23)");
     await page.emulateMedia({ colorScheme: "light" });
     await expect
       .poll(() => surface(page).evaluate((el) => getComputedStyle(el).backgroundColor))
@@ -247,14 +248,17 @@ test.describe("sistemul de design al adminului", () => {
     expect(await cssVar(page, "--motion")).toMatch(/^(150ms|0?.15s)$/);
   });
 
-  test("dialogul: se deschide, Esc îl închide, rază 12 px și umbră de token", async ({ page }) => {
+  test("dialogul: se deschide, Esc îl închide, rază de panou și umbră de token", async ({
+    page,
+  }) => {
     await login(page, account, GALLERY);
     const trigger = page.getByRole("button", { name: "Deschide dialogul" });
     await trigger.click();
     const dialog = page.getByRole("dialog", { name: "Ștergi produsul?" });
     await expect(dialog).toBeVisible();
     const panel = dialog.locator("div").first();
-    expect(await panel.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("12px");
+    // colțurile panourilor: ale cardurilor magazinului, cel mult 16 px
+    expect(await panel.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("16px");
     expect(await panel.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe("none");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
@@ -276,7 +280,8 @@ test.describe("sistemul de design al adminului", () => {
     const box = await current.boundingBox();
     expect(box?.width).toBe(32);
     expect(box?.height).toBe(32);
-    expect(await current.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("6px");
+    // pagina curentă are forma butoanelor magazinului (pastilă, la aspectul implicit)
+    expect(await current.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("9999px");
     // numerele cu «…» între ele; pagina 12 e ultima
     await expect(nav.getByRole("link", { name: "Pagina 12" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Pagina anterioară" })).toBeVisible();
@@ -305,17 +310,18 @@ test.describe("sistemul de design al adminului", () => {
     const active = tabs.getByRole("link", { name: "Toate variantele" });
     const inactive = tabs.getByRole("link", { name: /^Stoc mic/ });
     await expect(active).toHaveAttribute("aria-current", "page");
-    expect(await active.evaluate((el) => getComputedStyle(el).borderBottomWidth)).toBe("2px");
-    expect(await inactive.evaluate((el) => getComputedStyle(el).borderBottomColor)).toBe(
-      "rgba(0, 0, 0, 0)",
+    // tabul activ e plin, în culoarea principală; celelalte stau pe suprafața cardului
+    expect(await active.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+      "rgb(11, 92, 173)",
     );
-    expect(await active.evaluate((el) => getComputedStyle(el).borderBottomColor)).not.toBe(
-      "rgba(0, 0, 0, 0)",
+    expect(await inactive.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+      "rgb(244, 246, 248)",
     );
 
     const kpi = page.locator('[data-gallery="kpi"]');
     const card = kpi.locator("div", { hasText: "Comenzi noi" }).last();
-    expect(await card.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("12px");
+    // colțurile cardurilor din aspectul implicit al magazinului
+    expect(await card.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("24px");
     expect(await card.evaluate((el) => getComputedStyle(el).boxShadow)).toBe("none");
     expect(await card.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
     const figure = card.locator("[data-value]");
@@ -378,12 +384,12 @@ test.describe("sistemul de design al adminului", () => {
     await expect(page.locator("html")).toHaveAttribute("data-admin-sidebar", "collapsed");
     await expect.poll(async () => (await aside.boundingBox())?.width).toBe(64);
     // etichetele sunt doar ascunse vizual: legătura rămâne găsită după nume
-    await expect(sidebarNav(page).getByRole("link", { name: "Panou", exact: true })).toHaveCount(1);
+    await expect(sidebarNav(page).getByRole("link", { name: "Acasă", exact: true })).toHaveCount(1);
     expect(
       await sidebarNav(page)
-        .getByRole("link", { name: "Panou", exact: true })
+        .getByRole("link", { name: "Acasă", exact: true })
         .getAttribute("title"),
-    ).toBe("Panou");
+    ).toBe("Acasă");
 
     // starea e pusă de scriptul din layout înainte de primul paint: după reîncărcare bara e pliată de la început
     await page.reload();
@@ -392,11 +398,11 @@ test.describe("sistemul de design al adminului", () => {
     await expect(page.getByRole("button", { name: "Extinde meniul" })).toBeVisible();
 
     // un grup pliat desface bara la primul click
-    await sidebarNav(page).getByRole("button", { name: "Catalog", exact: true }).click();
+    await sidebarNav(page).getByRole("button", { name: "Produse", exact: true }).click();
     await expect(page.locator("html")).not.toHaveAttribute("data-admin-sidebar", "collapsed");
     await expect.poll(async () => (await aside.boundingBox())?.width).toBe(240);
     await expect(
-      sidebarNav(page).getByRole("button", { name: "Catalog", exact: true }),
+      sidebarNav(page).getByRole("button", { name: "Produse", exact: true }),
     ).toHaveAttribute("aria-expanded", "true");
   });
 
@@ -417,7 +423,7 @@ test.describe("sistemul de design al adminului", () => {
     await expect(page.locator("html")).toHaveAttribute("data-admin-sidebar", "collapsed");
   });
 
-  test("sigla: fără logoUrl apare inițiala numelui magazinului pe fundal neutru; numele stă lângă ea", async ({
+  test("sigla: fără logoUrl apare inițiala numelui magazinului pe culoarea lui; numele stă lângă ea", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -425,9 +431,9 @@ test.describe("sistemul de design al adminului", () => {
     const initial = page.locator("[data-store-initial]");
     await expect(initial).toBeVisible();
     expect(await initial.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
-      "rgb(48, 50, 54)",
+      "rgb(11, 92, 173)",
     );
-    expect(await initial.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("12px");
+    expect(await initial.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("16px");
     expect((await initial.boundingBox())?.width).toBe(32);
     const name = await page.locator("#admin-sidebar [data-sidebar-label]").first().innerText();
     expect((await initial.innerText()).toLowerCase()).toBe(

@@ -1,22 +1,20 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
 import {
   InstallClosedError,
   PRESETS,
   PRESET_KEYS,
-  adminBrandStyle,
   configFromPreset,
   hasDemoData,
   loadMinPasswordLength,
-  resolveAdminBrand,
   type InstallWizard,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { AdminSurface } from "@/components/admin/admin-surface";
 import { InstallWizardUi } from "@/components/install/install-wizard";
 import type { InstallData } from "@/components/install/types";
+import { defaultAdminStyle, getAdminStyle } from "@/lib/admin-theme";
 import { loadSmtpState } from "@/lib/email-admin";
 import { MIGRATE_COMMAND, getInstallWizard } from "@/lib/install";
 import { INSTALL_COOKIE } from "@/lib/install-handler";
@@ -162,13 +160,10 @@ export default async function InstallPage() {
     throw error;
   });
   const data = view.stage === "steps" ? await loadData(wizard, token, view.database) : null;
-  const colors = await getBranding()
-    .getConfig()
-    .then((config) => config.colors)
-    .catch(() => configFromPreset("minimal").colors);
+  const themeStyle = await getAdminStyle().catch(() => defaultAdminStyle());
 
   return (
-    <AdminSurface brandStyle={adminBrandStyle(resolveAdminBrand(colors)) as CSSProperties}>
+    <AdminSurface themeStyle={themeStyle}>
       <InstallWizardUi view={view} data={data} />
     </AdminSurface>
   );

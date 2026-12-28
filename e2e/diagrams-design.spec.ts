@@ -141,6 +141,9 @@ async function primaryControls(page: Page, root?: Locator): Promise<string[]> {
       const box = el.getBoundingClientRect();
       if (box.width === 0 || box.height === 0) continue;
       if (getComputedStyle(el).backgroundColor !== primary) continue;
+      // elementul curent din meniu sau din taburi arată starea, nu e o acțiune
+      if (el.matches('[aria-current="page"], [aria-current="true"], [aria-selected="true"]'))
+        continue;
       found.push((el.getAttribute("aria-label") ?? el.textContent ?? "").trim());
     }
     return found;

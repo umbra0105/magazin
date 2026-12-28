@@ -143,14 +143,34 @@ export function configFromPreset(key: PresetKey): BrandingConfig {
   };
 }
 
+/** Negrul și albul derivării culorilor din admin (`admin-theme.ts`): hex-urile sunt permise doar aici și în fișierul de tokeni. */
+export const ADMIN_POLES = { black: "#000000", white: "#ffffff" } as const;
+
 /**
- * Oglinda valorilor din `packages/ui/src/styles/admin-tokens.css` de care are nevoie garda de contrast a brandului din admin
- * (`admin-brand.ts`): fundalul paginii pe fiecare temă (textul de pe brand, `--on-brand`, are aceeași culoare). Stau aici pentru că hex-urile sunt permise doar
- * în fișierul de tokeni și în acest fișier; `admin-brand.test.ts` citește fișierul de tokeni și pică dacă valorile diverg.
+ * Culorile de stare ale adminului (docs/17 §2.2): fixe, nu urmează magazinul. Aceleași valori ca în
+ * `packages/ui/src/styles/admin-tokens.css`; `admin-theme.test.ts` citește fișierul și pică dacă diverg.
  */
-export const ADMIN_BRAND_REFERENCE = {
-  light: { page: "#ffffff" },
-  dark: { page: "#121315" },
+export const ADMIN_STATUS_TONES = {
+  light: {
+    info: { bg: "#eff3ff", fg: "#2a4fa8" },
+    success: { bg: "#e8f7ee", fg: "#1b6b43" },
+    warning: { bg: "#fff3e0", fg: "#8a5300" },
+    problem: { bg: "#fdecec", fg: "#a62b2b" },
+  },
+  dark: {
+    info: { bg: "#1c2742", fg: "#afc6ff" },
+    success: { bg: "#12301f", fg: "#8ee0b0" },
+    warning: { bg: "#3a2a0f", fg: "#f2c070" },
+    problem: { bg: "#3b1717", fg: "#ffa3a3" },
+  },
+} as const;
+
+/**
+ * Colțurile unei teme de aspect, pentru admin: la «Piatră și apă» aceeași rază peste tot, cea din foaia temei
+ * (`apps/web/src/themes/stone-water/theme.css`, `--th-radius`; un test le compară).
+ */
+export const THEME_SHAPES = {
+  "stone-water": { button: "2px", card: "2px", field: "2px", search: "2px" },
 } as const;
 
 /** Culorile, literele și colțurile cu care pornește fiecare temă în afară de cea implicită. */

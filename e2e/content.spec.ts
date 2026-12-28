@@ -158,14 +158,14 @@ test.afterAll(async ({ baseURL }) => {
   await removeE2eRole(READ_ROLE);
 });
 
-test("fără drept de conținut (Manager), ecranele sunt refuzate; din «Conținut» are doar mesajele de contact", async ({
+test("fără drept de conținut (Manager), ecranele sunt refuzate; din conținut are doar mesajele de contact (la «Clienți»)", async ({
   page,
 }) => {
   await login(page, manager, "/admin/continut");
-  // «Conținut» îl duce direct la mesaje (drept propriu, `contact.read`)
+  // adresa de conținut îl duce direct la mesaje (drept propriu, `contact.read`)
   await expect(page).toHaveURL(/\/admin\/continut\/mesaje$/);
   const sidebar = page.getByRole("navigation", { name: "Navigare principală" });
-  await expect(sidebar.getByRole("button", { name: "Catalog" })).toBeVisible();
+  await expect(sidebar.getByRole("button", { name: "Produse", exact: true })).toBeVisible();
   await expect(sidebar.getByRole("link", { name: "Mesaje de contact" })).toBeVisible();
   for (const name of ["Pagini", "Meniuri", "Blocuri salvate", "Bannere"]) {
     await expect(sidebar.getByRole("link", { name, exact: true })).toHaveCount(0);

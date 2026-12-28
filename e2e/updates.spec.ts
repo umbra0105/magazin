@@ -8,7 +8,7 @@ import {
 import { createAccount, login, type Account } from "./support/card-flow";
 
 /**
- * Actualizările (Faza 19), pe build de producție: grupul «Sistem» are un singur ecran, «Actualizări», doar pentru Owner
+ * Actualizările (Faza 19), pe build de producție: «Actualizări» stă la «Setări», doar pentru Owner
  * (permisiunea de securitate); un Admin nu vede grupul și nu intră. Ecranul arată versiunea, jurnalul de modificări, istoricul
  * și integritatea fișierelor (doar avertisment) și încape pe un telefon. Singura scriere: rezultatul memorat al verificării
  * de integritate (`system.integrity`), pe care testul îl readuce la starea de dinainte.
@@ -36,31 +36,29 @@ test.afterAll(async () => {
 const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
-test("Owner vede grupul «Sistem» cu un singur ecran, «Actualizări»; un Admin nu îl vede și nu intră", async ({
-  page,
-}) => {
+test("Owner vede «Actualizări» la «Setări»; un Admin nu îl vede și nu intră", async ({ page }) => {
   await login(page, owner, "/admin");
   const nav = page.getByRole("navigation", { name: "Navigare principală" });
-  const group = nav.getByRole("button", { name: "Sistem" });
-  await expect(group).toBeVisible();
-  await group.click();
+  await page.waitForLoadState("networkidle");
+  await nav.getByRole("button", { name: "Setări", exact: true }).click();
   await expect(nav.getByRole("link", { name: "Actualizări" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Extensii" })).toHaveCount(0);
 
   const second = await page.context().browser()!.newContext();
   const other = await second.newPage();
   await login(other, admin, "/admin");
-  await expect(
-    other
-      .getByRole("navigation", { name: "Navigare principală" })
-      .getByRole("button", { name: "Sistem" }),
-  ).toHaveCount(0);
+  const otherNav = other.getByRole("navigation", { name: "Navigare principală" });
+  await other.waitForLoadState("networkidle");
+  await otherNav.getByRole("button", { name: "Setări", exact: true }).click();
+  // grupul e deschis (are alte ecrane), dar fără «Actualizări»
+  await expect(otherNav.locator('a[href="/admin/setari/cos"]')).toBeVisible();
+  await expect(otherNav.getByRole("link", { name: "Actualizări" })).toHaveCount(0);
   await other.goto("/admin/sistem/actualizari");
   await expect(other.getByRole("heading", { level: 1, name: "Actualizări" })).toHaveCount(0);
   await second.close();
 });
 
-test("«Sistem» → «Actualizări»: versiunea, jurnalul, istoricul gol și integritatea (doar avertisment)", async ({
+test("«Setări» → «Actualizări»: versiunea, jurnalul, istoricul gol și integritatea (doar avertisment)", async ({
   page,
 }) => {
   await login(page, owner, "/admin/sistem/actualizari");

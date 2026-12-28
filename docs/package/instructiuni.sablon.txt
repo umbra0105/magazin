@@ -31,7 +31,7 @@ CUM ARATĂ
 - Din administrare alegi aspectul: unul din trei modele de pornire (fiecare cu forma lui de butoane), apoi
   culorile, fonturile (Inter, Manrope, Montserrat, Open Sans, Lora, Playfair Display), rotunjirea colțurilor, sigla,
   antetul, subsolul, o bară de anunț și, dacă vrei, o temă închisă pentru vizitatorii care o folosesc.
-- Două teme de aspect, alese din Setări > Aspect: cea de bază și «Piatră și apă» (pentru firme care vând servicii
+- Două teme de aspect, alese din Magazinul meu > Aspect și temă: cea de bază și «Piatră și apă» (pentru firme care vând servicii
   și au un magazin alături). Schimbarea temei nu modifică și nu șterge conținutul.
 - Paginile, inclusiv prima pagină, se construiesc din blocuri reutilizabile, pornind de la șabloane.
 - Se potrivește pe telefon și pe calculator. Ecranele principale au fost verificate cu un instrument automat de
@@ -364,18 +364,18 @@ Paginile legale rămân nepublicate până le verifică un avocat.
 
 FUNCȚIILE OPȚIONALE sunt oprite la instalare. Le pornești din administrare, la Setări > Funcții, una câte una.
 Fiecare spune acolo ce apare în magazin, ce mai ai de configurat și unde. Pornește doar ce folosești:
-  - blog, întrebări frecvente și lucrări: adaugă apoi legătura spre ele la Conținut > Meniuri;
+  - blog, întrebări frecvente și lucrări: adaugă apoi legătura spre ele la Magazinul meu > Meniuri;
   - recenzii, newsletter, coș abandonat și vouchere cadou: au nevoie de emailul configurat (capitolul 12);
   - puncte de loialitate și vouchere cadou: alege întâi, cu contabilul, tratamentul TVA;
   - feed Google Merchant și Analytics: au nevoie de conturile tale Google.
 Oprirea nu șterge nimic. Voucherele și punctele nu se pot opri cât clienții au sold sau comenzi în curs.
 
-TEMA «PIATRĂ ȘI APĂ» (dacă o vrei). În administrare, la Setări > Aspect:
+TEMA «PIATRĂ ȘI APĂ» (dacă o vrei). În administrare, la Magazinul meu > Aspect și temă:
   1. la «Tema» alegi «Piatră și apă» și apeși «Salvează aspectul»;
   2. dacă ai primit un fișier cu conținut pregătit (.zip): pornești întâi funcția «Lucrări», apoi la «Încarcă un pachet
      de conținut» alegi fișierul, «Verifică pachetul», citești ce se va întâmpla și «Încarcă pachetul»;
-  3. paginile și lucrările intră ca ciorne: le citești, le corectezi și le publici una câte una (Conținut > Pagini și
-     Conținut > Lucrări). Ce e deja publicat nu se suprascrie.
+  3. paginile și lucrările intră ca ciorne: le citești, le corectezi și le publici una câte una (Magazinul meu > Pagini și
+     Magazinul meu > Lucrări). Ce e deja publicat nu se suprascrie.
 Telefonul, emailul și datele firmei din antet și subsol vin din Setări > Firma, nu din fișier.
 
 

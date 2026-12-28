@@ -111,7 +111,7 @@ export const installRo = {
     uploaded: "Încărcată.",
     uploadFailed: "Fișierul nu a putut fi încărcat. Folosește o imagine sub 5 MB.",
     preview: "Previzualizare",
-    contrast: "Unele culori au contrast slab; se pot schimba din Setări → Aspect.",
+    contrast: "Unele culori au contrast slab; se pot schimba din Magazinul meu → Aspect și temă.",
   },
   email: {
     description:

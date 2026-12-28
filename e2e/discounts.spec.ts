@@ -359,7 +359,7 @@ test("generatorul face 5 coduri, iar lista se descarcă în CSV pentru Excel", a
 
 test("un cont fără drept pe reduceri nu ajunge la ecrane și nici la fișier", async ({ page }) => {
   await login(page, warehouse, "/admin");
-  await expect(page.getByRole("button", { name: "Marketing" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Promovare" })).toHaveCount(0);
   for (const path of ["/admin/marketing/reduceri", "/admin/marketing/reduceri/nou"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/admin\/acces-interzis/);

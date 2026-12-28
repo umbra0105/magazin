@@ -43,7 +43,7 @@ export interface PaginationProps {
 }
 
 const ITEM =
-  "inline-flex size-11 items-center justify-center rounded-sm border text-body tabular-nums md:size-8 md:text-compact";
+  "inline-flex size-11 items-center justify-center rounded-button border text-body tabular-nums md:size-8 md:text-compact";
 const ITEM_LINK =
   "border-transparent text-ink transition-colors duration-(--motion) hover:bg-surface-hover " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";

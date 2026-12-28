@@ -114,7 +114,12 @@ test("domeniile permise pentru poze se editează aici: cel greșit e numit, cele
 test("Admin, fără permisiunea nouă: nu vede intrarea și nu deschide ecranul", async ({ page }) => {
   await login(page, admin, "/admin");
   await page.goto("/admin/setari/aspect");
-  await expect(settingsGroup(page).getByRole("link", { name: "Aspect" })).toBeVisible();
+  await expect(
+    page.locator('[data-nav-group="content"]').getByRole("link", { name: "Aspect și temă" }),
+  ).toBeVisible();
+  // pe un ecran de setări grupul e deschis: se văd celelalte ecrane, nu și «Securitate»
+  await page.goto("/admin/setari/cos");
+  await expect(settingsGroup(page).locator('a[href="/admin/setari/cos"]')).toBeVisible();
   await expect(settingsGroup(page).getByRole("link", { name: "Securitate" })).toHaveCount(0);
   await page.goto(PATH);
   await expect(page).toHaveURL(/\/admin\/acces-interzis$/);

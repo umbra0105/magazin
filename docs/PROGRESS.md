@@ -1,5 +1,15 @@
 # Jurnal de progres
 
+## 2026-12-28 · Sesiunea 85 · Mini-faza `admin-temelie` (mod A, ramura `faza-admin-temelie`)
+
+**Deciziile utilizatorului (2026-12-28):** designul nou al adminului după machetele din `local-data/admin-design/C-complet/` (telefon: `C-telefon/`), în trei faze; aceasta e temelia. Culorile și colțurile adminului vin din magazin (schimbă regula veche din `docs/17` §2.4); meniul are 9 intrări; căutarea din bara de sus caută doar ecrane; «Am verificat, continuă» și «CI e verde» date dinainte.
+
+**Făcut:** derivarea culorilor și a colțurilor din tema activă, cu gardă de contrast; meniul nou, «Caută un ecran» (Ctrl K), contoarele, bara de jos și cadrul de telefon; toate ecranele trecute în revistă cu capturi în ambele teme (`local-data/admin-temelie/inainte/` și `dupa/`); `docs/17`, `CLAUDE.md`, `VERIFICARI.md`, instrucțiunile pachetului; versiunea 0.3.0, fără migrări.
+
+**Teste adaptate la designul nou (fără slăbire):** culorile și colțurile așteptate sunt cele ale aspectului implicit, tabul activ e plin (nu subliniat), bara de salvare stă deasupra barei de jos sub 1024 px, iar verificarea «o singură acțiune principală» ignoră elementele care arată starea (`aria-current`, `aria-selected`). Garda veche a accentului (`admin-brand`) a fost înlocuită cu derivarea, după decizia 4.
+
+**De unde reiau:** fazele 2 (`admin-panou-comenzi`) și 3 (`admin-ecrane`), la cererea utilizatorului.
+
 ## 2026-12-28 · Sesiunea 84 · Mini-faza `tema-piatra-apa` (mod A, ramura `faza-tema-piatra-apa`)
 
 **Deciziile utilizatorului (2026-12-27):** tema aprobată din `local-data/teme/p4` devine temă de aspect aleasă din «Setări» → «Aspect»; tema actuală rămâne implicită; tot ce se vede vine din date; un singur editor pentru toate temele (faza 3); conținutul piscine360 se încarcă dintr-un fișier, ca ciorne; «Am verificat, continuă» și «CI e verde» date dinainte.
@@ -14,7 +24,13 @@
 
 **Unde nu seamănă cu macheta:** telefonul, emailul și firma vin din «Setări» → «Firma»; antetul are și căutare, cont, «Contact» și butonul de pauză; formularul de contact e cel existent (cu «Subiect»), iar «Ce ne ajută să știm» stă sub el, nu lângă el; produsul păstrează taburile, iar categoria filtrele și sortarea; paginile legale sunt separate; lucrările nu au textul «lucrare de prezentare».
 
+**Verificări:** prima `verify:full` a picat în două locuri din vina codului, reparate fără să ating testele: un atribut nou în HTML-ul temei de bază (paritatea paginii de start) și două butoane cu același nume în blocul «hero» (specul de conținut). A doua: 6973 unitare, 4876 integrare pe fiecare bază, 865 E2E, toate trecute.
+
+**Îmbinare:** PR #97 prin poartă, commit `b37f60a5`, CI verde pe `main`; etichetele `pre-faza-tema-piatra-apa` și `faza-tema-piatra-apa-completa`. Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (0.2.0, sumele 16/16).
+
 **Rămâne pentru faza 3:** editorul direct pe site, peste aceleași câmpuri pe care le declară blocurile.
+
+**De unde reiau:** pregătirea fazei 3 (editorul pe site), la cererea utilizatorului. Acest commit de documentație e doar pe `main` local; se publică odată cu faza următoare.
 
 ## 2026-12-27 · Sesiunea 83 · Mini-faza `lucrari` (mod A, ramura `faza-lucrari`)
 

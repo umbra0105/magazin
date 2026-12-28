@@ -408,6 +408,55 @@ describe("contoarele din meniu", () => {
     });
   });
 
+  it("retururi noi, mesaje necitite și recenzii de moderat: exact rândurile în starea aceea", async () => {
+    await harness(async (h) => {
+      const before = await adminCounters(h.tx, NOW);
+      const message = (status: string) =>
+        h.tx.contactMessage.create({
+          data: {
+            name: "Test",
+            email: "test@exemplu.test",
+            message: "Mesaj de probă",
+            consentAt: NOW,
+            consentTextVersion: "1",
+            status,
+          },
+        });
+      await message("new");
+      await message("new");
+      await message("read");
+      await message("spam");
+
+      const orderId = await placeCodOrder(h);
+      const customer = await h.tx.user.create({
+        data: { id: randomUUID(), email: `contor-${orderId}@exemplu.test`, name: "Test" },
+      });
+      await h.tx.returnRequest.create({
+        data: { orderId, userId: customer.id, clientKey: `contor-${orderId}` },
+      });
+      const product = await h.tx.product.findFirstOrThrow({ select: { id: true } });
+      await h.tx.review.create({
+        data: {
+          productId: product.id,
+          customerId: customer.id,
+          rating: 4,
+          body: "Recenzie de probă",
+          displayName: "Test T.",
+        },
+      });
+
+      const after = await adminCounters(h.tx, NOW);
+      expect(after.contactNew).toBe(before.contactNew + 2);
+      expect(after.returnsRequested).toBe(before.returnsRequested + 1);
+      expect(after.reviewsPending).toBe(before.reviewsPending + 1);
+      expect(after.contactNew).toBe(await h.tx.contactMessage.count({ where: { status: "new" } }));
+      expect(after.returnsRequested).toBe(
+        await h.tx.returnRequest.count({ where: { status: "requested" } }),
+      );
+      expect(after.reviewsPending).toBe(await h.tx.review.count({ where: { status: "pending" } }));
+    });
+  });
+
   it("fără nimic de arătat, contoarele sunt 0 (nu apar elemente moarte)", async () => {
     await harness(async (h) => {
       await enqueueDispatches(h.tx, []);

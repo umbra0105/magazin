@@ -1,7 +1,18 @@
 # Jurnal de modificări
 
-Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Sistem» → «Actualizări» o citește de aici.
+Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Setări» → «Actualizări» o citește de aici.
 Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găsești la secțiunea versiunii.
+
+## [0.3.0] - 2026-12-28
+
+### Administrarea arată altfel
+
+- Culorile și colțurile din administrare vin din tema magazinului și se schimbă când salvezi în «Aspect».
+- Meniu nou, cu 9 intrări: Acasă, Comenzi, Bani, Produse, Clienți, Promovare, Magazinul meu, Rapoarte, Setări. Nicio funcție nu dispare, adresele paginilor rămân aceleași, iar fiecare vede doar ce are voie.
+- «Caută un ecran» în bara de sus (Ctrl K).
+- Pe telefon: bară jos (Acasă, Comenzi, Produse, Clienți, Meniu).
+- Unde sunt acum: «Aspect» la «Magazinul meu» → «Aspect și temă», «Media» la «Magazinul meu» → «Imagini și fișiere», «Sistem» și «Jurnal de audit» la «Setări».
+- Fără migrări: actualizarea nu schimbă datele.
 
 ## [0.2.0] - 2026-12-28
 

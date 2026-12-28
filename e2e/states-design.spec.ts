@@ -82,6 +82,9 @@ async function primaryControls(page: Page): Promise<string[]> {
       const box = el.getBoundingClientRect();
       if (box.width === 0 || box.height === 0) continue;
       if (getComputedStyle(el).backgroundColor !== primary) continue;
+      // elementul curent din meniu sau din taburi arată starea, nu e o acțiune
+      if (el.matches('[aria-current="page"], [aria-current="true"], [aria-selected="true"]'))
+        continue;
       found.push((el.getAttribute("aria-label") ?? el.textContent ?? "").trim());
     }
     return found;
@@ -199,7 +202,7 @@ test.describe("404, eroare, încărcare", () => {
     const response = await page.goto("/admin/pagina-care-nu-exista");
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Pagina nu a fost găsită" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Panou", exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Acasă", exact: true }).first()).toBeVisible();
     expect(await primaryControls(page)).toEqual(["Înapoi la panou"]);
     // firimitura nu arată slug-ul brut al adresei, ci o etichetă fixă
     const crumb = page
@@ -219,7 +222,7 @@ test.describe("404, eroare, încărcare", () => {
     await page.goto("/admin/e2e-harness/eroare?arunca=1");
     await expect(page.getByRole("heading", { name: "Ceva nu a mers bine" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Reîncearcă" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Panou", exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Acasă", exact: true }).first()).toBeVisible();
     expect(await primaryControls(page)).toEqual(["Reîncearcă"]);
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await pageOverflow(page)).toBeLessThanOrEqual(0);

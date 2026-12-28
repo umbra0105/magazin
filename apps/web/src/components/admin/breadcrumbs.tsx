@@ -1,17 +1,27 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { cn } from "@ecom/ui";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { detailCrumbLabel, legalCrumbLabel } from "@/lib/admin-crumbs";
-import { breadcrumbsFor } from "@/lib/admin-nav";
+import { ADMIN_NAV, breadcrumbsFor } from "@/lib/admin-nav";
 import { getMessages } from "@/messages";
 import { useCrumbLabels } from "./crumb-labels";
 
 const m = getMessages().admin;
 
+const MENU_SCREENS = new Set(
+  ADMIN_NAV.flatMap((entry) => [entry.href, ...(entry.children ?? []).map((item) => item.href)]),
+);
+
 /** Calculată în browser din `usePathname()`: layout-ul nu se re-randează la navigarea între pagini. */
-export function Breadcrumbs() {
+export function Breadcrumbs({
+  sections,
+}: {
+  /** Intrările vizibile: miga de grup duce la primul ecran permis. */
+  sections: readonly { id: string; href: string }[];
+}) {
   const pathname = usePathname();
   const labels = useCrumbLabels();
   const crumbs = breadcrumbsFor(
@@ -115,20 +125,39 @@ export function Breadcrumbs() {
       return raw === "nou" ? m.products.editor.createTitle : m.products.editor.breadcrumbEdit;
     },
     getMessages().states.notFound.crumb,
+    (id) => sections.find((section) => section.id === id)?.href,
   );
   if (crumbs.length === 0) return null;
+  // pe telefon (sub `md`) titlul stă imediat sub bara de sus: ecranele din meniu n-au firimituri (secțiunea se vede în bara de
+  // jos), iar paginile de detaliu păstrează doar legătura «înapoi» spre părinte
+  const parent = crumbs.length > 2 && !MENU_SCREENS.has(pathname) ? crumbs.length - 2 : -1;
   return (
-    <nav aria-label={m.breadcrumbLabel} className="min-w-0">
+    <nav
+      aria-label={m.breadcrumbLabel}
+      className={cn("min-w-0 px-4 pt-3 lg:px-6", parent < 0 && "max-md:hidden")}
+    >
       <ol className="flex min-w-0 items-center gap-1 text-body">
         {crumbs.map((crumb, index) => (
-          <li key={`${index}-${crumb.label}`} className="flex min-w-0 items-center gap-1">
+          <li
+            key={`${index}-${crumb.label}`}
+            className={cn("flex min-w-0 items-center gap-1", index !== parent && "max-md:hidden")}
+          >
             {index > 0 ? (
-              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink-secondary" />
+              <ChevronRight
+                aria-hidden="true"
+                className="size-4 shrink-0 text-ink-secondary max-md:hidden"
+              />
+            ) : null}
+            {index === parent ? (
+              <ChevronLeft
+                aria-hidden="true"
+                className="size-4 shrink-0 text-ink-secondary md:hidden"
+              />
             ) : null}
             {crumb.href ? (
               <Link
                 href={crumb.href}
-                className="truncate rounded text-ink-secondary transition-colors duration-(--motion) hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="truncate rounded text-ink-secondary transition-colors duration-(--motion) hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand max-md:inline-flex max-md:min-h-11 max-md:items-center"
               >
                 {crumb.label}
               </Link>

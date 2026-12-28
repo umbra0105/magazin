@@ -328,7 +328,7 @@ export function CategoryManager({ rows, capabilities, maxDepth, thumbs, editId }
           onDragOver={(e) => e.preventDefault()}
           onDrop={onRootDrop}
           data-category-root-drop
-          className="rounded-md border border-dashed border-brand p-3 text-center text-body text-brand"
+          className="rounded-md border border-dashed border-brand p-3 text-center text-body text-link"
         >
           {m.rootDrop}
         </div>

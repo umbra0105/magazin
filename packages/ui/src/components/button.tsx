@@ -3,20 +3,22 @@ import type { ButtonHTMLAttributes, Ref } from "react";
 import { cn } from "../lib/cn";
 
 /**
- * Butoanele din docs/17 §3: principal (`default`, neutru: nu urmează culoarea magazinului), secundar (`outline`), terț
+ * Butoanele din docs/17 §3: principal (`default`, în culoarea principală a magazinului), secundar (`outline`), terț
  * (`ghost`), pericol (`destructive`: ca secundarul, cu text în tonul Problemă). Doar nume semantice de tokeni; înălțimea vine
  * din `--control-h` (44 px pe telefon, 36 px de la `md` în sus în admin), textul din `--button-text` (14 px în admin, la toate
- * lățimile: doar câmpurile de formular au 16 px pe telefon; 16 px pe paginile publice) sau `text-body` la mărimea compactă, iar inelul
+ * lățimile: doar câmpurile de formular au 16 px pe telefon; 16 px pe paginile publice), colțurile din `--radius-button`,
+ * conturul principalului din `--action-edge` (vizibil și când culoarea lui e aproape de fundal) sau `text-body` la mărimea compactă, iar inelul
  * de focus din `--brand`, mereu vizibil la tastatură.
  */
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors duration-(--motion) " +
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-button font-medium transition-colors duration-(--motion) " +
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page " +
     "disabled:pointer-events-none disabled:opacity-60",
   {
     variants: {
       variant: {
-        default: "bg-action text-action-fg hover:bg-action-hover active:bg-action-pressed",
+        default:
+          "border border-action-edge bg-action text-action-fg hover:bg-action-hover active:bg-action-pressed",
         outline:
           "border border-line-control bg-surface-page text-ink hover:bg-surface-hover active:bg-surface-hover",
         ghost: "text-ink hover:bg-surface-hover active:bg-surface-hover",

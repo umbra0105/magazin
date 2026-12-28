@@ -71,6 +71,7 @@ export function ToastProvider({
       <div
         data-toast-viewport
         className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-end gap-2 sm:left-auto sm:w-96"
+        style={{ marginBottom: "var(--bottom-offset, 0px)" }}
       >
         {items.map((item) => (
           <ToastView key={item.id} item={item} closeLabel={closeLabel} onDismiss={dismiss} />

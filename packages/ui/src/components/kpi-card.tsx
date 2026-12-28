@@ -3,11 +3,11 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 /**
- * Cardul de indicator (docs/17 §3): fundal pastelat din §2.3 (numai ca fundal; textul rămâne `--text-primary`), rază 12 px, fără
+ * Cardul de indicator (docs/17 §3): fundalul cardului (§2.3; textul rămâne `--text-primary`), colțurile cardurilor, fără
  * bordură și fără umbră. Cu `interactive` (card-legătură) are cursor deasupra și inel de focus. Semnificația stării nu stă în culoarea
  * fundalului, ci în cifră, text sau pastilă.
  */
-export const kpiCardVariants = cva("relative flex flex-col gap-1 rounded-lg p-4 text-ink", {
+export const kpiCardVariants = cva("relative flex flex-col gap-1 rounded-card p-4 text-ink", {
   variants: {
     tone: {
       cyan: "bg-kpi-cyan",

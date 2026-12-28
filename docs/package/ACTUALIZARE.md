@@ -9,7 +9,7 @@ eșec, fiecare întrerupere, mutanți).
 
 ## Versiuni
 
-Versiune semantică `major.minor.patch` (în `packages/config/src/version.ts`, în `/api/health`, în «Sistem» → «Actualizări»). Baza de date
+Versiune semantică `major.minor.patch` (în `packages/config/src/version.ts`, în `/api/health`, în «Setări» → «Actualizări»). Baza de date
 ține și ea versiunea (`system.appVersion`), aliniată cu codul la fiecare pornire a stivei. Regulile `update.sh`:
 
 - aceeași versiune sau una **mai veche** (retrogradare): **refuzat**, nimic modificat (migrările nu se pot da înapoi);
@@ -93,7 +93,7 @@ Dacă nici așa nu merge, păstrează arhiva și cheia `app-key-<data>.txt` și 
 
 ## După actualizare
 
-«Sistem» → «Actualizări»: versiunea nouă, jurnalul de modificări, istoricul (reușită/revenit/eșuată) și **integritatea fișierelor**: compară
+«Setări» → «Actualizări»: versiunea nouă, jurnalul de modificări, istoricul (reușită/revenit/eșuată) și **integritatea fișierelor**: compară
 fișierele de cod din imagine cu sumele de la construire. E **doar avertisment**: dacă arată fișiere modificate, înseamnă că cineva a umblat în cod
 în loc să folosească setările, tema sau blocurile CMS; nu oprește niciodată magazinul. În dezvoltare nu există manifest (se generează la construirea imaginii).
 

@@ -14,7 +14,7 @@ Folosire: scripts/release-pack.sh [opțiuni]
 
   --version VERSIUNE   versiunea din arhivă; implicit cea din packages/config/src/version.ts (trebuie să fie aceeași)
   --out DIR            unde se scrie arhiva (implicit ./releases)
-  --notes TEXT         o frază scurtă, afișată în «Sistem» → «Actualizări» ca notă a versiunii disponibile (opțional)
+  --notes TEXT         o frază scurtă, afișată în «Setări» → «Actualizări» ca notă a versiunii disponibile (opțional)
   --project NUME       proiectul Compose ale cărui imagini «current» se împachetează (implicit «ecom»)
   --env-file CALE      fișierul .env (nefolosit aici; acceptat ca la celelalte scripturi)
   --compose-file CALE  acceptat ca la celelalte scripturi

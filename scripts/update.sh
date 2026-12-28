@@ -271,7 +271,7 @@ if [ "$CHECK" -eq 1 ]; then
   compose run --rm --no-deps migrate node /app/dist/cli/system-record.mjs available \
     --version "$NEW_VERSION" --notes "$NOTES" || fail "Nu am putut înregistra versiunea disponibilă."
   FINISHED=1
-  info "Versiunea $NEW_VERSION e înregistrată ca disponibilă (se vede în «Sistem» → «Actualizări»). Nimic altceva nu s-a schimbat."
+  info "Versiunea $NEW_VERSION e înregistrată ca disponibilă (se vede în «Setări» → «Actualizări»). Nimic altceva nu s-a schimbat."
   exit 0
 fi
 

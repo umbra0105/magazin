@@ -171,7 +171,7 @@ export const adminReportsRo = {
     kinds: { not_picked_up: "Neridicat", not_delivered: "Nelivrat" },
     filters: { kind: "Fel", carrier: "Curier", all: "Toate", apply: "Filtrează" },
     threshold: (days: number) =>
-      `Prag: ${days} ${days === 1 ? "zi lucrătoare" : "zile lucrătoare"} (se schimbă din Setări → Coș, transport, plată).`,
+      `Prag: ${days} ${days === 1 ? "zi lucrătoare" : "zile lucrătoare"} (se schimbă din Setări → Coș și transport).`,
     since: "De la",
     openOrder: "Deschide comanda",
     empty: "Niciun colet întârziat.",

@@ -107,7 +107,7 @@ export function SeoTab({ product, caps }: { product: EditorProduct; caps: Editor
         <figcaption className="text-label font-medium text-ink-secondary">
           {e.seo.preview}
         </figcaption>
-        <p className="text-section text-brand">{values.seoTitle.trim() || product.title}</p>
+        <p className="text-section text-link">{values.seoTitle.trim() || product.title}</p>
         <p className="text-body text-ink-secondary">
           {values.seoDescription.trim() || (product.description ?? "").slice(0, 160)}
         </p>

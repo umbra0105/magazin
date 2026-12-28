@@ -53,11 +53,11 @@ export function ScrollableTabNav({
   }, [children]);
 
   return (
-    <div className={`relative border-b border-line-subtle ${className ?? ""}`.trim()}>
+    <div className={`relative ${className ?? ""}`.trim()}>
       <nav
         ref={listRef}
         aria-label={label}
-        className="relative -mb-px flex flex-nowrap gap-1 overflow-x-auto"
+        className="relative flex flex-nowrap gap-1 overflow-x-auto"
       >
         {children}
       </nav>

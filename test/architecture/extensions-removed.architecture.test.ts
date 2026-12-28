@@ -4,14 +4,14 @@
  *  - copia de siguranță are exact trei fișiere (`db.dump`, `storage.tar`, `MANIFEST.txt`) și `restore.sh` cere exact trei;
  *  - Compose-ul de producție nu montează niciun folder de extensii și nu are variabila `EXTENSIONS_DIR`;
  *  - nimic din afara `packages/extensions/` nu importă `@ecom/extensions`, iar pachetul e doar scheletul (`export {}`);
- *  - grupul «Sistem» din meniu are un singur ecran, «Actualizări»;
+ *  - ecranele de sub /admin/sistem din meniu sunt doar «Actualizări» și «Cozi de lucru»;
  *  - registrul de setări nu are cheile de extensii;
  *  - definițiile blocurilor CMS sunt cele de bază (niciun tip de bloc de extensie).
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
-import { SYSTEM_ITEMS } from "../../apps/web/src/lib/admin-nav";
+import { ADMIN_NAV } from "../../apps/web/src/lib/admin-nav";
 import { BLOCK_TYPES } from "../../packages/core/src/cms/blocks/definitions";
 import { settingGroups } from "../../packages/core/src/settings/registry";
 import { read, repoFiles, root } from "../support/repo-files";
@@ -120,11 +120,14 @@ describe("pachetul `packages/extensions` e doar scheletul", () => {
   });
 });
 
-describe("grupul «Sistem» are doar «Actualizări» și «Cozi de lucru» (Faza 20c)", () => {
-  it("SYSTEM_ITEMS = [updates, queues]; actualizările au aceeași permisiune ca înainte", () => {
-    expect(SYSTEM_ITEMS.map((item) => item.id)).toEqual(["updates", "queues"]);
-    expect(SYSTEM_ITEMS[0]?.href).toBe("/admin/sistem/actualizari");
-    expect(SYSTEM_ITEMS[0]?.permission).toBe("settings.security.write");
+describe("sub /admin/sistem sunt doar «Actualizări» și «Cozi de lucru» (Faza 20c)", () => {
+  it("în meniu: exact cele două; actualizările au aceeași permisiune ca înainte", () => {
+    const system = ADMIN_NAV.flatMap((entry) => entry.children ?? []).filter((item) =>
+      item.href.startsWith("/admin/sistem/"),
+    );
+    expect(system.map((item) => item.id)).toEqual(["updates", "queues"]);
+    expect(system[0]?.href).toBe("/admin/sistem/actualizari");
+    expect(system[0]?.permission).toBe("settings.security.write");
   });
 
   it("nu există nicio pagină sub /admin/sistem în afară de cele două", () => {

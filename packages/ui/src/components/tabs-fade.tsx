@@ -27,7 +27,7 @@ export function scrollEdges({ scrollLeft, clientWidth, scrollWidth }: ScrollMetr
 /**
  * Estompare discretă pe marginea unei liste derulabile de taburi (docs/17 §3): gradient din `--surface-page` spre transparent,
  * deasupra taburilor, doar vizual (ascuns pentru cititoare de ecran, fără captarea mouse-ului, fără săgeți). Se desenează doar
- * pe marginea unde există conținut ascuns și dispare când derularea ajunge la capăt. Nu acoperă linia de jos a listei.
+ * pe marginea unde există conținut ascuns și dispare când derularea ajunge la capăt. Rămâne în interiorul listei.
  */
 export function TabsFade({ edge }: { edge: "start" | "end" }) {
   return (

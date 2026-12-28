@@ -172,7 +172,7 @@ test("Owner invită un email, destinatarul își face contul și vede doar ce pe
   await expect(guest).toHaveURL(/\/autentificare/);
   await login(guest, { email, password }, "/admin");
   const nav = guest.getByRole("navigation", { name: "Navigare principală" });
-  await expect(nav.getByRole("button", { name: "Catalog" })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Produse", exact: true })).toBeVisible();
   await expect(nav.getByRole("button", { name: "Setări" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Utilizatori" })).toHaveCount(0);
   await guest.goto(USERS);

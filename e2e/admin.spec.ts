@@ -66,7 +66,7 @@ test.describe("zona de admin", () => {
     for (const hidden of ["Recenzii", "Puncte de loialitate", "Vouchere"]) {
       await expect(sidebar(page).getByRole("link", { name: hidden })).toHaveCount(0);
     }
-    await expect(sidebar(page).getByRole("link", { name: "Panou" })).toHaveAttribute(
+    await expect(sidebar(page).getByRole("link", { name: "Acasă" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -108,10 +108,18 @@ test.describe("zona de admin", () => {
     const support = await createAccount(request, baseURL as string, "support");
     await login(page, support);
     await expect(sidebar(page).getByRole("button", { name: "Comenzi", exact: true })).toBeVisible();
-    for (const hidden of ["Produse", "Setări", "Utilizatori", "Roluri", "Jurnal de audit"]) {
+    for (const hidden of [
+      "Toate produsele",
+      "Setări",
+      "Utilizatori",
+      "Roluri",
+      "Jurnal de audit",
+    ]) {
       await expect(sidebar(page).getByRole("link", { name: hidden })).toHaveCount(0);
     }
-    await expect(sidebar(page).getByRole("button", { name: "Setări", exact: true })).toHaveCount(0);
+    for (const group of ["Produse", "Setări"]) {
+      await expect(sidebar(page).getByRole("button", { name: group, exact: true })).toHaveCount(0);
+    }
     await page.goto("/admin/produse");
     await expect(page).toHaveURL(/\/admin\/acces-interzis$/);
     await expect(

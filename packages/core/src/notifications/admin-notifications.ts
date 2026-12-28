@@ -153,4 +153,10 @@ export interface AdminCounters {
   emailsFailed: number;
   /** Facturi care cer atenție (eșuate sau cu diferență de sumă): aceeași sursă ca alerta «Factura nu s-a putut emite». */
   invoicesAttention: number;
+  /** Retururi cerute, încă fără decizie. */
+  returnsRequested: number;
+  /** Mesaje de contact noi (necitite). */
+  contactNew: number;
+  /** Recenzii care așteaptă moderarea. */
+  reviewsPending: number;
 }

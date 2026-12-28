@@ -133,7 +133,7 @@ export default async function OblioStockPage({
         </p>
         {canWrite && <OblioManagements saved={stock.managements} />}
         <p className="text-body text-ink-secondary">
-          <Link href="/admin/setari/facturare" className="text-brand underline">
+          <Link href="/admin/setari/facturare" className="text-link underline">
             {m.managements.discharge}
           </Link>
         </p>
