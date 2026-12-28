@@ -138,7 +138,7 @@ export default async function SeoAuditPage({
           <EmptyState title={m.empty.title} description={m.empty.description} />
         )
       ) : (
-        <Table stacked aria-label={m.listLabel}>
+        <Table stacked="rows" aria-label={m.listLabel}>
           <THead>
             <Tr>
               <Th>{m.columns.issue}</Th>
@@ -152,12 +152,12 @@ export default async function SeoAuditPage({
                 key={`${item.type}-${item.entityKind}-${item.entityId}-${item.detail}`}
                 data-audit-issue={item.type}
               >
-                <RowHeader stack="title">
+                <RowHeader stack="badge">
                   <Badge variant={SERIOUS.has(item.type) ? "danger" : "warning"} dot>
                     {m.types[item.type] ?? item.type}
                   </Badge>
                 </RowHeader>
-                <Td>
+                <Td stack="title">
                   <Link
                     href={auditEditorHref(item.entityKind, item.entityId)}
                     className="font-medium text-link hover:underline"
@@ -165,11 +165,15 @@ export default async function SeoAuditPage({
                   >
                     {item.entityLabel}
                   </Link>
-                  <span className="mt-1 block text-label text-ink-secondary">
+                  <span className="mt-1 block text-label text-ink-secondary max-md:hidden">
                     {m.kinds[item.entityKind] ?? item.entityKind}
                   </span>
                 </Td>
-                <Td priority="secondary" className="break-words">
+                <Td
+                  priority="secondary"
+                  stack="meta"
+                  className="min-w-0 flex-1 break-words max-md:truncate"
+                >
                   {item.detail}
                 </Td>
               </Tr>

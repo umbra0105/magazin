@@ -24,10 +24,11 @@ export type TablePriority = "primary" | "secondary" | "tertiary" | "detail";
  * `actions` = pe toată lățimea, ultima linie, cu butoanele.
  *
  * În lista de rânduri (`stacked="rows"`, docs/17 §3.1) fiecare rând are două linii: linia 1 = `title` și `value` (dreapta),
- * linia 2 = celulele `inline`, apoi `badge` (dreapta); `none` = celula nu se vede pe telefon (e în pagina elementului).
+ * linia 2 = celulele `inline`, apoi `badge` (dreapta); `meta` = pe linia 2 chiar dacă coloana lui e secundară; `none` =
+ * celula nu se vede pe telefon (e în pagina elementului).
  */
 export type TableStack =
-  "title" | "lead" | "inline" | "end" | "corner" | "actions" | "value" | "badge" | "none";
+  "title" | "lead" | "inline" | "end" | "corner" | "actions" | "value" | "badge" | "meta" | "none";
 
 // Clasele sunt scrise întregi (nu compuse): Tailwind găsește clasele doar ca text. Modul stivuit e activat doar de `data-stacked`
 // de pe tabel, deci celelalte tabele rămân neatinse; «sub 42rem» = `@max-2xl` pe containerul `table`.
@@ -64,6 +65,7 @@ const STACK_CLASS: Record<TableStack, string> = {
     "group-data-[rows]/table:@max-2xl/table:font-semibold group-data-[rows]/table:@max-2xl/table:text-body!",
   badge:
     "group-data-[stacked]/table:@max-2xl/table:ml-auto group-data-[rows]/table:@max-2xl/table:order-5",
+  meta: "group-data-[rows]/table:@max-2xl/table:block! group-data-[rows]/table:@max-2xl/table:order-4",
   none: "group-data-[rows]/table:@max-2xl/table:hidden!",
 };
 

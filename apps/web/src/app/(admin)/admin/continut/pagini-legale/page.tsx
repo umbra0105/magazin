@@ -32,7 +32,7 @@ export default async function LegalPagesAdmin() {
         description={m.description}
         notes={can(subject, "legal.write") ? [] : [m.readOnly]}
       />
-      <Table stacked aria-label={m.title}>
+      <Table stacked="rows" aria-label={m.title}>
         <THead>
           <Tr>
             <Th>{m.columns.page}</Th>
@@ -50,17 +50,17 @@ export default async function LegalPagesAdmin() {
                 >
                   {legalTitlesRo[item.kind]}
                 </Link>
-                <span className="block break-all text-label font-normal text-ink-secondary">
+                <span className="block break-all text-label font-normal text-ink-secondary max-md:hidden">
                   {legalPath(item.kind)}
                 </span>
               </RowHeader>
-              <Td>
+              <Td stack="badge">
                 <LegalStatePills
                   published={item.published?.versionNumber ?? null}
                   draft={item.draft ? (item.draft.reviewed ? "reviewed" : "draft") : null}
                 />
               </Td>
-              <Td priority="secondary" className="whitespace-nowrap">
+              <Td priority="secondary" stack="meta" className="whitespace-nowrap">
                 {item.published
                   ? formatDateTime(item.published.publishedAt, regional.locale, regional.timezone)
                   : m.never}

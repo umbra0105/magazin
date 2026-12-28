@@ -15,7 +15,8 @@ import {
   Tr,
   tabClass,
 } from "@ecom/ui";
-import { InstallationStatusControl } from "@/components/admin/orders/installation-status-control";
+import { InstallationStatusForm } from "@/components/admin/orders/order-panels";
+import { PhoneSheetControl } from "@/components/admin/phone/phone-sheet-control";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { formatDateTime } from "@/lib/format-date";
@@ -133,12 +134,17 @@ export default async function InstallRequestsPage({
                 </Td>
                 <Td stack="end" className="relative z-10">
                   {canWrite && row.installationStatus && (
-                    <InstallationStatusControl
-                      orderId={row.id}
-                      number={row.number}
-                      current={row.installationStatus}
-                      statuses={options}
-                    />
+                    <PhoneSheetControl
+                      label={`${t.detail.installation.change}: ${row.number}`}
+                      title={row.number}
+                      trigger={t.detail.installation.change}
+                    >
+                      <InstallationStatusForm
+                        orderId={row.id}
+                        current={row.installationStatus}
+                        statuses={options}
+                      />
+                    </PhoneSheetControl>
                   )}
                 </Td>
               </Tr>

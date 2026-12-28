@@ -83,7 +83,7 @@ export function TypeManager({
       ) : (
         <>
           {canWrite ? <div className="flex justify-end">{newButton}</div> : null}
-          <Table stacked aria-label={m.listLabel}>
+          <Table stacked="rows" aria-label={m.listLabel}>
             <THead>
               <Tr>
                 <Th>{m.columns.name}</Th>
@@ -99,7 +99,7 @@ export function TypeManager({
                   </RowHeader>
                   <Td className="whitespace-nowrap">{m.count(row.workCount)}</Td>
                   {canWrite ? (
-                    <Td stack="actions" data-cell="actions">
+                    <Td stack="end" className="relative z-10" data-cell="actions">
                       <div className="flex flex-wrap justify-end gap-1">
                         <Button
                           variant="ghost"

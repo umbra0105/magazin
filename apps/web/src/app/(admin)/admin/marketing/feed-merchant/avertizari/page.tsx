@@ -97,7 +97,7 @@ export default async function FeedWarningsPage({
           <EmptyState title={m.warnings.empty.title} description={m.warnings.empty.description} />
         )
       ) : (
-        <Table stacked aria-label={m.warnings.listLabel}>
+        <Table stacked="rows" aria-label={m.warnings.listLabel}>
           <THead>
             <Tr>
               <Th>{m.warnings.columns.product}</Th>
@@ -119,7 +119,7 @@ export default async function FeedWarningsPage({
                     {row.sku ? m.excluded.variantSku(row.sku) : m.excluded.wholeProduct}
                   </span>
                 </RowHeader>
-                <Td>
+                <Td stack="value">
                   <Badge variant={row.code === "invalid_gtin" ? "warning" : "neutral"} dot>
                     {m.warnings.codes[row.code]}
                   </Badge>

@@ -106,7 +106,7 @@ export default async function BlogPostsPage({
           />
         )
       ) : (
-        <Table stacked aria-label={m.listLabel}>
+        <Table stacked="rows" aria-label={m.listLabel}>
           <THead>
             <Tr>
               <Th>{m.columns.title}</Th>
@@ -126,13 +126,13 @@ export default async function BlogPostsPage({
                     {row.title}
                   </Link>
                 </RowHeader>
-                <Td>
+                <Td stack="badge">
                   <Badge variant={BLOG_STATUS_VARIANT[row.status]} data-post-status>
                     {m.status[row.status]}
                   </Badge>
                 </Td>
                 <Td priority="secondary">{row.categoryName ?? m.noCategory}</Td>
-                <Td priority="secondary" className="whitespace-nowrap">
+                <Td priority="secondary" stack="meta" className="whitespace-nowrap">
                   {row.date}
                 </Td>
               </Tr>

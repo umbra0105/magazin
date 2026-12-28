@@ -127,7 +127,7 @@ export function ZoneManager({
           {...(canWrite && { action: <Button onClick={() => setTarget("new")}>{m.add}</Button> })}
         />
       ) : (
-        <Table stacked aria-label={m.title}>
+        <Table stacked="rows" aria-label={m.title}>
           <THead>
             <Tr>
               <Th>{m.columns.name}</Th>
@@ -142,15 +142,9 @@ export function ZoneManager({
           <TBody>
             {zones.map((zone) => (
               <Tr key={zone.id} data-zone-row={zone.name} data-active={zone.isActive}>
-                <RowHeader
-                  className={
-                    canWrite
-                      ? "font-medium group-data-[stacked]/table:@max-2xl/table:pr-24"
-                      : "font-medium"
-                  }
-                >
+                <RowHeader className="font-medium">
                   {zone.name}
-                  <span className="block text-label font-normal text-ink-secondary">
+                  <span className="block text-label font-normal text-ink-secondary max-md:hidden">
                     {zone.methodName}
                   </span>
                 </RowHeader>
@@ -179,14 +173,14 @@ export function ZoneManager({
                 <Td priority="detail" className="whitespace-nowrap tabular-nums" data-cell="codFee">
                   {zone.codFee} {currency}
                 </Td>
-                <Td data-cell="status">
+                <Td stack="value" data-cell="status">
                   <Badge variant={zone.isActive ? "success" : "neutral"} dot data-status-pill>
                     {zone.isActive ? m.activeBadge : m.inactive}
                   </Badge>
                 </Td>
                 {canWrite && (
-                  <Td stack="corner" data-cell="actions">
-                    <div className="flex justify-end gap-1 group-data-[stacked]/table:@max-2xl/table:justify-start">
+                  <Td stack="end" className="relative z-10" data-cell="actions">
+                    <div className="flex justify-end gap-1">
                       <Button
                         variant="ghost"
                         size="icon"

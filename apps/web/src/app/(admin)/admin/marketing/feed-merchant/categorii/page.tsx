@@ -5,6 +5,7 @@ import { FeedCategoryRow } from "@/components/admin/feed/feed-category-row";
 import { FeedHeader } from "@/components/admin/feed/feed-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { getFeedAdmin } from "@/lib/feed-admin";
+import { PhoneSheetControl } from "@/components/admin/phone/phone-sheet-control";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.feed;
@@ -38,7 +39,7 @@ export default async function FeedCategoriesPage() {
       {rows.length === 0 ? (
         <EmptyState title={m.categories.empty.title} description={m.categories.empty.description} />
       ) : (
-        <Table stacked aria-label={m.categories.listLabel}>
+        <Table stacked="rows" aria-label={m.categories.listLabel}>
           <THead>
             <Tr>
               <Th>{m.categories.columns.category}</Th>
@@ -57,14 +58,20 @@ export default async function FeedCategoriesPage() {
                     {row.path}
                   </span>
                 </RowHeader>
-                <Td>
-                  <FeedCategoryRow
-                    categoryId={row.id}
-                    name={row.name}
-                    own={row.own}
-                    inherited={row.inherited}
-                    canSave={canManage}
-                  />
+                <Td stack="end" className="relative z-10">
+                  <PhoneSheetControl
+                    label={m.categories.field(row.name)}
+                    title={row.name}
+                    trigger={row.own ?? row.inherited ?? m.categories.placeholder}
+                  >
+                    <FeedCategoryRow
+                      categoryId={row.id}
+                      name={row.name}
+                      own={row.own}
+                      inherited={row.inherited}
+                      canSave={canManage}
+                    />
+                  </PhoneSheetControl>
                 </Td>
               </Tr>
             ))}

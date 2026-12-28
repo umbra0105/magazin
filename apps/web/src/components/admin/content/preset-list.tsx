@@ -85,7 +85,7 @@ export function PresetList({ rows, canWrite }: { rows: readonly PresetRow[]; can
           }
         />
       ) : (
-        <Table stacked aria-label={p.listLabel}>
+        <Table stacked="rows" aria-label={p.listLabel}>
           <THead>
             <Tr>
               <Th>{p.columns.name}</Th>
@@ -98,26 +98,21 @@ export function PresetList({ rows, canWrite }: { rows: readonly PresetRow[]; can
           <TBody>
             {rows.map((row) => (
               <Tr key={row.id} data-preset-row={row.name}>
-                <RowHeader
-                  stack="title"
-                  className={
-                    canWrite ? "group-data-[stacked]/table:@max-2xl/table:pr-24" : undefined
-                  }
-                >
+                <RowHeader stack="title">
                   <span className="block break-words font-medium">{row.name}</span>
-                  <span className="block break-words text-label font-normal text-ink-secondary">
+                  <span className="block break-words text-label font-normal text-ink-secondary max-md:line-clamp-1">
                     {row.invalid ? p.invalid : row.summary || m.editor.noSummary}
                   </span>
                 </RowHeader>
-                <Td>
+                <Td stack="value">
                   <Badge>{row.typeName}</Badge>
                 </Td>
-                <Td priority="secondary" className="whitespace-nowrap">
+                <Td priority="secondary" stack="meta" className="whitespace-nowrap">
                   {row.updated}
                 </Td>
                 <Td priority="tertiary">{row.author}</Td>
                 {canWrite ? (
-                  <Td stack="corner" data-cell="actions">
+                  <Td stack="end" className="relative z-10" data-cell="actions">
                     <div className="flex justify-end gap-1">
                       <Button
                         variant="ghost"

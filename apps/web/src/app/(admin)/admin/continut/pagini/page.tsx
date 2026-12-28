@@ -61,7 +61,7 @@ export default async function ContentPagesPage() {
       {pages.length === 0 ? (
         <EmptyState title={m.empty} />
       ) : (
-        <Table stacked aria-label={m.listLabel}>
+        <Table stacked="rows" aria-label={m.listLabel}>
           <THead>
             <Tr>
               <Th>{m.columns.title}</Th>
@@ -87,10 +87,10 @@ export default async function ContentPagesPage() {
                       {home ? <Badge variant="info">{m.homeBadge}</Badge> : null}
                     </span>
                   </RowHeader>
-                  <Td priority="secondary" className="whitespace-nowrap">
+                  <Td priority="secondary" stack="meta" className="whitespace-nowrap">
                     {address}
                   </Td>
-                  <Td>
+                  <Td stack="badge">
                     <PageStatus status={page.status} unpublished={page.hasUnpublishedChanges} />
                   </Td>
                   <Td priority="secondary" className="whitespace-nowrap">

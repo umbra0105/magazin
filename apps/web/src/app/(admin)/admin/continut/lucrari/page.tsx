@@ -117,7 +117,7 @@ export default async function PortfolioWorksPage({
           />
         )
       ) : (
-        <Table stacked aria-label={m.listLabel}>
+        <Table stacked="rows" aria-label={m.listLabel}>
           <THead>
             <Tr>
               <Th>{m.columns.title}</Th>
@@ -146,7 +146,7 @@ export default async function PortfolioWorksPage({
                     <span className="min-w-0 break-words">{row.title}</span>
                   </Link>
                 </RowHeader>
-                <Td>
+                <Td stack="badge">
                   <Badge
                     variant={row.status === "published" ? "success" : "neutral"}
                     data-work-status
@@ -154,10 +154,12 @@ export default async function PortfolioWorksPage({
                     {m.status[row.status]}
                   </Badge>
                 </Td>
-                <Td priority="secondary">{row.typeName ?? m.noType}</Td>
+                <Td priority="secondary" stack="meta">
+                  {row.typeName ?? m.noType}
+                </Td>
                 <Td priority="secondary">{row.locality ?? ""}</Td>
                 {canOrder ? (
-                  <Td stack="actions" data-cell="actions">
+                  <Td stack="end" className="relative z-10" data-cell="actions">
                     <MoveWorkButtons
                       id={row.id}
                       title={row.title}
