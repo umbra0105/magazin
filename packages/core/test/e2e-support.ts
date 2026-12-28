@@ -3536,6 +3536,285 @@ export async function seedE2eAccountOrder(input: {
   });
 }
 
+// --- tabla de comenzi (mini-faza `admin-panou-comenzi`) ---------------------------------------------------------------
+
+/** O comandă de probă într-o stare anume; datele sunt relative la acum, iar numele sunt inventate. */
+export interface E2eBoardOrderSpec {
+  key: string;
+  name: string;
+  status: "pending" | "confirmed" | "processing" | "cancelled" | "returned";
+  fulfillment: "unfulfilled" | "fulfilled" | "in_transit" | "delivered" | "returned" | "cancelled";
+  method: "cod" | "bank_transfer";
+  paid?: boolean;
+  pickup?: boolean;
+  supplier?: boolean;
+  /** Plată care cere atenție (sumă nepotrivită). */
+  attention?: boolean;
+  /** Câte produse diferite (linii). */
+  lines?: number;
+  hoursAgo: number;
+}
+
+export const E2E_BOARD_ORDERS: readonly E2eBoardOrderSpec[] = [
+  {
+    key: "p1",
+    name: "Ana Probă",
+    status: "pending",
+    fulfillment: "unfulfilled",
+    method: "bank_transfer",
+    hoursAgo: 2,
+  },
+  {
+    key: "p2",
+    name: "Bogdan Probă",
+    status: "pending",
+    fulfillment: "unfulfilled",
+    method: "bank_transfer",
+    hoursAgo: 30,
+  },
+  {
+    key: "g1",
+    name: "Carmen Probă",
+    status: "confirmed",
+    fulfillment: "unfulfilled",
+    method: "cod",
+    lines: 3,
+    hoursAgo: 3,
+  },
+  {
+    key: "g2",
+    name: "Dan Probă",
+    status: "confirmed",
+    fulfillment: "unfulfilled",
+    method: "cod",
+    hoursAgo: 8,
+  },
+  {
+    key: "g3",
+    name: "Elena Probă",
+    status: "confirmed",
+    fulfillment: "unfulfilled",
+    method: "bank_transfer",
+    paid: true,
+    supplier: true,
+    hoursAgo: 26,
+  },
+  {
+    key: "g4",
+    name: "Florin Probă",
+    status: "confirmed",
+    fulfillment: "unfulfilled",
+    method: "cod",
+    attention: true,
+    hoursAgo: 50,
+  },
+  {
+    key: "r1",
+    name: "Gina Probă",
+    status: "processing",
+    fulfillment: "unfulfilled",
+    method: "cod",
+    hoursAgo: 5,
+  },
+  {
+    key: "r2",
+    name: "Horia Probă",
+    status: "processing",
+    fulfillment: "unfulfilled",
+    method: "cod",
+    pickup: true,
+    hoursAgo: 28,
+  },
+  {
+    key: "r3",
+    name: "Ioana Probă",
+    status: "processing",
+    fulfillment: "fulfilled",
+    method: "cod",
+    hoursAgo: 52,
+  },
+  {
+    key: "t1",
+    name: "Lucian Probă",
+    status: "processing",
+    fulfillment: "in_transit",
+    method: "cod",
+    hoursAgo: 74,
+  },
+  {
+    key: "t2",
+    name: "Maria Probă",
+    status: "processing",
+    fulfillment: "in_transit",
+    method: "bank_transfer",
+    paid: true,
+    hoursAgo: 80,
+  },
+  {
+    key: "d1",
+    name: "Nicu Probă",
+    status: "processing",
+    fulfillment: "delivered",
+    method: "cod",
+    paid: true,
+    hoursAgo: 120,
+  },
+  {
+    key: "d2",
+    name: "Oana Probă",
+    status: "processing",
+    fulfillment: "delivered",
+    method: "cod",
+    paid: true,
+    hoursAgo: 190,
+  },
+  {
+    key: "x1",
+    name: "Petru Probă",
+    status: "cancelled",
+    fulfillment: "unfulfilled",
+    method: "cod",
+    hoursAgo: 96,
+  },
+];
+
+/** Numărul unei comenzi de probă de pe tablă. */
+export const e2eBoardNumber = (tag: string, key: string): string =>
+  `E2E-${tag}-${key}`.toUpperCase();
+
+/**
+ * Comenzile tablei, scrise direct (ca `seedE2eAccountOrder`): stări pe care fluxul de checkout le-ar atinge greu într-un
+ * test. Se curăță cu `removeE2eOrders({ tag })`.
+ */
+export async function seedE2eBoardOrders(input: {
+  tag: string;
+  variantSku: string;
+  unitPriceMinor: number;
+  orders?: readonly E2eBoardOrderSpec[];
+}): Promise<void> {
+  assertE2eTag(input.tag);
+  const orders = input.orders ?? E2E_BOARD_ORDERS;
+  await withClient(async (db) => {
+    const channel = await db.query(`select id from sales_channel order by "createdAt" limit 1`);
+    const channelId = channel.rows[0]?.id as string | undefined;
+    if (!channelId) throw new Error("Nu există niciun canal de vânzare în baza de test");
+    const variant = await db.query(
+      `select v.id, p.title from product_variant v join product p on p.id = v."productId" where v.sku = $1`,
+      [input.variantSku],
+    );
+    const variantId = variant.rows[0]?.id as string | undefined;
+    if (!variantId) throw new Error(`Varianta ${input.variantSku} nu există`);
+    const title = variant.rows[0]?.title as string;
+    const place = await db.query(
+      `select l.code as locality, l.name as "localityName", c.code as county, c.name as "countyName"
+         from siruta_unit l join siruta_unit c on c."countyCode" = l."countyCode" and c.level = 1
+        where l.level = 3 order by l.code limit 1`,
+    );
+    const siruta = place.rows[0] as
+      { locality: number; localityName: string; county: number; countyName: string } | undefined;
+    if (!siruta) throw new Error("Nomenclatorul SIRUTA lipsește din baza de test");
+
+    for (const spec of orders) {
+      const quantity = 10_000; // 1 bucată pe linie
+      const lines = spec.lines ?? 1;
+      const total = input.unitPriceMinor * lines;
+      const lineTax = Math.round((input.unitPriceMinor * 21) / 121);
+      // TVA-ul comenzii e suma TVA-urilor pe linii (triggerul de integritate din bază)
+      const tax = lineTax * lines;
+      const paid = spec.paid === true;
+      await db.query("begin");
+      try {
+        const order = await db.query(
+          `insert into customer_order (id, number, "channelId", email, phone, status, "paymentStatus", "fulfillmentStatus",
+             "subtotalMinor", "shippingMinor", "taxMinor", "totalMinor", "taxRateBps", "shippingMethodCode", "shippingSnapshot",
+             "paymentMethod", "reservationExpiresAt", "cancelledAt", "supplierMarkedAt", "supplierMarkedBy", "placedAt",
+             "termsAcceptedAt", "termsConsentText", "termsConsentVersion", "idempotencyKey", "updatedAt")
+           values (gen_random_uuid()::text, $1, $2, $3, '0722000000', $4, $5, $6, $7, 0, $8, $7, 2100, $9, $10::jsonb,
+             $11, case when $11 = 'bank_transfer' then now() + interval '3 days' end,
+             case when $4 = 'cancelled' then now() end, case when $12 then now() end, case when $12 then 'test' end,
+             now() - ($13::int * interval '1 hour'), now(), 'Sunt de acord', 't', gen_random_uuid()::text, now())
+           returning id`,
+          [
+            e2eBoardNumber(input.tag, spec.key),
+            channelId,
+            `cont-${spec.key}-${input.tag}${E2E_ORDER_EMAIL_DOMAIN}`,
+            spec.status,
+            paid ? "paid" : "pending",
+            spec.fulfillment,
+            total,
+            tax,
+            spec.pickup ? "pickup" : "courier",
+            JSON.stringify({ kind: spec.pickup ? "pickup" : "courier" }),
+            spec.method,
+            spec.supplier === true,
+            spec.hoursAgo,
+          ],
+        );
+        const orderId = order.rows[0]?.id as string;
+        for (const kind of ["shipping", "billing"]) {
+          await db.query(
+            `insert into address (id, "orderId", kind, "fullName", phone, "countySirutaCode", "countyName",
+               "localitySirutaCode", "localityName", street, "postalCode")
+             values (gen_random_uuid()::text, $1, $2, $3, '0722000000', $4, $5, $6, $7, 'Strada Probei 1', '000000')`,
+            [
+              orderId,
+              kind,
+              spec.name,
+              siruta.county,
+              siruta.countyName,
+              siruta.locality,
+              siruta.localityName,
+            ],
+          );
+        }
+        for (let index = 0; index < lines; index += 1) {
+          await db.query(
+            `insert into order_line (id, "orderId", "variantId", sku, title, quantity, "unitSymbol", "unitDecimals",
+               "unitPriceMinor", "lineTotalMinor", "netMinor", "taxMinor", "taxRateBps", "stockState", "shippingClass",
+               "productSnapshot", "createdAt")
+             values (gen_random_uuid()::text, $1, $2, $3, $4, $5, 'buc', 0, $6, $6, $7, $8, 2100, 'in_stock', 'standard',
+               '{}'::jsonb, now() + ($9::int * interval '1 millisecond'))`,
+            [
+              orderId,
+              index === 0 ? variantId : null,
+              index === 0 ? input.variantSku : `${input.variantSku}-${index}`,
+              index === 0 ? title : `${title} ${index + 1}`,
+              quantity,
+              input.unitPriceMinor,
+              input.unitPriceMinor - lineTax,
+              lineTax,
+              index,
+            ],
+          );
+        }
+        await db.query(
+          `insert into payment (id, "orderId", provider, method, "amountMinor", status, "capturedAt", "capturedAmountMinor",
+             "capturedCurrency", "attentionReason", "attentionAt", "updatedAt")
+           values (gen_random_uuid()::text, $1, $2, $2, $3, $4, case when $4 = 'paid' then now() end,
+             case when $4 = 'paid' then $3::int end, case when $4 = 'paid' then 'RON' end, $5,
+             case when $5::text is not null then now() end, now())`,
+          [
+            orderId,
+            spec.method,
+            total,
+            paid ? "paid" : "pending",
+            spec.attention ? "amount_mismatch" : null,
+          ],
+        );
+        await db.query(
+          `insert into order_event (id, "orderId", type, message, "createdAt")
+           values (gen_random_uuid()::text, $1, 'order.placed', 'Comanda a fost plasată', now() - ($2::int * interval '1 hour'))`,
+          [orderId, spec.hoursAgo],
+        );
+        await db.query("commit");
+      } catch (error) {
+        await db.query("rollback");
+        throw error;
+      }
+    }
+  });
+}
+
 /** O notă internă pe comandă (nu trebuie să apară niciodată în contul clientului). */
 export async function setE2eOrderSecrets(
   orderId: string,

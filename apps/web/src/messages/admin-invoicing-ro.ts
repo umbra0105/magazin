@@ -209,6 +209,7 @@ export const adminInvoicingRo = {
     statusFilter: "Stare",
     kindFilter: "Tip",
     all: "Toate",
+    problems: "Cu probleme",
     filter: "Filtrează",
     empty: "Nu există documente pentru filtrele alese.",
     colOrder: "Comanda",

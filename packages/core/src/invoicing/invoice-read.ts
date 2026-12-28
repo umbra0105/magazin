@@ -123,8 +123,14 @@ export async function listOrderInvoices(db: Db, orderId: string): Promise<Invoic
   });
 }
 
+/** «Cu probleme»: emiterea a eșuat sau suma nu se potrivește. Aceeași condiție în contor și în listă. */
+const NEEDS_ATTENTION: Prisma.InvoiceWhereInput = {
+  OR: [{ status: "failed" }, { lastErrorCode: "INVOICE_TOTAL_MISMATCH" }],
+};
+
 export interface InvoiceListFilter {
   status?: InvoiceDto["status"];
+  attention?: boolean;
   kind?: InvoiceDto["kind"];
   /** Număr de comandă, serie sau număr de document. */
   search?: string;
@@ -140,6 +146,7 @@ export async function listInvoices(
   const where: Prisma.InvoiceWhereInput = {
     ...(filter.status ? { status: filter.status } : {}),
     ...(filter.kind ? { kind: filter.kind } : {}),
+    ...(filter.attention ? { AND: [NEEDS_ATTENTION] } : {}),
     ...(search
       ? {
           OR: [
@@ -165,9 +172,7 @@ export async function listInvoices(
 
 /** Câte documente cer atenție (eșuate sau cu diferență de sumă). */
 export async function countInvoicesNeedingAttention(db: Db): Promise<number> {
-  return db.invoice.count({
-    where: { OR: [{ status: "failed" }, { lastErrorCode: "INVOICE_TOTAL_MISMATCH" }] },
-  });
+  return db.invoice.count({ where: NEEDS_ATTENTION });
 }
 
 export interface UninvoicedOrderDto {

@@ -9,6 +9,10 @@ import { discountsReport, customersReport, returnsReport, vatReport } from "./ot
 import { resolveReportPeriod } from "./period";
 import { dailySales, salesReport, type SalesGrouping } from "./sales-report";
 import { dashboardIndicators } from "./dashboard";
+import { listInvoices } from "../invoicing/invoice-read";
+import { listAdminOrders, listOrderBoard } from "../orders/admin-order-list";
+import { OPEN_RETURN_STATUSES } from "../returns/return-constants";
+import { listAdminReturns } from "../returns/return-read";
 
 /**
  * Rapoartele pe Postgres real, în tranzacție anulată (Faza 20a). Nu presupun seed: comenzile vin din fixture-urile de checkout, iar
@@ -456,6 +460,41 @@ describe("număr FIX de interogări", () => {
       expect(few).toBeGreaterThan(0);
     });
   });
+
+  it("«Acasă» și tabla de comenzi: aceleași interogări cu 1 comandă și cu 8, fără câte una pe comandă", async () => {
+    await harness(async (h) => {
+      const everything = subject([
+        "orders.read",
+        "payments.view",
+        "returns.view",
+        "shipping.read",
+        "invoices.read",
+        "contact.read",
+        "reviews.read",
+        "reports.read",
+        "reports.financial",
+      ]);
+      const measure = async () => {
+        const dashboard = counting(h.tx);
+        await dashboardIndicators(dashboard.client, everything, {
+          now: NOW,
+          timeZone: TZ,
+          late: { timeZone: TZ, nonWorkingDates: [], lateAfterWorkdays: 2 },
+          features: { reviews: true },
+        });
+        const board = counting(h.tx);
+        await listOrderBoard(board.client, {}, { pii: true });
+        return { dashboard: dashboard.total(), board: board.total() };
+      };
+      await order(h, { placedAt: day(5) });
+      const few = await measure();
+      for (let i = 0; i < 7; i++) await order(h, { placedAt: day(6 + i) });
+      const many = await measure();
+      expect(many).toEqual(few);
+      expect(few.board).toBeGreaterThan(0);
+      expect(few.dashboard).toBeGreaterThan(0);
+    });
+  }, 60_000);
 });
 
 describe("Clienți: noi și recurenți, doar agregate", () => {
@@ -784,11 +823,17 @@ describe("Panou: indicatori", () => {
   it("cardurile apar doar cu permisiunea sursei; cele cu bani doar cu `reports.financial`", async () => {
     await harness(async (h) => {
       const late = { timeZone: TZ, nonWorkingDates: [], lateAfterWorkdays: 3 };
-      const none = await dashboardIndicators(h.tx, NOBODY, { now: NOW, timeZone: TZ, late });
+      const none = await dashboardIndicators(h.tx, subject([]), { now: NOW, timeZone: TZ, late });
       expect(Object.keys(none).sort()).toEqual(["periods"]);
+      // cine vede comenzile primește doar coada lor, fără sume
+      const orders = await dashboardIndicators(h.tx, NOBODY, { now: NOW, timeZone: TZ, late });
+      expect(Object.keys(orders).sort()).toEqual(["orders", "periods"]);
+      expect(orders.orders?.ok && orders.orders.value.pendingTotalMinor).toBeUndefined();
 
       const read = await dashboardIndicators(h.tx, READ, { now: NOW, timeZone: TZ, late });
-      expect(Object.keys(read).sort()).toEqual(["lateShipments", "periods", "sales"]);
+      expect(Object.keys(read).sort()).toEqual(["lateShipments", "periods", "sales", "sales30"]);
+      const read30 = read.sales30;
+      expect(read30?.ok && JSON.stringify(read30.value)).not.toContain("sales");
       expect(read.chart).toBeUndefined();
       const readSales = read.sales;
       expect(readSales?.ok && JSON.stringify(readSales.value)).not.toContain("sales");
@@ -825,7 +870,87 @@ describe("Panou: indicatori", () => {
         "paymentsAttention",
         "periods",
         "sales",
+        "sales30",
       ]);
+    });
+  });
+
+  it("mesajele și recenziile apar doar cu drept de citire; recenziile și doar cu funcția pornită", async () => {
+    await harness(async (h) => {
+      const late = { timeZone: TZ, nonWorkingDates: [], lateAfterWorkdays: 3 };
+      const reader = subject(["contact.read", "reviews.read"]);
+      const off = await dashboardIndicators(h.tx, reader, { now: NOW, timeZone: TZ, late });
+      expect(Object.keys(off).sort()).toEqual(["contactNew", "periods"]);
+      const on = await dashboardIndicators(h.tx, reader, {
+        now: NOW,
+        timeZone: TZ,
+        late,
+        features: { reviews: true },
+      });
+      expect(Object.keys(on).sort()).toEqual(["contactNew", "periods", "reviewsPending"]);
+    });
+  });
+
+  it("fiecare cifră e egală cu lista spre care duce", async () => {
+    await harness(async (h) => {
+      const late = { timeZone: TZ, nonWorkingDates: [], lateAfterWorkdays: 3 };
+      const all = subject([
+        "orders.read",
+        "reports.read",
+        "reports.financial",
+        "contact.read",
+        "returns.view",
+        "invoices.read",
+      ]);
+      const before = await dashboardIndicators(h.tx, all, { now: NOW, timeZone: TZ, late });
+      // două de procesat (cea veche contează pentru «cea mai veche»), una în așteptarea plății, una la furnizor
+      const old = await order(h, { placedAt: day(2) });
+      await order(h, { placedAt: day(6) });
+      const waiting = await order(h, { placedAt: day(7), status: "pending" });
+      await h.tx.order.update({
+        where: { id: old },
+        data: { supplierMarkedAt: day(3), supplierMarkedBy: "test@exemplu.invalid" },
+      });
+      await h.tx.contactMessage.create({
+        data: {
+          name: "Ana Probă",
+          email: "ana@exemplu.invalid",
+          message: "Întrebare de probă",
+          consentAt: day(1),
+          consentTextVersion: "v1",
+        },
+      });
+      const after = await dashboardIndicators(h.tx, all, { now: NOW, timeZone: TZ, late });
+      if (!after.orders?.ok || !before.orders?.ok) throw new Error("fără cardul comenzilor");
+      const queue = after.orders.value;
+      expect(queue.toProcess - before.orders.value.toProcess).toBe(2);
+      expect(queue.paymentPending - before.orders.value.paymentPending).toBe(1);
+      expect(queue.supplier - before.orders.value.supplier).toBe(1);
+
+      const list = (view: "to_process" | "payment_pending" | "attention" | "supplier") =>
+        listAdminOrders(h.tx, { view, sort: "placed_asc", pageSize: 100 }, { pii: false });
+      const toProcess = await list("to_process");
+      expect(queue.toProcess).toBe(toProcess.total);
+      expect(queue.oldestToProcessAt).toEqual(toProcess.rows[0]?.placedAt);
+      const pending = await list("payment_pending");
+      expect(queue.paymentPending).toBe(pending.total);
+      expect(pending.rows.map((row) => row.id)).toContain(waiting);
+      const sum = await h.tx.order.aggregate({
+        where: { status: "pending", paymentStatus: "pending" },
+        _sum: { totalMinor: true },
+      });
+      expect(queue.pendingTotalMinor).toBe(sum._sum.totalMinor ?? 0);
+      expect(queue.attention).toBe((await list("attention")).total);
+      expect(queue.supplier).toBe((await list("supplier")).total);
+
+      expect(after.contactNew).toEqual({
+        ok: true,
+        value: await h.tx.contactMessage.count({ where: { status: "new" } }),
+      });
+      const returns = await listAdminReturns(h.tx, { statuses: OPEN_RETURN_STATUSES });
+      expect(after.openReturns).toEqual({ ok: true, value: returns.total });
+      const invoices = await listInvoices(h.tx, { attention: true });
+      expect(after.invoiceProblems).toEqual({ ok: true, value: invoices.total });
     });
   });
 

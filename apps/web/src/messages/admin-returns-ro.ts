@@ -61,6 +61,7 @@ export const adminReturnsRo = {
   searchLabel: "Caută după numărul returului sau al comenzii",
   statusFilter: "Stare",
   all: "Toate",
+  open: "Deschise (încă în lucru)",
   filter: "Filtrează",
   report: "Raportul de motive",
   cols: {

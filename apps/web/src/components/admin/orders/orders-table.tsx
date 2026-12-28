@@ -2,17 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import {
   Badge,
   Button,
-  Dialog,
   Drawer,
   DrawerSection,
-  Input,
-  Label,
   RowHeader,
-  Select,
   TBody,
   THead,
   Table,
@@ -20,16 +16,8 @@ import {
   Th,
   Tr,
 } from "@ecom/ui";
-import {
-  bulkCancelAction,
-  bulkProcessAction,
-  bulkResendAction,
-  bulkSupplierAction,
-  previewOrderAction,
-  type BulkResult,
-  type BulkRow,
-  type OrderPreview,
-} from "@/app/(admin)/admin/comenzi/lista-actions";
+import { previewOrderAction, type OrderPreview } from "@/app/(admin)/admin/comenzi/lista-actions";
+import { BulkBar, BulkDialog, type BulkCaps, type BulkKind } from "./bulk-actions";
 import { formatQuantity, quantityFromTicks } from "@ecom/shared/quantity";
 import { BULK_LIMIT } from "@/lib/order-bulk";
 import { FULFILLMENT_STATUS_TONE, ORDER_STATUS_TONE, PAYMENT_STATUS_TONE } from "@/lib/order-tones";
@@ -57,15 +45,13 @@ export interface OrderRowDto {
 
 export interface OrdersTableProps {
   rows: OrderRowDto[];
-  caps: { process: boolean; cancel: boolean; supplier: boolean; resend: boolean };
+  caps: BulkCaps;
   resendTemplates: readonly { key: string; label: string }[];
   /** Formatarea sumei și a datei din previzualizare (aceleași setări regionale ca în listă). */
   locale: string;
   currency: string;
   timeZone: string;
 }
-
-type BulkKind = "processing" | "cancel" | "supplierMark" | "supplierClear" | "resend" | null;
 
 /**
  * Tabelul comenzilor: selecție cu casete (cel mult 50), banda de acțiuni în masă (fiecare cu dialog de confirmare și rezultat pe
@@ -75,7 +61,7 @@ type BulkKind = "processing" | "cancel" | "supplierMark" | "supplierClear" | "re
 export function OrdersTable(props: OrdersTableProps) {
   const router = useRouter();
   const [selected, setSelected] = useState<string[]>([]);
-  const [bulk, setBulk] = useState<BulkKind>(null);
+  const [bulk, setBulk] = useState<BulkKind | null>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const allSelected = props.rows.length > 0 && props.rows.every((row) => selected.includes(row.id));
   const anyBulk =
@@ -97,55 +83,12 @@ export function OrdersTable(props: OrdersTableProps) {
   return (
     <div className="flex flex-col gap-3">
       {selected.length > 0 && anyBulk && (
-        <div
-          role="region"
-          aria-label={t.bulk.selected(selected.length)}
-          data-bulk-bar
-          className="flex flex-wrap items-center gap-2 rounded-lg bg-surface-subtle p-3"
-        >
-          <span className="text-body font-medium">{t.bulk.selected(selected.length)}</span>
-          {selected.length >= BULK_LIMIT && (
-            <span className="text-label text-ink-secondary">{t.bulk.limit}</span>
-          )}
-          {props.caps.process && (
-            <Button type="button" variant="outline" size="sm" onClick={() => setBulk("processing")}>
-              {t.bulk.processing}
-            </Button>
-          )}
-          {props.caps.supplier && (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setBulk("supplierMark")}
-              >
-                {t.bulk.markSupplier}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setBulk("supplierClear")}
-              >
-                {t.bulk.clearSupplier}
-              </Button>
-            </>
-          )}
-          {props.caps.resend && (
-            <Button type="button" variant="outline" size="sm" onClick={() => setBulk("resend")}>
-              {t.bulk.resendEmail}
-            </Button>
-          )}
-          {props.caps.cancel && (
-            <Button type="button" variant="outline" size="sm" onClick={() => setBulk("cancel")}>
-              {t.bulk.dialogCancel}
-            </Button>
-          )}
-          <Button type="button" variant="ghost" size="sm" onClick={() => setSelected([])}>
-            {t.bulk.clear}
-          </Button>
-        </div>
+        <BulkBar
+          count={selected.length}
+          caps={props.caps}
+          onPick={setBulk}
+          onClear={() => setSelected([])}
+        />
       )}
 
       <Table stacked aria-label={t.title}>
@@ -299,196 +242,6 @@ export function OrdersTable(props: OrdersTableProps) {
         onClose={() => setPreviewId(null)}
       />
     </div>
-  );
-}
-
-// --- acțiuni în masă ---------------------------------------------------------------------------------------------------------
-
-function BulkDialog({
-  kind,
-  ids,
-  rows,
-  templates,
-  onClose,
-  onDone,
-}: {
-  kind: Exclude<BulkKind, null>;
-  ids: string[];
-  rows: OrderRowDto[];
-  templates: readonly { key: string; label: string }[];
-  onClose: () => void;
-  onDone: () => void;
-}) {
-  const id = useId();
-  const [reason, setReason] = useState("");
-  const [name, setName] = useState("");
-  const [template, setTemplate] = useState(templates[0]?.key ?? "");
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<BulkRow[] | null>(null);
-  const [pending, start] = useTransition();
-  const number = (orderId: string) => rows.find((row) => row.id === orderId)?.number ?? orderId;
-
-  const title =
-    kind === "processing"
-      ? t.bulk.processing
-      : kind === "cancel"
-        ? t.bulk.dialogCancel
-        : kind === "supplierMark"
-          ? t.bulk.markSupplier
-          : kind === "supplierClear"
-            ? t.bulk.clearSupplier
-            : t.bulk.resendEmail;
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (pending) return;
-    if (kind === "cancel" && reason.trim().length < 3) {
-      setError(t.bulk.reasonRequired);
-      return document.getElementById(`${id}-reason`)?.focus();
-    }
-    setError(null);
-    start(async () => {
-      const response: BulkResult =
-        kind === "processing"
-          ? await bulkProcessAction({ ids })
-          : kind === "cancel"
-            ? await bulkCancelAction({ ids, reason })
-            : kind === "supplierMark"
-              ? await bulkSupplierAction({ ids, mode: "mark", name })
-              : kind === "supplierClear"
-                ? await bulkSupplierAction({ ids, mode: "clear", name: "" })
-                : await bulkResendAction({ ids, template });
-      if (!response.ok) {
-        setError(response.code === "tooMany" ? t.bulk.limit : t.actions.failed);
-        return;
-      }
-      setResult(response.rows);
-      onDone();
-    });
-  };
-
-  const okCount = result?.filter((row) => row.outcome !== "refused").length ?? 0;
-  const refused = result?.filter((row) => row.outcome === "refused").length ?? 0;
-
-  return (
-    <Dialog
-      open
-      onClose={onClose}
-      title={title}
-      description={result ? t.bulk.done(okCount, refused) : t.bulk.dialogGeneric(title, ids.length)}
-      closeLabel={t.actions.close}
-      className="max-w-xl"
-    >
-      {result ? (
-        <div className="flex flex-col gap-3" data-bulk-result>
-          <ul className="flex flex-col gap-1 text-body" aria-label={t.bulk.results}>
-            {result.map((row) => (
-              <li key={row.orderId} className="flex flex-wrap items-center gap-2">
-                <span className="font-medium">{row.number}</span>
-                <Badge
-                  variant={
-                    row.outcome === "ok"
-                      ? "success"
-                      : row.outcome === "unchanged"
-                        ? "neutral"
-                        : "danger"
-                  }
-                  dot
-                >
-                  {row.outcome === "ok"
-                    ? t.bulk.ok
-                    : row.outcome === "unchanged"
-                      ? t.bulk.unchanged
-                      : t.bulk.refused}
-                </Badge>
-                {row.reason && (
-                  <span className="text-label text-ink-secondary">
-                    {t.bulk.refusals[row.reason] ?? row.reason}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-          <div className="flex justify-end">
-            <Button type="button" onClick={onClose}>
-              {t.actions.close}
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-          <ul className="flex flex-wrap gap-1 text-label text-ink-secondary">
-            {ids.map((orderId) => (
-              <li key={orderId}>{number(orderId)}</li>
-            ))}
-          </ul>
-          {kind === "cancel" && (
-            <>
-              <p className="text-body text-ink-secondary">{t.bulk.dialogCancelBody(ids.length)}</p>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor={`${id}-reason`}>{t.bulk.reason}</Label>
-                <Input
-                  id={`${id}-reason`}
-                  maxLength={300}
-                  autoComplete="off"
-                  value={reason}
-                  aria-invalid={error ? true : undefined}
-                  onChange={(event) => setReason(event.target.value)}
-                />
-              </div>
-            </>
-          )}
-          {kind === "supplierMark" && (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${id}-name`}>{t.bulk.supplierName}</Label>
-              <Input
-                id={`${id}-name`}
-                maxLength={200}
-                autoComplete="off"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </div>
-          )}
-          {kind === "resend" && (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${id}-template`}>{t.bulk.template}</Label>
-              <Select
-                id={`${id}-template`}
-                value={template}
-                onChange={(event) => setTemplate(event.target.value)}
-              >
-                {templates.map((entry) => (
-                  <option key={entry.key} value={entry.key}>
-                    {entry.label}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          )}
-          {error && (
-            <p
-              role="alert"
-              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-            >
-              {error}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onClose}>
-              {t.bulk.cancel}
-            </Button>
-            <Button
-              type="submit"
-              variant={kind === "cancel" ? "destructive" : "default"}
-              disabled={pending}
-            >
-              {t.bulk.confirm}
-            </Button>
-          </div>
-        </form>
-      )}
-    </Dialog>
   );
 }
 

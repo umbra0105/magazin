@@ -54,7 +54,7 @@ test.describe("zona de admin", () => {
     const owner = await createAccount(request, baseURL as string, "owner");
     await login(page, owner);
 
-    await expect(page.getByRole("heading", { level: 1, name: "Panou de control" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
     await expect(sidebar(page).getByRole("button", { name: "Comenzi", exact: true })).toBeVisible();
     // conturile și rolurile sunt elemente ale grupului «Setări» (mini-faza utilizatori-roluri)
     await page.waitForLoadState("networkidle");
@@ -156,7 +156,7 @@ test.describe("zona de admin", () => {
     await page.getByLabel("Parolă", { exact: true }).fill(owner.password);
     await page.getByRole("button", { name: "Intră în cont" }).click();
     await page.waitForURL((url) => url.pathname === "/admin");
-    await expect(page.getByRole("heading", { level: 1, name: "Panou de control" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
   });
 
   test("paginile /admin au Cache-Control: no-store, X-Robots-Tag și meta noindex", async ({
@@ -186,7 +186,7 @@ test.describe("zona de admin", () => {
     const get = await page.request.get("/api/auth/sign-out");
     expect(get.ok()).toBe(false);
     await page.goto("/admin");
-    await expect(page.getByRole("heading", { level: 1, name: "Panou de control" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
 
     await page.getByRole("button", { name: "Meniul utilizatorului" }).click();
     await page.getByRole("button", { name: "Deconectare" }).click();
@@ -279,7 +279,7 @@ test.describe("zona de admin", () => {
     await page.reload();
     await page.waitForLoadState("networkidle");
     await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
-    await expect(page.getByRole("heading", { level: 1, name: "Panou de control" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
 
     const hydration = problems.filter((text) => /hydrat|didn't match|did not match/i.test(text));
     expect(hydration).toEqual([]);
@@ -300,7 +300,7 @@ test.describe("zona de admin", () => {
       });
     });
     await page.goto("/admin");
-    await expect(page.getByRole("heading", { level: 1, name: "Panou de control" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
     await page.getByRole("button", { name: "Meniul utilizatorului" }).click();
     await page.getByRole("button", { name: "Întunecat" }).click();
     await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");

@@ -24,10 +24,13 @@ export function SalesChart({
   current,
   previous,
   money,
+  titleHidden = false,
 }: {
   current: readonly ChartPoint[];
   previous: readonly ChartPoint[];
   money: (minor: number) => string;
+  /** În «Acasă» titlul îl spune deja cardul; rămâne pentru cititoarele de ecran. */
+  titleHidden?: boolean;
 }) {
   const days = current.length;
   const realMax = Math.max(0, ...current.map((p) => p.sales), ...previous.map((p) => p.sales));
@@ -48,7 +51,7 @@ export function SalesChart({
   const description = m.description(money(total), money(best.sales), best.day);
   return (
     <figure className="flex flex-col gap-2" data-sales-chart>
-      <figcaption className="text-section">{m.title}</figcaption>
+      <figcaption className={titleHidden ? "sr-only" : "text-section"}>{m.title}</figcaption>
       <p className="text-label tabular-nums text-ink-secondary" aria-hidden="true">
         {money(realMax)}
       </p>
@@ -58,7 +61,7 @@ export function SalesChart({
         role="img"
         aria-label={m.title}
         aria-describedby="sales-chart-description"
-        className="h-44 w-full md:h-56"
+        className="h-28 w-full md:h-48"
       >
         <defs>
           <linearGradient id="sales-chart-fill" x1="0" x2="0" y1="0" y2="1">

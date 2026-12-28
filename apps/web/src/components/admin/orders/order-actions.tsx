@@ -285,7 +285,7 @@ const focus = (id: string) => document.getElementById(id)?.focus();
 
 // --- anulare ---------------------------------------------------------------------------------------------------------------
 
-function CancelDialog({
+export function CancelDialog({
   orderId,
   moneyHeld,
   voucher,
@@ -570,7 +570,7 @@ function RefundDialog({
 
 // --- marchează plătit ------------------------------------------------------------------------------------------------------
 
-function MarkPaidDialog({
+export function MarkPaidDialog({
   orderId,
   totalMinor,
   money,
@@ -865,7 +865,7 @@ function EditDialog({
 
 // --- «La furnizor» -------------------------------------------------------------------------------------------------------
 
-function SupplierDialog({
+export function SupplierDialog({
   orderId,
   initial,
   onClose,

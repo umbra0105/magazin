@@ -232,7 +232,7 @@ test("parcurgere completă cu pașii opționali, reluare după reîncărcare, ap
 
   await expect(step(page, "email")).toBeVisible();
   await page.getByLabel("Server SMTP").fill("localhost");
-  await page.getByLabel("Port", { exact: true }).fill("1025");
+  await page.getByLabel("Port", { exact: true }).fill(process.env["E2E_SMTP_PORT"] ?? "1025");
   await page.getByLabel("Adresa expeditorului").fill("magazin@e2e.test");
   await page.getByLabel("Trimite emailuri prin acest server").check();
   await page.getByRole("button", { name: "Salvează setările" }).click();

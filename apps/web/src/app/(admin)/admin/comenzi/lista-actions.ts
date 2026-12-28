@@ -9,9 +9,13 @@ import {
   deleteSavedView,
   getAdminOrderDetail,
   markAtSupplier,
+  nextOrderAction,
+  orderActionAvailability,
   renameSavedView,
   resendDispatch,
   startProcessing,
+  type NextOrderAction,
+  type OrderActionAvailability,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { TEMPLATE_CATALOG } from "@ecom/jobs";
@@ -224,6 +228,15 @@ export interface OrderPreview {
   delivery: { kind: string; text: string };
   supplier: boolean;
   email: string | null;
+  customer: string | null;
+  /** Ce se poate face acum, cu drepturile celui care privește (aceeași funcție ca pe pagina comenzii). */
+  actions: OrderActionAvailability;
+  next: NextOrderAction | null;
+  /** Ce mai e de încasat în bani (totalul fără partea plătită cu voucher). */
+  payableMinor: number;
+  moneyHeld: boolean;
+  voucher: { only: boolean } | null;
+  supplierMark: { name: string | null; note: string | null } | null;
 }
 export type PreviewResult = { ok: true; preview: OrderPreview } | { ok: false };
 
@@ -240,6 +253,23 @@ export const previewOrderAction = withPermission(
     });
     if (!detail) return { ok: false };
     const shipping = detail.addresses?.find((a) => a.kind === "shipping");
+    const write = can(subject, "orders.write");
+    const actions = orderActionAvailability(
+      {
+        status: detail.status,
+        paymentStatus: detail.paymentStatus,
+        paymentMethod: detail.paymentMethod,
+        fulfillmentStatus: detail.fulfillmentStatus,
+        shippingKind: detail.shipping.kind,
+      },
+      {
+        write,
+        cancel: can(subject, "orders.cancel"),
+        refund: can(subject, "orders.refund"),
+        markPaid: can(subject, "orders.mark_paid"),
+        fulfill: can(subject, "orders.fulfill"),
+      },
+    );
     return {
       ok: true,
       preview: {
@@ -268,6 +298,17 @@ export const previewOrderAction = withPermission(
               },
         supplier: detail.supplier !== null,
         email: detail.contact?.email ?? null,
+        customer: shipping?.fullName ?? null,
+        actions,
+        next: nextOrderAction(actions),
+        payableMinor: detail.voucher?.payableMinor ?? detail.totals.totalMinor,
+        moneyHeld: ["paid", "partially_refunded", "authorized"].includes(detail.paymentStatus),
+        voucher: detail.voucher ? { only: detail.paymentMethod === "voucher" } : null,
+        // numele furnizorului și nota se trimit doar cui le poate schimba
+        supplierMark:
+          write && detail.supplier
+            ? { name: detail.supplier.name, note: detail.supplier.note }
+            : null,
       },
     };
   },

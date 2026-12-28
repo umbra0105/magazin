@@ -209,6 +209,10 @@
   --text-label: 0.75rem;
   --text-label--line-height: 1rem;
   --text-label--font-weight: 500;
+  /* Cifra principală din «Acasă» (vânzările pe 30 de zile). */
+  --text-figure: 2.5rem;
+  --text-figure--line-height: 3rem;
+  --text-figure--font-weight: 700;
   --text-kpi: 1.75rem;
   --text-kpi--line-height: 2rem;
   --text-kpi--font-weight: 600;
@@ -266,6 +270,29 @@
   }
   html[data-admin-sidebar="collapsed"] [data-sidebar-hide] {
     display: none;
+  }
+}
+
+/*
+ * Comenzile pe calculator: tabla (implicită) sau tabelul; pe telefon e mereu lista (clasele `max-md:hidden`). Alegerea salvată
+ * e atributul de pe <html> (scriptul din <head>); ce cere adresa (`data-layout`) câștigă. Paginarea e a tabelului.
+ */
+@media (min-width: 48rem) {
+  [data-orders-root] [data-orders-view="table"],
+  [data-orders-root] [data-orders-view="paged"],
+  [data-orders-root][data-layout="tabel"] [data-orders-view="board"],
+  html[data-orders-layout="tabel"]
+    [data-orders-root]:not([data-layout])
+    [data-orders-view="board"] {
+    display: none;
+  }
+  [data-orders-root][data-layout="tabel"] [data-orders-view="table"],
+  [data-orders-root][data-layout="tabel"] [data-orders-view="paged"],
+  html[data-orders-layout="tabel"] [data-orders-root]:not([data-layout]) [data-orders-view="table"],
+  html[data-orders-layout="tabel"]
+    [data-orders-root]:not([data-layout])
+    [data-orders-view="paged"] {
+    display: revert;
   }
 }
 

@@ -202,6 +202,15 @@ describe("THEME_INIT_SCRIPT (rulează înainte de primul paint)", () => {
     expect(attributes[SIDEBAR_ATTRIBUTE]).toBe("collapsed");
   });
 
+  it("aplică «Tabel» la comenzi înainte de primul paint; tabla e implicită, fără atribut", () => {
+    const table = fakeDocument();
+    run({ localStorage: memoryStorage({ "ecom-admin-orders-layout": "tabel" }) }, table.doc);
+    expect(table.attributes["data-orders-layout"]).toBe("tabel");
+    const board = fakeDocument();
+    run({ localStorage: memoryStorage({ "ecom-admin-orders-layout": "tabla" }) }, board.doc);
+    expect(board.attributes).toEqual({});
+  });
+
   it("fără alegeri salvate nu schimbă nimic (sistem, bara desfăcută)", () => {
     const { doc, attributes } = fakeDocument();
     run({ localStorage: memoryStorage() }, doc);

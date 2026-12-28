@@ -32,6 +32,9 @@ export default async function InvoicesPage({
   const subject = await requireAdmin({ permission: "invoices.read" });
   const params = await searchParams;
   const status = STATUSES.find((value) => value === one(params["stare"]));
+  // «probleme» = emiterea eșuată sau suma nepotrivită (cifra din Panou și din meniu)
+  const problems = one(params["stare"]) === "probleme";
+  const stare = problems ? "probleme" : status;
   const kind = KINDS.find((value) => value === one(params["tip"]));
   const search = (one(params["q"]) ?? "").trim().slice(0, 80);
   const pageIndex = Math.max(0, Number.parseInt(one(params["pagina"]) ?? "0", 10) || 0);
@@ -41,6 +44,7 @@ export default async function InvoicesPage({
   const [{ rows, total }, attention] = await Promise.all([
     listInvoices(db, {
       ...(status ? { status: status as Status } : {}),
+      ...(problems ? { attention: true } : {}),
       ...(kind ? { kind: kind as Kind } : {}),
       ...(search ? { search } : {}),
       limit: PAGE,
@@ -60,7 +64,7 @@ export default async function InvoicesPage({
   const hasNext = (pageIndex + 1) * PAGE < total;
   const link = (page: number): string => {
     const qs = new URLSearchParams();
-    if (status) qs.set("stare", status);
+    if (stare) qs.set("stare", stare);
     if (kind) qs.set("tip", kind);
     if (search) qs.set("q", search);
     if (page > 0) qs.set("pagina", String(page));
@@ -87,8 +91,9 @@ export default async function InvoicesPage({
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="invoice-status">{m.statusFilter}</Label>
-          <Select id="invoice-status" name="stare" defaultValue={status ?? ""}>
+          <Select id="invoice-status" name="stare" defaultValue={stare ?? ""}>
             <option value="">{m.all}</option>
+            <option value="probleme">{m.problems}</option>
             {STATUSES.map((value) => (
               <option key={value} value={value}>
                 {m.statuses[value]}

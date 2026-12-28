@@ -214,6 +214,8 @@ export async function getCustomerReturn(
 
 export interface AdminReturnFilters {
   status?: string;
+  /** Mai multe stări deodată («retururile deschise»). */
+  statuses?: readonly ReturnStatus[];
   /** Număr de retur («R-12» sau «12») sau număr de comandă (parțial). */
   search?: string;
   from?: Date;
@@ -240,6 +242,8 @@ export async function listAdminReturns(
   const where: Prisma.ReturnRequestWhereInput = {};
   if (filters.status && (RETURN_STATUSES as readonly string[]).includes(filters.status)) {
     where.status = filters.status;
+  } else if (filters.statuses) {
+    where.status = { in: [...filters.statuses] };
   }
   const search = filters.search?.trim();
   if (search) {

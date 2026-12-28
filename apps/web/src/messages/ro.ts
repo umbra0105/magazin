@@ -131,7 +131,53 @@ export const ro = {
       themeRow: "Temă deschisă / închisă",
     },
     dashboard: {
-      title: "Panou de control",
+      title: "Acasă",
+      /** Vânzările pe 30 de zile (mini-faza `admin-panou-comenzi`); sumele doar cu `reports.financial`. */
+      sales30: {
+        heading: "Vânzări, ultimele 30 de zile",
+        ordersHeading: "Comenzi, ultimele 30 de zile",
+        report: "Raportul de vânzări",
+        placed: "Comenzi plasate",
+        average: "Valoare medie",
+      },
+      /** «De rezolvat acum»: fiecare rând duce la lista pe care o numără. */
+      todo: {
+        heading: "De rezolvat acum",
+        toProcess: "De procesat",
+        oldest: (when: string) => `cea mai veche: ${when}`,
+        nothing: "nimic în așteptare",
+        attention: "Necesită atenție",
+        attentionDetail: "plăți sau rambursări de verificat",
+        paymentPending: "Plată în așteptare",
+        toCollect: (amount: string) => `${amount} de încasat`,
+        paymentDetail: "comenzi cu plata neîncheiată",
+        contact: "Mesaje noi",
+        contactDetail: "din formularul de contact",
+        reviews: "Recenzii de moderat",
+        reviewsDetail: "așteaptă aprobarea",
+        lateDetail: "peste termenul de livrare",
+        unavailable: (label: string) => `${label}: nu se poate încărca acum`,
+        today: "azi",
+        yesterday: "ieri",
+      },
+      watch: {
+        heading: "De urmărit",
+        supplier: "La furnizor",
+      },
+      shop: {
+        heading: "Starea magazinului",
+        backup: "Copie de siguranță",
+        steps: "Primii pași",
+        stepsProgress: (done: number, total: number) => `${done} din ${total} pași obligatorii`,
+      },
+      /** Rezumatul unei secțiuni închise, pe telefon. */
+      summary: {
+        lowStock: (count: number) => (count === 0 ? "nimic sub prag" : `${count} cu stoc mic`),
+        watch: (count: number) => (count === 0 ? "nimic de urmărit" : `${count} de urmărit`),
+        attention: "cere atenție",
+        fine: "la zi",
+        steps: (done: number, total: number) => `${done} din ${total} pași`,
+      },
       /** Copia de siguranță zilnică programată pe server (doar cu `inventory.write`, aceiași oameni care primesc emailul). */
       backup: {
         heading: "Copia de siguranță zilnică",
@@ -155,8 +201,10 @@ export const ro = {
       },
       /** Cardurile de stoc (doar cu `inventory.read`), cu legături spre vederea «Stoc mic» a paginii Stoc. */
       stock: {
-        heading: "Alerte de stoc",
+        heading: "Stoc",
         seeVariants: "Vezi variantele",
+        ringCaption: "cu stoc mic",
+        noManaged: "Niciun produs cu stoc gestionat.",
         lowStock: {
           title: "Stoc mic",
           detail: (outOfStock: number) =>

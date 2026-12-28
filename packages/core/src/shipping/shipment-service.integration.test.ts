@@ -211,8 +211,13 @@ describe("AWB prin curier (DEMO simulat)", () => {
         quote: real.quote.bind(real),
         createAwb: async (request: Parameters<DemoCarrier["createAwb"]>[0]) => {
           declared.push(request.declaredValueMinor);
-          return real.createAwb(request);
+          const created = await real.createAwb(request);
+          // AWB-ul DEMO e secunda plus 3 cifre la întâmplare: trei expedieri din aceeași secundă se pot ciocni
+          const awb = `${created.awb}-${declared.length}`;
+          return { ...created, awb, providerRef: awb };
         },
+        // fără `cancel`, compensarea ar ascunde eroarea reală sub un TypeError
+        cancel: real.cancel.bind(real),
       } as unknown as ShippingCarrier;
       const setting = (value: unknown) =>
         h.tx.setting.upsert({

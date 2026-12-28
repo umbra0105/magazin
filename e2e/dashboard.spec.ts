@@ -89,7 +89,7 @@ test("Owner: carduri cu variație și legături spre rapoarte, grafic cu descrie
   );
   await expect(section.getByRole("link", { name: /Retururi deschise/ })).toHaveAttribute(
     "href",
-    "/admin/comenzi/retururi",
+    "/admin/comenzi/retururi?stare=deschise",
   );
   // variația are săgeată ȘI text, nu doar culoare: «—» când perioada anterioară nu are date, altfel «+x,y%»
   const variation = section.locator("[data-indicator]").first();
@@ -134,12 +134,12 @@ test("Suport: doar ce poate deschide (fără rapoarte, fără sume); Depozit: f�
   await expect(section.getByText("Comenzi plasate")).toHaveCount(0);
   await expect(section.getByText("Vânzări", { exact: true })).toHaveCount(0);
   await expect(page.locator("[data-sales-chart]")).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1, name: "Panou de control" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
 });
 
 test("Depozit: Panoul rămâne întreg (fără indicatori de vânzări)", async ({ page }) => {
   await login(page, warehouse, "/admin");
-  await expect(page.getByRole("heading", { level: 1, name: "Panou de control" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
   await expect(page.locator("[data-sales-chart]")).toHaveCount(0);
   await expect(page.getByText("Vânzări", { exact: true })).toHaveCount(0);
 });

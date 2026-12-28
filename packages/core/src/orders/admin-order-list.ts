@@ -1,6 +1,12 @@
 import type { Prisma } from "@ecom/db";
 import type { Db } from "../db-tx";
 import type { AttentionReason } from "../payments/payment-errors";
+import {
+  ORDER_STAGES,
+  orderStageWhere,
+  type OrderStage,
+  type OrderStageFilter,
+} from "./order-stages";
 
 /**
  * Lista comenzilor din admin (Faza 11): vederi implicite, căutare, filtre, sortare deterministă și numărători. Fiecare interogare
@@ -46,6 +52,8 @@ export interface OrderListQuery {
   supplier?: boolean;
   attention?: boolean;
   installation?: readonly string[];
+  /** Etapa de pe tablă sau «altele» (mini-faza `admin-panou-comenzi`). */
+  stage?: OrderStageFilter;
   sort?: OrderSort;
   page?: number;
   pageSize?: number;
@@ -120,6 +128,7 @@ export function buildOrderWhere(query: OrderListQuery): Prisma.OrderWhereInput {
   if (query.installation?.length) {
     and.push({ installationStatus: { in: [...query.installation] } });
   }
+  if (query.stage) and.push(orderStageWhere(query.stage));
   return { AND: and };
 }
 
@@ -155,6 +164,10 @@ export interface AdminOrderRow {
   fulfillmentStatus: string;
   paymentMethod: string;
   delivery: "courier" | "pickup";
+  /** Codul metodei de livrare (`pickup`, `digital` sau al curierului). */
+  shippingCode: string;
+  /** Partea plătită cu voucher cadou (0 când nu e cazul). */
+  voucherMinor: number;
   supplier: boolean;
   installationStatus: string | null;
   /** Motiv de atenție activ pe o plată sau rambursare deschisă. */
@@ -182,6 +195,7 @@ const ROW_SELECT = {
   fulfillmentStatus: true,
   paymentMethod: true,
   shippingMethodCode: true,
+  voucherAmountMinor: true,
   supplierMarkedAt: true,
   installationStatus: true,
   addresses: { where: { kind: "billing" }, select: { fullName: true } },
@@ -222,6 +236,8 @@ function toRow(row: RowSource, pii: boolean): AdminOrderRow {
     fulfillmentStatus: row.fulfillmentStatus,
     paymentMethod: row.paymentMethod,
     delivery: row.shippingMethodCode === "pickup" ? "pickup" : "courier",
+    shippingCode: row.shippingMethodCode,
+    voucherMinor: row.voucherAmountMinor,
     supplier: row.supplierMarkedAt !== null,
     installationStatus: row.installationStatus,
     attention: active !== undefined || row.refunds.length > 0,
@@ -271,6 +287,74 @@ export async function listOrdersForExport(
     rows: rows.slice(0, EXPORT_LIMIT).map((row) => toRow(row, viewer.pii)),
     truncated: rows.length > EXPORT_LIMIT,
   };
+}
+
+// --- tabla pe etape ---------------------------------------------------------------------------------------------------
+
+/** Câte fișe arată o coloană; restul se deschide în «Tabel», filtrat pe etapă. */
+export const BOARD_COLUMN_SIZE = 10;
+
+const BOARD_SELECT = {
+  ...ROW_SELECT,
+  lines: { select: { title: true }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: 1 },
+  _count: { select: { lines: true } },
+} satisfies Prisma.OrderSelect;
+
+export interface AdminOrderCard extends AdminOrderRow {
+  /** Primul produs de pe comandă și câte linii mai sunt după el. */
+  firstLine: string | null;
+  moreLines: number;
+}
+
+export interface OrderBoard {
+  columns: { stage: OrderStage; total: number; cards: AdminOrderCard[] }[];
+  /** Comenzile care trec de filtre (tabla și restul). */
+  total: number;
+  /** Cele care nu au loc pe tablă (anulate, returnate, ciorne): se văd în «Tabel». */
+  other: number;
+}
+
+/**
+ * Tabla: aceleași filtre, vedere și sortare ca lista, împărțite pe etape. Număr fix de interogări (două pe coloană, plus
+ * totalul și restul), indiferent de câte comenzi sunt.
+ */
+export async function listOrderBoard(
+  db: Db,
+  query: OrderListQuery,
+  viewer: { pii: boolean },
+): Promise<OrderBoard> {
+  const base = buildOrderWhere(query);
+  const within = (stage: OrderStageFilter): Prisma.OrderWhereInput => ({
+    AND: [base, orderStageWhere(stage)],
+  });
+  const [total, other, columns] = await Promise.all([
+    db.order.count({ where: base }),
+    db.order.count({ where: within("other") }),
+    Promise.all(
+      ORDER_STAGES.map(async (stage) => {
+        const where = within(stage);
+        const [count, rows] = await Promise.all([
+          db.order.count({ where }),
+          db.order.findMany({
+            where,
+            orderBy: buildOrderOrderBy(query.sort),
+            take: BOARD_COLUMN_SIZE,
+            select: BOARD_SELECT,
+          }),
+        ]);
+        return {
+          stage,
+          total: count,
+          cards: rows.map((row) => ({
+            ...toRow(row, viewer.pii),
+            firstLine: row.lines[0]?.title ?? null,
+            moreLines: Math.max(0, row._count.lines - 1),
+          })),
+        };
+      }),
+    ),
+  ]);
+  return { columns, total, other };
 }
 
 export interface OrderViewCounts {

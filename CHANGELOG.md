@@ -3,6 +3,16 @@
 Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Setări» → «Actualizări» o citește de aici.
 Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găsești la secțiunea versiunii.
 
+## [0.4.0] - 2026-12-28
+
+### «Acasă» și «Comenzi», așezate din nou
+
+- «Acasă»: vânzările pe 30 de zile cu comparația, «De rezolvat acum», stocul, ce e de urmărit și starea magazinului. Fiecare cifră duce la lista pe care o numără.
+- «Comenzi» pe calculator: tablă pe etape, cu butonul pasului următor pe fiecare fișă; «Tabel» rămâne alături, iar alegerea se ține minte.
+- «Comenzi» pe telefon: listă compactă; la atingere, un panou cu rezumatul și acțiunile permise. Bifele apar după «Selectează».
+- La «Retururi» și «Facturi» există filtrele «Deschise (încă în lucru)» și «Cu probleme».
+- Nicio stare sau tranziție nouă de comandă. Fără migrări: actualizarea nu schimbă datele.
+
 ## [0.3.0] - 2026-12-28
 
 ### Administrarea arată altfel

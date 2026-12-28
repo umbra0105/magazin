@@ -630,14 +630,18 @@ test.describe("Panou: carduri de indicator și bara de stoc", () => {
     page,
   }) => {
     await login(page, account, "/admin");
-    await expect(page.getByRole("heading", { level: 1, name: "Panou de control" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Acasă" })).toBeVisible();
     const region = page.locator("[data-stock-alerts]");
     const card = region.locator('[data-alert="low-stock"]');
-    expect(await css(card, "border-top-width")).toBe("0px");
+    expect(await css(region, "border-top-width")).toBe("0px");
     // colțurile cardurilor din aspectul implicit al magazinului
-    expect(await css(card, "border-top-left-radius")).toBe("24px");
-    expect(await css(card, "background-color")).not.toBe("rgba(0, 0, 0, 0)");
-    expect(await css(card.locator("[data-value]"), "font-size")).toBe("28px");
+    expect(await css(region, "border-top-left-radius")).toBe("24px");
+    expect(await css(region, "background-color")).not.toBe("rgba(0, 0, 0, 0)");
+    // cifra mare din inel
+    expect(await css(region.locator("[data-stock-health] [data-value]"), "font-size")).toBe("28px");
+    await expect(region.locator("[data-stock-health] [data-value]")).toHaveText(
+      await card.locator("[data-value]").innerText(),
+    );
 
     // bara: «Stoc mic» (cardul) = sub prag + doar rest nevandabil + epuizat (bara), din aceeași citire a paginii
     const numbers = await barNumbers(region.locator("[data-stock-health]"));
@@ -657,10 +661,19 @@ test.describe("Panou: carduri de indicator și bara de stoc", () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await login(page, account, "/admin");
-    const cards = page.locator("[data-stock-alerts] [data-alert]");
+    // pe telefon cardurile sunt secțiuni care se deschid, una sub alta
+    const cards = page.locator("[data-stock-alerts], [data-watch], [data-shop]");
     await expect(cards).toHaveCount(3);
     const boxes = await Promise.all([0, 1, 2].map((i) => cards.nth(i).boundingBox()));
     expect(new Set(boxes.map((b) => Math.round(b?.x ?? -1))).size).toBe(1);
+    await expect(page.locator('[data-alert="remainder"]')).toBeHidden();
+    await page.getByRole("button", { name: /^Stoc / }).click();
+    await expect(page.locator("[data-stock-alerts] [data-alert]")).toHaveCount(2);
+    for (const alert of ["low-stock", "remainder"]) {
+      await expect(page.locator(`[data-alert="${alert}"]`)).toBeVisible();
+    }
+    await page.getByRole("button", { name: /^Starea magazinului/ }).click();
+    await expect(page.locator('[data-alert="snapshot"]')).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,

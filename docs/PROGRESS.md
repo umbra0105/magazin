@@ -1,5 +1,17 @@
 # Jurnal de progres
 
+## 2026-12-28 · Sesiunea 86 · Mini-faza `admin-panou-comenzi` (mod A, ramura `faza-admin-panou-comenzi`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-admin-panou-comenzi.md` (Acasă și Comenzile după machete; nicio stare sau tranziție nouă; «Am verificat, continuă» și «CI e verde» date dinainte; verificarea manuală în luna de probă).
+
+**Făcut:** «Acasă» (vânzări pe 30 de zile, «De rezolvat acum», stoc, «De urmărit», «Starea magazinului», «Primii pași»); comenzile pe tablă pe etape și «Tabel» pe calculator, listă compactă cu panou de jos pe telefon; `CompactList` și `BottomSheet` comune în `@ecom/ui`; filtrele «Deschise» la retururi și «Cu probleme» la facturi; versiunea 0.4.0, fără migrări.
+
+**Teste adaptate la așezarea nouă (fără slăbire):** titlul «Acasă» în loc de «Panou de control», «Stoc» în loc de «Alerte de stoc», cele trei carduri de stoc sunt secțiunea «Stoc» (pe telefon se deschide înainte de verificare), legătura retururilor deschise are filtrul în adresă, comenzile se deschid din «Tabel».
+
+**Decizii autonome:** pe telefon «Ultimele 7 zile» stă închis, la o apăsare; variația fără date de comparat e spusă în cuvinte; «Mesaje noi» și «Recenzii de moderat» sunt rânduri separate, fiecare cu lista lui; «Primii pași» rămâne întreg sub carduri.
+
+**De unde reiau:** verificarea completă, PR, CI, poarta, pachetul din `main`. Urmează `admin-ecrane`: restul ecranelor, cu listele compacte comune pe telefon.
+
 ## 2026-12-28 · Sesiunea 85 · Mini-faza `admin-temelie` (mod A, ramura `faza-admin-temelie`)
 
 **Deciziile utilizatorului (2026-12-28):** designul nou al adminului după machetele din `local-data/admin-design/C-complet/` (telefon: `C-telefon/`), în trei faze; aceasta e temelia. Culorile și colțurile adminului vin din magazin (schimbă regula veche din `docs/17` §2.4); meniul are 9 intrări; căutarea din bara de sus caută doar ecrane; «Am verificat, continuă» și «CI e verde» date dinainte.
@@ -8,7 +20,9 @@
 
 **Teste adaptate la designul nou (fără slăbire):** culorile și colțurile așteptate sunt cele ale aspectului implicit, tabul activ e plin (nu subliniat), bara de salvare stă deasupra barei de jos sub 1024 px, iar verificarea «o singură acțiune principală» ignoră elementele care arată starea (`aria-current`, `aria-selected`). Garda veche a accentului (`admin-brand`) a fost înlocuită cu derivarea, după decizia 4.
 
-**De unde reiau:** fazele 2 (`admin-panou-comenzi`) și 3 (`admin-ecrane`), la cererea utilizatorului.
+**Verificări și îmbinare:** `verify:full` pe codul final: 7006 unitare, 4877 integrare pe fiecare bază, 870 E2E, niciun test picat (prima rulare a avut un singur test oprit de limita de 5 s; limita lui a fost ridicată, aserțiunea neschimbată). PR #98 prin poartă, commit `1a86a65b`, CI verde pe `main`; etichetele `pre-faza-admin-temelie` și `faza-admin-temelie-completa`. Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (0.3.0, sumele 16/16).
+
+**De unde reiau:** fazele 2 (`admin-panou-comenzi`) și 3 (`admin-ecrane`), la cererea utilizatorului. Acest commit de documentație e doar pe `main` local; se publică odată cu faza următoare.
 
 ## 2026-12-28 · Sesiunea 84 · Mini-faza `tema-piatra-apa` (mod A, ramura `faza-tema-piatra-apa`)
 

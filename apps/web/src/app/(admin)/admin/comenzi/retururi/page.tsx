@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { listAdminReturns, RETURN_STATUSES } from "@ecom/core";
+import { listAdminReturns, OPEN_RETURN_STATUSES, RETURN_STATUSES } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { Badge, Button, Input, Label, Select, TBody, THead, Table, Td, Th, Tr } from "@ecom/ui";
 import { PageHeader } from "@/components/admin/page-header";
@@ -38,18 +38,22 @@ export default async function ReturnsPage({
   await requireAdmin({ permission: "returns.view" });
   const params = await searchParams;
   const status = RETURN_STATUSES.find((value) => value === one(params["stare"]));
+  // «deschise» = toate stările încă în lucru (cifra din Panou duce aici)
+  const open = one(params["stare"]) === "deschise";
+  const stare = open ? "deschise" : status;
   const search = (one(params["q"]) ?? "").trim().slice(0, 40);
   const page = Math.max(1, Number.parseInt(one(params["pagina"]) ?? "1", 10) || 1);
   const regional = await getSettings().getGroup("regional");
   const list = await listAdminReturns(getDb(), {
     ...(status ? { status } : {}),
+    ...(open ? { statuses: OPEN_RETURN_STATUSES } : {}),
     ...(search ? { search } : {}),
     page,
     pageSize: 25,
   });
   const link = (target: number): string => {
     const qs = new URLSearchParams();
-    if (status) qs.set("stare", status);
+    if (stare) qs.set("stare", stare);
     if (search) qs.set("q", search);
     if (target > 1) qs.set("pagina", String(target));
     const text = qs.toString();
@@ -66,8 +70,9 @@ export default async function ReturnsPage({
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="return-status">{m.statusFilter}</Label>
-          <Select id="return-status" name="stare" defaultValue={status ?? ""}>
+          <Select id="return-status" name="stare" defaultValue={stare ?? ""}>
             <option value="">{m.all}</option>
+            <option value="deschise">{m.open}</option>
             {RETURN_STATUSES.map((value) => (
               <option key={value} value={value}>
                 {m.status[value]}
