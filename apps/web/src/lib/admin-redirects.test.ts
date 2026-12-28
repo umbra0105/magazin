@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG_ITEMS, MARKETING_ITEMS, ORDERS_ITEMS, SETTINGS_ITEMS } from "./admin-nav";
+import { ADMIN_NAV } from "./admin-nav";
 import { LEGACY_ADMIN_ROUTES, legacyAdminRedirects } from "./admin-redirects";
 
 describe("redirecturile adreselor vechi de admin", () => {
@@ -30,15 +30,15 @@ describe("redirecturile adreselor vechi de admin", () => {
 
   it("destinația fiecărei redirecționări e un element real al unui grup din meniu", () => {
     const tabHrefs = new Set(
-      [...CATALOG_ITEMS, ...ORDERS_ITEMS, ...SETTINGS_ITEMS, ...MARKETING_ITEMS].map(
-        (item) => item.href,
-      ),
+      ADMIN_NAV.flatMap((entry) => entry.children ?? []).map((item) => item.href),
     );
     for (const { to } of LEGACY_ADMIN_ROUTES) expect(tabHrefs.has(to), to).toBe(true);
   });
 
   it("nicio adresă veche nu mai e un element al grupului și nicio sursă nu se repetă", () => {
-    const tabHrefs = new Set([...CATALOG_ITEMS, ...ORDERS_ITEMS].map((item) => item.href));
+    const tabHrefs = new Set(
+      ADMIN_NAV.flatMap((entry) => entry.children ?? []).map((item) => item.href),
+    );
     const sources = LEGACY_ADMIN_ROUTES.map((r) => r.from);
     for (const from of sources) expect(tabHrefs.has(from), from).toBe(false);
     expect(new Set(sources).size).toBe(sources.length);

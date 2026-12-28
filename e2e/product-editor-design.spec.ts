@@ -106,6 +106,9 @@ async function primaryControls(page: Page): Promise<string[]> {
       const box = el.getBoundingClientRect();
       if (box.width === 0 || box.height === 0) continue;
       if (getComputedStyle(el).backgroundColor !== primary) continue;
+      // elementul curent din meniu sau din taburi arată starea, nu e o acțiune
+      if (el.matches('[aria-current="page"], [aria-current="true"], [aria-selected="true"]'))
+        continue;
       names.push((el.getAttribute("aria-label") ?? el.textContent ?? "").trim());
     }
     return names;
@@ -228,11 +231,16 @@ test.describe("editarea produsului, pe componentele din docs/17", () => {
       expect(await css(bar, "background-color")).not.toBe("rgba(0, 0, 0, 0)");
       // pagina e mai înaltă decât fereastra: bara stă lipită de marginea de jos a ferestrei, nu la capătul formularului
       const box = await bar.boundingBox();
+      // sub 1024 px marginea de jos e a barei de jos a adminului: bara de salvare stă lipită deasupra ei, neacoperită
+      const floor =
+        size.width < 1024
+          ? size.height - ((await page.locator("[data-bottom-nav]").boundingBox())?.height ?? 0)
+          : size.height;
       expect(
         (box?.y ?? 0) + (box?.height ?? 0),
         `${size.width}px: marginea de jos`,
-      ).toBeGreaterThanOrEqual(size.height - 2);
-      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(size.height + 1);
+      ).toBeGreaterThanOrEqual(floor - 2);
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(floor + 1);
       // fără modificări nu apare mențiunea; cu o modificare apare în bară
       await expect(bar.locator("[data-unsaved-mark]")).toHaveCount(0);
       await page.getByLabel("Titlu", { exact: true }).fill(`${title} (modificat)`);
@@ -502,11 +510,11 @@ test.describe("editarea produsului, pe componentele din docs/17", () => {
       (fadeBox?.x ?? 0) + (fadeBox?.width ?? 0),
       "fade-ul e lipit de marginea dreaptă",
     ).toBeGreaterThanOrEqual((listBox?.x ?? 0) + (listBox?.width ?? 0) - 1);
-    // fade-ul nu acoperă linia de jos a listei (se oprește deasupra ei: lista se suprapune cu 1 px peste linie, fade-ul rămâne cu 2 px mai sus)
+    // lista nu mai are linie dedesubt (taburile sunt pline); fade-ul rămâne în interiorul ei, fără să iasă pe jos
     expect(
       (fadeBox?.y ?? 0) + (fadeBox?.height ?? 0),
-      "fade-ul nu acoperă linia de jos",
-    ).toBeLessThanOrEqual((listBox?.y ?? 0) + (listBox?.height ?? 0) - 1.5);
+      "fade-ul nu iese sub listă",
+    ).toBeLessThanOrEqual((listBox?.y ?? 0) + (listBox?.height ?? 0) - 0.5);
     // derulare la capăt: dispare cel din dreapta, apare cel din stânga
     await list.evaluate((el) => {
       el.scrollLeft = el.scrollWidth;

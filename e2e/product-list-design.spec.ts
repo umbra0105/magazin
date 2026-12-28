@@ -142,11 +142,25 @@ async function primaryControls(page: Page): Promise<string[]> {
       const box = el.getBoundingClientRect();
       if (box.width === 0 || box.height === 0) continue;
       if (getComputedStyle(el).backgroundColor !== primary) continue;
+      // elementul curent din meniu sau din taburi arată starea, nu e o acțiune
+      if (el.matches('[aria-current="page"], [aria-current="true"], [aria-selected="true"]'))
+        continue;
       names.push((el.getAttribute("aria-label") ?? el.textContent ?? "").trim());
     }
     return names;
   });
 }
+
+/** Culoarea de fundal a unei clase-token, citită dintr-un element-sondă din suprafața adminului. */
+const tokenFill = (page: Page, className: string) =>
+  page.evaluate((name) => {
+    const probe = document.createElement("div");
+    probe.className = name;
+    (document.querySelector('[data-surface="admin"]') ?? document.body).append(probe);
+    const value = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return value;
+  }, className);
 
 /** Nici regiunea tabelului, nici pagina nu derulează pe orizontală (scrollWidth ≤ clientWidth). */
 async function expectNoHorizontalScroll(page: Page, table: Locator) {
@@ -178,13 +192,13 @@ test.describe("lista de produse, pe componentele din docs/17", () => {
       `${TOTAL - TRASHED.length} de produse`,
     );
 
-    // vederile: tab-uri-legături cu linie de 2 px pe cel activ și aria-current; coșul de gunoi are adresa lui
+    // vederile: tab-uri-legături, cel activ plin și cu aria-current; coșul de gunoi are adresa lui
     const nav = page.getByRole("navigation", { name: "Vedere" });
     const active = nav.getByRole("link", { name: "Produse", exact: true });
     const trash = nav.getByRole("link", { name: "Coș de gunoi", exact: true });
     await expect(active).toHaveAttribute("aria-current", "page");
-    expect(await css(active, "border-bottom-width")).toBe("2px");
-    expect(await css(trash, "border-bottom-color")).toBe("rgba(0, 0, 0, 0)");
+    expect(await css(active, "background-color")).toBe(await tokenFill(page, "bg-action"));
+    expect(await css(trash, "background-color")).toBe(await tokenFill(page, "bg-surface-subtle"));
     await trash.click();
     await expect(page).toHaveURL(/view=deleted/);
     // tab-ul duce la tot coșul (fără căutare): numărul depinde de ce au șters și alte teste, deci aici doar formatul

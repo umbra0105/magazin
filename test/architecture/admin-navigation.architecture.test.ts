@@ -7,10 +7,10 @@ import {
   CATALOG_ITEMS,
   CONTENT_ITEMS,
   CUSTOMERS_ITEMS,
+  MONEY_ITEMS,
   ORDERS_ITEMS,
   SETTINGS_ITEMS,
   activeItemId,
-  pathInGroup,
 } from "../../apps/web/src/lib/admin-nav";
 import { LEGACY_ADMIN_ROUTES } from "../../apps/web/src/lib/admin-redirects";
 
@@ -40,6 +40,12 @@ function walk(dir: string, out: string[] = []): string[] {
 
 const rel = (full: string): string => relative(root, full).replaceAll("\\", "/");
 const read = (path: string): string => readFileSync(join(root, path), "utf8");
+
+/** Toate ecranele meniului: un ecran ține de grupul în lista căruia e, nu de începutul adresei. */
+const ALL_ITEMS = ADMIN_NAV.flatMap((entry) => entry.children ?? []);
+const underPrefix = (url: string, prefix: string): boolean =>
+  url === prefix || url.startsWith(`${prefix}/`);
+const concrete = (url: string): string => url.replace(/\[[^\]]+\]/g, "x");
 
 /** `…/admin/produse/stoc/[variantId]/page.tsx` → `/admin/produse/stoc/[variantId]` (grupurile de rute în paranteze nu intră în adresă). */
 function adminPages(): { url: string; file: string }[] {
@@ -71,12 +77,11 @@ describe("grupul «Catalog» din meniu", () => {
   });
 
   it("fiecare pagină de sub adresa grupului are un element evidențiat (niciuna fără loc în meniu)", () => {
-    const underGroup = pages.filter((p) => pathInGroup(p.url, group?.href ?? "/nu-exista"));
+    const underGroup = pages.filter((p) => underPrefix(p.url, group?.href ?? "/nu-exista"));
     expect(underGroup.length).toBeGreaterThanOrEqual(CATALOG_ITEMS.length);
     for (const page of underGroup) {
       // segmentele dinamice se înlocuiesc cu o valoare oarecare
-      const concrete = page.url.replace(/\[[^\]]+\]/g, "x");
-      expect(activeItemId(concrete, CATALOG_ITEMS), page.file).toBeDefined();
+      expect(activeItemId(concrete(page.url), CATALOG_ITEMS), page.file).toBeDefined();
     }
   });
 
@@ -108,13 +113,13 @@ describe("grupul «Catalog» din meniu", () => {
   it("meniul are un singur grup pentru tot catalogul, iar niciun element nu e și intrare separată", () => {
     expect(ADMIN_NAV.filter((e) => e.children).map((e) => e.id)).toEqual([
       "orders",
+      "money",
       "catalog",
       "customers",
       "marketing",
       "content",
       "reports",
       "settings",
-      "system",
     ]);
     const hrefs = ADMIN_NAV.map((e) => e.href);
     for (const item of CATALOG_ITEMS.filter((i) => i.href !== group?.href)) {
@@ -122,7 +127,7 @@ describe("grupul «Catalog» din meniu", () => {
     }
     // toate elementele stau sub adresa grupului
     for (const item of CATALOG_ITEMS) {
-      expect(pathInGroup(item.href, group?.href ?? ""), item.href).toBe(true);
+      expect(underPrefix(item.href, group?.href ?? ""), item.href).toBe(true);
     }
   });
 });
@@ -131,13 +136,10 @@ describe("grupul «Clienți» din meniu (Faza 15, același model ca «Catalog»)
   const group = ADMIN_NAV.find((entry) => entry.id === "customers");
   const pages = adminPages();
 
-  it("fiecare element are o pagină care există, sub adresa grupului; niciun element nu e și intrare separată", () => {
+  it("fiecare element are o pagină care există; niciun element nu e și intrare separată", () => {
     const urls = new Set(pages.map((p) => p.url));
     expect(urls.has(group?.href ?? "/nu-exista")).toBe(true);
-    for (const item of CUSTOMERS_ITEMS) {
-      expect(urls.has(item.href), item.href).toBe(true);
-      expect(pathInGroup(item.href, group?.href ?? ""), item.href).toBe(true);
-    }
+    for (const item of CUSTOMERS_ITEMS) expect(urls.has(item.href), item.href).toBe(true);
     for (const item of CUSTOMERS_ITEMS.filter((i) => i.href !== group?.href)) {
       expect(
         ADMIN_NAV.map((e) => e.href),
@@ -147,13 +149,10 @@ describe("grupul «Clienți» din meniu (Faza 15, același model ca «Catalog»)
   });
 
   it("fiecare pagină de sub adresa grupului are un element evidențiat; grupurile nu țin evidențiată lista", () => {
-    const underGroup = pages.filter((p) => pathInGroup(p.url, group?.href ?? "/nu-exista"));
+    const underGroup = pages.filter((p) => underPrefix(p.url, group?.href ?? "/nu-exista"));
     expect(underGroup.length).toBeGreaterThanOrEqual(CUSTOMERS_ITEMS.length);
     for (const page of underGroup) {
-      expect(
-        activeItemId(page.url.replace(/[[^]]+]/g, "x"), CUSTOMERS_ITEMS),
-        page.file,
-      ).toBeDefined();
+      expect(activeItemId(concrete(page.url), ALL_ITEMS), page.file).toBeDefined();
     }
     expect(activeItemId("/admin/clienti", CUSTOMERS_ITEMS)).toBe("customerList");
     expect(activeItemId("/admin/clienti/grupuri", CUSTOMERS_ITEMS)).toBe("customerGroups");
@@ -163,21 +162,21 @@ describe("grupul «Clienți» din meniu (Faza 15, același model ca «Catalog»)
     expect(Object.fromEntries(CUSTOMERS_ITEMS.map((item) => [item.id, item.permission]))).toEqual({
       customerList: "customers.read",
       customerGroups: "customers.read",
-      customerSales: "reports.read",
+      contentContact: "contact.read",
+      reviews: "reviews.read",
       loyaltyPoints: "loyalty.view",
-      loyaltyDebt: "loyalty.view",
       voucherList: "vouchers.view",
-      voucherDebt: "vouchers.view",
     });
   });
 });
 
-describe("grupul «Conținut» din meniu (Faza 16a, același model ca «Catalog»)", () => {
+describe("grupul «Magazinul meu» din meniu (același model ca «Catalog»)", () => {
   const group = ADMIN_NAV.find((entry) => entry.id === "content");
   const pages = adminPages();
 
-  it("are elementele conținutului, cu pagini care există, sub adresa grupului; adresa grupului duce la o pagină", () => {
+  it("are aspectul, conținutul și biblioteca de imagini, cu pagini care există; adresa grupului duce la o pagină", () => {
     expect(CONTENT_ITEMS.map((item) => [item.id, item.href, item.permission])).toEqual([
+      ["appearance", "/admin/setari/aspect", "settings.read"],
       ["contentPages", "/admin/continut/pagini", "content.read"],
       ["contentMenus", "/admin/continut/meniuri", "content.read"],
       ["contentBlocks", "/admin/continut/blocuri", "content.read"],
@@ -186,7 +185,7 @@ describe("grupul «Conținut» din meniu (Faza 16a, același model ca «Catalog�
       ["contentPortfolio", "/admin/continut/lucrari", "content.read"],
       ["contentFaq", "/admin/continut/intrebari-frecvente", "content.read"],
       ["contentLegal", "/admin/continut/pagini-legale", "legal.read"],
-      ["contentContact", "/admin/continut/mesaje", "contact.read"],
+      ["media", "/admin/media", "media.read"],
     ]);
     expect(CONTENT_ITEMS.find((item) => item.id === "contentFaq")?.feature).toBe("faq");
     expect(CONTENT_ITEMS.find((item) => item.id === "contentBlog")?.feature).toBe("blog");
@@ -216,12 +215,12 @@ describe("grupul «Comenzi» din meniu (același model ca «Catalog»)", () => {
   const group = ADMIN_NAV.find((entry) => entry.id === "orders");
   const pages = adminPages();
 
-  it("fiecare element are o pagină care există, sub adresa grupului; niciun element nu e și intrare separată", () => {
+  it("fiecare element din «Comenzi» și «Bani» are o pagină care există, sub /admin/comenzi; niciun element nu e și intrare separată", () => {
     const urls = new Set(pages.map((p) => p.url));
     expect(urls.has(group?.href ?? "/nu-exista")).toBe(true);
-    for (const item of ORDERS_ITEMS) {
+    for (const item of [...ORDERS_ITEMS, ...MONEY_ITEMS]) {
       expect(urls.has(item.href), item.href).toBe(true);
-      expect(pathInGroup(item.href, group?.href ?? ""), item.href).toBe(true);
+      expect(underPrefix(item.href, group?.href ?? ""), item.href).toBe(true);
     }
     // ca la «Catalog»: primul element are adresa grupului; celelalte nu sunt și intrări separate de meniu
     for (const item of ORDERS_ITEMS.filter((i) => i.href !== group?.href)) {
@@ -233,23 +232,22 @@ describe("grupul «Comenzi» din meniu (același model ca «Catalog»)", () => {
   });
 
   it("fiecare pagină de sub adresa grupului are un element evidențiat; detaliul comenzii ține «Comenzi», detaliul plății ține «Plăți»", () => {
-    const underGroup = pages.filter((p) => pathInGroup(p.url, group?.href ?? "/nu-exista"));
-    expect(underGroup.length).toBeGreaterThanOrEqual(ORDERS_ITEMS.length);
+    const underGroup = pages.filter((p) => underPrefix(p.url, group?.href ?? "/nu-exista"));
+    expect(underGroup.length).toBeGreaterThanOrEqual(ORDERS_ITEMS.length + MONEY_ITEMS.length);
     for (const page of underGroup) {
-      expect(
-        activeItemId(page.url.replace(/[[^]]+]/g, "x"), ORDERS_ITEMS),
-        page.file,
-      ).toBeDefined();
+      expect(activeItemId(concrete(page.url), ALL_ITEMS), page.file).toBeDefined();
     }
-    expect(activeItemId("/admin/comenzi/x", ORDERS_ITEMS)).toBe("allOrders");
-    expect(activeItemId("/admin/comenzi/plati/x", ORDERS_ITEMS)).toBe("payments");
-    expect(activeItemId("/admin/comenzi/sabloane-email/x", ORDERS_ITEMS)).toBe("emailTemplates");
-    expect(activeItemId("/admin/comenzi/oferte/nou", ORDERS_ITEMS)).toBe("offers");
-    expect(activeItemId("/admin/comenzi/oferte/x", ORDERS_ITEMS)).toBe("offers");
+    expect(activeItemId("/admin/comenzi/x", ALL_ITEMS)).toBe("allOrders");
+    expect(activeItemId("/admin/comenzi/plati/x", ALL_ITEMS)).toBe("payments");
+    expect(activeItemId("/admin/comenzi/sabloane-email/x", ALL_ITEMS)).toBe("emailTemplates");
+    expect(activeItemId("/admin/comenzi/oferte/nou", ALL_ITEMS)).toBe("offers");
+    expect(activeItemId("/admin/comenzi/oferte/x", ALL_ITEMS)).toBe("offers");
   });
 
   it("elementele cer permisiunea ecranului lor (meniul nu e securitate, dar nu arată ce nu poți deschide)", () => {
-    const byId = Object.fromEntries(ORDERS_ITEMS.map((item) => [item.id, item.permission]));
+    const byId = Object.fromEntries(
+      [...ORDERS_ITEMS, ...MONEY_ITEMS].map((item) => [item.id, item.permission]),
+    );
     expect(byId).toEqual({
       allOrders: "orders.read",
       payments: "payments.read",
@@ -261,9 +259,12 @@ describe("grupul «Comenzi» din meniu (același model ca «Catalog»)", () => {
       withdrawals: "returns.view",
       digitalAccess: "digital.view",
       offers: "orders.offers",
-      emailTemplates: "email.read",
       installRequests: "orders.read",
     });
+    // «Șabloane email» a trecut la «Setări», cu aceeași permisiune
+    expect(SETTINGS_ITEMS.find((item) => item.id === "emailTemplates")?.permission).toBe(
+      "email.read",
+    );
     expect(ORDERS_ITEMS.find((item) => item.id === "installRequests")?.feature).toBe(
       "installationRequests",
     );
@@ -274,12 +275,11 @@ describe("grupul «Setări» din meniu (același model ca «Catalog»)", () => {
   const group = ADMIN_NAV.find((entry) => entry.id === "settings");
   const pages = adminPages();
 
-  it("fiecare element are o pagină care există, sub adresa grupului, iar adresa grupului duce la o pagină", () => {
+  it("fiecare element are o pagină care există, iar adresa grupului duce la o pagină", () => {
     const urls = new Set(pages.map((p) => p.url));
     expect(urls.has(group?.href ?? "/nu-exista")).toBe(true);
     for (const item of SETTINGS_ITEMS) {
       expect(urls.has(item.href), item.href).toBe(true);
-      expect(pathInGroup(item.href, group?.href ?? ""), item.href).toBe(true);
       expect(
         ADMIN_NAV.map((e) => e.href),
         item.href,
@@ -289,21 +289,45 @@ describe("grupul «Setări» din meniu (același model ca «Catalog»)", () => {
 
   it("fiecare pagină de sub adresa grupului are un element evidențiat (în afară de pagina grupului, care redirecționează)", () => {
     const underGroup = pages.filter(
-      (p) => pathInGroup(p.url, group?.href ?? "/nu-exista") && p.url !== group?.href,
+      (p) => underPrefix(p.url, group?.href ?? "/nu-exista") && p.url !== group?.href,
     );
-    expect(underGroup.length).toBeGreaterThanOrEqual(SETTINGS_ITEMS.length);
+    // fără «Aspect», care e la «Magazinul meu»
+    expect(underGroup.length).toBeGreaterThanOrEqual(15);
     for (const page of underGroup) {
-      expect(
-        activeItemId(page.url.replace(/[[^]]+]/g, "x"), SETTINGS_ITEMS),
-        page.file,
-      ).toBeDefined();
+      expect(activeItemId(concrete(page.url), ALL_ITEMS), page.file).toBeDefined();
     }
   });
 
   it("elementul Aspect cere settings.read (ca pagina lui)", () => {
-    expect(SETTINGS_ITEMS.find((item) => item.id === "appearance")?.permission).toBe(
+    expect(CONTENT_ITEMS.find((item) => item.id === "appearance")?.permission).toBe(
       "settings.read",
     );
+  });
+});
+
+describe("fiecare pagină de admin are loc în meniu", () => {
+  /** Paginile care nu au element de meniu: contul propriu, refuzul, previzualizările și adresele de grup care redirecționează. */
+  const OFF_MENU = [
+    "/admin",
+    "/admin/acces-interzis",
+    "/admin/contul-meu",
+    "/admin/continut",
+    "/admin/marketing",
+    "/admin/rapoarte",
+    "/admin/setari",
+    "/admin/[...slug]",
+  ];
+
+  it("în afara lor, fiecare adresă are un ecran evidențiat; niciun ecran nu apare de două ori", () => {
+    const pages = adminPages().filter(
+      (p) => !OFF_MENU.includes(p.url) && !underPrefix(p.url, "/admin/previzualizare"),
+    );
+    expect(pages.length).toBeGreaterThan(ALL_ITEMS.length);
+    for (const page of pages) {
+      expect(activeItemId(concrete(page.url), ALL_ITEMS), page.file).toBeDefined();
+    }
+    expect(new Set(ALL_ITEMS.map((item) => item.href)).size).toBe(ALL_ITEMS.length);
+    expect(new Set(ALL_ITEMS.map((item) => item.id)).size).toBe(ALL_ITEMS.length);
   });
 });
 

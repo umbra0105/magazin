@@ -95,7 +95,7 @@ test.describe("biblioteca media", () => {
     await expect(
       page
         .getByRole("navigation", { name: "Navigare principală" })
-        .getByRole("link", { name: "Media" }),
+        .getByRole("link", { name: "Imagini și fișiere" }),
     ).toBeVisible();
 
     // 1. Încărcare multiplă, cu progres și rezumat.

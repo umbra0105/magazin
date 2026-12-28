@@ -97,6 +97,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     payments: counters.paymentsAttention + counters.stuckEvents,
     emailTemplates: counters.emailsFailed,
     invoices: counters.invoicesAttention,
+    returns: counters.returnsRequested,
+    contentContact: counters.contactNew,
+    reviews: counters.reviewsPending,
   };
   const enabled = new Set(flags.filter((f) => f.enabled).map((f) => f.key));
   const navItems: SidebarNavItem[] = visibleNav(ADMIN_NAV, {
@@ -114,6 +117,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         id: child.id,
         href: child.href,
         label: m.nav[child.id],
+        ...(child.chapter && { chapter: m.navChapters[child.chapter] }),
         ...((countFor[child.id] ?? 0) > 0 && { count: countFor[child.id] as number }),
         ...(child.keepParams && { keepParams: child.keepParams }),
       })),
@@ -136,6 +140,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         logoUrl={branding.logoUrl}
         email={subject.email}
         navItems={navItems}
+        canCreateProduct={can(subject, "products.write")}
         bell={{
           unread,
           items: notifications.map((n) => ({

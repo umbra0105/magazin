@@ -506,9 +506,9 @@ test.describe("drepturi", () => {
       const readerPage = await second.newPage();
       await login(readerPage, reader, `/admin/produse/stoc?q=${encodeURIComponent(search)}`);
       await expect(readerPage.getByRole("heading", { level: 1, name: "Stoc" })).toBeVisible();
-      // doar inventory.read: grupul «Catalog» are un singur element (Stoc), deschis pe pagina lui
+      // doar inventory.read: grupul «Produse» are un singur element (Stoc), deschis pe pagina lui
       const menu = readerPage.getByRole("navigation", { name: "Navigare principală" });
-      const catalog = menu.getByRole("button", { name: "Catalog", exact: true });
+      const catalog = menu.getByRole("button", { name: "Produse", exact: true });
       // «Depozite» se ignoră: flag-ul `multiWarehouse` e global și îl pornește `warehouses.spec.ts` (apare tot cu inventory.read)
       await expect
         .poll(async () =>

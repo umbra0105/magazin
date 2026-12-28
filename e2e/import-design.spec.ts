@@ -128,6 +128,9 @@ async function primaryControls(page: Page, root?: Locator): Promise<string[]> {
       const box = el.getBoundingClientRect();
       if (box.width === 0 || box.height === 0) continue;
       if (getComputedStyle(el).backgroundColor !== primary) continue;
+      // elementul curent din meniu sau din taburi arată starea, nu e o acțiune
+      if (el.matches('[aria-current="page"], [aria-current="true"], [aria-selected="true"]'))
+        continue;
       found.push((el.getAttribute("aria-label") ?? el.textContent ?? "").trim());
     }
     return found;
@@ -454,10 +457,10 @@ test.describe("import: istoric", () => {
     const tabs = page.locator("[data-history-tabs]");
     const active = tabs.getByRole("link", { name: "Importuri" });
     await expect(active).toHaveAttribute("aria-current", "page");
-    expect(await css(active, "border-bottom-color")).toBe(
-      await tokenStyle(page, "border-ink", "border-top-color"),
+    // tabul activ e plin, în culoarea principală; arată starea, nu e un buton de acțiune
+    expect(await css(active, "background-color")).toBe(
+      await tokenStyle(page, "bg-action", "background-color"),
     );
-    expect(await css(active, "background-color")).toBe("rgba(0, 0, 0, 0)");
     await expectTable(page, page.locator("[data-history-table]"), "istoricul");
     for (const row of await page.locator("[data-history-row]").all()) {
       expect((await row.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(48);
@@ -541,7 +544,9 @@ test.describe("import: istoric", () => {
     const filters = page.locator("[data-history-filters]");
     const all = filters.getByRole("link", { name: "Toate" });
     await expect(all).toHaveAttribute("aria-current", "page");
-    expect(await css(all, "background-color")).toBe("rgba(0, 0, 0, 0)");
+    expect(await css(all, "background-color")).toBe(
+      await tokenStyle(page, "bg-action", "background-color"),
+    );
     await expectTable(
       page,
       page.getByRole("table", { name: "Rânduri cu ceva de spus" }),

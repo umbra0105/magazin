@@ -69,18 +69,17 @@ test("fără permisiunea de setări (Manager), pagina e refuzată", async ({ pag
   await expect(page).toHaveURL(/\/admin\/acces-interzis$/);
 });
 
-test("meniul are grupul Setări cu elementul Aspect evidențiat, iar pagina are un singur H1", async ({
+test("meniul are grupul «Magazinul meu» cu elementul Aspect evidențiat, iar pagina are un singur H1", async ({
   page,
 }) => {
   await login(page, owner, "/admin/setari");
-  // «Setări» duce la primul element al grupului
+  // adresa grupului «Setări» duce tot la «Aspect», care acum stă în meniu la «Magazinul meu»
   await expect(page).toHaveURL(/\/admin\/setari\/aspect$/);
   await expect(page.getByRole("heading", { level: 1, name: "Aspect" })).toHaveCount(1);
   const sidebar = page.getByRole("navigation", { name: "Navigare principală" });
-  await expect(sidebar.getByRole("link", { name: "Aspect" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  await expect(
+    sidebar.locator('[data-nav-group="content"]').getByRole("link", { name: "Aspect și temă" }),
+  ).toHaveAttribute("aria-current", "page");
   await expect(page.locator("[data-appearance-preview]")).toBeVisible();
   // fără bară de taburi și fără element de meniu separat pentru Setări
   await expect(sidebar.getByRole("link", { name: "Setări" })).toHaveCount(0);

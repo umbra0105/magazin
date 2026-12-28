@@ -37,9 +37,9 @@ export function UserMenu({ email }: { email: string }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Alegerea salvată se citește după montare (în try/catch, vezi theme-choice.ts).
+    // Alegerea salvată se citește după montare și la fiecare deschidere (butonul de temă din bara de sus o poate schimba).
     setChoice(readThemeChoice());
-  }, []);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;

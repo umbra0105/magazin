@@ -39,8 +39,9 @@ există `tenantId`. În schimb:
   de TVA, textele legale, expeditorul de email — toate vin din tabelele `Setting`
   și `Branding`, editabile din admin.
 - Dacă scrii o culoare, un text de brand sau o valoare de business direct în cod,
-  e un bug. Culorile vitrinei vin din CSS variables generate din `Branding`. **Singura excepție:** paleta ADMINULUI
-  (vezi «Design admin» mai jos) trăiește într-un fișier de tokeni propriu.
+  e un bug. Culorile vitrinei vin din CSS variables generate din `Branding`, iar cele ale adminului se derivă din aceeași
+  temă (vezi «Design admin» mai jos). **Singura excepție:** valorile de rezervă și stările adminului stau într-un fișier de
+  tokeni propriu.
 - `.env` conține DOAR secrete și conexiuni (DB, Redis, APP_KEY, APP_URL, storage).
   Restul e în baza de date.
 - Funcționalitățile opționale (blog, recenzii, wishlist, multi-depozit, loialitate,
@@ -246,17 +247,17 @@ există `tenantId`. În schimb:
 
 ### Navigarea în administrare — regulă permanentă
 
-- **O singură intrare de meniu pe grup; grupul se deschide și se închide în meniul din stânga (săgeată, `aria-expanded`),
-  iar ecranele lui sunt sub-elemente.** NU există bară de taburi. Primul grup e **Catalog** (Produse, Categorii, Branduri,
-  Atribute, Unități de măsură, Fișe explodate, Stoc, sub `/admin/produse/…`; **Media** rămâne separat). Același model pentru
-  **Comenzi, Clienți, Marketing, Conținut, Setări** când apar. Un ecran nou al unui grup se adaugă ca element în
-  `apps/web/src/lib/admin-nav.ts` (`children` pe intrarea grupului; nu ca intrare nouă de meniu, nu ca bară de taburi),
-  iar `SidebarNav` îl desenează generic, fără cod special pentru grup.
+- **Meniul are 9 intrări (decizia utilizatorului, 2026-12-28):** Acasă, Comenzi, Bani, Produse, Clienți, Promovare,
+  Magazinul meu, Rapoarte, Setări (cu capitole cu titlu). Un grup răspunde la «ce vreau să fac acum?». **O singură intrare
+  de meniu pe grup; grupul se deschide și se închide (săgeată, `aria-expanded`), iar ecranele lui sunt sub-elemente.** NU
+  există bară de taburi. Pe telefon: bară jos (Acasă, Comenzi, Produse, Clienți, Meniu).
+- Un ecran nou se adaugă în lista grupului din `apps/web/src/lib/admin-nav.ts` (nu ca intrare nouă de meniu, nu ca bară de
+  taburi), iar `SidebarNav`, «Caută un ecran» și bara de jos îl preiau generic, fără cod special pentru grup.
 - Un element apare doar dacă utilizatorul are permisiunea (și flag-ul) ecranului; grupul apare dacă vede cel puțin un
-  element și dispare altfel. Grupul se deschide singur pe paginile lui, cu elementul curent evidențiat (`aria-current`);
-  paginile fără element propriu (editorul de produs, «nou», importul) țin evidențiat elementul cu prefixul cel mai lung,
-  adică «Produse». Meniul nu e securitate: fiecare pagină își păstrează `requireAdmin`, iar rutele `api/admin` verifică
-  permisiunea.
+  element și dispare altfel. **Grupul deschis se alege după lista lui de ecrane, nu după începutul adresei** (ecranele pot
+  sta în alt grup decât sugerează adresa); elementul curent are `aria-current`, iar paginile fără element propriu (editorul
+  de produs, «nou», importul) țin evidențiat elementul cu prefixul cel mai lung. Meniul nu e securitate: fiecare pagină își
+  păstrează `requireAdmin`, iar rutele `api/admin` verifică permisiunea.
 - Când un ecran își schimbă adresa, adresa veche redirecționează permanent (308) la cea nouă, prin `admin-redirects.ts`,
   iar legăturile interne, testele și ghidurile de verificare se actualizează în același commit (testul de arhitectură
   `admin-navigation` pică la orice legătură spre o adresă veche).
@@ -266,13 +267,12 @@ există `tenantId`. În schimb:
 - **Orice interfață nouă din admin respectă `docs/17`** (document normativ: tokeni, componente, machete, accesibilitate, mișcare).
   Valorile (culori, mărimi, raze, umbre, fonturi) vin DOAR din tokeni; în componente nu se scrie nicio valoare directă.
   Dacă o cerință nu are model în `docs/17`, se propune întâi extinderea documentului, cu captură; nu se improvizează local.
-- **Excepție de la «nimic hardcodat» pentru culori (decizia utilizatorului, 2026-11-09):** paleta adminului stă într-UN singur
-  fișier de tokeni, `packages/ui/src/styles/admin-tokens.css`, sub `[data-surface="admin"]`, cu valorile pentru tema deschisă
-  și cea închisă (`light-dark()`). Valori hex se pot scrie DOAR acolo și în `packages/core/src/branding/presets.ts`. Vitrina
-  își definește valorile din `Branding`, sub propria suprafață.
-- **Adminul este independent de paleta magazinului:** butoanele rămân neutre. Din `Branding` vin doar `--brand` (`accent`: focus,
-  legături, contoare), `logoUrl` și `storeName`; brandul care nu dă cel puțin 4,5:1 pe fundalul adminului cade pe valoarea
-  implicită (gardă cu test).
+- **Culorile și colțurile adminului vin din magazin (decizia utilizatorului, 2026-12-28):** se derivă din tema activă
+  (`packages/core/src/branding/admin-theme.ts`, cu gardă de contrast 4,5:1 pentru text și 3:1 pentru contururi și focus) și
+  se schimbă când se salvează în «Aspect». Culorile de stare (succes, atenție, problemă, informare) rămân fixe. Valorile de
+  rezervă și stările stau într-UN singur fișier de tokeni, `packages/ui/src/styles/admin-tokens.css`, sub
+  `[data-surface="admin"]` (`light-dark()`). Valori hex se pot scrie DOAR acolo și în `packages/core/src/branding/presets.ts`.
+  Vitrina își definește valorile din `Branding`, sub propria suprafață, și nu se schimbă din cauza adminului.
 - Testul de arhitectură `admin-design-tokens` pică la orice culoare hex, la orice valoare arbitrară în px/rem/em (`[…px]`) și la
   orice `shadow-*` care nu e un token, în `apps/web/src` și `packages/ui/src`, în afara fișierului de tokeni. Excepțiile vechi
   (ecrane încă nemigrate) sunt într-o listă care doar scade și se golește până la finalul Lotului 3.

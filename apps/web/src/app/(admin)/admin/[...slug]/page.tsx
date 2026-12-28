@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@ecom/ui";
-import { navEntryForPath } from "@/lib/admin-nav";
+import { activeItemId, navEntryForPath } from "@/lib/admin-nav";
 import { requireAdmin } from "@/lib/admin-page";
 import { getMessages } from "@/messages";
 
@@ -20,15 +20,20 @@ export default async function AdminSectionPlaceholder({
   params: Promise<{ slug: string[] }>;
 }) {
   const { slug } = await params;
-  const entry = navEntryForPath(`/admin/${slug.join("/")}`);
+  const path = `/admin/${slug.join("/")}`;
+  const entry = navEntryForPath(path);
   if (!entry || entry.href === "/admin") notFound();
+  // o adresă necunoscută sub un ecran cere drepturile ecranului; una sub adresa unui grup, doar accesul în admin
+  const items = entry.children ?? [];
+  const itemId = activeItemId(path, items);
+  const item = items.find((candidate) => candidate.id === itemId);
   await requireAdmin({
-    ...(entry.permission && { permission: entry.permission }),
-    ...(entry.feature && { feature: entry.feature }),
+    ...(item && { permission: item.permission }),
+    ...(item?.feature && { feature: item.feature }),
   });
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{m.nav[entry.id]}</h1>
+      <h1 className="text-2xl font-semibold">{m.nav[item?.id ?? entry.id]}</h1>
       <Card>
         <CardHeader>
           <CardTitle>{m.comingSoon.title}</CardTitle>

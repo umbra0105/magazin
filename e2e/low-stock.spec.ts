@@ -181,21 +181,21 @@ test.describe("vederea «Stoc mic» în pagina Stoc", () => {
     );
     expect(await lowOrder(page)).toEqual([sku(ALGE), sku(LINER), sku(BEC), sku(POMPA)]);
 
-    // meniul Catalog nu are element «Stoc mic»: rămâne cu elementele cerute
+    // meniul «Produse» nu are element «Stoc mic»: rămâne cu elementele cerute
     const items = (
       await sidebar(page).locator('[data-nav-group="catalog"] ul').getByRole("link").allInnerTexts()
     )
       .map((name) => name.trim())
       .filter((name) => name !== "Fișe explodate" && name !== "Depozite");
     expect(items).toEqual([
-      "Produse",
+      "Toate produsele",
       "Categorii",
       "Colecții", // Faza 16c
       "Branduri",
       "Atribute",
       "Unități de măsură",
-      "Import prețuri NIR", // Owner are products.cost.import (Faza 15)
       "Stoc",
+      "Import prețuri NIR", // Owner are products.cost.import (Faza 15)
     ]);
     await expect(sidebar(page).getByRole("link", { name: /Stoc mic/ })).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "Secțiunile produselor" })).toHaveCount(0);

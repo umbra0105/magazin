@@ -40,6 +40,11 @@ const contentFor = (roleKey: string, enabled: FeatureKey[] = []) =>
     .find((e) => e.id === "content")
     ?.children?.map((item) => item.id) ?? [];
 
+const customersFor = (roleKey: string) =>
+  visibleNav(ADMIN_NAV, visibilityFor(roleKey))
+    .find((e) => e.id === "customers")
+    ?.children?.map((item) => item.id) ?? [];
+
 const settingsFor = (roleKey: string) =>
   visibleNav(ADMIN_NAV, visibilityFor(roleKey))
     .find((e) => e.id === "settings")
@@ -53,6 +58,7 @@ const reportsFor = (roleKey: string) =>
 describe("grupul «Rapoarte» (Faza 20a): un singur element de meniu, ecranele după permisiune", () => {
   const READS = [
     "reportsSales",
+    "customerSales",
     "reportsStock",
     "reportsReturns",
     "reportsDiscounts",
@@ -62,9 +68,9 @@ describe("grupul «Rapoarte» (Faza 20a): un singur element de meniu, ecranele d
 
   it("Contabilul vede toate rapoartele, inclusiv TVA, dar nu configurarea (cere settings.write)", () => {
     expect(reportsFor("accountant")).toEqual([
-      ...READS.slice(0, 4),
+      ...READS.slice(0, 5),
       "reportsVat",
-      ...READS.slice(4),
+      ...READS.slice(5),
     ]);
     expect(reportsFor("accountant")).not.toContain("reportsScheduled");
   });
@@ -76,9 +82,9 @@ describe("grupul «Rapoarte» (Faza 20a): un singur element de meniu, ecranele d
   it("Owner vede tot, cu configurarea rapoartelor programate la sfârșit", () => {
     const owner = reportsFor("owner");
     expect(owner).toEqual([
-      ...READS.slice(0, 4),
+      ...READS.slice(0, 5),
       "reportsVat",
-      ...READS.slice(4),
+      ...READS.slice(5),
       "reportsScheduled",
     ]);
   });
@@ -94,10 +100,14 @@ describe("grupul «Rapoarte» (Faza 20a): un singur element de meniu, ecranele d
     expect(group?.href).toBe("/admin/rapoarte/vanzari");
   });
 
-  it("adresele ecranelor sunt sub /admin/rapoarte și nu se repetă", () => {
+  it("adresele nu se repetă; în afara /admin/rapoarte sunt doar cele trei mutate din «Clienți»", () => {
     const group = ADMIN_NAV.find((e) => e.id === "reports");
     const hrefs = group?.children?.map((c) => c.href) ?? [];
-    expect(hrefs.every((href) => href.startsWith("/admin/rapoarte/"))).toBe(true);
+    expect(hrefs.filter((href) => !href.startsWith("/admin/rapoarte/"))).toEqual([
+      "/admin/clienti/vanzari",
+      "/admin/clienti/puncte/datorie",
+      "/admin/clienti/vouchere/datorie",
+    ]);
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 });
@@ -142,7 +152,8 @@ describe("visibleNav", () => {
     expect(contentFor("editor")).not.toContain("contentBlog");
     expect(contentFor("editor", ["blog"])).toContain("contentBlog");
     // Depozit nu are content.read: nu vede blogul nici cu flag pornit.
-    expect(contentFor("warehouse", ["blog"])).toEqual([]);
+    expect(contentFor("warehouse", ["blog"])).not.toContain("contentBlog");
+    expect(contentFor("warehouse", ["blog"])).not.toContain("contentPages");
   });
 
   it("«Lucrări» apare în «Conținut» doar cu funcția pornită și cu drept de conținut", () => {
@@ -150,18 +161,18 @@ describe("visibleNav", () => {
     expect(contentFor("editor")).not.toContain("contentPortfolio");
     expect(contentFor("editor", ["portfolio"])).toContain("contentPortfolio");
     expect(contentFor("support", ["portfolio"])).not.toContain("contentPortfolio");
-    expect(contentFor("warehouse", ["portfolio"])).toEqual([]);
+    expect(contentFor("warehouse", ["portfolio"])).not.toContain("contentPortfolio");
   });
 
-  it("mesajele de contact (date personale): Suport vede din «Conținut» doar căsuța; Editorul și Depozitul nu o văd", () => {
-    expect(contentFor("support", ["blog", "faq"])).toEqual(["contentContact"]);
-    expect(
-      visibleNav(ADMIN_NAV, visibilityFor("support")).find((e) => e.id === "content")?.href,
-    ).toBe("/admin/continut/mesaje");
-    expect(contentFor("editor", ["blog", "faq"])).not.toContain("contentContact");
-    expect(contentFor("warehouse")).toEqual([]);
+  it("mesajele de contact (date personale) stau la «Clienți»: Suportul le vede, fără nicio pagină de conținut; Editorul și Depozitul nu", () => {
+    expect(customersFor("support")).toContain("contentContact");
+    expect(contentFor("support", ["blog", "faq"]).filter((id) => id.startsWith("content"))).toEqual(
+      [],
+    );
+    expect(customersFor("editor")).not.toContain("contentContact");
+    expect(customersFor("warehouse")).not.toContain("contentContact");
     for (const role of ["owner", "admin", "manager"]) {
-      expect(contentFor(role), role).toContain("contentContact");
+      expect(customersFor(role), role).toContain("contentContact");
     }
   });
 
@@ -252,14 +263,14 @@ describe("navEntryForPath", () => {
   });
 });
 
-describe("pathInGroup: grupul se deschide singur pe paginile lui", () => {
-  it("adresa grupului și tot ce e sub ea; nu confundă prefixe de nume", () => {
-    expect(pathInGroup("/admin/produse", "/admin/produse")).toBe(true);
-    expect(pathInGroup("/admin/produse/stoc/abc", "/admin/produse")).toBe(true);
-    expect(pathInGroup("/admin/produse/nou", "/admin/produse")).toBe(true);
-    expect(pathInGroup("/admin/produsele", "/admin/produse")).toBe(false);
-    expect(pathInGroup("/admin/media", "/admin/produse")).toBe(false);
-    expect(pathInGroup("/admin", "/admin/produse")).toBe(false);
+describe("pathInGroup: grupul se deschide singur pe paginile ecranelor lui", () => {
+  it("ecranele din lista grupului și tot ce e sub ele; nu confundă prefixe de nume", () => {
+    expect(pathInGroup("/admin/produse", "catalog")).toBe(true);
+    expect(pathInGroup("/admin/produse/stoc/abc", "catalog")).toBe(true);
+    expect(pathInGroup("/admin/produse/nou", "catalog")).toBe(true);
+    expect(pathInGroup("/admin/produsele", "catalog")).toBe(false);
+    expect(pathInGroup("/admin/media", "catalog")).toBe(false);
+    expect(pathInGroup("/admin", "catalog")).toBe(false);
   });
 });
 
@@ -274,6 +285,18 @@ describe("breadcrumbsFor", () => {
       { label: "Panou", href: "/admin" },
       { label: "L:customers", href: "/admin/clienti" },
       { label: "L:customerList", href: null },
+    ]);
+  });
+  it("grupul și ecranul cu același nume apar o singură dată (Acasă › Comenzi)", () => {
+    const same = (id: string) => (id === "orders" || id === "allOrders" ? "Comenzi" : id);
+    expect(breadcrumbsFor("/admin/comenzi", same, "Acasă")).toEqual([
+      { label: "Acasă", href: "/admin" },
+      { label: "Comenzi", href: null },
+    ]);
+    expect(breadcrumbsFor("/admin/comenzi/abc", same, "Acasă")).toEqual([
+      { label: "Acasă", href: "/admin" },
+      { label: "Comenzi", href: "/admin/comenzi" },
+      { label: "abc", href: null },
     ]);
   });
   it("Panou › secțiune › id, cu segmentul decodat și linkuri intermediare", () => {
@@ -336,7 +359,7 @@ const itemIdsFor = (roleKey: string, enabled: FeatureKey[] = []) =>
   visibleItems(CATALOG_ITEMS, visibilityFor(roleKey, enabled)).map((t) => t.id);
 
 describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-elemente", () => {
-  it("meniul are un singur grup pentru tot ce ține de catalog; Media rămâne separată", () => {
+  it("meniul are un singur grup pentru tot ce ține de catalog; biblioteca media nu ține de el", () => {
     const ids = ADMIN_NAV.map((e) => e.id);
     for (const moved of [
       "allProducts",
@@ -353,8 +376,11 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
       expect(ids, moved).not.toContain(moved);
     }
     expect(ids.filter((id) => id === "catalog")).toHaveLength(1);
-    expect(ids).toContain("media");
-    expect(ADMIN_NAV.find((e) => e.id === "media")?.children).toBeUndefined();
+    expect(ids).not.toContain("media");
+    expect(ADMIN_NAV.find((e) => e.id === "content")?.children?.map((c) => c.id)).toContain(
+      "media",
+    );
+    expect(CATALOG_ITEMS.map((t) => t.id as string)).not.toContain("media");
   });
 
   it("sub-elementele, în ordinea cerută, toate sub /admin/produse, fiecare cu adresă proprie", () => {
@@ -366,9 +392,9 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
       "attributes",
       "measureUnits",
       "partsDiagrams",
-      "nirImport",
       "inventory",
       "warehouses",
+      "nirImport",
     ]);
     expect(CATALOG_ITEMS.map((t) => t.href)).toEqual([
       "/admin/produse",
@@ -378,14 +404,14 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
       "/admin/produse/atribute",
       "/admin/produse/unitati-de-masura",
       "/admin/produse/fise-explodate",
-      "/admin/produse/import-nir",
       "/admin/produse/stoc",
       "/admin/produse/depozite",
+      "/admin/produse/import-nir",
     ]);
     expect(ADMIN_NAV.find((e) => e.id === "catalog")?.children).toBe(CATALOG_ITEMS);
-    // grupul stă între Comenzi și Clienți, unde era intrarea «Produse»
+    // grupul stă după «Bani» și înainte de «Clienți»
     const order = ADMIN_NAV.map((e) => e.id);
-    expect(order.indexOf("catalog")).toBe(order.indexOf("orders") + 1);
+    expect(order.indexOf("catalog")).toBe(order.indexOf("money") + 1);
     expect(order.indexOf("customers")).toBe(order.indexOf("catalog") + 1);
   });
 
@@ -400,8 +426,8 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
         "brands",
         "attributes",
         "measureUnits",
-        ...nir,
         "inventory",
+        ...nir,
       ]);
       expect(itemIdsFor(role, ["partsDiagrams"]), role).toEqual([
         "allProducts",
@@ -411,18 +437,22 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
         "attributes",
         "measureUnits",
         "partsDiagrams",
-        ...nir,
         "inventory",
+        ...nir,
       ]);
     }
   });
 
-  it("«Depozite» apare doar cu flag-ul multiWarehouse pornit ȘI cu inventory.read, ultimul în grup", () => {
+  it("«Depozite» apare doar cu flag-ul multiWarehouse pornit ȘI cu inventory.read, imediat după Stoc", () => {
     for (const role of ["owner", "admin", "manager", "warehouse"]) {
       expect(itemIdsFor(role), role).not.toContain("warehouses");
       const withFlag = itemIdsFor(role, ["multiWarehouse"]);
       expect(withFlag, role).toContain("warehouses");
-      expect(withFlag[withFlag.length - 1], role).toBe("warehouses");
+      // după el mai e doar importul NIR, la cine îl are
+      expect(
+        withFlag.slice(withFlag.indexOf("warehouses") + 1).filter((id) => id !== "nirImport"),
+        role,
+      ).toEqual([]);
       expect(withFlag.indexOf("warehouses"), role).toBe(withFlag.indexOf("inventory") + 1);
     }
     // Editorul nu are inventory.read: nici cu flag-ul pornit
@@ -445,7 +475,8 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
     })
       .find((e) => e.id === "catalog")
       ?.children?.map((t) => t.id);
-    expect(on).toEqual([...(off ?? []), "warehouses"]);
+    expect(on?.filter((id) => id !== "warehouses")).toEqual(off);
+    expect(on?.indexOf("warehouses")).toBe((on?.indexOf("inventory") ?? 0) + 1);
   });
 
   it("Editorul vede elementele catalogului, dar nu Stoc (nu are inventory.read)", () => {
@@ -466,7 +497,7 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
     }
   });
 
-  it("grupul păstrează doar elementele vizibile și rămâne activ pe tot prefixul lui", () => {
+  it("grupul păstrează doar elementele vizibile și își păstrează adresa de rezervă", () => {
     const entry = (roleKey: string) =>
       visibleNav(ADMIN_NAV, visibilityFor(roleKey)).find((e) => e.id === "catalog");
     expect(entry("owner")?.basePath).toBe("/admin/produse");
@@ -477,8 +508,8 @@ describe("grupul «Catalog»: o singură intrare de meniu, ecranele ca sub-eleme
       "brands",
       "attributes",
       "measureUnits",
-      "nirImport",
       "inventory",
+      "nirImport",
     ]);
     // un rol doar cu inventory.read: grupul apare, cu un singur element (Stoc)
     const onlyInventory = { can: (p: string) => p === "inventory.read", isEnabled: () => false };
@@ -627,8 +658,8 @@ describe("logica de grup e generică: aceleași reguli pentru orice alt grup (Co
     const customers = entries.find((e) => e.id === "customers");
     expect(activeItemId("/admin/clienti/recenzii/7", customers?.children ?? [])).toBe("reviews");
     expect(activeItemId("/admin/clienti/55", customers?.children ?? [])).toBe("discounts");
-    expect(pathInGroup("/admin/clienti/55", "/admin/clienti")).toBe(true);
-    expect(pathInGroup("/admin/comenzi", "/admin/clienti")).toBe(false);
+    expect(pathInGroup("/admin/clienti/55", "customers", entries)).toBe(true);
+    expect(pathInGroup("/admin/comenzi", "customers", entries)).toBe(false);
   });
 
   it("firimiturile merg la fel: Panou › grup › element › segment", () => {
@@ -731,56 +762,62 @@ describe("punctele de loialitate în meniu (Faza 15b)", () => {
       ?.children?.map((item) => item.id) ?? [];
   const points = ["loyaltyPoints", "loyaltyDebt"];
 
-  it("sunt sub «Clienți» și «Setări», nu o intrare separată de meniu", () => {
+  it("sunt sub «Clienți», «Rapoarte» și «Setări», nu o intrare separată de meniu", () => {
     expect(ADMIN_NAV.map((entry) => entry.id as string)).not.toContain("loyalty");
-    expect(children("owner", "customers", ["loyalty"])).toEqual(expect.arrayContaining(points));
+    expect(children("owner", "customers", ["loyalty"])).toContain("loyaltyPoints");
+    expect(children("owner", "reports", ["loyalty"])).toContain("loyaltyDebt");
     expect(children("owner", "settings", ["loyalty"])).toContain("loyaltySettings");
   });
 
   it("cu flag-ul oprit dispar toate", () => {
     for (const id of [...points, "loyaltySettings"]) {
-      expect(children("owner", "customers", []), id).not.toContain(id);
-      expect(children("owner", "settings", []), id).not.toContain(id);
+      for (const group of ["customers", "reports", "settings"]) {
+        expect(children("owner", group, []), id).not.toContain(id);
+      }
     }
   });
 
   it("permisiunile: Suport și Contabil văd punctele, dar nu setările; Depozit și Editor nu văd nimic", () => {
     for (const role of ["support", "accountant", "manager"]) {
-      expect(children(role, "customers", ["loyalty"]), role).toEqual(
-        expect.arrayContaining(points),
-      );
+      expect(children(role, "customers", ["loyalty"]), role).toContain("loyaltyPoints");
+      expect(children(role, "reports", ["loyalty"]), role).toContain("loyaltyDebt");
       expect(children(role, "settings", ["loyalty"]), role).not.toContain("loyaltySettings");
     }
     for (const role of ["warehouse", "editor"]) {
       for (const id of points)
-        expect(children(role, "customers", ["loyalty"]), role).not.toContain(id);
+        for (const group of ["customers", "reports"]) {
+          expect(children(role, group, ["loyalty"]), role).not.toContain(id);
+        }
     }
     expect(children("admin", "settings", ["loyalty"])).toContain("loyaltySettings");
   });
 
   it("fișa unui client ține evidențiat «Puncte», iar raportul pe el însuși", () => {
-    const items = ADMIN_NAV.find((entry) => entry.id === "customers")?.children ?? [];
+    const items = ADMIN_NAV.flatMap((entry) => entry.children ?? []);
     expect(activeItemId("/admin/clienti/puncte/abc", items)).toBe("loyaltyPoints");
     expect(activeItemId("/admin/clienti/puncte/datorie", items)).toBe("loyaltyDebt");
   });
 });
 
 describe("voucherele cadou în meniu (Faza 15c)", () => {
-  const items = (roleKey: string, enabled: FeatureKey[], group: "customers" | "settings") =>
+  const items = (
+    roleKey: string,
+    enabled: FeatureKey[],
+    group: "customers" | "reports" | "settings",
+  ) =>
     visibleNav(ADMIN_NAV, visibilityFor(roleKey, enabled))
       .find((entry) => entry.id === group)
       ?.children?.map((item) => item.id) ?? [];
 
   it("cu funcția oprită nu apare nimic, nici la Owner", () => {
     expect(items("owner", [], "customers")).not.toContain("voucherList");
-    expect(items("owner", [], "customers")).not.toContain("voucherDebt");
+    expect(items("owner", [], "reports")).not.toContain("voucherDebt");
     expect(items("owner", [], "settings")).not.toContain("voucherSettings");
   });
 
-  it("sub «Clienți» și «Setări», după permisiuni: suportul vede lista, nu și setările", () => {
-    expect(items("owner", ["vouchers"], "customers")).toEqual(
-      expect.arrayContaining(["voucherList", "voucherDebt"]),
-    );
+  it("sub «Clienți», «Rapoarte» și «Setări», după permisiuni: suportul vede lista, nu și setările", () => {
+    expect(items("owner", ["vouchers"], "customers")).toContain("voucherList");
+    expect(items("owner", ["vouchers"], "reports")).toContain("voucherDebt");
     expect(items("owner", ["vouchers"], "settings")).toContain("voucherSettings");
     expect(items("support", ["vouchers"], "customers")).toContain("voucherList");
     expect(items("support", ["vouchers"], "settings")).not.toContain("voucherSettings");

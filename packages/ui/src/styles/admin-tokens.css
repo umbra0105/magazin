@@ -136,7 +136,8 @@ html:has([data-preview-banner]) {
   --row-h-compact: 2.5rem;
   --sidebar-w: 15rem;
   --sidebar-w-collapsed: 4rem;
-  --topbar-h: 4rem;
+  --topbar-h: 3.25rem;
+  --bottomnav-h: 3.5rem;
   --content-max: 55rem;
   --drawer-w: 35rem;
   --motion: 150ms;
@@ -173,6 +174,23 @@ html:has([data-preview-banner]) {
     --control-h-compact: 2rem;
     --control-text: 0.875rem;
     --control-text-line: 1.25rem;
+  }
+}
+
+/* De la `lg` în sus: meniul stă în stânga, bara de sus e mai înaltă și bara de jos dispare. */
+@media (min-width: 64rem) {
+  [data-surface="admin"] {
+    --topbar-h: 4rem;
+  }
+}
+
+/* Pe telefon bara de jos acoperă marginea de jos: ce se lipește de ea (bara de salvare, mesajele) stă deasupra ei. */
+@media (max-width: 63.99rem) {
+  [data-surface="admin"] [data-admin-shell] {
+    --bottom-offset: var(--bottomnav-h);
+  }
+  [data-surface="admin"] [data-admin-shell] [data-save-bar] {
+    bottom: var(--bottom-offset);
   }
 }
 

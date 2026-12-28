@@ -24,7 +24,7 @@ const features: Record<FeatureKey, FeatureHelp> = {
   blog: {
     appears: "Pagina «Blog» a magazinului (adresa /blog), cu articolele publicate.",
     configure:
-      "Scrie articolele în «Conținut» → «Blog». Legătura spre blog nu apare singură în meniul magazinului: adaug-o, cu adresa /blog, în «Conținut» → «Meniuri».",
+      "Scrie articolele în «Magazinul meu» → «Blog». Legătura spre blog nu apare singură în meniul magazinului: adaug-o, cu adresa /blog, în «Magazinul meu» → «Meniuri».",
     links: [
       { href: "/admin/continut/blog", label: "Articole" },
       { href: "/admin/continut/meniuri", label: "Meniuri" },
@@ -35,7 +35,7 @@ const features: Record<FeatureKey, FeatureHelp> = {
     appears:
       "Recenziile aprobate și nota medie pe pagina produsului și în liste. În contul clientului apare «Recenziile mele», unde scrie recenzii pentru produsele primite.",
     configure:
-      "Recenziile noi așteaptă aprobarea ta în «Marketing» → «Recenzii». După livrare, clientul primește implicit un email cu rugămintea de a lăsa o recenzie; pentru asta trebuie configurat serverul de email.",
+      "Recenziile noi așteaptă aprobarea ta în «Clienți» → «Recenzii». După livrare, clientul primește implicit un email cu rugămintea de a lăsa o recenzie; pentru asta trebuie configurat serverul de email.",
     links: [
       { href: "/admin/marketing/recenzii", label: "Recenzii" },
       { href: "/admin/marketing/recenzii/setari", label: "Setări recenzii" },
@@ -53,7 +53,7 @@ const features: Record<FeatureKey, FeatureHelp> = {
   multiWarehouse: {
     appears:
       "Doar în administrare: ecranul «Depozite», alegerea depozitului în «Stoc» și mutarea stocului între depozite. Magazinul vinde în continuare numai din «Depozit principal».",
-    configure: "Adaugă depozitele în «Catalog» → «Depozite».",
+    configure: "Adaugă depozitele în «Produse» → «Depozite».",
     links: [{ href: "/admin/produse/depozite", label: "Depozite" }],
     off: "Vezi din nou un singur depozit. Stocul din celelalte depozite rămâne salvat, dar nu se mai vede.",
   },
@@ -80,7 +80,7 @@ const features: Record<FeatureKey, FeatureHelp> = {
     appears:
       "Pe pagina produsului, desenul cu piesele de schimb, din care clientul alege piesa de care are nevoie.",
     configure:
-      "Încarcă desenele și leagă piesele în «Catalog» → «Fișe explodate», apoi atașează fișa produsului.",
+      "Încarcă desenele și leagă piesele în «Produse» → «Fișe explodate», apoi atașează fișa produsului.",
     links: [{ href: "/admin/produse/fise-explodate", label: "Fișe explodate" }],
     off: "Desenele nu se mai văd în magazin și nici în administrare. Rămân salvate.",
   },
@@ -95,7 +95,7 @@ const features: Record<FeatureKey, FeatureHelp> = {
   faq: {
     appears: "Pagina «Întrebări frecvente» (adresa /intrebari-frecvente).",
     configure:
-      "Scrie întrebările în «Conținut» → «Întrebări frecvente». Legătura spre pagină nu apare singură în meniul magazinului: adaug-o, cu adresa /intrebari-frecvente, în «Conținut» → «Meniuri».",
+      "Scrie întrebările în «Magazinul meu» → «Întrebări frecvente». Legătura spre pagină nu apare singură în meniul magazinului: adaug-o, cu adresa /intrebari-frecvente, în «Magazinul meu» → «Meniuri».",
     links: [
       { href: "/admin/continut/intrebari-frecvente", label: "Întrebări frecvente" },
       { href: "/admin/continut/meniuri", label: "Meniuri" },
@@ -118,7 +118,7 @@ const features: Record<FeatureKey, FeatureHelp> = {
     appears:
       "Trei emailuri de amintire (implicit după 1 oră, 1 zi și 3 zile) către clienții cu cont, email confirmat și acord de marketing, care au lăsat produse în coș.",
     configure:
-      "Configurează serverul de email și verifică intervalele în «Marketing» → «Coș abandonat».",
+      "Configurează serverul de email și verifică intervalele în «Promovare» → «Coș abandonat».",
     links: [
       { href: "/admin/marketing/cos-abandonat", label: "Coș abandonat" },
       { href: "/admin/setari/email", label: "Server de email" },
@@ -129,22 +129,22 @@ const features: Record<FeatureKey, FeatureHelp> = {
     appears:
       "Lista de produse pentru Google Merchant Center, la adresa /feed/google.xml a magazinului.",
     configure:
-      "Potrivește categoriile în «Marketing» → «Feed Merchant», apoi adaugă adresa feed-ului în contul tău Google Merchant Center. Costul transportului se setează acolo.",
+      "Potrivește categoriile în «Promovare» → «Feed Merchant», apoi adaugă adresa feed-ului în contul tău Google Merchant Center. Costul transportului se setează acolo.",
     links: [{ href: "/admin/marketing/feed-merchant", label: "Feed Merchant" }],
     off: "Adresa feed-ului nu mai răspunde. Dacă e adăugată în Google Merchant, produsele expiră acolo. Potrivirile de categorii rămân salvate.",
   },
   analytics: {
     appears:
       "Măsurarea vizitelor cu Google Analytics 4, încărcată numai după ce vizitatorul acceptă cookie-urile de analiză.",
-    configure: "Pune ID-ul de măsurare (forma G-XXXXXXXXXX) în «Marketing» → «Analytics».",
+    configure: "Pune ID-ul de măsurare (forma G-XXXXXXXXXX) în «Promovare» → «Analytics».",
     links: [{ href: "/admin/marketing/analytics", label: "Analytics" }],
     off: "Magazinul nu mai încarcă Google Analytics. ID-ul rămâne salvat.",
   },
   portfolio: {
     appears:
-      "Pagina «Lucrări» a magazinului (adresa /lucrari), cu lucrările publicate, și ecranul «Conținut» → «Lucrări».",
+      "Pagina «Lucrări» a magazinului (adresa /lucrari), cu lucrările publicate, și ecranul «Magazinul meu» → «Lucrări».",
     configure:
-      "Adaugă lucrările în «Conținut» → «Lucrări». Legătura spre pagină nu apare singură în meniul magazinului: adaug-o, cu adresa /lucrari, în «Conținut» → «Meniuri».",
+      "Adaugă lucrările în «Magazinul meu» → «Lucrări». Legătura spre pagină nu apare singură în meniul magazinului: adaug-o, cu adresa /lucrari, în «Magazinul meu» → «Meniuri».",
     links: [
       { href: "/admin/continut/lucrari", label: "Lucrări" },
       { href: "/admin/continut/meniuri", label: "Meniuri" },

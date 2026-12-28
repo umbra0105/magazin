@@ -9,10 +9,10 @@ import { uniqueClientIp } from "./support/client-ip";
 import { expectResponseOk } from "./support/diagnostics";
 
 /**
- * Blocul 8c în browser: meniul din stânga are grupul «Catalog» (se deschide și se închide, cu săgeată), cu sub-elementele
- * Produse, Categorii, Colecții, Branduri, Atribute, Unități de măsură, Fișe explodate, Stoc; bara de taburi a dispărut. Elementele
+ * Blocul 8c în browser: meniul din stânga are grupul «Produse» (se deschide și se închide, cu săgeată), cu sub-elementele
+ * Toate produsele, Categorii, Colecții, Branduri, Atribute, Unități de măsură, Fișe explodate, Stoc; bara de taburi a dispărut. Elementele
  * după drepturile rolului, grupul se deschide singur pe paginile lui cu elementul curent evidențiat, editorul de produs
- * ține «Produse» evidențiat, adresele vechi → noi (308, cu parametrii), firimiturile «Panou › Catalog › …», telefonul.
+ * ține «Toate produsele» evidențiat, adresele vechi → noi (308, cu parametrii), firimiturile «Acasă › Produse › …», telefonul.
  * Flag-ul `partsDiagrams` e global și îl pornește/oprește `parts-diagrams.spec.ts`: aici «Fișe explodate» se ignoră în
  * listele de elemente (rolul e acoperit acolo și în unitare). La fel «Depozite» (flag-ul `multiWarehouse`, pornit/oprit de
  * `warehouses.spec.ts`).
@@ -51,7 +51,7 @@ async function login(page: Page, account: Account, next: string) {
 const sidebar = (page: Page) => page.getByRole("navigation", { name: "Navigare principală" });
 const breadcrumb = (page: Page) => page.getByRole("navigation", { name: "Poziția în pagină" });
 const groupButton = (page: Page) =>
-  sidebar(page).getByRole("button", { name: "Catalog", exact: true });
+  sidebar(page).getByRole("button", { name: "Produse", exact: true });
 const submenu = (page: Page) => sidebar(page).locator('[data-nav-group="catalog"] ul');
 const itemLink = (page: Page, name: string) =>
   submenu(page).getByRole("link", { name, exact: true });
@@ -68,7 +68,7 @@ async function itemNames(page: Page): Promise<string[]> {
 }
 
 const CATALOG_ITEMS = [
-  "Produse",
+  "Toate produsele",
   "Categorii",
   "Colecții",
   "Branduri",
@@ -94,16 +94,16 @@ async function openGroup(page: Page) {
   }).toPass({ timeout: 15_000 });
 }
 
-test.describe("meniul «Catalog», pe roluri", () => {
+test.describe("meniul «Produse», pe roluri", () => {
   for (const [role, label, items] of [
     // importul prețurilor NIR cere `products.cost.import` (Faza 15): doar Owner și Admin îl văd
-    ["owner", "Owner", [...CATALOG_ITEMS, "Import prețuri NIR", "Stoc"]],
+    ["owner", "Owner", [...CATALOG_ITEMS, "Stoc", "Import prețuri NIR"]],
     ["manager", "Manager", [...CATALOG_ITEMS, "Stoc"]],
     // cu drepturile actuale Depozitul are products.read și inventory.read: vede aceleași ecrane ca Managerul
     ["warehouse", "Depozit", [...CATALOG_ITEMS, "Stoc"]],
     ["editor", "Editor", CATALOG_ITEMS],
   ] as const) {
-    test(`${label}: grupul «Catalog» e o singură intrare, închisă pe Panou, cu exact elementele permise, în ordine`, async ({
+    test(`${label}: grupul «Produse» e o singură intrare, închisă pe Panou, cu exact elementele permise, în ordine`, async ({
       page,
       request,
       baseURL,
@@ -115,16 +115,19 @@ test.describe("meniul «Catalog», pe roluri", () => {
       await expect(groupButton(page)).toBeVisible();
       await expect(groupButton(page)).toHaveAttribute("aria-expanded", "false");
       await expect(submenu(page)).toBeHidden();
-      // grupul închis nu arată legături către ecranele lui, iar nicio intrare «Produse» nu mai există în afara lui;
-      // «Media» rămâne separat
-      for (const name of ["Produse", "Categorii", "Branduri", "Atribute", "Stoc"]) {
+      // grupul închis nu arată legături către ecranele lui, iar nicio intrare de produse nu există în afara lui
+      for (const name of ["Toate produsele", "Categorii", "Branduri", "Atribute", "Stoc"]) {
         await expect(sidebar(page).getByRole("link", { name, exact: true })).toHaveCount(0);
       }
-      await expect(sidebar(page).getByRole("link", { name: "Media", exact: true })).toBeVisible();
 
       await openGroup(page);
       await expect(submenu(page)).toBeVisible();
       expect(await itemNames(page)).toEqual(items);
+      // biblioteca de imagini nu ține de «Produse»: e la «Magazinul meu»
+      await expect(itemLink(page, "Imagini și fișiere")).toHaveCount(0);
+      await expect(
+        sidebar(page).getByRole("button", { name: "Magazinul meu", exact: true }),
+      ).toBeVisible();
       // nicio bară de taburi, nicăieri
       await page.goto("/admin/produse");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -145,23 +148,26 @@ test.describe("meniul «Catalog», pe roluri", () => {
     await expect(page).toHaveURL(/\/admin\/acces-interzis/);
   });
 
-  for (const [role, groups] of [
-    // Suport are și «Conținut», doar cu «Mesaje de contact» (`contact.read`, Faza 16c)
-    ["support", 3],
-    // Contabilul are și grupul «Rapoarte» (Faza 20a): «Comenzi», «Clienți» și «Rapoarte»
-    ["accountant", 3],
+  for (const [role, groups, byFlag] of [
+    // Suportul: «Rapoarte» apare doar cu punctele sau voucherele pornite (rapoartele de datorie)
+    ["support", ["orders", "money", "customers"], "reports"],
+    // Contabilul: «Clienți» apare doar cu punctele sau voucherele pornite
+    ["accountant", ["orders", "money", "reports"], "customers"],
   ] as const) {
-    test(`${role}: fără grupul «Catalog» în meniu și fără acces la ecranele lui`, async ({
+    test(`${role}: fără grupul «Produse» în meniu și fără acces la ecranele lui`, async ({
       page,
       request,
       baseURL,
     }) => {
       const account = await createAccount(request, baseURL as string, role);
       await login(page, account, "/admin");
-      await expect(sidebar(page).getByRole("link", { name: "Panou", exact: true })).toBeVisible();
+      await expect(sidebar(page).getByRole("link", { name: "Acasă", exact: true })).toBeVisible();
       await expect(groupButton(page)).toHaveCount(0);
-      // Suport și Contabil au acces la «Comenzi» (orders.read) și la «Clienți» (customers.read / reports.read) și, Contabilul, la «Rapoarte»; nu și la «Catalog»
-      await expect(sidebar(page).locator("[data-nav-group]")).toHaveCount(groups);
+      // exact grupurile rolului; cel care depinde de funcțiile pornite de alte fișiere nu intră în comparație
+      const shown = await sidebar(page)
+        .locator("[data-nav-group]")
+        .evaluateAll((els) => els.map((el) => el.getAttribute("data-nav-group")));
+      expect(shown.filter((id) => id !== byFlag)).toEqual(groups.filter((id) => id !== byFlag));
       await expect(sidebar(page).locator('[data-nav-group="catalog"]')).toHaveCount(0);
       for (const url of ["/admin/produse", "/admin/produse/categorii", "/admin/produse/stoc"]) {
         await page.goto(url);
@@ -209,7 +215,7 @@ test.describe("grupul: deschidere, închidere, evidențiere", () => {
     // deschis, Tab trece de la buton la primul element, apoi la următorul
     await page.keyboard.press("Enter");
     await page.keyboard.press("Tab");
-    await expect(itemLink(page, "Produse")).toBeFocused();
+    await expect(itemLink(page, "Toate produsele")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(itemLink(page, "Categorii")).toBeFocused();
     await page.keyboard.press("Enter");
@@ -226,13 +232,13 @@ test.describe("grupul: deschidere, închidere, evidențiere", () => {
     await expect(groupButton(page)).toHaveAttribute("aria-expanded", "true");
     await expect(groupButton(page)).toHaveAttribute("data-active", "true");
     await expect(itemLink(page, "Stoc")).toHaveAttribute("aria-current", "page");
-    await expect(itemLink(page, "Produse")).not.toHaveAttribute("aria-current", "page");
+    await expect(itemLink(page, "Toate produsele")).not.toHaveAttribute("aria-current", "page");
     await expect(sidebar(page).locator('[aria-current="page"]')).toHaveCount(1);
 
     // pe Panou grupul nu e activ și e închis
-    await sidebar(page).getByRole("link", { name: "Panou", exact: true }).click();
+    await sidebar(page).getByRole("link", { name: "Acasă", exact: true }).click();
     await expect(page).toHaveURL(/\/admin$/);
-    await expect(sidebar(page).getByRole("link", { name: "Panou", exact: true })).toHaveAttribute(
+    await expect(sidebar(page).getByRole("link", { name: "Acasă", exact: true })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -257,7 +263,7 @@ test.describe("grupul: deschidere, închidere, evidențiere", () => {
       ["Atribute", "/admin/produse/atribute"],
       ["Unități de măsură", "/admin/produse/unitati-de-masura"],
       ["Stoc", "/admin/produse/stoc"],
-      ["Produse", "/admin/produse"],
+      ["Toate produsele", "/admin/produse"],
     ] as const) {
       await itemLink(page, name).click();
       await expect(page).toHaveURL(new RegExp(`${path.replaceAll("/", "\\/")}$`));
@@ -269,7 +275,7 @@ test.describe("grupul: deschidere, închidere, evidențiere", () => {
     await expect(oldTabBar(page)).toHaveCount(0);
   });
 
-  test("editorul de produs, produsul nou și importul țin «Produse» evidențiat, în grup deschis, fără bară de taburi", async ({
+  test("editorul de produs, produsul nou și importul țin «Toate produsele» evidențiat, în grup deschis, fără bară de taburi", async ({
     page,
     request,
     baseURL,
@@ -287,7 +293,7 @@ test.describe("grupul: deschidere, închidere, evidențiere", () => {
       await expect(page).toHaveURL(/\/admin\/produse\/[^/?]+$/);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(groupButton(page)).toHaveAttribute("aria-expanded", "true");
-      await expect(itemLink(page, "Produse")).toHaveAttribute("aria-current", "page");
+      await expect(itemLink(page, "Toate produsele")).toHaveAttribute("aria-current", "page");
       await expect(sidebar(page).locator('[aria-current="page"]')).toHaveCount(1);
       await expect(oldTabBar(page)).toHaveCount(0);
 
@@ -299,7 +305,7 @@ test.describe("grupul: deschidere, închidere, evidențiere", () => {
         await page.goto(url);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         await expect(groupButton(page)).toHaveAttribute("aria-expanded", "true");
-        await expect(itemLink(page, "Produse")).toHaveAttribute("aria-current", "page");
+        await expect(itemLink(page, "Toate produsele")).toHaveAttribute("aria-current", "page");
         await expect(oldTabBar(page)).toHaveCount(0);
       }
     } finally {
@@ -318,24 +324,27 @@ test.describe("grupul: deschidere, închidere, evidențiere", () => {
     await expect(itemLink(page, "Categorii")).toHaveAttribute("href", "/admin/produse/categorii");
     await itemLink(page, "Stoc").click();
     await expect(page).toHaveURL(/\/admin\/produse\/stoc\?q=liner$/);
-    await expect(itemLink(page, "Produse")).toHaveAttribute("href", "/admin/produse?q=liner");
+    await expect(itemLink(page, "Toate produsele")).toHaveAttribute(
+      "href",
+      "/admin/produse?q=liner",
+    );
   });
 
-  test("firimituri: Panou › Catalog › Stoc, iar «Catalog» duce la lista de produse", async ({
+  test("firimituri: Acasă › Produse › Stoc, iar «Produse» duce la lista de produse", async ({
     page,
     request,
     baseURL,
   }) => {
     const owner = await createAccount(request, baseURL as string, "owner");
     await login(page, owner, "/admin/produse/stoc");
-    await expect(breadcrumb(page).getByRole("listitem")).toHaveText(["Panou", "Catalog", "Stoc"]);
+    await expect(breadcrumb(page).getByRole("listitem")).toHaveText(["Acasă", "Produse", "Stoc"]);
     await expect(breadcrumb(page).locator('[aria-current="page"]')).toHaveText("Stoc");
-    await breadcrumb(page).getByRole("link", { name: "Catalog", exact: true }).click();
+    await breadcrumb(page).getByRole("link", { name: "Produse", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/produse$/);
     await expect(breadcrumb(page).getByRole("listitem")).toHaveText([
-      "Panou",
-      "Catalog",
+      "Acasă",
       "Produse",
+      "Toate produsele",
     ]);
   });
 });
@@ -391,7 +400,7 @@ test.describe("adresele vechi redirecționează permanent (308), cu parametrii p
 test.describe("telefon", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test("în sertar: grupul se deschide, elementele sunt ușor de atins, alegerea unui element închide sertarul, pagina nu iese din ecran", async ({
+  test("în meniul de pe telefon: grupul se deschide, elementele sunt ușor de atins, alegerea unui element închide meniul, pagina nu iese din ecran", async ({
     page,
     request,
     baseURL,

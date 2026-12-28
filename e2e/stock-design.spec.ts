@@ -105,6 +105,17 @@ test.afterAll(async () => {
 const css = (locator: Locator, property: string) =>
   locator.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property);
 
+/** Culoarea de fundal a unei clase-token, citită dintr-un element-sondă din suprafața adminului. */
+const tokenFill = (page: Page, className: string) =>
+  page.evaluate((name) => {
+    const probe = document.createElement("div");
+    probe.className = name;
+    (document.querySelector('[data-surface="admin"]') ?? document.body).append(probe);
+    const value = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return value;
+  }, className);
+
 /** Nici regiunea tabelului, nici pagina nu derulează pe orizontală (scrollWidth ≤ clientWidth). */
 async function expectNoHorizontalScroll(page: Page, table: Locator) {
   const scroller = table.locator("xpath=..");
@@ -236,7 +247,7 @@ test.describe("ecranul Stoc, pe componentele din docs/17", () => {
     await expect(page.locator("[data-stock-health]")).toHaveCount(1);
   });
 
-  test("vederile ca tab-uri: cel activ are linie de 2 px și aria-current; «Stoc mic» filtrează vederea", async ({
+  test("vederile ca tab-uri: cel activ e plin și are aria-current; «Stoc mic» filtrează vederea", async ({
     page,
   }) => {
     await login(page, account, LIST);
@@ -244,15 +255,18 @@ test.describe("ecranul Stoc, pe componentele din docs/17", () => {
     const all = nav.getByRole("link", { name: "Toate variantele" });
     const low = nav.getByRole("link", { name: /^Stoc mic \(\d+\)$/ });
     await expect(all).toHaveAttribute("aria-current", "page");
-    expect(await css(all, "border-bottom-width")).toBe("2px");
-    expect(await css(low, "border-bottom-color")).toBe("rgba(0, 0, 0, 0)");
+    expect(await css(all, "background-color")).toBe(await tokenFill(page, "bg-action"));
+    expect(await css(low, "background-color")).toBe(await tokenFill(page, "bg-surface-subtle"));
     await low.click();
     await expect(page).toHaveURL(/filtru=stoc-mic/);
     const lowNow = page
       .getByRole("navigation", { name: "Vedere" })
       .getByRole("link", { name: /^Stoc mic/ });
     await expect(lowNow).toHaveAttribute("aria-current", "page");
-    expect(await css(lowNow, "border-bottom-width")).toBe("2px");
+    // cursorul e tot pe tabul apăsat: culoarea lui de activ nu se schimbă la hover
+    await expect
+      .poll(() => css(lowNow, "background-color"))
+      .toBe(await tokenFill(page, "bg-action"));
     // vederea are propriul tabel (rânduri plate) cu motivul ca pastilă
     const row = page.locator(`[data-low-row="${skus[ALGE]}"]`);
     await expect(row.locator('[data-cell="reason"] span').first()).toHaveText("Epuizat");
@@ -620,7 +634,8 @@ test.describe("Panou: carduri de indicator și bara de stoc", () => {
     const region = page.locator("[data-stock-alerts]");
     const card = region.locator('[data-alert="low-stock"]');
     expect(await css(card, "border-top-width")).toBe("0px");
-    expect(await css(card, "border-top-left-radius")).toBe("12px");
+    // colțurile cardurilor din aspectul implicit al magazinului
+    expect(await css(card, "border-top-left-radius")).toBe("24px");
     expect(await css(card, "background-color")).not.toBe("rgba(0, 0, 0, 0)");
     expect(await css(card.locator("[data-value]"), "font-size")).toBe("28px");
 

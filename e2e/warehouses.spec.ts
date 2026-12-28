@@ -28,7 +28,7 @@ import { uniqueClientIp } from "./support/client-ip";
 import { expectResponseOk } from "./support/diagnostics";
 
 /**
- * Faza 5, punctul 13c, în browser: ecranul «Depozite» din grupul Catalog, doar cu steagul `multiWarehouse` pornit.
+ * Faza 5, punctul 13c, în browser: ecranul «Depozite» din grupul «Produse», doar cu steagul `multiWarehouse` pornit.
  * - steagul oprit: elementul lipsește din meniu, ruta dă 404, iar o acțiune trimisă după ce steagul a fost oprit între timp
  *   e refuzată cu mesaj în română, fără să scrie nimic;
  * - steagul pornit: listă cu depozitul implicit, creare, nume duplicat, redenumire (și a celui implicit, restabilit la final),
@@ -142,7 +142,7 @@ test.describe("steagul multiWarehouse oprit", () => {
 });
 
 test.describe("steagul multiWarehouse pornit", () => {
-  test("«Depozite» apare ultimul în grupul Catalog; lista arată depozitul implicit, fără buton de dezactivare", async ({
+  test("«Depozite» apare ultimul în grupul «Produse» (la Manager, fără import NIR); lista arată depozitul implicit, fără buton de dezactivare", async ({
     page,
     request,
     baseURL,
@@ -518,7 +518,7 @@ test.describe("Stoc cu mai multe depozite (13d)", () => {
     await expect(selector(page)).toHaveValue(W1_CODE);
     await page.getByRole("link", { name: /^Toate variantele/ }).click();
     await page.waitForURL((url) => url.searchParams.get("filtru") === null);
-    await page.getByLabel("Caută", { exact: false }).fill(PCS_TITLE);
+    await page.getByLabel("Caută după produs sau SKU").fill(PCS_TITLE);
     await page.getByRole("button", { name: "Filtrează" }).click();
     await page.waitForURL((url) => url.searchParams.get("q") === PCS_TITLE);
     expect(new URL(page.url()).searchParams.get("depozit")).toBe(W1_CODE);
