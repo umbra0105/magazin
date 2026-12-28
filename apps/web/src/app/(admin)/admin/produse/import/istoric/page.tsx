@@ -5,7 +5,7 @@ import {
   Badge,
   EmptyState,
   RowHeader,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   TBody,
   THead,
   Table,
@@ -88,7 +88,7 @@ export default async function ImportHistoryPage({
         </Link>
         <h1 className="text-title">{m.title}</h1>
         <p className="text-body text-ink-secondary">{m.description}</p>
-        <nav aria-label={m.tabsLabel} className={`mt-2 ${TAB_LIST_CLASS}`} data-history-tabs>
+        <nav aria-label={m.tabsLabel} className={`mt-2 ${VIEW_LIST_CLASS}`} data-history-tabs>
           <Link
             href="/admin/produse/import/istoric"
             aria-current={tab === "imports" ? "page" : undefined}

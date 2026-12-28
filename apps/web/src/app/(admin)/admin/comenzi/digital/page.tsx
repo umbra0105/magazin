@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { formatDateTime } from "@/lib/format-date";
 import { getSettings } from "@/lib/services";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { getMessages } from "@/messages";
 
 const m = getMessages().digitalAdmin.list;
@@ -60,22 +61,30 @@ export default async function DigitalAccessPage({
   return (
     <div className="flex max-w-6xl flex-col gap-6">
       <PageHeader title={m.title} count={result.total} description={m.lede} />
-      <form method="get" className="flex flex-wrap items-end gap-3" role="search">
-        <div className="flex min-w-64 flex-1 flex-col gap-1.5">
-          <label htmlFor="dg-q" className="text-label font-medium">
-            {m.search}
-          </label>
-          <input
-            id="dg-q"
-            name="q"
-            defaultValue={q}
-            className="h-(--control-h) rounded-md border border-line-input bg-surface-page px-3 text-(length:--control-text)"
-          />
-        </div>
+      <form method="get" role="search">
         {status !== "all" ? <input type="hidden" name="stare" value={status} /> : null}
-        <button type="submit" className={buttonVariants({ variant: "outline" })}>
-          {m.searchButton}
-        </button>
+        <FilterBar
+          count={0}
+          search={
+            <>
+              <label htmlFor="dg-q" className="text-label font-medium">
+                {m.search}
+              </label>
+              <input
+                id="dg-q"
+                name="q"
+                defaultValue={q}
+                enterKeyHint="search"
+                className="h-(--control-h) rounded-md border border-line-input bg-surface-page px-3 text-(length:--control-text) max-md:h-11 max-md:text-base"
+              />
+            </>
+          }
+          submit={
+            <button type="submit" className={buttonVariants({ variant: "outline" })}>
+              {m.searchButton}
+            </button>
+          }
+        />
       </form>
       <nav aria-label={m.title} className="flex flex-wrap gap-2">
         {(["all", "active", "revoked"] as const).map((key) => (

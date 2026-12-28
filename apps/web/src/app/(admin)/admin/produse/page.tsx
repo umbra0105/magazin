@@ -21,7 +21,7 @@ import {
   Label,
   Pagination,
   Select,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   buttonVariants,
   cn,
   filterChipClass,
@@ -264,7 +264,7 @@ export default async function ProductsPage({
 
           <nav
             aria-label={m.views.label}
-            className={cn(TAB_LIST_CLASS, !trash && "max-md:hidden")}
+            className={cn(VIEW_LIST_CLASS, !trash && "max-md:hidden")}
             data-product-views
           >
             {views.map((view) => {

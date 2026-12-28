@@ -26,7 +26,12 @@ export { SaveBar, type SaveBarProps } from "./components/save-bar";
 export { Section, type SectionProps } from "./components/form-section";
 export { useIsPhone } from "./components/use-is-phone";
 export { filterChipClass } from "./components/filter-chip";
-export { TAB_LIST_CLASS, scrollableTabClass, tabClass } from "./components/tab-styles";
+export {
+  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
+  scrollableTabClass,
+  tabClass,
+} from "./components/tab-styles";
 export { ScrollableTabNav } from "./components/scrollable-tab-nav";
 export {
   Pagination,

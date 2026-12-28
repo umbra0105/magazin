@@ -17,7 +17,10 @@ export function PhoneSheetControl({
   closeOnAction = false,
   children,
 }: {
-  /** Numele butonului de pe telefon (și textul lui, fără `trigger`). */
+  /**
+   * Numele butonului de pe telefon: e textul lui fără `trigger`; cu `trigger`, se adaugă doar pentru cititoarele de ecran.
+   * Nu e `aria-label`: ar repeta eticheta câmpului din panou.
+   */
   label: string;
   title: string;
   trigger?: ReactNode;
@@ -35,10 +38,16 @@ export function PhoneSheetControl({
         size="sm"
         className="min-h-11 min-w-11 text-link md:hidden"
         aria-haspopup="dialog"
-        aria-label={label}
         onClick={() => setOpen(true)}
       >
-        {trigger ?? label}
+        {trigger === undefined ? (
+          label
+        ) : (
+          <>
+            {trigger}
+            <span className="sr-only"> {label}</span>
+          </>
+        )}
       </Button>
       {open && (
         <BottomSheet open onClose={() => setOpen(false)} title={title} closeLabel={t.close}>

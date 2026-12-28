@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ImportError } from "@ecom/core";
 import {
   Badge,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   TBody,
   THead,
   Table,
@@ -220,7 +220,7 @@ export default async function ImportHistoryDetailPage({
                 {m.detail.download}
               </a>
             </div>
-            <nav aria-label={m.detail.filterLabel} className={TAB_LIST_CLASS} data-history-filters>
+            <nav aria-label={m.detail.filterLabel} className={VIEW_LIST_CLASS} data-history-filters>
               {FILTERS.map((value) => (
                 <Link
                   key={value}

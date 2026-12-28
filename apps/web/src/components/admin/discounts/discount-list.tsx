@@ -19,6 +19,7 @@ import {
   buttonVariants,
 } from "@ecom/ui";
 import type { DiscountListItem, DiscountStatus } from "@ecom/core";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { listDiscounts } from "@/app/(admin)/admin/marketing/reduceri/actions";
 import { getMessages } from "@/messages";
 
@@ -98,38 +99,47 @@ export function DiscountList({
   return (
     <div className="flex flex-col gap-4" aria-busy={pending}>
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <form noValidate onSubmit={submit} className="flex flex-wrap items-end gap-2">
-          <div className="flex min-w-0 flex-col gap-1">
-            <Label htmlFor="discount-search">{m.search}</Label>
-            <Input
-              id="discount-search"
-              value={query}
-              maxLength={120}
-              autoComplete="off"
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </div>
-          <div className="flex min-w-0 flex-col gap-1">
-            <Label htmlFor="discount-status">{m.statusFilter}</Label>
-            <Select
-              id="discount-status"
-              value={status}
-              onChange={(event) => setStatus(event.target.value)}
-            >
-              <option value="">{m.allStatuses}</option>
-              {statuses.map((one) => (
-                <option key={one} value={one}>
-                  {m.status[one]}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <Button type="submit" variant="outline" disabled={pending}>
-            {m.searchButton}
-          </Button>
+        <form noValidate onSubmit={submit} className="min-w-0 flex-1">
+          <FilterBar
+            count={applied.status ? 1 : 0}
+            search={
+              <>
+                <Label htmlFor="discount-search">{m.search}</Label>
+                <Input
+                  id="discount-search"
+                  value={query}
+                  maxLength={120}
+                  autoComplete="off"
+                  enterKeyHint="search"
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </>
+            }
+            submit={
+              <Button type="submit" variant="outline" disabled={pending}>
+                {m.searchButton}
+              </Button>
+            }
+          >
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="discount-status">{m.statusFilter}</Label>
+              <Select
+                id="discount-status"
+                value={status}
+                onChange={(event) => setStatus(event.target.value)}
+              >
+                <option value="">{m.allStatuses}</option>
+                {statuses.map((one) => (
+                  <option key={one} value={one}>
+                    {m.status[one]}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </FilterBar>
         </form>
         {canWrite ? (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 max-md:hidden">
             <Link href={`${BASE}/generator`} className={buttonVariants({ variant: "outline" })}>
               {m.generate}
             </Link>

@@ -6,7 +6,7 @@ import {
   Badge,
   EmptyState,
   RowHeader,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   TBody,
   THead,
   Table,
@@ -70,7 +70,7 @@ export default async function InstallRequestsPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t.install.title} count={list.total} description={t.install.description} />
-      <nav aria-label={t.install.title} className={TAB_LIST_CLASS}>
+      <nav aria-label={t.install.title} className={VIEW_LIST_CLASS}>
         <Link
           href="/admin/comenzi/cereri-instalare"
           aria-current={open ? "page" : undefined}
@@ -135,7 +135,7 @@ export default async function InstallRequestsPage({
                 <Td stack="end" className="relative z-10">
                   {canWrite && row.installationStatus && (
                     <PhoneSheetControl
-                      label={`${t.detail.installation.change}: ${row.number}`}
+                      label={row.number}
                       title={row.number}
                       trigger={t.detail.installation.change}
                     >

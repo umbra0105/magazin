@@ -112,7 +112,8 @@ export function Section({
                   onClick={() => setOpen((current) => !current)}
                   className="flex min-h-14 w-full items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  <span className="shrink-0">{title}</span>
+                  {/* un titlu lung se rupe pe rânduri; valoarea primește restul */}
+                  <span className="max-w-3/4 shrink-0 break-words">{title}</span>
                   <span
                     data-section-summary
                     aria-hidden="true"

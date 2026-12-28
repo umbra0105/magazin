@@ -7,7 +7,7 @@ import {
   Badge,
   EmptyState,
   RowHeader,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   TBody,
   THead,
   Table,
@@ -69,7 +69,7 @@ export default async function EmailTemplatesPage({
         description={m.description}
         notes={canWrite ? [] : [m.readOnly]}
       />
-      <nav aria-label={m.title} className={TAB_LIST_CLASS}>
+      <nav aria-label={m.title} className={VIEW_LIST_CLASS}>
         <Link
           href="/admin/comenzi/sabloane-email"
           aria-current={tab === "templates" ? "page" : undefined}
@@ -141,7 +141,7 @@ export default async function EmailTemplatesPage({
         log && (
           <div className="flex flex-col gap-4">
             <p className="text-body text-ink-secondary">{m.log.description}</p>
-            <nav aria-label={m.log.title} className={TAB_LIST_CLASS}>
+            <nav aria-label={m.log.title} className={VIEW_LIST_CLASS}>
               <Link
                 href={logHref("")}
                 aria-current={logView === "all" ? "page" : undefined}

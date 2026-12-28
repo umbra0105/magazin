@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { Button, Input, Label, Select } from "@ecom/ui";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { looksLikeVoucherCode } from "@/lib/voucher-search";
 import { getMessages } from "@/messages";
 
@@ -52,23 +53,32 @@ export function VoucherFilters({
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-2" data-voucher-filters>
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${base}-q`}>{m.searchLabel}</Label>
-          <Input
-            id={`${base}-q`}
-            value={values.q}
-            maxLength={80}
-            autoComplete="off"
-            className="min-w-64"
-            aria-invalid={problem ? true : undefined}
-            aria-describedby={`${base}-help${problem ? ` ${base}-problem` : ""}`}
-            onChange={(event) => {
-              setProblem(null);
-              set({ q: event.target.value });
-            }}
-          />
-        </div>
+      <FilterBar
+        count={[initial.status, initial.from, initial.to].filter(Boolean).length}
+        search={
+          <>
+            <Label htmlFor={`${base}-q`}>{m.searchLabel}</Label>
+            <Input
+              id={`${base}-q`}
+              value={values.q}
+              maxLength={80}
+              autoComplete="off"
+              enterKeyHint="search"
+              aria-invalid={problem ? true : undefined}
+              aria-describedby={`${base}-help${problem ? ` ${base}-problem` : ""}`}
+              onChange={(event) => {
+                setProblem(null);
+                set({ q: event.target.value });
+              }}
+            />
+          </>
+        }
+        submit={
+          <Button type="submit" variant="outline">
+            {m.search}
+          </Button>
+        }
+      >
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${base}-status`}>{m.statusLabel}</Label>
           <Select
@@ -106,10 +116,7 @@ export function VoucherFilters({
             onChange={(event) => set({ to: event.target.value })}
           />
         </div>
-        <Button type="submit" variant="outline">
-          {m.search}
-        </Button>
-      </div>
+      </FilterBar>
       <p id={`${base}-help`} className="text-label text-ink-secondary">
         {canSearchEmail ? m.searchHelp : m.searchByEmailOnly}
       </p>

@@ -76,6 +76,7 @@ export function FilterBar({
           <div className="max-md:hidden">{reset}</div>
         </div>
       </div>
+      {!hasPanel && reset && <div className="md:hidden">{reset}</div>}
       {hasPanel && (
         <div
           id={panelId}

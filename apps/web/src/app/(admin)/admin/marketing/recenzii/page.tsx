@@ -10,7 +10,7 @@ import {
   Rating,
   RowHeader,
   Select,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   TBody,
   THead,
   Table,
@@ -26,6 +26,7 @@ import { requireAdmin } from "@/lib/admin-page";
 import { formatDateTime } from "@/lib/format-date";
 import { getReviewAdmin } from "@/lib/reviews";
 import { getSettings } from "@/lib/services";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.reviews;
@@ -102,7 +103,7 @@ export default async function ReviewsPage({
         notes={canWrite ? [] : [m.readOnly]}
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label={m.viewsLabel} className={TAB_LIST_CLASS}>
+        <nav aria-label={m.viewsLabel} className={VIEW_LIST_CLASS}>
           {REVIEW_STATUSES.map((item) => (
             <Link
               key={item}
@@ -118,49 +119,60 @@ export default async function ReviewsPage({
           {m.settingsLink}
         </Link>
       </div>
-      <form action={BASE} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+      <form action={BASE}>
         {status !== "pending" ? (
           <input type="hidden" name="stare" value={REVIEW_VIEW_PARAM[status]} />
         ) : null}
-        <div className="flex min-w-0 flex-col gap-1 sm:w-72">
-          <Label htmlFor="reviews-product">{m.filters.product}</Label>
-          <Input
-            id="reviews-product"
-            name="produs"
-            defaultValue={product}
-            maxLength={100}
-            autoComplete="off"
-          />
-        </div>
-        <div className="flex min-w-0 flex-col gap-1 sm:w-40">
-          <Label htmlFor="reviews-stars">{m.filters.stars}</Label>
-          <Select id="reviews-stars" name="stele" defaultValue={stars ? String(stars) : ""}>
-            <option value="">{m.filters.allStars}</option>
-            {[5, 4, 3, 2, 1].map((n) => (
-              <option key={n} value={n}>
-                {m.filters.star(n)}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <label className="flex min-h-9 items-center gap-2 text-body">
-          <input
-            type="checkbox"
-            name="link"
-            value="1"
-            defaultChecked={link}
-            className="size-4 accent-brand"
-          />
-          {m.filters.hasLink}
-        </label>
-        <Button type="submit" variant="outline">
-          {m.filters.apply}
-        </Button>
-        {filtered ? (
-          <Link href={href({ status })} className={buttonVariants({ variant: "ghost" })}>
-            {m.filters.reset}
-          </Link>
-        ) : null}
+        <FilterBar
+          count={(stars ? 1 : 0) + (link ? 1 : 0)}
+          search={
+            <>
+              <Label htmlFor="reviews-product">{m.filters.product}</Label>
+              <Input
+                id="reviews-product"
+                name="produs"
+                defaultValue={product}
+                maxLength={100}
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+            </>
+          }
+          submit={
+            <Button type="submit" variant="outline">
+              {m.filters.apply}
+            </Button>
+          }
+          reset={
+            filtered ? (
+              <Link href={href({ status })} className={buttonVariants({ variant: "ghost" })}>
+                {m.filters.reset}
+              </Link>
+            ) : null
+          }
+        >
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <Label htmlFor="reviews-stars">{m.filters.stars}</Label>
+            <Select id="reviews-stars" name="stele" defaultValue={stars ? String(stars) : ""}>
+              <option value="">{m.filters.allStars}</option>
+              {[5, 4, 3, 2, 1].map((n) => (
+                <option key={n} value={n}>
+                  {m.filters.star(n)}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <label className="flex min-h-11 items-center gap-2 text-body md:min-h-9">
+            <input
+              type="checkbox"
+              name="link"
+              value="1"
+              defaultChecked={link}
+              className="size-4 accent-brand"
+            />
+            {m.filters.hasLink}
+          </label>
+        </FilterBar>
       </form>
       <section
         aria-label={m.approvedByStars.title}

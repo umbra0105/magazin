@@ -14,6 +14,7 @@ export const adminMarketingRo = {
       "Poți doar să vezi abonații. Pentru dezabonare, ștergere și descărcare e nevoie de dreptul de a administra marketingul.",
     settingsLink: "Setări newsletter",
     listLabel: "Lista abonaților",
+    actionsFor: (email: string) => `Acțiuni: ${email}`,
     viewsLabel: "Vederi după stare",
     views: {
       all: (n: number) => `Toți (${n})`,

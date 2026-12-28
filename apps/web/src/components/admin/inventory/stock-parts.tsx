@@ -8,7 +8,7 @@ import {
   Pagination,
   SegmentedBar,
   Select,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   buttonVariants,
   cn,
   filterChipClass,
@@ -63,7 +63,9 @@ export function StockHealth({
     <section aria-label={view.label} data-stock-health className="flex flex-col gap-3">
       {heading && <h3 className="text-section">{view.label}</h3>}
       <SegmentedBar segments={view.segments} label={view.label} />
-      <p className="text-label text-ink-secondary">{view.caption}</p>
+      <p className={cn("text-label text-ink-secondary", !heading && "max-md:sr-only")}>
+        {view.caption}
+      </p>
     </section>
   );
 }
@@ -247,7 +249,7 @@ export function ViewSwitch({
     },
   ] as const;
   return (
-    <nav aria-label={v.switchLabel} className={TAB_LIST_CLASS} data-view-switch>
+    <nav aria-label={v.switchLabel} className={VIEW_LIST_CLASS} data-view-switch>
       {items.map((item) => (
         <Link
           key={item.id}

@@ -10,7 +10,7 @@ import {
   Label,
   RowHeader,
   Select,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   TBody,
   THead,
   Table,
@@ -20,6 +20,10 @@ import {
   buttonVariants,
   tabClass,
 } from "@ecom/ui";
+import { Ellipsis } from "lucide-react";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { PhoneHeaderActions } from "@/components/admin/phone/phone-kit";
+import { PhoneSheetControl } from "@/components/admin/phone/phone-sheet-control";
 import { SubscriberActions } from "@/components/admin/marketing/subscriber-actions";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
@@ -104,6 +108,32 @@ export default async function SubscribersPage({
   const canManage = can(subject, "marketing.manage");
   const filtered = source !== null || q !== "";
   const total = list.counts.confirmed + list.counts.pending + list.counts.unsubscribed;
+  // descărcările și setările: butoane pe calculator, în «⋯» pe telefon
+  const tools = (
+    <>
+      {canManage ? (
+        <>
+          <a
+            href={exportHref("confirmati")}
+            className={buttonVariants({ variant: "outline" })}
+            data-subscribers-export="confirmed"
+          >
+            {m.export.confirmed}
+          </a>
+          <a
+            href={exportHref("toti")}
+            className={buttonVariants({ variant: "outline" })}
+            data-subscribers-export="all"
+          >
+            {m.export.all}
+          </a>
+        </>
+      ) : null}
+      <Link href={`${BASE}/setari`} className={buttonVariants({ variant: "outline" })}>
+        {m.settingsLink}
+      </Link>
+    </>
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -112,9 +142,10 @@ export default async function SubscribersPage({
         count={list.total}
         description={m.description}
         notes={canManage ? [] : [m.readOnly]}
+        phoneActions={<PhoneHeaderActions more={tools} />}
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label={m.viewsLabel} className={TAB_LIST_CLASS}>
+        <nav aria-label={m.viewsLabel} className={VIEW_LIST_CLASS}>
           <Link
             href={href({ ...query, status: null, page: 1 })}
             aria-current={status === null ? "page" : undefined}
@@ -133,57 +164,52 @@ export default async function SubscribersPage({
             </Link>
           ))}
         </nav>
-        <div className="flex flex-wrap gap-2">
-          {canManage ? (
-            <>
-              <a
-                href={exportHref("confirmati")}
-                className={buttonVariants({ variant: "outline" })}
-                data-subscribers-export="confirmed"
-              >
-                {m.export.confirmed}
-              </a>
-              <a
-                href={exportHref("toti")}
-                className={buttonVariants({ variant: "outline" })}
-                data-subscribers-export="all"
-              >
-                {m.export.all}
-              </a>
-            </>
-          ) : null}
-          <Link href={`${BASE}/setari`} className={buttonVariants({ variant: "outline" })}>
-            {m.settingsLink}
-          </Link>
-        </div>
+        <div className="flex flex-wrap gap-2 max-md:hidden">{tools}</div>
       </div>
-      <form action={BASE} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+      <form action={BASE}>
         {status ? (
           <input type="hidden" name="stare" value={VIEW_PARAM[status as keyof typeof VIEW_PARAM]} />
         ) : null}
-        <div className="flex min-w-0 flex-col gap-1 sm:w-72">
-          <Label htmlFor="subscribers-q">{m.filters.q}</Label>
-          <Input id="subscribers-q" name="q" defaultValue={q} maxLength={120} autoComplete="off" />
-        </div>
-        <div className="flex min-w-0 flex-col gap-1 sm:w-48">
-          <Label htmlFor="subscribers-source">{m.filters.source}</Label>
-          <Select id="subscribers-source" name="sursa" defaultValue={source ?? ""}>
-            <option value="">{m.filters.allSources}</option>
-            {NEWSLETTER_SOURCES.map((item) => (
-              <option key={item} value={item}>
-                {m.source[item]}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <Button type="submit" variant="outline">
-          {m.filters.apply}
-        </Button>
-        {filtered ? (
-          <Link href={href({ status })} className={buttonVariants({ variant: "ghost" })}>
-            {m.filters.reset}
-          </Link>
-        ) : null}
+        <FilterBar
+          count={source ? 1 : 0}
+          search={
+            <>
+              <Label htmlFor="subscribers-q">{m.filters.q}</Label>
+              <Input
+                id="subscribers-q"
+                name="q"
+                defaultValue={q}
+                maxLength={120}
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+            </>
+          }
+          submit={
+            <Button type="submit" variant="outline">
+              {m.filters.apply}
+            </Button>
+          }
+          reset={
+            filtered ? (
+              <Link href={href({ status })} className={buttonVariants({ variant: "ghost" })}>
+                {m.filters.reset}
+              </Link>
+            ) : null
+          }
+        >
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <Label htmlFor="subscribers-source">{m.filters.source}</Label>
+            <Select id="subscribers-source" name="sursa" defaultValue={source ?? ""}>
+              <option value="">{m.filters.allSources}</option>
+              {NEWSLETTER_SOURCES.map((item) => (
+                <option key={item} value={item}>
+                  {m.source[item]}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </FilterBar>
       </form>
       {list.items.length === 0 ? (
         filtered || status ? (
@@ -224,7 +250,13 @@ export default async function SubscribersPage({
                 </Td>
                 {canManage ? (
                   <Td stack="end" className="relative z-10">
-                    <SubscriberActions id={row.id} unsubscribed={row.status === "unsubscribed"} />
+                    <PhoneSheetControl
+                      label={m.actionsFor(row.email)}
+                      title={row.email}
+                      trigger={<Ellipsis aria-hidden="true" className="size-5" />}
+                    >
+                      <SubscriberActions id={row.id} unsubscribed={row.status === "unsubscribed"} />
+                    </PhoneSheetControl>
                   </Td>
                 ) : null}
               </Tr>

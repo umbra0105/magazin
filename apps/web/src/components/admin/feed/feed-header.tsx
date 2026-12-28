@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TAB_LIST_CLASS, buttonVariants, tabClass } from "@ecom/ui";
+import { VIEW_LIST_CLASS, buttonVariants, tabClass } from "@ecom/ui";
 import { PageHeader } from "@/components/admin/page-header";
 import { getMessages } from "@/messages";
 
@@ -33,7 +33,7 @@ export function FeedHeader({
         notes={canManage ? [] : [m.readOnly]}
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label={m.viewsLabel} className={TAB_LIST_CLASS}>
+        <nav aria-label={m.viewsLabel} className={VIEW_LIST_CLASS}>
           {views.map((view) => (
             <Link
               key={view.id}

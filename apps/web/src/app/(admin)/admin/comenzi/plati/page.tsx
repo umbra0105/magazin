@@ -6,7 +6,7 @@ import {
   Badge,
   EmptyState,
   RowHeader,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   TBody,
   Table,
   Td,
@@ -70,7 +70,7 @@ export default async function PaymentsPage({
     <div className="flex flex-col gap-6">
       <PageHeader title={m.title} count={list.total} description={m.description} />
 
-      <nav aria-label={m.title} className={TAB_LIST_CLASS}>
+      <nav aria-label={m.title} className={VIEW_LIST_CLASS}>
         {VIEWS.map((item) => (
           <Link
             key={item.id}

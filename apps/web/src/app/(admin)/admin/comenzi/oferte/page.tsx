@@ -8,7 +8,7 @@ import {
   EmptyState,
   Pagination,
   RowHeader,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   TBody,
   THead,
   Table,
@@ -68,7 +68,7 @@ export default async function OffersPage({
     <div className="flex flex-col gap-6">
       <PageHeader title={o.title} count={list.total} description={o.description} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label={o.views.nav} className={TAB_LIST_CLASS}>
+        <nav aria-label={o.views.nav} className={VIEW_LIST_CLASS}>
           <Link
             href="/admin/comenzi/oferte"
             aria-current={view === "open" ? "page" : undefined}
