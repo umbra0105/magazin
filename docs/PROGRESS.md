@@ -10,7 +10,7 @@
 
 **Decizii autonome:** pe telefon «Ultimele 7 zile» stă închis, la o apăsare; variația fără date de comparat e spusă în cuvinte; «Mesaje noi» și «Recenzii de moderat» sunt rânduri separate, fiecare cu lista lui; «Primii pași» rămâne întreg sub carduri.
 
-**De unde reiau:** verificarea completă, PR, CI, poarta, pachetul din `main`. Urmează `admin-ecrane`: restul ecranelor, cu listele compacte comune pe telefon.
+**Încheiat:** `verify:full` (unitare 7073, integrare 4883 pe fiecare bază, E2E 883, 0 picate, 0 sărite), PR #99 îmbinat prin poartă la `6931cce4`, CI verde pe `main`; pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main`, versiunea 0.4.0. Serverul de dezvoltare cere repornire (schimbări în nucleu); nicio migrare. **De unde reiau:** `admin-ecrane` (restul ecranelor, cu listele compacte comune pe telefon).
 
 ## 2026-12-28 · Sesiunea 85 · Mini-faza `admin-temelie` (mod A, ramura `faza-admin-temelie`)
 

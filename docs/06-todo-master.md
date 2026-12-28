@@ -1027,7 +1027,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Comenzile pe calculator: tablă pe etape și «Tabel»
 - [x] Comenzile pe telefon: listă, panoul comenzii, selecție, filtre, «⋯»
 - [x] `docs/17`, capturi înainte și după, `VERIFICARI.md`, versiunea și proba de actualizare de la 0.3.0
-- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #99, îmbinat la `6931cce4`, CI verde pe `main`)_
 
 ## Între Faza 21 și VPS
 
