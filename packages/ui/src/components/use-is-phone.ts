@@ -1,3 +1,5 @@
+"use client";
+
 import { useSyncExternalStore } from "react";
 
 /** Sub `md` (48rem), ca în tokenii adminului. Pe server: `false` (clasele `max-md:` țin așezarea corectă până la hidratare). */
