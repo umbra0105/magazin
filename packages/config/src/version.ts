@@ -1,2 +1,2 @@
 /** Versiunea pachetului instalabil. Se sincronizează cu Setting `app_version` la instalare/update. */
-export const APP_VERSION = "0.2.0";
+export const APP_VERSION = "0.3.0";
