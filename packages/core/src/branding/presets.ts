@@ -152,3 +152,39 @@ export const ADMIN_BRAND_REFERENCE = {
   light: { page: "#ffffff" },
   dark: { page: "#121315" },
 } as const;
+
+/** Culorile, literele și colțurile cu care pornește fiecare temă în afară de cea implicită. */
+export const THEME_STYLE_DEFAULTS = {
+  "stone-water": {
+    colors: {
+      light: {
+        bg: "#f1f1ee",
+        fg: "#22292b",
+        muted: "#4d5659",
+        border: "#d3d6d2",
+        primary: "#4a7580",
+        primaryFg: "#ffffff",
+        accent: "#3a616b",
+        success: "#2a5f44",
+        danger: "#97291f",
+      },
+      dark: {
+        bg: "#161b1d",
+        fg: "#f1f1ee",
+        muted: "#c2cbcc",
+        border: "#2e383b",
+        primary: "#a5cbd2",
+        primaryFg: "#101618",
+        accent: "#a5cbd2",
+        success: "#7fc9a0",
+        danger: "#f0958b",
+      },
+    },
+    fonts: { heading: "cormorantGaramond", body: "instrumentSans" },
+    radius: "none",
+    darkMode: false,
+  },
+} as const satisfies Record<
+  string,
+  Pick<BrandingConfig, "colors" | "fonts" | "radius" | "darkMode">
+>;

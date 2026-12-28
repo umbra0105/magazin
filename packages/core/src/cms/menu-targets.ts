@@ -1,7 +1,7 @@
 import { CATEGORY_URL_PREFIX } from "../storefront/menu";
 import type { Db } from "../db-tx";
 import { readVoucherSettings } from "../vouchers/voucher-settings";
-import { HOME_PAGE_KEY, type MenuLinkType } from "./constants";
+import { HOME_PAGE_KEY, PLACEMENT_PATHS, placementOf, type MenuLinkType } from "./constants";
 
 /**
  * Țintele elementelor de meniu: o singură rezolvare, folosită de vitrină (arată doar ce e vizibil) și de admin (marchează
@@ -38,12 +38,26 @@ export async function resolveTargets(
   if (pageIds.length > 0) {
     const rows = await db.page.findMany({
       where: { id: { in: pageIds } },
-      select: { id: true, key: true, title: true, status: true, publishedSlug: true },
+      select: {
+        id: true,
+        key: true,
+        title: true,
+        status: true,
+        publishedSlug: true,
+        publishedPlacement: true,
+      },
     });
     for (const row of rows) {
       const live = row.status === "published";
+      const placement = placementOf(row.publishedPlacement);
       const path =
-        row.key === HOME_PAGE_KEY ? "/" : row.publishedSlug ? `/${row.publishedSlug}` : null;
+        row.key === HOME_PAGE_KEY
+          ? "/"
+          : placement
+            ? PLACEMENT_PATHS[placement]
+            : row.publishedSlug
+              ? `/${row.publishedSlug}`
+              : null;
       put("page", row.id, { label: row.title, href: live ? path : null });
     }
   }

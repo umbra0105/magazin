@@ -2,6 +2,7 @@ import { SectionHeading, storeButtonVariants } from "@ecom/ui";
 import { ProductGrid } from "@/components/storefront/catalog/product-grid";
 import { listChosenProductsCached, listProductsCached } from "@/lib/storefront-catalog";
 import { ContentLink } from "@/components/storefront/menu-link";
+import { BlockImage, hasImage } from "./block-image";
 import type { BlockContext, BlockProps } from "./block-context";
 import { blockButton, blockText } from "./block-text";
 
@@ -32,7 +33,21 @@ export async function ProductsBlock({ data, context }: BlockProps<"products">) {
   const lede = blockText(data.text, context);
   const more = blockButton(data.linkLabel, data.linkHref, context);
   return (
-    <section className="flex flex-col gap-8">
+    <section
+      className="flex flex-col gap-8"
+      // reper doar pentru stilul unei teme: tema de bază rămâne cu HTML-ul ei
+      data-block={context.theme && context.theme !== "default" ? "products" : undefined}
+    >
+      {hasImage(data.image, context) ? (
+        <div className="overflow-hidden rounded-card bg-media" data-block-media>
+          <BlockImage
+            media={data.image}
+            context={context}
+            sizes="(min-width: 80rem) 80rem, 100vw"
+            className="h-auto w-full"
+          />
+        </div>
+      ) : null}
       <SectionHeading
         title={title}
         {...(lede ? { lede } : {})}

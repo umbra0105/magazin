@@ -20,6 +20,18 @@ const tokensHint = "Poți scrie {magazin} sau {slogan}: se înlocuiesc cu valori
 const linkHint =
   "O adresă din magazin care începe cu «/» sau una externă care începe cu «https://».";
 
+const paragraphsHint = "Un rând gol începe un paragraf nou.";
+
+const TWO_BUTTONS = {
+  buttonLabel: "Textul primului buton",
+  buttonHref: "Adresa primului buton",
+  secondButtonLabel: "Textul celui de-al doilea buton",
+  secondButtonHref: "Adresa celui de-al doilea buton",
+};
+const EFFECT_CHOICES = { none: "Fără", water: "Reflexe de apă", steam: "Abur și lumină caldă" };
+const TONE_CHOICES = { plain: "Fundal deschis", tinted: "Fundal nuanțat", dark: "Fundal închis" };
+const KICKER = "Text mic deasupra titlului";
+
 const blocks: Readonly<Record<BlockType, BlockTexts>> = {
   hero: {
     name: "Hero",
@@ -31,8 +43,19 @@ const blocks: Readonly<Record<BlockType, BlockTexts>> = {
       buttonHref: "Adresa butonului",
       image: "Imagine",
       featuredProductWhenNoImage: "Fără imagine, arată produsul recomandat",
+      kicker: KICKER,
+      secondButtonLabel: "Textul celui de-al doilea buton",
+      secondButtonHref: "Adresa celui de-al doilea buton",
+      mobileImage: "Imagine pentru telefon (verticală)",
+      height: "Înălțimea secțiunii",
     },
-    hints: { title: tokensHint, buttonHref: linkHint },
+    hints: {
+      title: tokensHint,
+      buttonHref: linkHint,
+      mobileImage: "Fără ea, pe telefon se folosește imaginea de mai sus.",
+      height: "Se folosește de temele cu fotografie mare.",
+    },
+    choices: { height: { full: "Tot ecranul", medium: "Înaltă", low: "Scundă" } },
   },
   featuredCategories: {
     name: "Categorii evidențiate",
@@ -59,6 +82,7 @@ const blocks: Readonly<Record<BlockType, BlockTexts>> = {
       count: "Câte produse",
       linkLabel: "Textul legăturii «vezi toate»",
       linkHref: "Adresa legăturii",
+      image: "Fotografie deasupra produselor",
     },
     hints: {
       linkHref: linkHint,
@@ -151,6 +175,177 @@ const blocks: Readonly<Record<BlockType, BlockTexts>> = {
     fields: { html: "Textul" },
     hints: { html: "Imaginile se pun cu blocul «Text cu imagine»." },
   },
+  intro: {
+    name: "Prezentare",
+    description: "Un paragraf mare și câteva repere scurte.",
+    fields: {
+      kicker: KICKER,
+      text: "Paragraful",
+      items: "Repere",
+      "items.title": "Titlu",
+      "items.text": "Text",
+    },
+  },
+  cards: {
+    name: "Carduri cu fotografie",
+    description: "Servicii sau direcții, fiecare cu fotografie, text și legătură.",
+    fields: {
+      kicker: KICKER,
+      title: "Titlu",
+      text: "Text sub titlu",
+      items: "Carduri",
+      "items.title": "Titlu",
+      "items.text": "Text",
+      "items.image": "Fotografie",
+      "items.beforeImage": "Fotografia «înainte» (opțional)",
+      "items.href": "Adresa cardului",
+      "items.linkLabel": "Textul legăturii",
+    },
+    hints: {
+      "items.href": linkHint,
+      "items.beforeImage": "Cu ea, cardul compară cele două fotografii cu un cursor.",
+    },
+  },
+  beforeAfter: {
+    name: "Înainte și după",
+    description: "Două fotografii suprapuse, comparate cu un cursor.",
+    fields: {
+      title: "Titlu",
+      text: "Text sub titlu",
+      beforeImage: "Fotografia «înainte»",
+      afterImage: "Fotografia «după»",
+      beforeLabel: "Eticheta «înainte»",
+      afterLabel: "Eticheta «după»",
+    },
+    hints: { afterImage: "Secțiunea apare doar cu ambele fotografii." },
+  },
+  featureBand: {
+    name: "Bandă cu fotografie",
+    description: "O fotografie mare și un text alăturat, pe fundal închis.",
+    fields: {
+      kicker: KICKER,
+      title: "Titlu",
+      text: "Text",
+      image: "Fotografie",
+      effect: "Mișcare peste fotografie",
+      ...TWO_BUTTONS,
+      items: "Rânduri sub text",
+      "items.title": "Text",
+    },
+    hints: { buttonHref: linkHint, text: paragraphsHint },
+    choices: { effect: EFFECT_CHOICES },
+  },
+  callToAction: {
+    name: "Îndemn pe fotografie",
+    description: "Titlu, text și butoane peste o fotografie, cu legături înrudite.",
+    fields: {
+      title: "Titlu",
+      text: "Text",
+      image: "Fotografie de fundal",
+      effect: "Mișcare peste fotografie",
+      ...TWO_BUTTONS,
+      linksTitle: "Titlul legăturilor înrudite",
+      items: "Legături înrudite",
+      "items.label": "Text",
+      "items.href": "Adresă",
+    },
+    hints: { buttonHref: linkHint },
+    choices: { effect: EFFECT_CHOICES },
+  },
+  steps: {
+    name: "Pași",
+    description: "Pași numerotați, opțional cu un desen.",
+    fields: {
+      kicker: KICKER,
+      title: "Titlu",
+      text: "Text sub titlu",
+      items: "Pași",
+      "items.title": "Titlu",
+      "items.text": "Text",
+      illustration: "Desen alăturat",
+      tone: "Fundal",
+    },
+    choices: {
+      illustration: { none: "Fără", pool: "Planul unui bazin" },
+      tone: TONE_CHOICES,
+    },
+  },
+  pointList: {
+    name: "Listă de puncte",
+    description: "Ce include, variante, ce influențează prețul.",
+    fields: {
+      kicker: KICKER,
+      title: "Titlu",
+      text: "Text sub titlu",
+      items: "Puncte",
+      "items.title": "Titlu",
+      "items.text": "Text",
+      tone: "Fundal",
+    },
+    choices: { tone: TONE_CHOICES },
+  },
+  titledText: {
+    name: "Titlu și text",
+    description: "Un titlu și câteva paragrafe.",
+    fields: { kicker: KICKER, title: "Titlu", text: "Text", tone: "Fundal" },
+    hints: { text: paragraphsHint },
+    choices: { tone: TONE_CHOICES },
+  },
+  questions: {
+    name: "Întrebări și răspunsuri",
+    description: "Întrebări care se deschid la apăsare.",
+    fields: {
+      title: "Titlu",
+      items: "Întrebări",
+      "items.question": "Întrebarea",
+      "items.answer": "Răspunsul",
+    },
+  },
+  photoGroup: {
+    name: "Fotografii",
+    description: "Una sau mai multe fotografii, fiecare cu text alternativ.",
+    fields: {
+      layout: "Așezare",
+      items: "Fotografii",
+      "items.image": "Fotografie",
+      "items.caption": "Legendă",
+    },
+    choices: { layout: { offset: "Decalate", wide: "Lată", grid: "Grilă" } },
+  },
+  portfolioWorks: {
+    name: "Lucrări",
+    description:
+      "Lucrările publicate. Apare doar cu funcția «Lucrări» pornită și când există lucrări.",
+    fields: {
+      kicker: KICKER,
+      title: "Titlu",
+      text: "Text sub titlu",
+      workType: "Ce lucrări",
+      count: "Cel mult câte",
+      layout: "Așezare",
+      linkLabel: "Textul legăturii",
+      linkHref: "Adresa legăturii",
+    },
+    choices: { layout: { carousel: "Carusel", grid: "Grilă" } },
+  },
+  contactForm: {
+    name: "Formular de contact",
+    description: "Formularul de cerere, cu o fotografie alături.",
+    fields: {
+      kicker: KICKER,
+      title: "Titlu",
+      text: "Text sub titlu",
+      image: "Fotografie",
+      effect: "Mișcare peste fotografie",
+    },
+    choices: { effect: EFFECT_CHOICES },
+  },
+  pageContent: {
+    name: "Conținutul paginii",
+    description:
+      "Locul în care «Lucrări» pune lista, iar contactul formularul. Pe alte pagini nu arată nimic.",
+    fields: {},
+  },
 };
 
 export const adminContentRo = {
@@ -199,6 +394,19 @@ export const adminContentRo = {
     slug: "Adresă",
     slugHelp: "Pagina va fi la «/adresa».",
     homeAddress: "Pagina de start are adresa «/».",
+    placement: "Unde se afișează",
+    placementHelp:
+      "O pagină pusă pe «Lucrări» sau pe «Contact» îmbracă pagina respectivă a magazinului și nu mai are adresă proprie.",
+    placements: {
+      own: "La adresa ei",
+      works: "Pe pagina «Lucrări» (/lucrari)",
+      contact: "Pe pagina de contact (/contact)",
+    },
+    hiddenMark: "Ascunsă",
+    hide: (name: string) => `Ascunde: ${name}`,
+    show: (name: string) => `Arată: ${name}`,
+    hideShort: "Ascunde",
+    showShort: "Arată",
     seoTitle: "Titlu pentru motoarele de căutare",
     seoTitleHelp: "Gol = titlul paginii.",
     seoDescription: "Descriere pentru motoarele de căutare",
@@ -237,6 +445,8 @@ export const adminContentRo = {
       unpublished: "Pagina a fost retrasă din publicare.",
       moved: (name: string, position: number) => `Blocul ${name} e acum pe poziția ${position}.`,
       removed: (name: string) => `Blocul ${name} a fost șters din ciornă.`,
+      hidden: (name: string) => `Blocul ${name} e ascuns în ciornă.`,
+      shown: (name: string) => `Blocul ${name} se arată din nou.`,
       added: (name: string) => `Blocul ${name} a fost adăugat la sfârșit.`,
       duplicated: (name: string, position: number) =>
         `Blocul ${name} a fost duplicat; copia e pe poziția ${position}.`,
@@ -367,6 +577,14 @@ export const adminContentRo = {
     chooseImage: "Alege imaginea",
     changeImage: "Schimbă imaginea",
     removeImage: "Scoate imaginea",
+    // a doua fotografie a aceluiași bloc are butoane cu nume proprii, ca să nu se confunde cu prima
+    secondImage: {
+      mobileImage: {
+        choose: "Alege fotografia pentru telefon",
+        change: "Schimbă fotografia pentru telefon",
+      },
+      beforeImage: { choose: "Alege fotografia «înainte»", change: "Schimbă fotografia «înainte»" },
+    },
     imageAlt: "Text alternativ (obligatoriu)",
     imageAltHelp: "Descrie pe scurt ce se vede în imagine.",
     imageMissing: "Imaginea e aleasă (previzualizarea nu e disponibilă încă).",
@@ -376,6 +594,7 @@ export const adminContentRo = {
     itemTitle: (n: number) => `Elementul ${n}`,
     chooseCollection: "Alege colecția",
     noCollections: "Nu există colecții încă.",
+    allWorkTypes: "Toate tipurile",
     noCategories: "Nu există categorii încă.",
     noBrands: "Nu există mărci încă.",
   },
@@ -409,6 +628,7 @@ export const adminContentRo = {
       "footer-info": "Subsol: Informații",
       "footer-legal": "Subsol: legal",
       "header-extra": "Meniul de sus, după categorii",
+      "footer-services": "Subsol: prima coloană (temele de aspect)",
     },
     empty: "Meniul nu are elemente.",
     add: "Adaugă element",
@@ -439,6 +659,7 @@ export const adminContentRo = {
     missing: "țintă lipsă",
     missingHelp: "Elementul nu se arată în magazin până când ținta există și e vizibilă.",
     newTab: "Deschide în filă nouă",
+    hidden: "Ascuns în magazin",
     moveUp: (name: string) => `Mută sus: ${name}`,
     moveDown: (name: string) => `Mută jos: ${name}`,
     moveUpShort: "Mută sus",

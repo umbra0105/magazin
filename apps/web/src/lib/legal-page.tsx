@@ -33,7 +33,7 @@ const provisionalBack = (kind: LegalKind) =>
 function Provisional({ kind }: { kind: LegalKind }) {
   const back = provisionalBack(kind);
   return (
-    <Container className="flex flex-col items-start gap-4 py-12">
+    <Container className="flex flex-col items-start gap-4 py-12" data-legal-provisional>
       <StorePill tone="warning">{m.badge}</StorePill>
       <h1 className="heading-display text-3xl sm:text-4xl">{provisionalTitle(kind)}</h1>
       <p className="max-w-prose text-ink-secondary">{m.lede}</p>

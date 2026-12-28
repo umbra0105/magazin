@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { themeContentSchema, themeStyleSchema } from "../branding/theme-style";
 import { brandingConfigSchema } from "../branding/tokens";
 import { settingGroups } from "../settings/registry";
 
@@ -10,6 +11,10 @@ import { settingGroups } from "../settings/registry";
 export const appearanceInputSchema = z.strictObject({
   branding: brandingConfigSchema,
   settings: z.strictObject(settingGroups.appearance),
+  /** Culorile și literele temei de aspect (`themeStyles.stoneWater`), separate de `Branding`. */
+  themeStyle: themeStyleSchema.optional(),
+  /** Logo-urile și textele antetului și subsolului temelor de aspect (`themeContent.values`). */
+  themeContent: themeContentSchema.optional(),
 });
 export type AppearanceInput = z.input<typeof appearanceInputSchema>;
 export type AppearanceValues = z.output<typeof appearanceInputSchema>;

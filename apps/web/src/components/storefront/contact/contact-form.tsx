@@ -188,7 +188,12 @@ export function ContactForm({
           {state === "limited" ? m.limited : m.failed}
         </p>
       ) : null}
-      <StoreButton type="submit" size="lg" disabled={state === "sending"} className="sm:w-fit">
+      <StoreButton
+        type="submit"
+        size="lg"
+        disabled={state === "sending" || token === ""}
+        className="sm:w-fit"
+      >
         {state === "sending" ? m.sending : m.send}
       </StoreButton>
     </form>

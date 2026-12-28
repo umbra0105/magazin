@@ -14,6 +14,7 @@ import {
   type Block,
   type MenuKey,
   type PageImage,
+  type PagePlacement,
   type PublicMenuItem,
   type PublicPage,
 } from "@ecom/core";
@@ -62,6 +63,27 @@ const readHomeCached = unstable_cache(
   CACHE,
 );
 
+const readPlacementCached = unstable_cache(
+  async (placement: PagePlacement) => view(await reader().getPublishedPlacement(placement)),
+  ["cms-placement"],
+  CACHE,
+);
+
+/**
+ * Pagina publicată care îmbracă o pagină a magazinului (lucrări, contact), sau `null`. La o eroare de citire pagina
+ * magazinului apare în forma ei obișnuită.
+ */
+export const getPlacementPage = cache(
+  async (placement: PagePlacement): Promise<PageView | null> => {
+    try {
+      return await readPlacementCached(placement);
+    } catch (error) {
+      getLogger().warn({ err: error }, "nu pot citi pagina așezată, o arăt pe cea obișnuită");
+      return null;
+    }
+  },
+);
+
 /** Pagina publicată de la «/<slug>», sau `null`. O adresă cu formă greșită nu ajunge nici în bază, nici în cache. */
 export const getContentPage = cache(async (slug: string): Promise<PageView | null> =>
   isPageSlugShape(slug) ? readPageCached(slug) : null,
@@ -95,6 +117,7 @@ export const defaultMenus = (): StorefrontMenus => ({
   "footer-info": publicItems(defaultItems("footer-info")),
   "footer-legal": publicItems(defaultItems("footer-legal")),
   "header-extra": publicItems(defaultItems("header-extra")),
+  "footer-services": publicItems(defaultItems("footer-services")),
 });
 
 // flag-urile `blog` și `faq` sunt în cheie: la schimbarea lor se citesc alte intrări, deci legăturile spre ele apar și

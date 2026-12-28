@@ -13,6 +13,8 @@ export interface MenuItemView {
   targetId: string | null;
   url: string | null;
   openInNewTab: boolean;
+  /** Rămâne în meniu, dar nu se arată. */
+  hidden: boolean;
   /** Numele de azi al țintei; `null` la adrese proprii sau la o țintă ștearsă. */
   targetLabel: string | null;
   /** Adresa din vitrină; `null` = elementul nu se arată («țintă lipsă»). */
@@ -36,6 +38,7 @@ interface Row {
   targetId: string | null;
   url: string | null;
   openInNewTab: boolean;
+  hidden: boolean;
 }
 
 /** Rutele funcțiilor opționale: o adresă proprie spre ele nu se desenează cât flag-ul lor e oprit. */
@@ -72,6 +75,7 @@ function view(
     targetId: row.targetId,
     url: row.url,
     openInNewTab: row.openInNewTab,
+    hidden: row.hidden,
     targetLabel: target?.label ?? null,
     href,
     missing: href === null,
@@ -122,6 +126,7 @@ export function defaultItems(key: MenuKey): MenuItemView[] {
     targetId: null,
     url: item.url,
     openInNewTab: false,
+    hidden: false,
     targetLabel: null,
     href: item.url,
     missing: false,
@@ -141,7 +146,7 @@ export interface PublicMenuItem {
 /** Ce primește vitrina: doar elementele cu o adresă care există acum. */
 export function publicItems(items: readonly MenuItemView[]): PublicMenuItem[] {
   return items.flatMap((item) =>
-    item.href === null
+    item.href === null || item.hidden
       ? []
       : [
           {

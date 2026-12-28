@@ -5,12 +5,14 @@ export interface PageEditorOptions {
   categories: { id: string; name: string; depth: number }[];
   brands: { id: string; name: string }[];
   collections: { id: string; name: string }[];
+  /** Tipurile de lucrări (portofoliu), pentru secțiunile care arată lucrări. */
+  workTypes: { slug: string; name: string }[];
 }
 
 const LIMIT = 500;
 
 export async function readEditorOptions(db: Db): Promise<PageEditorOptions> {
-  const [categories, brands, collections] = await Promise.all([
+  const [categories, brands, collections, workTypes] = await Promise.all([
     db.category.findMany({
       select: { id: true, name: true, depth: true },
       orderBy: { path: "asc" },
@@ -22,6 +24,11 @@ export async function readEditorOptions(db: Db): Promise<PageEditorOptions> {
       orderBy: { name: "asc" },
       take: LIMIT,
     }),
+    db.portfolioType.findMany({
+      select: { slug: true, name: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      take: LIMIT,
+    }),
   ]);
-  return { categories, brands, collections };
+  return { categories, brands, collections, workTypes };
 }

@@ -11,7 +11,13 @@ import {
   type SkippedBlock,
 } from "./blocks/content";
 import type { Block } from "./blocks/definitions";
-import { CMS_TAG, HOME_PAGE_KEY, type PageStatus } from "./constants";
+import {
+  CMS_TAG,
+  HOME_PAGE_KEY,
+  placementOf,
+  type PagePlacement,
+  type PageStatus,
+} from "./constants";
 import {
   readContentProducts,
   searchContentProducts,
@@ -60,6 +66,8 @@ export interface PageListItem {
   publishedSlug: string | null;
   hasUnpublishedChanges: boolean;
   updatedAt: Date;
+  /** Locul din magazin al paginii (ciornă), dacă nu stă la adresa ei. */
+  placement: PagePlacement | null;
 }
 
 export interface PageEditorData extends PageListItem {
@@ -70,6 +78,8 @@ export interface PageEditorData extends PageListItem {
   /** Blocuri din ciornă care nu se mai pot citi (nu ajung în pagină și se pierd la următoarea salvare). */
   skipped: SkippedBlock[];
   publishedAt: Date | null;
+  /** Locul variantei publicate. */
+  publishedPlacement: PagePlacement | null;
 }
 
 type PageRow = Prisma.PageGetPayload<Record<string, never>>;
@@ -86,6 +96,7 @@ function hasUnpublishedChanges(row: PageRow): boolean {
     row.seoTitle !== row.publishedSeoTitle ||
     row.seoDescription !== row.publishedSeoDescription ||
     row.noindex !== row.publishedNoindex ||
+    row.placement !== row.publishedPlacement ||
     canonicalJson(row.draftContent) !== canonicalJson(row.publishedContent)
   );
 }
@@ -100,6 +111,7 @@ function listItem(row: PageRow): PageListItem {
     publishedSlug: row.publishedSlug,
     hasUnpublishedChanges: hasUnpublishedChanges(row),
     updatedAt: row.updatedAt,
+    placement: placementOf(row.placement),
   };
 }
 
@@ -140,6 +152,7 @@ export class PageService {
       blocks,
       skipped,
       publishedAt: row.publishedAt,
+      publishedPlacement: placementOf(row.publishedPlacement),
     };
   }
 
@@ -264,6 +277,12 @@ export class PageService {
           if (slug !== row.slug) await this.assertSlugFree(tx, slug, id);
         }
         await assertMediaUsable(tx, blocks);
+        const placement =
+          data.placement === undefined ? placementOf(row.placement) : data.placement;
+        if (placement !== null) {
+          if (row.key !== null) throw homeProtected("muta pe altă pagină a magazinului");
+          if (placement !== row.placement) await this.assertPlacementFree(tx, placement, id);
+        }
         const before = parseStoredBlocks(row.draftContent).blocks;
         const changed = [
           ...(data.title !== row.title ? ["title"] : []),
@@ -272,6 +291,7 @@ export class PageService {
             ? ["seo"]
             : []),
           ...(data.noindex !== row.noindex ? ["noindex"] : []),
+          ...(placement !== row.placement ? ["placement"] : []),
           ...(canonicalJson(blocks) !== canonicalJson(row.draftContent) ? ["blocks"] : []),
         ];
         if (changed.length === 0) return null;
@@ -283,6 +303,7 @@ export class PageService {
             seoTitle: data.seoTitle,
             seoDescription: data.seoDescription,
             noindex: data.noindex,
+            placement,
             draftContent: blocks as unknown as Prisma.InputJsonValue,
           },
         });
@@ -305,6 +326,8 @@ export class PageService {
           const slug = assertPageSlug(row.slug ?? "");
           await this.assertSlugFree(tx, slug, id);
         }
+        const placement = placementOf(row.placement);
+        if (placement !== null) await this.assertPlacementFree(tx, placement, id);
         const json = content as unknown as Prisma.InputJsonValue;
         await tx.page.update({
           where: { id },
@@ -317,6 +340,7 @@ export class PageService {
             publishedSeoTitle: row.seoTitle,
             publishedSeoDescription: row.seoDescription,
             publishedNoindex: row.noindex,
+            publishedPlacement: row.placement,
             publishedAt: this.now(),
           },
         });
@@ -347,6 +371,7 @@ export class PageService {
           publishedSeoTitle: null,
           publishedSeoDescription: null,
           publishedNoindex: null,
+          publishedPlacement: null,
           publishedAt: null,
         },
       });
@@ -418,6 +443,22 @@ export class PageService {
     if (other) throw slugTaken(slug);
   }
 
+  /** Fiecare loc din magazin îl ocupă cel mult o pagină, în ciornă și în varianta publicată. */
+  private async assertPlacementFree(
+    db: Db,
+    placement: PagePlacement,
+    ownId: string,
+  ): Promise<void> {
+    const other = await db.page.findFirst({
+      where: {
+        OR: [{ placement }, { publishedPlacement: placement }],
+        id: { not: ownId },
+      },
+      select: { title: true },
+    });
+    if (other) throw placementTaken(other.title);
+  }
+
   /** Unicitatea impusă de bază (două cereri simultane) iese cu același mesaj ca verificarea de dinainte. */
   private async unique<T>(write: () => Promise<T>): Promise<T> {
     try {
@@ -456,6 +497,12 @@ export class PageService {
       getLogger().warn({ err: error }, "invalidarea cache-ului de conținut a eșuat");
     }
   }
+}
+
+function placementTaken(title: string) {
+  return cmsValidationError([
+    { path: "placement", message: `Locul acesta îl are deja pagina «${title}».` },
+  ]);
 }
 
 function slugTaken(slug: string): CmsError {

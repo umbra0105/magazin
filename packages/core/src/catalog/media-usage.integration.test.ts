@@ -13,6 +13,7 @@ import { MediaInUseError, MediaLibraryService } from "../media/library";
 import { createPrismaLibraryStore } from "../media/library-store";
 import { createPrismaProcessingStore } from "../media/processing-store";
 import { PermissionService } from "../rbac/permission-service";
+import { DEFAULT_THEME_CONTENT } from "../branding/theme-style";
 import { runBaseSeed } from "../seed/base-seed";
 import { inRolledBackTransaction, type TestTx } from "../test-utils/rollback";
 import {
@@ -184,6 +185,36 @@ describe("ștergerea din bibliotecă cu produse care referă fișierul", () => {
       );
       expect(error).toBeInstanceOf(MediaInUseError);
       expect((error as MediaInUseError).usages[0]?.label).toBe("Produs: Produs vechi (șters)");
+    });
+  });
+});
+
+describe("logo-urile temei de aspect", () => {
+  it("un logo ales în «Aspect» nu se poate șterge din bibliotecă; scos din temă, se poate", async () => {
+    await withLibrary(async ({ tx, service, owner }) => {
+      const logo = await newMedia(tx);
+      const value = { ...DEFAULT_THEME_CONTENT, logoOnDarkMediaId: logo.id };
+      await tx.setting.upsert({
+        where: { key: "themeContent.values" },
+        create: { key: "themeContent.values", group: "themeContent", value },
+        update: { value },
+      });
+
+      const error = await service.delete(owner, logo.id).then(
+        () => null,
+        (e: unknown) => e,
+      );
+      expect(error).toBeInstanceOf(MediaInUseError);
+      expect((error as MediaInUseError).usages).toEqual([
+        { kind: "theme", label: "Aspect: logo-ul temei", href: "/admin/setari/aspect" },
+      ]);
+
+      await tx.setting.update({
+        where: { key: "themeContent.values" },
+        data: { value: DEFAULT_THEME_CONTENT },
+      });
+      await service.delete(owner, logo.id);
+      expect(await tx.media.count({ where: { id: logo.id } })).toBe(0);
     });
   });
 });

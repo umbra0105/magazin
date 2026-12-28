@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { BlockType } from "@ecom/core";
-import { Button } from "@ecom/ui";
+import { Badge, Button } from "@ecom/ui";
 import { blockSummary } from "@/lib/block-summary";
 import { getMessages } from "@/messages";
 
@@ -18,6 +18,9 @@ export interface BlockCardProps {
   total: number;
   expanded: boolean;
   canWrite: boolean;
+  /** Blocul e ascuns în magazin. */
+  hidden: boolean;
+  onToggleHidden: () => void;
   onToggle: () => void;
   onMove: (delta: number) => void;
   onDuplicate: () => void;
@@ -39,6 +42,7 @@ export function BlockCard(props: BlockCardProps) {
     <li
       data-block={type}
       data-expanded={expanded}
+      data-hidden={props.hidden ? "" : undefined}
       className="relative flex flex-col gap-4 rounded-lg border border-line-subtle p-3 sm:p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -58,7 +62,10 @@ export function BlockCard(props: BlockCardProps) {
             </Button>
           ) : null}
           <div className="flex min-w-0 flex-col">
-            <h3 className="text-section">{numbered}</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-section">{numbered}</h3>
+              {props.hidden ? <Badge variant="warning">{e.hiddenMark}</Badge> : null}
+            </div>
             <p data-block-summary title={about} className="truncate text-label text-ink-secondary">
               {about}
             </p>
@@ -85,6 +92,15 @@ export function BlockCard(props: BlockCardProps) {
             >
               <ArrowDown aria-hidden="true" className="size-4" />
               {e.moveDownShort}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              aria-pressed={props.hidden}
+              aria-label={(props.hidden ? e.show : e.hide)(`${index + 1}. ${name}`)}
+              onClick={props.onToggleHidden}
+            >
+              {props.hidden ? e.showShort : e.hideShort}
             </Button>
             <Button
               type="button"

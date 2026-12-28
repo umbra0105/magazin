@@ -1,7 +1,7 @@
 import type { Block, BlockType } from "@ecom/core";
 import { Container, cn } from "@ecom/ui";
 import type { BlockComponent, BlockContext } from "./block-context";
-import { BLOCK_RENDERERS, FULL_WIDTH_BLOCKS } from "./registry";
+import { BLOCK_RENDERERS, FULL_WIDTH_BLOCKS, THEME_RENDERERS } from "./registry";
 
 interface Group {
   full: boolean;
@@ -38,7 +38,8 @@ export function BlockRenderer({
 }) {
   const headingIndex = blocks.findIndex((block) => block.type === "hero");
   const render = ({ block, index }: { block: Block; index: number }) => {
-    const Component = BLOCK_RENDERERS[block.type] as BlockComponent<BlockType>;
+    const own = THEME_RENDERERS[context.theme ?? "default"]?.[block.type];
+    const Component = (own ?? BLOCK_RENDERERS[block.type]) as BlockComponent<BlockType>;
     return (
       <Component
         key={block.id}

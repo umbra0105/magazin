@@ -1,5 +1,21 @@
 # Jurnal de progres
 
+## 2026-12-28 · Sesiunea 84 · Mini-faza `tema-piatra-apa` (mod A, ramura `faza-tema-piatra-apa`)
+
+**Deciziile utilizatorului (2026-12-27):** tema aprobată din `local-data/teme/p4` devine temă de aspect aleasă din «Setări» → «Aspect»; tema actuală rămâne implicită; tot ce se vede vine din date; un singur editor pentru toate temele (faza 3); conținutul piscine360 se încarcă dintr-un fișier, ca ciorne; «Am verificat, continuă» și «CI e verde» date dinainte.
+
+**Făcut:** setarea `appearance.theme`, cu stilul și textele temei separate de `Branding`; blocuri generice noi (cu ascundere și reordonare) și paginile cu loc fix («Lucrări», «Contact»); antet transparent, subsol, mișcare cu buton de pauză și «reducere mișcare»; pachetul de conținut (ZIP strict, verificat întreg înainte de prima scriere, ciorne fără suprascriere, a doua încărcare fără dubluri); versiunea 0.2.0.
+
+**Găsit pe parcurs și reparat (S2):** fotografia de fundal a blocului de îndemn acoperea titlul și legăturile (și în tema de bază); lucrările încărcate din pachet se listau invers.
+
+**Migrația `20261227220000_theme_content`** (doar adaugă): o aplică utilizatorul cu `npm.cmd run db:backup`, apoi `npm.cmd run db:deploy` din `packages\db`, și repornește serverul de dezvoltare și workerul.
+
+**Fișierul piscine360:** `local-data/pachet-continut/piscine360-continut.zip` (generat de `genereaza.mjs` de alături; în afara depozitului). Textele marcate «[exemplu]» și cele 5 lucrări sunt exemple din machetă: se înlocuiesc înainte de publicare.
+
+**Unde nu seamănă cu macheta:** telefonul, emailul și firma vin din «Setări» → «Firma»; antetul are și căutare, cont, «Contact» și butonul de pauză; formularul de contact e cel existent (cu «Subiect»), iar «Ce ne ajută să știm» stă sub el, nu lângă el; produsul păstrează taburile, iar categoria filtrele și sortarea; paginile legale sunt separate; lucrările nu au textul «lucrare de prezentare».
+
+**Rămâne pentru faza 3:** editorul direct pe site, peste aceleași câmpuri pe care le declară blocurile.
+
 ## 2026-12-27 · Sesiunea 83 · Mini-faza `lucrari` (mod A, ramura `faza-lucrari`)
 
 **Deciziile utilizatorului (2026-12-27):** prima dintre cele trei faze ale temei piscine360 (lucrări; apoi tema «Piatră și apă»; apoi editorul direct pe site), cu aspectul actual al magazinului; funcție opțională «Lucrări», oprită implicit; «Am verificat, continuă» și «CI e verde» date dinainte; verificarea manuală în luna de test.
@@ -14,7 +30,7 @@
 
 **Migrația `20261227090000_portfolio`** (doar tabele noi și lista de feluri din `slug_redirect` lărgită): o aplică utilizatorul cu `npm.cmd run db:migrate`, apoi repornește serverul de dezvoltare și workerul.
 
-**Rămâne pentru fazele 2 și 3:** tema «Piatră și apă» ca temă care se alege din administrare, cu încărcarea conținutului; editorul direct pe site. **De unde reiau:** poarta și îmbinarea mini-fazei, apoi planul rămas din `docs/06`.
+**Rămâne pentru fazele 2 și 3:** tema «Piatră și apă» ca temă care se alege din administrare, cu încărcarea conținutului; editorul direct pe site. **Încheiată:** îmbinată prin poartă (PR #96, `d9c3fb5e`), CI verde pe `main`, pachetul reconstruit din `main`. **De unde reiau:** faza 2 a temei (tema «Piatră și apă»), din `docs/06` «FAZA TEME DE ASPECT».
 
 ## 2026-12-27 · Sesiunea 82 · Mini-faza `functii-optionale` (mod A, ramura `faza-functii-optionale`)
 

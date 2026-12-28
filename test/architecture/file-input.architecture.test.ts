@@ -94,6 +94,8 @@ describe('niciun <input type="file"> direct (sursa reală)', () => {
     expect(users).toEqual([
       // pagina de exemplu a componentelor (doar dezvoltare, docs/17 §7) arată FileInput în starea lui implicită
       "apps/web/src/app/(admin)/admin/galerie-componente/gallery.e2e.tsx",
+      // pachetul de conținut din «Aspect»
+      "apps/web/src/components/admin/appearance/content-package-card.tsx",
       "apps/web/src/components/admin/media/upload-panel.tsx",
       "apps/web/src/components/admin/nir-import/nir-import-panel.tsx",
       "apps/web/src/components/admin/products/digital-tab.tsx",

@@ -11,7 +11,13 @@ export {
   BENEFIT_ICONS,
   BLOCK_DEFINITIONS,
   BLOCK_TYPES,
+  HERO_HEIGHTS,
+  ILLUSTRATIONS,
+  PHOTO_LAYOUTS,
   PRODUCT_SOURCES,
+  SECTION_EFFECTS,
+  SECTION_TONES,
+  WORK_LAYOUTS,
   isBlockType,
   type BenefitIcon,
   type Block,
@@ -25,6 +31,7 @@ export {
   blockMediaIds,
   createDefaultBlockData,
   sanitizeBlockHtml,
+  visibleBlocks,
   type SkippedBlock,
 } from "./blocks/content";
 export { defaultHomeBlocks, DEFAULT_MENU_ITEMS } from "./defaults";
@@ -115,3 +122,22 @@ export { CmsPublicReader, type PublicPage } from "./public-reader";
 export { resolvePageImages, type PageImage } from "./public-images";
 export { createPageMediaUsageProvider, PAGE_MEDIA_USAGE_PROVIDER } from "./media-usage";
 export { seedCmsDefaults } from "./seed";
+export {
+  MAX_PACKAGE_BYTES,
+  PACKAGE_FORMAT,
+  PACKAGE_VERSION,
+  manifestSchema,
+  type PackageManifest,
+  type PackageManifestInput,
+} from "./content-package/format";
+export { ContentPackageError, readContentPackage } from "./content-package/read";
+export {
+  ContentPackageService,
+  type ContentPackageDeps,
+  type PackagePlan,
+} from "./content-package/service";
+export {
+  CONTENT_PACKAGE_PERMISSIONS,
+  handleContentPackage,
+  type ContentPackageHandlerDeps,
+} from "./content-package/handler";

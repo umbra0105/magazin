@@ -12,6 +12,9 @@ import {
   PRESET_KEYS,
   PRESETS,
   RADIUS_KEYS,
+  STOREFRONT_THEMES,
+  STONE_WATER_STYLE,
+  CONTENT_PACKAGE_PERMISSIONS,
   can,
   configFromPreset,
   type BrandingConfig,
@@ -21,8 +24,10 @@ import {
   type AppearanceOptions,
 } from "@/components/admin/appearance/appearance-editor";
 import type { BrandingForm } from "@/components/admin/appearance/appearance-form";
+import { ContentPackageCard } from "@/components/admin/appearance/content-package-card";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
+import { getMediaLibrary } from "@/lib/media";
 import { getBranding, getSettings } from "@/lib/services";
 import { getMessages } from "@/messages";
 
@@ -43,16 +48,39 @@ const toForm = (config: BrandingConfig): BrandingForm => ({
 });
 
 /** Editorul de temă (Nivel 2). Cere `settings.read`; salvarea cere `settings.write` (verificat și în acțiune). */
-export default async function AppearancePage() {
+export default async function AppearancePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ pachet?: string }>;
+}) {
+  const { pachet } = await searchParams;
   const subject = await requireAdmin({ permission: "settings.read" });
-  const [config, appearance, general] = await Promise.all([
+  const [config, appearance, general, styles, content] = await Promise.all([
     getBranding().getConfig(),
     getSettings().getGroup("appearance"),
     getSettings().getGroup("general"),
+    getSettings().getGroup("themeStyles"),
+    getSettings().getGroup("themeContent"),
   ]);
   const canSave = can(subject, "settings.write");
+  const canPickMedia = can(subject, "media.read");
+  const canLoadPackage = CONTENT_PACKAGE_PERMISSIONS.every((permission) =>
+    can(subject, permission),
+  );
+  const logoIds = [content.values.logoMediaId, content.values.logoOnDarkMediaId].filter(
+    (value): value is string => value !== null,
+  );
+  const logoThumbs: Record<string, string> = {};
+  if (canPickMedia && logoIds.length > 0) {
+    for (const item of await getMediaLibrary().statuses(subject, logoIds))
+      if (item.thumb) logoThumbs[item.id] = item.thumb.url;
+  }
 
   const options: AppearanceOptions = {
+    themes: [...STOREFRONT_THEMES],
+    themeDefaults: structuredClone(STONE_WATER_STYLE),
+    canPickMedia,
+    logoThumbs,
     colorTokens: [...COLOR_TOKENS],
     fonts: Object.entries(FONT_FAMILIES).map(([key, font]) => ({
       key: key as keyof typeof FONT_FAMILIES,
@@ -82,7 +110,10 @@ export default async function AppearancePage() {
         options={options}
         initial={{
           branding: toForm(config),
+          themeStyle: structuredClone(styles.stoneWater),
+          themeContent: { ...content.values },
           settings: {
+            theme: appearance.theme,
             headerVariant: appearance.headerVariant,
             footerVariant: appearance.footerVariant,
             containerWidth: appearance.containerWidth,
@@ -94,6 +125,7 @@ export default async function AppearancePage() {
           },
         }}
       />
+      {canLoadPackage && <ContentPackageCard done={pachet === "incarcat"} />}
     </div>
   );
 }

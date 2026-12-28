@@ -1,0 +1,1605 @@
+/*
+ * Tema «Piatră și apă»: fotografie mare, spațiu, litere cu serife, colțuri aproape drepte, apă și abur în mișcare. Totul e
+ * legat de `[data-theme="stone-water"]`, deci tema implicită nu e atinsă. Culorile de bază vin din «Aspect» (`/theme.css`);
+ * nuanțele de mai jos se calculează din ele. Mișcarea folosește doar transform, opacity, stroke și clip-path, se oprește din
+ * butonul din antet (`data-motion="paused"`) și cu «reducere mișcare».
+ */
+html [data-surface="storefront"][data-theme="stone-water"] {
+  --th-bar: 4rem;
+  --th-gutter: 1.25rem;
+  --th-wide: min(77.5rem, 100% - 2 * var(--th-gutter));
+  --th-radius: 2px;
+  /* suprafețele închise nu urmează tema deschisă/închisă a vizitatorului: rămân închise în ambele */
+  --th-dark: color-mix(in srgb, var(--color-primary) 30%, black);
+  --th-deep: color-mix(in srgb, var(--color-primary) 22%, black);
+  --th-on-dark: color-mix(in srgb, white 93%, var(--color-primary));
+  --th-on-dark-soft: color-mix(in srgb, white 76%, var(--color-primary));
+  --th-line-dark: color-mix(in srgb, var(--th-on-dark) 18%, transparent);
+  --th-water: color-mix(in srgb, var(--color-primary) 45%, white);
+  --th-pale: color-mix(in srgb, var(--color-border) 62%, var(--color-bg));
+  --th-line: color-mix(in srgb, var(--color-fg) 18%, var(--color-bg));
+  --th-field: color-mix(in srgb, var(--color-fg) 58%, var(--color-bg));
+  --th-accent-deep: color-mix(in srgb, var(--color-primary) 76%, black);
+
+  --radius-card: var(--th-radius);
+  --radius-button: var(--th-radius);
+  --heading-weight: 500;
+  --heading-tracking: -0.004em;
+  --sf-header-h: var(--th-bar);
+  --sf-header-total: var(--th-bar);
+
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  font-variant-numeric: lining-nums;
+  overflow-x: clip;
+
+  h1,
+  h2,
+  h3,
+  .heading-display {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    letter-spacing: var(--heading-tracking);
+    text-wrap: balance;
+  }
+  main {
+    overflow-x: clip;
+  }
+  .rounded-card,
+  .rounded-button,
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  textarea,
+  select {
+    border-radius: var(--th-radius);
+  }
+  :focus-visible {
+    outline-color: var(--color-fg);
+  }
+  .sec[data-tone="dark"] :focus-visible,
+  .th-hero :focus-visible,
+  .th-footer :focus-visible,
+  [data-section="cta"] :focus-visible {
+    outline-color: var(--th-on-dark);
+  }
+
+  /* ---------- secțiuni ---------- */
+  .sec-inner {
+    width: var(--th-wide);
+    gap: 1.75rem;
+    padding-block: 4rem;
+  }
+  .sec[data-tone="tinted"] {
+    background: var(--th-pale);
+  }
+  .sec[data-tone="dark"] {
+    background: var(--th-dark);
+    color: var(--th-on-dark);
+  }
+  .sec-kicker {
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    color: var(--color-accent);
+  }
+  .sec[data-tone="dark"] .sec-kicker,
+  .th-hero .sec-kicker {
+    color: var(--th-on-dark);
+  }
+  .sec-title {
+    font-size: clamp(2.15rem, 1.6rem + 2.4vw, 3.5rem);
+    line-height: 1.08;
+  }
+  .sec-subtitle {
+    font-family: var(--font-heading);
+    font-size: clamp(1.55rem, 1.35rem + 0.9vw, 2.05rem);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  .sec-head .sec-text,
+  .sec-text {
+    color: var(--color-muted);
+    max-width: 62ch;
+  }
+  .sec[data-tone="dark"] .sec-text,
+  .sec[data-tone="dark"] .sec-head .sec-text {
+    color: var(--th-on-dark-soft);
+  }
+
+  /* butoane: apa urcă în buton */
+  .sec-button {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 3.25rem;
+    padding: 0.8rem 1.6rem;
+    border-radius: var(--th-radius);
+    letter-spacing: 0.01em;
+    text-align: center;
+  }
+  .sec-button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--th-accent-deep);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  .sec-button:hover::before,
+  .sec-button:focus-visible::before {
+    transform: scaleY(1);
+  }
+  .sec-button-ghost::before {
+    background: color-mix(in srgb, currentcolor 16%, transparent);
+  }
+  .sec-more {
+    color: var(--color-accent);
+    text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+    text-underline-offset: 0.45em;
+  }
+  .sec-photo {
+    background: var(--th-pale);
+  }
+  .sec-card-link:hover .sec-photo img {
+    transform: scale(1.04);
+  }
+  .sec-photo img {
+    transition: transform 1.4s cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+
+  /* ---------- prezentare: paragraful mare ---------- */
+  [data-section="intro"] .sec-inner {
+    justify-items: center;
+    text-align: center;
+    padding-block: 4.5rem 3.5rem;
+  }
+  [data-section="intro"] .sec-head {
+    align-items: center;
+  }
+  .sec-lead {
+    font-family: var(--font-heading);
+    font-size: clamp(1.6rem, 1.25rem + 1.6vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1.3;
+    max-width: 25em;
+  }
+  [data-section="text"] .sec-text {
+    color: var(--color-fg);
+  }
+  .sec[data-tone="dark"][data-section="text"] .sec-text {
+    color: var(--th-on-dark-soft);
+  }
+  .sec-more {
+    gap: 0.5rem;
+  }
+  .sec-more::after {
+    content: "→" / "";
+  }
+  .sec-facts {
+    width: 100%;
+    gap: 0;
+    border-top: 1px solid var(--th-line);
+  }
+  .sec-facts > li {
+    gap: 0;
+    padding: 1.15rem 0;
+    border-bottom: 1px solid var(--th-line);
+  }
+  .sec-facts b {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: 1.6rem;
+    line-height: 1.2;
+  }
+  .sec-facts span {
+    color: var(--color-muted);
+    font-size: 0.95rem;
+  }
+
+  /* ---------- carduri în blocuri decalate ---------- */
+  .sec-cards {
+    gap: 4rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sec-card-link {
+    gap: 0.4rem;
+  }
+  .sec-card-link > .sec-photo {
+    aspect-ratio: 4 / 5;
+    margin-bottom: 1rem;
+  }
+  .sec-card:nth-child(4n + 1) .sec-photo {
+    margin-left: calc(-1 * var(--th-gutter));
+    width: calc(100% - 0.75rem + var(--th-gutter));
+    border-radius: 0;
+  }
+  .sec-card:nth-child(4n + 3) .sec-photo {
+    width: calc(90% + var(--th-gutter));
+    margin-left: auto;
+    margin-right: calc(-1 * var(--th-gutter));
+    aspect-ratio: 3 / 4;
+    border-radius: 0;
+  }
+  .sec-card:nth-child(4n + 4) .sec-photo {
+    aspect-ratio: 5 / 4;
+  }
+  .sec-card-body {
+    gap: 0.4rem;
+    align-items: flex-start;
+  }
+  /* pe telefon, textul urmează fotografia deplasată */
+  @media (max-width: 56.249rem) {
+    .sec-card:nth-child(4n + 3) .sec-card-body {
+      padding-left: 1.75rem;
+    }
+  }
+  /* formularul primul, datele firmei după el */
+  [data-contact-panel] > [data-contact-details] {
+    order: 2;
+  }
+  .sec-points h3 {
+    text-wrap: wrap;
+  }
+  [data-work-section="clientRequest"] h2.sec-kicker {
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: 0.2em;
+  }
+  [data-work-section="clientRequest"] .sec-lead * {
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .sec-card .sec-text {
+    max-width: 40ch;
+  }
+
+  /* ---------- bandă cu fotografie (închisă) ---------- */
+  [data-section="band"] {
+    background: var(--th-deep);
+  }
+  [data-section="band"] .sec-inner {
+    width: 100%;
+    gap: 0;
+    padding-block: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-section="band"] .sec-photo {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 0;
+    background: var(--th-deep);
+  }
+  [data-section="band"] .sec-photo::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 30%;
+    background: linear-gradient(transparent, var(--th-deep));
+  }
+  [data-section="band"] .sec-column {
+    margin-top: -2.5rem;
+    padding: 0 var(--th-gutter) 4.5rem;
+    z-index: 2;
+  }
+  .sec-band-list {
+    margin-block: 0.25rem 0.75rem;
+    border-top: 1px solid var(--th-line-dark);
+  }
+  .sec-band-list > li {
+    padding-block: 0.875rem;
+    border-bottom-color: var(--th-line-dark);
+    font-family: var(--font-heading);
+    font-size: 1.45rem;
+    line-height: 1.25;
+  }
+  [data-section="band"] .sec-button {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--th-on-dark) 55%, transparent);
+    color: var(--th-on-dark);
+  }
+  [data-section="band"] .sec-button::after,
+  .th-hero .sec-button:not(.sec-button-ghost)::after {
+    content: "→" / "";
+    margin-left: 0.6rem;
+  }
+
+  /* ---------- îndemn pe fotografie ---------- */
+  [data-section="cta"] {
+    display: flex;
+    align-items: center;
+    min-height: 30rem;
+    background: var(--th-deep);
+    text-align: center;
+  }
+  [data-section="cta"] .sec-inner {
+    width: var(--th-wide);
+    justify-items: center;
+    padding-block: 4.5rem;
+  }
+  [data-section="cta"] .sec-backdrop::after {
+    background: color-mix(in srgb, var(--th-deep) 64%, transparent);
+  }
+  [data-section="cta"] .sec-column {
+    color: var(--th-on-dark);
+  }
+  [data-section="cta"] .sec-head {
+    align-items: center;
+  }
+  [data-section="cta"] .sec-head .sec-text {
+    color: inherit;
+    max-width: 46ch;
+  }
+  [data-section="cta"] .sec-actions {
+    justify-content: center;
+  }
+  .sec-related a {
+    font-weight: 400;
+  }
+
+  /* ---------- pași ---------- */
+  .sec-steps {
+    gap: 0;
+  }
+  .sec-steps > li {
+    padding: 1.4rem 0 1.4rem 3.9rem;
+    border-top: 1px solid color-mix(in srgb, var(--th-field) 40%, transparent);
+  }
+  .sec-steps > li::before {
+    content: counter(step, decimal-leading-zero);
+    top: 1.25rem;
+    font-size: 1.9rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-accent);
+  }
+  .sec-steps .sec-subtitle {
+    font-size: 1.5rem;
+  }
+  .sec[data-tone="dark"] .sec-steps > li {
+    border-color: var(--th-line-dark);
+  }
+  .sec[data-tone="dark"] .sec-steps > li::before {
+    color: var(--th-water);
+  }
+  .sec-plan {
+    margin-block: 1rem 0.5rem;
+    max-width: 26rem;
+    color: var(--color-primary);
+  }
+
+  /* linia de apă de deasupra pașilor */
+  [data-section="steps"]:not([data-tone="plain"])::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% + 30rem);
+    height: 1.5rem;
+    background: var(--th-water);
+    opacity: 0.45;
+    mask: url("./assets/wave.svg") repeat-x left top / 30rem 1.5rem;
+    animation: th-wave 22s linear infinite;
+  }
+  [data-section="steps"][data-tone="tinted"]::before {
+    background: var(--color-primary);
+  }
+
+  /* ---------- puncte, text, întrebări: titlul în stânga, conținutul în dreapta ---------- */
+  .sec-points {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-top: 1px solid color-mix(in srgb, var(--th-field) 40%, transparent);
+  }
+  .sec-points > li {
+    gap: 0.35rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--th-field) 40%, transparent);
+  }
+  .sec-point {
+    font-family: var(--font-heading);
+    font-size: 1.55rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .sec[data-tone="dark"] .sec-points,
+  .sec[data-tone="dark"] .sec-points > li {
+    border-color: var(--th-line-dark);
+  }
+  .sec-questions details {
+    border-color: color-mix(in srgb, var(--th-field) 40%, transparent);
+  }
+  .sec-questions details:first-child {
+    border-top: 1px solid color-mix(in srgb, var(--th-field) 40%, transparent);
+  }
+  .sec-questions summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.75rem;
+    list-style: none;
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: 500;
+  }
+  .sec-questions summary::-webkit-details-marker {
+    display: none;
+  }
+  .sec-questions summary::after {
+    content: "+";
+    color: var(--color-primary);
+    font-family: var(--font-body);
+    transition: transform 0.3s;
+  }
+  .sec-questions details[open] > summary::after {
+    transform: rotate(45deg);
+  }
+
+  /* ---------- lista cu bifă și coloanele de sfaturi ---------- */
+  .sec-checks > li {
+    display: flex;
+    gap: 0.8rem;
+    align-items: baseline;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--th-field) 35%, transparent);
+  }
+  .sec-checks > li::before {
+    content: "✓";
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+  [data-section="advice"] {
+    border-block: 1px solid var(--th-line);
+  }
+  [data-section="advice"] .sec-subtitle {
+    margin-bottom: 0.75rem;
+    font-size: 1.75rem;
+  }
+
+  /* ---------- fotografii ---------- */
+  [data-section="photos"] .sec-inner {
+    padding-block: 0.5rem 3.5rem;
+  }
+  .sec-gallery {
+    gap: 0.75rem;
+    align-items: start;
+  }
+  .sec-gallery .sec-photo {
+    aspect-ratio: 4 / 3;
+  }
+  .sec-gallery figcaption {
+    margin-top: 0.5rem;
+    color: var(--color-muted);
+  }
+  [data-layout="offset"] .sec-gallery {
+    grid-template-columns: 1.15fr 1fr;
+  }
+  [data-layout="offset"] .sec-gallery > li:nth-child(odd) .sec-photo {
+    aspect-ratio: 4 / 5;
+  }
+  [data-layout="offset"] .sec-gallery > li:nth-child(even) .sec-photo {
+    aspect-ratio: 3 / 4;
+    margin-top: 3rem;
+  }
+  [data-section="photos"][data-layout="wide"] .sec-inner {
+    width: 100%;
+    padding-block: 0;
+  }
+  [data-layout="wide"] .sec-photo {
+    border-radius: 0;
+  }
+
+  /* ---------- lucrări ---------- */
+  [data-section="works"] .sec-inner {
+    padding-block: 5rem;
+  }
+  .sec-track {
+    grid-auto-columns: min(80%, 26rem);
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--th-gutter));
+    padding-inline: var(--th-gutter);
+    scroll-padding-inline: var(--th-gutter);
+  }
+  .sec-track::-webkit-scrollbar {
+    display: none;
+  }
+  .sec-work .sec-card-link > .sec-photo,
+  .sec-work:nth-child(n) .sec-photo {
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    margin: 0 0 0.875rem;
+    border-radius: var(--th-radius);
+  }
+  .sec-meta {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+  }
+  .sec-work .sec-subtitle {
+    font-size: 1.6rem;
+  }
+  [data-section="works"][data-layout="carousel"] .sec-head {
+    min-height: 3rem;
+    padding-right: 7.5rem;
+  }
+  .sec-carousel {
+    position: relative;
+  }
+  /* săgețile stau în dreapta titlului, deasupra rândului */
+  .sec-carousel-buttons {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 1.75rem);
+    margin: 0;
+  }
+  [data-work-filter] {
+    justify-content: center;
+  }
+  [data-work-filter] a {
+    border: 1px solid var(--th-field);
+    border-radius: var(--th-radius);
+    background: transparent;
+    color: var(--color-fg);
+  }
+  [data-work-filter] a[aria-current="page"] {
+    border-color: var(--th-dark);
+    background: var(--th-dark);
+    color: var(--th-on-dark);
+  }
+  .sec-carousel-buttons button {
+    border-color: var(--th-field);
+    border-radius: var(--th-radius);
+  }
+  .sec-carousel-buttons button:hover {
+    background: var(--th-dark);
+    border-color: var(--th-dark);
+    color: var(--th-on-dark);
+  }
+
+  /* ---------- înainte și după ---------- */
+  .sec-compare {
+    border-radius: var(--th-radius);
+  }
+  /* mânerul cursorului */
+  .sec-compare-line::after {
+    content: "‹ ›" / "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    transform: translate(-50%, -50%);
+  }
+  .sec-compare-label {
+    background: color-mix(in srgb, var(--th-deep) 78%, transparent);
+    color: var(--th-on-dark);
+  }
+
+  /* ---------- cererea de ofertă ---------- */
+  .sec[data-section="contact"] {
+    background: var(--color-bg);
+  }
+  [data-section="contact"] .sec-inner {
+    width: 100%;
+    gap: 0;
+    padding-block: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-section="contact"] .sec-photo {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+  }
+  [data-section="contact"] .sec-column {
+    align-items: stretch;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 40rem;
+    padding: 3rem var(--th-gutter) 5rem;
+    margin-inline: auto;
+  }
+  [data-contact-form] input:not([type="checkbox"]),
+  [data-contact-form] textarea {
+    background: color-mix(in srgb, white 70%, var(--color-bg));
+    border-color: var(--th-field);
+    color: var(--color-fg);
+  }
+
+  /* ---------- hero ---------- */
+  .th-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: max(38.75rem, 100svh);
+    overflow: hidden;
+    background: var(--th-deep);
+    color: var(--th-on-dark);
+  }
+  .th-hero[data-height="medium"] {
+    min-height: max(33.75rem, 76svh);
+  }
+  .th-hero[data-height="low"] {
+    min-height: max(25rem, 56svh);
+  }
+  .th-hero[data-plain] {
+    min-height: max(18rem, 42svh);
+  }
+  .th-hero-photo,
+  .th-hero-photo picture {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .th-hero-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 80%;
+    transform-origin: 50% 75%;
+    animation: th-breathe 24s ease-in-out infinite alternate;
+  }
+  .th-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--th-deep) 66%, transparent) 0%,
+      color-mix(in srgb, var(--th-deep) 40%, transparent) 36%,
+      color-mix(in srgb, var(--th-deep) 24%, transparent) 56%,
+      color-mix(in srgb, var(--th-deep) 82%, transparent) 100%
+    );
+  }
+  .th-hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    width: var(--th-wide);
+    margin-inline: auto;
+    padding-block: calc(var(--th-bar) + 1.5rem) calc(2rem + env(safe-area-inset-bottom));
+  }
+  .th-hero-inner nav {
+    color: var(--th-on-dark);
+  }
+  .th-hero-inner nav :is(a, li) {
+    color: inherit;
+  }
+  .th-hero-title {
+    max-width: 14em;
+    font-size: clamp(2.55rem, 1.55rem + 4.8vw, 5.25rem);
+    line-height: 1.02;
+    text-shadow: 0 1px 24px color-mix(in srgb, var(--th-deep) 45%, transparent);
+  }
+  .th-hero-text {
+    max-width: 34ch;
+    text-shadow: 0 1px 12px color-mix(in srgb, var(--th-deep) 60%, transparent);
+  }
+  .th-hero .sec-actions {
+    margin-top: 0.5rem;
+  }
+  .th-hero .sec-button:not(.sec-button-ghost) {
+    background: var(--th-on-dark);
+    border-color: var(--th-on-dark);
+    color: var(--th-deep);
+  }
+  .th-hero .sec-button:not(.sec-button-ghost)::before {
+    background: var(--th-water);
+  }
+
+  /* ---------- pagini ale magazinului ---------- */
+  [data-block="products"] [data-block-media] img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  [data-category-intro] {
+    align-self: center;
+    max-width: 30em;
+    font-family: var(--font-heading);
+    font-size: clamp(1.6rem, 1.25rem + 1.2vw, 2.1rem);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--color-fg);
+    text-align: center;
+  }
+  [data-page="product"] h1 {
+    font-size: clamp(2.1rem, 1.6rem + 1.8vw, 3.1rem);
+    line-height: 1.08;
+  }
+  [data-page="cart"] > h1,
+  [data-page="cart"] > [data-cart-points],
+  [data-page="cart"] > [data-cart-page-slot] {
+    width: 100%;
+    max-width: 45rem;
+    margin-inline: auto;
+  }
+  [data-page="cart"] > h1 {
+    text-align: center;
+  }
+  [data-legal-page] {
+    max-width: 45rem;
+  }
+  [data-legal-provisional] {
+    max-width: 48rem;
+  }
+  [data-legal-page] h1 {
+    font-size: clamp(2.3rem, 1.8rem + 2vw, 3.5rem);
+  }
+  div:has(> [data-legal-page]) > nav {
+    width: 100%;
+    max-width: 45rem;
+    margin-inline: auto;
+  }
+
+  /* ---------- produse: carduri fără chenar, cu «+» rotund ---------- */
+  article[data-layout] {
+    background: transparent;
+    border-radius: 0;
+    overflow: visible;
+  }
+  article[data-layout] > div:first-child {
+    border-radius: var(--th-radius);
+    background: var(--th-pale);
+  }
+  article[data-layout] > div:last-child {
+    padding: 0.75rem 0 0;
+  }
+  article[data-layout] :is(h2, h3) {
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  article[data-layout] [data-card-footer] {
+    justify-content: flex-end;
+  }
+  article[data-layout] [data-card-footer] > span {
+    width: auto;
+  }
+  article[data-layout] [data-card-footer] :is([data-quick-add], [data-card-choose]) {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0;
+    border: 1px solid var(--th-line);
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+  article[data-layout] [data-card-footer] :is([data-quick-add], [data-card-choose])::before {
+    content: "+";
+    font-family: var(--font-body);
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+  article[data-layout] [data-card-footer] [data-card-choose]::before {
+    content: "›";
+  }
+  article[data-layout] [data-card-footer] :is([data-quick-add], [data-card-choose]):hover {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-primary-fg);
+  }
+
+  /* «+» stă pe fotografie, în colțul din dreapta sus (sub inimă, când lista de dorințe e pornită) */
+  article[data-layout="vertical"] [data-card-footer] {
+    min-height: 0;
+    margin: 0;
+  }
+  article[data-layout="vertical"] [data-card-footer] > span {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
+  }
+  article[data-layout="vertical"]:has(> div:first-child > span.right-2) [data-card-footer] > span {
+    top: 3.75rem;
+  }
+
+  /* ---------- antet ---------- */
+  .th-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: var(--th-bar);
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--th-line);
+    color: var(--color-fg);
+    transition:
+      background-color 0.35s,
+      color 0.35s,
+      border-color 0.35s;
+  }
+  .th-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    height: 100%;
+    padding: 0 0.5rem 0 var(--th-gutter);
+  }
+  .th-logo {
+    display: grid;
+    align-items: center;
+    flex: 0 1 auto;
+    min-height: 2.75rem;
+    min-width: 0;
+  }
+  .th-logo > * {
+    grid-area: 1 / 1;
+    transition: opacity 0.35s;
+  }
+  .th-logo img {
+    height: 1.875rem;
+    width: auto;
+    max-width: 10rem;
+    object-fit: contain;
+    object-position: left;
+  }
+  .th-logo-name {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    line-height: 1.1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .th-logo-clear {
+    opacity: 0;
+  }
+  .th-nav {
+    display: none;
+  }
+  .th-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+  .th-icon,
+  .th-actions [data-cart-button] {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: inherit;
+    border-radius: var(--th-radius);
+  }
+  .th-actions [data-cart-button]:hover {
+    background: transparent;
+  }
+  .th-icon svg {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  .th-pause::before {
+    content: "";
+    position: absolute;
+    inset: 0.45rem;
+    border: 1px solid currentcolor;
+    border-radius: 50%;
+    opacity: 0.4;
+  }
+  .th-pause svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+  .th-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    justify-content: center;
+    font-size: 0.94rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .th-phone svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+  .th-phone span:not(.sr-only) {
+    display: none;
+  }
+  /* pe cele mai înguste ecrane nu mai e loc în antet; numărul rămâne în subsol */
+  @media (max-width: 22.49rem) {
+    .th-phone {
+      display: none;
+    }
+  }
+  .th-wide,
+  .th-cta.sec-button {
+    display: none;
+  }
+  /* peste fotografia care deschide pagina: antet transparent până la prima derulare */
+  &:has(main [data-hero][data-first]) .th-header {
+    margin-bottom: calc(-1 * var(--th-bar));
+  }
+  &:has(main [data-hero][data-first]) .th-header:not([data-scrolled]) {
+    background: transparent;
+    border-color: transparent;
+    color: var(--th-on-dark);
+    :focus-visible {
+      outline-color: var(--th-on-dark);
+    }
+    .th-logo-clear {
+      opacity: 1;
+    }
+    .th-logo-solid {
+      opacity: 0;
+    }
+  }
+
+  /* meniul de pe ecranele înguste */
+  .th-menu {
+    padding: 0.5rem 1.25rem 2rem;
+  }
+  .th-menu-main a {
+    display: flex;
+    align-items: center;
+    min-height: 3.5rem;
+    border-bottom: 1px solid var(--th-line);
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+  }
+  .th-menu-main li,
+  .th-menu-more li {
+    animation: th-row 0.45s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 40ms + 60ms);
+  }
+  .th-menu-more {
+    margin-top: 1.25rem;
+  }
+  .th-menu-more a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .th-menu-end {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    margin-top: 1.5rem;
+    font-weight: 600;
+  }
+
+  /* ---------- subsol ---------- */
+  .th-footer {
+    position: relative;
+    overflow: hidden;
+    background: var(--th-deep);
+    color: var(--th-on-dark);
+  }
+  .th-footer-inner {
+    display: grid;
+    gap: 2rem;
+    width: var(--th-wide);
+    margin-inline: auto;
+    padding-block: 4rem calc(1.75rem + env(safe-area-inset-bottom));
+  }
+  .th-footer-logo {
+    height: 2.25rem;
+    width: auto;
+    max-width: 16rem;
+    object-fit: contain;
+    object-position: left;
+  }
+  .th-footer-brand {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+  }
+  .th-footer-contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .th-footer-contact svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .th-footer-brand {
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--th-line-dark);
+  }
+  .th-footer-about > p {
+    max-width: 40ch;
+    color: var(--th-on-dark-soft);
+  }
+  .th-footer-newsletter {
+    max-width: 24rem;
+    margin-top: 1.5rem;
+  }
+  .th-footer h2 {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--th-water);
+  }
+  .th-footer a,
+  .th-consent {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    text-align: left;
+    text-underline-offset: 0.4em;
+  }
+  .th-footer a:hover,
+  .th-consent:hover {
+    text-decoration: underline;
+  }
+  .th-footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--th-line-dark);
+  }
+  .th-footer .th-withdrawal {
+    min-height: 3rem;
+    padding: 0.6rem 1.4rem;
+    border: 1px solid var(--th-on-dark);
+    border-radius: var(--th-radius);
+    font-weight: 600;
+  }
+  .th-footer .th-withdrawal:hover {
+    background: var(--th-on-dark);
+    color: var(--th-deep);
+    text-decoration: none;
+  }
+  .th-footer-company {
+    font-size: 0.85rem;
+    color: var(--th-on-dark-soft);
+  }
+  .th-footer-name {
+    font-family: var(--font-heading);
+    font-size: clamp(3rem, 16vw, 13rem);
+    line-height: 1.08;
+    text-align: center;
+    color: var(--th-on-dark);
+    opacity: 0.1;
+    white-space: nowrap;
+    overflow: hidden;
+    user-select: none;
+  }
+  .th-footer-name::before {
+    content: attr(data-name);
+  }
+
+  /* ---------- mișcare ---------- */
+  .fx {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .fx::before,
+  .fx::after {
+    content: "";
+    position: absolute;
+    background-repeat: repeat;
+  }
+  .fx[data-fx="water"] {
+    inset: 30% 0 0;
+    opacity: 0.42;
+    mix-blend-mode: overlay;
+    mask-image: linear-gradient(transparent, black 60%);
+  }
+  .fx[data-fx="water"]::before,
+  .fx[data-fx="water"]::after {
+    inset: -26.25rem;
+    background-image: url("./assets/caustics.webp");
+  }
+  .fx[data-fx="water"]::before {
+    background-size: 26.25rem 26.25rem;
+    animation: th-water-one 34s linear infinite;
+  }
+  .fx[data-fx="water"]::after {
+    background-size: 18.75rem 18.75rem;
+    opacity: 0.7;
+    animation: th-water-two 29s linear infinite;
+  }
+  .fx[data-fx="steam"] {
+    inset: 0;
+    mix-blend-mode: screen;
+    mask-image: radial-gradient(60% 60% at 40% 60%, black 15%, transparent 100%);
+  }
+  .fx[data-fx="steam"]::before {
+    inset: 0 -10% -36rem;
+    background-image: url("./assets/steam.webp");
+    background-size: 24rem 36rem;
+    opacity: 0.45;
+    animation: th-steam 19s linear infinite;
+  }
+  .fx[data-fx="steam"]::after {
+    inset: 0;
+    background: radial-gradient(
+      closest-side at 68% 62%,
+      color-mix(in srgb, var(--color-danger) 30%, gold),
+      transparent 75%
+    );
+    opacity: 0.3;
+    animation: th-glow 6.5s ease-in-out infinite;
+  }
+  .th-water {
+    display: block;
+    height: 1.5rem;
+    margin-top: 1rem;
+    overflow: hidden;
+  }
+  .th-water::before {
+    content: "";
+    display: block;
+    width: 200%;
+    height: 100%;
+    background: var(--th-water);
+    opacity: 0.45;
+    mask: url("./assets/wave.svg") repeat-x left top / 30rem 1.5rem;
+    animation: th-wave 22s linear infinite;
+  }
+  .sec-plan :is(path, circle) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .sec-plan[data-reveal="pending"] :is(path, circle) {
+    stroke-dashoffset: 1;
+  }
+  .sec-plan[data-reveal="in"] :is(path, circle) {
+    animation: th-draw 2.2s cubic-bezier(0.55, 0.1, 0.35, 1) both;
+  }
+  [data-reveal="pending"]:not(.sec-plan) {
+    opacity: 0;
+    transform: translateY(1.75rem);
+  }
+  [data-reveal="in"]:not(.sec-plan) {
+    transition:
+      opacity 0.8s cubic-bezier(0.2, 0.6, 0.2, 1) calc(var(--i, 0) * 80ms),
+      transform 0.8s cubic-bezier(0.2, 0.6, 0.2, 1) calc(var(--i, 0) * 80ms);
+  }
+  [data-cart-button]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--color-primary);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-cart-button]:active::after,
+  [data-quick-add]:active {
+    animation: th-ring 0.8s ease-out;
+  }
+
+  /* ---------- ecrane late ---------- */
+  @media (min-width: 48rem) {
+    .sec-facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--th-line);
+    }
+    .sec-facts > li {
+      border-bottom: 0;
+      padding: 1.6rem 1rem;
+    }
+    .sec-facts > li + li {
+      border-left: 1px solid var(--th-line);
+    }
+    .th-footer-inner {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3rem;
+      padding-top: 6rem;
+    }
+    .th-footer-brand {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3rem;
+    }
+    .th-footer-legal .th-anpc {
+      margin-left: auto;
+    }
+    .th-footer-brand,
+    .th-footer-legal,
+    .th-footer-company,
+    .th-footer-name {
+      grid-column: 1 / -1;
+    }
+  }
+  /* pe telefon, textul de deschidere stă sus, centrat, iar butoanele jos, alăturate */
+  @media (max-width: 56.249rem) {
+    .th-hero[data-height="full"] .th-hero-inner {
+      flex: 1;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: calc(var(--th-bar) + 4svh);
+      text-align: center;
+    }
+    .th-hero[data-height="full"] .sec-actions {
+      flex-wrap: nowrap;
+      width: min(100%, 28.75rem);
+      margin-top: auto;
+    }
+    .th-hero[data-height="full"] .sec-button {
+      flex: 1;
+      padding-inline: 0.5rem;
+      font-size: 0.975rem;
+    }
+    .th-hero[data-height="full"] .sec-button::after {
+      content: none;
+    }
+  }
+  @media (min-width: 56.25rem) {
+    --th-bar: 4.75rem;
+    --th-gutter: 2.5rem;
+
+    .sec-inner {
+      padding-block: 6.5rem;
+    }
+    .th-logo img {
+      height: 2.25rem;
+      max-width: 13rem;
+    }
+    [data-section="intro"] .sec-inner {
+      padding-block: 7.5rem 5rem;
+    }
+    .sec-cards {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 1.5rem;
+      row-gap: 7.5rem;
+    }
+    .sec-card {
+      grid-column: 1 / -1;
+    }
+    .sec-card .sec-card-link {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 1.5rem;
+    }
+    .sec-card .sec-card-link > :not(.sec-photo) {
+      grid-column: 9 / -1;
+      grid-row: 1;
+      align-self: end;
+    }
+    .sec-card:nth-child(4n + 2) .sec-card-link > :not(.sec-photo),
+    .sec-card:nth-child(4n + 3) .sec-card-link > :not(.sec-photo) {
+      align-self: center;
+    }
+    .sec-card .sec-card-link > .sec-photo {
+      grid-column: 1 / 8;
+      grid-row: 1;
+      width: auto;
+      margin: 0;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--th-radius);
+    }
+    .sec-card:nth-child(4n + 2) .sec-card-link > .sec-photo {
+      grid-column: 6 / -1;
+    }
+    .sec-card:nth-child(4n + 2) .sec-card-link > :not(.sec-photo) {
+      grid-column: 1 / 5;
+    }
+    .sec-card:nth-child(4n + 3) .sec-card-link > .sec-photo {
+      grid-column: 2 / 7;
+      aspect-ratio: 4 / 5;
+    }
+    .sec-card:nth-child(4n + 3) .sec-card-link > :not(.sec-photo) {
+      grid-column: 8 / 12;
+    }
+    .sec-card:nth-child(4n + 4) .sec-card-link > .sec-photo {
+      grid-column: 5 / -1;
+      aspect-ratio: 16 / 10;
+    }
+    .sec-card:nth-child(4n + 4) .sec-card-link > :not(.sec-photo) {
+      grid-column: 1 / 4;
+    }
+
+    [data-section="band"] .sec-inner {
+      grid-template-columns: 1.35fr 1fr;
+      align-items: center;
+    }
+    [data-section="band"] .sec-photo {
+      aspect-ratio: auto;
+      align-self: stretch;
+      min-height: 47.5rem;
+    }
+    [data-section="band"] .sec-photo img {
+      position: absolute;
+      inset: 0;
+    }
+    [data-section="band"] .sec-photo::after {
+      inset: 0 0 0 auto;
+      height: auto;
+      width: 28%;
+      background: linear-gradient(90deg, transparent, var(--th-deep));
+    }
+    [data-section="band"] .sec-column {
+      margin: 0;
+      padding: 5rem 3.5rem 5rem 1.5rem;
+      max-width: 35rem;
+    }
+
+    [data-section="steps"] .sec-inner {
+      grid-template-columns: 1fr 1.15fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    [data-section="steps"] .sec-column {
+      position: sticky;
+      top: calc(var(--th-bar) + 2rem);
+    }
+    [data-section="points"] .sec-inner,
+    [data-section="text"] .sec-inner,
+    [data-section="questions"] .sec-inner {
+      grid-template-columns: 4fr 7fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    [data-section="advice"] .sec-inner {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .sec-gallery {
+      gap: 2.5rem;
+    }
+    [data-section="photos"] .sec-inner {
+      padding-block: 1.5rem 6rem;
+    }
+    [data-layout="offset"] .sec-gallery {
+      grid-template-columns: 1.35fr 1fr;
+    }
+    [data-layout="offset"] .sec-gallery > li:nth-child(odd) .sec-photo {
+      aspect-ratio: 4 / 3;
+    }
+    [data-layout="offset"] .sec-gallery > li:nth-child(even) .sec-photo {
+      aspect-ratio: 4 / 5;
+      margin-top: 7.5rem;
+    }
+    [data-section="photos"][data-layout="wide"] .sec-inner {
+      padding-block: 0;
+    }
+    [data-layout="mosaic"] .sec-gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    [data-layout="mosaic"] .sec-gallery > li:first-child {
+      grid-column: 1 / -1;
+    }
+    [data-layout="mosaic"] .sec-gallery > li:first-child .sec-photo {
+      aspect-ratio: 16 / 9;
+    }
+    [data-layout="wide"] .sec-photo {
+      aspect-ratio: 21 / 9;
+      max-height: 80vh;
+      width: 100%;
+    }
+
+    [data-section="works"] .sec-inner {
+      padding-block: 7.5rem;
+    }
+    .sec-track {
+      grid-auto-columns: 26rem;
+      gap: 1.75rem;
+      margin-inline: 0;
+      padding-inline: 0;
+      scroll-padding-inline: 0;
+    }
+    .sec-grid .sec-work:nth-child(n) .sec-photo {
+      aspect-ratio: 4 / 3;
+    }
+
+    [data-section="contact"] .sec-inner {
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+    }
+    [data-section="contact"] .sec-photo {
+      aspect-ratio: auto;
+    }
+    [data-section="contact"] .sec-photo img {
+      position: absolute;
+      inset: 0;
+    }
+    [data-section="contact"] .sec-column {
+      padding: 7rem 4rem;
+    }
+
+    .th-hero-inner {
+      padding-bottom: 8svh;
+    }
+    .th-hero[data-height="full"] .th-hero-title {
+      max-width: 12em;
+      font-size: clamp(3rem, 1rem + 3.8vw, 4.75rem);
+    }
+    .sec-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    [data-block="products"] [data-block-media] img {
+      aspect-ratio: 21 / 8;
+    }
+    [data-block="products"] ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .th-hero::after {
+      background:
+        linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--th-deep) 55%, transparent) 0%,
+          transparent 26%,
+          transparent 45%,
+          color-mix(in srgb, var(--th-deep) 62%, transparent) 100%
+        ),
+        linear-gradient(
+          72deg,
+          color-mix(in srgb, var(--th-deep) 82%, transparent) 0%,
+          color-mix(in srgb, var(--th-deep) 46%, transparent) 40%,
+          transparent 66%
+        );
+    }
+    .fx[data-fx="water"] {
+      inset: 46% 0 0;
+    }
+    [data-section="cta"] .fx[data-fx="water"] {
+      inset: 0;
+    }
+  }
+  @media (min-width: 75rem) {
+    .th-header-inner {
+      padding-right: 1.875rem;
+    }
+    .th-nav {
+      display: block;
+      margin-left: auto;
+      margin-right: 0.5rem;
+      min-width: 0;
+    }
+    .th-nav ul {
+      display: flex;
+      gap: clamp(0.75rem, 1.2vw, 1.75rem);
+    }
+    .th-nav a {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      font-size: 0.94rem;
+      white-space: nowrap;
+    }
+    .th-nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0.5rem;
+      height: 1px;
+      background: currentcolor;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+    .th-nav a:hover::after,
+    .th-nav a[aria-current="page"]::after {
+      transform: scaleX(1);
+    }
+    .th-menu-button.th-icon {
+      display: none;
+    }
+    .th-wide {
+      display: inline-grid;
+    }
+    .th-cta.sec-button {
+      display: inline-flex;
+      min-height: 2.75rem;
+      margin-left: 0.5rem;
+      padding: 0.4rem 1.1rem;
+      background: var(--th-accent-deep);
+      border-color: var(--th-accent-deep);
+      color: var(--th-on-dark);
+      font-size: 0.94rem;
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 93.75rem) {
+    .th-phone span:not(.sr-only) {
+      display: inline;
+    }
+  }
+}
+
+@keyframes th-breathe {
+  to {
+    transform: scale(1.075);
+  }
+}
+@keyframes th-water-one {
+  to {
+    transform: translate3d(26.25rem, 26.25rem, 0);
+  }
+}
+@keyframes th-water-two {
+  to {
+    transform: translate3d(-18.75rem, 18.75rem, 0);
+  }
+}
+@keyframes th-steam {
+  to {
+    transform: translate3d(3%, -36rem, 0);
+  }
+}
+@keyframes th-glow {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  22% {
+    opacity: 0.4;
+  }
+  40% {
+    opacity: 0.28;
+  }
+  63% {
+    opacity: 0.45;
+  }
+  80% {
+    opacity: 0.25;
+  }
+}
+@keyframes th-wave {
+  to {
+    transform: translate3d(-30rem, 0, 0);
+  }
+}
+@keyframes th-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes th-row {
+  from {
+    opacity: 0;
+    transform: translateX(1.125rem);
+  }
+}
+@keyframes th-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+/* «Oprește mișcarea» din antet: toate buclele stau pe loc */
+html[data-motion="paused"] [data-theme="stone-water"] :is(*, *::before, *::after) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html [data-surface="storefront"][data-theme="stone-water"] :is(*, *::before, *::after) {
+    animation: none;
+    transition: none;
+  }
+  html [data-surface="storefront"][data-theme="stone-water"] [data-reveal="pending"] {
+    opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
+  }
+}

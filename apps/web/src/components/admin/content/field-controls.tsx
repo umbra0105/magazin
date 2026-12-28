@@ -158,6 +158,37 @@ export function CollectionField({
   );
 }
 
+/** Tipul de lucrare al unei secțiuni cu lucrări; gol = toate tipurile. */
+export function WorkTypeField({
+  id,
+  path,
+  label,
+  value,
+  onChange,
+  errors,
+  env,
+}: FieldControlProps) {
+  return (
+    <div className="flex flex-col gap-1">
+      <Label htmlFor={id}>{label}</Label>
+      <Select
+        id={id}
+        value={typeof value === "string" ? value : ""}
+        onChange={(event) => onChange(event.target.value || null)}
+        {...errorProps(errors, path)}
+      >
+        <option value="">{m.allWorkTypes}</option>
+        {env.options.workTypes.map((type) => (
+          <option key={type.slug} value={type.slug}>
+            {type.name}
+          </option>
+        ))}
+      </Select>
+      <FieldError errors={errors} path={path} />
+    </div>
+  );
+}
+
 /** Indentarea categoriilor după nivel, din scara de spațiere. */
 const INDENT = ["", "pl-4", "pl-8", "pl-12", "pl-16"] as const;
 

@@ -7,15 +7,20 @@ import {
   CATALOG_TAG,
   STOREFRONT_CHROME_TAG,
   createPrismaMenuStore,
+  DEFAULT_THEME_CONTENT,
   footerVariantOf,
   formatCompanyAddress,
   headerVariantOf,
+  resolvePageImages,
   settingGroups,
+  storefrontThemeOf,
   type CardLayout,
   type ContainerWidth,
   type FooterVariant,
   type HeaderVariant,
   type MenuNode,
+  type PageImage,
+  type StorefrontTheme,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getLogger } from "@ecom/shared";
@@ -46,7 +51,21 @@ import {
 /** Nivelurile de categorii din meniu: rădăcini, subcategorii, sub-subcategorii (mai adânc nu se afișează în meniu). */
 const MENU_LEVELS = 3;
 
+/** Antetul și subsolul temelor de aspect (tema implicită nu le folosește). */
+export interface ThemeChrome {
+  logo: PageImage | null;
+  logoOnDark: PageImage | null;
+  headerCta: { label: string; href: string };
+  footerIntro: string;
+  footerNavTitle: string;
+  footerInfoTitle: string;
+  footerLegalTitle: string;
+}
+
 export interface StorefrontChrome {
+  /** Tema de aspect aleasă în «Aspect». */
+  theme: StorefrontTheme;
+  themeChrome: ThemeChrome;
   storeName: string;
   tagline: string;
   logoUrl: string | null;
@@ -87,7 +106,22 @@ type ChromeBase = Omit<
   "menus" | "cookiePolicyHref" | "privacyPolicyHref" | "thirdPartyScripts" | "analytics"
 >;
 
+const themeChrome = (
+  content: typeof DEFAULT_THEME_CONTENT,
+  images: Record<string, PageImage>,
+): ThemeChrome => ({
+  logo: content.logoMediaId ? (images[content.logoMediaId] ?? null) : null,
+  logoOnDark: content.logoOnDarkMediaId ? (images[content.logoOnDarkMediaId] ?? null) : null,
+  headerCta: { label: content.headerCtaLabel, href: content.headerCtaHref },
+  footerIntro: content.footerIntro,
+  footerNavTitle: content.footerNavTitle,
+  footerInfoTitle: content.footerInfoTitle,
+  footerLegalTitle: content.footerLegalTitle,
+});
+
 const defaults = (): ChromeBase => ({
+  theme: "default",
+  themeChrome: themeChrome(DEFAULT_THEME_CONTENT, {}),
   storeName: settingGroups.general.storeName.parse(undefined),
   tagline: "",
   logoUrl: null,
@@ -201,6 +235,7 @@ async function readStorefrontChrome(): Promise<ChromeBase> {
       wishlistFlag,
       newsletterFlag,
       categories,
+      themeContent,
     ] = await Promise.all([
       settings.getGroup("general"),
       settings.getGroup("company"),
@@ -210,8 +245,21 @@ async function readStorefrontChrome(): Promise<ChromeBase> {
       getFeatureFlags().isEnabled("wishlist"),
       getFeatureFlags().isEnabled("newsletter"),
       createPrismaMenuStore(getDb(), { storage: getStorage() }).listCategories(),
+      settings.getGroup("themeContent"),
     ]);
+    const theme = storefrontThemeOf(appearance.theme);
+    const content = themeContent.values;
+    const logos =
+      theme === "default"
+        ? {}
+        : await resolvePageImages(
+            getDb(),
+            getStorage(),
+            [content.logoMediaId, content.logoOnDarkMediaId].filter((id) => id !== null),
+          );
     return {
+      theme,
+      themeChrome: themeChrome(content, logos),
       storeName: general.storeName,
       tagline: general.storeTagline,
       logoUrl: branding.logoUrl,

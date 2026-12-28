@@ -54,19 +54,26 @@ async function FeaturedProduct({ context }: { context: BlockProps<"hero">["conte
 export async function HeroBlock({ data, context, isPageHeading }: BlockProps<"hero">) {
   const image = data.image ? context.images[data.image.mediaId] : undefined;
   const button = blockButton(data.buttonLabel, data.buttonHref, context);
+  const second = blockButton(data.secondButtonLabel ?? "", data.secondButtonHref ?? "", context);
+  const mobile = data.mobileImage ? context.images[data.mobileImage.mediaId] : undefined;
   const aside =
     image && data.image ? (
       <span className={TABLE}>
-        <StoreImage
-          src={image.src}
-          {...(image.srcSet ? { srcSet: image.srcSet } : {})}
-          alt={data.image.alt}
-          width={image.width}
-          height={image.height}
-          sizes="(min-width: 64rem) 50vw, 100vw"
-          priority
-          className="h-auto w-full"
-        />
+        <picture>
+          {mobile ? (
+            <source media="(max-width: 39.99rem)" srcSet={mobile.srcSet ?? mobile.src} />
+          ) : null}
+          <StoreImage
+            src={image.src}
+            {...(image.srcSet ? { srcSet: image.srcSet } : {})}
+            alt={data.image.alt}
+            width={image.width}
+            height={image.height}
+            sizes="(min-width: 64rem) 50vw, 100vw"
+            priority
+            className="h-auto w-full"
+          />
+        </picture>
       </span>
     ) : data.featuredProductWhenNoImage ? (
       await FeaturedProduct({ context })
@@ -75,15 +82,28 @@ export async function HeroBlock({ data, context, isPageHeading }: BlockProps<"he
     <HeroSplit
       titleAs={isPageHeading ? "h1" : "h2"}
       title={blockText(data.title, context) ?? context.chrome.storeName}
+      kicker={blockText(data.kicker ?? "", context)}
       lede={blockText(data.text, context)}
       actions={
-        button ? (
-          <ContentLink
-            link={button.link}
-            className={storeButtonVariants({ variant: "primary", size: "lg" })}
-          >
-            {button.label}
-          </ContentLink>
+        button || second ? (
+          <>
+            {button ? (
+              <ContentLink
+                link={button.link}
+                className={storeButtonVariants({ variant: "primary", size: "lg" })}
+              >
+                {button.label}
+              </ContentLink>
+            ) : null}
+            {second ? (
+              <ContentLink
+                link={second.link}
+                className={storeButtonVariants({ variant: "secondary", size: "lg" })}
+              >
+                {second.label}
+              </ContentLink>
+            ) : null}
+          </>
         ) : undefined
       }
       aside={aside}

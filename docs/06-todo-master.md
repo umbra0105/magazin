@@ -993,6 +993,18 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Ecranul «Conținut» → «Lucrări» (lucrări și tipuri), pe telefon, cu reordonare și previzualizare
 - [x] Paginile publice `/lucrari` și `/lucrari/<adresa>`, meniu, sitemap, date structurate, redirecționări, formularul de contact precompletat
 - [x] Proba pe imaginile de producție cu lucrător, capturi la 390 și 1440 px, `VERIFICARI.md`, instrucțiunile pachetului
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+
+## Mini-fază `tema-piatra-apa` (modul A, ramura `faza-tema-piatra-apa`; decisă de utilizator la 2026-12-27)
+> Tema «Piatră și apă» ca temă de aspect aleasă din administrare, cu tot conținutul editabil. A doua dintre cele trei faze ale temei (vezi «FAZA TEME DE ASPECT»).
+> Imaginile de decor ale temei sunt ale proiectului: `caustics.webp` și `steam.webp` sunt generate din cod (`scripts/theme-textures.mjs`), iar `wave.svg` e desenat de mână; nicio fotografie a machetei nu e în depozit.
+
+- [x] `tema-piatra-apa` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Alegerea temei în «Aspect», culorile, literele și logo-urile temei
+- [x] Blocurile noi (generice), ascunderea și reordonarea secțiunilor și a elementelor
+- [x] Aspectul temei: antet, subsol, mișcare, paginile din machetă
+- [x] Încărcarea unui pachet de conținut (ciorne, fără suprascriere) și previzualizarea ciornei
+- [x] Probe pe build de producție, actualizare cu `update.sh`, capturi, `VERIFICARI.md`, instrucțiunile pachetului
 - [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
@@ -1067,7 +1079,7 @@ Planul (decizia utilizatorului, 2026-12-26), în două părți. Fiecare parte se
 ### 1. Înainte de LIVE: tema piscine360
 Aprobată (2026-12-27): tema piscine360 v2, «Piatră și apă» (în `local-data/teme/p4/`). Se face în trei faze, în această ordine (decizia utilizatorului, 2026-12-27):
 
-- [ ] 1. Mini-faza `lucrari`: modulul «Lucrări» (portofoliu), cu aspectul actual al magazinului (secțiunea ei de mai sus)
+- [x] 1. Mini-faza `lucrari`: modulul «Lucrări» (portofoliu), cu aspectul actual al magazinului (secțiunea ei de mai sus)
 - [ ] 2. Tema «Piatră și apă» ca temă de aspect care se alege din administrare, cu blocurile și mișcarea ei, plus încărcarea din administrare a conținutului piscine360 (ținut în `local-data/`, nu în cod)
 - [ ] 3. Editor direct pe site, doar pentru administrator («Mod editare»): texte, fotografii, secțiuni și elementele din ele, stilul fiecărei secțiuni, meniu, antet, subsol; ciornă, publicare și revenire la versiunea dinainte; fără libertate totală de poziționare
 - [ ] Tot conținutul editabil din admin, gata și testat până la **2027-01-20**; dacă nu, LIVE cu aspectul actual

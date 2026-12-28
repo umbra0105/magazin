@@ -18,6 +18,8 @@ export type FieldSpec = { readonly name: string; readonly when?: FieldCondition 
   | { readonly kind: "categories"; readonly max: number }
   | { readonly kind: "brands"; readonly max: number }
   | { readonly kind: "collection" }
+  /** Un tip de lucrare (portofoliu), ales din listă; gol = toate. */
+  | { readonly kind: "workType" }
   | { readonly kind: "products"; readonly max: number }
   | { readonly kind: "richText" }
   | {
@@ -100,8 +102,9 @@ export function pairedLink<T extends Record<string, unknown>>(
   href: keyof T & string,
 ) {
   return (value: T, context: z.RefinementCtx): void => {
-    const hasLabel = value[label] !== "";
-    const hasHref = value[href] !== "";
+    // un câmp opțional care lipsește din bloc e ca unul gol
+    const hasLabel = (value[label] ?? "") !== "";
+    const hasHref = (value[href] ?? "") !== "";
     if (hasLabel && !hasHref) {
       context.addIssue({ code: "custom", path: [href], message: "Scrie și adresa butonului." });
     }
@@ -110,3 +113,16 @@ export function pairedLink<T extends Record<string, unknown>>(
     }
   };
 }
+
+/**
+ * Un element dintr-o listă de bloc. `hidden` îl ține în ciornă, dar nu îl arată nimănui; lipsește din blocurile vechi,
+ * deci nu le schimbă.
+ */
+export const listEntry = <T extends z.ZodRawShape>(shape: T) =>
+  z.strictObject({ ...shape, hidden: z.boolean({ error: "Valoare invalidă." }).optional() });
+
+export const listOf = <T extends z.ZodType>(item: T, min: number, max: number) =>
+  z
+    .array(item, { error: `Între ${min} și ${max} elemente.` })
+    .min(min, { error: `Adaugă cel puțin ${min === 1 ? "un element" : `${min} elemente`}.` })
+    .max(max, { error: `Cel mult ${max} elemente.` });

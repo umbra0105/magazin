@@ -4,6 +4,8 @@ import { Container } from "./container";
 
 export interface HeroSplitProps {
   title: string;
+  /** Text mic deasupra titlului; nu face parte din titlu. */
+  kicker?: string | undefined;
   lede?: string | undefined;
   /** Acțiunile (legături reale, nu butoane moarte); de obicei una principală. */
   actions?: ReactNode;
@@ -22,6 +24,7 @@ export interface HeroSplitProps {
  */
 export function HeroSplit({
   title,
+  kicker,
   lede,
   actions,
   aside,
@@ -32,6 +35,7 @@ export function HeroSplit({
     <section data-hero className={cn("py-section", className)}>
       <Container className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
         <div className={cn("flex flex-col", aside ? "lg:col-span-6" : "lg:col-span-12")}>
+          {kicker ? <p className="mb-4 text-sm text-ink-secondary">{kicker}</p> : null}
           <Title className="heading-display text-hero text-balance">{title}</Title>
           {lede ? <p className="mt-6 max-w-xl text-lede text-ink-secondary">{lede}</p> : null}
           {actions ? <div className="mt-8 flex flex-wrap gap-3">{actions}</div> : null}

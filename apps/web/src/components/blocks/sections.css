@@ -1,0 +1,361 @@
+/*
+ * Aspectul neutru al secțiunilor de pagină, cu culorile și literele magazinului (tema implicită). O temă de aspect le
+ * îmbracă altfel în foaia ei, peste același marcaj (`data-section`, `data-tone`, clasele `sec-*`).
+ */
+html [data-surface="storefront"] {
+  .sec {
+    position: relative;
+    overflow: hidden;
+  }
+  .sec[data-tone="tinted"] {
+    background: var(--sf-card);
+  }
+  .sec[data-tone="dark"] {
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+  .sec-inner {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: var(--sf-stack);
+    width: min(80rem, 100% - 2 * var(--sf-gutter));
+    margin-inline: auto;
+    padding-block: var(--sf-section);
+  }
+  .fx {
+    display: none;
+  }
+  .sec-head,
+  .sec-column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .sec-kicker {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .sec-title {
+    font-family: var(--font-heading);
+    font-weight: var(--heading-weight);
+    letter-spacing: var(--heading-tracking);
+    font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .sec-subtitle,
+  .sec-point {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .sec-lead {
+    max-width: 48rem;
+    font-size: 1.25rem;
+  }
+  .sec-text,
+  .sec-lead,
+  .sec-head .sec-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 48rem;
+  }
+  .sec-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .sec-button {
+    display: inline-flex;
+    min-height: var(--sf-control-h);
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-button);
+    border: 1px solid var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-primary-fg);
+    padding: 0.5rem 1.5rem;
+    font-weight: 600;
+  }
+  .sec-button-ghost {
+    background: transparent;
+    border-color: currentcolor;
+    color: inherit;
+  }
+  .sec-more,
+  .sec-related a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .sec a:focus-visible,
+  .sec summary:focus-visible,
+  .sec button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  .sec-photo {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    min-width: 0;
+  }
+  .sec-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sec-facts,
+  .sec-cards,
+  .sec-grid,
+  .sec-gallery,
+  .sec-points,
+  .sec-steps {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .sec-facts > li,
+  .sec-card-link,
+  .sec-points > li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .sec-card-link > .sec-photo {
+    aspect-ratio: 4 / 3;
+  }
+  .sec-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .sec-card .sec-compare {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .sec[id] {
+    scroll-margin-top: var(--sf-header-total, 0px);
+  }
+  .sec-band-list {
+    align-self: stretch;
+  }
+  .sec-band-list > li {
+    padding-block: 0.625rem;
+    border-bottom: 1px solid currentcolor;
+  }
+  .sec-steps {
+    counter-reset: step;
+  }
+  .sec-steps > li {
+    position: relative;
+    counter-increment: step;
+    padding-left: 3rem;
+  }
+  .sec-steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: var(--heading-weight);
+  }
+  .sec-checks > li {
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .sec-after {
+    margin-top: 1rem;
+  }
+  .sec-plan {
+    width: min(100%, 24rem);
+    color: var(--color-primary);
+  }
+  .sec[data-tone="dark"] .sec-plan {
+    color: inherit;
+  }
+  .sec-questions details {
+    border-bottom: 1px solid var(--color-border);
+  }
+  .sec-questions summary {
+    min-height: 3.25rem;
+    padding-block: 0.75rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .sec-questions details > .sec-text {
+    padding-bottom: 1rem;
+  }
+  .sec-gallery figcaption,
+  .sec-meta {
+    font-size: 0.875rem;
+  }
+  .sec-backdrop {
+    position: absolute;
+    inset: 0;
+  }
+  .sec-backdrop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  [data-section="cta"] .sec-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--sf-image-scrim-fill);
+  }
+  [data-section="cta"] .sec-backdrop + .sec-column {
+    color: var(--sf-on-image);
+  }
+  /* fotografia de fundal acoperă toată secțiunea, iar textul stă deasupra ei */
+  [data-section="cta"] .sec-inner {
+    position: static;
+  }
+  [data-section="cta"] .sec-column {
+    position: relative;
+    z-index: 2;
+    align-items: center;
+    text-align: center;
+  }
+  .sec-related ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 1.25rem;
+  }
+  .sec-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(80%, 22rem);
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    padding-bottom: 0.5rem;
+  }
+  .sec-track > li {
+    scroll-snap-align: start;
+  }
+  .sec-carousel {
+    min-width: 0;
+  }
+  .sec-carousel-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .sec-carousel-buttons button {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-button);
+    border: 1px solid var(--color-border);
+  }
+  .sec-draft {
+    width: fit-content;
+    border: 1px dashed currentcolor;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .sec-compare {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-card);
+  }
+  .sec-compare img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sec-compare-before {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+  }
+  .sec-compare-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos, 50%);
+    width: 2px;
+    margin-left: -1px;
+    background: var(--color-bg);
+    pointer-events: none;
+  }
+  .sec-compare input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .sec-compare:focus-within {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+  .sec-compare-label {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 1;
+    padding: 0.25rem 0.625rem;
+    background: var(--color-fg);
+    color: var(--color-bg);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .sec-compare-label-end {
+    left: auto;
+    right: 0.75rem;
+  }
+
+  @media (min-width: 48rem) {
+    .sec-facts,
+    .sec-points {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sec-cards,
+    .sec-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sec-gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    [data-layout="wide"] .sec-gallery {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    [data-section="band"] .sec-inner,
+    [data-section="contact"] .sec-inner,
+    [data-section="steps"] .sec-inner {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+  @media (min-width: 64rem) {
+    .sec-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}

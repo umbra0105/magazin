@@ -13,6 +13,7 @@ export {
   getPreviewWork,
   getPublicWork,
   getPublicWorkTitle,
+  listPreviewWorks,
   listPublicWorks,
   listPublicWorkTypes,
   portfolioSitemapEntries,

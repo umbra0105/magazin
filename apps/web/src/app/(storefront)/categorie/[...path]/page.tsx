@@ -10,7 +10,7 @@ import {
 } from "@ecom/core";
 import { loadEnv } from "@ecom/config";
 import { getDb } from "@ecom/db";
-import { Container } from "@ecom/ui";
+import { Container, StoreImage } from "@ecom/ui";
 import { Breadcrumbs } from "@/components/storefront/catalog/breadcrumbs";
 import { CatalogListing } from "@/components/storefront/catalog/catalog-listing";
 import { campaignView } from "@/components/storefront/campaign-slot";
@@ -23,6 +23,7 @@ import { getStorefrontChrome } from "@/lib/storefront-chrome";
 import { breadcrumbList, itemList } from "@/lib/structured-data";
 import { SHOP_PATH, categoryHref, listingHref, productHref } from "@/lib/storefront-urls";
 import { getMessages } from "@/messages";
+import { THEME_FRAMES } from "@/themes/frames";
 
 const m = getMessages().storefront.catalog;
 
@@ -127,7 +128,30 @@ export default async function CategoryPage({
       )
     : null;
 
-  return (
+  // o temă de aspect deschide categoria cu fotografia ei, cu firimiturile și titlul peste ea
+  const hero = category.image
+    ? THEME_FRAMES[chrome.theme]?.pageHero({
+        photo: (
+          <StoreImage
+            src={category.image.src}
+            alt={category.image.alt}
+            width={category.image.width}
+            height={category.image.height}
+            sizes="100vw"
+            priority
+          />
+        ),
+        trail,
+        title: category.name,
+      })
+    : undefined;
+  const intro = category.description ? (
+    <p className="max-w-3xl whitespace-pre-line text-lede text-ink-secondary" data-category-intro>
+      {category.description}
+    </p>
+  ) : null;
+
+  const listing = (
     <Container className="flex flex-col gap-8 py-8 sm:py-12">
       {analytics ? <AnalyticsEvent event={analytics} /> : null}
       <JsonLdScript
@@ -140,15 +164,17 @@ export default async function CategoryPage({
           ),
         ]}
       />
-      <Breadcrumbs items={trail} current={category.name} />
-      <header className="flex flex-col gap-3">
-        <h1 className="heading-display text-headline text-balance">{category.name}</h1>
-        {category.description ? (
-          <p className="max-w-3xl whitespace-pre-line text-lede text-ink-secondary">
-            {category.description}
-          </p>
-        ) : null}
-      </header>
+      {hero ? (
+        intro
+      ) : (
+        <>
+          <Breadcrumbs items={trail} current={category.name} />
+          <header className="flex flex-col gap-3">
+            <h1 className="heading-display text-headline text-balance">{category.name}</h1>
+            {intro}
+          </header>
+        </>
+      )}
 
       {node && node.children.length > 0 ? (
         <nav aria-label={m.subcategories} className="flex flex-wrap gap-2">
@@ -182,6 +208,15 @@ export default async function CategoryPage({
         }
       />
     </Container>
+  );
+
+  return hero ? (
+    <>
+      {hero}
+      {listing}
+    </>
+  ) : (
+    listing
   );
 }
 

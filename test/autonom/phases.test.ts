@@ -49,6 +49,7 @@ const MODE_A = [
   "despre-pachet",
   "functii-optionale",
   "lucrari",
+  "tema-piatra-apa",
 ];
 const MODE_B = [
   "8",
@@ -1436,6 +1437,40 @@ describe("docs/20 §3: rândul mini-fazei lucrari", () => {
     "o ciornă ajunsă public",
     "conținut nesanitizat în pagină",
     "o scriere fără permisiune sau fără jurnal",
+    "un test existent slăbit",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza tema-piatra-apa (tema de aspect «Piatră și apă», modul A)", () => {
+  it("modul A; ramura faza-tema-piatra-apa și etichetele ei", () => {
+    expect(modeOf("tema-piatra-apa")).toBe("A");
+    expect(branchOf("tema-piatra-apa")).toBe("faza-tema-piatra-apa");
+    expect(tagsOf("tema-piatra-apa")).toEqual({
+      pre: "pre-faza-tema-piatra-apa",
+      done: "faza-tema-piatra-apa-completa",
+    });
+    expect(isValidPhaseId("tema-piatra-apa")).toBe(true);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei tema-piatra-apa", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`tema-piatra-apa` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑",
+    "dependență nouă",
+    "o migrare care modifică sau șterge date existente",
+    "`.github/`",
+    "o ciornă ajunsă public",
+    "conținut nesanitizat în pagină",
+    "o scriere fără permisiune sau fără jurnal",
+    "un element legal dispărut",
     "un test existent slăbit",
   ])("lista de opriri numește: %s", (phrase) => {
     expect(entry).toContain(phrase);

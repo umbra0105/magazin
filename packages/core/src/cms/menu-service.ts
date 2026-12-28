@@ -45,6 +45,7 @@ const itemFields = {
   targetId: z.string().trim().max(40).nullish(),
   url: z.string().trim().nullish(),
   openInNewTab: z.boolean({ error: "Valoare invalidă." }),
+  hidden: z.boolean({ error: "Valoare invalidă." }).optional(),
 };
 
 interface ItemInput {
@@ -53,6 +54,7 @@ interface ItemInput {
   targetId?: string | null | undefined;
   url?: string | null | undefined;
   openInNewTab: boolean;
+  hidden?: boolean | undefined;
   children?: ItemInput[] | undefined;
 }
 
@@ -68,6 +70,7 @@ interface CleanItem {
   targetId: string | null;
   url: string | null;
   openInNewTab: boolean;
+  hidden: boolean;
   children: CleanItem[];
 }
 
@@ -93,6 +96,7 @@ function clean(items: readonly ItemInput[], at: string, issues: CmsIssue[]): Cle
       targetId,
       url,
       openInNewTab: one.openInNewTab,
+      hidden: one.hidden ?? false,
       children: clean(one.children ?? [], `${path}.children`, issues),
     };
   });

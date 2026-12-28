@@ -11,6 +11,7 @@ import {
   portfolioEnabled,
   portfolioRedirect,
 } from "@/lib/portfolio";
+import { getStorefrontChrome } from "@/lib/storefront-chrome";
 import { breadcrumbList, faqLd, workLd } from "@/lib/structured-data";
 import { PORTFOLIO_PATH, portfolioWorkHref } from "@/lib/storefront-urls";
 import { getMessages } from "@/messages";
@@ -55,7 +56,10 @@ export default async function PortfolioWorkPage({ params }: { params: Params }) 
     if (current) permanentRedirect(portfolioWorkHref(current));
     notFound();
   }
-  const others = await otherPortfolioWorks(work.id);
+  const [others, { theme }] = await Promise.all([
+    otherPortfolioWorks(work.id),
+    getStorefrontChrome(),
+  ]);
   const base = loadEnv().APP_URL;
   const href = portfolioWorkHref(work.slug);
 
@@ -96,6 +100,7 @@ export default async function PortfolioWorkPage({ params }: { params: Params }) 
         work,
         others,
         <h1 className="heading-display text-headline text-balance break-words">{work.title}</h1>,
+        theme,
       )}
     </>
   );

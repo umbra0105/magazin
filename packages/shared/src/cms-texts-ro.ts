@@ -47,6 +47,39 @@ export const cmsPortfolioTextsRo = {
   afterAlt: "După",
 } as const;
 
+/** Textele cu care pornesc antetul și subsolul temelor de aspect; se editează din «Aspect». */
+export const cmsThemeTextsRo = {
+  headerCtaLabel: "Cereți o ofertă",
+  headerCtaHref: "/contact",
+  footerIntro: "",
+  footerNavTitle: "Servicii",
+  footerInfoTitle: "Firmă și magazin",
+  footerLegalTitle: "Informații legale",
+} as const;
+
+/** Valorile cu care pornesc secțiunile noi din editor. Texte neutre, pentru orice domeniu. */
+export const cmsSectionTextsRo = {
+  introText: "Spune aici, în câteva fraze, cine ești și cu ce îți ajuți clienții.",
+  cardsTitle: "Ce facem",
+  cardTitle: "Serviciu",
+  beforeAfterTitle: "Înainte și după",
+  before: "Înainte",
+  after: "După",
+  bandTitle: "Titlul secțiunii",
+  ctaTitle: "Vorbim despre proiectul tău?",
+  stepsTitle: "Cum lucrăm",
+  stepTitle: "Primul pas",
+  pointsTitle: "Ce include",
+  pointTitle: "Primul punct",
+  textTitle: "Titlul secțiunii",
+  questionsTitle: "Întrebări frecvente",
+  question: "Scrie aici întrebarea",
+  answer: "Scrie aici răspunsul.",
+  worksTitle: "Lucrările noastre",
+  worksLink: "Vezi toate lucrările",
+  contactTitle: "Scrie-ne",
+} as const;
+
 /** Valorile cu care pornește un bloc nou adăugat din editor. */
 export const cmsBlockTextsRo = {
   heroTitle: "{magazin}",

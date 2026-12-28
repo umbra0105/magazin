@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { getMessages } from "@/messages";
+import { THEME_FRAMES } from "@/themes/frames";
 import type { StorefrontChrome } from "@/lib/storefront-chrome";
 import { AnnouncementSlot } from "./announcement-slot";
 import { CheckoutHeader } from "./checkout-header";
@@ -35,9 +36,11 @@ export function StorefrontShell({
   /** `false` în previzualizarea ciornei: bannerul de cookie-uri (și ce încarcă el) nu se pune. */
   consent?: boolean;
 }) {
+  const frame = THEME_FRAMES[chrome.theme];
   return (
     <div
       data-surface="storefront"
+      data-theme={chrome.theme}
       data-container={chrome.container}
       data-header={chrome.headerVariant}
       data-card-layout={chrome.cardLayout}
@@ -56,6 +59,8 @@ export function StorefrontShell({
           logoUrl={chrome.logoUrl}
           backToCart={backToCart}
         />
+      ) : frame ? (
+        frame.header(chrome)
       ) : (
         <StoreHeader
           variant={chrome.headerVariant}
@@ -76,7 +81,9 @@ export function StorefrontShell({
           <WithdrawalLink className="inline-flex min-h-11 items-center rounded-sm underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" />
         </div>
       ) : null}
-      {minimal ? null : (
+      {minimal ? null : frame ? (
+        frame.footer(chrome, year)
+      ) : (
         <StoreFooter
           storeName={chrome.storeName}
           tagline={chrome.tagline}
@@ -90,6 +97,7 @@ export function StorefrontShell({
           newsletter={chrome.newsletter ? <NewsletterForm /> : null}
         />
       )}
+      {!minimal && frame ? frame.extras() : null}
       {consent ? (
         <>
           <ConsentBanner policyHref={chrome.cookiePolicyHref} />

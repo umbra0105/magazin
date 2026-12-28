@@ -39,6 +39,20 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `tema-piatra-apa` — Tema «Piatră și apă»
+
+**Pornire:** oprește serverul de dezvoltare și workerul; `npm.cmd run db:backup`; în `packages\db` rulează `npm.cmd run db:deploy` (migrația nouă `20261227220000_theme_content`, doar adaugă); apoi `npm.cmd run dev:web` și, într-o a doua fereastră, `npm.cmd run worker`. Contul: proprietarul magazinului.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | «Setări» → «Aspect» → «Tema»: «Piatră și apă» → «Salvează aspectul». Deschide magazinul, apoi pune la loc tema de dinainte. Rezultat: conținutul e același în ambele teme; tema de dinainte arată ca înainte. | Esențial | de verificat în luna de probă |
+| 2 | «Funcții»: pornește «Lucrări». «Aspect» → «Încarcă un pachet de conținut»: alege `local-data\pachet-continut\piscine360-continut.zip`, «Verifică pachetul», citește ce se va întâmpla, «Încarcă pachetul». Rezultat: paginile și lucrările sunt ciorne; într-o fereastră privată magazinul nu arată nimic din ele. Încarcă fișierul încă o dată: «Nu e nimic de încărcat». | Esențial | de verificat în luna de probă |
+| 3 | Din editorul paginii de start, «Previzualizează». Înlocuiește textele cu «[exemplu]» și cele 5 lucrări de probă cu ale tale, apoi «Publică» pagină cu pagină. | Esențial | de verificat în luna de probă |
+| 4 | Cu tema «Piatră și apă», în subsol: «Retrageți-vă din contract aici», ANPC cu pictograma SAL, «Garanția legală». Rezultat: toate duc unde trebuie. | Esențial | de verificat în luna de probă |
+| 5 | Pe telefon: prima pagină, o pagină de servicii, coșul. Butonul de pauză din antet oprește mișcarea; nu există derulare laterală. | Dacă ai timp | de verificat în luna de probă |
+| 6 | În editorul unei pagini: ascunde o secțiune, mută un card mai sus, pune la un card o fotografie «înainte». Rezultat: magazinul arată la fel după «Publică». | Dacă ai timp | de verificat în luna de probă |
+| 7 | «Aspect»: încarcă logo-ul pentru fond închis și schimbă o culoare a temei. Rezultat: antetul peste fotografie folosește logo-ul deschis; o culoare cu contrast prea mic e refuzată. | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `lucrari` — Portofoliul «Lucrări»
 
 **Pornire:** oprește serverul de dezvoltare și workerul, apoi `npm.cmd run db:migrate` (migrația nouă `20261227090000_portfolio`, doar tabele noi), apoi `npm.cmd run dev:web` și, într-o a doua fereastră, `npm.cmd run worker`. Contul: proprietarul magazinului.

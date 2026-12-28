@@ -41,6 +41,7 @@ export const PHASE_MODES: Readonly<Record<string, Mode>> = {
   "despre-pachet": "A",
   "functii-optionale": "A",
   lucrari: "A",
+  "tema-piatra-apa": "A",
   "8": "B",
   "9": "B",
   "10": "B",

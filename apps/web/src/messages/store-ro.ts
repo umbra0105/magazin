@@ -208,6 +208,15 @@ export const storeRo = {
       emptyCategory: "Nu sunt articole în această categorie.",
     },
     /** Portofoliul (mini-faza `lucrari`). */
+    /** Etichetele controalelor din secțiunile de pagină (textele vizibile vin din blocuri). */
+    sections: {
+      previous: "Lucrările anterioare",
+      next: "Lucrările următoare",
+      compare: "Compară fotografiile: trage cursorul",
+      draft: "Ciornă",
+      pause: "Oprește mișcarea din pagină",
+      play: "Pornește mișcarea din pagină",
+    },
     portfolio: {
       title: "Lucrări",
       description: (storeName: string) => `Lucrări făcute de ${storeName}.`,

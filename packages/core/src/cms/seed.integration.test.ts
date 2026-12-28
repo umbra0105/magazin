@@ -46,6 +46,8 @@ describe("seed-ul conținutului (prin runBaseSeed)", () => {
       expect(menus.map((m) => [m.key, m.maxDepth, m.items.map((i) => i.url)])).toEqual([
         ["footer-info", 1, []],
         ["footer-legal", 1, ["/termeni-si-conditii", "/politica-de-confidentialitate"]],
+        // prima coloană a subsolului în temele de aspect (mini-faza `tema-piatra-apa`); goală la instalare
+        ["footer-services", 1, []],
         ["header-extra", 1, []],
       ]);
     });

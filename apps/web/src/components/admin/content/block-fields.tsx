@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import type { ComponentType } from "react";
 import type { FieldSpec } from "@ecom/core";
 import { Button } from "@ecom/ui";
@@ -13,6 +13,7 @@ import {
   RecordListField,
   TextAreaField,
   TextField,
+  WorkTypeField,
 } from "./field-controls";
 import { FieldError, type FieldErrors } from "./field-error";
 import type { FieldControlProps, FieldEnvironment } from "./field-types";
@@ -37,11 +38,21 @@ export interface BlockFieldsProps {
   env: FieldEnvironment;
 }
 
-/** Un element nou într-o listă: texte goale, prima variantă la alegeri. */
+/** Un element nou într-o listă: texte goale, fără imagine, prima variantă la alegeri. */
 function emptyItem(fields: readonly FieldSpec[]): Data {
   return Object.fromEntries(
-    fields.map((field) => [field.name, field.kind === "choice" ? field.options[0] : ""]),
+    fields.map((field) => [
+      field.name,
+      field.kind === "choice" ? field.options[0] : field.kind === "media" ? null : "",
+    ]),
   );
+}
+
+/** Ascunde sau arată un element al unei liste, fără să îl șteargă. */
+function withHidden(item: Data, hidden: boolean): Data {
+  const rest = { ...item };
+  delete rest.hidden;
+  return hidden ? { ...rest, hidden: true } : rest;
 }
 
 /** O listă de elemente (de exemplu beneficiile): adăugare, ștergere și mutare cu butoane. */
@@ -66,8 +77,34 @@ function ItemsField(props: FieldControlProps & { texts: BlockTexts }) {
           className="flex flex-col gap-3 rounded-lg bg-surface-subtle p-3"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-label">{m.fields.itemTitle(index + 1)}</span>
+            <span className="text-label">
+              {m.fields.itemTitle(index + 1)}
+              {item["hidden"] === true ? ` · ${m.editor.hiddenMark}` : ""}
+            </span>
             <span className="flex gap-1">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-pressed={item["hidden"] === true}
+                aria-label={(item["hidden"] === true ? m.editor.show : m.editor.hide)(
+                  m.fields.itemTitle(index + 1),
+                )}
+                title={item["hidden"] === true ? m.editor.showShort : m.editor.hideShort}
+                onClick={() =>
+                  onChange(
+                    items.map((one, i) =>
+                      i === index ? withHidden(one, one["hidden"] !== true) : one,
+                    ),
+                  )
+                }
+              >
+                {item["hidden"] === true ? (
+                  <EyeOff aria-hidden="true" className="size-4" />
+                ) : (
+                  <Eye aria-hidden="true" className="size-4" />
+                )}
+              </Button>
               <Button
                 type="button"
                 variant="ghost"
@@ -148,6 +185,7 @@ export const FIELD_CONTROLS: Readonly<
   categories: RecordListField,
   brands: RecordListField,
   collection: CollectionField,
+  workType: WorkTypeField,
   products: ProductsField,
   richText: RichTextField,
   items: ItemsField,

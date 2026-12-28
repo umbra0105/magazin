@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { loadEnv } from "@ecom/config";
+import { applyTextTokens } from "@ecom/core";
 import { Container } from "@ecom/ui";
-import Link from "@/components/store-link";
 import { Breadcrumbs } from "@/components/storefront/catalog/breadcrumbs";
+import { contentPageBody } from "@/components/storefront/content-page-body";
 import { JsonLdScript } from "@/components/storefront/json-ld";
-import { WorkCards } from "@/components/storefront/portfolio/work-cards";
+import { WorkListing } from "@/components/storefront/portfolio/work-listing";
+import { getPlacementPage } from "@/lib/cms";
 import { requireFeature } from "@/lib/features";
 import { listPortfolioTypes, listPortfolioWorks, portfolioEnabled } from "@/lib/portfolio";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
@@ -14,11 +16,6 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().storefront.portfolio;
 const home = getMessages().storefront.catalog.breadcrumbs.home;
-
-const CHIP =
-  "inline-flex h-11 items-center rounded-full px-5 text-sm font-medium transition-colors duration-(--motion) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
-const IDLE = `${CHIP} bg-card text-ink hover:bg-card-hover`;
-const CURRENT = `${CHIP} bg-action text-action-fg`;
 
 // funcția se verifică la fiecare cerere; datele vin din cache-ul portofoliului
 export const dynamic = "force-dynamic";
@@ -37,12 +34,21 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   if (!(await portfolioEnabled())) return {};
   const tip = selectedType(await searchParams);
-  const [{ storeName }, types] = await Promise.all([getStorefrontChrome(), listPortfolioTypes()]);
+  const [chrome, types, placed] = await Promise.all([
+    getStorefrontChrome(),
+    listPortfolioTypes(),
+    getPlacementPage("works"),
+  ]);
   const type = types.find((entry) => entry.slug === tip);
+  const own = placed ? applyTextTokens(placed.seoTitle ?? placed.title, chrome) : "";
+  const title = own || m.title;
   return {
-    title: type ? `${m.title} - ${type.name}` : m.title,
-    description: m.description(storeName),
+    title: type ? `${title} - ${type.name}` : title,
+    description: placed?.seoDescription
+      ? applyTextTokens(placed.seoDescription, chrome)
+      : m.description(chrome.storeName),
     alternates: { canonical: type ? portfolioTypeHref(type.slug) : PORTFOLIO_PATH },
+    ...(placed?.noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -56,56 +62,48 @@ export default async function PortfolioPage({
   const types = await listPortfolioTypes();
   // un tip necunoscut sau rămas fără lucrări arată toată lista, nu o pagină goală
   const current = types.find((entry) => entry.slug === tip)?.slug ?? "";
-  const works = await listPortfolioWorks(current);
+  const [works, chrome, placed] = await Promise.all([
+    listPortfolioWorks(current),
+    getStorefrontChrome(),
+    getPlacementPage("works"),
+  ]);
   const base = loadEnv().APP_URL;
   const trail = [{ name: home, href: "/" }];
+  const jsonLd = (
+    <JsonLdScript
+      data={[
+        breadcrumbList(base, [...trail, { name: m.title, href: PORTFOLIO_PATH }]),
+        ...(works.length > 0
+          ? [
+              itemList(
+                base,
+                works.map((work) => ({ name: work.title, href: portfolioWorkHref(work.slug) })),
+              ),
+            ]
+          : []),
+      ]}
+    />
+  );
+  const listing = (
+    <WorkListing types={types} current={current} works={works} theme={chrome.theme} />
+  );
+  if (placed)
+    return (
+      <>
+        {jsonLd}
+        {await contentPageBody(placed, {
+          placement: "works",
+          content: <Container className="flex flex-col gap-8 py-8 sm:py-12">{listing}</Container>,
+        })}
+      </>
+    );
 
   return (
     <Container className="flex flex-col gap-8 py-8 sm:py-12">
-      <JsonLdScript
-        data={[
-          breadcrumbList(base, [...trail, { name: m.title, href: PORTFOLIO_PATH }]),
-          ...(works.length > 0
-            ? [
-                itemList(
-                  base,
-                  works.map((work) => ({
-                    name: work.title,
-                    href: portfolioWorkHref(work.slug),
-                  })),
-                ),
-              ]
-            : []),
-        ]}
-      />
+      {jsonLd}
       <Breadcrumbs items={trail} current={m.title} />
       <h1 className="heading-display text-headline text-balance">{m.title}</h1>
-      {types.length > 0 ? (
-        <nav aria-label={m.filterLabel} className="flex flex-wrap gap-2">
-          <Link
-            href={PORTFOLIO_PATH}
-            className={current === "" ? CURRENT : IDLE}
-            {...(current === "" && { "aria-current": "page" as const })}
-          >
-            {m.all}
-          </Link>
-          {types.map((type) => (
-            <Link
-              key={type.slug}
-              href={portfolioTypeHref(type.slug)}
-              className={current === type.slug ? CURRENT : IDLE}
-              {...(current === type.slug && { "aria-current": "page" as const })}
-            >
-              {type.name}
-            </Link>
-          ))}
-        </nav>
-      ) : null}
-      {works.length === 0 ? (
-        <p className="text-lede text-ink-secondary">{m.empty}</p>
-      ) : (
-        <WorkCards works={works} headingLevel={2} />
-      )}
+      {listing}
     </Container>
   );
 }

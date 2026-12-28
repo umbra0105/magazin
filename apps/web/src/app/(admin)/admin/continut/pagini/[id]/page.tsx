@@ -4,6 +4,7 @@ import {
   BLOCK_DEFINITIONS,
   BLOCK_TYPES,
   HOME_PAGE_KEY,
+  PLACEMENT_PATHS,
   can,
   createDefaultBlockData,
 } from "@ecom/core";
@@ -35,7 +36,13 @@ export default async function ContentEditorPage({ params }: { params: Promise<{ 
   const thumbs = await blockThumbs(subject, page.blocks);
   const home = page.key === HOME_PAGE_KEY;
   const publishedPath =
-    page.status !== "published" ? null : home ? "/" : `/${page.publishedSlug ?? ""}`;
+    page.status !== "published"
+      ? null
+      : home
+        ? "/"
+        : page.publishedPlacement
+          ? PLACEMENT_PATHS[page.publishedPlacement]
+          : `/${page.publishedSlug ?? ""}`;
 
   return (
     <>
@@ -61,6 +68,7 @@ export default async function ContentEditorPage({ params }: { params: Promise<{ 
           seoTitle: page.seoTitle ?? "",
           seoDescription: page.seoDescription ?? "",
           noindex: page.noindex,
+          placement: page.placement,
           status: page.status,
           hasUnpublishedChanges: page.hasUnpublishedChanges,
           publishedPath,

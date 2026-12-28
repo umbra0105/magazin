@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useTransition, type FormEvent } from "react";
-import type { Block, BlockType, FieldSpec, PageEditorOptions } from "@ecom/core";
+import type { Block, BlockType, FieldSpec, PageEditorOptions, PagePlacement } from "@ecom/core";
 import { Button, Input, Label, Section, Select, Textarea, buttonVariants } from "@ecom/ui";
 import {
   applyContentTemplate,
@@ -35,6 +35,8 @@ export interface EditorBlock {
   id: string;
   type: BlockType;
   data: Record<string, unknown>;
+  /** Rămâne în ciornă, dar nu se arată. */
+  hidden?: true;
 }
 
 export interface BlockDefinitionView {
@@ -51,6 +53,8 @@ export interface EditorPage {
   seoTitle: string;
   seoDescription: string;
   noindex: boolean;
+  /** Locul din magazin al paginii; `null` = la adresa ei. */
+  placement: PagePlacement | null;
   status: "draft" | "published";
   hasUnpublishedChanges: boolean;
   /** Adresa publică a variantei publicate; `null` cât pagina nu e publicată. */
@@ -73,7 +77,7 @@ export interface PageEditorProps {
 
 type Draft = Pick<
   EditorPage,
-  "title" | "slug" | "seoTitle" | "seoDescription" | "noindex" | "blocks"
+  "title" | "slug" | "seoTitle" | "seoDescription" | "noindex" | "placement" | "blocks"
 >;
 
 const newBlockId = (): string =>
@@ -98,6 +102,7 @@ function Editor(props: PageEditorProps) {
     seoTitle: page.seoTitle,
     seoDescription: page.seoDescription,
     noindex: page.noindex,
+    placement: page.placement,
     blocks: page.blocks,
   };
   const [draft, setDraft] = useState<Draft>(initial);
@@ -159,6 +164,19 @@ function Editor(props: PageEditorProps) {
       ],
     });
     setStatus(e.live.added(nameOf(addType)));
+  };
+
+  /** Ascunde sau arată un bloc: rămâne în pagină, cu tot ce are scris. */
+  const toggleHidden = (index: number) => {
+    const block = draft.blocks[index];
+    if (!block) return;
+    const { hidden, ...rest } = block;
+    patch({
+      blocks: draft.blocks.map((one, i) =>
+        i === index ? (hidden ? rest : { ...rest, hidden: true }) : one,
+      ),
+    });
+    setStatus(hidden ? e.live.shown(nameOf(block.type)) : e.live.hidden(nameOf(block.type)));
   };
 
   const toggle = (id: string) =>
@@ -361,6 +379,27 @@ function Editor(props: PageEditorProps) {
               />
               <FieldError errors={errors} path="title" />
             </div>
+            {page.isHome ? null : (
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="page-placement">{e.placement}</Label>
+                <Select
+                  id="page-placement"
+                  value={draft.placement ?? ""}
+                  onChange={(event) =>
+                    patch({ placement: (event.target.value || null) as PagePlacement | null })
+                  }
+                  {...errorProps(errors, "placement", "page-placement-help")}
+                >
+                  <option value="">{e.placements.own}</option>
+                  <option value="works">{e.placements.works}</option>
+                  <option value="contact">{e.placements.contact}</option>
+                </Select>
+                <p id="page-placement-help" className="text-label text-ink-secondary">
+                  {e.placementHelp}
+                </p>
+                <FieldError errors={errors} path="placement" />
+              </div>
+            )}
             {page.isHome ? (
               <p className="text-body text-ink-secondary">{e.homeAddress}</p>
             ) : (
@@ -458,6 +497,8 @@ function Editor(props: PageEditorProps) {
                     total={draft.blocks.length}
                     expanded={!collapsed.has(block.id)}
                     canWrite={canWrite}
+                    hidden={block.hidden === true}
+                    onToggleHidden={() => toggleHidden(index)}
                     onToggle={() => toggle(block.id)}
                     onMove={(delta) => move(index, delta)}
                     onDuplicate={() => duplicate(index)}
