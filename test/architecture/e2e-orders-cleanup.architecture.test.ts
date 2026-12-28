@@ -486,6 +486,7 @@ describe("specurile E2E reale", () => {
         "e2e/security-headers.spec.ts",
         "e2e/seo-feed-analytics.spec.ts",
         "e2e/shipping.spec.ts",
+        "e2e/support/admin-screens.ts",
         "e2e/vouchers.spec.ts",
       ].sort(),
     );

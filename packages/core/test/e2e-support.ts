@@ -5468,3 +5468,85 @@ export async function removeE2ePortfolio(tag: string): Promise<void> {
     await db.query(`delete from media where "originalName" like $1`, [like]);
   });
 }
+
+/**
+ * Rânduri pe care fluxurile E2E nu le creează direct, ca fiecare ecran din administrare să aibă ce arăta
+ * (mini-faza `admin-ecrane`): un voucher, un cont de puncte, o pagină, o lucrare. Toate poartă eticheta
+ * fișierului și se șterg cu `removeE2eAdminExtras(tag)`, ÎNAINTEA comenzilor.
+ */
+export async function seedE2eAdminExtras(tag: string, clientEmail: string): Promise<void> {
+  assertE2eTag(tag);
+  await withClient(async (db) => {
+    // voucherul se naște cu soldul 0; soldul îl pune registrul («issue»), ca în aplicație
+    const voucher = await db.query(
+      `insert into voucher (id, code, "initialValueMinor", "balanceMinor", status, "issuedToEmail", "expiresAt")
+       values (gen_random_uuid()::text, $1, 20000, 0, 'active', $2, now() + interval '200 days') returning id`,
+      [
+        `E2E${tag}PROBAVOUCHER0000000`
+          .replace(/[^a-z0-9]/gi, "")
+          .slice(0, 24)
+          .toUpperCase(),
+        `voucher-${tag}${E2E_ORDER_EMAIL_DOMAIN}`,
+      ],
+    );
+    await db.query(
+      `insert into voucher_transaction (id, "voucherId", type, "amountMinor", "idempotencyKey")
+       values (gen_random_uuid()::text, $1, 'issue', 20000, gen_random_uuid()::text)`,
+      [voucher.rows[0]?.id as string],
+    );
+    const user = await db.query(`select id from "user" where email = $1`, [clientEmail]);
+    const userId = user.rows[0]?.id as string | undefined;
+    if (!userId) throw new Error(`Clientul de test ${clientEmail} nu există`);
+    // contul pornește de la 0; soldul îl pune registrul (o ajustare manuală), ca în aplicație
+    await db.query(
+      `insert into loyalty_account ("customerId", balance) values ($1, 0) on conflict ("customerId") do nothing`,
+      [userId],
+    );
+    await db.query(
+      `insert into loyalty_transaction (id, "customerId", type, points, reason, "actorId", "idempotencyKey")
+       values (gen_random_uuid()::text, $1, 'adjust', 120, 'Puncte de probă', $1, gen_random_uuid()::text)`,
+      [userId],
+    );
+    await db.query(
+      `insert into page (id, slug, title, "updatedAt")
+       values (gen_random_uuid()::text, $1, $2, now())`,
+      [`e2e-ecran-${tag}`, `Despre livrarea echipamentelor ${tag}`],
+    );
+    const type = await db.query(
+      `insert into portfolio_type (id, slug, name, "updatedAt")
+       values (gen_random_uuid()::text, $1, $2, now()) returning id`,
+      [`e2e-ecran-tip-${tag}`, `Piscine exterioare ${tag}`],
+    );
+    await db.query(
+      `insert into portfolio_work (id, slug, title, "typeId", locality, "updatedAt")
+       values (gen_random_uuid()::text, $1, $2, $3, 'Cluj-Napoca', now())`,
+      [
+        `e2e-ecran-lucrare-${tag}`,
+        `Piscină cu pompă de căldură ${tag}`,
+        type.rows[0]?.id as string,
+      ],
+    );
+    // o încercare de plată cu cardul, ca lista de plăți și fișa ei să aibă ce arăta (se șterge odată cu comanda)
+    const payment = await db.query(
+      `insert into payment (id, "orderId", provider, method, "amountMinor", status, "attemptNo", mode, "updatedAt")
+       select gen_random_uuid()::text, o.id, 'demo', 'card', o."totalMinor", 'failed',
+              1 + coalesce((select max(p."attemptNo") from payment p where p."orderId" = o.id), 0), 'demo', now()
+       from customer_order o where o."customerId" = $1 and o."totalMinor" > 0 order by o."placedAt" limit 1`,
+      [userId],
+    );
+    if (payment.rowCount !== 1)
+      throw new Error(`Clientul de test ${clientEmail} nu are nicio comandă`);
+  });
+}
+
+export async function removeE2eAdminExtras(tag: string): Promise<void> {
+  assertE2eTag(tag);
+  const like = `%${tag}%`;
+  await withClient(async (db) => {
+    await db.query(`delete from voucher where "issuedToEmail" like $1`, [like]);
+    await db.query(`delete from page where slug like $1`, [like]);
+    // doar rândurile lucrărilor: fișierele media rămân în seama curățării care le-a creat
+    await db.query(`delete from portfolio_work where slug like $1`, [like]);
+    await db.query(`delete from portfolio_type where slug like $1`, [like]);
+  });
+}
