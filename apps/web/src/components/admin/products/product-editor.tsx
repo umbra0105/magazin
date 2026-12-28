@@ -1,8 +1,11 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Badge, Tabs, type TabItem } from "@ecom/ui";
+import { Badge, Tabs, useIsPhone, type TabItem } from "@ecom/ui";
+import { PhoneHeaderActions } from "@/components/admin/phone/phone-kit";
+import { formatMoney } from "@/lib/money-input";
 import { getMessages } from "@/messages";
 import { AttributesTab } from "./attributes-tab";
 import { CategoriesTab, type CategoryOption } from "./categories-tab";
@@ -28,7 +31,7 @@ import { RelationsTab } from "./relations-tab";
 import { SeoTab } from "./seo-tab";
 import { SparePartsTab, type SparePartsDiagram } from "./spare-parts-tab";
 import { SaleTab } from "./sale-tab";
-import type { SaleUnit } from "./sale-form";
+import { formatStepInput, type SaleUnit } from "./sale-form";
 import type { LeadTimeContext } from "./stock-form";
 import { StockTab } from "./stock-tab";
 import { UnsavedChangesProvider, useDirtyKeys } from "./unsaved-changes";
@@ -130,6 +133,26 @@ function EditorBody({
         <span className="sr-only"> ({e.unsavedMark})</span>
       </span>
     ) : undefined;
+
+  const phone = useIsPhone();
+  const mainVariant = variants.find((variant) => variant.isDefault) ?? variants[0];
+  const unitSymbol = units.find((unit) => unit.id === product.measureUnitId)?.symbol ?? "buc";
+  const stockStatuses = m.stock as Record<string, string>;
+  /** Valoarea principală a fiecărei secțiuni (telefon: se vede fără să o deschizi). */
+  const summaries: Record<string, string | undefined> = {
+    general: brands.find((brand) => brand.id === product.brandId)?.label,
+    preturi: mainVariant
+      ? formatMoney(mainVariant.price, pricing.currency, pricing.locale)
+      : undefined,
+    vanzare: `${unitSymbol} · ${e.phone.step(formatStepInput(product.saleStep) || "1")}`,
+    variante: variants.length > 1 ? String(variants.length) : undefined,
+    stoc: product.manageStock ? e.phone.managed : stockStatuses[product.stockStatus],
+    categorii: assigned.ids.length > 0 ? e.phone.chosen(assigned.ids.length) : undefined,
+    asociate: relations.length > 0 ? String(relations.length) : undefined,
+    documente: documents.length > 0 ? String(documents.length) : undefined,
+    conformitate: product.energyClass ?? undefined,
+    media: media.length > 0 ? String(media.length) : undefined,
+  };
 
   const tabs: TabItem[] = [
     {
@@ -286,28 +309,31 @@ function EditorBody({
     },
   ];
 
+  const lifecycle = (
+    <ProductLifecycleBar productId={product.id} title={product.title} status={product.status} />
+  );
+
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-3">
-        <Link
-          href="/admin/produse"
-          className="text-body text-link underline-offset-2 hover:underline"
-        >
-          {e.back}
-        </Link>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-title">{e.editTitle(product.title)}</h1>
+    <div className="flex flex-col gap-5 max-md:gap-2">
+      <header className="flex flex-col gap-3 max-md:gap-1">
+        {/* telefon: săgeata înapoi, titlul pe un rând și «⋯» (duplică, arhivează, șterge) */}
+        <div className="flex flex-wrap items-center gap-3 max-md:flex-nowrap max-md:gap-1">
+          <Link
+            href="/admin/produse"
+            className="text-body text-link underline-offset-2 hover:underline max-md:-ml-2 max-md:inline-flex max-md:size-11 max-md:shrink-0 max-md:items-center max-md:justify-center md:basis-full"
+          >
+            <ArrowLeft aria-hidden="true" className="size-5 md:hidden" />
+            <span className="max-md:sr-only">{e.back}</span>
+          </Link>
+          <h1 className="text-title max-md:min-w-0 max-md:flex-1 max-md:truncate max-md:text-section">
+            {e.editTitle(product.title)}
+          </h1>
           <Badge variant={statusVariant(product.status)} dot data-status-pill>
             {(m.statuses as Record<string, string>)[product.status] ?? product.status}
           </Badge>
+          {caps.canWrite && <PhoneHeaderActions more={lifecycle} />}
         </div>
-        {caps.canWrite && (
-          <ProductLifecycleBar
-            productId={product.id}
-            title={product.title}
-            status={product.status}
-          />
-        )}
+        {caps.canWrite && !phone && lifecycle}
         {!caps.canWrite && caps.canContent && (
           <p role="note" className="rounded-lg bg-surface-subtle p-3 text-body">
             {e.notices.contentOnly}
@@ -319,7 +345,13 @@ function EditorBody({
           </p>
         )}
       </header>
-      <Tabs label={e.tabsLabel} tabs={tabs} defaultTab={defaultTab} scrollable />
+      <Tabs
+        label={e.tabsLabel}
+        tabs={tabs.map((tab) => ({ ...tab, summary: summaries[tab.id] }))}
+        defaultTab={defaultTab}
+        scrollable
+        phoneAccordion
+      />
     </div>
   );
 }

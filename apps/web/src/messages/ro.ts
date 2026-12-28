@@ -1171,6 +1171,14 @@ export const ro = {
         "Numele conține «>» sau «|» (separatoarele din import/export): redenumește categoria ca să se poată reimporta.",
       empty: "Nu există nicio categorie încă.",
       treeLabel: "Arborele de categorii",
+      phone: {
+        address: "Adresa",
+        level: "Nivel",
+        products: "Produse",
+        warning: "Atenție",
+        up: "Mai sus",
+        down: "Mai jos",
+      },
       rootDrop: "Trage aici pentru a muta la rădăcină",
       products: (n: number) => produse(n),
       level: (n: number) => `nivel ${n + 1}`,
@@ -1415,6 +1423,7 @@ export const ro = {
     },
     /** Clienții și grupurile lor (Faza 15): lista de clienți și atribuirea grupului; ecranul «Grupuri de clienți» e mai jos. */
     customers: {
+      phone: { cancel: "Renunță", saveGroup: "Salvează grupul" },
       title: "Clienți",
       description:
         "Conturile clienților magazinului. Grupul fiecăruia stabilește ce preț vede și plătește: prețul public (Client standard), prețul public minus un procent (Client fidel, VIP) sau prețul de partener. Grupul se atribuie manual.",
@@ -1811,6 +1820,7 @@ export const ro = {
       saleLabel: "Preț redus",
     },
     inventory: {
+      phone: { sku: "SKU", buffer: "Stoc de siguranță", product: "Deschide produsul" },
       oblioStock: {
         title: "Stoc din Oblio",
         open: "Stoc din Oblio",
@@ -2544,6 +2554,11 @@ export const ro = {
           readOnly: "Poți vedea produsul, dar nu îl poți modifica.",
         },
         tabsLabel: "Secțiunile produsului",
+        phone: {
+          managed: "Gestionat",
+          chosen: (count: number) => (count === 1 ? "1 aleasă" : `${count} alese`),
+          step: (value: string) => `pas ${value}`,
+        },
         tabs: {
           general: "General",
           pricing: "Prețuri",

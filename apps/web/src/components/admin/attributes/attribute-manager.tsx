@@ -28,6 +28,7 @@ import {
   reorderAttributeOptions,
   updateAttribute,
 } from "@/app/(admin)/admin/produse/atribute/actions";
+import { PhoneList } from "@/components/admin/phone/phone-kit";
 import { CheckField, Field } from "@/components/admin/products/editor-ui";
 import type { ProductActionFailure } from "@/lib/product-action-support";
 import { getMessages } from "@/messages";
@@ -113,92 +114,141 @@ export function AttributeManager({
           })}
         />
       ) : (
-        <Table stacked aria-label={m.table.label}>
-          <THead>
-            <Tr>
-              <Th>{m.table.name}</Th>
-              <Th priority="secondary">{m.table.code}</Th>
-              <Th>{m.table.type}</Th>
-              <Th priority="secondary">{m.table.unit}</Th>
-              <Th priority="tertiary">{m.table.filterable}</Th>
-              <Th priority="tertiary" numeric>
-                {m.table.usage}
-              </Th>
-              <Th priority="detail">{m.table.options}</Th>
-              {canWrite && <Th numeric>{m.table.actions}</Th>}
-            </Tr>
-          </THead>
-          <TBody>
-            {attributes.map((a) => (
-              <Tr key={a.id} data-attribute-row={a.code}>
-                <RowHeader
-                  className={
-                    canWrite
-                      ? "font-medium group-data-[stacked]/table:@max-2xl/table:pr-24"
-                      : "font-medium"
-                  }
-                >
-                  {a.name}
-                </RowHeader>
-                <Td
-                  priority="secondary"
-                  className="whitespace-nowrap text-ink-secondary"
-                  data-cell="code"
-                >
-                  <span data-cell-text title={a.code} className="block max-w-44 truncate">
-                    {a.code}
-                  </span>
-                </Td>
-                <Td className="whitespace-nowrap" data-cell="type">
-                  {m.types[a.type]}
-                </Td>
-                <Td priority="secondary" className="whitespace-nowrap" data-cell="unit">
-                  {a.unit ?? "—"}
-                </Td>
-                <Td priority="tertiary" data-cell="filterable">
-                  <Badge variant={a.isFilterable ? "success" : "neutral"} dot>
-                    {a.isFilterable ? m.yes : m.no}
-                  </Badge>
-                </Td>
-                <Td priority="tertiary" numeric className="whitespace-nowrap" data-cell="usage">
-                  {m.usage(a.productCount)}
-                </Td>
-                <Td priority="detail" className="whitespace-nowrap" data-cell="options">
-                  {a.type === "select" ? m.optionsCount(a.options.length) : "—"}
-                </Td>
-                {canWrite && (
-                  <Td stack="corner" data-cell="actions">
-                    <div className="flex justify-end gap-1 group-data-[stacked]/table:@max-2xl/table:justify-start">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={m.edit(a.name)}
-                        title={m.editLabel}
-                        onClick={() => {
-                          setStatus(null);
-                          setEditingId(a.id);
-                        }}
-                      >
-                        <Pencil aria-hidden className="size-4" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={m.delete.button(a.name)}
-                        title={m.deleteLabel}
-                        onClick={() => setDeleting(a)}
-                      >
-                        <Trash2 aria-hidden className="size-4" />
-                      </Button>
-                    </div>
-                  </Td>
-                )}
-              </Tr>
-            ))}
-          </TBody>
-        </Table>
+        <>
+          <PhoneList
+            label={m.table.label}
+            items={attributes.map((a) => ({
+              id: a.id,
+              title: a.name,
+              value: m.types[a.type],
+              subtitle: [a.code, a.unit, m.usage(a.productCount)].filter(Boolean).join(" · "),
+              facts: [
+                { label: m.table.code, value: a.code },
+                { label: m.table.type, value: m.types[a.type] },
+                { label: m.table.unit, value: a.unit ?? "—" },
+                { label: m.table.filterable, value: a.isFilterable ? m.yes : m.no },
+                { label: m.table.usage, value: m.usage(a.productCount) },
+                ...(a.type === "select"
+                  ? [{ label: m.table.options, value: m.optionsCount(a.options.length) }]
+                  : []),
+              ],
+              ...(canWrite && {
+                actions: (
+                  <>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      aria-label={m.edit(a.name)}
+                      onClick={() => {
+                        setStatus(null);
+                        setEditingId(a.id);
+                      }}
+                    >
+                      {m.editLabel}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      aria-label={m.delete.button(a.name)}
+                      onClick={() => setDeleting(a)}
+                    >
+                      {m.deleteLabel}
+                    </Button>
+                  </>
+                ),
+              }),
+              data: { "data-phone-row": a.code },
+            }))}
+          />
+          <div className="max-md:hidden">
+            <Table stacked aria-label={m.table.label}>
+              <THead>
+                <Tr>
+                  <Th>{m.table.name}</Th>
+                  <Th priority="secondary">{m.table.code}</Th>
+                  <Th>{m.table.type}</Th>
+                  <Th priority="secondary">{m.table.unit}</Th>
+                  <Th priority="tertiary">{m.table.filterable}</Th>
+                  <Th priority="tertiary" numeric>
+                    {m.table.usage}
+                  </Th>
+                  <Th priority="detail">{m.table.options}</Th>
+                  {canWrite && <Th numeric>{m.table.actions}</Th>}
+                </Tr>
+              </THead>
+              <TBody>
+                {attributes.map((a) => (
+                  <Tr key={a.id} data-attribute-row={a.code}>
+                    <RowHeader
+                      className={
+                        canWrite
+                          ? "font-medium group-data-[stacked]/table:@max-2xl/table:pr-24"
+                          : "font-medium"
+                      }
+                    >
+                      {a.name}
+                    </RowHeader>
+                    <Td
+                      priority="secondary"
+                      className="whitespace-nowrap text-ink-secondary"
+                      data-cell="code"
+                    >
+                      <span data-cell-text title={a.code} className="block max-w-44 truncate">
+                        {a.code}
+                      </span>
+                    </Td>
+                    <Td className="whitespace-nowrap" data-cell="type">
+                      {m.types[a.type]}
+                    </Td>
+                    <Td priority="secondary" className="whitespace-nowrap" data-cell="unit">
+                      {a.unit ?? "—"}
+                    </Td>
+                    <Td priority="tertiary" data-cell="filterable">
+                      <Badge variant={a.isFilterable ? "success" : "neutral"} dot>
+                        {a.isFilterable ? m.yes : m.no}
+                      </Badge>
+                    </Td>
+                    <Td priority="tertiary" numeric className="whitespace-nowrap" data-cell="usage">
+                      {m.usage(a.productCount)}
+                    </Td>
+                    <Td priority="detail" className="whitespace-nowrap" data-cell="options">
+                      {a.type === "select" ? m.optionsCount(a.options.length) : "—"}
+                    </Td>
+                    {canWrite && (
+                      <Td stack="corner" data-cell="actions">
+                        <div className="flex justify-end gap-1 group-data-[stacked]/table:@max-2xl/table:justify-start">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={m.edit(a.name)}
+                            title={m.editLabel}
+                            onClick={() => {
+                              setStatus(null);
+                              setEditingId(a.id);
+                            }}
+                          >
+                            <Pencil aria-hidden className="size-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={m.delete.button(a.name)}
+                            title={m.deleteLabel}
+                            onClick={() => setDeleting(a)}
+                          >
+                            <Trash2 aria-hidden className="size-4" />
+                          </Button>
+                        </div>
+                      </Td>
+                    )}
+                  </Tr>
+                ))}
+              </TBody>
+            </Table>
+          </div>
+        </>
       )}
 
       {creating && (

@@ -26,7 +26,8 @@ import {
   transferTarget,
 } from "@/lib/stock-view";
 import { getMessages } from "@/messages";
-import { AdjustStockButton, type ReasonOption } from "./adjust-stock-dialog";
+import { PhoneList, type PhoneItem } from "@/components/admin/phone/phone-kit";
+import { AdjustStockButton, type AdjustTarget, type ReasonOption } from "./adjust-stock-dialog";
 import { SafetyBufferButton } from "./safety-buffer-dialog";
 import { SetThresholdButton } from "./threshold-dialog";
 import { TransferStockButton, type TransferDestination } from "./transfer-stock-dialog";
@@ -93,53 +94,200 @@ export function StockTable({
   rowAttribute?: string;
 }) {
   const c = m.columns;
-  return (
-    <Table stacked aria-label={m.listLabel}>
-      <TableCaption>{m.listLabel}</TableCaption>
-      <THead>
-        <Tr className="h-auto">
-          <Th>{c.product}</Th>
-          <Th priority="detail">{c.unit}</Th>
-          <Th numeric priority="secondary">
-            {c.physical}
-          </Th>
-          <Th numeric priority="tertiary">
-            {c.committed}
-          </Th>
-          <Th numeric priority="tertiary">
-            {c.reserved}
-          </Th>
-          <Th numeric>{c.available}</Th>
-          <Th numeric priority="detail">
-            {c.remainder}
-          </Th>
-          <Th>{c.state}</Th>
-          <Th numeric>{c.actions}</Th>
-        </Tr>
-      </THead>
-      {groups.map((group) => (
-        <TBody key={group.productId} data-product={group.productSlug}>
-          {group.rows.map((row, index) => (
-            <StockRow
-              key={row.variantId}
-              row={row}
-              first={index === 0}
-              canWrite={canWrite}
-              reasons={reasons}
-              warehouseId={warehouseId}
-              timeZone={timeZone}
-              noteMax={noteMax}
-              {...(threshold && { threshold })}
-              {...(transfer && { transfer })}
-              warehouseCode={warehouseCode ?? null}
-              rowAttribute={rowAttribute}
-            />
-          ))}
-          <GroupTotal group={group} />
-        </TBody>
-      ))}
-    </Table>
+  const phoneItems: PhoneItem[] = groups.flatMap((group) =>
+    group.rows.map((row) => {
+      const state = stateView(row);
+      const name = displayName(row);
+      const availability = availabilityView(row);
+      const managed =
+        row.kind === "managed" &&
+        row.physical !== null &&
+        row.committed !== null &&
+        row.reserved !== null;
+      const thresholdData =
+        canWrite && threshold
+          ? thresholdTarget(row, { warehouseId, name, globalSteps: threshold.globalSteps })
+          : null;
+      const transferData =
+        canWrite && transfer
+          ? transferTarget(row, {
+              sourceWarehouseId: warehouseId,
+              sourceWarehouseName: transfer.sourceName,
+              name,
+            })
+          : null;
+      const facts: { label: string; value: string }[] = [
+        { label: m.phone.sku, value: row.sku },
+        { label: c.state, value: [state.label, state.detail].filter(Boolean).join(" · ") },
+        { label: c.unit, value: m.details.stepUnit(row.unit.symbol, formatQuantity(row.step)) },
+      ];
+      if (managed) {
+        const asOf = !row.inventoried
+          ? m.cell.notInventoried
+          : row.physicalAsOf
+            ? m.cell.asOf(formatLocalDateTime(row.physicalAsOf, timeZone))
+            : m.cell.noSnapshot;
+        facts.push(
+          {
+            label: c.physical,
+            value: `${quantityText(row.physical as bigint, row.unit)} · ${asOf}`,
+          },
+          { label: c.committed, value: quantityText(row.committed as bigint, row.unit) },
+          { label: c.reserved, value: quantityText(row.reserved as bigint, row.unit) },
+        );
+        if (availability) {
+          facts.push(
+            { label: c.available, value: `${availability.quantity} = ${availability.steps}` },
+            { label: c.remainder, value: availability.remainder ?? m.cell.remainderNone },
+          );
+        }
+        if (row.safetyBuffer !== null && row.safetyBuffer > 0n) {
+          facts.push({
+            label: m.phone.buffer,
+            value: quantityText(row.safetyBuffer, row.unit),
+          });
+        }
+      } else {
+        facts.push({ label: c.available, value: kindLabel(row) });
+      }
+      if (group.total && group.rows.length > 1) {
+        facts.push({
+          label: m.total.label,
+          value: quantityText(group.total.available, group.total.unit),
+        });
+      }
+      return {
+        id: row.variantId,
+        title: name,
+        ...(availability && managed && { value: availability.quantity }),
+        subtitle: managed ? row.sku : `${row.sku} · ${kindLabel(row)}`,
+        badge: (
+          <Badge variant={badgeVariant(state.tone)} dot className="whitespace-nowrap">
+            {state.label}
+          </Badge>
+        ),
+        facts,
+        keepOpen: true,
+        actions: (
+          <>
+            <Link
+              href={`/admin/produse/${row.productId}`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              {m.phone.product}
+            </Link>
+            {thresholdData && threshold && (
+              <SetThresholdButton target={thresholdData} max={threshold.max} labelled />
+            )}
+            {canWrite && row.kind === "managed" && (
+              <SafetyBufferButton target={bufferTarget(row, warehouseId, name)} labelled />
+            )}
+            {canWrite && row.kind === "managed" && (
+              <AdjustStockButton
+                target={adjustTarget(row, warehouseId, name)}
+                reasons={reasons}
+                timeZone={timeZone}
+                noteMax={noteMax}
+              />
+            )}
+            {transferData && transfer && (
+              <TransferStockButton
+                target={transferData}
+                destinations={transfer.destinations}
+                noteMax={noteMax}
+                labelled
+              />
+            )}
+            {row.kind === "managed" && (
+              <Link
+                href={historyHref(row.variantId, warehouseCode ?? null)}
+                aria-label={m.actions.historyAria(name)}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                <History aria-hidden="true" className="mr-1 h-4 w-4" />
+                {m.actions.history}
+              </Link>
+            )}
+          </>
+        ),
+        data: { "data-phone-row": row.sku },
+      };
+    }),
   );
+  return (
+    <>
+      <PhoneList label={m.listLabel} items={phoneItems} />
+      <div className="max-md:hidden">
+        <Table stacked aria-label={m.listLabel}>
+          <TableCaption>{m.listLabel}</TableCaption>
+          <THead>
+            <Tr className="h-auto">
+              <Th>{c.product}</Th>
+              <Th priority="detail">{c.unit}</Th>
+              <Th numeric priority="secondary">
+                {c.physical}
+              </Th>
+              <Th numeric priority="tertiary">
+                {c.committed}
+              </Th>
+              <Th numeric priority="tertiary">
+                {c.reserved}
+              </Th>
+              <Th numeric>{c.available}</Th>
+              <Th numeric priority="detail">
+                {c.remainder}
+              </Th>
+              <Th>{c.state}</Th>
+              <Th numeric>{c.actions}</Th>
+            </Tr>
+          </THead>
+          {groups.map((group) => (
+            <TBody key={group.productId} data-product={group.productSlug}>
+              {group.rows.map((row, index) => (
+                <StockRow
+                  key={row.variantId}
+                  row={row}
+                  first={index === 0}
+                  canWrite={canWrite}
+                  reasons={reasons}
+                  warehouseId={warehouseId}
+                  timeZone={timeZone}
+                  noteMax={noteMax}
+                  {...(threshold && { threshold })}
+                  {...(transfer && { transfer })}
+                  warehouseCode={warehouseCode ?? null}
+                  rowAttribute={rowAttribute}
+                />
+              ))}
+              <GroupTotal group={group} />
+            </TBody>
+          ))}
+        </Table>
+      </div>
+    </>
+  );
+}
+
+function adjustTarget(row: StockOverviewRow, warehouseId: string, name: string): AdjustTarget {
+  return {
+    variantId: row.variantId,
+    warehouseId,
+    name,
+    unit: { symbol: row.unit.symbol, decimals: row.unit.decimals },
+    physicalText: row.physical !== null ? quantityText(row.physical, row.unit) : "",
+    asOf: row.physicalAsOf ? row.physicalAsOf.toISOString() : null,
+  };
+}
+
+function bufferTarget(row: StockOverviewRow, warehouseId: string, name: string) {
+  return {
+    variantId: row.variantId,
+    warehouseId,
+    name,
+    unitSymbol: row.unit.symbol,
+    current:
+      row.safetyBuffer !== null && row.safetyBuffer > 0n ? formatQuantity(row.safetyBuffer) : "",
+  };
 }
 
 function StockRow({
@@ -284,29 +432,11 @@ function StockRow({
             <SetThresholdButton target={thresholdData} max={threshold.max} />
           )}
           {canWrite && row.kind === "managed" && (
-            <SafetyBufferButton
-              target={{
-                variantId: row.variantId,
-                warehouseId,
-                name,
-                unitSymbol: row.unit.symbol,
-                current:
-                  row.safetyBuffer !== null && row.safetyBuffer > 0n
-                    ? formatQuantity(row.safetyBuffer)
-                    : "",
-              }}
-            />
+            <SafetyBufferButton target={bufferTarget(row, warehouseId, name)} />
           )}
           {canWrite && row.kind === "managed" && (
             <AdjustStockButton
-              target={{
-                variantId: row.variantId,
-                warehouseId,
-                name,
-                unit: { symbol: row.unit.symbol, decimals: row.unit.decimals },
-                physicalText: row.physical !== null ? quantityText(row.physical, row.unit) : "",
-                asOf: row.physicalAsOf ? row.physicalAsOf.toISOString() : null,
-              }}
+              target={adjustTarget(row, warehouseId, name)}
               reasons={reasons}
               timeZone={timeZone}
               noteMax={noteMax}

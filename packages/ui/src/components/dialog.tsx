@@ -51,8 +51,9 @@ export function Dialog({
       aria-describedby={description ? descriptionId : undefined}
       // `close` se declanșează și la închiderea programatică (open=false); doar închiderea de
       // către utilizator (Escape) trebuie raportată, altfel părintele ar reacționa de două ori.
-      onClose={() => {
-        if (openRef.current) onClose();
+      // React urcă `close` și de la un dialog deschis din interior: doar închiderea acestui element contează
+      onClose={(event) => {
+        if (event.target === ref.current && openRef.current) onClose();
       }}
       onClick={(event) => {
         // click pe fundal (elementul <dialog> în sine, nu panoul)

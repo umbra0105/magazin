@@ -26,18 +26,26 @@ function errorText(result: ProductActionFailure): string {
 }
 
 /** Butonul «Tampon» al unei variante gestionate și dialogul lui. Apare doar cu `inventory.write`. */
-export function SafetyBufferButton({ target }: { target: SafetyBufferTarget }) {
+export function SafetyBufferButton({
+  target,
+  labelled = false,
+}: {
+  target: SafetyBufferTarget;
+  /** Cu text lângă pictogramă (foaia de pe telefon) */
+  labelled?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button
         variant="outline"
-        size="icon"
+        size={labelled ? "sm" : "icon"}
         aria-label={m.buffer.aria(target.name)}
         title={m.buffer.button}
         onClick={() => setOpen(true)}
       >
         <ShieldCheck aria-hidden="true" className="h-4 w-4" />
+        {labelled && <span className="ml-1">{m.buffer.button}</span>}
       </Button>
       {open && <SafetyBufferForm target={target} onClose={() => setOpen(false)} />}
     </>

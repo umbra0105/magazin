@@ -13,6 +13,7 @@ import {
   type DropZone,
 } from "@/lib/category-dnd";
 import { getMessages } from "@/messages";
+import { PhoneList } from "@/components/admin/phone/phone-kit";
 import { CategoryFormDialog } from "./category-form-dialog";
 import type { CategoryCapabilities, CategoryRow } from "./category-types";
 
@@ -187,140 +188,227 @@ export function CategoryManager({ rows, capabilities, maxDepth, thumbs, editId }
           })}
         />
       ) : (
-        <ul aria-label={m.treeLabel} className="flex flex-col gap-1" data-category-tree>
-          {rows.map((row) => {
-            const isOver = over?.id === row.id;
-            return (
-              <li
-                key={row.id}
-                data-category-row={row.id}
-                data-category-name={row.name}
-                draggable={structure}
-                onDragStart={(e) => {
-                  e.dataTransfer.setData("text/plain", row.id);
-                  e.dataTransfer.effectAllowed = "move";
-                  setDragging(row.id);
-                }}
-                onDragEnd={() => {
-                  setDragging(null);
-                  setOver(null);
-                }}
-                onDragOver={(e) => {
-                  if (!structure || !dragging) return;
-                  e.preventDefault();
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  setOver({ id: row.id, zone: zoneFromOffset(e.clientY - rect.top, rect.height) });
-                }}
-                onDragLeave={() => setOver((current) => (current?.id === row.id ? null : current))}
-                onDrop={(e) => onDrop(e, row)}
-                style={{ marginInlineStart: `${row.depth * 1.5}rem` }}
-                // zona țintă se citește din atribut (stilul și testele nu depind de numele claselor)
-                data-drop-target={isOver ? over?.zone : undefined}
-                className={cn(
-                  "flex flex-wrap items-center gap-2 rounded-lg border border-line-subtle bg-surface-page p-2",
-                  dragging === row.id && "opacity-50",
-                  "data-[drop-target=inside]:border-brand data-[drop-target=inside]:bg-brand/10",
-                  "data-[drop-target=before]:border-t-4 data-[drop-target=before]:border-t-brand",
-                  "data-[drop-target=after]:border-b-4 data-[drop-target=after]:border-b-brand",
-                )}
-              >
-                {structure && (
-                  <GripVertical
-                    aria-hidden="true"
-                    className="size-4 shrink-0 cursor-grab text-ink-secondary"
-                  />
-                )}
-                <div className="flex min-w-48 flex-1 flex-col">
-                  <span className="truncate font-medium">{row.name}</span>
-                  {/[>|]/.test(row.name) && (
-                    <span
-                      role="note"
-                      data-category-name-warning
-                      className="text-label text-tone-problem-fg"
-                    >
-                      {m.nameCharsWarning}
-                    </span>
-                  )}
-                  <span
-                    data-cell-text
-                    title={`/${row.path}`}
-                    className="block truncate text-label text-ink-secondary"
-                  >
-                    /{row.path} · {m.products(row.productCount)} · {m.level(row.depth)}
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-1">
-                  {structure && (
-                    <>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={m.actions.up(row.name)}
-                        title={m.actions.up(row.name)}
-                        disabled={pending || stepTarget(row, "up") === null}
-                        onClick={() => {
-                          const t = stepTarget(row, "up");
-                          if (t) runMove(row, t);
-                        }}
-                      >
-                        <ArrowUp aria-hidden="true" className="size-4" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={m.actions.down(row.name)}
-                        title={m.actions.down(row.name)}
-                        disabled={pending || stepTarget(row, "down") === null}
-                        onClick={() => {
-                          const t = stepTarget(row, "down");
-                          if (t) runMove(row, t);
-                        }}
-                      >
-                        <ArrowDown aria-hidden="true" className="size-4" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={m.actions.moveTo(row.name)}
-                        title={m.actions.moveToLabel}
-                        onClick={() => setMoveTarget(row)}
-                      >
-                        <MoveRight aria-hidden="true" className="size-4" />
-                      </Button>
-                    </>
-                  )}
-                  {canEditAnything && (
+        <>
+          <PhoneList
+            label={m.treeLabel}
+            items={rows.map((row) => ({
+              id: row.id,
+              title: row.name,
+              value: m.products(row.productCount),
+              subtitle: `/${row.path} · ${m.level(row.depth)}`,
+              ...(row.depth > 0 && {
+                leading: <span aria-hidden="true" style={{ width: `${row.depth}rem` }} />,
+              }),
+              facts: [
+                { label: m.phone.address, value: `/${row.path}` },
+                { label: m.phone.level, value: m.level(row.depth) },
+                { label: m.phone.products, value: m.products(row.productCount) },
+                ...(/[>|]/.test(row.name)
+                  ? [{ label: m.phone.warning, value: m.nameCharsWarning }]
+                  : []),
+              ],
+              ...(canEditAnything && {
+                actions: (
+                  <>
                     <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
+                      variant="outline"
                       aria-label={m.actions.edit(row.name)}
-                      title={m.actions.editLabel}
                       onClick={() => setFormTarget(row)}
                     >
-                      <Pencil aria-hidden="true" className="size-4" />
+                      {m.actions.editLabel}
                     </Button>
+                    {structure && (
+                      <>
+                        <Button
+                          variant="outline"
+                          aria-label={m.actions.up(row.name)}
+                          disabled={pending || stepTarget(row, "up") === null}
+                          onClick={() => {
+                            const t = stepTarget(row, "up");
+                            if (t) runMove(row, t);
+                          }}
+                        >
+                          <ArrowUp aria-hidden="true" className="size-4" />
+                          {m.phone.up}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          aria-label={m.actions.down(row.name)}
+                          disabled={pending || stepTarget(row, "down") === null}
+                          onClick={() => {
+                            const t = stepTarget(row, "down");
+                            if (t) runMove(row, t);
+                          }}
+                        >
+                          <ArrowDown aria-hidden="true" className="size-4" />
+                          {m.phone.down}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          aria-label={m.actions.moveTo(row.name)}
+                          onClick={() => setMoveTarget(row)}
+                        >
+                          {m.actions.moveToLabel}
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          aria-label={m.actions.delete(row.name)}
+                          onClick={() => setDeleteTarget(row)}
+                        >
+                          {m.actions.deleteLabel}
+                        </Button>
+                      </>
+                    )}
+                  </>
+                ),
+              }),
+              data: { "data-phone-row": row.id },
+            }))}
+          />
+          <ul
+            aria-label={m.treeLabel}
+            className="flex flex-col gap-1 max-md:hidden"
+            data-category-tree
+          >
+            {rows.map((row) => {
+              const isOver = over?.id === row.id;
+              return (
+                <li
+                  key={row.id}
+                  data-category-row={row.id}
+                  data-category-name={row.name}
+                  draggable={structure}
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData("text/plain", row.id);
+                    e.dataTransfer.effectAllowed = "move";
+                    setDragging(row.id);
+                  }}
+                  onDragEnd={() => {
+                    setDragging(null);
+                    setOver(null);
+                  }}
+                  onDragOver={(e) => {
+                    if (!structure || !dragging) return;
+                    e.preventDefault();
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    setOver({
+                      id: row.id,
+                      zone: zoneFromOffset(e.clientY - rect.top, rect.height),
+                    });
+                  }}
+                  onDragLeave={() =>
+                    setOver((current) => (current?.id === row.id ? null : current))
+                  }
+                  onDrop={(e) => onDrop(e, row)}
+                  style={{ marginInlineStart: `${row.depth * 1.5}rem` }}
+                  // zona țintă se citește din atribut (stilul și testele nu depind de numele claselor)
+                  data-drop-target={isOver ? over?.zone : undefined}
+                  className={cn(
+                    "flex flex-wrap items-center gap-2 rounded-lg border border-line-subtle bg-surface-page p-2",
+                    dragging === row.id && "opacity-50",
+                    "data-[drop-target=inside]:border-brand data-[drop-target=inside]:bg-brand/10",
+                    "data-[drop-target=before]:border-t-4 data-[drop-target=before]:border-t-brand",
+                    "data-[drop-target=after]:border-b-4 data-[drop-target=after]:border-b-brand",
                   )}
+                >
                   {structure && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={m.actions.delete(row.name)}
-                      title={m.actions.deleteLabel}
-                      onClick={() => setDeleteTarget(row)}
-                    >
-                      <Trash2 aria-hidden="true" className="size-4" />
-                    </Button>
+                    <GripVertical
+                      aria-hidden="true"
+                      className="size-4 shrink-0 cursor-grab text-ink-secondary"
+                    />
                   )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  <div className="flex min-w-48 flex-1 flex-col">
+                    <span className="truncate font-medium">{row.name}</span>
+                    {/[>|]/.test(row.name) && (
+                      <span
+                        role="note"
+                        data-category-name-warning
+                        className="text-label text-tone-problem-fg"
+                      >
+                        {m.nameCharsWarning}
+                      </span>
+                    )}
+                    <span
+                      data-cell-text
+                      title={`/${row.path}`}
+                      className="block truncate text-label text-ink-secondary"
+                    >
+                      /{row.path} · {m.products(row.productCount)} · {m.level(row.depth)}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {structure && (
+                      <>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={m.actions.up(row.name)}
+                          title={m.actions.up(row.name)}
+                          disabled={pending || stepTarget(row, "up") === null}
+                          onClick={() => {
+                            const t = stepTarget(row, "up");
+                            if (t) runMove(row, t);
+                          }}
+                        >
+                          <ArrowUp aria-hidden="true" className="size-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={m.actions.down(row.name)}
+                          title={m.actions.down(row.name)}
+                          disabled={pending || stepTarget(row, "down") === null}
+                          onClick={() => {
+                            const t = stepTarget(row, "down");
+                            if (t) runMove(row, t);
+                          }}
+                        >
+                          <ArrowDown aria-hidden="true" className="size-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={m.actions.moveTo(row.name)}
+                          title={m.actions.moveToLabel}
+                          onClick={() => setMoveTarget(row)}
+                        >
+                          <MoveRight aria-hidden="true" className="size-4" />
+                        </Button>
+                      </>
+                    )}
+                    {canEditAnything && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={m.actions.edit(row.name)}
+                        title={m.actions.editLabel}
+                        onClick={() => setFormTarget(row)}
+                      >
+                        <Pencil aria-hidden="true" className="size-4" />
+                      </Button>
+                    )}
+                    {structure && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={m.actions.delete(row.name)}
+                        title={m.actions.deleteLabel}
+                        onClick={() => setDeleteTarget(row)}
+                      >
+                        <Trash2 aria-hidden="true" className="size-4" />
+                      </Button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
 
       {structure && dragging && (

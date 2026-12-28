@@ -3,7 +3,15 @@
 import { Ellipsis, Plus } from "lucide-react";
 import Link from "next/link";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { BottomSheet, Button, buttonVariants, cn, CompactList, CompactRow } from "@ecom/ui";
+import {
+  BottomSheet,
+  Button,
+  buttonVariants,
+  cn,
+  CompactList,
+  CompactRow,
+  useIsPhone,
+} from "@ecom/ui";
 import { getMessages } from "@/messages";
 
 const t = getMessages().admin.phone;
@@ -124,6 +132,10 @@ export interface PhoneItem {
   facts?: readonly { label: string; value: ReactNode }[];
   sheet?: ReactNode;
   actions?: ReactNode;
+  /** Acțiunile își deschid dialogul din foaie (îl dețin ele): foaia rămâne montată la atingere. */
+  keepOpen?: boolean;
+  /** Foaia a fost închisă (renunțarea la o ciornă ținută de listă). */
+  onDismiss?: () => void;
   /** Atribute `data-*` pentru teste. */
   data?: Record<`data-${string}`, string>;
 }
@@ -152,15 +164,16 @@ export function PhoneList({
   className?: string;
 }) {
   const selecting = usePhoneSelecting() && selection !== undefined;
+  const phone = useIsPhone();
   const [openId, setOpenId] = useState<string | null>(null);
   const open = items.find((item) => item.id === openId) ?? null;
   const hasSheet = (item: PhoneItem) => Boolean(item.facts || item.sheet || item.actions);
 
   const key = items.map((item) => item.id).join(",");
-  // altă pagină de listă sau ieșirea din selecție golește bifele
+  // pe telefon, altă pagină de listă sau ieșirea din selecție golește bifele (tabelul de pe calculator își ține singur selecția)
   useEffect(() => {
-    if (!selecting) selection?.onSetAll([]);
-  }, [key, selecting]);
+    if (phone && !selecting) selection?.onSetAll([]);
+  }, [key, selecting, phone]);
 
   return (
     <div className={cn("md:hidden", className)}>
@@ -225,12 +238,23 @@ export function PhoneList({
 
       <BottomSheet
         open={open !== null}
-        onClose={() => setOpenId(null)}
+        onClose={() => {
+          open?.onDismiss?.();
+          setOpenId(null);
+        }}
         title={open?.sheetTitle ?? (typeof open?.title === "string" ? open.title : t.details)}
         closeLabel={t.close}
         footer={
           open && (open.actions || open.href) ? (
-            <div className="flex w-full flex-wrap gap-2 [&>*]:min-h-11 [&>*]:grow [&>*]:basis-2/5">
+            <div
+              className="flex w-full flex-wrap gap-2 [&>*]:min-h-11 [&>*]:grow [&>*]:basis-2/5"
+              // acțiunea pornită își deschide dialogul ei (sau duce la alt ecran): foaia se închide
+              onClick={(event) => {
+                const closers = open.keepOpen ? "a" : "a, button";
+                const hit = (event.target as HTMLElement).closest(closers);
+                if (hit && !hit.closest("dialog dialog")) setOpenId(null);
+              }}
+            >
               {open.href && (
                 <Link href={open.href} className={buttonVariants({ variant: "outline" })}>
                   {t.open}

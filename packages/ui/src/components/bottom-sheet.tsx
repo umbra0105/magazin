@@ -45,8 +45,9 @@ export function BottomSheet({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      onClose={() => {
-        if (openRef.current) onClose();
+      // React urcă `close` și de la un dialog deschis din foaie: doar închiderea foii contează
+      onClose={(event) => {
+        if (event.target === ref.current && openRef.current) onClose();
       }}
       onClick={(event) => {
         if (event.target === ref.current) onClose();

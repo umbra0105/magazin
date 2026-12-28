@@ -3,10 +3,12 @@ import Link from "next/link";
 import { can } from "@ecom/core";
 import { Button, Input, Label, Select } from "@ecom/ui";
 import { CustomerTable } from "@/components/admin/customers/customer-table";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { PhoneHeaderActions, PhoneSelectionProvider } from "@/components/admin/phone/phone-kit";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { getCustomerGroupService } from "@/lib/customers";
-import { formatDateTime } from "@/lib/format-date";
+import { formatDate, formatDateTime } from "@/lib/format-date";
 import { getSettings } from "@/lib/services";
 import { getMessages } from "@/messages";
 
@@ -58,86 +60,94 @@ export default async function CustomersPage({
   const hasNext = list.page * list.pageSize < list.total;
 
   return (
-    <div className="flex max-w-6xl flex-col gap-6">
-      <PageHeader
-        title={m.title}
-        count={list.total}
-        description={m.description}
-        notes={canWrite ? [] : [m.readOnly]}
-      />
-      <form
-        method="get"
-        noValidate
-        className="flex flex-wrap items-end gap-3"
-        data-customer-filters
-      >
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="customer-q">{m.searchLabel}</Label>
-          <Input
-            id="customer-q"
-            name="q"
-            defaultValue={search}
-            maxLength={80}
-            className="min-w-64"
-            aria-describedby="customer-q-help"
-          />
-          <p id="customer-q-help" className="text-label text-ink-secondary">
-            {m.searchHelp}
-          </p>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="customer-group">{m.groupFilter}</Label>
-          <Select id="customer-group" name="grup" defaultValue={groupId}>
-            <option value="">{m.allGroups}</option>
-            {groups.map((group) => (
-              <option key={group.id} value={group.id}>
-                {group.name}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <Button type="submit" variant="outline">
-          {m.filter}
-        </Button>
-      </form>
-
-      {list.rows.length === 0 ? (
-        <p className="text-body text-ink-secondary" data-customers-empty>
-          {m.empty}
-        </p>
-      ) : (
-        <CustomerTable
-          rows={list.rows.map((row) => ({
-            id: row.id,
-            name: row.name,
-            email: row.email,
-            emailVerified: row.emailVerified,
-            joinedText: formatDateTime(row.createdAt, regional.locale, regional.timezone),
-            groupId: row.groupId,
-          }))}
-          groups={groups.map((group) => ({
-            id: group.id,
-            name: group.name,
-            tone: TONES.find((tone) => tone === group.tone) ?? "neutral",
-            isSystem: group.isSystem,
-            isActive: group.isActive,
-          }))}
-          canWrite={canWrite}
+    <PhoneSelectionProvider>
+      <div className="flex max-w-6xl flex-col gap-6 max-md:gap-3">
+        <PageHeader
+          title={m.title}
+          count={list.total}
+          description={m.description}
+          notes={canWrite ? [] : [m.readOnly]}
+          phoneActions={<PhoneHeaderActions canSelect={canWrite && list.rows.length > 0} />}
         />
-      )}
-      <nav className="flex gap-4 text-body" aria-label={m.title}>
-        {list.page > 1 ? (
-          <Link href={link(list.page - 1)} rel="prev">
-            ‹ {m.pagination.previous}
-          </Link>
-        ) : null}
-        <span className="text-ink-secondary">{m.pagination.page(list.page)}</span>
-        {hasNext ? (
-          <Link href={link(list.page + 1)} rel="next">
-            {m.pagination.next} ›
-          </Link>
-        ) : null}
-      </nav>
-    </div>
+        <form method="get" noValidate data-customer-filters>
+          <FilterBar
+            count={groupId ? 1 : 0}
+            search={
+              <>
+                <Label htmlFor="customer-q">{m.searchLabel}</Label>
+                <Input
+                  id="customer-q"
+                  name="q"
+                  enterKeyHint="search"
+                  defaultValue={search}
+                  maxLength={80}
+                  placeholder={m.searchHelp}
+                  aria-describedby="customer-q-help"
+                />
+                <p id="customer-q-help" className="text-label text-ink-secondary max-md:sr-only">
+                  {m.searchHelp}
+                </p>
+              </>
+            }
+            submit={
+              <Button type="submit" variant="outline">
+                {m.filter}
+              </Button>
+            }
+          >
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="customer-group">{m.groupFilter}</Label>
+              <Select id="customer-group" name="grup" defaultValue={groupId}>
+                <option value="">{m.allGroups}</option>
+                {groups.map((group) => (
+                  <option key={group.id} value={group.id}>
+                    {group.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </FilterBar>
+        </form>
+
+        {list.rows.length === 0 ? (
+          <p className="text-body text-ink-secondary" data-customers-empty>
+            {m.empty}
+          </p>
+        ) : (
+          <CustomerTable
+            rows={list.rows.map((row) => ({
+              id: row.id,
+              name: row.name,
+              email: row.email,
+              emailVerified: row.emailVerified,
+              joinedText: formatDateTime(row.createdAt, regional.locale, regional.timezone),
+              joinedDate: formatDate(row.createdAt, regional.locale, regional.timezone),
+              groupId: row.groupId,
+            }))}
+            groups={groups.map((group) => ({
+              id: group.id,
+              name: group.name,
+              tone: TONES.find((tone) => tone === group.tone) ?? "neutral",
+              isSystem: group.isSystem,
+              isActive: group.isActive,
+            }))}
+            canWrite={canWrite}
+          />
+        )}
+        <nav className="flex gap-4 text-body" aria-label={m.title}>
+          {list.page > 1 ? (
+            <Link href={link(list.page - 1)} rel="prev">
+              ‹ {m.pagination.previous}
+            </Link>
+          ) : null}
+          <span className="text-ink-secondary">{m.pagination.page(list.page)}</span>
+          {hasNext ? (
+            <Link href={link(list.page + 1)} rel="next">
+              {m.pagination.next} ›
+            </Link>
+          ) : null}
+        </nav>
+      </div>
+    </PhoneSelectionProvider>
   );
 }

@@ -7,6 +7,13 @@ export function formatDateTime(date: Date | string, locale: string, timeZone: st
   }).format(typeof date === "string" ? new Date(date) : date);
 }
 
+/** Doar data, în fusul și limba magazinului. */
+export function formatDate(date: Date | string, locale: string, timeZone: string): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone }).format(
+    typeof date === "string" ? new Date(date) : date,
+  );
+}
+
 /**
  * Data scurtă din rândurile compacte de pe telefon: «azi 09:42», «ieri 21:16», «26 dec. 19:03» (din alt an, și anul), în fusul
  * magazinului. `now` se dă din afară, ca rezultatul să nu depindă de ceasul browserului.

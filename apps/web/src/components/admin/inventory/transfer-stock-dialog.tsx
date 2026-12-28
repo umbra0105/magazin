@@ -32,10 +32,13 @@ export function TransferStockButton({
   destinations,
   noteMax,
   refreshOnClose = false,
+  labelled = false,
 }: {
   target: TransferTargetData;
   destinations: readonly TransferDestination[];
   noteMax: number;
+  /** Cu text lângă pictogramă (foaia de pe telefon) */
+  labelled?: boolean;
   /** Reîmprospătează lista abia la închiderea dialogului (vederea «Stoc mic»: rândul poate ieși din listă) */
   refreshOnClose?: boolean;
 }) {
@@ -44,12 +47,13 @@ export function TransferStockButton({
     <>
       <Button
         variant="outline"
-        size="icon"
+        size={labelled ? "sm" : "icon"}
         aria-label={m.transfer.openAria(target.name)}
         title={m.transfer.open}
         onClick={() => setOpen(true)}
       >
         <ArrowRightLeft aria-hidden="true" className="h-4 w-4" />
+        {labelled && <span className="ml-1">{m.transfer.open}</span>}
       </Button>
       {open && (
         <TransferForm

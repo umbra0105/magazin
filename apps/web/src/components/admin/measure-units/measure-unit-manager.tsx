@@ -23,6 +23,7 @@ import {
   createMeasureUnit,
   updateMeasureUnit,
 } from "@/app/(admin)/admin/produse/unitati-de-masura/actions";
+import { PhoneList } from "@/components/admin/phone/phone-kit";
 import type { ProductActionFailure } from "@/lib/product-action-support";
 import { getMessages } from "@/messages";
 
@@ -112,109 +113,172 @@ export function MeasureUnitManager({
           })}
         />
       ) : (
-        <Table stacked aria-label={m.listLabel}>
-          <THead>
-            <Tr>
-              <Th>{m.columns.name}</Th>
-              <Th priority="secondary">{m.columns.code}</Th>
-              <Th>{m.columns.symbol}</Th>
-              <Th priority="secondary">{m.columns.decimals}</Th>
-              <Th priority="tertiary">{m.columns.smartbill}</Th>
-              <Th priority="detail">{m.columns.usage}</Th>
-              <Th>{m.columns.status}</Th>
-              {canWrite && <Th numeric>{m.columns.actions}</Th>}
-            </Tr>
-          </THead>
-          <TBody>
-            {rows.map((row) => (
-              <Tr
-                key={row.id}
-                data-unit-row={row.code}
-                data-active={row.isActive ? "true" : "false"}
-              >
-                <RowHeader
-                  className={
-                    canWrite
-                      ? "font-medium group-data-[stacked]/table:@max-2xl/table:pr-24"
-                      : "font-medium"
-                  }
-                >
-                  {row.name}
-                </RowHeader>
-                <Td
-                  priority="secondary"
-                  className="whitespace-nowrap text-ink-secondary"
-                  data-cell="code"
-                >
-                  <span data-cell-text title={row.code} className="block max-w-44 truncate">
-                    {row.code}
-                  </span>
-                </Td>
-                <Td className="whitespace-nowrap" data-cell="symbol">
-                  {row.symbol}
-                </Td>
-                <Td priority="secondary" className="whitespace-nowrap" data-cell="decimals">
-                  {m.decimalsValue(row.decimals)}
-                </Td>
-                <Td priority="tertiary" className="whitespace-nowrap" data-cell="smartbill">
-                  <span
-                    data-cell-text
-                    title={row.smartbillName ?? undefined}
-                    className="block max-w-44 truncate"
-                  >
-                    {row.smartbillName ?? m.noSmartbill}
-                  </span>
-                </Td>
-                <Td priority="detail" className="whitespace-nowrap" data-cell="usage">
-                  {m.usage(row.productCount, row.variantCount)}
-                </Td>
-                <Td data-cell="status">
-                  <span className="inline-flex flex-wrap gap-1">
-                    <Badge variant={row.isActive ? "success" : "neutral"} dot data-status-pill>
-                      {row.isActive ? m.status.active : m.status.inactive}
-                    </Badge>
-                    {row.code === DEFAULT_UNIT_CODE && (
-                      <Badge variant="info" data-status-pill>
-                        {m.status.default}
-                      </Badge>
-                    )}
-                  </span>
-                </Td>
-                {canWrite && (
-                  <Td stack="corner" data-cell="actions">
-                    <div className="flex justify-end gap-1 group-data-[stacked]/table:@max-2xl/table:justify-start">
+        <>
+          <PhoneList
+            label={m.listLabel}
+            items={rows.map((row) => ({
+              id: row.id,
+              title: row.name,
+              value: row.symbol,
+              subtitle: [row.code, m.decimalsValue(row.decimals)].join(" · "),
+              ...(!row.isActive && {
+                badge: (
+                  <Badge variant="neutral" dot>
+                    {m.status.inactive}
+                  </Badge>
+                ),
+              }),
+              facts: [
+                { label: m.columns.code, value: row.code },
+                { label: m.columns.decimals, value: m.decimalsValue(row.decimals) },
+                { label: m.columns.smartbill, value: row.smartbillName ?? m.noSmartbill },
+                { label: m.columns.usage, value: m.usage(row.productCount, row.variantCount) },
+                {
+                  label: m.columns.status,
+                  value: row.isActive ? m.status.active : m.status.inactive,
+                },
+                ...(row.code === DEFAULT_UNIT_CODE
+                  ? [{ label: m.status.default, value: m.defaultNote }]
+                  : []),
+              ],
+              ...(canWrite && {
+                actions: (
+                  <>
+                    <Button
+                      variant="outline"
+                      aria-label={m.actions.edit(row.name)}
+                      onClick={() => setTarget(row)}
+                    >
+                      {m.actions.editLabel}
+                    </Button>
+                    {row.code !== DEFAULT_UNIT_CODE && (
                       <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={m.actions.edit(row.name)}
-                        title={m.actions.editLabel}
-                        onClick={() => setTarget(row)}
+                        variant="outline"
+                        disabled={pending}
+                        aria-label={
+                          row.isActive
+                            ? m.actions.deactivate(row.name)
+                            : m.actions.activate(row.name)
+                        }
+                        onClick={() => toggle(row)}
                       >
-                        <Pencil aria-hidden="true" className="size-4" />
+                        {row.isActive ? m.actions.deactivateLabel : m.actions.activateLabel}
                       </Button>
-                      {row.code !== DEFAULT_UNIT_CODE && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          disabled={pending}
-                          aria-label={
-                            row.isActive
-                              ? m.actions.deactivate(row.name)
-                              : m.actions.activate(row.name)
-                          }
-                          title={row.isActive ? m.actions.deactivateLabel : m.actions.activateLabel}
-                          onClick={() => toggle(row)}
-                        >
-                          <Power aria-hidden="true" className="size-4" />
-                        </Button>
-                      )}
-                    </div>
-                  </Td>
-                )}
-              </Tr>
-            ))}
-          </TBody>
-        </Table>
+                    )}
+                  </>
+                ),
+              }),
+              data: { "data-phone-row": row.code },
+            }))}
+          />
+          <div className="max-md:hidden">
+            <Table stacked aria-label={m.listLabel}>
+              <THead>
+                <Tr>
+                  <Th>{m.columns.name}</Th>
+                  <Th priority="secondary">{m.columns.code}</Th>
+                  <Th>{m.columns.symbol}</Th>
+                  <Th priority="secondary">{m.columns.decimals}</Th>
+                  <Th priority="tertiary">{m.columns.smartbill}</Th>
+                  <Th priority="detail">{m.columns.usage}</Th>
+                  <Th>{m.columns.status}</Th>
+                  {canWrite && <Th numeric>{m.columns.actions}</Th>}
+                </Tr>
+              </THead>
+              <TBody>
+                {rows.map((row) => (
+                  <Tr
+                    key={row.id}
+                    data-unit-row={row.code}
+                    data-active={row.isActive ? "true" : "false"}
+                  >
+                    <RowHeader
+                      className={
+                        canWrite
+                          ? "font-medium group-data-[stacked]/table:@max-2xl/table:pr-24"
+                          : "font-medium"
+                      }
+                    >
+                      {row.name}
+                    </RowHeader>
+                    <Td
+                      priority="secondary"
+                      className="whitespace-nowrap text-ink-secondary"
+                      data-cell="code"
+                    >
+                      <span data-cell-text title={row.code} className="block max-w-44 truncate">
+                        {row.code}
+                      </span>
+                    </Td>
+                    <Td className="whitespace-nowrap" data-cell="symbol">
+                      {row.symbol}
+                    </Td>
+                    <Td priority="secondary" className="whitespace-nowrap" data-cell="decimals">
+                      {m.decimalsValue(row.decimals)}
+                    </Td>
+                    <Td priority="tertiary" className="whitespace-nowrap" data-cell="smartbill">
+                      <span
+                        data-cell-text
+                        title={row.smartbillName ?? undefined}
+                        className="block max-w-44 truncate"
+                      >
+                        {row.smartbillName ?? m.noSmartbill}
+                      </span>
+                    </Td>
+                    <Td priority="detail" className="whitespace-nowrap" data-cell="usage">
+                      {m.usage(row.productCount, row.variantCount)}
+                    </Td>
+                    <Td data-cell="status">
+                      <span className="inline-flex flex-wrap gap-1">
+                        <Badge variant={row.isActive ? "success" : "neutral"} dot data-status-pill>
+                          {row.isActive ? m.status.active : m.status.inactive}
+                        </Badge>
+                        {row.code === DEFAULT_UNIT_CODE && (
+                          <Badge variant="info" data-status-pill>
+                            {m.status.default}
+                          </Badge>
+                        )}
+                      </span>
+                    </Td>
+                    {canWrite && (
+                      <Td stack="corner" data-cell="actions">
+                        <div className="flex justify-end gap-1 group-data-[stacked]/table:@max-2xl/table:justify-start">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={m.actions.edit(row.name)}
+                            title={m.actions.editLabel}
+                            onClick={() => setTarget(row)}
+                          >
+                            <Pencil aria-hidden="true" className="size-4" />
+                          </Button>
+                          {row.code !== DEFAULT_UNIT_CODE && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={pending}
+                              aria-label={
+                                row.isActive
+                                  ? m.actions.deactivate(row.name)
+                                  : m.actions.activate(row.name)
+                              }
+                              title={
+                                row.isActive ? m.actions.deactivateLabel : m.actions.activateLabel
+                              }
+                              onClick={() => toggle(row)}
+                            >
+                              <Power aria-hidden="true" className="size-4" />
+                            </Button>
+                          )}
+                        </div>
+                      </Td>
+                    )}
+                  </Tr>
+                ))}
+              </TBody>
+            </Table>
+          </div>
+        </>
       )}
 
       <UnitFormDialog

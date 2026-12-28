@@ -23,6 +23,7 @@ import {
   deleteBrand,
   updateBrand,
 } from "@/app/(admin)/admin/produse/branduri/actions";
+import { PhoneList } from "@/components/admin/phone/phone-kit";
 import { getMediaStatuses } from "@/app/(admin)/admin/media/actions";
 import { MediaPicker } from "@/components/admin/media/media-picker";
 import { parseLeadTimeInput, type StockTexts } from "@/components/admin/products/stock-form";
@@ -137,79 +138,126 @@ export function BrandManager({ rows, capabilities, thumbs, editId }: Props) {
           })}
         />
       ) : (
-        <Table stacked aria-label={m.listLabel}>
-          <THead>
-            <Tr>
-              <Th>{m.columns.name}</Th>
-              <Th priority="secondary">{m.columns.slug}</Th>
-              <Th numeric>{m.columns.products}</Th>
-              <Th priority="tertiary">{m.columns.leadTime}</Th>
-              {canEdit && <Th numeric>{m.columns.actions}</Th>}
-            </Tr>
-          </THead>
-          <TBody>
-            {rows.map((row) => (
-              <Tr key={row.id} data-brand-row={row.id}>
-                <RowHeader
-                  className={
-                    canEdit
-                      ? "font-medium group-data-[stacked]/table:@max-2xl/table:pr-24"
-                      : "font-medium"
-                  }
-                >
-                  {row.name}
-                </RowHeader>
-                <Td
-                  priority="secondary"
-                  className="whitespace-nowrap text-ink-secondary"
-                  data-cell="slug"
-                >
-                  <span data-cell-text title={row.slug} className="block max-w-44 truncate">
-                    {row.slug}
-                  </span>
-                </Td>
-                <Td numeric className="whitespace-nowrap" data-cell="products">
-                  {m.products(row.productCount)}
-                </Td>
-                <Td
-                  priority="tertiary"
-                  className="whitespace-nowrap text-ink-secondary"
-                  data-cell="lead-time"
-                >
-                  {row.defaultLeadTimeDays === null
-                    ? m.leadTimeCell.none
-                    : daysText(row.defaultLeadTimeDays)}
-                </Td>
-                {canEdit && (
-                  <Td stack="corner" data-cell="actions">
-                    <div className="flex justify-end gap-1 group-data-[stacked]/table:@max-2xl/table:justify-start">
+        <>
+          <PhoneList
+            label={m.listLabel}
+            items={rows.map((row) => ({
+              id: row.id,
+              title: row.name,
+              value: m.products(row.productCount),
+              subtitle: row.slug,
+              facts: [
+                { label: m.columns.slug, value: row.slug },
+                { label: m.columns.products, value: m.products(row.productCount) },
+                {
+                  label: m.columns.leadTime,
+                  value:
+                    row.defaultLeadTimeDays === null
+                      ? m.leadTimeCell.none
+                      : daysText(row.defaultLeadTimeDays),
+                },
+              ],
+              ...(canEdit && {
+                actions: (
+                  <>
+                    <Button
+                      variant="outline"
+                      aria-label={m.actions.edit(row.name)}
+                      onClick={() => setTarget(row)}
+                    >
+                      {m.actions.editLabel}
+                    </Button>
+                    {capabilities.structure && (
                       <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={m.actions.edit(row.name)}
-                        title={m.actions.editLabel}
-                        onClick={() => setTarget(row)}
+                        variant="destructive"
+                        aria-label={m.actions.delete(row.name)}
+                        onClick={() => setDeleteTarget(row)}
                       >
-                        <Pencil aria-hidden="true" className="size-4" />
+                        {m.actions.deleteLabel}
                       </Button>
-                      {capabilities.structure && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={m.actions.delete(row.name)}
-                          title={m.actions.deleteLabel}
-                          onClick={() => setDeleteTarget(row)}
-                        >
-                          <Trash2 aria-hidden="true" className="size-4" />
-                        </Button>
-                      )}
-                    </div>
-                  </Td>
-                )}
-              </Tr>
-            ))}
-          </TBody>
-        </Table>
+                    )}
+                  </>
+                ),
+              }),
+              data: { "data-phone-row": row.id },
+            }))}
+          />
+          <div className="max-md:hidden">
+            <Table stacked aria-label={m.listLabel}>
+              <THead>
+                <Tr>
+                  <Th>{m.columns.name}</Th>
+                  <Th priority="secondary">{m.columns.slug}</Th>
+                  <Th numeric>{m.columns.products}</Th>
+                  <Th priority="tertiary">{m.columns.leadTime}</Th>
+                  {canEdit && <Th numeric>{m.columns.actions}</Th>}
+                </Tr>
+              </THead>
+              <TBody>
+                {rows.map((row) => (
+                  <Tr key={row.id} data-brand-row={row.id}>
+                    <RowHeader
+                      className={
+                        canEdit
+                          ? "font-medium group-data-[stacked]/table:@max-2xl/table:pr-24"
+                          : "font-medium"
+                      }
+                    >
+                      {row.name}
+                    </RowHeader>
+                    <Td
+                      priority="secondary"
+                      className="whitespace-nowrap text-ink-secondary"
+                      data-cell="slug"
+                    >
+                      <span data-cell-text title={row.slug} className="block max-w-44 truncate">
+                        {row.slug}
+                      </span>
+                    </Td>
+                    <Td numeric className="whitespace-nowrap" data-cell="products">
+                      {m.products(row.productCount)}
+                    </Td>
+                    <Td
+                      priority="tertiary"
+                      className="whitespace-nowrap text-ink-secondary"
+                      data-cell="lead-time"
+                    >
+                      {row.defaultLeadTimeDays === null
+                        ? m.leadTimeCell.none
+                        : daysText(row.defaultLeadTimeDays)}
+                    </Td>
+                    {canEdit && (
+                      <Td stack="corner" data-cell="actions">
+                        <div className="flex justify-end gap-1 group-data-[stacked]/table:@max-2xl/table:justify-start">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={m.actions.edit(row.name)}
+                            title={m.actions.editLabel}
+                            onClick={() => setTarget(row)}
+                          >
+                            <Pencil aria-hidden="true" className="size-4" />
+                          </Button>
+                          {capabilities.structure && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={m.actions.delete(row.name)}
+                              title={m.actions.deleteLabel}
+                              onClick={() => setDeleteTarget(row)}
+                            >
+                              <Trash2 aria-hidden="true" className="size-4" />
+                            </Button>
+                          )}
+                        </div>
+                      </Td>
+                    )}
+                  </Tr>
+                ))}
+              </TBody>
+            </Table>
+          </div>
+        </>
       )}
 
       <BrandFormDialog
