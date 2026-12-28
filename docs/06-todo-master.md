@@ -1007,6 +1007,17 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Probe pe build de producție, actualizare cu `update.sh`, capturi, `VERIFICARI.md`, instrucțiunile pachetului
 - [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
+## Mini-fază `admin-temelie` (modul A, ramura `faza-admin-temelie`; decisă de utilizator la 2026-12-28)
+> Designul nou al adminului, partea 1: culorile și colțurile din magazin, meniul cu 9 intrări, cadrul de calculator și de telefon. Urmează `admin-panou-comenzi` (Panou și tabla de comenzi) și `admin-ecrane` (restul ecranelor).
+
+- [x] `admin-temelie` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [~] Culorile și colțurile adminului derivate din tema magazinului, cu teste (și culori extreme); «Aspect» ajunge în admin
+- [ ] Meniul cu 9 intrări, bara de sus («Caută un ecran», Ctrl K), contoarele; fiecare ecran accesibil
+- [ ] Telefon: bara de sus, bara de jos, titlul, meniul complet; fără derulare laterală
+- [ ] Toate ecranele de administrare și autentificarea trecute în revistă cu capturi, în ambele teme
+- [ ] `docs/17`, `CLAUDE.md`, `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare de la 0.2.0
+- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+
 ## Între Faza 21 și VPS
 
 - [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.
