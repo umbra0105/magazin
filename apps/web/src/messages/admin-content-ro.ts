@@ -577,6 +577,14 @@ export const adminContentRo = {
     chooseImage: "Alege imaginea",
     changeImage: "Schimbă imaginea",
     removeImage: "Scoate imaginea",
+    // a doua fotografie a aceluiași bloc are butoane cu nume proprii, ca să nu se confunde cu prima
+    secondImage: {
+      mobileImage: {
+        choose: "Alege fotografia pentru telefon",
+        change: "Schimbă fotografia pentru telefon",
+      },
+      beforeImage: { choose: "Alege fotografia «înainte»", change: "Schimbă fotografia «înainte»" },
+    },
     imageAlt: "Text alternativ (obligatoriu)",
     imageAltHelp: "Descrie pe scurt ce se vede în imagine.",
     imageMissing: "Imaginea e aleasă (previzualizarea nu e disponibilă încă).",

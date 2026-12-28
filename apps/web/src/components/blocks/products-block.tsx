@@ -33,7 +33,11 @@ export async function ProductsBlock({ data, context }: BlockProps<"products">) {
   const lede = blockText(data.text, context);
   const more = blockButton(data.linkLabel, data.linkHref, context);
   return (
-    <section className="flex flex-col gap-8" data-block="products">
+    <section
+      className="flex flex-col gap-8"
+      // reper doar pentru stilul unei teme: tema de bază rămâne cu HTML-ul ei
+      data-block={context.theme && context.theme !== "default" ? "products" : undefined}
+    >
       {hasImage(data.image, context) ? (
         <div className="overflow-hidden rounded-card bg-media" data-block-media>
           <BlockImage

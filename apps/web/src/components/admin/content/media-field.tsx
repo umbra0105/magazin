@@ -18,6 +18,8 @@ export function MediaField({ id, path, label, value, onChange, errors, env }: Fi
   const media = (value ?? null) as MediaFieldValue | null;
   const [open, setOpen] = useState(false);
   const thumb = media ? env.thumbs[media.mediaId] : undefined;
+  const name = path.split(".").at(-1);
+  const own = name === "mobileImage" || name === "beforeImage" ? m.secondImage[name] : null;
 
   const pick = async (ids: string[]) => {
     setOpen(false);
@@ -64,7 +66,7 @@ export function MediaField({ id, path, label, value, onChange, errors, env }: Fi
             onClick={() => setOpen(true)}
             {...errorProps(errors, path)}
           >
-            {media ? m.changeImage : m.chooseImage}
+            {media ? (own?.change ?? m.changeImage) : (own?.choose ?? m.chooseImage)}
           </Button>
         ) : (
           <span className="text-label text-ink-secondary">{m.noMediaRight}</span>
