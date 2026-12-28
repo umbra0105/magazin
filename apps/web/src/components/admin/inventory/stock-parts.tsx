@@ -19,6 +19,7 @@ import { activeStockFilters } from "@/lib/stock-filters";
 import { stockHealthView } from "@/lib/stock-health";
 import { LOW_STOCK_FILTER, stockHref, type StockUrlQuery } from "@/lib/stock-url";
 import { badgeVariant, snapshotView } from "@/lib/stock-view";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { getMessages } from "@/messages";
 import { PageSizeSelect } from "./page-size-select";
 
@@ -80,7 +81,6 @@ export function StockFilters({ query }: { query: StockUrlQuery }) {
       noValidate
       role="search"
       aria-label={f.label}
-      className="flex flex-wrap items-end gap-3"
     >
       {/* depozitul ales rămâne la căutare (13d); fără el formularul GET ar duce înapoi la depozitul implicit */}
       {query.warehouseCode && <input type="hidden" name="depozit" value={query.warehouseCode} />}
@@ -88,61 +88,68 @@ export function StockFilters({ query }: { query: StockUrlQuery }) {
       {query.pageSize && query.pageSize !== 25 && (
         <input type="hidden" name="pe-pagina" value={query.pageSize} />
       )}
-      <div className="flex min-w-56 flex-1 flex-col gap-1.5">
-        <Label htmlFor="stock-search">{f.search}</Label>
-        <Input
-          id="stock-search"
-          name="q"
-          defaultValue={query.search ?? ""}
-          placeholder={f.searchPlaceholder}
-          maxLength={100}
-          autoComplete="off"
-        />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="stock-kind">{f.kind}</Label>
-        <Select id="stock-kind" name="tip" defaultValue={query.kind ?? ""}>
-          <option value="">{f.all}</option>
-          {(["managed", "unmanaged", "digital"] as const).map((kind) => (
-            <option key={kind} value={kind}>
-              {f.kinds[kind]}
-            </option>
-          ))}
-        </Select>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="stock-state">{f.state}</Label>
-        <Select id="stock-state" name="stare" defaultValue={query.state ?? ""}>
-          <option value="">{f.all}</option>
-          {(["in_stock", "limited", "on_order", "unavailable"] as const).map((state) => (
-            <option key={state} value={state}>
-              {m.states[state]}
-            </option>
-          ))}
-        </Select>
-      </div>
-      <label className="flex min-h-(--control-h) items-center gap-2 text-body">
-        <input
-          type="checkbox"
-          name="filtru"
-          value={LOW_STOCK_FILTER}
-          defaultChecked={query.lowStockOnly === true}
-          className="size-4 accent-brand"
-        />
-        {f.lowOnly}
-      </label>
-      <div className="flex gap-2">
-        <Button type="submit">{f.apply}</Button>
-        <Link
-          href={stockHref({
-            ...(query.warehouseCode && { warehouseCode: query.warehouseCode }),
-            ...(query.pageSize && { pageSize: query.pageSize }),
-          })}
-          className={buttonVariants({ variant: "outline" })}
-        >
-          {f.reset}
-        </Link>
-      </div>
+      <FilterBar
+        count={(query.kind ? 1 : 0) + (query.state ? 1 : 0) + (query.lowStockOnly === true ? 1 : 0)}
+        search={
+          <>
+            <Label htmlFor="stock-search">{f.search}</Label>
+            <Input
+              id="stock-search"
+              name="q"
+              enterKeyHint="search"
+              defaultValue={query.search ?? ""}
+              placeholder={f.searchPlaceholder}
+              maxLength={100}
+              autoComplete="off"
+            />
+          </>
+        }
+        submit={<Button type="submit">{f.apply}</Button>}
+        reset={
+          <Link
+            href={stockHref({
+              ...(query.warehouseCode && { warehouseCode: query.warehouseCode }),
+              ...(query.pageSize && { pageSize: query.pageSize }),
+            })}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            {f.reset}
+          </Link>
+        }
+      >
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="stock-kind">{f.kind}</Label>
+          <Select id="stock-kind" name="tip" defaultValue={query.kind ?? ""}>
+            <option value="">{f.all}</option>
+            {(["managed", "unmanaged", "digital"] as const).map((kind) => (
+              <option key={kind} value={kind}>
+                {f.kinds[kind]}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="stock-state">{f.state}</Label>
+          <Select id="stock-state" name="stare" defaultValue={query.state ?? ""}>
+            <option value="">{f.all}</option>
+            {(["in_stock", "limited", "on_order", "unavailable"] as const).map((state) => (
+              <option key={state} value={state}>
+                {m.states[state]}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <label className="flex min-h-(--control-h) items-center gap-2 text-body">
+          <input
+            type="checkbox"
+            name="filtru"
+            value={LOW_STOCK_FILTER}
+            defaultChecked={query.lowStockOnly === true}
+            className="size-4 accent-brand"
+          />
+          {f.lowOnly}
+        </label>
+      </FilterBar>
     </form>
   );
 }

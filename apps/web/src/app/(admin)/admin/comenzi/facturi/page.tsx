@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { toInvoiceDocDto } from "@/lib/invoice-dto";
 import { getSettings } from "@/lib/services";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.invoicing.documents;
@@ -78,43 +79,51 @@ export default async function InvoicesPage({
         description={m.description}
         notes={attention > 0 ? [m.attention(attention)] : []}
       />
-      <form method="get" noValidate className="flex flex-wrap items-end gap-3" data-invoice-filters>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="invoice-q">{m.searchLabel}</Label>
-          <Input
-            id="invoice-q"
-            name="q"
-            defaultValue={search}
-            maxLength={80}
-            className="min-w-64"
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="invoice-status">{m.statusFilter}</Label>
-          <Select id="invoice-status" name="stare" defaultValue={stare ?? ""}>
-            <option value="">{m.all}</option>
-            <option value="probleme">{m.problems}</option>
-            {STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {m.statuses[value]}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="invoice-kind">{m.kindFilter}</Label>
-          <Select id="invoice-kind" name="tip" defaultValue={kind ?? ""}>
-            <option value="">{m.all}</option>
-            {KINDS.map((value) => (
-              <option key={value} value={value}>
-                {m.kinds[value]}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <Button type="submit" variant="outline">
-          {m.filter}
-        </Button>
+      <form method="get" noValidate data-invoice-filters>
+        <FilterBar
+          count={(stare ? 1 : 0) + (kind ? 1 : 0)}
+          search={
+            <>
+              <Label htmlFor="invoice-q">{m.searchLabel}</Label>
+              <Input
+                id="invoice-q"
+                name="q"
+                enterKeyHint="search"
+                defaultValue={search}
+                maxLength={80}
+              />
+            </>
+          }
+          submit={
+            <Button type="submit" variant="outline">
+              {m.filter}
+            </Button>
+          }
+        >
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="invoice-status">{m.statusFilter}</Label>
+            <Select id="invoice-status" name="stare" defaultValue={stare ?? ""}>
+              <option value="">{m.all}</option>
+              <option value="probleme">{m.problems}</option>
+              {STATUSES.map((value) => (
+                <option key={value} value={value}>
+                  {m.statuses[value]}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="invoice-kind">{m.kindFilter}</Label>
+            <Select id="invoice-kind" name="tip" defaultValue={kind ?? ""}>
+              <option value="">{m.all}</option>
+              {KINDS.map((value) => (
+                <option key={value} value={value}>
+                  {m.kinds[value]}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </FilterBar>
       </form>
       <InvoiceList rows={dto} canWrite={can(subject, "invoices.write")} />
       <nav className="flex gap-4 text-body" aria-label={m.title}>

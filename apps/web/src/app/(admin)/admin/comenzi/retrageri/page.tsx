@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/admin-page";
 import { formatDateTime } from "@/lib/format-date";
 import { getSettings } from "@/lib/services";
 import { getWithdrawalService } from "@/lib/withdrawal";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.returns.withdrawals;
@@ -42,20 +43,26 @@ export default async function WithdrawalsPage({
   return (
     <div className="flex max-w-6xl flex-col gap-6">
       <PageHeader title={m.title} description={m.description} />
-      <form method="get" noValidate className="flex flex-wrap items-end gap-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="withdrawal-view">{m.view}</Label>
-          <Select id="withdrawal-view" name="stare" defaultValue={view}>
-            {WITHDRAWAL_VIEWS.map((value) => (
-              <option key={value} value={value}>
-                {m.views[value]}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <Button type="submit" variant="outline">
-          {m.filter}
-        </Button>
+      <form method="get" noValidate>
+        <FilterBar
+          count={0}
+          submit={
+            <Button type="submit" variant="outline">
+              {m.filter}
+            </Button>
+          }
+        >
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="withdrawal-view">{m.view}</Label>
+            <Select id="withdrawal-view" name="stare" defaultValue={view}>
+              {WITHDRAWAL_VIEWS.map((value) => (
+                <option key={value} value={value}>
+                  {m.views[value]}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </FilterBar>
       </form>
       {list.rows.length === 0 ? (
         <p className="text-body text-ink-secondary" data-withdrawals-empty>

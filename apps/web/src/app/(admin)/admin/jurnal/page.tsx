@@ -20,6 +20,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { one, type SearchParams } from "@/lib/report-params";
 import { getSettings } from "@/lib/services";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.journal;
@@ -88,42 +89,39 @@ export default async function AuditJournalPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={m.title} description={m.description} />
-      <form
-        method="get"
-        action={BASE}
-        noValidate
-        aria-label={m.filters.label}
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-        data-audit-filters
-      >
-        {text("de", m.filters.from, m.filters.format)}
-        {text("pana", m.filters.to, m.filters.format)}
-        {text("cine", m.filters.actor)}
-        {text("actiune", m.filters.action)}
-        {text("entitate", m.filters.entity)}
-        {text("id", m.filters.entityId)}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="audit-rezultat">{m.filters.outcome}</Label>
-          <select
-            id="audit-rezultat"
-            name="rezultat"
-            defaultValue={value.rezultat}
-            className="h-(--control-h) rounded-lg border border-line-input bg-surface px-2 text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand max-sm:min-h-11"
-          >
-            <option value="">{m.filters.anyOutcome}</option>
-            {AUDIT_OUTCOMES.map((outcome) => (
-              <option key={outcome} value={outcome}>
-                {m.outcomes[outcome]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-wrap items-end gap-2">
-          <Button type="submit">{m.filters.apply}</Button>
-          <Link href={BASE} className={buttonVariants({ variant: "outline" })}>
-            {m.filters.reset}
-          </Link>
-        </div>
+      <form method="get" action={BASE} noValidate aria-label={m.filters.label} data-audit-filters>
+        <FilterBar
+          count={FILTERS.filter((name) => name !== "actiune" && value[name] !== "").length}
+          search={text("actiune", m.filters.action)}
+          submit={<Button type="submit">{m.filters.apply}</Button>}
+          reset={
+            <Link href={BASE} className={buttonVariants({ variant: "outline" })}>
+              {m.filters.reset}
+            </Link>
+          }
+        >
+          {text("de", m.filters.from, m.filters.format)}
+          {text("pana", m.filters.to, m.filters.format)}
+          {text("cine", m.filters.actor)}
+          {text("entitate", m.filters.entity)}
+          {text("id", m.filters.entityId)}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="audit-rezultat">{m.filters.outcome}</Label>
+            <select
+              id="audit-rezultat"
+              name="rezultat"
+              defaultValue={value.rezultat}
+              className="h-(--control-h) rounded-lg border border-line-input bg-surface px-2 text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand max-sm:min-h-11"
+            >
+              <option value="">{m.filters.anyOutcome}</option>
+              {AUDIT_OUTCOMES.map((outcome) => (
+                <option key={outcome} value={outcome}>
+                  {m.outcomes[outcome]}
+                </option>
+              ))}
+            </select>
+          </div>
+        </FilterBar>
       </form>
       {result.invalidPeriod && (
         <p
