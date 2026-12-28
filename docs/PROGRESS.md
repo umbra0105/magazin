@@ -14,7 +14,13 @@
 
 **Unde nu seamănă cu macheta:** telefonul, emailul și firma vin din «Setări» → «Firma»; antetul are și căutare, cont, «Contact» și butonul de pauză; formularul de contact e cel existent (cu «Subiect»), iar «Ce ne ajută să știm» stă sub el, nu lângă el; produsul păstrează taburile, iar categoria filtrele și sortarea; paginile legale sunt separate; lucrările nu au textul «lucrare de prezentare».
 
+**Verificări:** prima `verify:full` a picat în două locuri din vina codului, reparate fără să ating testele: un atribut nou în HTML-ul temei de bază (paritatea paginii de start) și două butoane cu același nume în blocul «hero» (specul de conținut). A doua: 6973 unitare, 4876 integrare pe fiecare bază, 865 E2E, toate trecute.
+
+**Îmbinare:** PR #97 prin poartă, commit `b37f60a5`, CI verde pe `main`; etichetele `pre-faza-tema-piatra-apa` și `faza-tema-piatra-apa-completa`. Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (0.2.0, sumele 16/16).
+
 **Rămâne pentru faza 3:** editorul direct pe site, peste aceleași câmpuri pe care le declară blocurile.
+
+**De unde reiau:** pregătirea fazei 3 (editorul pe site), la cererea utilizatorului. Acest commit de documentație e doar pe `main` local; se publică odată cu faza următoare.
 
 ## 2026-12-27 · Sesiunea 83 · Mini-faza `lucrari` (mod A, ramura `faza-lucrari`)
 

@@ -1005,7 +1005,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Aspectul temei: antet, subsol, mișcare, paginile din machetă
 - [x] Încărcarea unui pachet de conținut (ciorne, fără suprascriere) și previzualizarea ciornei
 - [x] Probe pe build de producție, actualizare cu `update.sh`, capturi, `VERIFICARI.md`, instrucțiunile pachetului
-- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 
@@ -1080,7 +1080,7 @@ Planul (decizia utilizatorului, 2026-12-26), în două părți. Fiecare parte se
 Aprobată (2026-12-27): tema piscine360 v2, «Piatră și apă» (în `local-data/teme/p4/`). Se face în trei faze, în această ordine (decizia utilizatorului, 2026-12-27):
 
 - [x] 1. Mini-faza `lucrari`: modulul «Lucrări» (portofoliu), cu aspectul actual al magazinului (secțiunea ei de mai sus)
-- [ ] 2. Tema «Piatră și apă» ca temă de aspect care se alege din administrare, cu blocurile și mișcarea ei, plus încărcarea din administrare a conținutului piscine360 (ținut în `local-data/`, nu în cod)
+- [x] 2. Tema «Piatră și apă» ca temă de aspect care se alege din administrare, cu blocurile și mișcarea ei, plus încărcarea din administrare a conținutului piscine360 (ținut în `local-data/`, nu în cod)
 - [ ] 3. Editor direct pe site, doar pentru administrator («Mod editare»): texte, fotografii, secțiuni și elementele din ele, stilul fiecărei secțiuni, meniu, antet, subsol; ciornă, publicare și revenire la versiunea dinainte; fără libertate totală de poziționare
 - [ ] Tot conținutul editabil din admin, gata și testat până la **2027-01-20**; dacă nu, LIVE cu aspectul actual
 
