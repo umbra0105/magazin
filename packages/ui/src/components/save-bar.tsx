@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import { cn } from "../lib/cn";
 import { Button } from "./button";
 
@@ -26,6 +29,7 @@ export interface SaveBarProps {
  * ea (`sticky bottom-0`), pe fundal propriu și cu linie deasupra, ca să nu se vadă conținutul prin ea. Conține singurul buton
  * principal al formularului («Salvează»), mențiunea «modificări nesalvate» și starea salvării. Se pune ca ultim copil al
  * `<form>`-ului: butonul trimite acel formular. Nu ține nicio logică de modificări: starea o dau cei care o folosesc.
+ * La o salvare respinsă aduce în vedere primul câmp greșit (secțiunea închisă de pe telefon se deschide singură, din CSS).
  */
 export function SaveBar({
   pending,
@@ -37,12 +41,30 @@ export function SaveBar({
   secondary = false,
   className,
 }: SaveBarProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  // după o salvare respinsă: dacă formularul n-a mutat singur focusul pe un câmp greșit, îl mutăm noi
+  useEffect(() => {
+    if (!problem) return;
+    const frame = requestAnimationFrame(() => {
+      const invalid = ref.current
+        ?.closest("form")
+        ?.querySelector<HTMLElement>('[aria-invalid="true"]');
+      if (!invalid) return;
+      if (document.activeElement?.getAttribute("aria-invalid") !== "true") invalid.focus();
+      (document.activeElement as HTMLElement | null)?.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [problem]);
+
   return (
     <div
+      ref={ref}
       data-save-bar
       className={cn(
-        "-mx-1 flex flex-col gap-2 border-t border-line-control bg-surface-page px-1 py-3",
-        !secondary && "sticky bottom-0 z-10",
+        "flex flex-col gap-2 border-line-control py-3 max-md:-mx-1 max-md:border-t max-md:bg-surface-page max-md:px-1",
+        "md:rounded-lg md:border md:bg-surface-subtle md:px-4",
+        !secondary && "sticky bottom-0 z-10 md:bottom-3 md:shadow-popover",
         className,
       )}
     >
@@ -57,7 +79,12 @@ export function SaveBar({
       )}
       <div className="flex flex-wrap items-center gap-3">
         {canSave && (
-          <Button type="submit" variant={secondary ? "outline" : "default"} disabled={pending}>
+          <Button
+            type="submit"
+            variant={secondary ? "outline" : "default"}
+            disabled={pending}
+            className="md:order-last md:ml-auto"
+          >
             {pending ? labels.saving : labels.save}
           </Button>
         )}

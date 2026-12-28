@@ -115,6 +115,22 @@ export const ro = {
     breadcrumbLabel: "Poziția în pagină",
     home: "Acasă",
     /** Cadrul adminului: bara de sus, bara de jos de pe telefon și căutarea printre ecrane. */
+    /** Listele de pe telefon (docs/17 §3.1): antetul cu «Selectează», «+», «⋯», foaia elementului și selecția. */
+    phone: {
+      select: "Selectează",
+      done: "Gata",
+      selectRow: "Selectează rândul",
+      all: "Toate",
+      selectedCount: (n: number) => (n === 1 ? "1 selectat" : `${n} selectate`),
+      more: "Mai multe",
+      moreTitle: "Acțiuni",
+      close: "Închide",
+      open: "Deschide",
+      details: "Detalii",
+      search: "Caută",
+      filters: "Filtre",
+      filtersToggle: (n: number) => `Filtre (${n})`,
+    },
     shell: {
       searchLabel: "Caută un ecran",
       searchPlaceholder: "Caută un ecran…",
@@ -2357,6 +2373,8 @@ export const ro = {
         brand: "Brand",
         updated: "Modificat",
         actions: "Acțiuni",
+        variantsLabel: "Variante",
+        fromPrice: (price: string) => `de la ${price}`,
         variants: (n: number) => variante(n),
         noImage: "Fără imagine",
         noVariants: "Fără variante",

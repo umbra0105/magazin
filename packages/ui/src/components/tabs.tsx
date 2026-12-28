@@ -1,9 +1,12 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { PROBLEM_SELECTOR } from "./form-section";
 import { TabsFade, scrollEdges } from "./tabs-fade";
 import { TAB_LIST_CLASS, tabClass } from "./tab-styles";
+import { useIsPhone } from "./use-is-phone";
 
 export interface TabItem {
   id: string;
@@ -12,6 +15,8 @@ export interface TabItem {
   panel: ReactNode;
   /** Text scurt lângă etichetă (ex. „●” pentru modificări nesalvate), citit de cititoare de ecran. */
   badge?: ReactNode;
+  /** Valoarea principală a secțiunii, arătată lângă titlu în acordeonul de pe telefon. */
+  summary?: ReactNode;
 }
 
 export interface TabsProps {
@@ -25,6 +30,11 @@ export interface TabsProps {
    * strânge și nu se rupe, iar tabul activ e adus în câmpul vizual la montare și la fiecare schimbare.
    */
   scrollable?: boolean;
+  /**
+   * Pe telefon taburile devin secțiuni închise, una sub alta (docs/17 §3.1): deschisă e cea cerută, restul se deschid la atingere.
+   * Panourile rămân montate, deci nimic completat nu se pierde; o greșeală din panou îl deschide.
+   */
+  phoneAccordion?: boolean;
   /** Apelat la schimbarea tabului activ (mouse sau tastatură). */
   onChange?: (id: string) => void;
 }
@@ -40,11 +50,48 @@ export function Tabs({
   defaultTab,
   className,
   scrollable = false,
+  phoneAccordion = false,
   onChange,
 }: TabsProps) {
   const base = useId();
   const initial = tabs.some((t) => t.id === defaultTab) ? (defaultTab as string) : tabs[0]?.id;
   const [active, setActive] = useState<string | undefined>(initial);
+  const phone = useIsPhone();
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(initial ? [initial] : []));
+  const panels = useRef(new Map<string, HTMLDivElement>());
+
+  // un câmp greșit apărut într-un panou închis îl ține deschis (CSS-ul îl arată deja în același cadru)
+  useEffect(() => {
+    if (!phoneAccordion) return;
+    const observers = [...panels.current].map(([id, panel]) => {
+      const observer = new MutationObserver(() => {
+        if (panel.querySelector(PROBLEM_SELECTOR)) {
+          setOpen((current) => (current.has(id) ? current : new Set([...current, id])));
+        }
+      });
+      observer.observe(panel, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["aria-invalid", "role", "data-problem"],
+      });
+      return observer;
+    });
+    return () => observers.forEach((observer) => observer.disconnect());
+  }, [phoneAccordion, tabs.length]);
+
+  const toggle = (id: string) => {
+    setOpen((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+    if (!open.has(id)) {
+      setActive(id);
+      onChange?.(id);
+    }
+  };
   const refs = useRef(new Map<string, HTMLButtonElement>());
   const listRef = useRef<HTMLDivElement>(null);
   // lista derulabilă: pe ce margini mai sunt taburi ascunse (estompare discretă; doar vizual)
@@ -102,7 +149,7 @@ export function Tabs({
 
   return (
     <div className={className}>
-      <div className={scrollable ? "relative" : undefined}>
+      <div className={cn(scrollable && "relative", phoneAccordion && "max-md:hidden")}>
         <div
           ref={listRef}
           role="tablist"
@@ -139,19 +186,61 @@ export function Tabs({
         {scrollable && edges.start && <TabsFade edge="start" />}
         {scrollable && edges.end && <TabsFade edge="end" />}
       </div>
-      {tabs.map((tab) => (
-        <div
-          key={tab.id}
-          role="tabpanel"
-          id={`${base}-panel-${tab.id}`}
-          aria-labelledby={`${base}-tab-${tab.id}`}
-          hidden={tab.id !== active}
-          tabIndex={0}
-          className="pt-5 focus-visible:outline-none"
-        >
-          {tab.panel}
-        </div>
-      ))}
+      {tabs.map((tab) => {
+        const expanded = open.has(tab.id);
+        const panel = (
+          <div
+            key={tab.id}
+            ref={(node) => {
+              if (node) panels.current.set(tab.id, node);
+              else panels.current.delete(tab.id);
+            }}
+            role="tabpanel"
+            id={`${base}-panel-${tab.id}`}
+            aria-labelledby={`${base}-tab-${tab.id}`}
+            hidden={!phoneAccordion && tab.id !== active}
+            tabIndex={0}
+            className={cn(
+              "pt-5 focus-visible:outline-none",
+              phoneAccordion && tab.id !== active && "md:hidden",
+              phoneAccordion && "max-md:pb-4 max-md:pt-2",
+              phoneAccordion &&
+                !expanded &&
+                "max-md:hidden max-md:has-[[aria-invalid=true]]:block max-md:has-[[data-problem]]:block",
+            )}
+          >
+            {tab.panel}
+          </div>
+        );
+        if (!phoneAccordion) return panel;
+        return (
+          <div key={tab.id} className="max-md:border-b max-md:border-line-subtle">
+            {phone && (
+              <h2 className="text-section">
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={`${base}-panel-${tab.id}`}
+                  onClick={() => toggle(tab.id)}
+                  data-accordion={tab.id}
+                  className="flex min-h-14 w-full items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                >
+                  <span className="shrink-0">{tab.label}</span>
+                  {tab.badge}
+                  <span className="ml-auto min-w-0 truncate text-body font-normal text-ink-secondary">
+                    {tab.summary}
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn("size-5 shrink-0 text-ink-secondary", expanded && "rotate-180")}
+                  />
+                </button>
+              </h2>
+            )}
+            {panel}
+          </div>
+        );
+      })}
     </div>
   );
 }
