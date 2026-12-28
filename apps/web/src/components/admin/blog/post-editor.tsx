@@ -350,7 +350,7 @@ function Editor({
               </p>
             ) : null}
           </div>
-          <Section id="post-seo" title={m.seo} description={m.seoHelp}>
+          <Section collapsible id="post-seo" title={m.seo} description={m.seoHelp}>
             {input("seoTitle", m.seoTitle, 200)}
             {textarea("seoDescription", m.seoDescription)}
             <label className="flex min-h-(--control-h) items-center gap-2 text-body">

@@ -177,7 +177,7 @@ function Form({ initial, canSave }: { initial: ReviewSettingsValues; canSave: bo
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex max-w-3xl flex-col gap-8">
-      <Section id="reviews-display" title={m.sections.display}>
+      <Section collapsible id="reviews-display" title={m.sections.display}>
         {numberField("pageSize")}
         {numberField("minCountToShow", m.help.minCountToShow)}
         <div className="flex flex-col gap-1 sm:max-w-sm">
@@ -197,13 +197,13 @@ function Form({ initial, canSave }: { initial: ReviewSettingsValues; canSave: bo
           {note("defaultDisplayName")}
         </div>
       </Section>
-      <Section id="reviews-writing" title={m.sections.writing}>
+      <Section collapsible id="reviews-writing" title={m.sections.writing}>
         {numberField("bodyMinLength")}
         {numberField("bodyMaxLength")}
         {numberField("maxPerCustomerPerDay")}
         {numberField("maxPerIpPerHour")}
       </Section>
-      <Section id="reviews-requests" title={m.sections.requests}>
+      <Section collapsible id="reviews-requests" title={m.sections.requests}>
         <label className="flex items-center gap-2 text-body">
           <input
             type="checkbox"
@@ -218,7 +218,7 @@ function Form({ initial, canSave }: { initial: ReviewSettingsValues; canSave: bo
         {numberField("requestMaxAgeDays", m.help.requestMaxAgeDays)}
         {numberField("unsubscribeValidDays", m.help.unsubscribeValidDays)}
       </Section>
-      <Section id="reviews-info" title={m.sections.info}>
+      <Section collapsible id="reviews-info" title={m.sections.info}>
         <div className="flex flex-col gap-1">
           <Label htmlFor={`${base}-infoText`}>{m.fields.infoText}</Label>
           <Textarea

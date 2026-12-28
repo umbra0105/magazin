@@ -86,7 +86,7 @@ export default async function InvoicingSettingsPage() {
         description={m.description}
         notes={canWrite ? [] : [m.readOnly]}
       />
-      <Section id="invoicing-choice" title={m.selectedTitle}>
+      <Section collapsible id="invoicing-choice" title={m.selectedTitle}>
         <InvoicingChoice initial={invoicing.provider} options={options} canWrite={canWrite} />
       </Section>
       <div className="flex flex-col gap-4">
@@ -94,7 +94,7 @@ export default async function InvoicingSettingsPage() {
           <InvoicingCard key={card.code} carrier={card} canWrite={canWrite} />
         ))}
       </div>
-      <Section id="invoicing-oblio" title={m.oblio.title}>
+      <Section collapsible id="invoicing-oblio" title={m.oblio.title}>
         <OblioAccount
           canWrite={canWrite}
           values={cards.find((card) => card.code === "oblio")?.values ?? {}}
@@ -102,7 +102,7 @@ export default async function InvoicingSettingsPage() {
           dischargeNotRead={discharge !== null && effectiveDischarge === null}
         />
       </Section>
-      <Section id="invoicing-quantity" title={m.quantity.title}>
+      <Section collapsible id="invoicing-quantity" title={m.quantity.title}>
         <p className="text-body text-ink-secondary">{m.quantity.help}</p>
         {warnings.rows.length === 0 ? (
           <p className="text-body" data-quantity-ok>
@@ -125,7 +125,7 @@ export default async function InvoicingSettingsPage() {
           </ul>
         )}
       </Section>
-      <Section id="invoicing-texts" title={m.texts.title}>
+      <Section collapsible id="invoicing-texts" title={m.texts.title}>
         <InvoicingTextsForm
           canWrite={canWrite}
           initial={{

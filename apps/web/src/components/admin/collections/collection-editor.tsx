@@ -157,6 +157,7 @@ function Editor({
             slugHelp={m.form.slugHelpEdit}
           />
           <Section
+            collapsible
             id="collection-products"
             title={m.form.products}
             description={m.form.productsHelp}

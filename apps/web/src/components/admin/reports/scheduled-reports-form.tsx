@@ -140,7 +140,7 @@ function Form({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6" data-scheduled-reports>
-      <Section id="sales" title={m.sales.title}>
+      <Section collapsible id="sales" title={m.sales.title}>
         <p className="text-label text-ink-secondary">{m.sales.help}</p>
         <label className="flex min-h-11 items-center gap-3">
           <input
@@ -168,7 +168,7 @@ function Form({
         </div>
         {recipients("salesRecipients", salesCandidates, m.recipients)}
       </Section>
-      <Section id="late" title={m.late.title}>
+      <Section collapsible id="late" title={m.late.title}>
         <p className="text-label text-ink-secondary">{m.late.help}</p>
         <label className="flex min-h-11 items-center gap-3">
           <input

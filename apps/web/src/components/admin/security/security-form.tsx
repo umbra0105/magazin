@@ -104,6 +104,7 @@ function Form({ sections }: { sections: SectionData[] }) {
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-8">
       {sections.map((section) => (
         <Section
+          collapsible
           key={section.id}
           id={`security-${section.id}`}
           title={m.sections[section.id].title}

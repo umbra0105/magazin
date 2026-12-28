@@ -285,7 +285,12 @@ function Editor({
 
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-6">
         <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
-          <Section id="work-essentials" title={m.essentials} description={m.essentialsHelp}>
+          <Section
+            collapsible
+            id="work-essentials"
+            title={m.essentials}
+            description={m.essentialsHelp}
+          >
             {input("title", m.title, 200)}
             <div className="grid gap-4 md:grid-cols-2">
               <div className="flex min-w-0 flex-col gap-1">
@@ -319,7 +324,7 @@ function Editor({
             </div>
           </Section>
 
-          <Section id="work-gallery" title={m.gallery} description={m.galleryHelp}>
+          <Section collapsible id="work-gallery" title={m.gallery} description={m.galleryHelp}>
             <GalleryField
               items={values.gallery}
               thumbs={thumbs}
@@ -337,7 +342,7 @@ function Editor({
             />
           </Section>
 
-          <Section id="work-story" title={m.story}>
+          <Section collapsible id="work-story" title={m.story}>
             {rich("clientRequest", m.clientRequest)}
 
             <fieldset className="flex min-w-0 flex-col gap-3" data-list="steps">
@@ -436,7 +441,12 @@ function Editor({
             {input("duration", m.duration, 120, m.durationHelp)}
           </Section>
 
-          <Section id="work-before-after" title={m.beforeAfter} description={m.beforeAfterHelp}>
+          <Section
+            collapsible
+            id="work-before-after"
+            title={m.beforeAfter}
+            description={m.beforeAfterHelp}
+          >
             <div className="grid gap-4 md:grid-cols-2">
               <div className="flex min-w-0 flex-col gap-3 rounded-lg bg-surface-subtle p-3">
                 {image("beforeMediaId", m.before, "beforeAlt")}
@@ -449,13 +459,13 @@ function Editor({
             </div>
           </Section>
 
-          <Section id="work-advice" title={m.advice}>
+          <Section collapsible id="work-advice" title={m.advice}>
             {rich("suitedFor", m.suitedFor)}
             {rich("costFactors", m.costFactors)}
             {rich("maintenance", m.maintenance)}
           </Section>
 
-          <Section id="work-faq" title={m.faq}>
+          <Section collapsible id="work-faq" title={m.faq}>
             <div className="flex flex-col gap-3" data-list="faq">
               {values.faq.map((item, index) => (
                 <div
@@ -519,7 +529,7 @@ function Editor({
             </div>
           </Section>
 
-          <Section id="work-cta" title={m.cta} description={m.ctaHelp}>
+          <Section collapsible id="work-cta" title={m.cta} description={m.ctaHelp}>
             {input("ctaText", m.ctaText, 300, m.ctaTextHelp)}
             <div className="flex min-w-0 flex-col gap-1">
               <Label htmlFor="work-service">{m.servicePage}</Label>
@@ -543,7 +553,7 @@ function Editor({
             </div>
           </Section>
 
-          <Section id="work-seo" title={m.seo} description={m.seoHelp}>
+          <Section collapsible id="work-seo" title={m.seo} description={m.seoHelp}>
             {input("slug", m.slug, 80, m.slugHelp)}
             {input("seoTitle", m.seoTitle, 200)}
             <div className="flex flex-col gap-1">

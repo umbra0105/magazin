@@ -98,7 +98,7 @@ export default async function PaymentSettingsPage() {
         )}
       </section>
 
-      <Section id="card-provider" title={m.cardProvider.title}>
+      <Section collapsible id="card-provider" title={m.cardProvider.title}>
         <CardProviderChoice initial={payment.cardProvider} options={options} canWrite={canWrite} />
       </Section>
 

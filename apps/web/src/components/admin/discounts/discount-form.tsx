@@ -319,7 +319,7 @@ function Form({
 
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-6">
         <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
-          <Section id="discount-reward" title={m.form.sections.reward}>
+          <Section collapsible id="discount-reward" title={m.form.sections.reward}>
             <div className="flex flex-col gap-4">
               {text("name", m.form.name, { max: 120, help: m.form.nameHelp })}
               {mode === "generate" ? (
@@ -420,7 +420,7 @@ function Form({
             </div>
           </Section>
 
-          <Section id="discount-conditions" title={m.form.sections.conditions}>
+          <Section collapsible id="discount-conditions" title={m.form.sections.conditions}>
             <div className="flex flex-col gap-4">
               <div className="grid gap-4 md:grid-cols-2">
                 {text("minSubtotal", m.form.minSubtotal, {
@@ -471,7 +471,7 @@ function Form({
             </div>
           </Section>
 
-          <Section id="discount-limits" title={m.form.sections.limits}>
+          <Section collapsible id="discount-limits" title={m.form.sections.limits}>
             <div className="flex flex-col gap-4">
               <div className="grid gap-4 md:grid-cols-2">
                 {text("startsAt", m.form.startsAt, {

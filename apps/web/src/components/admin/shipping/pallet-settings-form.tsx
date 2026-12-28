@@ -123,7 +123,7 @@ export function PalletSettingsForm({
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-8" data-pallet-settings>
-      <Section id="pallet-price" title={m.title}>
+      <Section collapsible id="pallet-price" title={m.title}>
         <div className="flex max-w-md flex-col gap-1.5">
           <Label htmlFor={`${base}-price`}>
             {m.price} ({currency})
@@ -178,7 +178,7 @@ export function PalletSettingsForm({
           {errorFor("maxVolume") ?? help("maxVolume", m.maxVolumeHelp)}
         </div>
       </Section>
-      <Section id="manual-carriers" title={m.manualCarriers}>
+      <Section collapsible id="manual-carriers" title={m.manualCarriers}>
         <div className="flex max-w-md flex-col gap-1.5">
           <Label htmlFor={`${base}-manualCarriers`}>{m.manualCarriers}</Label>
           <Textarea

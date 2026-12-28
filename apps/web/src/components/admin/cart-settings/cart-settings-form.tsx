@@ -203,7 +203,7 @@ function Form({
   const savedThreshold = saved.threshold.trim();
   return (
     <form noValidate onSubmit={onSubmit} className="flex max-w-3xl flex-col gap-8">
-      <Section id="free-shipping" title={m.sections.freeShipping}>
+      <Section collapsible id="free-shipping" title={m.sections.freeShipping}>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${base}-threshold`}>
             {m.threshold} ({currency})
@@ -252,7 +252,7 @@ function Form({
         <p className="text-label text-ink-secondary">{m.delayNote}</p>
       </Section>
 
-      <Section id="shipping" title={m.sections.shipping}>
+      <Section collapsible id="shipping" title={m.sections.shipping}>
         <label className="flex items-center gap-2">
           <input
             type="checkbox"
@@ -310,7 +310,7 @@ function Form({
         </div>
       </Section>
 
-      <Section id="payment" title={m.sections.payment}>
+      <Section collapsible id="payment" title={m.sections.payment}>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={`${base}-codIndividual`}>
@@ -364,7 +364,7 @@ function Form({
         </div>
       </Section>
 
-      <Section id="orders" title={m.sections.orders}>
+      <Section collapsible id="orders" title={m.sections.orders}>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={`${base}-orderPrefix`}>{m.orderPrefix}</Label>

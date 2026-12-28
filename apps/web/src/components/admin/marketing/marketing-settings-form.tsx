@@ -170,7 +170,7 @@ function Form({
       data-marketing-settings
     >
       {sections.map((section) => (
-        <Section key={section.id} id={section.id} title={section.title}>
+        <Section collapsible key={section.id} id={section.id} title={section.title}>
           {section.fields.map((spec) =>
             spec.kind === "bool" ? (
               <div key={spec.name} className="flex flex-col gap-1">
