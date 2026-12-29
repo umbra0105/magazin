@@ -4,6 +4,7 @@ import { SectionHeading, StoreImage } from "@ecom/ui";
 import { tileSpan } from "@/lib/storefront-layout";
 import type { BlockProps } from "./block-context";
 import { blockText } from "./block-text";
+import { marked } from "./edit-mark";
 
 const flatten = (nodes: readonly MenuNode[]): MenuNode[] =>
   nodes.flatMap((node) => [node, ...flatten(node.children)]);
@@ -24,7 +25,10 @@ export function CategoriesBlock({ data, context }: BlockProps<"featuredCategorie
   const lede = blockText(data.text, context);
   return (
     <section className="flex flex-col gap-8">
-      <SectionHeading title={blockText(data.title, context) ?? ""} {...(lede ? { lede } : {})} />
+      <SectionHeading
+        title={marked(context, "title", blockText(data.title, context) ?? "")}
+        {...(lede ? { lede: marked(context, "text", lede) } : {})}
+      />
       <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-6">
         {categories.map((category, index) => (
           <li key={category.id} className={tileSpan(index, categories.length)}>

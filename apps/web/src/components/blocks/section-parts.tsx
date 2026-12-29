@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ContentLink } from "@/components/storefront/menu-link";
 import type { BlockContext } from "./block-context";
 import { blockButton, blockText } from "./block-text";
+import { editField } from "./edit-mark";
 
 /**
  * Piesele comune ale secțiunilor: un singur marcaj pentru toate temele (`data-section`, `data-tone`, clasele `sec-*`);
@@ -54,15 +55,18 @@ export function Paragraphs({
   value,
   context,
   className = "sec-text",
+  field,
 }: {
   value: string | undefined;
   context: BlockContext;
   className?: string;
+  /** Calea câmpului afișat, pentru editorul de pe pagină. */
+  field: string;
 }) {
   const text = blockText(value ?? "", context);
   if (!text) return null;
   return (
-    <div className={className}>
+    <div className={className} {...editField(context, field)}>
       {text
         .split(/\n\s*\n/)
         .filter((part) => part.trim() !== "")
@@ -92,9 +96,17 @@ export function SectionHead({
   if (!small && !main && !blockText(text ?? "", context)) return null;
   return (
     <header className="sec-head">
-      {small ? <p className="sec-kicker">{small}</p> : null}
-      {main ? <Heading className="sec-title">{main}</Heading> : null}
-      <Paragraphs value={text} context={context} />
+      {small ? (
+        <p className="sec-kicker" {...editField(context, "kicker")}>
+          {small}
+        </p>
+      ) : null}
+      {main ? (
+        <Heading className="sec-title" {...editField(context, "title")}>
+          {main}
+        </Heading>
+      ) : null}
+      <Paragraphs value={text} context={context} field="text" />
     </header>
   );
 }
@@ -115,12 +127,14 @@ export function Buttons({ data, context }: { data: ButtonPair; context: BlockCon
     <div className="sec-actions">
       {first ? (
         <ContentLink link={first.link} className="sec-button">
-          <span>{first.label}</span>
+          <span {...editField(context, "buttonLabel", "buttonHref")}>{first.label}</span>
         </ContentLink>
       ) : null}
       {second ? (
         <ContentLink link={second.link} className="sec-button sec-button-ghost">
-          <span>{second.label}</span>
+          <span {...editField(context, "secondButtonLabel", "secondButtonHref")}>
+            {second.label}
+          </span>
         </ContentLink>
       ) : null}
     </div>

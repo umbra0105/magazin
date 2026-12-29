@@ -359,3 +359,124 @@ html [data-surface="storefront"] {
     }
   }
 }
+
+/*
+ * Aspectul ales pe secțiune în editorul de pe pagină: doar variante fixe (`data-look-*` pe învelișul secțiunii, fără cutie
+ * proprie). O secțiune fără alegeri nu are înveliș și arată ca dintotdeauna.
+ */
+html [data-surface="storefront"] {
+  /* spațiul de deasupra și dedesubt: secțiunile pe toată lățimea */
+  [data-look][data-look-top="none"] > .sec > .sec-inner {
+    padding-top: 0;
+  }
+  [data-look][data-look-top="small"] > .sec > .sec-inner {
+    padding-top: 1.5rem;
+  }
+  [data-look][data-look-top="large"] > .sec > .sec-inner {
+    padding-top: 8rem;
+  }
+  [data-look][data-look-bottom="none"] > .sec > .sec-inner {
+    padding-bottom: 0;
+  }
+  [data-look][data-look-bottom="small"] > .sec > .sec-inner {
+    padding-bottom: 1.5rem;
+  }
+  [data-look][data-look-bottom="large"] > .sec > .sec-inner {
+    padding-bottom: 8rem;
+  }
+  /* secțiunile din containerul comun: distanța față de vecine */
+  [data-look][data-look-top="none"] > :not(.sec, [data-hero]) {
+    margin-top: calc(-1 * var(--sf-section));
+  }
+  [data-look][data-look-top="small"] > :not(.sec, [data-hero]) {
+    margin-top: calc(1.5rem - var(--sf-section));
+  }
+  [data-look][data-look-top="large"] > :not(.sec, [data-hero]) {
+    margin-top: var(--sf-section);
+  }
+  [data-look][data-look-bottom="none"] > :not(.sec, [data-hero]) {
+    margin-bottom: calc(-1 * var(--sf-section));
+  }
+  [data-look][data-look-bottom="small"] > :not(.sec, [data-hero]) {
+    margin-bottom: calc(1.5rem - var(--sf-section));
+  }
+  [data-look][data-look-bottom="large"] > :not(.sec, [data-hero]) {
+    margin-bottom: var(--sf-section);
+  }
+  /* deschiderea paginii */
+  [data-look][data-look-top="none"] > [data-hero] {
+    padding-top: 0;
+  }
+  [data-look][data-look-top="small"] > [data-hero] {
+    padding-top: 1.5rem;
+  }
+  [data-look][data-look-top="large"] > [data-hero] {
+    padding-top: 8rem;
+  }
+  [data-look][data-look-bottom="none"] > [data-hero] {
+    padding-bottom: 0;
+  }
+  [data-look][data-look-bottom="small"] > [data-hero] {
+    padding-bottom: 1.5rem;
+  }
+  [data-look][data-look-bottom="large"] > [data-hero] {
+    padding-bottom: 8rem;
+  }
+
+  /* fundal discret pentru secțiunile din containerul comun (cele pe toată lățimea îl primesc prin `data-tone`) */
+  [data-look][data-look-bg="tinted"] > :not(.sec) {
+    background: var(--sf-card);
+    border-radius: var(--radius-card);
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+  }
+  [data-look][data-look-bg="tinted"] > :not(.sec) .bg-card {
+    background: var(--color-bg);
+  }
+
+  /* alinierea */
+  [data-look][data-look-align="center"] > * {
+    text-align: center;
+  }
+  [data-look][data-look-align="center"] :is(.sec-head, .sec-column) {
+    align-items: center;
+    margin-inline: auto;
+  }
+  [data-look][data-look-align="center"] .sec-actions,
+  [data-look][data-look-align="center"] > section > div,
+  [data-look][data-look-align="center"] > section > ul.flex,
+  [data-look][data-look-align="center"] [data-hero] .flex {
+    justify-content: center;
+  }
+  [data-look][data-look-align="center"] [data-hero] .flex-col {
+    align-items: center;
+  }
+  [data-look][data-look-align="center"] :is(p, h1, h2, .sec-lead) {
+    margin-inline: auto;
+  }
+  [data-look][data-look-align="left"] > * {
+    text-align: left;
+  }
+  [data-look][data-look-align="left"] :is(.sec-head, .sec-column) {
+    align-items: flex-start;
+    margin-inline: 0;
+    text-align: left;
+  }
+  [data-look][data-look-align="left"] .sec-actions,
+  [data-look][data-look-align="left"] .sec-related ul,
+  [data-look][data-look-align="left"] [data-hero] .flex {
+    justify-content: flex-start;
+  }
+
+  /* pe care parte stă fotografia (pe ecran lat; pe telefon stă deasupra) */
+  @media (min-width: 64rem) {
+    [data-look][data-look-photo="left"] .sec-inner > .sec-photo,
+    [data-look][data-look-photo="left"] > [data-hero] > div > div:last-child:not(:first-child),
+    [data-look][data-look-photo="left"] > section > div:first-child:not(:last-child) {
+      order: -1;
+    }
+    [data-look][data-look-photo="right"] .sec-inner > .sec-photo,
+    [data-look][data-look-photo="right"] > section > div:first-child:not(:last-child) {
+      order: 1;
+    }
+  }
+}

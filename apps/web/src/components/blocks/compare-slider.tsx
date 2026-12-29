@@ -20,8 +20,8 @@ export function CompareSlider({
 }: {
   before: ReactNode;
   after: ReactNode;
-  beforeLabel: string;
-  afterLabel: string;
+  beforeLabel: ReactNode;
+  afterLabel: ReactNode;
   sliderLabel: string;
 }) {
   const [position, setPosition] = useState(START);

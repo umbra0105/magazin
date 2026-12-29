@@ -1,5 +1,6 @@
 import type {
   BlockData,
+  BlockStyle,
   BlockType,
   CardLayout,
   PageImage,
@@ -26,6 +27,15 @@ export interface BlockContext {
   content?: ReactNode;
   /** Mesajul cu care se deschide formularul de contact (venind de la o lucrare). */
   initialMessage?: string;
+  /** Editorul de pe pagină: se pun marcajele de editare (vezi `edit-mark.tsx`). Lipsă în orice pagină publică. */
+  edit?: {
+    /** elementele listelor → numărul lor din ciornă */
+    itemIndex: ReadonlyMap<unknown, number>;
+    /** ce se scrie în locul unei secțiuni care acum nu are ce arăta */
+    emptyText: string;
+  };
+  /** Aspectul ales al secțiunii care se desenează acum. */
+  look?: BlockStyle;
 }
 
 export interface BlockProps<T extends BlockType> {

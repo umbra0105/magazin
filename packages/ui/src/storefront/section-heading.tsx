@@ -10,8 +10,8 @@ export function SectionHeading({
   compact = false,
   className,
 }: {
-  title: string;
-  lede?: string;
+  title: ReactNode;
+  lede?: ReactNode;
   action?: ReactNode;
   as?: "h2" | "h3";
   /** Secțiune secundară (sub conținutul principal): titlu mai mic, ca să nu concureze cu pagina. */

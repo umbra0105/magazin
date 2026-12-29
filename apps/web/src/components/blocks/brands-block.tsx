@@ -3,6 +3,7 @@ import { listBrandsCached } from "@/lib/storefront-catalog";
 import { brandHref } from "@/lib/storefront-urls";
 import type { BlockProps } from "./block-context";
 import { blockText } from "./block-text";
+import { editField } from "./edit-mark";
 
 /** Câte mărci se citesc când sunt alese manual. */
 const ALL_BRANDS = 500;
@@ -20,7 +21,9 @@ export async function BrandsBlock({ data, context }: BlockProps<"brands">) {
   if (brands.length === 0) return null;
   return (
     <section aria-label={blockText(data.label, context)} className="flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">{blockText(data.title, context)}</h2>
+      <h2 className="text-lg font-semibold" {...editField(context, "title")}>
+        {blockText(data.title, context)}
+      </h2>
       <ul className="flex flex-wrap gap-x-8 gap-y-3 text-ink-secondary">
         {brands.map((brand) => (
           <li key={brand.slug} className="text-lg font-medium">

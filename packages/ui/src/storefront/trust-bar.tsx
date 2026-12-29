@@ -3,8 +3,8 @@ import { cn } from "../lib/cn";
 
 export interface TrustItem {
   icon: ReactNode;
-  title: string;
-  text?: string | undefined;
+  title: ReactNode;
+  text?: ReactNode;
 }
 
 /**
@@ -28,8 +28,8 @@ export function TrustBar({
         className,
       )}
     >
-      {items.map((item) => (
-        <li key={item.title} className="flex items-start gap-4">
+      {items.map((item, index) => (
+        <li key={index} className="flex items-start gap-4">
           <span className="mt-0.5 shrink-0 text-brand">{item.icon}</span>
           <span className="min-w-0">
             <span className="block font-semibold">{item.title}</span>

@@ -2,6 +2,7 @@ import { Breadcrumbs } from "@/components/storefront/catalog/breadcrumbs";
 import { BlockImage } from "@/components/blocks/block-image";
 import type { BlockProps } from "@/components/blocks/block-context";
 import { blockText } from "@/components/blocks/block-text";
+import { editField } from "@/components/blocks/edit-mark";
 import { Buttons } from "@/components/blocks/section-parts";
 import { getMessages } from "@/messages";
 
@@ -26,7 +27,7 @@ export function StoneHero({ data, context, isPageHeading, first }: BlockProps<"h
       {...(!image && { "data-plain": "" })}
     >
       {image ? (
-        <span className="th-hero-photo">
+        <span className="th-hero-photo" {...editField(context, "image", "mobileImage")}>
           <picture>
             {mobile ? (
               <source
@@ -44,9 +45,19 @@ export function StoneHero({ data, context, isPageHeading, first }: BlockProps<"h
         {context.trail && isPageHeading ? (
           <Breadcrumbs items={[{ name: home, href: "/" }]} current={context.trail} />
         ) : null}
-        {kicker ? <p className="sec-kicker">{kicker}</p> : null}
-        <Title className="th-hero-title">{blockText(data.title, context)}</Title>
-        {text ? <p className="th-hero-text">{text}</p> : null}
+        {kicker ? (
+          <p className="sec-kicker" {...editField(context, "kicker")}>
+            {kicker}
+          </p>
+        ) : null}
+        <Title className="th-hero-title" {...editField(context, "title")}>
+          {blockText(data.title, context)}
+        </Title>
+        {text ? (
+          <p className="th-hero-text" {...editField(context, "text")}>
+            {text}
+          </p>
+        ) : null}
         <Buttons data={data} context={context} />
       </div>
     </section>

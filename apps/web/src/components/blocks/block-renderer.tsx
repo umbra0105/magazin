@@ -1,6 +1,7 @@
 import type { Block, BlockType } from "@ecom/core";
 import { Container, cn } from "@ecom/ui";
 import type { BlockComponent, BlockContext } from "./block-context";
+import { lookAttributes } from "./look";
 import { BLOCK_RENDERERS, FULL_WIDTH_BLOCKS, THEME_RENDERERS } from "./registry";
 
 interface Group {
@@ -40,14 +41,30 @@ export function BlockRenderer({
   const render = ({ block, index }: { block: Block; index: number }) => {
     const own = THEME_RENDERERS[context.theme ?? "default"]?.[block.type];
     const Component = (own ?? BLOCK_RENDERERS[block.type]) as BlockComponent<BlockType>;
-    return (
+    const node = (
       <Component
         key={block.id}
         data={block.data}
-        context={context}
+        context={block.style ? { ...context, look: block.style } : context}
         isPageHeading={index === headingIndex}
         first={index === 0}
       />
+    );
+    if (!context.edit && !block.style) return node;
+    return (
+      <div
+        key={block.id}
+        className="contents"
+        {...lookAttributes(block.style)}
+        {...(context.edit && {
+          "data-cms-block": block.id,
+          "data-cms-type": block.type,
+          // o secțiune fără nimic de arătat (nu există produse, funcția e oprită) spune asta în editor
+          "data-cms-empty": context.edit.emptyText,
+        })}
+      >
+        {node}
+      </div>
     );
   };
   return (

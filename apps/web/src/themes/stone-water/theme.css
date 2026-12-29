@@ -1603,3 +1603,27 @@ html[data-motion="paused"] [data-theme="stone-water"] :is(*, *::before, *::after
     stroke-dashoffset: 0;
   }
 }
+
+/* Aspectul ales în editor, unde tema are nevoie de ceva în plus față de `sections.css`. */
+html [data-surface="storefront"][data-theme="stone-water"] {
+  /* fotografia de deschidere acoperă tot: «partea fotografiei» alege ce rămâne în cadru */
+  [data-look][data-look-photo="left"] .th-hero-photo img {
+    object-position: left center;
+  }
+  [data-look][data-look-photo="right"] .th-hero-photo img {
+    object-position: right center;
+  }
+  [data-look][data-look-align="center"] .th-hero-inner {
+    align-items: center;
+    text-align: center;
+  }
+  @media (min-width: 64rem) {
+    [data-look][data-look-photo="right"] [data-section="band"] .sec-inner {
+      grid-template-columns: 1fr 1.35fr;
+    }
+    [data-look][data-look-photo="right"] [data-section="band"] .sec-photo::after {
+      inset: 0 auto 0 0;
+      background: linear-gradient(-90deg, transparent, var(--th-deep));
+    }
+  }
+}
