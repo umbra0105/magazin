@@ -1060,7 +1060,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Editorul: apăsare în pagină, lista de texte cu căutare, meniurile, antetul, subsolul și logo-ul; telefon
 - [x] Testul de arhitectură al textelor, E2E pe ambele teme și pe telefon
 - [x] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare
-- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #102, îmbinat la `c185ad55`, CI verde pe `main`)_
 
 ## Între Faza 21 și VPS
 

@@ -1,5 +1,21 @@
 # Jurnal de progres
 
+## 2026-12-29 · Sesiunea 89 · Mini-faza `editor-magazin` (mod A, ramura `faza-editor-magazin`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-editor-magazin.md` (editare direct pe site, partea 2: meniu, antet, subsol, logo și textele fixe ale magazinului; «Am verificat, continuă» și «CI e verde» date dinainte; verificarea manuală în luna de probă).
+
+**Făcut:** «Editor pe site» → «Antet, meniu, subsol și texte»: apăsare pe text în pagină sau listă cu căutare, revenire la textul original, meniurile, antetul, subsolul și logo-urile, ciornă, publicare, variante publicate și revenire, pe ambele teme și pe telefon. Textele cerute de lege sunt blocate. Test de arhitectură: un text din magazin care nu vine din registru pică. Versiunea 0.7.0, o migrare aditivă (`20261229200000_store_content`).
+
+**Reparat pe drum:** lista de secțiuni din editor arăta `{magazin}` în loc de numele magazinului.
+
+**Decizii autonome:** apăsarea pe un text se recunoaște prin semne invizibile puse doar în previzualizare; numele categoriilor se schimbă din «Categorii», emailurile din «Șabloane email», textele de consimțământ din setări din locul lor; o singură excepție scrisă la testul de arhitectură («DEMO ·» pe pagina plății simulate); `db:backup` nu s-a rulat de mine, fiindcă citește baza `ecom`.
+
+**De urmărit:** butonul «Plasează comanda» poate să nu fie de ajuns pentru OUG 34/2014 art. 8 alin. (2) («comandă cu obligație de plată»); nu l-am schimbat, de întrebat avocatul. Contrast 4,47:1 pe o legătură din tema «Piatră și apă», preexistent, în `FINISAJE.md`.
+
+**De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
+
+**Încheiat:** `verify:full` dintr-o singură rulare (unitare 7165, integrare 4923 pe fiecare bază, E2E 909, 0 picate, 0 sărite), PR #102 îmbinat prin poartă la `c185ad55`, CI verde pe `main`; pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main`, versiunea 0.7.0.
+
 ## 2026-12-29 · Sesiunea 88 · Mini-faza `editor-pagini` (mod A, ramura `faza-editor-pagini`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-editor-pagini.md` (editare direct pe site, partea 1: paginile din blocuri; «Am verificat, continuă» și «CI e verde» date dinainte; verificarea manuală în luna de probă).
