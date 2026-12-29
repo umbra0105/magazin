@@ -1,4 +1,5 @@
 import type { EmailBlock } from "./blocks";
+import type { EmailTexts } from "./texts";
 
 /**
  * Modelul din care se randează emailurile de comenzi (Faza 11). Tot ce e aici vine DEJA formatat de nucleu (sume, date, texte
@@ -72,6 +73,8 @@ export interface OrderEmailModel {
     kind: "courier" | "pickup" | "digital";
     /** «Livrare la adresa» / «Ridicare personală de la». */
     heading: string;
+    /** Numele transportului, cel din magazin; lipsește la ridicare (e în titlu) și la comenzile digitale. */
+    transport?: string | null;
     /** Adresa de livrare (localitatea) sau adresa MAGAZINULUI din snapshot, niciodată adresa clientului la ridicare. */
     text: string;
     /** Termenul de execuție în clar («aproximativ 3 zile»), dacă se cunoaște. */
@@ -186,5 +189,5 @@ export interface TemplateDefinition {
   preview: string;
   defaultIntro: string;
   /** Conținutul care NU se suprascrie (informațiile comenzii și cele obligatorii legal). */
-  build(context: TemplateContext): EmailBlock[];
+  build(context: TemplateContext, t: EmailTexts): EmailBlock[];
 }
