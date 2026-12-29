@@ -330,6 +330,10 @@ test.describe("import de produse", () => {
   }) => {
     const owner = await createAccount(request, baseURL as string, "owner");
     await login(page, owner, "/admin/produse/import");
+    // După autentificare pagina vine prin navigare în client: o încărcare proprie, lăsată să se liniștească,
+    // ca nimic să nu mai redeseneze câmpul între verificarea focusului și Spațiu.
+    await page.reload();
+    await page.waitForLoadState("networkidle");
 
     // în română, ca buton vizibil; fără textele native ale browserului
     const button = page.locator('label[for="import-file"]', { hasText: "Alege fișierul" });
@@ -341,6 +345,11 @@ test.describe("import de produse", () => {
 
     // de la tastatură: câmpul real primește focusul, butonul arată inelul de focus, Spațiu deschide fereastra
     const input = page.locator("#import-file");
+    // Ascultarea ferestrei de alegere începe de aici: abonarea ajunge în browser mai târziu decât apelul, iar
+    // pornită chiar înaintea tastei putea pierde fereastra când mașina era încărcată.
+    const chooser = page.waitForEvent("filechooser", { timeout: 30_000 });
+    // dacă o verificare de dedesubt pică, promisiunea rămasă nu devine a doua eroare
+    chooser.catch(() => undefined);
     await input.focus();
     // focusul ajunge pe câmp prin tastatură (Shift+Tab, apoi Tab), ca inelul «focus-visible» să se aplice
     await page.keyboard.press("Shift+Tab");
@@ -365,8 +374,6 @@ test.describe("import de produse", () => {
       type: "file",
       disabled: false,
     });
-    // termen scurt DOAR pe așteptarea ferestrei: un eșec costă 15 s, nu 180 s
-    const chooser = page.waitForEvent("filechooser", { timeout: 15_000 });
     await page.keyboard.press("Space");
     const picked = await chooser;
     expect(picked.isMultiple()).toBe(false);
