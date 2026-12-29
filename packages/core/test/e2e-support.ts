@@ -4377,6 +4377,28 @@ export async function snapshotE2eCms(): Promise<E2eCmsSnapshot> {
   });
 }
 
+/**
+ * O pagină deja publicată (ciorna = varianta publicată), cu blocurile date; cu `placement`, pe pagina magazinului
+ * (lucrări, contact). Se șterge odată cu `restoreE2eCms`; cine o cheamă invalidează apoi cache-ul serverului.
+ */
+export async function seedE2ePage(page: {
+  slug: string;
+  title: string;
+  blocks: readonly unknown[];
+  placement?: "works" | "contact";
+}): Promise<{ id: string }> {
+  const id = `e2e${randomBytes(9).toString("hex")}`;
+  await withClient(async (db) => {
+    await db.query(
+      `insert into page (id, slug, title, "draftContent", status, "publishedContent", "publishedTitle", "publishedSlug",
+         "publishedNoindex", "publishedAt", placement, "publishedPlacement", "updatedAt")
+       values ($1, $2, $3, $4::jsonb, 'published', $4::jsonb, $3, $2, false, now(), $5, $5, now())`,
+      [id, page.slug, page.title, JSON.stringify(page.blocks), page.placement ?? null],
+    );
+  });
+  return { id };
+}
+
 /** Readuce conținutul la starea salvată (într-o tranzacție); cine îl cheamă invalidează apoi cache-ul serverului. */
 export async function restoreE2eCms(snapshot: E2eCmsSnapshot): Promise<void> {
   await withClient(async (db) => {

@@ -20,6 +20,7 @@ import { EnableStoreEditing } from "@/components/admin/editor/enable-store-editi
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { getPageService } from "@/lib/cms-admin";
+import { STORE_EDITING_PATH } from "@/lib/editor-paths";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.siteEditor;
@@ -52,9 +53,8 @@ export default async function SiteEditorPages({
         <div className="flex flex-wrap items-center gap-3">
           <EnableStoreEditing />
           {/* rută care pune cookie-ul și redirecționează: navigare completă, nu Link */}
-          {}
           <a
-            href="/api/admin/magazin-editare?cale=/"
+            href={`${STORE_EDITING_PATH}?cale=/`}
             className={buttonVariants({ variant: "outline" })}
           >
             <Store aria-hidden="true" className="size-4" />

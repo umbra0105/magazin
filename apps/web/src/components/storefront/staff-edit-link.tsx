@@ -1,6 +1,7 @@
 import { draftMode } from "next/headers";
 import { can } from "@ecom/core";
 import { storeButtonVariants } from "@ecom/ui";
+import { EDITOR_BY_ADDRESS_PATH, STORE_EDITING_PATH } from "@/lib/editor-paths";
 import { getCurrentSubject } from "@/lib/session";
 import { getMessages } from "@/messages";
 
@@ -20,14 +21,11 @@ export async function StaffEditLink() {
       data-staff-edit
       className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-card bg-card p-2 shadow-popover"
     >
-      {/* <a> simplu, intenționat: navigare completă, fără preîncărcare (un «Link» ar cere «Ieși» singur și ar opri modul) */}
-      {}
-      <a href="/admin/editor/dupa-adresa" className={storeButtonVariants({ variant: "primary" })}>
+      <a href={EDITOR_BY_ADDRESS_PATH} className={storeButtonVariants({ variant: "primary" })}>
         {m.edit}
       </a>
-      {}
       <a
-        href="/api/admin/magazin-editare?iesire=1"
+        href={`${STORE_EDITING_PATH}?iesire=1`}
         className={storeButtonVariants({ variant: "secondary" })}
       >
         {m.leave}
