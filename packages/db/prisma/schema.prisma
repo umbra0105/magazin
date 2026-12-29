@@ -2799,12 +2799,26 @@ model BlockPreset {
   @@map("block_preset")
 }
 
-/// O variantă publicată a unui conținut editabil pe site (azi: pagini). Se păstrează ultimele 20 pe conținut.
+/// Textele publicate ale magazinului și ciorna părților comune (texte, meniuri, antet, subsol, logo). Un singur rând.
+model StoreContent {
+  key         String   @id
+  texts       Json
+  draft       Json?
+  /// logo-ul publicat din editor (tema de bază)
+  logoMediaId String?
+  /// crește la fiecare schimbare a ciornei (editări simultane)
+  version     Int      @default(0)
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@map("store_content")
+}
+
+/// O variantă publicată a unui conținut editabil pe site (pagini sau magazin). Se păstrează ultimele 20 pe conținut.
 model ContentRevision {
   id          String   @id @default(cuid())
   /// ordinea variantelor (crește mereu)
   number      Int      @default(autoincrement())
-  /// felul conținutului: «page»
+  /// felul conținutului: «page» sau «store»
   scope       String
   entityId    String
   snapshot    Json

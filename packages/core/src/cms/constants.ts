@@ -76,3 +76,6 @@ export const FAQ_CATEGORY_NAME_MAX = 80;
 
 /** Eticheta de cache a conținutului public (pagini, pagina de start, meniuri). */
 export const CMS_TAG = "cms";
+
+/** Eticheta de cache a textelor publicate ale magazinului. */
+export const STORE_TEXTS_TAG = "store-texts";
