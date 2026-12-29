@@ -1047,8 +1047,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Nucleul: ciornă cu detectarea editărilor simultane, variante publicate (ultimele 20), renunțare, revenire, aspectul secțiunilor
 - [x] Editorul pe pagină (calculator și telefon), butonul din magazin, legăturile spre ce se schimbă în altă parte
 - [x] Testul de arhitectură al acoperirii, E2E pe ambele teme și pe telefon, accesibilitatea temei «Piatră și apă»
-- [~] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare
-- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #101, îmbinat la `7df19dd9`, CI verde pe `main`)_
 
 ## Între Faza 21 și VPS
 

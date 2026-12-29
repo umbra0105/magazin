@@ -12,6 +12,8 @@
 
 **De unde reiau:** `editor-magazin` (meniu, antet, subsol, logo, textele fixe de interfață), pe aceeași ciornă și pe același cadru de selectare.
 
+**Încheiat:** `verify:full` dintr-o singură rulare (unitare 7129, integrare 4903 pe fiecare bază, E2E 902, 0 picate, 0 sărite), PR #101 îmbinat prin poartă la `7df19dd9`, CI verde pe `main`; pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main`, versiunea 0.6.0.
+
 ## 2026-12-29 · Sesiunea 87 · Mini-faza `admin-ecrane` (mod A, ramura `faza-admin-ecrane`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-admin-ecrane.md` (restul ecranelor după machetele direcției C; nicio schimbare de logică; «Am verificat, continuă» și «CI e verde» date dinainte; verificarea manuală în luna de probă).
