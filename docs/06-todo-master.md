@@ -1045,9 +1045,9 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] `editor-pagini` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
 - [x] Componenta comună de telefon: textul ajutător al căutării în listele rămase
 - [x] Nucleul: ciornă cu detectarea editărilor simultane, variante publicate (ultimele 20), renunțare, revenire, aspectul secțiunilor
-- [~] Editorul pe pagină (calculator și telefon), butonul din magazin, legăturile spre ce se schimbă în altă parte
-- [ ] Testul de arhitectură al acoperirii, E2E pe ambele teme și pe telefon, accesibilitatea temei «Piatră și apă»
-- [ ] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare
+- [x] Editorul pe pagină (calculator și telefon), butonul din magazin, legăturile spre ce se schimbă în altă parte
+- [x] Testul de arhitectură al acoperirii, E2E pe ambele teme și pe telefon, accesibilitatea temei «Piatră și apă»
+- [~] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare
 - [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS

@@ -3,6 +3,18 @@
 Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Setări» → «Actualizări» o citește de aici.
 Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găsești la secțiunea versiunii.
 
+## [0.6.0] - 2026-12-29
+
+### Editezi direct pe pagină
+
+- «Magazinul meu» → «Editor pe site»: vezi pagina ca vizitatorul, în tema aleasă, apeși un text sau o fotografie și o schimbi. Secțiunile și elementele se adaugă, se copiază, se ascund, se mută și se șterg.
+- Aspect pe secțiune, din variante fixe: fundal, poziția fotografiei, alinierea, spațiul de deasupra și dedesubt.
+- Nimic nu se vede public până la «Publică». Poți renunța la modificări sau readuce una din ultimele 20 de variante publicate.
+- Dacă aceeași pagină e schimbată în două locuri, a doua salvare e oprită, nu o suprascrie pe prima.
+- Din magazin, personalul cu drept de conținut are butonul «Editează pagina», după ce intră în modul de editare.
+- Cookie nou, doar pentru personal (modul de editare), trecut în lista de cookie-uri.
+- Actualizarea adaugă o tabelă (variantele publicate). Paginile existente rămân neschimbate.
+
 ## [0.5.0] - 2026-12-28
 
 ### Restul administrării, așezat din nou
