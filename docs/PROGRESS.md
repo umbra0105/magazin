@@ -1,5 +1,17 @@
 # Jurnal de progres
 
+## 2026-12-29 · Sesiunea 88 · Mini-faza `editor-pagini` (mod A, ramura `faza-editor-pagini`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-editor-pagini.md` (editare direct pe site, partea 1: paginile din blocuri; «Am verificat, continuă» și «CI e verde» date dinainte; verificarea manuală în luna de probă).
+
+**Făcut:** «Editor pe site» (previzualizare cu selectare pe pagină, panou de secțiuni, aspect pe secțiune din variante fixe, ciornă, publicare, renunțare, ultimele 20 de variante publicate, lățime de telefon), «Editează pagina» din magazin pentru personal, test de acoperire pe fiecare temă, E2E pe ambele teme și pe telefon cu verificarea accesibilității. Versiunea 0.6.0, o migrare aditivă (`20261229090000_page_editor`, tabela `content_revision`).
+
+**Reparat pe drum:** o tranzacție imbricată putea face să pice toate tranzacțiile de după (același obiect de opțiuni dat lui Prisma de `inTx` și de două servicii de stoc).
+
+**Decizii autonome:** editarea se face într-un panou lângă elementul apăsat, nu scriind direct în pagină; secțiunile se mută cu butoane; excepțiile testului de acoperire sunt `benefitsBar.label` și `brands.label` (nume folosite doar de cititoarele de ecran); cookie-ul modului de editare e trecut în registrul de cookie-uri; lista de fișiere cu `dangerouslySetInnerHTML` permis numește acum `theme-init-script.tsx` în loc de cadrul administrării.
+
+**De unde reiau:** `editor-magazin` (meniu, antet, subsol, logo, textele fixe de interfață), pe aceeași ciornă și pe același cadru de selectare.
+
 ## 2026-12-29 · Sesiunea 87 · Mini-faza `admin-ecrane` (mod A, ramura `faza-admin-ecrane`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-admin-ecrane.md` (restul ecranelor după machetele direcției C; nicio schimbare de logică; «Am verificat, continuă» și «CI e verde» date dinainte; verificarea manuală în luna de probă).
