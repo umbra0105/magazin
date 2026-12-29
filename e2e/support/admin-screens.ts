@@ -8,6 +8,7 @@ import {
   insertE2eMedia,
   removeE2e16c,
   removeE2eAdminExtras,
+  removeE2eAttributes,
   removeE2eCarts,
   removeE2eDiscounts,
   removeE2eDiagrams,
@@ -390,6 +391,8 @@ export async function removeAdminScreens(): Promise<void> {
   await removeE2eCarts();
   await removeE2eReviewsOfProducts([`e2e-cos-${tag}-ecrane`]);
   await removeE2eProducts();
+  // După produse: valorile atributelor sunt legate de ele.
+  await removeE2eAttributes();
   await removeE2eCustomerGroups(tag);
   await disableE2eLoyalty();
   await clearE2eSetting("feed.maxPriceMinor");
