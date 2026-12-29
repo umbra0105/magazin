@@ -2,6 +2,7 @@ import { draftMode } from "next/headers";
 import { can } from "@ecom/core";
 import { storeButtonVariants } from "@ecom/ui";
 import { EDITOR_BY_ADDRESS_PATH, STORE_EDITING_PATH } from "@/lib/editor-paths";
+import { getEditorPreview } from "@/lib/editor-preview";
 import { getCurrentSubject } from "@/lib/session";
 import { getMessages } from "@/messages";
 
@@ -12,6 +13,8 @@ import { getMessages } from "@/messages";
  */
 export async function StaffEditLink() {
   if (!(await draftMode()).isEnabled) return null;
+  // în cadrul editorului butonul ar fi de prisos
+  if (await getEditorPreview()) return null;
   const subject = await getCurrentSubject();
   if (!subject || !can(subject, "content.write")) return null;
   const m = getMessages().admin.siteEditor.store;

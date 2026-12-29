@@ -265,10 +265,12 @@ export class StoreContentService {
     const data = parsed(chromeInput, input);
     const value = await this.chromeValue(data.field, data.value);
     const published = (await this.deps.appearance.read())[data.field];
-    return this.mutate(subject, data.version, `chrome:${data.field}`, (draft) => {
+    return this.mutate(subject, data.version, `chrome:${data.field}`, (draft, row) => {
       const previous = draft.chrome[data.field];
       const before = previous ? previous.value : published;
-      if (value === published) delete draft.chrome[data.field];
+      // un logo pus din «Aspect» ajunge la tema de bază abia după ce e ales și publicat de aici
+      const unseen = data.field === "logoMediaId" && value !== null && value !== row.logoMediaId;
+      if (value === published && !unseen) delete draft.chrome[data.field];
       else draft.chrome[data.field] = { value, base: previous ? previous.base : published };
       return { before: { value: before }, after: { value } };
     });

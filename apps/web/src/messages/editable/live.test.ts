@@ -3,13 +3,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { getMessages } from "../index";
 import { getStoreMessages } from "../store";
 import { liveTexts } from "./live";
-import {
-  markedHashes,
-  setPublishedTexts,
-  setRequestTexts,
-  stripMarks,
-  textHash,
-} from "./text-store";
+import { markText, markedHashes, stripMarks, textHash } from "./marks";
+import { setPublishedTexts, setRequestTexts } from "./text-store";
 
 const source = {
   title: "Coșul tău",
@@ -56,7 +51,7 @@ describe("mesajele vii", () => {
   });
 
   it("în previzualizare, textul ciornei poartă invizibil cheia lui; publicul nu primește nimic", () => {
-    setRequestTexts(() => ({ texts: { "storefront.cart.title": "Ciornă" }, mark: true }));
+    setRequestTexts(() => ({ texts: { "storefront.cart.title": "Ciornă" }, decorate: markText }));
     const marked = getStoreMessages().storefront.cart.title;
     expect(marked).not.toBe("Ciornă");
     expect(stripMarks(marked)).toBe("Ciornă");

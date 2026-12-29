@@ -1399,6 +1399,16 @@ export const storeTexts = {
   richText: {
     tableLabel: "Tabel derulabil",
   },
+  /** Răspunsurile descărcărilor din cont, pe care clientul le poate vedea direct în browser. */
+  downloads: {
+    loginRequired: "Autentificare necesară",
+    refused: "Cerere refuzată",
+    invalidRequest: "Cerere invalidă",
+    tooMany: "Prea multe cereri",
+    documentMissing: "Documentul nu există",
+    pdfFailed: "PDF-ul nu a putut fi descărcat",
+    exportFailed: "Exportul nu a putut fi pregătit",
+  },
 } as const;
 
 /** Textele magazinului, cu schimbările administratorului (vezi `editable/live.ts`); `storeTexts` e doar pentru registru. */

@@ -4419,6 +4419,21 @@ export async function restoreE2eCms(snapshot: E2eCmsSnapshot): Promise<void> {
   });
 }
 
+/**
+ * Tot ce schimbă editorul magazinului în afara meniurilor: textele, ciorna, variantele publicate, temei și sloganul.
+ * Cine o cheamă invalidează apoi cache-ul serverului.
+ */
+export async function resetE2eStoreContent(): Promise<void> {
+  await withClient(async (db) => {
+    await db.query(`delete from store_content`);
+    await db.query(`delete from content_revision where scope = 'store'`);
+    await db.query(
+      `delete from setting where key in ('themeContent.values', 'general.storeTagline')`,
+    );
+  });
+  await withRedis((redis) => redis.del("ecom:settings:v1"));
+}
+
 /** Curățarea globală (doar `global-setup`, înaintea seed-ului): fiecare rulare pornește de la conținutul pus de seed. */
 export async function removeAllE2eCms(): Promise<void> {
   await withClient((db) => deleteCms(db));

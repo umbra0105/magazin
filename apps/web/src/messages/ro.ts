@@ -34,7 +34,7 @@ import { adminFaqRo } from "./admin-faq-ro";
 import { adminLegalRo } from "./admin-legal-ro";
 import { adminCollectionsRo } from "./admin-collections-ro";
 import { adminContentRo } from "./admin-content-ro";
-import { adminEditorRo } from "./admin-editor-ro";
+import { adminEditorRo, adminStoreEditorRo } from "./admin-editor-ro";
 import { adminInviteRo, adminRolesRo, adminStaffRo } from "./admin-staff-ro";
 import { storeRo } from "./store-ro";
 
@@ -55,6 +55,7 @@ export const ro = {
   admin: {
     content: adminContentRo,
     siteEditor: adminEditorRo,
+    storeEditor: adminStoreEditorRo,
     /** Conturile cu acces, rolurile și invitația: textele stau în `admin-staff-ro.ts`. */
     staff: adminStaffRo,
     roles: adminRolesRo,

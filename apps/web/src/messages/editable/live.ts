@@ -4,7 +4,7 @@
  */
 import { TEXT_SPECS } from "./specs";
 import { fill, valuesOf, variantOf, type TextSpec } from "./templates";
-import { activeOverlay, markText } from "./text-store";
+import { activeOverlay } from "./text-store";
 
 /** Ce nu e text de citit de client: valori folosite de cod și textele galeriei de design (doar în dezvoltare). */
 const NOT_TEXT =
@@ -18,7 +18,7 @@ export const variantKey = (key: string, variant: string): string =>
 function readText(key: string, original: string): string {
   const overlay = activeOverlay();
   const value = overlay.texts[key] ?? original;
-  return overlay.mark ? markText(key, value) : value;
+  return overlay.decorate ? overlay.decorate(key, value) : value;
 }
 
 function readTemplate(
@@ -35,7 +35,7 @@ function readTemplate(
     template === undefined
       ? (original as (...all: unknown[]) => string)(...args)
       : fill(template, valuesOf(spec, variant, args));
-  return overlay.mark ? markText(full, value) : value;
+  return overlay.decorate ? overlay.decorate(full, value) : value;
 }
 
 type Original = (...args: never[]) => string;

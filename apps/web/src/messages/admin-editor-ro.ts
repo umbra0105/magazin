@@ -147,6 +147,7 @@ export const adminEditorRo = {
       "Meniul de sus se schimbă în «Meniuri», iar logo-ul, culorile și textele antetului în «Aspect și temă».",
     footer:
       "Subsolul arată datele firmei, meniurile și paginile legale. Elementele legale nu se pot șterge sau ascunde.",
+    storeLink: "Antet, meniu, subsol și texte",
     menusLink: "Meniuri",
     appearanceLink: "Aspect și temă",
     companyLink: "Datele firmei",
@@ -158,4 +159,146 @@ export const adminEditorRo = {
     contactForm:
       "Câmpurile formularului și textul de consimțământ sunt fixe. Titlul, textul și fotografia secțiunii se schimbă aici.",
   },
+} as const;
+
+/** Editorul magazinului: antetul, meniurile, subsolul, logo-ul și textele fixe. */
+export const adminStoreEditorRo = {
+  title: "Antet, meniu, subsol și texte",
+  entryHelp:
+    "Lucrurile care apar pe toate paginile: logo-ul, meniurile, antetul, subsolul, butoanele și mesajele magazinului.",
+  entryOpen: "Deschide editorul magazinului",
+  frameTitle: "Magazinul, cu modificările nepublicate",
+  modeLabel: "Ce face apăsarea în pagină",
+  modeEdit: "Schimb texte",
+  modeBrowse: "Navighez în magazin",
+  modeBrowseHelp:
+    "Acum apăsarea merge ca în magazin: poți deschide alte pagini sau pune un produs în coș. Treci înapoi pe «Schimb texte» ca să modifici.",
+  pageLabel: "Pagina arătată",
+  pages: {
+    home: "Pagina de start",
+    shop: "Magazinul (toate produsele)",
+    product: "O pagină de produs",
+    cart: "Coșul",
+    checkout: "Finalizarea comenzii",
+    account: "Contul clientului",
+    login: "Autentificarea",
+    contact: "Contact",
+    notFound: "Pagina care nu există (404)",
+  },
+  tabsLabel: "Ce schimbi",
+  tabs: { text: "Text", all: "Toate textele", menus: "Meniuri", chrome: "Antet și subsol" },
+  panelShort: "Unelte",
+  pickHelp:
+    "Apasă în pagină pe un buton, un titlu sau un mesaj. Ce nu e text fix se schimbă în altă parte: numele categoriilor în «Categorii», produsele la produs, conținutul paginilor în editorul paginilor.",
+  notText:
+    "Aici nu e un text fix al magazinului. Numele categoriilor se schimbă în «Categorii», produsele la produs, iar conținutul paginilor în editorul paginilor. Dacă e un mesaj pe care nu reușești să îl apeși, caută-l în «Toate textele».",
+  severalTitle: "Ai apăsat pe mai multe texte. Alege-l pe cel pe care vrei să îl schimbi:",
+  textLabel: "Textul",
+  originalLabel: "Textul original",
+  variantLabel: (variant: string) => `Forma folosită: ${variant}`,
+  varsHelp: (vars: string) =>
+    `Lasă în text ${vars}: magazinul pune acolo valoarea (număr, preț, nume).`,
+  apply: "Aplică",
+  revertOriginal: "Revino la textul original",
+  changedBadge: "schimbat",
+  draftBadge: "nepublicat",
+  lockedBadge: "cerut de lege",
+  locked: {
+    withdrawal:
+      "Textul retragerii din contract e stabilit de lege (OUG 34/2014). Se vede mereu și nu se editează.",
+    guarantee: "Textul garanției legale de conformitate e stabilit de lege și nu se editează.",
+    anpc: "Trimiterile ANPC și SAL sunt obligatorii și nu se editează.",
+    consent:
+      "E textul de acord al clientului; rămâne fix ca să se știe exact la ce a consimțit fiecare.",
+    price: "Mențiune obligatorie de preț sau de comandă; nu se editează.",
+    legal: "Text cerut pe paginile legale; nu se editează.",
+  },
+  areas: {
+    all: "Toate zonele",
+    header: "Antet",
+    footer: "Subsol",
+    catalog: "Listele de produse și căutare",
+    product: "Pagina de produs",
+    cart: "Coș",
+    checkout: "Finalizarea comenzii",
+    payment: "Plată",
+    order: "Comenzi și oferte",
+    account: "Contul clientului",
+    auth: "Autentificare",
+    digital: "Produse digitale",
+    reviews: "Recenzii",
+    newsletter: "Newsletter",
+    content: "Pagini și alte texte",
+    legal: "Elemente legale",
+    system: "Mesaje de stare și erori",
+  },
+  search: "Caută un text",
+  searchHelp: "Scrie o parte din text, de exemplu «coș» sau «comandă».",
+  areaLabel: "Zona",
+  onlyChanged: "Doar cele schimbate",
+  results: (n: number) => pluralRo(n, "text", "texte", "de texte"),
+  more: "Arată mai multe",
+  noResults: "Niciun text nu se potrivește.",
+  choose: (text: string) => `Schimbă: ${text}`,
+  menusHelp:
+    "Categoriile din antet vin din «Categorii». Aici sunt legăturile pe care le adaugi tu și coloanele subsolului.",
+  applyMenu: "Aplică meniul",
+  applyMenuNamed: (name: string) => `Aplică meniul: ${name}`,
+  chromeHelp: (theme: string) => `Tema de acum: «${theme}».`,
+  themes: { default: "de bază", "stone-water": "Piatră și apă" },
+  onlyStone: "Se vede doar în tema «Piatră și apă».",
+  fields: {
+    logoMediaId: "Logo",
+    logoOnDarkMediaId: "Logo pentru fundal închis",
+    tagline: "Sloganul (sub logo, în subsol)",
+    headerCtaLabel: "Butonul din antet: textul",
+    headerCtaHref: "Butonul din antet: adresa",
+    footerIntro: "Textul de la începutul subsolului",
+    footerNavTitle: "Titlul primei coloane din subsol",
+    footerInfoTitle: "Titlul coloanei de informații",
+    footerLegalTitle: "Titlul coloanei legale",
+  },
+  logoDefaultHelp:
+    "Fără logo ales aici, tema de bază arată adresa de logo din «Aspect», iar fără ea, numele magazinului.",
+  applyNamed: (name: string) => `Aplică: ${name}`,
+  needsSettings: "Antetul, subsolul și logo-ul cer dreptul de a schimba setările.",
+  linksTitle: "În altă parte",
+  links: {
+    appearance: "Culori, fonturi și forme: «Aspect»",
+    categories: "Categoriile din meniu: «Categorii»",
+    company: "Numele magazinului și datele firmei: «Setări»",
+    legal: "Paginile legale: «Pagini legale»",
+    email: "Emailurile: «Șabloane email»",
+    pages: "Conținutul paginilor: «Editor pe site»",
+  },
+  changes: (n: number) =>
+    n === 1
+      ? "O modificare nepublicată"
+      : `${pluralRo(n, "modificare", "modificări", "de modificări")} nepublicate`,
+  noChanges: "Totul e publicat",
+  showChanges: "Vezi ce se publică",
+  revertOne: "Renunț",
+  revertNamed: (name: string) => `Renunț la: ${name}`,
+  partText: (text: string) => `Text: «${text}»`,
+  partMenu: (name: string) => `Meniu: ${name}`,
+  publishConflictTitle: "S-au schimbat între timp în alt loc",
+  publishConflictText:
+    "Ai aici modificări pentru lucruri care au fost schimbate între timp din alt ecran:",
+  keepMine: "Publică varianta mea",
+  keepTheirs: "Păstrează ce s-a schimbat acolo",
+  discardText:
+    "Toate modificările nepublicate ale magazinului se pierd. Vizitatorii nu văd nicio schimbare.",
+  published: "Publicat. Vizitatorii văd acum magazinul cu aceste modificări.",
+  applyFirst: "Aplică întâi ce ai scris (sau renunță), apoi publică.",
+  readOnly: "Poți vedea textele, dar nu ai dreptul să le schimbi.",
+  historyCurrent: "cea mai nouă",
+  historyTexts: (n: number) =>
+    n === 0
+      ? "textele originale"
+      : pluralRo(n, "text schimbat", "texte schimbate", "de texte schimbate"),
+  historyHelp: "Se păstrează ultimele 20. Alegi una, o vezi în previzualizare, apoi o publici.",
+  loadText:
+    "Modificările nepublicate se înlocuiesc cu varianta aleasă. Vizitatorii nu văd nimic până apeși «Publică».",
+  lostMedia: (files: string) =>
+    `Aceste fotografii au fost șterse între timp și nu s-au readus: ${files}.`,
 } as const;

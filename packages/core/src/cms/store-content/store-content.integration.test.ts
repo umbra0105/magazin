@@ -292,6 +292,29 @@ describe("antetul, subsolul și logo-ul", () => {
     });
   });
 
+  it("logo-ul deja pus din «Aspect», ales în editor, ajunge și la tema de bază", async () => {
+    await run(async (w) => {
+      const logo = await cmsMedia(w.tx);
+      await w.writes.updateSetting(
+        { key: "themeContent.values", value: { ...DEFAULT_THEME_CONTENT, logoMediaId: logo.id } },
+        { id: w.admin.userId, label: w.admin.email },
+      );
+      const save = async () =>
+        w.store.saveChrome(w.admin, {
+          field: "logoMediaId",
+          value: logo.id,
+          version: await version(w),
+        });
+      await save();
+      expect((await w.store.read(w.editor)).changes).toEqual(["chrome:logoMediaId"]);
+      await publish(w, w.admin);
+      expect((await w.store.publicTexts()).logoMediaId).toBe(logo.id);
+      // a doua oară nu mai e nimic de schimbat
+      await save();
+      expect((await w.store.read(w.editor)).changes).toEqual([]);
+    });
+  });
+
   it("un câmp schimbat între timp din «Aspect» nu se suprascrie pe tăcute; celelalte nu contează", async () => {
     await run(async (w) => {
       const actor = { id: w.admin.userId, label: w.admin.email };

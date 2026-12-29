@@ -122,6 +122,7 @@ const AREAS: readonly (readonly [prefix: string, area: TextArea])[] = [
   ["newsletter.", "newsletter"],
   ["states.", "system"],
   ["richText.", "content"],
+  ["downloads.", "system"],
 ];
 
 const areaOf = (path: string): TextArea =>

@@ -86,6 +86,42 @@ const emptyItem = (): Item => ({
   children: [],
 });
 
+/** Un singur meniu, pentru editorul magazinului: ciorna o ține locală și dă elementele în forma de salvare. */
+export function MenuDraft({
+  menu,
+  blog,
+  canWrite,
+  errors,
+  onItems,
+}: {
+  menu: EditorMenu;
+  blog: boolean;
+  canWrite: boolean;
+  errors: FieldErrors;
+  /** La fiecare schimbare; `dirty` = diferă de ce s-a primit. */
+  onItems: (items: Record<string, unknown>[], dirty: boolean) => void;
+}) {
+  const [items, setItems] = useState(() => menu.items.map(fromView));
+  const [initial] = useState(() => serialize(menu.items.map(fromView)));
+  return (
+    <OfferedTypes value={blog ? LINK_TYPES : LINK_TYPES.filter((type) => !isBlogType(type))}>
+      <ItemList
+        items={items}
+        onChange={(next) => {
+          setItems(next);
+          onItems(next.map(toInput), serialize(next) !== initial);
+        }}
+        level={1}
+        maxDepth={menu.maxDepth}
+        path="items"
+        errors={errors}
+        canWrite={canWrite}
+        server={menu.items}
+      />
+    </OfferedTypes>
+  );
+}
+
 /** Tipurile de legătură oferite: cele spre blog doar cu flag-ul `blog` pornit. */
 const OfferedTypes = createContext<readonly MenuLinkType[]>(LINK_TYPES);
 
