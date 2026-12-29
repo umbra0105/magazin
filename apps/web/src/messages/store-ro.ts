@@ -4,6 +4,7 @@
  * deci pe server `getMessages()` arată ca înainte.
  */
 import { cmsMenuLabelsRo } from "@ecom/shared/cms-texts-ro";
+import { shippingTextsRo } from "@ecom/shared/shipping-texts-ro";
 import { pluralRo } from "@ecom/shared/plural";
 import { accountRo } from "./account-ro";
 import { digitalRo } from "./digital-ro";
@@ -421,7 +422,7 @@ export const storeTexts = {
         n === 0
           ? "Disponibil imediat"
           : `Livrare în aproximativ ${countOf(n, "zi", "zile", "de zile")}`,
-      pickup: "Ridicare personală",
+      pickup: shippingTextsRo.pickup,
       pickupLede: "De la sediul magazinului, fără cost de transport.",
       pickupAddress: (address: string) => `Adresa de ridicare: ${address}`,
       pickupFrom: (address: string) => `Ridicare personală de la: ${address}`,
@@ -460,7 +461,7 @@ export const storeTexts = {
       paymentCodHelpPallet: (fee: string) =>
         `Plata la livrare doar cu cardul; curierul nu acceptă numerar. Taxă de ramburs: ${fee}.`,
       paymentCodFreePallet: "Plata la livrare doar cu cardul; curierul nu acceptă numerar.",
-      offerPallet: "Transport paletizat (marfă grea sau voluminoasă)",
+      offerPallet: shippingTextsRo.offerPallet,
       palletNotice:
         "Livrarea se face la adresă, la nivelul solului; descărcarea și manipularea sunt în sarcina clientului.",
       palletCount: (count: number) =>

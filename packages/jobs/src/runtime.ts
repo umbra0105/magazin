@@ -10,6 +10,7 @@ import {
   createPrismaIntegrationStore,
   createPrismaSettingsStore,
   loadMailerConfig,
+  readPublishedStoreTexts,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import type { EmailTheme } from "@ecom/emails";
@@ -107,6 +108,9 @@ export function createEmailRuntime(): {
   const branding = new BrandingService(createPrismaBrandingStore(db), redis);
   const integrations = new IntegrationService(createPrismaIntegrationStore(db), env.APP_KEY);
 
+  // textele publicate din administrare, citite la fiecare trimitere (lucrătorul nu are cache de invalidat)
+  const loadTexts = () => readPublishedStoreTexts(db);
+
   const deps: EmailProcessorDeps = {
     appKey: env.APP_KEY,
     appUrl: env.APP_URL,
@@ -118,6 +122,7 @@ export function createEmailRuntime(): {
       ]);
       return buildEmailTheme(config, storeName, env.APP_URL);
     },
+    loadTexts,
     sendMail: sendViaSmtp,
     logger: getLogger(),
     backInStock: createBackInStockService(db, settings),
@@ -135,6 +140,7 @@ export function createEmailRuntime(): {
         return buildEmailTheme(config, storeName, env.APP_URL);
       },
       loadStore: () => loadStoreEmailSettings(settings),
+      loadTexts,
       loadOverride: async (template) => {
         const row = await db.emailTemplateOverride.findUnique({ where: { template } });
         return row ? { subject: row.subject, intro: row.intro } : null;
@@ -155,6 +161,7 @@ export function createEmailRuntime(): {
         return buildEmailTheme(config, storeName, env.APP_URL);
       },
       loadStore: () => loadStoreEmailSettings(settings),
+      loadTexts,
       loadOverride: async (template) => {
         const row = await db.emailTemplateOverride.findUnique({ where: { template } });
         return row ? { subject: row.subject, intro: row.intro } : null;

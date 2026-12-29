@@ -4,7 +4,14 @@
  * (`APP_KEY`), nu se mai afișează, nu apare în audit și nu iese din server; testele întorc doar reușit sau eșuat.
  */
 import { z } from "zod";
-import { SMTP_INTEGRATION, loadMailerConfig, type AuditActor, type SettingKey } from "@ecom/core";
+import {
+  SMTP_INTEGRATION,
+  loadMailerConfig,
+  readPublishedStoreTexts,
+  type AuditActor,
+  type SettingKey,
+} from "@ecom/core";
+import { getDb } from "@ecom/db";
 import {
   renderTemplateEmail,
   sampleContext,
@@ -157,7 +164,7 @@ export async function sendSmtpTest(raw: unknown, actor: AuditActor): Promise<Smt
       await currentTheme(),
       definition.key,
       sampleContext(definition),
-      { sample: true, testSend: true },
+      { sample: true, testSend: true, texts: await readPublishedStoreTexts(getDb()) },
     );
     await sendViaSmtp(mailer, {
       from: { name: mailer.fromName, address: mailer.fromAddress },

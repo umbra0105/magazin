@@ -11,7 +11,7 @@ import { getAdminStyle } from "@/lib/admin-theme";
 import { getFeatureFlags, getSettings } from "@/lib/services";
 import { storeEditorState } from "@/lib/store-editor-state";
 import { getMessages } from "@/messages";
-import { textCatalog } from "@/messages/editable/registry";
+import { editorCatalog } from "@/messages/editable/registry";
 
 const m = getMessages().admin.storeEditor;
 
@@ -59,7 +59,7 @@ export default async function StoreEditorPage() {
       <ThemeSync />
       <StoreEditor
         initial={initial}
-        texts={textCatalog().map(({ key, area, original, vars, variant, locked }) => ({
+        texts={editorCatalog().map(({ key, area, original, vars, variant, locked }) => ({
           key,
           area,
           original,

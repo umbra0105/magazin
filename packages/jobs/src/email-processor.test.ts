@@ -69,6 +69,7 @@ function setup(overrides: Partial<EmailProcessorDeps> = {}) {
     appKey: APP_KEY,
     appUrl: APP_URL,
     loadMailer: async () => MAILER,
+    loadTexts: async () => ({}),
     loadTheme: async () => THEME,
     sendMail: async (_config, message) => {
       sent.push(message);
@@ -234,6 +235,7 @@ describe("procesorul: «Anunță-mă când revine» (claim → trimitere → șt
       appKey: APP_KEY,
       appUrl: APP_URL,
       loadMailer: options.loadMailer ?? (async () => MAILER),
+      loadTexts: async () => ({}),
       loadTheme: async () => THEME,
       sendMail:
         options.sendMail ??
@@ -304,6 +306,7 @@ describe("procesorul: «Anunță-mă când revine» (claim → trimitere → șt
       appKey: APP_KEY,
       appUrl: APP_URL,
       loadMailer: async () => MAILER,
+      loadTexts: async () => ({}),
       loadTheme: async () => {
         throw new Error("tema nu se poate citi");
       },
@@ -326,6 +329,7 @@ describe("procesorul: «Anunță-mă când revine» (claim → trimitere → șt
       appKey: APP_KEY,
       appUrl: APP_URL,
       loadMailer: async () => MAILER,
+      loadTexts: async () => ({}),
       loadTheme: async () => THEME,
       sendMail: async (_c, m) => void sent.push(m),
       logger: log.logger,
@@ -346,6 +350,7 @@ describe("procesorul: «Anunță-mă când revine» (claim → trimitere → șt
       appKey: APP_KEY,
       appUrl: APP_URL,
       loadMailer: async () => MAILER,
+      loadTexts: async () => ({}),
       loadTheme: async () => THEME,
       sendMail: async () => {
         throw Object.assign(new Error("connect ETIMEDOUT"), { code: "ETIMEDOUT" });
@@ -439,6 +444,7 @@ describe("invitația de administrare", () => {
       appKey: APP_KEY,
       appUrl: APP_URL,
       loadMailer: async () => MAILER,
+      loadTexts: async () => ({}),
       loadTheme: async () => THEME,
       sendMail: async (_config, message) => {
         sent.push(message);

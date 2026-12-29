@@ -148,6 +148,7 @@ async function withEnv(
             appKey: APP_KEY,
             appUrl: APP_URL,
             loadMailer: async () => MAILER,
+            loadTexts: async () => ({}),
             loadTheme: async () => THEME,
             sendMail: async (_config, message) => {
               sendAttempts.count += 1;

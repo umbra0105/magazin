@@ -2,6 +2,7 @@
  * Catalogul textelor din magazin, pentru editor și pentru verificarea la salvare: cheia, zona, textul din cod, variabilele și,
  * unde e cazul, motivul pentru care nu se poate schimba. Se citește din obiectul brut, deci nu vede schimbările publicate.
  */
+import { emailTextEntries } from "@ecom/jobs/email-texts";
 import { storeTexts } from "../store-ro";
 import { isEditableTextPath, variantKey } from "./live";
 import { TEXT_SPECS } from "./specs";
@@ -23,7 +24,10 @@ export type TextArea =
   | "newsletter"
   | "content"
   | "legal"
-  | "system";
+  | "system"
+  | "emailOrder"
+  | "emailAfterSale"
+  | "emailAccount";
 
 /** De ce nu se poate schimba un text (explicația se vede în editor). */
 export type LockReason = "withdrawal" | "guarantee" | "anpc" | "consent" | "price" | "legal";
@@ -155,16 +159,37 @@ function entriesOf(value: object, prefix: string): TextEntry[] {
   });
 }
 
-let cache: { list: readonly TextEntry[]; byKey: ReadonlyMap<string, TextEntry> } | null = null;
+/** Textele emailurilor către client: se schimbă din același loc; cele cerute de lege nu sunt în listă (rămân în cod). */
+const emailEntries = (): TextEntry[] =>
+  emailTextEntries().map((entry) => ({
+    key: entry.key,
+    path: entry.key.split("#")[0] as string,
+    area: entry.group,
+    original: entry.original,
+    vars: entry.vars,
+    variant: entry.variant,
+    locked: null,
+  }));
+
+let cache: {
+  store: readonly TextEntry[];
+  editor: readonly TextEntry[];
+  byKey: ReadonlyMap<string, TextEntry>;
+} | null = null;
 
 function catalog() {
   if (!cache) {
-    const list = entriesOf(storeTexts, "");
-    cache = { list, byKey: new Map(list.map((entry) => [entry.key, entry])) };
+    const store = entriesOf(storeTexts, "");
+    const editor = [...store, ...emailEntries()];
+    cache = { store, editor, byKey: new Map(editor.map((entry) => [entry.key, entry])) };
   }
   return cache;
 }
 
-export const textCatalog = (): readonly TextEntry[] => catalog().list;
+/** Textele vitrinei. */
+export const textCatalog = (): readonly TextEntry[] => catalog().store;
+
+/** Tot ce se poate schimba din editor: vitrina și emailurile. */
+export const editorCatalog = (): readonly TextEntry[] => catalog().editor;
 
 export const textEntry = (key: string): TextEntry | undefined => catalog().byKey.get(key);

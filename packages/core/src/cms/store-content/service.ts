@@ -176,6 +176,15 @@ const actorOf = (subject: PermissionSubject): SettingActor => ({
   label: subject.email,
 });
 
+/**
+ * Textele publicate ale magazinului, pentru cine nu are serviciul întreg (lucrătorul care trimite emailurile). Doar citire,
+ * fără permisiune: sunt textele pe care le vede oricine.
+ */
+export async function readPublishedStoreTexts(db: Db): Promise<Record<string, string>> {
+  const row = await db.storeContent.findUnique({ where: { key: ROW }, select: { texts: true } });
+  return (row?.texts ?? {}) as Record<string, string>;
+}
+
 export class StoreContentService {
   constructor(private readonly deps: StoreContentDeps) {}
 

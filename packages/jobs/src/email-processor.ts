@@ -64,6 +64,8 @@ export interface EmailProcessorDeps {
   appUrl: string;
   loadMailer(): Promise<MailerConfig | null>;
   loadTheme(): Promise<EmailTheme>;
+  /** Textele publicate de administrator. */
+  loadTexts(): Promise<Record<string, string>>;
   sendMail(config: MailerConfig, message: OutgoingMessage): Promise<void>;
   logger: JobLogger;
   /** Doar pentru emailurile «Anunță-mă»; fără el, un astfel de job eșuează definitiv. */
@@ -153,12 +155,16 @@ export function createEmailProcessor(deps: EmailProcessorDeps) {
     const secrets = [alert.email, alert.productTitle, link];
     try {
       const theme = await deps.loadTheme();
-      const rendered = await renderEmail(theme, {
-        kind,
-        productTitle: alert.productTitle,
-        variantLabel: alert.variantLabel,
-        link,
-      });
+      const rendered = await renderEmail(
+        theme,
+        {
+          kind,
+          productTitle: alert.productTitle,
+          variantLabel: alert.variantLabel,
+          link,
+        },
+        await deps.loadTexts(),
+      );
       secrets.push(rendered.html, rendered.text);
       await deps.sendMail(mailer, {
         from: { name: mailer.fromName, address: mailer.fromAddress },
@@ -272,7 +278,7 @@ export function createEmailProcessor(deps: EmailProcessorDeps) {
         throw new UnrecoverableError("EMAIL_NOT_CONFIGURED");
       }
       const theme = await deps.loadTheme();
-      const rendered = await renderEmail(theme, contentFor(payload, link));
+      const rendered = await renderEmail(theme, contentFor(payload, link), await deps.loadTexts());
       secrets.push(rendered.html, rendered.text);
       await deps.sendMail(mailer, {
         from: { name: mailer.fromName, address: mailer.fromAddress },
