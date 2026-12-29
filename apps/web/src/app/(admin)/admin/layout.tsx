@@ -23,7 +23,7 @@ import { getAdminCounters } from "@/lib/admin-counters";
 import { getAdminStyle } from "@/lib/admin-theme";
 import { formatDateTime } from "@/lib/format-date";
 import { getBranding, getFeatureFlags, getSettings } from "@/lib/services";
-import { THEME_INIT_SCRIPT } from "@/lib/theme-choice";
+import { ThemeInitScript } from "@/components/admin/theme-init-script";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin;
@@ -126,13 +126,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   return (
     <AdminSurface themeStyle={themeStyle}>
-      {/* Aplică tema și starea barei laterale salvate înainte de primul paint (fără flash); vezi lib/theme-choice.ts. */}
-      {/* nonce-ul politicii de conținut; browserul îl ascunde din DOM, de aceea fără avertisment la hidratare */}
-      <script
-        nonce={nonce}
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
-      />
+      <ThemeInitScript nonce={nonce} />
       {/* Același lucru la navigarea pe client (după autentificare), când scriptul de mai sus nu rulează. */}
       <ThemeSync />
       <AdminShell

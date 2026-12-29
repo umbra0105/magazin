@@ -158,6 +158,7 @@ const CONSENT_ENTRY = COOKIE_REGISTRY.find((c) => c.purpose === "consent") as Co
 
 function cookieDuration(cookie: CookieEntry, facts: LegalFacts | null): string {
   const { duration } = cookie;
+  if ("session" in duration) return "până la închiderea browserului";
   if ("daysFromSetting" in duration) {
     if (!facts) return "";
     return days(

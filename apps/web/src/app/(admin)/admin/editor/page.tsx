@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PencilRuler } from "lucide-react";
+import { PencilRuler, Store } from "lucide-react";
 import { HOME_PAGE_KEY, can } from "@ecom/core";
 import {
   Badge,
@@ -16,6 +16,7 @@ import {
 } from "@ecom/ui";
 import { CreateHomeButton } from "@/components/admin/content/create-home-button";
 import { PageStatus } from "@/components/admin/content/page-status";
+import { EnableStoreEditing } from "@/components/admin/editor/enable-store-editing";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { getPageService } from "@/lib/cms-admin";
@@ -28,7 +29,12 @@ export const metadata: Metadata = { title: m.title };
 export const dynamic = "force-dynamic";
 
 /** «Editor pe site»: paginile care se pot edita direct pe ele (cere `content.read`). */
-export default async function SiteEditorPages() {
+export default async function SiteEditorPages({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const fromOtherPage = (await searchParams)["alta"] === "1";
   const subject = await requireAdmin({ permission: "content.read" });
   const pages = await getPageService().list(subject);
   const canWrite = can(subject, "content.write");
@@ -40,8 +46,23 @@ export default async function SiteEditorPages() {
         title={m.title}
         count={pages.length}
         description={m.description}
-        notes={canWrite ? [] : [m.readOnly]}
+        notes={[...(fromOtherPage ? [m.otherPage] : []), ...(canWrite ? [] : [m.readOnly])]}
       />
+      {canWrite ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <EnableStoreEditing />
+          {/* rută care pune cookie-ul și redirecționează: navigare completă, nu Link */}
+          {}
+          <a
+            href="/api/admin/magazin-editare?cale=/"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            <Store aria-hidden="true" className="size-4" />
+            {m.openStore}
+          </a>
+          <p className="text-body text-ink-secondary">{m.openStoreHelp}</p>
+        </div>
+      ) : null}
       {!hasHome && canWrite ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-subtle p-3">
           <p className="text-body">{pagesText.createHomeHelp}</p>

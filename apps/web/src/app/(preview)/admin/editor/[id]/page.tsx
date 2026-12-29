@@ -14,13 +14,14 @@ import {
 import { AdminSurface } from "@/components/admin/admin-surface";
 import { SiteEditor } from "@/components/admin/editor/site-editor";
 import { ThemeSync } from "@/components/admin/theme-sync";
+import { EnableStoreEditing } from "@/components/admin/editor/enable-store-editing";
 import { requireAdmin } from "@/lib/admin-page";
 import { getAdminStyle } from "@/lib/admin-theme";
 import { getPageService } from "@/lib/cms-admin";
 import { editorState } from "@/lib/cms-editor-state";
 import { getFeatureFlags, getSettings } from "@/lib/services";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
-import { THEME_INIT_SCRIPT } from "@/lib/theme-choice";
+import { ThemeInitScript } from "@/components/admin/theme-init-script";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.siteEditor;
@@ -62,13 +63,9 @@ export default async function SiteEditorPage({ params }: { params: Promise<{ id:
 
   return (
     <AdminSurface themeStyle={themeStyle}>
-      {/* script static din cod, cu nonce: tema aleasă (deschis, închis) fără clipire */}
-      <script
-        nonce={nonce}
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
-      />
+      <ThemeInitScript nonce={nonce} />
       <ThemeSync />
+      {can(subject, "content.write") ? <EnableStoreEditing /> : null}
       <SiteEditor
         key={page.id}
         pageId={page.id}

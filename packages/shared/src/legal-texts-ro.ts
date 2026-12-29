@@ -6,6 +6,7 @@ export const cookiePurposesRo: Readonly<Record<CookiePurpose, string>> = {
   cart: "ține coșul de cumpărături al vizitatorului care nu e autentificat",
   orderAccess: "permite vederea paginii de confirmare imediat după plasarea comenzii",
   installer: "sesiunea asistentului de instalare a magazinului",
+  editing: "modul de editare din magazin (doar pentru personalul magazinului)",
   consent: "reține alegerea despre cookie-uri",
   session: "ține clientul sau personalul magazinului autentificat",
   analytics:

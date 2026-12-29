@@ -4,8 +4,9 @@
   z-index: 2147483000;
   pointer-events: none;
   border-radius: 2px;
+  /* două inele (culoarea de accent, apoi fundalul paginii): se văd și pe fotografii închise */
   outline: 2px solid var(--color-primary);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-bg) 70%, transparent);
+  border: 2px solid var(--color-bg);
 }
 [data-cms-outline="hover"] {
   outline-style: dashed;

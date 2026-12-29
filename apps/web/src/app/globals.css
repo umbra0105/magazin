@@ -6,6 +6,7 @@
 @import "../../../../packages/ui/src/styles/storefront-tokens.css";
 /* Secțiunile de pagină (aspect neutru) și temele de aspect ale vitrinei; fiecare temă e legată de `data-theme`. */
 @import "../components/blocks/sections.css";
+@import "../components/storefront/staff-edit.css";
 @import "../themes/stone-water/theme.css";
 
 /* dispozitive cu cursor (nu ecrane tactile): pentru elemente care apar doar la hover sau focus (creioanele de editare din liste) */

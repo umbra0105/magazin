@@ -13,6 +13,12 @@ export const adminEditorRo = {
   createHome: "Creează pagina de start",
   back: "Înapoi în administrare",
   homeName: "Pagina de start",
+  openStore: "Deschide magazinul în mod editare",
+  openStoreHelp:
+    "În magazin vei vedea, pe orice pagină, butonul «Editează pagina». Vizitatorii nu îl văd.",
+  otherPage:
+    "Pagina de pe care ai venit nu se editează aici. Alege din listă o pagină; prețurile și stocul se schimbă la produs, iar categoriile și paginile legale în secțiunile lor din administrare.",
+  store: { label: "Mod editare", edit: "Editează pagina", leave: "Ieși" },
   frameTitle: (name: string) => `Pagina «${name}», așa cum o vede clientul`,
   view: "Vezi pagina din magazin",
   publish: "Publică",
