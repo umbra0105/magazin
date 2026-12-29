@@ -31,11 +31,18 @@ function custom(permissions: string[]): PermissionSubject {
   };
 }
 
+/** Ora înregistrării, aleasă să conțină cifrele căutate mai jos: nu are voie să treacă drept o valoare scursă. */
+const STORED_AT = new Date("2011-11-11T11:11:11.222Z");
+
+/** Ce s-a scris în audit din cerere: fără ora rândului, pe care o pune depozitul. */
+const written = (rows: AuditRow[]): string =>
+  JSON.stringify(rows.map((row) => ({ ...row, createdAt: null })));
+
 function setup() {
   const rows: AuditRow[] = [];
   const store: AuditStore = {
     async append(row) {
-      rows.push({ ...row, id: `a-${rows.length}`, createdAt: new Date() });
+      rows.push({ ...row, id: `a-${rows.length}`, createdAt: STORED_AT });
     },
     async list() {
       return rows;
@@ -135,7 +142,7 @@ describe("Editor (doar products.content.write)", () => {
         outcome: "denied",
         actorId: "u-editor",
       });
-      const audit = JSON.stringify(rows);
+      const audit = written(rows);
       expect(audit).toContain(field);
       expect(audit).not.toContain(String(value));
       expect(audit).not.toContain("Titlu nou");
@@ -161,7 +168,7 @@ describe("Editor (doar products.content.write)", () => {
       costPrice: 222,
     }).catch((e: unknown) => e)) as ProductFieldsForbiddenError;
     expect([...error.fields].sort()).toEqual(["costPrice", "price", "stockStatus"]);
-    expect(JSON.stringify(rows)).not.toMatch(/111|222|outofstock/);
+    expect(written(rows)).not.toMatch(/111|222|outofstock/);
   });
 
   it("fiecare câmp de conținut, singur sau împreună, trece și se aplică exact ca trimis", async () => {
