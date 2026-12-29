@@ -1059,8 +1059,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Nucleul: ciorna magazinului (texte, meniuri, antet, subsol, logo), publicare, renunțare, revenire, permisiuni și jurnal
 - [x] Editorul: apăsare în pagină, lista de texte cu căutare, meniurile, antetul, subsolul și logo-ul; telefon
 - [x] Testul de arhitectură al textelor, E2E pe ambele teme și pe telefon
-- [~] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare
-- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare
+- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 
