@@ -55,6 +55,7 @@ const MODE_A = [
   "admin-ecrane",
   "editor-pagini",
   "editor-magazin",
+  "corectie-texte",
 ];
 const MODE_B = [
   "8",
@@ -1647,6 +1648,38 @@ describe("docs/20 §3: rândul mini-fazei editor-magazin", () => {
     "o scriere fără permisiune sau fără jurnal",
     "cod de editare ajuns la vizitatori",
     "un element legal dispărut sau golit",
+    "un test existent slăbit",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza corectie-texte (textele rămase în cod și un contrast, modul A)", () => {
+  it("modul A; ramura faza-corectie-texte și etichetele ei", () => {
+    expect(modeOf("corectie-texte")).toBe("A");
+    expect(branchOf("corectie-texte")).toBe("faza-corectie-texte");
+    expect(tagsOf("corectie-texte")).toEqual({
+      pre: "pre-faza-corectie-texte",
+      done: "faza-corectie-texte-completa",
+    });
+    expect(isValidPhaseId("corectie-texte")).toBe(true);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei corectie-texte", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`corectie-texte` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑",
+    "dependență nouă",
+    "o migrare care modifică sau șterge date existente",
+    "`.github/`",
+    "o schimbare în logica de comandă, plată, voucher sau puncte",
+    "un element legal editabil, ascuns sau dispărut",
     "un test existent slăbit",
   ])("lista de opriri numește: %s", (phrase) => {
     expect(entry).toContain(phrase);

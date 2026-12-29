@@ -1062,6 +1062,15 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare
 - [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #102, îmbinat la `c185ad55`, CI verde pe `main`)_
 
+## Mini-fază `corectie-texte` (modul A, ramura `faza-corectie-texte`; decisă de utilizator la 2026-12-29)
+> Textele din nucleu și din cod care ajung la client devin editabile ca restul, iar contrastul legăturii din bara de cookie-uri ajunge la 4,5:1. Butonul «Plasează comanda» nu se schimbă; logica de comandă nu se atinge.
+
+- [~] `corectie-texte` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [ ] Testul textelor acoperă și ce vine din `packages/*`; voucherul, formularul de contact, transportul paletizat, «puncte» și «zile»
+- [ ] Contrastul legăturii «Politica de cookie-uri» pe «Piatră și apă»
+- [ ] `VERIFICARI.md`, versiunea și proba de actualizare de la 0.7.0
+- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+
 ## Între Faza 21 și VPS
 
 - [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.
