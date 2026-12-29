@@ -3,6 +3,14 @@
 Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Setări» → «Actualizări» o citește de aici.
 Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găsești la secțiunea versiunii.
 
+## [0.7.1] - 2026-12-29
+
+### Textele care nu se puteau schimba și o legătură mai ușor de citit
+
+- Cele trei mesaje de voucher de la finalizarea comenzii, numele transportului paletizat și al ridicării, cuvintele pentru puncte și zile și mesajele formularului de contact se schimbă acum din «Editor pe site», ca restul textelor.
+- Pe tema «Piatră și apă», legătura «Politica de cookie-uri» din bara de cookie-uri are un contrast mai bun.
+- Actualizarea nu schimbă baza de date; textele pe care le-ai schimbat rămân.
+
 ## [0.7.0] - 2026-12-29
 
 ### Editezi meniul, antetul, subsolul, logo-ul și textele magazinului

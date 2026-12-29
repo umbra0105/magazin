@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redeemHint } from "@ecom/core";
 import { getDb } from "@ecom/db";
-import { pluralRo } from "@ecom/shared";
 import { Container, SectionHeading } from "@ecom/ui";
 import { AnalyticsEvent } from "@/components/storefront/analytics/analytics-event";
 import { CartPanel } from "@/components/storefront/cart/cart-panel";
@@ -67,7 +66,7 @@ export default async function CartPage() {
       {points ? (
         <p className="rounded-card bg-card p-4 font-medium" data-cart-points>
           {getMessages().storefront.checkout.loyalty.cartHint(
-            pluralRo(points.points, "punct", "puncte", "de puncte"),
+            getMessages().storefront.checkout.loyalty.pointsCount(points.points),
             formatStoreMoney(points.valueMinor, format.currency, format.locale),
           )}
         </p>

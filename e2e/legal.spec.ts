@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import {
   E2E_ORDER_EMAIL_DOMAIN,
   clearE2eSettings,
@@ -9,9 +9,11 @@ import {
   removeE2eLegalVersions,
   removeE2eOrders,
   removeE2eProducts,
+  resetE2eAppearance,
   seedE2eCartProduct,
   seedE2eCheckoutSettings,
   seedE2eStaleOffer,
+  setE2eSetting,
   setE2eSettings,
   type E2eCartProduct,
 } from "../packages/core/test/e2e-support";
@@ -91,6 +93,32 @@ async function revalidate(appUrl: string): Promise<void> {
   });
   await send(["legal", "cms", "storefront-chrome"]);
 }
+
+/**
+ * Contrastul unui text din bara de cookie-uri față de fondul ei (WCAG), din culorile aplicate de browser: se desenează pe o
+ * pânză, ca să meargă și cu `color-mix`.
+ */
+const bannerContrast = (text: Locator): Promise<number> =>
+  text.evaluate((element) => {
+    const luminance = (css: string): number => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d") as CanvasRenderingContext2D;
+      context.fillStyle = css;
+      context.fillRect(0, 0, 1, 1);
+      const [r = 0, g = 0, b = 0] = [...context.getImageData(0, 0, 1, 1).data].map((channel) => {
+        const value = channel / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const banner = element.closest("[data-consent-banner]") as Element;
+    const pair = [
+      luminance(getComputedStyle(element).color),
+      luminance(getComputedStyle(banner).backgroundColor),
+    ].sort((x, y) => y - x) as [number, number];
+    return (pair[0] + 0.05) / (pair[1] + 0.05);
+  });
 
 const body = (page: Page) => page.getByRole("textbox", { name: "Textul paginii" });
 const saved = (page: Page) => page.locator("[data-legal-status]");
@@ -389,6 +417,29 @@ test("cookie-uri și retur, publicate din admin: subsol, banner, sitemap; formul
   await expect(banner).toBeHidden();
   await expect(section.getByRole("button", { name: "Imprimă" })).toBeHidden();
   await visitor.close();
+});
+
+test("pe «Piatră și apă», legătura din bara de cookie-uri are contrast de cel puțin 4,5:1", async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setE2eSetting("appearance.theme", "stone-water");
+  try {
+    await revalidate(baseURL as string);
+    const link = page
+      .locator('[data-theme="stone-water"] [data-consent-banner]')
+      .getByRole("link", { name: "Politica de cookie-uri" });
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/");
+      await expect(link).toBeVisible();
+      expect(await bannerContrast(link), colorScheme).toBeGreaterThanOrEqual(4.5);
+    }
+  } finally {
+    await resetE2eAppearance();
+    await revalidate(baseURL as string);
+  }
 });
 
 test("comanda după publicare salvează versiunile; un acord schimbat între timp e refuzat; adminul vede textul acceptat", async ({

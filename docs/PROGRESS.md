@@ -1,5 +1,35 @@
 # Jurnal de progres
 
+## 2026-12-29 · Sesiunea 90 · Mini-faza `corectie-texte` (mod A, ramura `faza-corectie-texte`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-corectie-texte.md` (cele trei mesaje de voucher devin editabile, testul textelor acoperă și `packages/*`, contrastul legăturii de cookie-uri ajunge la 4,5:1; butonul «Plasează comanda» NU se schimbă).
+
+**Făcut:** mesajele de voucher se iau din registru după codul erorii; la fel numele transportului paletizat și al ridicării, «punct/puncte», «zi/zile» de la retragere și mesajele de pe câmpurile formularului de contact (serverul trimite doar numele câmpurilor); test de arhitectură pentru textele din `packages/*` care ajung la client; contrastul reparat doar în bara de cookie-uri. Versiunea 0.7.1, fără migrație.
+
+**Decizii autonome:** textul «zile» din fraza legală de retragere e în registru, dar blocat; contrastul s-a reparat apropiind culoarea magazinului de a textului, fără să schimb culorile temei; `db:backup` nu s-a rulat (citește baza `ecom`).
+
+**Rămân în cod (nu se editează din «Texte»):** valorile puse de sistem în emailuri (metoda de plată, «Gratuit», linia de cupon, numele transportului; `packages/jobs/src/order-email-context.ts`); numele tarifelor DEMO; textele legale și de consimțământ (blocate sau din modelele legale); conținutul inițial CMS și datele demo (editabile în ecranele lor); liniile de pe factură.
+
+**De urmărit:** celelalte legături în culoarea magazinului din paginile de cont au probabil același 4,47:1 pe «Piatră și apă» (nemăsurate, în `FINISAJE.md`).
+
+**De unde reiau:** `verify:full`, PR, CI, poarta, pachetul reconstruit din `main`; apoi pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3).
+
+## 2026-12-29 · Sesiunea 89 · Mini-faza `editor-magazin` (mod A, ramura `faza-editor-magazin`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-editor-magazin.md` (editare direct pe site, partea 2: meniu, antet, subsol, logo și textele fixe ale magazinului; «Am verificat, continuă» și «CI e verde» date dinainte; verificarea manuală în luna de probă).
+
+**Făcut:** «Editor pe site» → «Antet, meniu, subsol și texte»: apăsare pe text în pagină sau listă cu căutare, revenire la textul original, meniurile, antetul, subsolul și logo-urile, ciornă, publicare, variante publicate și revenire, pe ambele teme și pe telefon. Textele cerute de lege sunt blocate. Test de arhitectură: un text din magazin care nu vine din registru pică. Versiunea 0.7.0, o migrare aditivă (`20261229200000_store_content`).
+
+**Reparat pe drum:** lista de secțiuni din editor arăta `{magazin}` în loc de numele magazinului.
+
+**Decizii autonome:** apăsarea pe un text se recunoaște prin semne invizibile puse doar în previzualizare; numele categoriilor se schimbă din «Categorii», emailurile din «Șabloane email», textele de consimțământ din setări din locul lor; o singură excepție scrisă la testul de arhitectură («DEMO ·» pe pagina plății simulate); `db:backup` nu s-a rulat de mine, fiindcă citește baza `ecom`.
+
+**De urmărit:** trei mesaje de eroare de la voucherul cadou (finalizarea comenzii) vin din nucleu și nu se pot edita, iar testul textelor nu le vede (găsit după îmbinare, în `FINISAJE.md`). Butonul «Plasează comanda» poate să nu fie de ajuns pentru OUG 34/2014 art. 8 alin. (2) («comandă cu obligație de plată»); nu l-am schimbat, de întrebat avocatul. Contrast 4,47:1 pe o legătură din tema «Piatră și apă», preexistent, în `FINISAJE.md`.
+
+**De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
+
+**Încheiat:** `verify:full` dintr-o singură rulare (unitare 7165, integrare 4923 pe fiecare bază, E2E 909, 0 picate, 0 sărite), PR #102 îmbinat prin poartă la `c185ad55`, CI verde pe `main`; pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main`, versiunea 0.7.0.
+
 ## 2026-12-29 · Sesiunea 88 · Mini-faza `editor-pagini` (mod A, ramura `faza-editor-pagini`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-editor-pagini.md` (editare direct pe site, partea 1: paginile din blocuri; «Am verificat, continuă» și «CI e verde» date dinainte; verificarea manuală în luna de probă).

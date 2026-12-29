@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { randomUUID } from "node:crypto";
 import { LEGAL_WITHDRAWAL_DAYS } from "@ecom/core";
-import { legalPath, pluralRo } from "@ecom/shared";
+import { legalPath } from "@ecom/shared";
 import { Container } from "@ecom/ui";
 import Link from "@/components/store-link";
 import { Breadcrumbs } from "@/components/storefront/catalog/breadcrumbs";
@@ -48,7 +48,7 @@ export default async function WithdrawalPage({
         <h1 className="heading-display text-headline text-balance">{m.title}</h1>
         <div className="flex flex-col gap-2 text-ink-secondary">
           <p>{m.intro}</p>
-          <p>{m.window(pluralRo(days, "zi", "zile", "de zile"))}</p>
+          <p>{m.window(m.daysCount(days))}</p>
           {policy?.href ? (
             <p>
               <Link href={policy.href} className="underline underline-offset-4">

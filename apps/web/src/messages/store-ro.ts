@@ -188,6 +188,7 @@ export const storeTexts = {
         email: "Scrie o adresă de email validă.",
         message: "Scrie mesajul.",
         consent: "Bifează acordul ca să putem primi mesajul.",
+        tooLong: (max: string) => `Cel mult ${max} de caractere.`,
       },
     },
     faq: {
@@ -545,6 +546,8 @@ export const storeTexts = {
           `Ai ${points} (${value}). Le poți folosi la finalizarea comenzii.`,
         earnMember: (points: string) => `Vei primi ${points}`,
         earnGuest: (points: string) => `Creează cont și primești ${points}`,
+        /** «1 punct», «7 puncte», «37 de puncte»: bucata pusă în textele de mai sus, din coș și din cont. */
+        pointsCount: (count: number) => countOf(count, "punct", "puncte", "de puncte"),
       },
       errors: {
         invalid: "Verifică câmpurile marcate.",
@@ -932,6 +935,8 @@ export const storeTexts = {
       intro:
         "Te poți retrage din contract fără să explici de ce și fără cont. Completează datele de mai jos.",
       window: (days: string) => `Termenul de retragere este de ${days} de la primirea produselor.`,
+      /** Durata pusă în fraza de mai sus. */
+      daysCount: (days: number) => countOf(days, "zi", "zile", "de zile"),
       terms: "Condițiile de retur și rambursare",
       formLabel: "Declarația de retragere",
       name: "Nume și prenume",

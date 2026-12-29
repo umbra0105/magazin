@@ -1,8 +1,8 @@
 import type { CheckoutPreview, PaymentMethodAvailability, RateOffer } from "@ecom/core";
-import { pluralRo } from "@ecom/shared";
 import { getMessages } from "@/messages";
 import { couponReasonText } from "./cart-dto";
 import { formatStoreMoney } from "./money-input";
+import { shippingName } from "./shipping-name";
 
 /**
  * Previzualizarea checkout-ului pentru interfață: toate textele (bani, termene, motivele pentru care o metodă lipsește) gata
@@ -11,6 +11,12 @@ import { formatStoreMoney } from "./money-input";
  */
 
 const m = () => getMessages().storefront.checkout;
+
+/** Mesajul erorii de voucher după cod, din textele editabile; nucleul dă doar codul. */
+function voucherErrorText(code: string): string {
+  const errors: Record<string, string> = m().errors;
+  return errors[code] ?? m().errors.failed;
+}
 
 export interface CheckoutFormat {
   currency: string;
@@ -83,7 +89,7 @@ export interface CheckoutPreviewDto {
   voucher?: CheckoutVoucherDto;
   /** Bifa de la cumpărarea unui voucher cadou, când coșul are unul. */
   voucherConsent?: { text: string; version: string };
-  blocked: { code: string; message: string } | null;
+  blocked: { code: string } | null;
   /** Faza 14c: coșul are produse digitale / doar produse digitale (fără pas de livrare, fără ramburs). */
   digital: { present: boolean; only: boolean };
   destination: { countyName: string; localityName: string } | null;
@@ -121,14 +127,7 @@ function offerDto(offer: RateOffer, format: CheckoutFormat): CheckoutOfferDto {
   return {
     code: offer.code,
     kind: offer.kind,
-    label:
-      offer.kind === "pickup"
-        ? text.pickup
-        : offer.kind === "pallet"
-          ? text.offerPallet
-          : offer.service
-            ? `${offer.carrier} — ${offer.service}`
-            : offer.carrier,
+    label: shippingName(offer),
     priceText:
       offer.priceMinor === 0
         ? text.free
@@ -219,8 +218,7 @@ function methodDto(
   };
 }
 
-export const pointsText = (points: number): string =>
-  pluralRo(points, "punct", "puncte", "de puncte");
+export const pointsText = (points: number): string => m().loyalty.pointsCount(points);
 
 /**
  * Rândul de sub totalul de plată: «Vei primi X puncte» sau, la oaspete, «Creează cont și primești X puncte». Numărul vine din
@@ -272,7 +270,7 @@ function voucherDto(
       ? text.applied(money(applied.balanceMinor), money(applied.remainingMinor))
       : null,
     amountMinor: applied?.amountMinor ?? null,
-    errorText: voucher.error?.message ?? null,
+    errorText: voucher.error ? voucherErrorText(voucher.error.code) : null,
   };
 }
 
@@ -321,7 +319,8 @@ export function toCheckoutPreviewDto(
     loyalty: loyaltyDto(preview, money),
     ...(preview.voucher ? { voucher: voucherDto(preview.voucher, money) } : {}),
     ...(preview.giftVoucher ? { voucherConsent: preview.giftVoucher.consent } : {}),
-    blocked: preview.blocked,
+    // doar codul: textul erorii din nucleu nu pleacă la client
+    blocked: preview.blocked && { code: preview.blocked.code },
     digital: preview.digital ?? { present: false, only: false },
     destination: preview.destination,
     offers,

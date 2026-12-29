@@ -65,6 +65,7 @@ export const LOCKED_TEXTS: readonly LockRule[] = [
   rule("withdrawal", "storefront.withdrawal.statement"),
   rule("withdrawal", "storefront.withdrawal.confirm"),
   rule("withdrawal", "storefront.withdrawal.window"),
+  rule("withdrawal", "storefront.withdrawal.daysCount"),
   rule("guarantee", "storefront.guarantee.*"),
   rule("guarantee", "digital.product.legalGuarantee"),
   rule("anpc", "storefront.footer.anpc"),

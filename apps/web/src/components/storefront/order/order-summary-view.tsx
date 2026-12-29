@@ -1,10 +1,10 @@
-import { pluralRo } from "@ecom/shared/plural";
 import { formatQuantityWithUnit, quantityFromTicks } from "@ecom/shared/quantity";
 import type { OrderSummary } from "@ecom/core";
 import Link from "@/components/store-link";
 import { StorePill, storeButtonVariants } from "@ecom/ui";
 import { formatDateTime } from "@/lib/format-date";
 import { formatStoreMoney } from "@/lib/money-input";
+import { shippingName } from "@/lib/shipping-name";
 import { getStoreMessages } from "@/messages/store";
 
 const m = getStoreMessages().storefront.order;
@@ -27,7 +27,8 @@ export function OrderSummaryView({
   const payLabel = m.paymentStatuses[order.paymentStatus] ?? order.paymentStatus;
   const fulfilLabel = m.fulfillmentStatuses[order.fulfillmentStatus] ?? order.fulfillmentStatus;
   const digitalOnly = order.shipping.kind === "digital";
-  const points = (count: number) => pluralRo(count, "punct", "puncte", "de puncte");
+  const points = (count: number) =>
+    getStoreMessages().storefront.checkout.loyalty.pointsCount(count);
   // după livrare, estimarea de la plasare nu se mai arată: cifra exactă, cu data, e în cont
   const earnAhead =
     order.status !== "cancelled" &&
@@ -100,7 +101,7 @@ export function OrderSummaryView({
                 m.pickupNoAddress
               )
             ) : (
-              `${order.shipping.carrier}${order.shipping.service ? ` — ${order.shipping.service}` : ""}`
+              shippingName(order.shipping)
             )}
             {order.destination ? (
               <span className="block text-sm font-normal text-ink-secondary">

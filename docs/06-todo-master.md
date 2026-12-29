@@ -1060,6 +1060,15 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Editorul: apăsare în pagină, lista de texte cu căutare, meniurile, antetul, subsolul și logo-ul; telefon
 - [x] Testul de arhitectură al textelor, E2E pe ambele teme și pe telefon
 - [x] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #102, îmbinat la `c185ad55`, CI verde pe `main`)_
+
+## Mini-fază `corectie-texte` (modul A, ramura `faza-corectie-texte`; decisă de utilizator la 2026-12-29)
+> Textele din nucleu și din cod care ajung la client devin editabile ca restul, iar contrastul legăturii din bara de cookie-uri ajunge la 4,5:1. Butonul «Plasează comanda» nu se schimbă; logica de comandă nu se atinge.
+
+- [x] `corectie-texte` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Testul textelor acoperă și ce vine din `packages/*`; voucherul, formularul de contact, transportul paletizat, «puncte» și «zile»
+- [x] Contrastul legăturii «Politica de cookie-uri» pe «Piatră și apă»
+- [x] `VERIFICARI.md`, versiunea și proba de actualizare de la 0.7.0
 - [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS

@@ -55,6 +55,10 @@ html [data-surface="storefront"][data-theme="stone-water"] {
   :focus-visible {
     outline-color: var(--color-fg);
   }
+  /* culoarea magazinului apropiată de a textului: singură dă 4,47:1 pe fundalul paginii, sub 4,5:1 */
+  [data-consent-banner] .text-link {
+    color: color-mix(in srgb, var(--color-primary) 80%, var(--color-fg));
+  }
   .sec[data-tone="dark"] :focus-visible,
   .th-hero :focus-visible,
   .th-footer :focus-visible,
