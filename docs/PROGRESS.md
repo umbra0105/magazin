@@ -10,7 +10,7 @@
 
 **Proba de actualizare:** stivă din pachetul 0.4.0 cu date demo, `update.sh` la 0.5.0: fără migrări, datele neschimbate (135 de tabele amprentate; diferă doar istoricul actualizării, versiunea și autentificările probei).
 
-**De unde reiau:** `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`.
+**Încheiat:** `verify:full` (unitare 7084, integrare 4883 pe fiecare bază, E2E 889, 0 picate, 0 sărite; a treia rulare, după două reparații în teste), PR #100 îmbinat prin poartă la `fb385924`, CI verde pe `main`; pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main`, versiunea 0.5.0. Nicio migrare; nucleul aplicației neschimbat (doar un ajutor de test). **De unde reiau:** designul nou al adminului e așezat pe toate ecranele; urmează verificarea ta din `docs/VERIFICARI.md` și finisajele S3.
 
 ## 2026-12-28 · Sesiunea 86 · Mini-faza `admin-panou-comenzi` (mod A, ramura `faza-admin-panou-comenzi`)
 
