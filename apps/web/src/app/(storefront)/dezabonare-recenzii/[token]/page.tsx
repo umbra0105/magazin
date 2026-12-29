@@ -8,11 +8,13 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().reviews.unsubscribe;
 
-export const metadata: Metadata = {
-  title: m.title,
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: m.title,
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
+}
 // efectul depinde de jeton și de momentul cererii: niciodată din cache
 export const dynamic = "force-dynamic";
 

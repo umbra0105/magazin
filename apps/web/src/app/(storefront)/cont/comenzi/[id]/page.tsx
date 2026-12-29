@@ -13,7 +13,9 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().account;
 
-export const metadata: Metadata = { title: m.orders.title };
+export function generateMetadata(): Metadata {
+  return { title: m.orders.title };
+}
 export const dynamic = "force-dynamic";
 
 function AddressBlock({ title, address }: { title: string; address: AccountAddressView | null }) {

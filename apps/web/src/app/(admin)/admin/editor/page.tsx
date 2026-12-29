@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PencilRuler, Store } from "lucide-react";
+import { PanelTop, PencilRuler, Store } from "lucide-react";
 import { HOME_PAGE_KEY, can } from "@ecom/core";
 import {
   Badge,
@@ -25,6 +25,7 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().admin.siteEditor;
 const pagesText = getMessages().admin.content.pages;
+const store = getMessages().admin.storeEditor;
 
 export const metadata: Metadata = { title: m.title };
 export const dynamic = "force-dynamic";
@@ -63,6 +64,19 @@ export default async function SiteEditorPages({
           <p className="text-body text-ink-secondary">{m.openStoreHelp}</p>
         </div>
       ) : null}
+      <div
+        data-store-editor-entry
+        className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-subtle p-3"
+      >
+        <div className="flex min-w-0 flex-col">
+          <h2 className="text-section">{store.title}</h2>
+          <p className="text-body text-ink-secondary">{store.entryHelp}</p>
+        </div>
+        <Link href="/admin/editor/magazin" className={buttonVariants({ variant: "outline" })}>
+          <PanelTop aria-hidden="true" className="size-4" />
+          {store.entryOpen}
+        </Link>
+      </div>
       {!hasHome && canWrite ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-subtle p-3">
           <p className="text-body">{pagesText.createHomeHelp}</p>

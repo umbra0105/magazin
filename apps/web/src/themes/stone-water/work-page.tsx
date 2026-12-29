@@ -13,7 +13,7 @@ import { getStoreMessages } from "@/messages/store";
 import { StonePageHero } from "./page-hero";
 
 const m = getMessages().storefront.portfolio;
-const home = getMessages().storefront.catalog.breadcrumbs.home;
+const crumbs = getMessages().storefront.catalog.breadcrumbs;
 const s = getStoreMessages().storefront.sections;
 
 function Photo({ photo, sizes }: { photo: PublicPhoto; sizes: string }) {
@@ -46,7 +46,7 @@ export async function StoneWorkPage({
     { key: "maintenance", title: m.maintenance, html: maintenance },
   ].filter((entry) => Boolean(entry.html));
   const trail = [
-    { name: home, href: "/" },
+    { name: crumbs.home, href: "/" },
     { name: m.title, href: PORTFOLIO_PATH },
   ];
 

@@ -10,6 +10,7 @@ import {
   removeE2eDemoCarrier,
   removeE2eDemoInvoicing,
   removeE2eLegalVersions,
+  resetE2eStoreContent,
 } from "../packages/core/test/e2e-support";
 import { cleanupE2eUsers, setTestSetting } from "../packages/db/test/cleanup-e2e-users";
 import { prepareTestDatabase } from "../packages/db/test/prepare-test-database";
@@ -46,6 +47,7 @@ export default async function globalSetup(): Promise<void> {
 
   // Pagini și meniuri rămase dintr-o rulare întreruptă: seed-ul de mai jos le pune la loc pe cele implicite.
   await removeAllE2eCms();
+  await resetE2eStoreContent();
   // Paginile legale publicate rămase dintr-o rulare întreruptă: schimbă acordul de la comandă.
   await removeE2eLegalVersions();
 

@@ -60,13 +60,17 @@ async function readBody(request: Request): Promise<{ token: string; asset: strin
 export async function POST(request: Request): Promise<Response> {
   const wantsJson = (request.headers.get("accept") ?? "").includes("application/json");
   if (!isSameOriginRequest(request.headers, loadEnv().APP_URL)) {
-    return new Response("Cerere refuzată", { status: 403, headers: NO_STORE });
+    return new Response(getMessages().downloads.refused, { status: 403, headers: NO_STORE });
   }
   const customer = await getCustomer();
-  if (!customer) return new Response("Autentificare necesară", { status: 401, headers: NO_STORE });
+  if (!customer) {
+    return new Response(getMessages().downloads.loginRequired, { status: 401, headers: NO_STORE });
+  }
 
   const body = await readBody(request);
-  if (!body) return new Response("Cerere invalidă", { status: 400, headers: NO_STORE });
+  if (!body) {
+    return new Response(getMessages().downloads.invalidRequest, { status: 400, headers: NO_STORE });
+  }
   const { token, asset } = body;
 
   const errors = getMessages().digital.errors;

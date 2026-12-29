@@ -7,11 +7,13 @@ import { getMessages } from "@/messages";
 const m = getMessages().auth.reset;
 
 // Fără token în cale (e în fragment, citit în browser); pagina nu se indexează.
-export const metadata: Metadata = {
-  title: m.metaTitle,
-  robots: { index: false },
-  referrer: "no-referrer",
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: m.metaTitle,
+    robots: { index: false },
+    referrer: "no-referrer",
+  };
+}
 
 export default async function ResetPasswordPage() {
   const { minPasswordLength } = await getSettings().getGroup("auth");

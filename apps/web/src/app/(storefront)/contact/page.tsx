@@ -15,7 +15,7 @@ import { CONTACT_PATH } from "@/lib/storefront-urls";
 import { getMessages } from "@/messages";
 
 const m = getMessages().storefront.contact;
-const home = getMessages().storefront.catalog.breadcrumbs.home;
+const crumbs = getMessages().storefront.catalog.breadcrumbs;
 
 // formularul poartă un jeton de timp emis la fiecare afișare: pagina nu se servește din cache
 export const dynamic = "force-dynamic";
@@ -59,7 +59,7 @@ export default async function ContactPage({
     phone: company.phone.trim(),
     email: company.email.trim(),
   });
-  const trail = [{ name: home, href: "/" }];
+  const trail = [{ name: crumbs.home, href: "/" }];
   const jsonLd = (
     <JsonLdScript
       data={[

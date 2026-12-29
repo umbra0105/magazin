@@ -13,6 +13,8 @@ export interface BottomSheetProps {
   footer?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Conținutul rămâne montat și cu foaia închisă (formulare cu lucru neaplicat). */
+  keepMounted?: boolean;
 }
 
 /**
@@ -28,6 +30,7 @@ export function BottomSheet({
   footer,
   children,
   className,
+  keepMounted = false,
 }: BottomSheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const openRef = useRef(open);
@@ -57,7 +60,7 @@ export function BottomSheet({
         className,
       )}
     >
-      {open && (
+      {(open || keepMounted) && (
         <div className="flex max-h-[85dvh] flex-col">
           <header className="flex items-center justify-between gap-3 py-2 pl-4 pr-2">
             <h2 id={titleId} className="min-w-0 truncate text-section">

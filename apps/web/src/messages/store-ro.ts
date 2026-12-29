@@ -10,11 +10,12 @@ import { digitalRo } from "./digital-ro";
 import { twoFactorLoginRo } from "./two-factor-ro";
 import { reviewsRo } from "./reviews-ro";
 import { newsletterRo } from "./newsletter-ro";
+import { liveTexts } from "./editable/live";
 
 const countOf = pluralRo;
 const produse = (n: number): string => countOf(n, "produs", "produse", "de produse");
 
-export const storeRo = {
+export const storeTexts = {
   /** Recenziile de produs (Faza 17b): vitrina, contul și formularul; textele stau în `reviews-ro.ts`. */
   reviews: reviewsRo,
   newsletter: newsletterRo,
@@ -1394,4 +1395,21 @@ export const storeRo = {
       },
     },
   },
+  /** Descrierea bogată (randare). */
+  richText: {
+    tableLabel: "Tabel derulabil",
+  },
+  /** Răspunsurile descărcărilor din cont, pe care clientul le poate vedea direct în browser. */
+  downloads: {
+    loginRequired: "Autentificare necesară",
+    refused: "Cerere refuzată",
+    invalidRequest: "Cerere invalidă",
+    tooMany: "Prea multe cereri",
+    documentMissing: "Documentul nu există",
+    pdfFailed: "PDF-ul nu a putut fi descărcat",
+    exportFailed: "Exportul nu a putut fi pregătit",
+  },
 } as const;
+
+/** Textele magazinului, cu schimbările administratorului (vezi `editable/live.ts`); `storeTexts` e doar pentru registru. */
+export const storeRo = liveTexts(storeTexts);

@@ -37,6 +37,7 @@ export function elsewhereTarget(elsewhere: Elsewhere): Target {
       return {
         text: m.header,
         links: [
+          { href: "/admin/editor/magazin", label: m.storeLink },
           { href: "/admin/continut/meniuri", label: m.menusLink },
           { href: "/admin/setari/aspect", label: m.appearanceLink },
         ],
@@ -45,6 +46,7 @@ export function elsewhereTarget(elsewhere: Elsewhere): Target {
       return {
         text: m.footer,
         links: [
+          { href: "/admin/editor/magazin", label: m.storeLink },
           { href: "/admin/setari/firma", label: m.companyLink },
           { href: "/admin/continut/meniuri", label: m.menusLink },
           { href: "/admin/continut/pagini-legale", label: m.legalLink },

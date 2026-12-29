@@ -7,7 +7,9 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().auth.login;
 
-export const metadata: Metadata = { title: m.metaTitle, robots: { index: false } };
+export function generateMetadata(): Metadata {
+  return { title: m.metaTitle, robots: { index: false } };
+}
 
 export default async function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   const nextPath = await readNextPath(searchParams);

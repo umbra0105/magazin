@@ -12,7 +12,7 @@ import { WorkCards, workKicker } from "./work-cards";
 import { WorkPhoto } from "./work-photo";
 
 const m = getMessages().storefront.portfolio;
-const home = getMessages().storefront.catalog.breadcrumbs.home;
+const crumbs = getMessages().storefront.catalog.breadcrumbs;
 
 /** Coloana de text a paginii, aceeași ca la articole. */
 const TEXT = "mx-auto flex w-full max-w-3xl flex-col gap-4";
@@ -54,7 +54,7 @@ export async function workPageBody(
   ].filter((entry) => Boolean(entry.html));
   const kicker = workKicker(work);
   const trail = [
-    { name: home, href: "/" },
+    { name: crumbs.home, href: "/" },
     { name: m.title, href: PORTFOLIO_PATH },
   ];
 

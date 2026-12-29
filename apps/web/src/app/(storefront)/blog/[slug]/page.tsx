@@ -14,7 +14,7 @@ import { BLOG_PATH, blogCategoryHref, blogPostHref } from "@/lib/storefront-urls
 import { getMessages } from "@/messages";
 
 const m = getMessages().storefront.blog;
-const home = getMessages().storefront.catalog.breadcrumbs.home;
+const crumbs = getMessages().storefront.catalog.breadcrumbs;
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +49,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
   const base = loadEnv().APP_URL;
   const href = blogPostHref(post.slug);
   const trail = [
-    { name: home, href: "/" },
+    { name: crumbs.home, href: "/" },
     { name: m.title, href: BLOG_PATH },
   ];
   return (

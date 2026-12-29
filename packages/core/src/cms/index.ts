@@ -119,10 +119,31 @@ export { FaqService, type FaqEditorData, type FaqOverview, type FaqStatus } from
 export { FAQ_CATEGORY_NAME_MAX, FAQ_QUESTION_MAX } from "./constants";
 export type { PageEditorOptions } from "./editor-options";
 export type { ContentProductOption } from "./content-products";
-export { MenuService } from "./menu-service";
+export { MenuService, menuDraftItems, type MenuItemDraft } from "./menu-service";
+export {
+  CHROME_FIELDS,
+  LOGO_FIELDS,
+  createStoreAppearance,
+  type ChromeField,
+  type ChromeValues,
+  type StoreAppearance,
+} from "./store-content/appearance";
+export {
+  STORE_SCOPE,
+  StoreContentService,
+  type ChromeChange,
+  type StoreDraft,
+  type StorePreview,
+  type StorePublic,
+  type StoreRevision,
+  type StoreState,
+} from "./store-content/service";
+export { TEXT_MAX_LENGTH, cleanText, textProblem, type TextRule } from "./store-content/text-rules";
 export {
   defaultItems,
   publicItems,
+  viewDraftItems,
+  readMenus,
   type MenuItemView,
   type MenuView,
   type PublicMenuItem,

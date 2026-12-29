@@ -12,12 +12,14 @@ import { getMessages } from "@/messages";
 const m = getMessages().digital.detail;
 const errors = getMessages().digital.errors;
 
-export const metadata: Metadata = {
-  title: getMessages().digital.library.metaTitle,
-  // adresa conține un jeton de acces: nu se indexează și nu se trimite mai departe
-  robots: { index: false, follow: false },
-  referrer: "same-origin",
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: getMessages().digital.library.metaTitle,
+    // adresa conține un jeton de acces: nu se indexează și nu se trimite mai departe
+    robots: { index: false, follow: false },
+    referrer: "same-origin",
+  };
+}
 export const dynamic = "force-dynamic";
 
 /**

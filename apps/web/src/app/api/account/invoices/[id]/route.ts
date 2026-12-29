@@ -3,6 +3,7 @@ import { getDb } from "@ecom/db";
 import { getLogger } from "@ecom/shared";
 import { getCustomer } from "@/lib/account";
 import { getInvoiceService } from "@/lib/invoicing";
+import { getMessages } from "@/messages";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -18,10 +19,11 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const customer = await getCustomer();
-  if (!customer) return new Response("Autentificare necesară", { status: 401 });
+  const texts = getMessages().downloads;
+  if (!customer) return new Response(texts.loginRequired, { status: 401 });
   const { id } = await params;
   const owned = await findOwnedInvoiceId(getDb(), customer.user, id);
-  if (!owned) return new Response("Documentul nu există", { status: 404 });
+  if (!owned) return new Response(texts.documentMissing, { status: 404 });
   try {
     const { pdf, fileName } = await getInvoiceService().pdf(owned);
     const safe = fileName.replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 80);
@@ -35,6 +37,6 @@ export async function GET(
     });
   } catch (error) {
     getLogger().error({ err: error }, "descărcarea facturii clientului a eșuat");
-    return new Response("PDF-ul nu a putut fi descărcat", { status: 502 });
+    return new Response(texts.pdfFailed, { status: 502 });
   }
 }

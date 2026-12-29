@@ -385,8 +385,16 @@ SCHIMBAREA TEXTELOR ȘI A FOTOGRAFIILOR DIN PAGINI:
   1. în administrare, la Magazinul meu > Editor pe site, alegi pagina;
   2. apeși în pagină textul sau fotografia, schimbi, apeși «Aplică»;
   3. când e gata, apeși «Publică». Până atunci vizitatorii văd pagina veche.
-«Variante vechi» readuce o pagină publicată mai demult. Prețul, stocul, lucrările, meniurile, datele firmei și paginile
-legale se schimbă în ecranele lor; editorul îți arată legătura când apeși pe ele.
+«Variante vechi» readuce o pagină publicată mai demult. Prețul, stocul, lucrările, datele firmei și paginile legale se
+schimbă în ecranele lor; editorul îți arată legătura când apeși pe ele.
+
+SCHIMBAREA MENIULUI, A ANTETULUI, A SUBSOLULUI, A LOGO-ULUI ȘI A TEXTELOR MAGAZINULUI:
+  1. în administrare, la Magazinul meu > Editor pe site > «Antet, meniu, subsol și texte»;
+  2. apeși în pagină un buton, un titlu sau un mesaj și îl schimbi, sau îl cauți la «Toate textele»; meniurile au fila
+     «Meniuri», iar logo-ul și subsolul fila «Antet și subsol»;
+  3. când e gata, apeși «Publică». Până atunci vizitatorii văd magazinul vechi.
+Textele cerute de lege (retragerea din contract, garanția, ANPC, consimțămintele, mențiunile de preț și comandă) se văd,
+dar nu se schimbă. Emailurile se schimbă la «Șabloane email».
 
 
 11. CLOUDFLARE (opțional, plan gratuit)

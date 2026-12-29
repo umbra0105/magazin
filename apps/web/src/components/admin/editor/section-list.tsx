@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Plus, Trash2 } from "lucide-reac
 import { useState } from "react";
 import type { BlockType } from "@ecom/core";
 import { Badge, Button, Input, Label, Select } from "@ecom/ui";
-import { blockSummary } from "@/lib/block-summary";
+import { blockSummary, type SummaryValues } from "@/lib/block-summary";
 import { getMessages } from "@/messages";
 import type { EditorBlock } from "./types";
 
@@ -27,6 +27,7 @@ export function SectionList({
   canWrite,
   busy,
   title,
+  values,
   actions,
 }: {
   blocks: readonly EditorBlock[];
@@ -38,6 +39,8 @@ export function SectionList({
   title?:
     | { value: string; dirty: boolean; onChange: (value: string) => void; onApply: () => void }
     | undefined;
+  /** Numele magazinului și sloganul, pentru «{magazin}» și «{slogan}». */
+  values: SummaryValues;
   actions: SectionActions;
 }) {
   const [type, setType] = useState<BlockType>(types[0] ?? "richText");
@@ -91,7 +94,7 @@ export function SectionList({
                   {block.hidden ? <Badge variant="warning">{m.hidden}</Badge> : null}
                 </span>
                 <span className="w-full truncate text-label text-ink-secondary">
-                  {blockSummary(block.data) || content.blocks[block.type].description}
+                  {blockSummary(block.data, values) || content.blocks[block.type].description}
                 </span>
               </button>
               {canWrite ? (

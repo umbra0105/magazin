@@ -2,6 +2,7 @@ import { buildAccountExport } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getLogger } from "@ecom/shared";
 import { allowAccountRequest, getCustomer } from "@/lib/account";
+import { getMessages } from "@/messages";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -13,9 +14,10 @@ export const runtime = "nodejs";
  */
 export async function GET(): Promise<Response> {
   const customer = await getCustomer();
-  if (!customer) return new Response("Autentificare necesară", { status: 401 });
+  const texts = getMessages().downloads;
+  if (!customer) return new Response(texts.loginRequired, { status: 401 });
   if (!(await allowAccountRequest("export", customer.user.id))) {
-    return new Response("Prea multe cereri", { status: 429, headers: { "retry-after": "3600" } });
+    return new Response(texts.tooMany, { status: 429, headers: { "retry-after": "3600" } });
   }
   try {
     const now = new Date();
@@ -31,6 +33,6 @@ export async function GET(): Promise<Response> {
     });
   } catch (error) {
     getLogger().error({ err: error }, "exportul contului a eșuat");
-    return new Response("Exportul nu a putut fi pregătit", { status: 500 });
+    return new Response(texts.exportFailed, { status: 500 });
   }
 }

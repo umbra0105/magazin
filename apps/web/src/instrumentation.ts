@@ -6,6 +6,9 @@ export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     const { sentry } = await import("./lib/sentry");
     await sentry.sync();
+    // textele publicate, gata și pentru acțiunile de după o repornire, înainte de prima pagină randată
+    const { loadStoreTextsAtStartup } = await import("./lib/store-texts-startup");
+    await loadStoreTextsAtStartup();
     // Avertismente de configurare (de ex. producție fără proxy de încredere); niciodată o oprire.
     const { runStartupChecks } = await import("./lib/startup-checks");
     await runStartupChecks();

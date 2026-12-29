@@ -54,6 +54,7 @@ const MODE_A = [
   "admin-panou-comenzi",
   "admin-ecrane",
   "editor-pagini",
+  "editor-magazin",
 ];
 const MODE_B = [
   "8",
@@ -1611,6 +1612,41 @@ describe("docs/20 §3: rândul mini-fazei editor-pagini", () => {
     "o scriere fără permisiune sau fără jurnal",
     "cod de editare ajuns la vizitatori",
     "un element legal dispărut",
+    "un test existent slăbit",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza editor-magazin (editare direct pe site, partea 2, modul A)", () => {
+  it("modul A; ramura faza-editor-magazin și etichetele ei", () => {
+    expect(modeOf("editor-magazin")).toBe("A");
+    expect(branchOf("editor-magazin")).toBe("faza-editor-magazin");
+    expect(tagsOf("editor-magazin")).toEqual({
+      pre: "pre-faza-editor-magazin",
+      done: "faza-editor-magazin-completa",
+    });
+    expect(isValidPhaseId("editor-magazin")).toBe(true);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei editor-magazin", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`editor-magazin` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑",
+    "dependență nouă",
+    "o migrare care modifică sau șterge date existente",
+    "`.github/`",
+    "o ciornă ajunsă public",
+    "conținut nesanitizat",
+    "o scriere fără permisiune sau fără jurnal",
+    "cod de editare ajuns la vizitatori",
+    "un element legal dispărut sau golit",
     "un test existent slăbit",
   ])("lista de opriri numește: %s", (phrase) => {
     expect(entry).toContain(phrase);

@@ -15,7 +15,9 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().reviews.account;
 
-export const metadata: Metadata = { title: m.title };
+export function generateMetadata(): Metadata {
+  return { title: m.title };
+}
 export const dynamic = "force-dynamic";
 
 type SearchParams = Record<string, string | string[] | undefined>;

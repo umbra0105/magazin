@@ -5,6 +5,15 @@ import { blockImageId, blockSummary } from "./block-summary";
 /** Rezumatul unui bloc (docs/17 §4, 6c): ce vede administratorul pe un card restrâns și în lista blocurilor salvate. */
 
 describe("rezumatul unui bloc", () => {
+  it("înlocuiește {magazin} și {slogan} cu numele magazinului și sloganul", () => {
+    const values = { storeName: "Magazin Test $&", tagline: "Slogan de test" };
+    expect(blockSummary({ title: "{magazin}" }, values)).toBe("Magazin Test $&");
+    expect(blockSummary({ title: "Bine ai venit la {magazin}: {slogan}" }, values)).toBe(
+      "Bine ai venit la Magazin Test $&: Slogan de test",
+    );
+    expect(blockSummary({ title: "{magazin}" })).toBe("{magazin}");
+  });
+
   it("ia titlul; fără titlu, numele secțiunii, textul liber sau titlurile elementelor", () => {
     expect(blockSummary({ title: "  Vară   în piscină ", text: "alt" })).toBe("Vară în piscină");
     expect(blockSummary({ title: "", label: "Mărcile noastre" })).toBe("Mărcile noastre");

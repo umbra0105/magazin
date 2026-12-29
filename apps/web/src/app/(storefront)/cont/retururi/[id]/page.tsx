@@ -12,7 +12,9 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().account;
 
-export const metadata: Metadata = { title: m.returns.title };
+export function generateMetadata(): Metadata {
+  return { title: m.returns.title };
+}
 export const dynamic = "force-dynamic";
 
 /** Detaliul unui retur: starea, produsele, AWB-ul de retur și instrucțiunile, cronologia (doar evenimente vizibile clientului). */

@@ -19,7 +19,7 @@ import { breadcrumbList } from "./structured-data";
  */
 const m = getMessages().storefront.legalDraft;
 const legal = getMessages().storefront.legalPage;
-const home = getMessages().storefront.catalog.breadcrumbs.home;
+const crumbs = getMessages().storefront.catalog.breadcrumbs;
 
 const provisionalTitle = (kind: LegalKind): string =>
   kind === "terms" ? m.terms : kind === "privacy" ? m.privacy : legalTitlesRo[kind];
@@ -53,7 +53,7 @@ async function publishedView(page: PublicLegalPage) {
     dateStyle: "long",
     timeZone: regional.timezone,
   }).format(new Date(page.effectiveFrom));
-  const trail = [{ name: home, href: "/" }];
+  const trail = [{ name: crumbs.home, href: "/" }];
   return (
     <>
       <JsonLdScript

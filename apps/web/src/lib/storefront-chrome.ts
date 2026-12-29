@@ -3,6 +3,13 @@ import { cache } from "react";
 import {
   buildMenuTree,
   cardLayoutOf,
+  MENU_KEYS,
+  STORE_TEXTS_TAG,
+  publicItems,
+  readMenus,
+  viewDraftItems,
+  type PublicMenuItem,
+  type StorePreview,
   containerWidthOf,
   CATALOG_TAG,
   STOREFRONT_CHROME_TAG,
@@ -29,7 +36,9 @@ import {
   chromeAnnouncement,
   type ChromeAnnouncement,
 } from "@/components/storefront/announcement-slot";
+import { markText } from "@/messages/editable/marks";
 import { getActiveBanner } from "./banners";
+import { getEditorPreview } from "./editor-preview";
 import { defaultMenus, getStorefrontMenus, type StorefrontMenus } from "./cms";
 import { getPublishedLegalLinks } from "./legal-public";
 import { getStorage } from "./media";
@@ -99,11 +108,13 @@ export interface StorefrontChrome {
   thirdPartyScripts: ThirdPartyScript[];
   /** Analytics (Faza 17d): prezent DOAR cu funcția pornită și cu un ID de măsurare valid; moneda pentru evenimente. Fără el, nimic nu se trimite. */
   analytics: { currency: string } | null;
+  /** Cadrul din editor, cu ciorna aplicată: fără consimțământ, statistici sau mișcare. */
+  preview: boolean;
 }
 
 type ChromeBase = Omit<
   StorefrontChrome,
-  "menus" | "cookiePolicyHref" | "privacyPolicyHref" | "thirdPartyScripts" | "analytics"
+  "menus" | "cookiePolicyHref" | "privacyPolicyHref" | "thirdPartyScripts" | "analytics" | "preview"
 >;
 
 const themeChrome = (
@@ -142,6 +153,8 @@ const defaults = (): ChromeBase => ({
  * rămâne afișabilă, cu valorile implicite din registru (la fel ca tema).
  */
 export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
+  const preview = await getEditorPreview();
+  if (preview) return previewChrome(preview);
   const [base, menus, banner, legalPages, scripts, analytics] = await Promise.all([
     loadChromeBase(),
     getStorefrontMenus(),
@@ -151,6 +164,7 @@ export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
     loadAnalytics(),
   ]);
   return {
+    preview: false,
     ...base,
     announcement: chromeAnnouncement(base.announcement, banner),
     menus: { ...menus, "footer-legal": withLegalLinks(menus["footer-legal"], legalPages) },
@@ -161,9 +175,51 @@ export async function loadStorefrontChrome(): Promise<StorefrontChrome> {
   };
 }
 
+/** Cadrul din editor: citit pe loc, cu ciorna peste; fiecare text din setări și din meniuri poartă semnul părții lui. */
+async function previewChrome(preview: StorePreview): Promise<StorefrontChrome> {
+  const [base, menus, banner, legalPages] = await Promise.all([
+    readStorefrontChrome(preview),
+    previewMenus(preview),
+    getActiveBanner("announcement"),
+    getPublishedLegalLinks(),
+  ]);
+  return {
+    ...base,
+    preview: true,
+    announcement: chromeAnnouncement(base.announcement, banner),
+    menus: { ...menus, "footer-legal": withLegalLinks(menus["footer-legal"], legalPages) },
+    cookiePolicyHref: publishedLegalHref(legalPages, "cookies"),
+    privacyPolicyHref: publishedLegalHref(legalPages, "privacy"),
+    thirdPartyScripts: [],
+    analytics: null,
+  };
+}
+
+const markedItems = (items: PublicMenuItem[], part: string): PublicMenuItem[] =>
+  items.map((item) => ({
+    ...item,
+    label: markText(part, item.label),
+    children: markedItems(item.children, part),
+  }));
+
+async function previewMenus(preview: StorePreview): Promise<StorefrontMenus> {
+  const published = await readMenus(getDb());
+  const entries = await Promise.all(
+    MENU_KEYS.map(async (key) => {
+      const draft = preview.menus[key];
+      const items = draft
+        ? await viewDraftItems(getDb(), draft)
+        : (published.find((menu) => menu.key === key)?.items ?? []);
+      return [key, markedItems(publicItems(items), `menu:${key}`)] as const;
+    }),
+  );
+  return Object.fromEntries(entries) as StorefrontMenus;
+}
+
 /** Cadrul cu valorile implicite din registru, fără bază de date. */
 export const fallbackStorefrontChrome = (): StorefrontChrome => ({
   ...defaults(),
+  preview: false,
   menus: defaultMenus(),
   cookiePolicyHref: null,
   privacyPolicyHref: null,
@@ -223,7 +279,7 @@ async function loadChromeBase(): Promise<ChromeBase> {
  * excepțiile), deci o pană scurtă a bazei de date nu se păstrează 5 minute. Cache-ul se invalidează cu `storefront-chrome`
  * (setări, branding, flag-uri: `AdminWrites`) și cu `catalog` (categoriile din meniu), din aplicație sau din worker.
  */
-async function readStorefrontChrome(): Promise<ChromeBase> {
+async function readStorefrontChrome(preview: StorePreview | null = null): Promise<ChromeBase> {
   {
     const settings = getSettings();
     const [
@@ -236,6 +292,7 @@ async function readStorefrontChrome(): Promise<ChromeBase> {
       newsletterFlag,
       categories,
       themeContent,
+      editorStore,
     ] = await Promise.all([
       settings.getGroup("general"),
       settings.getGroup("company"),
@@ -246,23 +303,36 @@ async function readStorefrontChrome(): Promise<ChromeBase> {
       getFeatureFlags().isEnabled("newsletter"),
       createPrismaMenuStore(getDb(), { storage: getStorage() }).listCategories(),
       settings.getGroup("themeContent"),
+      preview ? null : getDb().storeContent.findUnique({ where: { key: "default" } }),
     ]);
     const theme = storefrontThemeOf(appearance.theme);
-    const content = themeContent.values;
-    const logos =
-      theme === "default"
-        ? {}
-        : await resolvePageImages(
-            getDb(),
-            getStorage(),
-            [content.logoMediaId, content.logoOnDarkMediaId].filter((id) => id !== null),
-          );
+    const content = preview ? previewContent(preview) : themeContent.values;
+    // logo-ul publicat din editor se vede și în tema de bază, cât timp e cel din setări (altfel rămâne cel din «Aspect»)
+    const editorLogo = preview ? preview.logoMediaId : (editorStore?.logoMediaId ?? null);
+    const baseLogo = editorLogo !== null && editorLogo === content.logoMediaId ? editorLogo : null;
+    const wanted =
+      theme === "default" ? [baseLogo] : [content.logoMediaId, content.logoOnDarkMediaId];
+    const logos = await resolvePageImages(
+      getDb(),
+      getStorage(),
+      wanted.filter((id) => id !== null),
+    );
+    const marked = (part: string, value: string): string =>
+      preview ? markText(`chrome:${part}`, value) : value;
+    const chrome = themeChrome(content, logos);
     return {
       theme,
-      themeChrome: themeChrome(content, logos),
+      themeChrome: {
+        ...chrome,
+        headerCta: { ...chrome.headerCta, label: marked("headerCtaLabel", chrome.headerCta.label) },
+        footerIntro: marked("footerIntro", chrome.footerIntro),
+        footerNavTitle: marked("footerNavTitle", chrome.footerNavTitle),
+        footerInfoTitle: marked("footerInfoTitle", chrome.footerInfoTitle),
+        footerLegalTitle: marked("footerLegalTitle", chrome.footerLegalTitle),
+      },
       storeName: general.storeName,
-      tagline: general.storeTagline,
-      logoUrl: branding.logoUrl,
+      tagline: marked("tagline", preview ? (preview.chrome.tagline ?? "") : general.storeTagline),
+      logoUrl: (baseLogo ? logos[baseLogo]?.src : undefined) ?? branding.logoUrl,
       menu: buildMenuTree(categories, { maxLevels: MENU_LEVELS }),
       slots: headerSlots({ wishlistFlag, readiness: STOREFRONT_READINESS }),
       newsletter: newsletterFlag,
@@ -291,10 +361,17 @@ async function readStorefrontChrome(): Promise<ChromeBase> {
   }
 }
 
-const readStorefrontChromeCached = unstable_cache(readStorefrontChrome, ["storefront-chrome"], {
-  tags: [STOREFRONT_CHROME_TAG, CATALOG_TAG],
-  revalidate: 300,
-});
+/** Logo-urile și textele temei, din ciorna editorului (câmpurile în plus, ca sloganul, nu sunt citite). */
+const previewContent = ({ chrome }: StorePreview) => chrome as typeof DEFAULT_THEME_CONTENT;
+
+const readStorefrontChromeCached = unstable_cache(
+  () => readStorefrontChrome(),
+  ["storefront-chrome"],
+  {
+    tags: [STOREFRONT_CHROME_TAG, CATALOG_TAG, STORE_TEXTS_TAG],
+    revalidate: 300,
+  },
+);
 
 /** O singură încărcare pe cerere: layout-ul și pagina cer aceleași date. */
 export const getStorefrontChrome = cache(loadStorefrontChrome);

@@ -16,7 +16,7 @@ import {
 } from "./constants";
 import { CmsError, cmsValidationError, type CmsIssue } from "./errors";
 import { LINK_MESSAGE, isSafeLink } from "./links";
-import { readMenus, type MenuView } from "./menu-read";
+import { readMenus, type MenuItemView, type MenuView } from "./menu-read";
 import {
   resolveTargets,
   searchTargetOptions,
@@ -64,15 +64,30 @@ const item: z.ZodType<ItemInput> = z.lazy(() =>
 
 const itemsSchema = z.object({ items: z.array(item, { error: "Lista de elemente lipsește." }) });
 
-interface CleanItem {
+/** Un element de meniu în forma în care se salvează (și în care stă în ciorna magazinului). */
+export interface MenuItemDraft {
   label: string;
   linkType: MenuLinkType;
   targetId: string | null;
   url: string | null;
   openInNewTab: boolean;
   hidden: boolean;
-  children: CleanItem[];
+  children: MenuItemDraft[];
 }
+
+type CleanItem = MenuItemDraft;
+
+/** Elementele citite din bază (sau cele implicite), aduse la forma de salvare. */
+export const menuDraftItems = (items: readonly MenuItemView[]): MenuItemDraft[] =>
+  items.map((one) => ({
+    label: one.label,
+    linkType: one.linkType,
+    targetId: one.linkType === "url" ? null : (one.targetId ?? ""),
+    url: one.linkType === "url" ? (one.url ?? "") : null,
+    openInNewTab: one.openInNewTab,
+    hidden: one.hidden,
+    children: menuDraftItems(one.children),
+  }));
 
 const flatten = (items: readonly CleanItem[]): CleanItem[] =>
   items.flatMap((one) => [one, ...flatten(one.children)]);
@@ -112,6 +127,11 @@ const menuAudit = (items: readonly { linkType: string; targetId: string | null }
 export class MenuService {
   constructor(private readonly deps: CmsDeps) {}
 
+  /** Același serviciu, scriind în tranzacția apelantului (publicarea ciornei magazinului). */
+  withDb(db: CmsDeps["db"]): MenuService {
+    return new MenuService({ ...this.deps, db });
+  }
+
   async list(subject: PermissionSubject | null): Promise<MenuView[]> {
     assertCan(subject, "content.read");
     return readMenus(this.deps.db);
@@ -129,8 +149,27 @@ export class MenuService {
     return searchTargetOptions(this.deps.db, type, query);
   }
 
-  async save(subject: PermissionSubject | null, key: string, items: unknown): Promise<void> {
+  /**
+   * Aceleași verificări ca la salvare (formă, adrese, adâncime, ținte noi), fără nicio scriere: pentru ciorna magazinului.
+   * Întoarce elementele în forma de salvare.
+   */
+  async check(
+    subject: PermissionSubject | null,
+    key: string,
+    items: unknown,
+  ): Promise<MenuItemDraft[]> {
     assertCan(subject, "content.write");
+    const { menuKey, parsed, wanted } = this.validate(key, items);
+    const menu = await this.deps.db.menu.findUnique({ where: { key: menuKey } });
+    this.assertDepth(parsed, menu?.maxDepth ?? MENU_DEFAULT_DEPTH[menuKey]);
+    const previous = menu
+      ? await this.deps.db.menuItem.findMany({ where: { menuId: menu.id } })
+      : [];
+    await this.assertNewTargetsExist(this.deps.db, wanted, previous);
+    return wanted;
+  }
+
+  private validate(key: string, items: unknown) {
     const menuKey = MENU_KEYS.find((k) => k === key);
     if (!menuKey) throw new CmsError("CMS_MENU_UNKNOWN", "Meniul nu există.");
     const parsed = parseInput(itemsSchema, { items }).items;
@@ -142,16 +181,25 @@ export class MenuService {
         { path: "items", message: `Un meniu are cel mult ${MENU_MAX_ITEMS} de elemente.` },
       ]);
     }
+    return { menuKey, parsed, wanted };
+  }
+
+  private assertDepth(items: readonly ItemInput[], maxDepth: number): void {
+    if (depthOf(items) <= maxDepth) return;
+    throw new CmsError(
+      "CMS_MENU_TOO_DEEP",
+      maxDepth === 1
+        ? "Acest meniu este o listă simplă: nu are subelemente."
+        : `Meniul are cel mult ${maxDepth} niveluri.`,
+    );
+  }
+
+  async save(subject: PermissionSubject | null, key: string, items: unknown): Promise<void> {
+    assertCan(subject, "content.write");
+    const { menuKey, parsed, wanted } = this.validate(key, items);
     const change = await inTx(this.deps.db, async (tx) => {
       const menu = await this.lockMenu(tx, menuKey);
-      if (depthOf(parsed) > menu.maxDepth) {
-        throw new CmsError(
-          "CMS_MENU_TOO_DEEP",
-          menu.maxDepth === 1
-            ? "Acest meniu este o listă simplă: nu are subelemente."
-            : `Meniul are cel mult ${menu.maxDepth} niveluri.`,
-        );
-      }
+      this.assertDepth(parsed, menu.maxDepth);
       const previous = await tx.menuItem.findMany({
         where: { menuId: menu.id },
         orderBy: [{ position: "asc" }, { id: "asc" }],
@@ -192,7 +240,7 @@ export class MenuService {
 
   /** O țintă adăugată acum trebuie să existe; una aflată deja în meniu poate fi ștearsă între timp și rămâne marcată. */
   private async assertNewTargetsExist(
-    tx: Prisma.TransactionClient,
+    tx: CmsDeps["db"],
     wanted: readonly CleanItem[],
     previous: readonly { linkType: string; targetId: string | null }[],
   ): Promise<void> {

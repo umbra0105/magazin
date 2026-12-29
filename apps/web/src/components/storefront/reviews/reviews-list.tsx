@@ -8,7 +8,7 @@ import type { PublicReviewsView } from "@/lib/review-ratings";
 import { getStoreMessages } from "@/messages/store";
 
 const m = getStoreMessages().reviews.product;
-const verifiedText = getStoreMessages().reviews.verified;
+const reviews = getStoreMessages().reviews;
 
 /** O recenzie publică, randată ca TEXT (React îl escapează; nicăieri HTML interpretat), cu rândurile noi păstrate. */
 function ReviewItem({
@@ -27,7 +27,7 @@ function ReviewItem({
         <Rating tenths={review.rating * 10} label={m.starsOf(review.rating)} size="sm" />
         {review.isVerified ? (
           <StorePill tone="success" data-review-verified>
-            {verifiedText}
+            {reviews.verified}
           </StorePill>
         ) : null}
       </div>

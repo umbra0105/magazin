@@ -46,6 +46,7 @@ export const PHASE_MODES: Readonly<Record<string, Mode>> = {
   "admin-panou-comenzi": "A",
   "admin-ecrane": "A",
   "editor-pagini": "A",
+  "editor-magazin": "A",
   "8": "B",
   "9": "B",
   "10": "B",

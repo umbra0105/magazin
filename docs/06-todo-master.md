@@ -1047,8 +1047,20 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Nucleul: ciornă cu detectarea editărilor simultane, variante publicate (ultimele 20), renunțare, revenire, aspectul secțiunilor
 - [x] Editorul pe pagină (calculator și telefon), butonul din magazin, legăturile spre ce se schimbă în altă parte
 - [x] Testul de arhitectură al acoperirii, E2E pe ambele teme și pe telefon, accesibilitatea temei «Piatră și apă»
-- [~] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare
-- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #101, îmbinat la `7df19dd9`, CI verde pe `main`)_
+
+## Mini-fază `editor-magazin` (modul A, ramura `faza-editor-magazin`; decisă de utilizator la 2026-12-29)
+> Editare direct pe site, partea 2: meniu, antet, subsol, logo și textele fixe ale magazinului, cu ciornă, publicare și revenire, pe orice temă.
+
+- [x] `editor-magazin` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Lista de secțiuni din editor: «Hero» arată numele magazinului, nu «{magazin}»
+- [x] Registrul textelor editabile (valori, variabile, texte cerute de lege) și citirea lor de către magazin
+- [x] Nucleul: ciorna magazinului (texte, meniuri, antet, subsol, logo), publicare, renunțare, revenire, permisiuni și jurnal
+- [x] Editorul: apăsare în pagină, lista de texte cu căutare, meniurile, antetul, subsolul și logo-ul; telefon
+- [x] Testul de arhitectură al textelor, E2E pe ambele teme și pe telefon
+- [x] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare
+- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 

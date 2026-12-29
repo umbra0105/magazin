@@ -10,7 +10,9 @@ import { getMessages } from "@/messages";
 const m = getMessages().account;
 const PAGE_SIZE = 10;
 
-export const metadata: Metadata = { title: m.orders.title };
+export function generateMetadata(): Metadata {
+  return { title: m.orders.title };
+}
 export const dynamic = "force-dynamic";
 
 /** Istoricul comenzilor clientului: listă paginată; comenzile de oaspete apar doar pentru emailul verificat al contului. */

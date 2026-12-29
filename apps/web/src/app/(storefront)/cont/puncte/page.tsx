@@ -11,7 +11,9 @@ import { getMessages } from "@/messages";
 
 const text = getMessages().account.points;
 
-export const metadata: Metadata = { title: text.title };
+export function generateMetadata(): Metadata {
+  return { title: text.title };
+}
 export const dynamic = "force-dynamic";
 
 const points = (count: number) => pluralRo(count, "punct", "puncte", "de puncte");

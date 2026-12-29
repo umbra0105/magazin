@@ -10,7 +10,9 @@ const m = getMessages().storefront.states.maintenance;
 export const dynamic = "force-dynamic";
 
 /** Pagina de mentenanță nu se indexează (statusul 503 îl pune middleware-ul; vezi `lib/maintenance.ts`). */
-export const metadata: Metadata = { title: m.title, robots: { index: false, follow: false } };
+export function generateMetadata(): Metadata {
+  return { title: m.title, robots: { index: false, follow: false } };
+}
 
 /**
  * Pagina afișată vizitatorilor cât modul de mentenanță e pornit: numele sau logo-ul magazinului și mesajul din setări (sau textul

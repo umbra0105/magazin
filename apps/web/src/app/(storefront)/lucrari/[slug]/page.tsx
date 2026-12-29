@@ -17,7 +17,7 @@ import { PORTFOLIO_PATH, portfolioWorkHref } from "@/lib/storefront-urls";
 import { getMessages } from "@/messages";
 
 const m = getMessages().storefront.portfolio;
-const home = getMessages().storefront.catalog.breadcrumbs.home;
+const crumbs = getMessages().storefront.catalog.breadcrumbs;
 
 export const dynamic = "force-dynamic";
 
@@ -80,7 +80,7 @@ export default async function PortfolioWorkPage({ params }: { params: Params }) 
             ),
           }),
           breadcrumbList(base, [
-            { name: home, href: "/" },
+            { name: crumbs.home, href: "/" },
             { name: m.title, href: PORTFOLIO_PATH },
             { name: work.title, href },
           ]),

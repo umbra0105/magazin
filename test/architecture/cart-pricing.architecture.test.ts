@@ -152,6 +152,9 @@ export const COUPON_SURFACE: readonly string[] = [
   "apps/web/src/messages/ro.ts",
   // textele vitrinei, mutate din ro.ts ca să nu ducă adminul în browser
   "apps/web/src/messages/store-ro.ts",
+  // registrul textelor din magazin (doar chei de mesaje, nume de variabile și zone)
+  "apps/web/src/messages/editable/specs.ts",
+  "apps/web/src/messages/editable/registry.ts",
   // textele rapoartelor: raportul «Cupoane și vouchere» (doar citire; fără cod, doar numele intern al reducerii)
   "apps/web/src/messages/admin-reports-ro.ts",
   "apps/web/src/lib/cart-dto.ts",

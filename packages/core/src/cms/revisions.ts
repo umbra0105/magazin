@@ -45,17 +45,18 @@ export async function mediaNames(db: Db, content: unknown): Promise<Record<strin
 const sameContent = (a: PageSnapshot, b: PageSnapshot): boolean =>
   canonicalJson({ ...a, media: null }) === canonicalJson({ ...b, media: null });
 
-/** Adaugă o variantă (dacă diferă de ultima) și șterge ce trece de limită. Se apelează în tranzacția publicării. */
-export async function recordRevision(
+/**
+ * Adaugă o variantă (dacă diferă de ultima, după `same`) și șterge ce trece de limită. Se apelează în tranzacția publicării.
+ */
+export async function addRevision<T>(
   tx: Prisma.TransactionClient,
-  entityId: string,
-  snapshot: Omit<PageSnapshot, "media">,
+  where: { scope: string; entityId: string },
+  full: T,
+  same: (last: T, next: T) => boolean,
   by: { authorId: string | null; publishedAt: Date },
 ): Promise<void> {
-  const full: PageSnapshot = { ...snapshot, media: await mediaNames(tx, snapshot.blocks) };
-  const where = { scope: PAGE_SCOPE, entityId };
   const last = await tx.contentRevision.findFirst({ where, orderBy: { number: "desc" } });
-  if (last && sameContent(last.snapshot as unknown as PageSnapshot, full)) return;
+  if (last && same(last.snapshot as unknown as T, full)) return;
   await tx.contentRevision.create({
     data: {
       ...where,
@@ -73,6 +74,17 @@ export async function recordRevision(
   if (old.length > 0) {
     await tx.contentRevision.deleteMany({ where: { id: { in: old.map((row) => row.id) } } });
   }
+}
+
+/** Varianta unei pagini. */
+export async function recordRevision(
+  tx: Prisma.TransactionClient,
+  entityId: string,
+  snapshot: Omit<PageSnapshot, "media">,
+  by: { authorId: string | null; publishedAt: Date },
+): Promise<void> {
+  const full: PageSnapshot = { ...snapshot, media: await mediaNames(tx, snapshot.blocks) };
+  await addRevision(tx, { scope: PAGE_SCOPE, entityId }, full, sameContent, by);
 }
 
 export const hasRevisions = async (db: Db, entityId: string): Promise<boolean> =>

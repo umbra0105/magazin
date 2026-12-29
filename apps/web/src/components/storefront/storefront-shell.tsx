@@ -40,6 +40,9 @@ export function StorefrontShell({
   effects?: boolean;
 }) {
   const frame = THEME_FRAMES[chrome.theme];
+  // în editor nu pornesc nici bannerul de cookie-uri, nici mișcările
+  const showConsent = consent && !chrome.preview;
+  const animate = effects && !chrome.preview;
   return (
     <div
       data-surface="storefront"
@@ -100,8 +103,8 @@ export function StorefrontShell({
           newsletter={chrome.newsletter ? <NewsletterForm /> : null}
         />
       )}
-      {effects && !minimal && frame ? frame.extras() : null}
-      {consent ? (
+      {animate && !minimal && frame ? frame.extras() : null}
+      {showConsent ? (
         <>
           <ConsentBanner policyHref={chrome.cookiePolicyHref} />
           <ConsentGate scripts={chrome.thirdPartyScripts} />

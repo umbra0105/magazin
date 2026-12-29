@@ -3,6 +3,7 @@ import { MENU_DEFAULT_DEPTH, MENU_KEYS, type MenuKey, type MenuLinkType } from "
 import { DEFAULT_MENU_ITEMS } from "./defaults";
 import { isExternalHttps, isSafeLink } from "./links";
 import { resolveTargets, targetKey, type TargetInfo, type TargetRef } from "./menu-targets";
+import type { MenuItemDraft as DraftItem } from "./menu-service";
 
 /** Citirea meniurilor, comună adminului și vitrinei: arborele elementelor, cu adresa fiecăruia rezolvată acum. */
 
@@ -83,6 +84,14 @@ function view(
   };
 }
 
+async function enabledFeatures(db: Db): Promise<Set<string>> {
+  const rows = await db.featureFlag.findMany({
+    where: { key: { in: FEATURE_PATHS.map(([, flag]) => flag) }, enabled: true },
+    select: { key: true },
+  });
+  return new Set(rows.map((row) => row.key));
+}
+
 /** Cele trei meniuri, în ordinea din `MENU_KEYS`. Un meniu fără rând în bază primește legăturile implicite. */
 export async function readMenus(db: Db): Promise<MenuView[]> {
   const menus = await db.menu.findMany({
@@ -96,14 +105,7 @@ export async function readMenus(db: Db): Promise<MenuView[]> {
     ),
   );
   const targets = await resolveTargets(db, refs);
-  const on = new Set(
-    (
-      await db.featureFlag.findMany({
-        where: { key: { in: FEATURE_PATHS.map(([, flag]) => flag) }, enabled: true },
-        select: { key: true },
-      })
-    ).map((row) => row.key),
-  );
+  const on = await enabledFeatures(db);
   return MENU_KEYS.map((key) => {
     const menu = menus.find((m) => m.key === key);
     if (!menu) return { key, maxDepth: MENU_DEFAULT_DEPTH[key], items: defaultItems(key) };
@@ -116,6 +118,32 @@ export async function readMenus(db: Db): Promise<MenuView[]> {
     }
     return { key, maxDepth: menu.maxDepth, items: roots };
   });
+}
+
+/** Elementele din ciorna magazinului, cu adresele rezolvate acum (previzualizarea din editor). */
+export async function viewDraftItems(db: Db, items: readonly DraftItem[]): Promise<MenuItemView[]> {
+  const all: DraftItem[] = [];
+  const collect = (list: readonly DraftItem[]): void =>
+    list.forEach((item) => {
+      all.push(item);
+      collect(item.children);
+    });
+  collect(items);
+  const targets = await resolveTargets(
+    db,
+    all.flatMap((item) =>
+      item.linkType !== "url" && item.targetId
+        ? [{ linkType: item.linkType, targetId: item.targetId }]
+        : [],
+    ),
+  );
+  const on = await enabledFeatures(db);
+  const build = (list: readonly DraftItem[], at: string): MenuItemView[] =>
+    list.map((item, index) => ({
+      ...view({ ...item, id: `${at}-${index}`, parentId: null, position: index }, targets, on),
+      children: build(item.children, `${at}-${index}`),
+    }));
+  return build(items, "ciorna");
 }
 
 export function defaultItems(key: MenuKey): MenuItemView[] {

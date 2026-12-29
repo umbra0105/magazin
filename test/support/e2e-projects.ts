@@ -62,6 +62,7 @@ export const globalStateSpecPattern = new RegExp(
  * Și `admin-panou-comenzi.spec.ts` (mini-faza cu același nume): compară cifrele din Panou cu listele, pe tot magazinul.
  * Și `admin-ecrane.spec.ts` cu `admin-ecrane-capturi.spec.ts` (mini-faza `admin-ecrane`): pornesc toate funcțiile opționale.
  * Și `page-editor.spec.ts` (mini-faza `editor-pagini`): publică pe pagina de start, schimbă tema și pornește `portfolio`.
+ * Și `store-editor.spec.ts` (mini-faza `editor-magazin`): publică texte, meniuri, antet și logo ale întregii vitrine.
  */
 export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "admin-features.spec.ts",
@@ -114,6 +115,8 @@ export const ORDER_FLOW_SPEC_FILES: readonly string[] = [
   "admin-ecrane-capturi.spec.ts",
   // editorul de pe pagină: schimbă pagina de start și tema, comune întregii suite
   "page-editor.spec.ts",
+  // editorul magazinului: publică texte, meniuri și antet, văzute pe orice pagină
+  "store-editor.spec.ts",
 ];
 
 export const orderFlowSpecPattern = new RegExp(
