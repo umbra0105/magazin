@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/admin-page";
 import { formatDateTime } from "@/lib/format-date";
 import { formatMoney } from "@/lib/money-input";
 import { getSettings } from "@/lib/services";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.returns;
@@ -63,27 +64,44 @@ export default async function ReturnsPage({
   return (
     <div className="flex max-w-6xl flex-col gap-6">
       <PageHeader title={m.title} description={m.description} />
-      <form method="get" noValidate className="flex flex-wrap items-end gap-3" data-return-filters>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="return-q">{m.searchLabel}</Label>
-          <Input id="return-q" name="q" defaultValue={search} maxLength={40} className="min-w-64" />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="return-status">{m.statusFilter}</Label>
-          <Select id="return-status" name="stare" defaultValue={stare ?? ""}>
-            <option value="">{m.all}</option>
-            <option value="deschise">{m.open}</option>
-            {RETURN_STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {m.status[value]}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <Button type="submit" variant="outline">
-          {m.filter}
-        </Button>
-        <Link href="/admin/comenzi/retururi/motive" className="text-body underline">
+      <form method="get" noValidate className="flex flex-col gap-3" data-return-filters>
+        <FilterBar
+          count={stare ? 1 : 0}
+          search={
+            <>
+              <Label htmlFor="return-q">{m.searchLabel}</Label>
+              <Input
+                id="return-q"
+                name="q"
+                enterKeyHint="search"
+                defaultValue={search}
+                maxLength={40}
+              />
+            </>
+          }
+          submit={
+            <Button type="submit" variant="outline">
+              {m.filter}
+            </Button>
+          }
+        >
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="return-status">{m.statusFilter}</Label>
+            <Select id="return-status" name="stare" defaultValue={stare ?? ""}>
+              <option value="">{m.all}</option>
+              <option value="deschise">{m.open}</option>
+              {RETURN_STATUSES.map((value) => (
+                <option key={value} value={value}>
+                  {m.status[value]}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </FilterBar>
+        <Link
+          href="/admin/comenzi/retururi/motive"
+          className="self-start text-body underline max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
           {m.report}
         </Link>
       </form>
@@ -92,7 +110,7 @@ export default async function ReturnsPage({
           {m.empty}
         </p>
       ) : (
-        <Table stacked aria-label={m.title}>
+        <Table stacked="rows" aria-label={m.title}>
           <THead>
             <Tr>
               <Th priority="primary">{m.cols.number}</Th>
@@ -110,17 +128,17 @@ export default async function ReturnsPage({
           <TBody>
             {list.rows.map((row) => (
               <Tr key={row.id} data-return-row>
-                <Td priority="primary">
+                <Td stack="title">
                   <Link href={`/admin/comenzi/retururi/${row.id}`} className="underline">
                     R-{row.number}
                   </Link>
                 </Td>
-                <Td priority="primary">
+                <Td className="relative z-10">
                   <Link href={`/admin/comenzi/${row.orderId}`} className="underline">
                     {row.orderNumber}
                   </Link>
                 </Td>
-                <Td priority="primary">
+                <Td stack="badge">
                   <Badge variant={TONE[row.status] ?? "neutral"}>
                     {m.status[row.status] ?? row.status}
                   </Badge>

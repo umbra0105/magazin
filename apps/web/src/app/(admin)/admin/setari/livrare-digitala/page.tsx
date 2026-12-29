@@ -55,7 +55,7 @@ export default async function DeliverySettingsPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-8">
       <PageHeader title={m.title} description={m.lede} />
-      <Section id="delivery-settings" title={m.selectionTitle}>
+      <Section collapsible id="delivery-settings" title={m.selectionTitle}>
         <DeliverySettingsForm
           canWrite={can(subject, "settings.write")}
           initial={{
@@ -70,7 +70,7 @@ export default async function DeliverySettingsPage() {
           }}
         />
       </Section>
-      <Section id="delivery-providers" title={m.providersTitle}>
+      <Section collapsible id="delivery-providers" title={m.providersTitle}>
         {canConfigure ? (
           <div className="flex flex-col gap-6">
             {cards.map((card) => (

@@ -7,6 +7,12 @@ import { cn } from "../lib/cn";
  */
 export const TAB_LIST_CLASS = "flex flex-wrap gap-1";
 
+/** Vederile unei liste (legături): pe telefon un singur rând derulabil, ca lista să nu fie împinsă în jos (docs/17 §3.1). */
+export const VIEW_LIST_CLASS = cn(
+  TAB_LIST_CLASS,
+  "max-md:w-full max-md:min-w-0 max-md:flex-nowrap max-md:overflow-x-auto max-md:[&>*]:shrink-0 max-md:[&>*]:whitespace-nowrap",
+);
+
 export function tabClass(selected: boolean): string {
   return cn(
     "inline-flex min-h-(--control-h) items-center gap-1.5 rounded-button px-4 text-body transition-colors duration-(--motion)",

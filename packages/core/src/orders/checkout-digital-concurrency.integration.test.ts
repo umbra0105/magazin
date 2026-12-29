@@ -185,6 +185,8 @@ async function withDigitalCart<T>(
   } finally {
     const rows = await pool.order.findMany({ where: { email: EMAIL }, select: { id: true } });
     await pool.cart.deleteMany({ where: { userId } });
+    // cu un furnizor de facturare rămas ales în bază, plata pune o factură în coadă, iar ea ține comanda cu RESTRICT
+    await pool.invoice.deleteMany({ where: { orderId: { in: rows.map((row) => row.id) } } });
     // drepturile, jurnalul și liniile se șterg în cascadă odată cu comanda; abia apoi produsele (drepturile le țineau cu RESTRICT)
     await pool.order.deleteMany({ where: { id: { in: rows.map((row) => row.id) } } });
     await purgeStockContext(pool, ctx);

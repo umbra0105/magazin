@@ -175,7 +175,7 @@ function Editor({ menus, canWrite }: { menus: readonly EditorMenu[]; canWrite: b
     <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-6">
       <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
         {menus.map((menu) => (
-          <Section key={menu.key} id={`menu-${menu.key}`} title={m.names[menu.key]}>
+          <Section collapsible key={menu.key} id={`menu-${menu.key}`} title={m.names[menu.key]}>
             <div data-menu={menu.key} className="flex flex-col gap-3">
               <ItemList
                 items={draft[menu.key]}

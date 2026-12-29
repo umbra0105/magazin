@@ -14,7 +14,6 @@ import {
   RADIUS_KEYS,
   STOREFRONT_THEMES,
   STONE_WATER_STYLE,
-  CONTENT_PACKAGE_PERMISSIONS,
   can,
   configFromPreset,
   type BrandingConfig,
@@ -24,7 +23,6 @@ import {
   type AppearanceOptions,
 } from "@/components/admin/appearance/appearance-editor";
 import type { BrandingForm } from "@/components/admin/appearance/appearance-form";
-import { ContentPackageCard } from "@/components/admin/appearance/content-package-card";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { getMediaLibrary } from "@/lib/media";
@@ -48,12 +46,7 @@ const toForm = (config: BrandingConfig): BrandingForm => ({
 });
 
 /** Editorul de temă (Nivel 2). Cere `settings.read`; salvarea cere `settings.write` (verificat și în acțiune). */
-export default async function AppearancePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ pachet?: string }>;
-}) {
-  const { pachet } = await searchParams;
+export default async function AppearancePage() {
   const subject = await requireAdmin({ permission: "settings.read" });
   const [config, appearance, general, styles, content] = await Promise.all([
     getBranding().getConfig(),
@@ -64,9 +57,6 @@ export default async function AppearancePage({
   ]);
   const canSave = can(subject, "settings.write");
   const canPickMedia = can(subject, "media.read");
-  const canLoadPackage = CONTENT_PACKAGE_PERMISSIONS.every((permission) =>
-    can(subject, permission),
-  );
   const logoIds = [content.values.logoMediaId, content.values.logoOnDarkMediaId].filter(
     (value): value is string => value !== null,
   );
@@ -125,7 +115,6 @@ export default async function AppearancePage({
           },
         }}
       />
-      {canLoadPackage && <ContentPackageCard done={pachet === "incarcat"} />}
     </div>
   );
 }

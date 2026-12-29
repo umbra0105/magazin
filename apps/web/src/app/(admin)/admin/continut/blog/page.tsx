@@ -21,6 +21,7 @@ import { BLOG_STATUS_VARIANT } from "@/components/admin/blog/status";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { getBlogService } from "@/lib/cms-admin";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.blog;
@@ -70,30 +71,47 @@ export default async function BlogPostsPage({
         </Link>
         {canWrite && (rows.length > 0 || filtered) ? newLink : null}
       </div>
-      <form action={BASE} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="blog-category">{m.filters.category}</Label>
-          <Select id="blog-category" name="categorie" defaultValue={categoryId}>
-            <option value="">{m.filters.all}</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div className="flex min-w-0 flex-col gap-1 sm:w-72">
-          <Label htmlFor="blog-q">{m.filters.search}</Label>
-          <Input id="blog-q" name="q" defaultValue={q} maxLength={120} autoComplete="off" />
-        </div>
-        <Button type="submit" variant="outline">
-          {m.filters.submit}
-        </Button>
-        {filtered ? (
-          <Link href={BASE} className={buttonVariants({ variant: "ghost" })}>
-            {m.filters.reset}
-          </Link>
-        ) : null}
+      <form action={BASE}>
+        <FilterBar
+          count={categoryId ? 1 : 0}
+          search={
+            <>
+              <Label htmlFor="blog-q">{m.filters.search}</Label>
+              <Input
+                id="blog-q"
+                name="q"
+                defaultValue={q}
+                maxLength={120}
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+            </>
+          }
+          submit={
+            <Button type="submit" variant="outline">
+              {m.filters.submit}
+            </Button>
+          }
+          reset={
+            filtered ? (
+              <Link href={BASE} className={buttonVariants({ variant: "ghost" })}>
+                {m.filters.reset}
+              </Link>
+            ) : null
+          }
+        >
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="blog-category">{m.filters.category}</Label>
+            <Select id="blog-category" name="categorie" defaultValue={categoryId}>
+              <option value="">{m.filters.all}</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </FilterBar>
       </form>
       {rows.length === 0 ? (
         filtered ? (
@@ -106,7 +124,7 @@ export default async function BlogPostsPage({
           />
         )
       ) : (
-        <Table stacked aria-label={m.listLabel}>
+        <Table stacked="rows" aria-label={m.listLabel}>
           <THead>
             <Tr>
               <Th>{m.columns.title}</Th>
@@ -126,13 +144,13 @@ export default async function BlogPostsPage({
                     {row.title}
                   </Link>
                 </RowHeader>
-                <Td>
+                <Td stack="badge">
                   <Badge variant={BLOG_STATUS_VARIANT[row.status]} data-post-status>
                     {m.status[row.status]}
                   </Badge>
                 </Td>
                 <Td priority="secondary">{row.categoryName ?? m.noCategory}</Td>
-                <Td priority="secondary" className="whitespace-nowrap">
+                <Td priority="secondary" stack="meta" className="whitespace-nowrap">
                   {row.date}
                 </Td>
               </Tr>

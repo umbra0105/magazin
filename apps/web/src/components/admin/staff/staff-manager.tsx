@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Ellipsis } from "lucide-react";
 import { useState, useTransition } from "react";
 import {
   Badge,
@@ -27,6 +28,7 @@ import {
   setUserRoles,
 } from "@/app/(admin)/admin/setari/utilizatori/actions";
 import type { StaffActionFailure } from "@/lib/staff-action";
+import { PhoneSheetControl } from "@/components/admin/phone/phone-sheet-control";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.staff;
@@ -140,7 +142,7 @@ export function StaffManager({
         {status}
       </p>
 
-      <Table stacked aria-label={m.listLabel}>
+      <Table stacked="rows" aria-label={m.listLabel}>
         <THead>
           <Tr>
             <Th>{m.columns.account}</Th>
@@ -152,15 +154,18 @@ export function StaffManager({
           {rows.map((row) => (
             <Tr key={row.userId} data-staff-row={row.email}>
               <RowHeader>
-                <span className="flex flex-col">
+                <span className="flex flex-col max-md:flex-row max-md:flex-wrap max-md:items-center max-md:gap-x-2">
                   <span className="flex flex-wrap items-center gap-2 font-medium break-words">
                     {row.name}
                     {row.isSelf && <Badge variant="info">{m.you}</Badge>}
                   </span>
-                  <span className="text-label font-normal break-all text-ink-secondary">
+                  <span className="text-label font-normal break-all text-ink-secondary max-md:hidden">
                     {row.email}
                   </span>
-                  <span className="mt-1 self-start" data-two-factor={row.twoFactor ? "on" : "off"}>
+                  <span
+                    className="mt-1 self-start max-md:mt-0 max-md:self-center"
+                    data-two-factor={row.twoFactor ? "on" : "off"}
+                  >
                     <Badge variant={row.twoFactor ? "success" : "neutral"}>
                       {row.twoFactor ? twoFactor.on : twoFactor.off}
                     </Badge>
@@ -176,36 +181,45 @@ export function StaffManager({
                   ))}
                 </span>
               </Td>
-              <Td data-cell="actions">
-                <div className="flex flex-wrap gap-2">
-                  {row.canChangeRoles && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => show({ kind: "roles", row })}
-                    >
-                      {m.roles.open}
-                    </Button>
-                  )}
-                  {row.canResetTwoFactor && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => show({ kind: "reset-two-factor", row })}
-                    >
-                      {twoFactor.reset}
-                    </Button>
-                  )}
-                  {row.canRevoke && (
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => show({ kind: "revoke", row })}
-                    >
-                      {m.revoke.open}
-                    </Button>
-                  )}
-                </div>
+              <Td stack="value" className="relative z-10" data-cell="actions">
+                {(row.canChangeRoles || row.canResetTwoFactor || row.canRevoke) && (
+                  <PhoneSheetControl
+                    label={m.actionsFor(row.name)}
+                    title={row.name}
+                    trigger={<Ellipsis aria-hidden="true" className="size-5" />}
+                    closeOnAction
+                  >
+                    <div className="flex flex-wrap gap-2 max-md:flex-col">
+                      {row.canChangeRoles && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => show({ kind: "roles", row })}
+                        >
+                          {m.roles.open}
+                        </Button>
+                      )}
+                      {row.canResetTwoFactor && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => show({ kind: "reset-two-factor", row })}
+                        >
+                          {twoFactor.reset}
+                        </Button>
+                      )}
+                      {row.canRevoke && (
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => show({ kind: "revoke", row })}
+                        >
+                          {m.revoke.open}
+                        </Button>
+                      )}
+                    </div>
+                  </PhoneSheetControl>
+                )}
               </Td>
             </Tr>
           ))}
@@ -219,7 +233,7 @@ export function StaffManager({
         {invitations.length === 0 ? (
           <EmptyState title={m.invitations.empty} />
         ) : (
-          <Table stacked aria-label={m.invitations.title}>
+          <Table stacked="rows" aria-label={m.invitations.title}>
             <THead>
               <Tr>
                 <Th>{m.invitations.email}</Th>
@@ -234,7 +248,7 @@ export function StaffManager({
                 <Tr key={row.id} data-invitation-row={row.email}>
                   <RowHeader className="font-medium break-all">{row.email}</RowHeader>
                   <Td>{row.roleName}</Td>
-                  <Td>
+                  <Td stack="badge">
                     {row.expired ? (
                       <Badge variant="warning">{m.invitations.expired}</Badge>
                     ) : (
@@ -242,27 +256,34 @@ export function StaffManager({
                     )}
                   </Td>
                   <Td priority="secondary">{row.invitedByName}</Td>
-                  <Td data-cell="actions">
+                  <Td stack="value" className="relative z-10" data-cell="actions">
                     {row.canManage && (
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={pending}
-                          onClick={() =>
-                            run(() => resendInvitation({ id: row.id }), m.invitations.resent)
-                          }
-                        >
-                          {m.invitations.resend}
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => show({ kind: "revoke-invitation", row })}
-                        >
-                          {m.invitations.revoke}
-                        </Button>
-                      </div>
+                      <PhoneSheetControl
+                        label={m.actionsFor(row.email)}
+                        title={row.email}
+                        trigger={<Ellipsis aria-hidden="true" className="size-5" />}
+                        closeOnAction
+                      >
+                        <div className="flex flex-wrap gap-2 max-md:flex-col">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={pending}
+                            onClick={() =>
+                              run(() => resendInvitation({ id: row.id }), m.invitations.resent)
+                            }
+                          >
+                            {m.invitations.resend}
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => show({ kind: "revoke-invitation", row })}
+                          >
+                            {m.invitations.revoke}
+                          </Button>
+                        </div>
+                      </PhoneSheetControl>
                     )}
                   </Td>
                 </Tr>

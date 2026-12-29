@@ -366,6 +366,13 @@ describe("Table", () => {
       expect(out).toMatch(/<td[^>]*@max-2xl\/table:p-0[^>]*>40 buc/);
     });
 
+    /** Ce se aplică în modul card: clasele listei pe rânduri (`group-data-[rows]`) sunt verificate separat. */
+    const inCard = (text: string): string =>
+      text
+        .split(" ")
+        .filter((token) => !token.startsWith("group-data-[rows]/"))
+        .join(" ");
+
     it("«lead»: titlul umple restul primei linii, după casetă și imagine, fără să treacă pe linie nouă (și poate coborî sub lățimea textului)", () => {
       const out = html(
         h(
@@ -384,7 +391,7 @@ describe("Table", () => {
           ),
         ),
       );
-      const head = /<th[^>]*role="rowheader"[^>]*>/.exec(out)?.[0] ?? "";
+      const head = inCard(/<th[^>]*role="rowheader"[^>]*>/.exec(out)?.[0] ?? "");
       expect(head).toContain("@max-2xl/table:flex-1");
       // lățime minimă (12rem): fără ea baza 0 lasă celulele următoare pe aceeași linie și strânge titlul la câteva litere
       expect(head).toContain("@max-2xl/table:min-w-48");
@@ -393,8 +400,8 @@ describe("Table", () => {
       // celelalte două valori nu se schimbă: «actions» rămâne pe toată lățimea
       expect(out).toContain("@max-2xl/table:basis-full");
       expect(/<td[^>]*basis-full[^>]*>acțiuni/.test(out)).toBe(true);
-      expect(tableStackClass("lead")).toContain("flex-1");
-      expect(tableStackClass("inline")).toBe("");
+      expect(inCard(tableStackClass("lead"))).toContain("flex-1");
+      expect(inCard(tableStackClass("inline"))).toBe("");
     });
 
     it("«end»: celula rămâne pe linia ei și se împinge la dreapta cardului (acțiunea rândului lângă valori), fără linie proprie", () => {
@@ -405,13 +412,13 @@ describe("Table", () => {
           h(TBody, null, h(Tr, null, h(Td, null, "preț"), h(Td, { stack: "end" }, "duplică"))),
         ),
       );
-      const end = /<td[^>]*>duplică/.exec(out)?.[0] ?? "";
+      const end = inCard(/<td[^>]*>duplică/.exec(out)?.[0] ?? "");
       expect(end).toContain("@max-2xl/table:ml-auto");
       expect(end).not.toContain("basis-full");
-      expect(tableStackClass("end")).toContain("ml-auto");
+      expect(inCard(tableStackClass("end"))).toContain("ml-auto");
       // «actions» rămâne linie întreagă (Stoc), «inline» nu se schimbă
-      expect(tableStackClass("actions")).toContain("basis-full");
-      expect(tableStackClass("inline")).toBe("");
+      expect(inCard(tableStackClass("actions"))).toContain("basis-full");
+      expect(inCard(tableStackClass("inline"))).toBe("");
     });
 
     it("«corner»: celula stă în colțul din dreapta-sus al cardului (acțiunile rândului lângă nume, nu pe linie proprie), fără să ocupe loc în fluxul cardului", () => {
@@ -432,7 +439,7 @@ describe("Table", () => {
           ),
         ),
       );
-      const corner = /<td[^>]*>acțiuni/.exec(out)?.[0] ?? "";
+      const corner = inCard(/<td[^>]*>acțiuni/.exec(out)?.[0] ?? "");
       expect(corner).toContain("@max-2xl/table:absolute");
       expect(corner).toContain("@max-2xl/table:right-2");
       expect(corner).toContain("@max-2xl/table:top-1");
@@ -443,7 +450,20 @@ describe("Table", () => {
       expect(html(h(Table, null, h(TBody, null, h(Tr, null, h(Td, null, "x")))))).not.toContain(
         "data-stacked",
       );
-      expect(tableStackClass("inline")).toBe("");
+      expect(inCard(tableStackClass("inline"))).toBe("");
+    });
+
+    it('lista pe rânduri: clasele ei se aplică doar sub `data-rows`, iar `data-rows` există doar la `stacked="rows"`', () => {
+      const table = (stacked: true | "rows") =>
+        html(h(Table, { stacked }, h(TBody, null, h(Tr, null, h(Td, null, "x")))));
+      expect(table("rows")).toContain("data-rows");
+      expect(table(true)).not.toContain('data-rows="');
+      for (const stack of ["inline", "value", "badge", "meta", "none"] as const) {
+        const rows = tableStackClass(stack)
+          .split(" ")
+          .filter((token) => token.startsWith("group-data-[rows]/"));
+        expect(rows.length, stack).toBeGreaterThan(0);
+      }
     });
 
     it("coloanele ne-principale rămân ascunse și în card", () => {

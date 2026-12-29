@@ -115,6 +115,22 @@ export const ro = {
     breadcrumbLabel: "Poziția în pagină",
     home: "Acasă",
     /** Cadrul adminului: bara de sus, bara de jos de pe telefon și căutarea printre ecrane. */
+    /** Listele de pe telefon (docs/17 §3.1): antetul cu «Selectează», «+», «⋯», foaia elementului și selecția. */
+    phone: {
+      select: "Selectează",
+      done: "Gata",
+      selectRow: "Selectează rândul",
+      all: "Toate",
+      selectedCount: (n: number) => (n === 1 ? "1 selectat" : `${n} selectate`),
+      more: "Mai multe",
+      moreTitle: "Acțiuni",
+      close: "Închide",
+      open: "Deschide",
+      details: "Detalii",
+      search: "Caută",
+      filters: "Filtre",
+      filtersToggle: (n: number) => `Filtre (${n})`,
+    },
     shell: {
       searchLabel: "Caută un ecran",
       searchPlaceholder: "Caută un ecran…",
@@ -261,6 +277,7 @@ export const ro = {
       contentPortfolio: "Lucrări",
       contentFaq: "Întrebări frecvente",
       contentLegal: "Pagini legale",
+      contentPackage: "Încărcare conținut",
       contentContact: "Mesaje de contact",
       reports: "Rapoarte",
       reportsSales: "Vânzări",
@@ -357,6 +374,7 @@ export const ro = {
         footerLegalTitle: "Titlul coloanei legale",
       },
       package: {
+        screenTitle: "Încărcare conținut",
         title: "Încarcă un pachet de conținut",
         help: "Un fișier .zip cu pagini, lucrări, meniuri, logo-uri și texte pregătite pentru magazinul tău. Nu aduce produse, date de firmă, telefon sau email.",
         rules:
@@ -1155,6 +1173,14 @@ export const ro = {
         "Numele conține «>» sau «|» (separatoarele din import/export): redenumește categoria ca să se poată reimporta.",
       empty: "Nu există nicio categorie încă.",
       treeLabel: "Arborele de categorii",
+      phone: {
+        address: "Adresa",
+        level: "Nivel",
+        products: "Produse",
+        warning: "Atenție",
+        up: "Mai sus",
+        down: "Mai jos",
+      },
       rootDrop: "Trage aici pentru a muta la rădăcină",
       products: (n: number) => produse(n),
       level: (n: number) => `nivel ${n + 1}`,
@@ -1399,6 +1425,7 @@ export const ro = {
     },
     /** Clienții și grupurile lor (Faza 15): lista de clienți și atribuirea grupului; ecranul «Grupuri de clienți» e mai jos. */
     customers: {
+      phone: { cancel: "Renunță", saveGroup: "Salvează grupul" },
       title: "Clienți",
       description:
         "Conturile clienților magazinului. Grupul fiecăruia stabilește ce preț vede și plătește: prețul public (Client standard), prețul public minus un procent (Client fidel, VIP) sau prețul de partener. Grupul se atribuie manual.",
@@ -1795,6 +1822,7 @@ export const ro = {
       saleLabel: "Preț redus",
     },
     inventory: {
+      phone: { sku: "SKU", buffer: "Stoc de siguranță", product: "Deschide produsul" },
       oblioStock: {
         title: "Stoc din Oblio",
         open: "Stoc din Oblio",
@@ -2357,6 +2385,8 @@ export const ro = {
         brand: "Brand",
         updated: "Modificat",
         actions: "Acțiuni",
+        variantsLabel: "Variante",
+        fromPrice: (price: string) => `de la ${price}`,
         variants: (n: number) => variante(n),
         noImage: "Fără imagine",
         noVariants: "Fără variante",
@@ -2526,6 +2556,11 @@ export const ro = {
           readOnly: "Poți vedea produsul, dar nu îl poți modifica.",
         },
         tabsLabel: "Secțiunile produsului",
+        phone: {
+          managed: "Gestionat",
+          chosen: (count: number) => (count === 1 ? "1 aleasă" : `${count} alese`),
+          step: (value: string) => `pas ${value}`,
+        },
         tabs: {
           general: "General",
           pricing: "Prețuri",

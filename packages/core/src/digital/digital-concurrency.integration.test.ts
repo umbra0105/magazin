@@ -20,6 +20,8 @@ const created: DigitalFixture[] = [];
 afterAll(async () => {
   const orderIds = created.map((f) => f.orderId);
   const productIds = created.flatMap((f) => f.digitalProductIds);
+  // cu un furnizor de facturare rămas ales în bază, plata pune o factură în coadă, iar ea ține comanda cu RESTRICT
+  await pool.invoice.deleteMany({ where: { orderId: { in: orderIds } } });
   // drepturile și jurnalul se șterg în cascadă odată cu comanda; abia apoi produsele (drepturile le țineau cu RESTRICT)
   await pool.order.deleteMany({ where: { id: { in: orderIds } } });
   await pool.product.deleteMany({ where: { id: { in: productIds } } });

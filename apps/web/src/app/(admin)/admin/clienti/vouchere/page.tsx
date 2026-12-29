@@ -81,7 +81,7 @@ export default async function VouchersPage({
           {m.empty}
         </p>
       ) : (
-        <Table stacked aria-label={m.title}>
+        <Table stacked="rows" aria-label={m.title}>
           <THead>
             <Tr>
               <Th>{m.columns.code}</Th>
@@ -97,18 +97,24 @@ export default async function VouchersPage({
           <TBody>
             {result.rows.map((row) => (
               <Tr key={row.id} data-voucher-admin-row={row.maskedCode.slice(-4)}>
-                <Td className="font-mono">{row.maskedCode}</Td>
-                <Td>
+                <Td stack="title" className="font-mono">
+                  {row.maskedCode}
+                </Td>
+                <Td stack="badge">
                   <Badge variant={VOUCHER_TONES[row.status] ?? "neutral"}>
                     {all.statuses[row.status] ?? row.status}
                   </Badge>
                 </Td>
-                <Td numeric>{money(row.balanceMinor)}</Td>
-                <Td numeric>{money(row.initialValueMinor)}</Td>
-                <Td className="break-all">{row.recipientEmail ?? m.noRecipient}</Td>
-                <Td>{when(row.createdAt)}</Td>
-                <Td>{when(row.expiresAt)}</Td>
-                <Td>
+                <Td numeric stack="value">
+                  {money(row.balanceMinor)}
+                </Td>
+                <Td numeric stack="none">
+                  {money(row.initialValueMinor)}
+                </Td>
+                <Td className="min-w-0 break-all">{row.recipientEmail ?? m.noRecipient}</Td>
+                <Td stack="none">{when(row.createdAt)}</Td>
+                <Td stack="none">{when(row.expiresAt)}</Td>
+                <Td stack="end">
                   <Link href={`/admin/clienti/vouchere/${row.id}`} className="underline">
                     {m.open}
                     <span className="sr-only"> {row.maskedCode.slice(-4)}</span>

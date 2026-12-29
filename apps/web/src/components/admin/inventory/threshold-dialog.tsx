@@ -33,18 +33,28 @@ function errorText(result: ProductActionFailure): string {
 }
 
 /** Butonul «Prag» al unei variante gestionate și dialogul lui. Apare doar cu `inventory.write`. */
-export function SetThresholdButton({ target, max }: { target: ThresholdTarget; max: number }) {
+export function SetThresholdButton({
+  target,
+  max,
+  labelled = false,
+}: {
+  target: ThresholdTarget;
+  max: number;
+  /** Cu text lângă pictogramă (foaia de pe telefon) */
+  labelled?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button
         variant="outline"
-        size="icon"
+        size={labelled ? "sm" : "icon"}
         aria-label={m.threshold.aria(target.name)}
         title={m.threshold.button}
         onClick={() => setOpen(true)}
       >
         <Gauge aria-hidden="true" className="h-4 w-4" />
+        {labelled && <span className="ml-1">{m.threshold.button}</span>}
       </Button>
       {open && <ThresholdForm target={target} max={max} onClose={() => setOpen(false)} />}
     </>

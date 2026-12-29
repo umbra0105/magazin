@@ -79,6 +79,7 @@ const SCREENS: readonly Screen[] = [
   ["/admin/rapoarte/colete-intarziate", "reports.read", null],
   ["/admin/rapoarte/programate", "settings.write", null],
   ["/admin/setari/aspect", "settings.read", null],
+  ["/admin/continut/incarcare", "settings.write", null],
   ["/admin/setari/mentenanta", "settings.read", null],
   ["/admin/setari/functii", "settings.write", null],
   ["/admin/setari/firma", "settings.read", null],
@@ -229,6 +230,7 @@ describe("cele 9 intrări ale meniului", () => {
     ]);
     expect(groups["content"]).toEqual([
       "appearance",
+      "contentPackage",
       "contentPages",
       "contentMenus",
       "contentBlocks",

@@ -20,7 +20,7 @@ export function VersionHistory({
     return <p className="text-body text-ink-secondary">{m.history.empty}</p>;
   }
   return (
-    <Table stacked aria-label={m.history.heading}>
+    <Table stacked="rows" aria-label={m.history.heading}>
       <THead>
         <Tr>
           <Th>{m.history.version}</Th>
@@ -44,10 +44,10 @@ export function VersionHistory({
                 </Link>
               )}
             </RowHeader>
-            <Td>
+            <Td stack="badge">
               <LegalVersionPill status={version.status} />
             </Td>
-            <Td priority="secondary" className="whitespace-nowrap">
+            <Td priority="secondary" stack="meta" className="whitespace-nowrap">
               {version.publishedAt ? when(version.publishedAt) : m.never}
             </Td>
             <Td priority="tertiary" className="break-words">

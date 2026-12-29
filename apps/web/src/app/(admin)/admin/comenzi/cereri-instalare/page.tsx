@@ -6,7 +6,7 @@ import {
   Badge,
   EmptyState,
   RowHeader,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   TBody,
   THead,
   Table,
@@ -16,6 +16,7 @@ import {
   tabClass,
 } from "@ecom/ui";
 import { InstallationStatusForm } from "@/components/admin/orders/order-panels";
+import { PhoneSheetControl } from "@/components/admin/phone/phone-sheet-control";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { formatDateTime } from "@/lib/format-date";
@@ -69,7 +70,7 @@ export default async function InstallRequestsPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t.install.title} count={list.total} description={t.install.description} />
-      <nav aria-label={t.install.title} className={TAB_LIST_CLASS}>
+      <nav aria-label={t.install.title} className={VIEW_LIST_CLASS}>
         <Link
           href="/admin/comenzi/cereri-instalare"
           aria-current={open ? "page" : undefined}
@@ -88,7 +89,7 @@ export default async function InstallRequestsPage({
       {list.rows.length === 0 ? (
         <EmptyState title={t.install.empty} />
       ) : (
-        <Table stacked aria-label={t.install.title}>
+        <Table stacked="rows" aria-label={t.install.title}>
           <THead>
             <Tr>
               <Th priority="primary">{t.install.columns.order}</Th>
@@ -114,7 +115,7 @@ export default async function InstallRequestsPage({
                 <Td priority="secondary">
                   {row.customerName ?? <span className="text-ink-secondary">{t.piiHidden}</span>}
                 </Td>
-                <Td priority="primary">
+                <Td stack="badge">
                   <Badge
                     variant={
                       row.installationStatus === "done"
@@ -131,13 +132,19 @@ export default async function InstallRequestsPage({
                 <Td priority="tertiary" className="whitespace-nowrap text-ink-secondary">
                   {formatDateTime(row.placedAt, regional.locale, regional.timezone)}
                 </Td>
-                <Td priority="primary" stack="actions">
+                <Td stack="end" className="relative z-10">
                   {canWrite && row.installationStatus && (
-                    <InstallationStatusForm
-                      orderId={row.id}
-                      current={row.installationStatus}
-                      statuses={options}
-                    />
+                    <PhoneSheetControl
+                      label={row.number}
+                      title={row.number}
+                      trigger={t.detail.installation.change}
+                    >
+                      <InstallationStatusForm
+                        orderId={row.id}
+                        current={row.installationStatus}
+                        statuses={options}
+                      />
+                    </PhoneSheetControl>
                   )}
                 </Td>
               </Tr>

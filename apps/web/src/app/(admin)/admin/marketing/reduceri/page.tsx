@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { buttonVariants } from "@ecom/ui";
 import { can, DISCOUNT_STATUSES } from "@ecom/core";
 import { DiscountList } from "@/components/admin/discounts/discount-list";
 import { DiscountStats } from "@/components/admin/discounts/discount-stats";
+import { PhoneHeaderActions } from "@/components/admin/phone/phone-kit";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import {
@@ -34,8 +37,26 @@ export default async function DiscountsPage() {
         count={list.total}
         description={m.description}
         notes={canWrite ? [] : [m.readOnly]}
+        {...(canWrite && {
+          phoneActions: (
+            <PhoneHeaderActions
+              add={{ href: "/admin/marketing/reduceri/nou", label: m.create }}
+              more={
+                <Link
+                  href="/admin/marketing/reduceri/generator"
+                  className={buttonVariants({ variant: "outline" })}
+                >
+                  {m.generate}
+                </Link>
+              }
+            />
+          ),
+        })}
       />
-      <DiscountStats cards={statisticCards(stats, money)} />
+      {/* pe telefon cifrele stau sub listă: lista începe cât mai sus */}
+      <div className="max-md:order-last">
+        <DiscountStats cards={statisticCards(stats, money)} />
+      </div>
       <DiscountList
         initial={{
           ...list,

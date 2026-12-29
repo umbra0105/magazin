@@ -176,10 +176,10 @@ test.describe("editarea produsului, pe componentele din docs/17", () => {
     expect(await primaryControls(page)).toEqual(["Salvează"]);
   });
 
-  test("taburile: un singur rând, derulabil pe orizontală; tabul activ rămâne în câmpul vizual", async ({
+  test("taburile: un singur rând, derulabil pe orizontală; tabul activ rămâne în câmpul vizual; pe telefon sunt secțiuni închise", async ({
     page,
   }) => {
-    for (const size of [SIZES[0], SIZES[3]]) {
+    for (const size of [SIZES[0], SIZES[2]]) {
       await page.setViewportSize(size);
       if (size === SIZES[0]) await login(page, account, `${editor}?tab=seo`);
       else await page.goto(`${editor}?tab=seo`);
@@ -192,10 +192,6 @@ test.describe("editarea produsului, pe componentele din docs/17", () => {
       ).toBeLessThanOrEqual(56);
       expect(await css(list, "overflow-x"), "derulare orizontală").toBe("auto");
       expect(await css(list.getByRole("tab").first(), "white-space")).toBe("nowrap");
-      // pe telefon taburile nu încap: lista derulează, iar pagina nu
-      if (size.width === 390) {
-        expect(await list.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeGreaterThan(0);
-      }
       expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
       // tabul activ (SEO, ultimul) se vede întreg în lista derulabilă
       const listBox = await list.boundingBox();
@@ -214,6 +210,26 @@ test.describe("editarea produsului, pe componentele din docs/17", () => {
     const list = tabList(page);
     const general = await list.getByRole("tab", { name: "General" }).boundingBox();
     expect(general?.x ?? -99).toBeGreaterThanOrEqual(((await list.boundingBox())?.x ?? 0) - 1);
+    // telefon: secțiuni una sub alta, deschisă doar cea cerută; capetele sunt ținte de cel puțin 44 px
+    await page.setViewportSize(SIZES[3]);
+    await page.goto(`${editor}?tab=seo`);
+    await expect(tabList(page)).toBeHidden();
+    const headers = page.locator("main button[data-accordion]");
+    await expect(headers.first()).toBeVisible();
+    expect(await headers.count()).toBeGreaterThanOrEqual(5);
+    for (const header of await headers.all()) {
+      const box = await header.boundingBox();
+      expect(box?.height ?? 0, "țintă de 44 px").toBeGreaterThanOrEqual(44);
+      expect((box?.x ?? 0) + (box?.width ?? 999)).toBeLessThanOrEqual(SIZES[3].width + 0.5);
+    }
+    const seo = page.locator('main button[data-accordion="seo"]');
+    await expect(seo).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator('main button[data-accordion][aria-expanded="true"]')).toHaveCount(1);
+    const generalHeader = page.locator('main button[data-accordion="general"]');
+    await generalHeader.click();
+    await expect(generalHeader).toHaveAttribute("aria-expanded", "true");
+    await expect(seo).toHaveAttribute("aria-expanded", "true");
+    expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
   });
 
   test("bara de salvare e lipită jos, pe fundal propriu, cu «modificări nesalvate» și butonul principal «Salvează» (1440, 1024, 390 px)", async ({
@@ -230,12 +246,13 @@ test.describe("editarea produsului, pe componentele din docs/17", () => {
       expect(await css(bar, "position"), `${size.width}px`).toBe("sticky");
       expect(await css(bar, "background-color")).not.toBe("rgba(0, 0, 0, 0)");
       // pagina e mai înaltă decât fereastra: bara stă lipită de marginea de jos a ferestrei, nu la capătul formularului
+      // (de la 1024 px e un card la 12 px deasupra marginii, ca în C-complet)
       const box = await bar.boundingBox();
       // sub 1024 px marginea de jos e a barei de jos a adminului: bara de salvare stă lipită deasupra ei, neacoperită
       const floor =
         size.width < 1024
           ? size.height - ((await page.locator("[data-bottom-nav]").boundingBox())?.height ?? 0)
-          : size.height;
+          : size.height - 12;
       expect(
         (box?.y ?? 0) + (box?.height ?? 0),
         `${size.width}px: marginea de jos`,
@@ -265,7 +282,7 @@ test.describe("editarea produsului, pe componentele din docs/17", () => {
     }
   });
 
-  test("secțiuni separate prin linii (nu prin casete), într-o coloană de cel mult 880 px; fără derulare orizontală", async ({
+  test("secțiuni: carduri fără bordură pe calculator, rânduri despărțite de linii pe telefon, într-o coloană de cel mult 880 px; fără derulare orizontală", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -278,14 +295,15 @@ test.describe("editarea produsului, pe componentele din docs/17", () => {
     expect(titles).toEqual(
       expect.arrayContaining(["Date de bază", "Descrierea produsului", "Clasificare și livrare"]),
     );
+    const card = await tokenStyle(page, "bg-surface-subtle", "background-color");
     for (const [index, section] of (await sections.all()).entries()) {
-      // linie deasupra (1 px) — mai puțin prima secțiune — și nicio bordură pe laterale
-      expect(await css(section, "border-top-width"), `secțiunea ${index}`).toBe(
-        index === 0 ? "0px" : "1px",
-      );
-      expect(await css(section, "border-left-width")).toBe("0px");
-      expect(await css(section, "border-right-width")).toBe("0px");
-      expect(await css(section, "border-bottom-width")).toBe("0px");
+      // calculator (modelul C-complet): card pe suprafața secundară, rotunjit, fără nicio bordură
+      expect(await css(section, "background-color"), `secțiunea ${index}`).toBe(card);
+      expect(parseFloat(await css(section, "border-top-left-radius"))).toBeGreaterThan(0);
+      expect(parseFloat(await css(section, "padding-left"))).toBeGreaterThan(0);
+      for (const side of ["top", "left", "right", "bottom"]) {
+        expect(await css(section, `border-${side}-width`), `secțiunea ${index}`).toBe("0px");
+      }
     }
     // coloana formularului: cel mult 880 px
     const form = page.locator('[role="tabpanel"]:visible form').first();
@@ -293,6 +311,20 @@ test.describe("editarea produsului, pe componentele din docs/17", () => {
     for (const size of SIZES) {
       await page.setViewportSize(size);
       expect(await pageOverflow(page), `${size.width}px`).toBeLessThanOrEqual(0);
+    }
+    // telefon: fără casete; în acordeonul tabului, o linie de 1 px deasupra fiecărei secțiuni (mai puțin prima), fără laterale
+    await page.setViewportSize({ width: 390, height: 844 });
+    const rows = page.locator("[data-editor-section]:visible");
+    await expect(rows.first()).toBeVisible();
+    expect(await rows.count()).toBeGreaterThanOrEqual(3);
+    for (const [index, section] of (await rows.all()).entries()) {
+      expect(await css(section, "border-top-width"), `rândul ${index}`).toBe(
+        index === 0 ? "0px" : "1px",
+      );
+      expect(await css(section, "border-left-width")).toBe("0px");
+      expect(await css(section, "border-right-width")).toBe("0px");
+      expect(await css(section, "border-bottom-width")).toBe("0px");
+      expect(await css(section, "border-top-left-radius")).toBe("0px");
     }
   });
 
@@ -418,7 +450,7 @@ test.describe("editarea produsului, pe componentele din docs/17", () => {
     await page.emulateMedia({ colorScheme: "light" });
   });
 
-  test("bara de salvare: linie de 1 px sus cu tokenul de bordură, fundal opac din token și fără umbră (1440 și 390 px; lipită și secundară)", async ({
+  test("bara de salvare: linie de 1 px sus cu tokenul de bordură, fundal opac din token; umbră de strat doar pe cardul lipit de pe calculator (1440 și 390 px; lipită și secundară)", async ({
     page,
   }) => {
     for (const size of [SIZES[0], SIZES[3]]) {
@@ -430,7 +462,15 @@ test.describe("editarea produsului, pe componentele din docs/17", () => {
         // Stoc are două: cea lipită (setările stocului) și cea secundară (variantele)
         await expect(bars).toHaveCount(tab === "stoc" ? 2 : 1);
         const line = await tokenStyle(page, "border border-line-control", "border-top-color");
-        const surface = await tokenStyle(page, "bg-surface-page", "background-color");
+        // pe calculator bara e un card (suprafața secundară, iar cea lipită are umbra de strat); pe telefon e o bandă cu linie
+        const desktop = size.width >= 768;
+        const surface = await tokenStyle(
+          page,
+          desktop ? "bg-surface-subtle" : "bg-surface-page",
+          "background-color",
+        );
+        const popover = await tokenStyle(page, "shadow-popover", "box-shadow");
+        expect(popover).not.toBe("none");
         for (const [index, bar] of (await bars.all()).entries()) {
           const where = `${size.width}px, tabul ${tab}, bara ${index}`;
           expect(await css(bar, "border-top-width"), `${where}: grosimea liniei`).toBe("1px");
@@ -443,7 +483,10 @@ test.describe("editarea produsului, pe componentele din docs/17", () => {
             `${where}: fundal din tokenul de suprafață`,
           ).toBe(surface);
           expect(surface, "fundalul e opac").not.toMatch(/rgba\(.*,\s*0(\.\d+)?\)$/);
-          expect(await css(bar, "box-shadow"), `${where}: fără umbră`).toBe("none");
+          const floating = desktop && (await css(bar, "position")) === "sticky";
+          expect(await css(bar, "box-shadow"), `${where}: umbra doar pe cardul lipit`).toBe(
+            floating ? popover : "none",
+          );
         }
       }
     }
@@ -487,7 +530,7 @@ test.describe("editarea produsului, pe componentele din docs/17", () => {
     }
   });
 
-  test("taburile derulabile: estompare discretă pe marginea cu taburi ascunse, dispare la capăt (1024, 1440 și 390 px)", async ({
+  test("taburile derulabile: estompare discretă pe marginea cu taburi ascunse, dispare la capăt (1024 și 1440 px); pe telefon secțiuni, fără taburi ascunse", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1024, height: 768 });
@@ -532,11 +575,16 @@ test.describe("editarea produsului, pe componentele din docs/17", () => {
     const overflow = await list.evaluate((el) => el.scrollWidth - el.clientWidth);
     await expect(end).toHaveCount(overflow > 1 ? 1 : 0);
     await expect(start).toHaveCount(0);
-    // pe telefon, deschis pe ultimul tab (SEO): taburile ascunse sunt în stânga
+    // pe telefon taburile sunt secțiuni (acordeon): nimic ascuns lateral; deschis pe ultimul tab (SEO), el e cel deschis
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${editor}?tab=seo`);
-    await expect(start).toHaveCount(1);
+    const last = page.locator('button[data-accordion="seo"]');
+    await expect(last).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator('button[data-accordion][aria-expanded="true"]')).toHaveCount(1);
+    await expect(last).toBeInViewport();
+    await expect(start).toHaveCount(0);
     await expect(end).toHaveCount(0);
+    expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
   });
 
   test("pagina «Produs nou»: un singur buton principal, secundarul «Anulează», fără derulare orizontală", async ({

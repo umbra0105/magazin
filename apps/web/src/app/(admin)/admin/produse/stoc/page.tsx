@@ -94,7 +94,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       : undefined;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5 max-md:gap-3">
       <header className="flex flex-col gap-1">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h1 className="text-title">
@@ -114,7 +114,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
             </Link>
           )}
         </div>
-        <p className="text-body text-ink-secondary">{m.description}</p>
+        <p className="text-body text-ink-secondary max-md:sr-only">{m.description}</p>
         {!canWrite && (
           <p role="note" className="mt-2 rounded-lg bg-surface-subtle p-3 text-body">
             {m.readOnly}

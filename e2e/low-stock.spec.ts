@@ -601,29 +601,31 @@ test.describe("«Ajustează» din vederea «Stoc mic»", () => {
 test.describe("telefon", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test("vederea «Stoc mic» încape pe ecran: tabelul se derulează în interiorul lui, pagina nu, iar «Prag» rămâne accesibil", async ({
+  test("vederea «Stoc mic» încape pe ecran: rânduri, fără derulare laterală, iar «Prag» e la o atingere", async ({
     page,
     request,
     baseURL,
   }) => {
     const owner = await createAccount(request, baseURL as string, "owner");
     await login(page, owner, LOW_URL);
-    await expect(lowRow(page, sku(ALGE))).toBeVisible();
+    const row = page.locator(`[data-phone-row="${sku(ALGE)}"]`);
+    await expect(row).toBeVisible();
     await expect(viewSwitch(page)).toBeVisible();
-    const metrics = await page.evaluate(() => {
-      const table = document.querySelector(
-        'table[aria-label="Variantele la stoc mic"]',
-      ) as HTMLElement;
-      const box = table.parentElement as HTMLElement;
-      return {
-        pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        tableOverflow: box.scrollWidth - box.clientWidth,
-      };
-    });
-    expect(metrics.pageOverflow).toBeLessThanOrEqual(0);
-    expect(metrics.tableOverflow).toBeGreaterThan(0);
-    // pe telefon textul butonului se ascunde, dar eticheta pentru cititoarele de ecran rămâne
-    await expect(thresholdButton(lowRow(page, sku(ALGE)))).toBeVisible();
+    await expect(page.getByRole("table", { name: "Variantele la stoc mic" })).toBeHidden();
+    const pageOverflow = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+    expect(await pageOverflow()).toBeLessThanOrEqual(0);
+    await row.getByRole("button").click();
+    const threshold = thresholdButton(page.getByRole("dialog"));
+    await expect(threshold).toBeVisible();
+    expect((await threshold.boundingBox())?.height ?? 0, "țintă de 44 px").toBeGreaterThanOrEqual(
+      44,
+    );
+    expect(await pageOverflow()).toBeLessThanOrEqual(0);
+    await threshold.click();
+    await expect(thresholdDialog(page)).toBeVisible();
   });
 
   test("Panoul: cardurile de stoc se așază unul sub altul și pagina nu iese din ecran", async ({

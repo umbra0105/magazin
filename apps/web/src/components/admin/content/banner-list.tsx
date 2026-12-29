@@ -100,7 +100,7 @@ export function BannerList({
       ) : (
         <>
           {canWrite ? <div className="flex justify-end">{newLink}</div> : null}
-          <Table stacked aria-label={m.listLabel}>
+          <Table stacked="rows" aria-label={m.listLabel}>
             <THead>
               <Tr>
                 <Th>{m.columns.name}</Th>
@@ -116,12 +116,7 @@ export function BannerList({
             <TBody>
               {rows.map((row) => (
                 <Tr key={row.id} data-banner-row={row.name}>
-                  <RowHeader
-                    stack="title"
-                    className={
-                      canWrite ? "group-data-[stacked]/table:@max-2xl/table:pr-24" : undefined
-                    }
-                  >
+                  <RowHeader stack="title">
                     <Link
                       href={`${BASE}/${row.id}`}
                       aria-label={m.edit(row.name)}
@@ -130,7 +125,7 @@ export function BannerList({
                       {row.name}
                     </Link>
                   </RowHeader>
-                  <Td>
+                  <Td stack="value">
                     <Badge variant={BANNER_STATUS_VARIANT[row.status]} data-banner-status>
                       {m.status[row.status]}
                     </Badge>
@@ -141,7 +136,7 @@ export function BannerList({
                     {row.priority}
                   </Td>
                   {canWrite ? (
-                    <Td stack="corner" data-cell="actions">
+                    <Td stack="end" className="relative z-10" data-cell="actions">
                       <div className="flex justify-end gap-1">
                         <Button
                           variant="ghost"

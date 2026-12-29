@@ -641,88 +641,56 @@ test.describe("lista de produse, pe componentele din docs/17", () => {
       await expect(short.locator("[data-product-subtitle]")).toHaveText("1 variantă");
     }
   });
-  test.describe("telefon (390 px): tabelul devine listă de carduri", () => {
-    test("fiecare rând e un card de cel mult 120 px: caseta, imaginea și titlul; apoi prețul, starea și «Duplică»; valorile sunt butoanele de editare (ținte de 44 px)", async ({
+  test.describe("telefon (390 px): tabelul devine listă de rânduri", () => {
+    const phoneRowOf = (page: Page, n: number) =>
+      page.locator(`[data-phone-title="${titles[n - 1]}"]`);
+
+    test("fiecare rând are două linii (nume și preț, SKU și stare), tot rândul e butonul; editarea și «Duplică» sunt în panoul lui (ținte de 44 px)", async ({
       page,
     }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await login(page, account, LIST);
-      const table = tableOf(page);
-      await expect(table).toBeVisible();
-      await expect(page.locator("[data-product-row]").first()).toBeVisible();
-      await expectNoHorizontalScroll(page, table);
-      await expect(table.locator("thead")).not.toBeInViewport();
-      // fără coloane de detaliu în card
-      await expect(table.getByRole("columnheader", { name: "SKU", exact: true })).toBeHidden();
+      await expect(page.locator("[data-phone-row]").first()).toBeVisible();
+      await expect(tableOf(page)).toBeHidden();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+        "fără derulare orizontală",
+      ).toBeLessThanOrEqual(0);
 
-      const row = rowOf(page, 5);
+      const row = phoneRowOf(page, 5);
       await row.scrollIntoViewIfNeeded();
       const box = await row.boundingBox();
-      expect(box?.height ?? 999, "înălțimea cardului").toBeLessThanOrEqual(120);
-      expect(box?.height ?? 0, "înălțimea cardului").toBeGreaterThanOrEqual(90);
-      // prima linie: caseta, imaginea și numele (care umple restul liniei, cel puțin 12rem, nu o fâșie de câteva litere)
-      const check = await row.locator("td").first().boundingBox();
-      const thumb = await row.locator("[data-product-thumb]").boundingBox();
-      const head = await row.locator('th[scope="row"]').boundingBox();
-      expect(head?.width ?? 0, "lățimea numelui").toBeGreaterThanOrEqual(192);
-      expect(
-        (head?.x ?? 0) + (head?.width ?? 0),
-        "numele ajunge la marginea cardului",
-      ).toBeGreaterThanOrEqual((box?.x ?? 0) + (box?.width ?? 0) - 24);
-      expect(check?.x ?? 99, "caseta înaintea imaginii").toBeLessThan(thumb?.x ?? 0);
-      expect(thumb?.x ?? 99, "imaginea înaintea numelui").toBeLessThan(head?.x ?? 0);
-      expect(Math.abs((thumb?.y ?? 0) - (head?.y ?? 99)), "pe aceeași linie").toBeLessThanOrEqual(
-        40,
-      );
+      expect(box?.height ?? 999, "înălțimea rândului").toBeLessThanOrEqual(72);
+      expect(box?.height ?? 0, "rândul întreg e ținta").toBeGreaterThanOrEqual(56);
+      // în listă nu sunt câmpuri de editat și nici bife înainte de «Selectează»
+      await expect(row.locator("input, select, textarea")).toHaveCount(0);
+      await expect(row).toContainText(titles[4] as string);
+      await expect(row).toContainText("105,00");
+      await expect(row).toContainText("Ciornă");
 
-      // linia 2: valorile sunt ele însele butoane de editare (fără creion separat), iar «Duplică» e în dreapta, pe aceeași linie
-      const priceCell = row.locator('[data-cell="price"]');
-      const statusCell = row.locator('[data-cell="status"]');
-      const priceEdit = row.getByRole("button", { name: `Editează prețul pentru ${titles[4]}` });
-      const statusEdit = row.getByRole("button", { name: `Editează starea pentru ${titles[4]}` });
+      await row.getByRole("button").click();
+      const sheet = page.getByRole("dialog", { name: titles[4] as string });
+      await expect(sheet).toBeVisible();
+      const priceEdit = sheet.getByRole("button", { name: `Editează prețul pentru ${titles[4]}` });
+      const statusEdit = sheet.getByRole("button", { name: `Editează starea pentru ${titles[4]}` });
+      const titleEdit = sheet.getByRole("button", { name: `Editează titlul pentru ${titles[4]}` });
+      const duplicate = sheet.getByRole("button", { name: `Duplică produsul ${titles[4]}` });
       await expect(priceEdit).toContainText("105,00");
       await expect(statusEdit).toContainText("Ciornă");
-      for (const edit of [priceEdit, statusEdit]) {
-        expect((await edit.boundingBox())?.height ?? 0, "țintă de 44 px").toBeGreaterThanOrEqual(
+      for (const control of [priceEdit, statusEdit, titleEdit, duplicate]) {
+        await expect(control).toBeVisible();
+        expect((await control.boundingBox())?.height ?? 0, "țintă de 44 px").toBeGreaterThanOrEqual(
           44,
         );
-        // creionul din interiorul valorii nu ocupă loc propriu pe telefon
-        await expect(edit.locator("svg[data-edit-icon]")).toBeHidden();
       }
-      const price = await priceCell.boundingBox();
-      const status = await statusCell.boundingBox();
-      expect(Math.abs((price?.y ?? 0) - (status?.y ?? 99))).toBeLessThanOrEqual(12);
-      expect(price?.x ?? 99).toBeLessThan(status?.x ?? 0);
-      expect(price?.x ?? 99, "aliniat la stânga").toBeLessThanOrEqual((box?.x ?? 0) + 24);
-      const duplicate = row.getByRole("button", { name: `Duplică produsul ${titles[4]}` });
-      await expect(duplicate).toBeVisible();
-      const dup = await duplicate.boundingBox();
-      expect(dup?.height ?? 0).toBeGreaterThanOrEqual(44);
-      expect(dup?.width ?? 0).toBeGreaterThanOrEqual(44);
-      expect(
-        Math.abs(
-          (dup?.y ?? 0) + (dup?.height ?? 0) / 2 - ((price?.y ?? 0) + (price?.height ?? 0) / 2),
-        ),
-        "Duplică pe linia prețului",
-      ).toBeLessThanOrEqual(24);
-      expect(
-        (dup?.x ?? 0) + (dup?.width ?? 0),
-        "Duplică în dreapta cardului",
-      ).toBeGreaterThanOrEqual((box?.x ?? 0) + (box?.width ?? 0) - 24);
-      expect(dup?.x ?? 0, "Duplică după stare").toBeGreaterThan(
-        (status?.x ?? 0) + (status?.width ?? 0),
+      await expect(sheet.getByRole("link", { name: "Deschide" })).toHaveAttribute(
+        "href",
+        /\/admin\/produse\//,
       );
-      // linia 1: titlul cu «1 variantă» dedesubt; creionul titlului rămâne (țintă de 44 px)
-      const titleBox = await row
-        .getByRole("link", { name: `Deschide produsul ${titles[4]}` })
-        .boundingBox();
-      const subBox = await row.locator("[data-product-subtitle]").boundingBox();
-      expect(subBox?.y ?? 0, "subtitlul sub titlu").toBeGreaterThan(
-        (titleBox?.y ?? 0) + (titleBox?.height ?? 0) - 4,
-      );
-      const titleEdit = row.getByRole("button", { name: `Editează titlul pentru ${titles[4]}` });
-      await expect(titleEdit).toBeVisible();
-      expect((await titleEdit.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+      await sheet.getByRole("button", { name: "Închide" }).click();
+      await expect(sheet).toBeHidden();
       // paginarea de pe telefon: «Pagina 1 din 2», butoane de 44 px
       const nav = page.getByRole("navigation", { name: "Paginare" });
       await expect(nav.getByText("Pagina 1 din 2")).toBeVisible();
@@ -740,26 +708,32 @@ test.describe("lista de produse, pe componentele din docs/17", () => {
       await expect(toggle).toBeVisible();
       await expect(toggle).toHaveAttribute("aria-expanded", "false");
       const control = page.locator(`#${(await toggle.getAttribute("aria-controls")) as string}`);
-      // închis: selectoarele nu se văd, dar căutarea și «Caută» da
+      // închis: selectoarele nu se văd, dar căutarea da; «Caută» rămâne în pagină, pentru tastatură și cititoarele de ecran
       await expect(page.getByLabel("Categorie", { exact: true })).toBeHidden();
       await expect(control).toBeHidden();
       const input = page.getByLabel("Caută produse");
       const submit = page.getByRole("button", { name: "Caută", exact: true });
       await expect(input).toBeVisible();
-      await expect(submit).toBeVisible();
-      // etichetele active rămân sub căutare și «Caută»; căutarea e și ea o etichetă, dar nu intră în numărul din buton
+      await expect(submit).toHaveCount(1);
+      // etichetele active rămân sub căutare; căutarea e și ea o etichetă, dar nu intră în numărul din buton
       const chips = page.getByRole("list", { name: "Filtre active" });
       await expect(chips).toBeVisible();
-      const [inputBox, submitBox, chipsBox, toggleBox] = await Promise.all(
-        [input, submit, chips, toggle].map((c) => c.boundingBox()),
+      const [inputBox, chipsBox, toggleBox] = await Promise.all(
+        [input, chips, toggle].map((c) => c.boundingBox()),
       );
-      expect(chipsBox?.y ?? 0, "etichetele sub «Caută»").toBeGreaterThan(
-        (submitBox?.y ?? 0) + (submitBox?.height ?? 0) - 2,
-      );
-      expect(submitBox?.y ?? 0, "«Caută» sub câmp").toBeGreaterThan(
+      expect(chipsBox?.y ?? 0, "etichetele sub căutare").toBeGreaterThan(
         (inputBox?.y ?? 0) + (inputBox?.height ?? 0) - 2,
       );
+      expect(
+        Math.abs((toggleBox?.y ?? 0) - (inputBox?.y ?? 99)),
+        "filtrele pe rândul căutării",
+      ).toBeLessThanOrEqual(8);
       expect(toggleBox?.height ?? 0, "țintă de 44 px").toBeGreaterThanOrEqual(44);
+      expect(inputBox?.height ?? 0, "țintă de 44 px").toBeGreaterThanOrEqual(44);
+      await submit.focus();
+      expect((await submit.boundingBox())?.height ?? 0, "«Caută» la focus").toBeGreaterThanOrEqual(
+        36,
+      );
       // deschis: selectoarele apar, aria-expanded devine true; închis din nou: dispar
       await toggle.click();
       await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -776,20 +750,27 @@ test.describe("lista de produse, pe componentele din docs/17", () => {
       await expect(page.getByLabel("Categorie", { exact: true })).toBeVisible();
     });
 
-    test("coșul de gunoi pe telefon: carduri cu «Restaurează» și «Șterge definitiv», fără derulare orizontală", async ({
+    test("coșul de gunoi pe telefon: rânduri cu «Restaurează» și «Șterge definitiv» în panou, fără derulare orizontală", async ({
       page,
     }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await login(page, account, `/admin/produse?view=deleted&q=${encodeURIComponent(search)}`);
-      const table = tableOf(page);
-      await expect(page.locator("[data-product-row]")).toHaveCount(TRASHED.length);
-      await expectNoHorizontalScroll(page, table);
-      const row = rowOf(page, TRASHED[0] as number);
-      const restore = row.getByRole("button", {
-        name: `Restaurează: ${titles[(TRASHED[0] as number) - 1]}`,
-      });
-      await expect(restore).toBeVisible();
-      expect((await restore.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+      await expect(page.locator("[data-phone-row]")).toHaveCount(TRASHED.length);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+      const title = titles[(TRASHED[0] as number) - 1] as string;
+      await phoneRowOf(page, TRASHED[0] as number)
+        .getByRole("button")
+        .click();
+      const sheet = page.getByRole("dialog", { name: title });
+      for (const name of [`Restaurează: ${title}`, /^Șterge definitiv/]) {
+        const button = sheet.getByRole("button", { name });
+        await expect(button).toBeVisible();
+        expect((await button.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+      }
     });
   });
 });

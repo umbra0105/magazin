@@ -78,7 +78,7 @@ export default async function VoucherDebtPage({
           {report.byExpiryMonth.length === 0 ? (
             <p className="text-body text-ink-secondary">{m.empty}</p>
           ) : (
-            <Table stacked aria-label={m.title}>
+            <Table stacked="rows" aria-label={m.title}>
               <THead>
                 <Tr>
                   <Th>{m.month}</Th>
@@ -89,9 +89,13 @@ export default async function VoucherDebtPage({
               <TBody>
                 {report.byExpiryMonth.map((row) => (
                   <Tr key={row.month}>
-                    <Td>{row.month}</Td>
-                    <Td numeric>{row.vouchers}</Td>
-                    <Td numeric>{money(row.balanceMinor)}</Td>
+                    <Td stack="title">{row.month}</Td>
+                    <Td numeric data-label={m.count}>
+                      {row.vouchers}
+                    </Td>
+                    <Td numeric stack="value">
+                      {money(row.balanceMinor)}
+                    </Td>
                   </Tr>
                 ))}
               </TBody>

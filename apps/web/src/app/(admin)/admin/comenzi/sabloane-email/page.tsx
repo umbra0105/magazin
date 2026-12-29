@@ -7,7 +7,7 @@ import {
   Badge,
   EmptyState,
   RowHeader,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   TBody,
   THead,
   Table,
@@ -69,7 +69,7 @@ export default async function EmailTemplatesPage({
         description={m.description}
         notes={canWrite ? [] : [m.readOnly]}
       />
-      <nav aria-label={m.title} className={TAB_LIST_CLASS}>
+      <nav aria-label={m.title} className={VIEW_LIST_CLASS}>
         <Link
           href="/admin/comenzi/sabloane-email"
           aria-current={tab === "templates" ? "page" : undefined}
@@ -88,7 +88,7 @@ export default async function EmailTemplatesPage({
       </nav>
 
       {tab === "templates" ? (
-        <Table stacked aria-label={m.tabs.templates}>
+        <Table stacked="rows" aria-label={m.tabs.templates}>
           <THead>
             <Tr>
               <Th priority="primary">{m.columns.template}</Th>
@@ -110,12 +110,12 @@ export default async function EmailTemplatesPage({
                   >
                     {definition.label}
                   </Link>
-                  <span className="block text-label font-normal text-ink-secondary">
+                  <span className="block text-label font-normal text-ink-secondary max-md:hidden">
                     {definition.description}
                   </span>
                 </RowHeader>
                 <Td priority="secondary">{m.audience[definition.audience]}</Td>
-                <Td priority="primary">
+                <Td stack="badge">
                   <Badge variant={definition.wired ? "success" : "neutral"} dot>
                     {definition.wired ? m.wired : m.notWired}
                   </Badge>
@@ -125,7 +125,7 @@ export default async function EmailTemplatesPage({
                     {custom.has(definition.key) ? m.hasOverride : m.noOverride}
                   </Badge>
                 </Td>
-                <Td priority="primary" stack="actions">
+                <Td stack="none">
                   <Link
                     href={`/admin/comenzi/sabloane-email/${definition.key}`}
                     className="inline-flex min-h-11 items-center text-link underline-offset-2 hover:underline md:min-h-0"
@@ -141,7 +141,7 @@ export default async function EmailTemplatesPage({
         log && (
           <div className="flex flex-col gap-4">
             <p className="text-body text-ink-secondary">{m.log.description}</p>
-            <nav aria-label={m.log.title} className={TAB_LIST_CLASS}>
+            <nav aria-label={m.log.title} className={VIEW_LIST_CLASS}>
               <Link
                 href={logHref("")}
                 aria-current={logView === "all" ? "page" : undefined}
@@ -167,7 +167,7 @@ export default async function EmailTemplatesPage({
             {log.rows.length === 0 ? (
               <EmptyState title={m.log.empty} />
             ) : (
-              <Table stacked aria-label={m.log.title}>
+              <Table stacked="rows" aria-label={m.log.title}>
                 <THead>
                   <Tr>
                     <Th priority="primary">{m.columns.template}</Th>
@@ -196,7 +196,7 @@ export default async function EmailTemplatesPage({
                         <Td priority="secondary" className="break-all">
                           {row.recipient}
                         </Td>
-                        <Td priority="primary">
+                        <Td stack="badge">
                           <Badge variant={EMAIL_STATUS_TONE[row.status] ?? "neutral"} dot>
                             {m.log.statuses[row.status] ?? row.status}
                           </Badge>
@@ -221,7 +221,7 @@ export default async function EmailTemplatesPage({
                         <Td priority="tertiary" className="whitespace-nowrap text-ink-secondary">
                           {when(row.sentAt ?? row.createdAt)}
                         </Td>
-                        <Td priority="primary" stack="actions">
+                        <Td stack="end">
                           {canWrite && !["queued", "sending"].includes(row.status) && (
                             <ResendLogButton dispatchId={row.id} label={label} />
                           )}

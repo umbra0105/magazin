@@ -47,7 +47,7 @@ export default async function RolesPage() {
 
 function RoleTable({ label, roles }: { label: string; roles: readonly RoleView[] }) {
   return (
-    <Table stacked aria-label={label}>
+    <Table stacked="rows" aria-label={label}>
       <THead>
         <Tr>
           <Th>{m.columns.role}</Th>
@@ -68,7 +68,7 @@ function RoleTable({ label, roles }: { label: string; roles: readonly RoleView[]
                 >
                   {role.name}
                 </Link>
-                <span className="text-label font-normal text-ink-secondary">
+                <span className="text-label font-normal text-ink-secondary max-md:line-clamp-1">
                   {role.description}
                 </span>
               </span>
@@ -76,7 +76,7 @@ function RoleTable({ label, roles }: { label: string; roles: readonly RoleView[]
             <Td priority="secondary" numeric>
               {role.permissions.length}
             </Td>
-            <Td numeric className="whitespace-nowrap">
+            <Td numeric stack="value" className="whitespace-nowrap">
               {m.accountsValue(role.userCount)}
             </Td>
           </Tr>

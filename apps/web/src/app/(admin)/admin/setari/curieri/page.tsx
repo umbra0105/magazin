@@ -69,10 +69,10 @@ export default async function CarrierSettingsPage() {
         description={m.description}
         notes={canWrite ? [] : [m.readOnly]}
       />
-      <Section id="carrier-choice" title={m.selectedTitle}>
+      <Section collapsible id="carrier-choice" title={m.selectedTitle}>
         <CarrierChoice initial={shipping.carrier} options={options} canWrite={canWrite} />
       </Section>
-      <Section id="carrier-insurance" title={m.insuranceTitle}>
+      <Section collapsible id="carrier-insurance" title={m.insuranceTitle}>
         <ParcelInsurance initial={shipping.insureParcels} canWrite={canWrite} />
       </Section>
       <div className="flex flex-col gap-4">

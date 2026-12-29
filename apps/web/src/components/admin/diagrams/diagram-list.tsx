@@ -17,6 +17,7 @@ import {
   Tr,
 } from "@ecom/ui";
 import { createDiagram } from "@/app/(admin)/admin/produse/fise-explodate/actions";
+import { PhoneList } from "@/components/admin/phone/phone-kit";
 import { Field } from "@/components/admin/products/editor-ui";
 import { getMessages } from "@/messages";
 import { MediaPicker } from "../media/media-picker";
@@ -68,52 +69,89 @@ export function DiagramList({
           })}
         />
       ) : (
-        <Table stacked aria-label={m.listLabel}>
-          <THead>
-            <Tr>
-              <Th>{m.table.image}</Th>
-              <Th>{m.table.title}</Th>
-              <Th numeric>{m.table.hotspots}</Th>
-              <Th numeric>{m.table.products}</Th>
-            </Tr>
-          </THead>
-          <TBody>
-            {diagrams.map((d) => (
-              <Tr key={d.id} data-diagram-row={d.title}>
-                <Td data-cell="image">
-                  {d.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- imagine din /media (variante generate)
-                    <img
-                      src={d.imageUrl}
-                      alt=""
-                      width={64}
-                      height={48}
-                      loading="lazy"
-                      className="h-12 w-16 rounded-md border border-line-subtle object-cover"
-                    />
-                  ) : (
-                    <span className="text-label text-ink-secondary">{m.noImage}</span>
-                  )}
-                </Td>
-                <RowHeader stack="lead" className="font-medium">
-                  <Link
-                    href={`/admin/produse/fise-explodate/${d.id}`}
-                    aria-label={m.open(d.title)}
-                    className="text-link underline-offset-2 hover:underline"
-                  >
-                    {d.title}
-                  </Link>
-                </RowHeader>
-                <Td numeric className="whitespace-nowrap text-ink-secondary" data-cell="hotspots">
-                  {m.counts.hotspots(d.hotspotCount)}
-                </Td>
-                <Td numeric className="whitespace-nowrap text-ink-secondary" data-cell="products">
-                  {m.counts.products(d.productCount)}
-                </Td>
-              </Tr>
-            ))}
-          </TBody>
-        </Table>
+        <>
+          <PhoneList
+            label={m.listLabel}
+            items={diagrams.map((d) => ({
+              id: d.id,
+              title: d.title,
+              subtitle: [m.counts.hotspots(d.hotspotCount), m.counts.products(d.productCount)].join(
+                " · ",
+              ),
+              ...(d.imageUrl && {
+                leading: (
+                  // eslint-disable-next-line @next/next/no-img-element -- imagine din /media (variante generate)
+                  <img
+                    src={d.imageUrl}
+                    alt=""
+                    width={40}
+                    height={40}
+                    loading="lazy"
+                    className="size-10 rounded-md object-cover"
+                  />
+                ),
+              }),
+              href: `/admin/produse/fise-explodate/${d.id}`,
+              data: { "data-phone-row": d.title },
+            }))}
+          />
+          <div className="max-md:hidden">
+            <Table stacked aria-label={m.listLabel}>
+              <THead>
+                <Tr>
+                  <Th>{m.table.image}</Th>
+                  <Th>{m.table.title}</Th>
+                  <Th numeric>{m.table.hotspots}</Th>
+                  <Th numeric>{m.table.products}</Th>
+                </Tr>
+              </THead>
+              <TBody>
+                {diagrams.map((d) => (
+                  <Tr key={d.id} data-diagram-row={d.title}>
+                    <Td data-cell="image">
+                      {d.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- imagine din /media (variante generate)
+                        <img
+                          src={d.imageUrl}
+                          alt=""
+                          width={64}
+                          height={48}
+                          loading="lazy"
+                          className="h-12 w-16 rounded-md border border-line-subtle object-cover"
+                        />
+                      ) : (
+                        <span className="text-label text-ink-secondary">{m.noImage}</span>
+                      )}
+                    </Td>
+                    <RowHeader stack="lead" className="font-medium">
+                      <Link
+                        href={`/admin/produse/fise-explodate/${d.id}`}
+                        aria-label={m.open(d.title)}
+                        className="text-link underline-offset-2 hover:underline"
+                      >
+                        {d.title}
+                      </Link>
+                    </RowHeader>
+                    <Td
+                      numeric
+                      className="whitespace-nowrap text-ink-secondary"
+                      data-cell="hotspots"
+                    >
+                      {m.counts.hotspots(d.hotspotCount)}
+                    </Td>
+                    <Td
+                      numeric
+                      className="whitespace-nowrap text-ink-secondary"
+                      data-cell="products"
+                    >
+                      {m.counts.products(d.productCount)}
+                    </Td>
+                  </Tr>
+                ))}
+              </TBody>
+            </Table>
+          </div>
+        </>
       )}
 
       {creating && <CreateDialog onClose={() => setCreating(false)} />}

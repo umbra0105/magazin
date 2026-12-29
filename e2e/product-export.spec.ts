@@ -252,7 +252,10 @@ test.describe("export de produse", () => {
     const editor = await createAccount(request, baseURL as string, "editor");
     await login(page, editor, "/admin/produse");
     await page.goto(`/admin/produse?q=${tag}`);
-    await expect(page.getByText(`E2E ${tag} Produs 01`).first()).toBeVisible();
+    // textul e și în lista de pe telefon (ascunsă pe calculator): contează cel vizibil
+    await expect(
+      page.getByText(`E2E ${tag} Produs 01`).filter({ visible: true }).first(),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: "Exportă…" })).toHaveCount(0);
     const forbidden = await page.request.post("/api/admin/product-exports", {
       headers: { origin: baseURL as string },

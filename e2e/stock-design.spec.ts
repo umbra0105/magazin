@@ -510,94 +510,53 @@ test.describe("ecranul Stoc, pe componentele din docs/17", () => {
     }
   });
 
-  test.describe("telefon (390 px): tabelul devine listă de carduri", () => {
-    test("fiecare rând e un card: nume pe toată lățimea, Disponibil și Stare pe aceeași linie, apoi acțiunile (ținte de 44 px)", async ({
+  test.describe("telefon (390 px): tabelul devine listă de rânduri", () => {
+    const pageOverflow = (page: Page) =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+
+    test("fiecare rând are două linii (nume și Disponibil, SKU și stare), tot rândul e butonul; detaliile și acțiunile sunt în panoul lui (ținte de 44 px)", async ({
       page,
     }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await login(page, account, LIST);
-      // tabelul își păstrează semantica de tabel și în modul stivuit
-      const table = page.getByRole("table", { name: "Stocul variantelor" });
-      await expect(table).toBeVisible();
-      await expect(page.locator("[data-variant-row]").first()).toBeVisible();
-      await expectNoHorizontalScroll(page, table);
-      // antetul de coloane nu se vede (cardurile au valorile în context), dar rămâne pentru cititoare de ecran
-      await expect(
-        table.getByRole("columnheader", { name: "Disponibil", exact: true }),
-      ).toHaveCount(1);
-      await expect(table.locator("thead")).not.toBeInViewport();
+      await expect(page.locator("[data-phone-row]").first()).toBeVisible();
+      await expect(page.getByRole("table", { name: "Stocul variantelor" })).toBeHidden();
+      expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
 
       for (const index of [ALGE, ACCESORIU]) {
         const sku = skus[index] as string;
-        const row = page.locator(`[data-variant-row="${sku}"]`);
+        const row = page.locator(`[data-phone-row="${sku}"]`);
         await row.scrollIntoViewIfNeeded();
         const box = await row.boundingBox();
-        expect(box?.height ?? 999, `înălțimea cardului ${sku}`).toBeLessThanOrEqual(132);
-        expect(box?.height ?? 0).toBeGreaterThanOrEqual(100);
-
-        // numele pe toată lățimea cardului
-        const head = await row.locator('th[scope="row"]').boundingBox();
-        expect(head?.width ?? 0, "numele pe toată lățimea").toBeGreaterThanOrEqual(
-          (box?.width ?? 0) - 24,
-        );
-        // SKU-ul sub nume, pe o singură linie (nu rupt în mijlocul codului)
-        const skuText = row.locator('th[scope="row"] > span > span');
-        await expect(skuText).toHaveText(sku);
-        expect((await skuText.boundingBox())?.height ?? 99).toBeLessThanOrEqual(20);
-        await expectSkuAlignedWithName(row, sku);
-
-        // Disponibil și pastila de stare pe aceeași linie, Disponibil primul
-        const available = await row.locator('[data-cell="available"]').boundingBox();
-        const state = await row.locator('[data-cell="state"]').boundingBox();
-        expect(Math.abs((available?.y ?? 0) - (state?.y ?? 99))).toBeLessThanOrEqual(8);
-        expect(available?.x ?? 99).toBeLessThan(state?.x ?? 0);
-        expect(available?.x ?? 99, "aliniat la stânga").toBeLessThanOrEqual((box?.x ?? 0) + 24);
-
-        // acțiunile sub ele, cu «Ajustează» cu text și pictograme de 44 px cu nume accesibil
-        const adjust = row.getByRole("button", { name: /^Ajustează stocul:/ });
-        const threshold = row.getByRole("button", { name: /^Setează pragul de stoc mic:/ });
-        const history = row.getByRole("link", { name: /^Istoricul stocului:/ });
-        await expect(adjust).toHaveText("Ajustează");
-        await expect(adjust.getByText("Ajustează")).toBeVisible();
-        await expect(threshold).toHaveText("");
-        await expect(history).toHaveText("");
-        const [a, t, h] = await Promise.all(
-          [adjust, threshold, history].map((c) => c.boundingBox()),
-        );
-        expect(a?.y ?? 0, "acțiunile sub Disponibil").toBeGreaterThan(
-          (available?.y ?? 0) + (available?.height ?? 0) - 4,
-        );
-        for (const control of [a, t, h]) {
-          expect(control?.height ?? 0).toBeGreaterThanOrEqual(44);
-        }
-        for (const icon of [t, h]) expect(icon?.width ?? 0).toBeGreaterThanOrEqual(44);
-        // celula acțiunilor ocupă toată lățimea cardului (linia ei), sub Disponibil și stare
-        const cell = await row.locator('[data-cell="actions"]').boundingBox();
-        expect(cell?.width ?? 0, "linia acțiunilor pe toată lățimea").toBeGreaterThanOrEqual(
-          (box?.width ?? 0) - 24,
-        );
-        expect(cell?.y ?? 0).toBeGreaterThan((state?.y ?? 0) + (state?.height ?? 0) - 4);
-        // toate trei pe aceeași linie, în cardul rândului
-        expect(Math.round(a?.y ?? -1)).toBe(Math.round(t?.y ?? -2));
-        expect(Math.round(a?.y ?? -1)).toBe(Math.round(h?.y ?? -3));
-        expect((h?.x ?? 999) + (h?.width ?? 0)).toBeLessThanOrEqual(
-          (box?.x ?? 0) + (box?.width ?? 0),
-        );
-
-        // coloanele de detaliu nu apar în card
-        for (const cell of ["physical", "unit", "committed", "reserved", "remainder"]) {
-          await expect(row.locator(`[data-cell="${cell}"]`), cell).toBeHidden();
-        }
+        expect(box?.height ?? 999, `înălțimea rândului ${sku}`).toBeLessThanOrEqual(72);
+        expect(box?.height ?? 0).toBeGreaterThanOrEqual(56);
+        await expect(row).toContainText(sku);
+        // în listă nu sunt câmpuri de editat și nici acțiuni mărunte
+        await expect(row.locator("input, select, a")).toHaveCount(0);
+        await expect(row.getByRole("button")).toHaveCount(1);
       }
+
+      await page.locator(`[data-phone-row="${skus[ALGE]}"]`).getByRole("button").click();
+      const sheet = page.getByRole("dialog");
+      await expect(sheet).toContainText(skus[ALGE] as string);
+      const adjust = sheet.getByRole("button", { name: /^Ajustează stocul:/ });
+      const threshold = sheet.getByRole("button", { name: /^Setează pragul de stoc mic:/ });
+      const history = sheet.getByRole("link", { name: /^Istoricul stocului:/ });
+      for (const control of [adjust, threshold, history]) {
+        await expect(control).toBeVisible();
+        expect((await control.boundingBox())?.height ?? 0, "țintă de 44 px").toBeGreaterThanOrEqual(
+          44,
+        );
+      }
+      expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
       // butoanele rămân utilizabile: «Prag» deschide dialogul lui
-      await page
-        .locator(`[data-variant-row="${skus[ALGE]}"]`)
-        .getByRole("button", { name: /^Setează pragul de stoc mic:/ })
-        .click();
+      await threshold.click();
       await expect(page.getByRole("dialog", { name: /^Prag stoc mic:/ })).toBeVisible();
     });
 
-    test("rândurile Negestionat și Digital: card de cel mult 132 px, textul pe cel mult două linii, fără derulare orizontală", async ({
+    test("rândurile Negestionat și Digital: rând de cel mult 72 px cu starea scrisă, fără derulare orizontală", async ({
       page,
     }) => {
       await page.setViewportSize({ width: 390, height: 844 });
@@ -608,18 +567,11 @@ test.describe("ecranul Stoc, pe componentele din docs/17", () => {
       await login(page, account, rows[0][0]);
       for (const [url, sku, text] of rows) {
         await page.goto(url);
-        const row = page.locator(`[data-variant-row="${sku}"]`);
+        const row = page.locator(`[data-phone-row="${sku}"]`);
         await expect(row).toBeVisible();
-        await expect(row.locator('[data-cell="kind"]')).toContainText(text);
-        expect((await row.boundingBox())?.height ?? 999, text).toBeLessThanOrEqual(132);
-        expect(
-          (await row.locator('[data-cell="kind"] > span').boundingBox())?.height ?? 999,
-          text,
-        ).toBeLessThanOrEqual(36);
-        await expectNoHorizontalScroll(
-          page,
-          page.getByRole("table", { name: "Stocul variantelor" }),
-        );
+        await expect(row).toContainText(text);
+        expect((await row.boundingBox())?.height ?? 999, text).toBeLessThanOrEqual(72);
+        expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
       }
     });
   });

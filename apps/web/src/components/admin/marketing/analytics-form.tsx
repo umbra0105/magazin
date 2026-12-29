@@ -71,7 +71,7 @@ function Form({ initial, canSave }: { initial: string; canSave: boolean }) {
       className="flex max-w-3xl flex-col gap-8"
       data-analytics-form
     >
-      <Section id="analytics-ga4" title={m.section}>
+      <Section collapsible id="analytics-ga4" title={m.section}>
         <div className="flex flex-col gap-1 sm:max-w-md">
           <Label htmlFor={`${id}-id`}>{m.field}</Label>
           <Input

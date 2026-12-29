@@ -24,7 +24,7 @@ export function InvoiceList({ rows, canWrite }: { rows: InvoiceRowDto[]; canWrit
     );
   }
   return (
-    <Table stacked aria-label={m.documents.title} data-invoice-list>
+    <Table stacked="rows" aria-label={m.documents.title} data-invoice-list>
       <THead>
         <Tr>
           <Th priority="primary">{m.documents.colOrder}</Th>
@@ -41,7 +41,7 @@ export function InvoiceList({ rows, canWrite }: { rows: InvoiceRowDto[]; canWrit
       <TBody>
         {rows.map((row) => (
           <Tr key={row.id} data-invoice-row={row.status}>
-            <Td priority="primary">
+            <Td stack="title">
               <Link href={`/admin/comenzi/${row.orderId}`} className="underline">
                 {row.orderNumber}
               </Link>
@@ -54,7 +54,7 @@ export function InvoiceList({ rows, canWrite }: { rows: InvoiceRowDto[]; canWrit
                 <span className="block text-label text-ink-secondary">{row.lastError}</span>
               ) : null}
             </Td>
-            <Td priority="primary">
+            <Td stack="badge">
               <StatusBadges doc={row} />
             </Td>
             <Td priority="secondary">
@@ -62,11 +62,11 @@ export function InvoiceList({ rows, canWrite }: { rows: InvoiceRowDto[]; canWrit
                 ? m.documents.efactura["not_applicable"]
                 : (m.documents.efactura[row.efacturaStatus] ?? row.efacturaStatus)}
             </Td>
-            <Td priority="primary" numeric>
+            <Td numeric stack="value">
               {row.totalText}
             </Td>
             <Td priority="secondary">{row.whenText}</Td>
-            <Td priority="primary">
+            <Td stack="end" className="relative z-10">
               <div className="flex flex-wrap items-center gap-2">
                 {row.status === "issued" ? (
                   <Link
@@ -146,7 +146,7 @@ export function UninvoicedList({
           {m.documents.errors["INVOICE_NO_PROVIDER"]}
         </p>
       ) : null}
-      <Table stacked aria-label={m.uninvoiced.title}>
+      <Table stacked="rows" aria-label={m.uninvoiced.title}>
         <THead>
           <Tr>
             <Th priority="primary">{m.uninvoiced.colOrder}</Th>
@@ -164,7 +164,7 @@ export function UninvoicedList({
         <TBody>
           {rows.map((row) => (
             <Tr key={row.orderId} data-uninvoiced-row>
-              <Td priority="primary">
+              <Td stack="title">
                 <Link href={`/admin/comenzi/${row.orderId}`} className="underline">
                   {row.number}
                 </Link>
@@ -176,13 +176,13 @@ export function UninvoicedList({
               </Td>
               <Td priority="secondary">{row.placedText}</Td>
               <Td priority="secondary">{m.uninvoiced.methods[row.method] ?? row.method}</Td>
-              <Td priority="primary" numeric>
+              <Td numeric stack="value">
                 {row.totalText}
               </Td>
               <Td priority="secondary" numeric>
                 {row.openCommitments}
               </Td>
-              <Td priority="primary">
+              <Td stack="end" className="relative z-10">
                 {row.failedInvoiceId ? (
                   <Link href={`/admin/comenzi/${row.orderId}#invoicing`} className="underline">
                     {m.uninvoiced.openInvoice}

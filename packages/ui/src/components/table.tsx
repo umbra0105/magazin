@@ -22,8 +22,13 @@ export type TablePriority = "primary" | "secondary" | "tertiary" | "detail";
  * a rândului, de exemplu «Duplică», lângă preț și stare); `corner` = în colțul din dreapta-sus al cardului, lângă nume, fără să
  * ocupe loc în fluxul cardului (acțiunile rândului la dreapta primei linii; capul cardului își lasă loc cu o umplutură în dreapta);
  * `actions` = pe toată lățimea, ultima linie, cu butoanele.
+ *
+ * În lista de rânduri (`stacked="rows"`, docs/17 §3.1) fiecare rând are două linii: linia 1 = `title` și `value` (dreapta),
+ * linia 2 = celulele `inline`, apoi `badge` (dreapta); `meta` = pe linia 2 chiar dacă coloana lui e secundară; `none` =
+ * celula nu se vede pe telefon (e în pagina elementului).
  */
-export type TableStack = "title" | "lead" | "inline" | "end" | "corner" | "actions";
+export type TableStack =
+  "title" | "lead" | "inline" | "end" | "corner" | "actions" | "value" | "badge" | "meta" | "none";
 
 // Clasele sunt scrise întregi (nu compuse): Tailwind găsește clasele doar ca text. Modul stivuit e activat doar de `data-stacked`
 // de pe tabel, deci celelalte tabele rămân neatinse; «sub 42rem» = `@max-2xl` pe containerul `table`.
@@ -34,14 +39,34 @@ const PRIORITY_CLASS: Record<TablePriority, string> = {
   detail: "hidden @tier-4/table:table-cell",
 };
 
+// În lista de rânduri ordinea vizuală o dau clasele `order-*`; `after` de pe rând rupe linia 1 de linia 2.
 const STACK_CLASS: Record<TableStack, string> = {
-  title: "group-data-[stacked]/table:@max-2xl/table:basis-full",
-  lead: "group-data-[stacked]/table:@max-2xl/table:min-w-48 group-data-[stacked]/table:@max-2xl/table:flex-1",
-  inline: "",
-  end: "group-data-[stacked]/table:@max-2xl/table:ml-auto",
+  title:
+    "group-data-[stacked]/table:@max-2xl/table:basis-full " +
+    "group-data-[rows]/table:@max-2xl/table:order-1 group-data-[rows]/table:@max-2xl/table:grow " +
+    "group-data-[rows]/table:@max-2xl/table:basis-0! group-data-[rows]/table:@max-2xl/table:min-w-0 " +
+    "group-data-[rows]/table:@max-2xl/table:font-medium " +
+    // rândul întreg e ținta legăturii din titlu
+    "group-data-[rows]/table:@max-2xl/table:[&_a]:after:absolute group-data-[rows]/table:@max-2xl/table:[&_a]:after:inset-0",
+  lead:
+    "group-data-[stacked]/table:@max-2xl/table:min-w-48 group-data-[stacked]/table:@max-2xl/table:flex-1 " +
+    "group-data-[rows]/table:@max-2xl/table:order-1 group-data-[rows]/table:@max-2xl/table:min-w-0! " +
+    "group-data-[rows]/table:@max-2xl/table:basis-0",
+  inline: "group-data-[rows]/table:@max-2xl/table:order-4",
+  end: "group-data-[stacked]/table:@max-2xl/table:ml-auto group-data-[rows]/table:@max-2xl/table:order-5",
   corner:
-    "group-data-[stacked]/table:@max-2xl/table:absolute group-data-[stacked]/table:@max-2xl/table:right-2 group-data-[stacked]/table:@max-2xl/table:top-1",
-  actions: "group-data-[stacked]/table:@max-2xl/table:basis-full",
+    "group-data-[stacked]/table:@max-2xl/table:absolute group-data-[stacked]/table:@max-2xl/table:right-2 group-data-[stacked]/table:@max-2xl/table:top-1 " +
+    "group-data-[rows]/table:@max-2xl/table:z-10",
+  actions:
+    "group-data-[stacked]/table:@max-2xl/table:basis-full group-data-[rows]/table:@max-2xl/table:order-6 " +
+    "group-data-[rows]/table:@max-2xl/table:relative group-data-[rows]/table:@max-2xl/table:z-10",
+  value:
+    "group-data-[stacked]/table:@max-2xl/table:ml-auto group-data-[rows]/table:@max-2xl/table:order-2 " +
+    "group-data-[rows]/table:@max-2xl/table:font-semibold group-data-[rows]/table:@max-2xl/table:text-body!",
+  badge:
+    "group-data-[stacked]/table:@max-2xl/table:ml-auto group-data-[rows]/table:@max-2xl/table:order-5",
+  meta: "group-data-[rows]/table:@max-2xl/table:block! group-data-[rows]/table:@max-2xl/table:order-4",
+  none: "group-data-[rows]/table:@max-2xl/table:hidden!",
 };
 
 export function tablePriorityClass(priority: TablePriority): string {
@@ -51,6 +76,15 @@ export function tablePriorityClass(priority: TablePriority): string {
 export function tableStackClass(stack: TableStack): string {
   return STACK_CLASS[stack];
 }
+
+/**
+ * În lista de rânduri, celulele obișnuite sunt linia a doua: text mic, secundar. O cifră fără antet vizibil primește numele ei
+ * din `data-label` (conținut CSS: nu schimbă textul celulei).
+ */
+const ROWS_CELL =
+  "group-data-[rows]/table:@max-2xl/table:text-label group-data-[rows]/table:@max-2xl/table:text-ink-secondary " +
+  "group-data-[rows]/table:@max-2xl/table:data-label:before:content-[attr(data-label)] " +
+  "group-data-[rows]/table:@max-2xl/table:data-label:before:mr-1";
 
 /** În card celula nu mai are umplutură proprie (o dă rândul), cifrele merg la stânga și celula goală dispare (fără goluri). */
 const STACKED_CELL =
@@ -62,7 +96,11 @@ const STACKED_ROW =
   "group-data-[stacked]/table:@max-2xl/table:flex group-data-[stacked]/table:@max-2xl/table:flex-wrap " +
   "group-data-[stacked]/table:@max-2xl/table:items-center group-data-[stacked]/table:@max-2xl/table:gap-x-3 " +
   "group-data-[stacked]/table:@max-2xl/table:gap-y-1 group-data-[stacked]/table:@max-2xl/table:h-auto " +
-  "group-data-[stacked]/table:@max-2xl/table:px-2 group-data-[stacked]/table:@max-2xl/table:py-2";
+  "group-data-[stacked]/table:@max-2xl/table:px-2 group-data-[stacked]/table:@max-2xl/table:py-2 " +
+  "group-data-[rows]/table:@max-2xl/table:min-h-14 group-data-[rows]/table:@max-2xl/table:content-center " +
+  "group-data-[rows]/table:@max-2xl/table:gap-y-0.5! group-data-[rows]/table:@max-2xl/table:px-0! " +
+  "group-data-[rows]/table:@max-2xl/table:after:order-3 group-data-[rows]/table:@max-2xl/table:after:basis-full " +
+  "group-data-[rows]/table:@max-2xl/table:after:content-['']";
 
 /**
  * Tabelul din docs/17 §3: antet `--surface-subtle` cu rază 8 px pe capete, text de antet 12 px / 500 în `--text-secondary`,
@@ -73,7 +111,8 @@ const STACKED_ROW =
  *
  * Cu `stacked`, sub 42rem de tabel (telefon) tabelul devine o listă de carduri: fiecare rând e un card (flex cu împachetare),
  * antetul rămâne doar pentru cititoarele de ecran, iar celulele se așază după `stack` (`title`, `inline`, `actions`). Rolurile ARIA
- * sunt explicite pe toate elementele (tabelul își păstrează semantica și când se schimbă `display`).
+ * sunt explicite pe toate elementele (tabelul își păstrează semantica și când se schimbă `display`). Cu `stacked="rows"`
+ * cardul devine un rând de două linii (listele de elemente), vezi `TableStack`.
  */
 export function Table({
   className,
@@ -83,7 +122,7 @@ export function Table({
   ...props
 }: TableHTMLAttributes<HTMLTableElement> & {
   compact?: boolean;
-  stacked?: boolean;
+  stacked?: boolean | "rows";
   /** Numele regiunii derulabile: o face accesibilă de la tastatură (tabel fără elemente focalizabile în el). */
   scrollLabel?: string;
 }) {
@@ -99,6 +138,7 @@ export function Table({
         role="table"
         data-density={compact ? "compact" : undefined}
         data-stacked={stacked ? "" : undefined}
+        data-rows={stacked === "rows" ? "" : undefined}
         className={cn(
           "group/table w-full border-collapse text-body data-[density=compact]:text-compact data-[stacked]:@max-2xl/table:block",
           className,
@@ -221,6 +261,7 @@ export function Td({
       className={cn(
         "px-3 py-2 align-middle",
         STACKED_CELL,
+        ROWS_CELL,
         numeric && `text-right tabular-nums ${STACKED_NUMERIC}`,
         tablePriorityClass(priority),
         tableStackClass(stack),

@@ -367,7 +367,7 @@ function Editor(props: PageEditorProps) {
 
       <form ref={formRef} onSubmit={onSave} noValidate className="flex flex-col gap-6">
         <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
-          <Section id="page-settings" title={e.settings}>
+          <Section collapsible id="page-settings" title={e.settings}>
             <div className="flex flex-col gap-1">
               <Label htmlFor="page-title">{e.name}</Label>
               <Input
@@ -456,6 +456,7 @@ function Editor(props: PageEditorProps) {
           </Section>
 
           <Section
+            collapsible
             id="page-blocks"
             title={e.blocks}
             action={

@@ -5,6 +5,7 @@ export const adminStaffRo = {
   listLabel: "Conturi cu acces la administrare",
   columns: { account: "Cont", roles: "Roluri", actions: "Acțiuni" },
   you: "Tu",
+  actionsFor: (name: string) => `Acțiuni: ${name}`,
   cancel: "Anulează",
   close: "Închide",
   errors: { generic: "Nu am putut face schimbarea. Reîncarcă pagina și încearcă din nou." },

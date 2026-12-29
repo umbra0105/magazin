@@ -990,21 +990,34 @@ test.describe("selectorul de media", () => {
         await page.keyboard.press("Escape");
       };
 
-      // produs: tabul Media
-      await page.getByRole("link", { name: `Deschide produsul ${title}` }).click();
+      // pe telefon acțiunile unui rând sunt în panoul lui, deschis la atingerea rândului
+      const phone = width < 768;
+      const openRow = (name: string) =>
+        page.locator("[data-phone-row]").filter({ hasText: name }).getByRole("button").click();
+
+      // produs: tabul Media (pe telefon, secțiunea Media)
+      if (phone) {
+        await openRow(title as string);
+        await page.getByRole("dialog").getByRole("link", { name: "Deschide" }).click();
+      } else {
+        await page.getByRole("link", { name: `Deschide produsul ${title}` }).click();
+      }
       await page.waitForURL(/\/admin\/produse\/[A-Za-z0-9_-]+(\?|$)/);
-      await page.getByRole("tab", { name: "Media", exact: true }).click();
+      if (phone) await page.locator('button[data-accordion="media"]').click();
+      else await page.getByRole("tab", { name: "Media", exact: true }).click();
       await page.getByRole("button", { name: "Adaugă din bibliotecă" }).click();
       await check(page.getByRole("dialog", { name: "Alege imaginile produsului" }), "produs");
 
       // brand: logo
       await page.goto("/admin/produse/branduri");
+      if (phone) await openRow(`Hayward ${own}`);
       await page.getByRole("button", { name: `Editează brandul Hayward ${own}` }).click();
       await page.getByRole("button", { name: /^Alege logoul|^Schimbă logoul/ }).click();
       await check(page.getByRole("dialog", { name: "Alege o imagine" }), "brand");
 
       // categorie: imagine
       await page.goto("/admin/produse/categorii");
+      if (phone) await openRow(`Pompe ${own}`);
       await page.getByRole("button", { name: `Editează categoria Pompe ${own}` }).click();
       await page.getByRole("button", { name: /^Alege imaginea|^Schimbă imaginea/ }).click();
       await check(page.getByRole("dialog", { name: "Alege o imagine" }), "categorie");
@@ -1086,55 +1099,35 @@ test.describe("depozite", () => {
     ).toBeLessThanOrEqual(0);
   });
 
-  test("390 px: cardul de cel mult 84 px (200 px cu texte lungi), acțiunile de 44 px în colțul din dreapta-sus, numele se oprește înaintea lor, fără derulare orizontală", async ({
+  test("390 px: rândul de cel mult 72 px (și cu texte lungi), acțiunile de 44 px în panoul rândului, fără derulare orizontală", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await login(page, account, HARNESS("depozite"));
     for (const stare of ["lista", "lung"]) {
       await page.goto(HARNESS("depozite", stare));
-      await expect(page.getByRole("table", { name: TABLE })).toBeVisible();
+      const rows = page.locator("[data-phone-row]");
+      await expect(rows.first()).toBeVisible();
+      await expect(page.getByRole("table", { name: TABLE })).toBeHidden();
       expect(await pageOverflow(page), stare).toBeLessThanOrEqual(0);
-      for (const card of await page.locator("[data-warehouse-row]").all()) {
-        const code = (await card.getAttribute("data-warehouse-row")) as string;
-        const box = (await card.boundingBox()) as {
-          x: number;
-          y: number;
-          width: number;
-          height: number;
-        };
-        expect(box.height, `cardul ${code} (${stare})`).toBeLessThanOrEqual(
-          stare === "lista" ? 84 : 200,
-        );
-        const lefts: number[] = [];
-        for (const button of await card.getByRole("button").all()) {
-          const b = (await button.boundingBox()) as {
-            x: number;
-            y: number;
-            width: number;
-            height: number;
-          };
-          expect(b.height).toBeGreaterThanOrEqual(44);
-          expect(b.width).toBeGreaterThanOrEqual(44);
-          expect(b.y, `${code}: acțiunea în prima bandă`).toBeLessThanOrEqual(box.y + 12);
-          expect(b.x + b.width, `${code}: în interiorul cardului`).toBeLessThanOrEqual(
-            box.x + box.width + 0.5,
-          );
-          lefts.push(b.x);
-        }
-        // numele (textul, nu celula) se oprește înaintea acțiunilor, chiar și când e foarte lung
-        const nameRight = await card.locator('th[scope="row"]').evaluate((cell) => {
-          const range = document.createRange();
-          range.selectNodeContents(cell);
-          return range.getBoundingClientRect().right;
-        });
-        expect(nameRight, `${code} (${stare}): numele și acțiunile`).toBeLessThanOrEqual(
-          Math.min(...lefts) + 0.5,
-        );
+      for (const item of await rows.all()) {
+        const code = (await item.getAttribute("data-phone-row")) as string;
+        const box = (await item.boundingBox()) as { x: number; width: number; height: number };
+        expect(box.height, `rândul ${code} (${stare})`).toBeLessThanOrEqual(72);
+        expect(box.x + box.width, `rândul ${code} (${stare})`).toBeLessThanOrEqual(390.5);
       }
     }
     await page.goto(HARNESS("depozite"));
     expect(await primaryControls(page)).toEqual(["Depozit nou"]);
+    await page.locator('[data-phone-row="magazin_bucuresti"]').getByRole("button").click();
+    const sheet = page.getByRole("dialog");
+    for (const action of ACTIONS.magazin_bucuresti) {
+      const button = sheet.getByRole("button", { name: action });
+      await expect(button).toBeVisible();
+      const box = await button.boundingBox();
+      expect(box?.height ?? 0, "țintă de 44 px").toBeGreaterThanOrEqual(44);
+      expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
+    }
   });
 
   test("ecran tactil (1024 px): acțiunile rândurilor au cel puțin 44 px", async ({
@@ -1183,15 +1176,21 @@ test.describe("depozite", () => {
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(HARNESS("depozite", "lung"));
-      await expect(page.getByRole("table", { name: TABLE })).toBeVisible();
+      // pe telefon lista e din rânduri de două linii; tabelul rămâne pe calculator
+      const phone = width < 768;
+      const list = page.locator(phone ? "[data-phone-row]" : "[data-warehouse-row]");
+      await expect(list.first()).toBeVisible();
+      await expect(page.getByRole("table", { name: TABLE })).toBeVisible({ visible: !phone });
       expect(await pageOverflow(page), `${width} px`).toBeLessThanOrEqual(0);
       for (const text of await page.locator("[data-cell-text]").all()) {
         if (!(await text.isVisible())) continue;
         expect(await css(text, "white-space")).toBe("nowrap");
         expect(await css(text, "text-overflow")).toBe("ellipsis");
       }
-      for (const r of await page.locator("[data-warehouse-row]").all()) {
-        expect((await r.boundingBox())?.height ?? 999).toBeLessThanOrEqual(200);
+      for (const r of await list.all()) {
+        const box = await r.boundingBox();
+        expect(box?.height ?? 999).toBeLessThanOrEqual(phone ? 72 : 200);
+        expect((box?.x ?? 999) + (box?.width ?? 999)).toBeLessThanOrEqual(width);
       }
     }
   });

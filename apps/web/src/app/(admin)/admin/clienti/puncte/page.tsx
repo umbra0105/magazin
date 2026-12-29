@@ -4,6 +4,7 @@ import { Button, Input, Label, TBody, THead, Table, Td, Th, Tr } from "@ecom/ui"
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin-page";
 import { getLoyaltyAdminService } from "@/lib/loyalty-admin";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.loyalty.list;
@@ -29,31 +30,38 @@ export default async function LoyaltyCustomersPage({
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <PageHeader title={m.title} description={m.description} />
-      <form method="get" noValidate className="flex flex-wrap items-end gap-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="points-q">{m.searchLabel}</Label>
-          <Input
-            id="points-q"
-            name="q"
-            defaultValue={query}
-            maxLength={80}
-            className="min-w-64"
-            aria-describedby="points-q-help"
-          />
-          <p id="points-q-help" className="text-label text-ink-secondary">
-            {m.searchHelp}
-          </p>
-        </div>
-        <Button type="submit" variant="outline">
-          {m.search}
-        </Button>
+      <form method="get" noValidate>
+        <FilterBar
+          count={0}
+          search={
+            <>
+              <Label htmlFor="points-q">{m.searchLabel}</Label>
+              <Input
+                id="points-q"
+                name="q"
+                enterKeyHint="search"
+                defaultValue={query}
+                maxLength={80}
+                aria-describedby="points-q-help"
+              />
+              <p id="points-q-help" className="text-label text-ink-secondary">
+                {m.searchHelp}
+              </p>
+            </>
+          }
+          submit={
+            <Button type="submit" variant="outline">
+              {m.search}
+            </Button>
+          }
+        />
       </form>
       {rows.length === 0 ? (
         <p className="text-body text-ink-secondary" data-points-empty>
           {m.empty}
         </p>
       ) : (
-        <Table stacked aria-label={m.title}>
+        <Table stacked="rows" aria-label={m.title}>
           <THead>
             <Tr>
               <Th>{m.columns.name}</Th>
@@ -65,10 +73,14 @@ export default async function LoyaltyCustomersPage({
           <TBody>
             {rows.map((row) => (
               <Tr key={row.id} data-points-customer={row.id}>
-                <Td className="font-medium">{row.name}</Td>
-                <Td>{row.email}</Td>
-                <Td numeric>{row.balance.toLocaleString("ro-RO")}</Td>
-                <Td>
+                <Td stack="title" className="font-medium">
+                  {row.name}
+                </Td>
+                <Td className="min-w-0 break-all">{row.email}</Td>
+                <Td numeric stack="value">
+                  {row.balance.toLocaleString("ro-RO")}
+                </Td>
+                <Td stack="end">
                   <Link href={`/admin/clienti/puncte/${row.id}`} className="underline">
                     {m.open}
                     <span className="sr-only"> {row.name}</span>

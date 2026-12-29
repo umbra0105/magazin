@@ -6,7 +6,7 @@ import {
   Badge,
   EmptyState,
   RowHeader,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   TBody,
   Table,
   Td,
@@ -70,7 +70,7 @@ export default async function PaymentsPage({
     <div className="flex flex-col gap-6">
       <PageHeader title={m.title} count={list.total} description={m.description} />
 
-      <nav aria-label={m.title} className={TAB_LIST_CLASS}>
+      <nav aria-label={m.title} className={VIEW_LIST_CLASS}>
         {VIEWS.map((item) => (
           <Link
             key={item.id}
@@ -86,7 +86,7 @@ export default async function PaymentsPage({
       {list.rows.length === 0 ? (
         <EmptyState title={m.empty} />
       ) : (
-        <Table stacked aria-label={m.title}>
+        <Table stacked="rows" aria-label={m.title}>
           <THead>
             <Tr>
               <Th priority="primary">{m.columns.order}</Th>
@@ -118,10 +118,10 @@ export default async function PaymentsPage({
                     {m.attempt(row.attemptNo)}
                   </span>
                 </RowHeader>
-                <Td priority="primary" numeric className="whitespace-nowrap tabular-nums">
+                <Td numeric stack="value" className="whitespace-nowrap tabular-nums">
                   {money(row.amountMinor)}
                 </Td>
-                <Td priority="primary">
+                <Td stack="badge">
                   <span className="flex flex-wrap gap-1">
                     <Badge variant={STATUS_TONE[row.status] ?? "neutral"} dot>
                       {m.paymentStatus[row.status] ?? row.status}
@@ -143,7 +143,7 @@ export default async function PaymentsPage({
                 <Td priority="tertiary" className="whitespace-nowrap text-ink-secondary">
                   {formatDateTime(row.createdAt, regional.locale, regional.timezone)}
                 </Td>
-                <Td priority="primary" stack="actions">
+                <Td stack="none">
                   <Link
                     href={`/admin/comenzi/plati/${row.id}`}
                     className="inline-flex min-h-11 items-center text-link underline-offset-2 hover:underline md:min-h-0"

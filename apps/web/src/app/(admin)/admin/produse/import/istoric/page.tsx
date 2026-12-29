@@ -5,7 +5,7 @@ import {
   Badge,
   EmptyState,
   RowHeader,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   TBody,
   THead,
   Table,
@@ -88,7 +88,7 @@ export default async function ImportHistoryPage({
         </Link>
         <h1 className="text-title">{m.title}</h1>
         <p className="text-body text-ink-secondary">{m.description}</p>
-        <nav aria-label={m.tabsLabel} className={`mt-2 ${TAB_LIST_CLASS}`} data-history-tabs>
+        <nav aria-label={m.tabsLabel} className={`mt-2 ${VIEW_LIST_CLASS}`} data-history-tabs>
           <Link
             href="/admin/produse/import/istoric"
             aria-current={tab === "imports" ? "page" : undefined}
@@ -116,7 +116,7 @@ export default async function ImportHistoryPage({
           {history.items.length === 0 ? (
             <EmptyState title={m.empty} />
           ) : (
-            <Table stacked aria-label={m.title} data-history-table>
+            <Table stacked="rows" aria-label={m.title} data-history-table>
               <THead>
                 <Tr>
                   <Th priority="secondary">{m.columns.date}</Th>
@@ -137,24 +137,24 @@ export default async function ImportHistoryPage({
                     data-state={item.state}
                     className="align-top"
                   >
-                    <Td priority="secondary" className="whitespace-nowrap">
+                    <Td priority="secondary" stack="meta" className="whitespace-nowrap">
                       {when(item.createdAt)}
                     </Td>
                     <Td priority="tertiary">{item.userName ?? item.userEmail ?? m.unknownUser}</Td>
-                    <RowHeader stack="lead">
+                    <RowHeader stack="title">
                       <span className="font-medium break-all">{item.fileName}</span>
                       <span className="block text-label text-ink-secondary uppercase">
                         {item.format}
                       </span>
                     </RowHeader>
                     <Td priority="tertiary">{m.profiles[item.profile]}</Td>
-                    <Td>
+                    <Td stack="badge">
                       <Badge variant={STATE_VARIANT[item.state]}>{m.states[item.state]}</Badge>
                     </Td>
                     <Td priority="secondary" className="whitespace-nowrap">
                       {m.progress(item.processedRows, item.rowCount)}
                     </Td>
-                    <Td stack="title">
+                    <Td stack="none">
                       {item.counts ? (
                         <>
                           <ul className="flex flex-wrap gap-x-3 gap-y-0.5" data-history-counts>
@@ -202,7 +202,7 @@ export default async function ImportHistoryPage({
                         <p className="text-tone-problem-fg">{m.failed(item.errorMessage ?? "—")}</p>
                       ) : null}
                     </Td>
-                    <Td stack="actions">
+                    <Td stack="end" className="relative z-10">
                       <Link
                         href={`/admin/produse/import/istoric/${item.id}`}
                         className="inline-flex items-center text-link underline-offset-2 hover:underline pointer-coarse:min-h-11"
@@ -268,7 +268,7 @@ export default async function ImportHistoryPage({
           {exportsList.length === 0 ? (
             <EmptyState title={m.exports.empty} />
           ) : (
-            <Table stacked aria-label={m.exports.title} data-exports-table>
+            <Table stacked="rows" aria-label={m.exports.title} data-exports-table>
               <THead>
                 <Tr>
                   <Th>{m.exports.columns.date}</Th>
@@ -313,7 +313,7 @@ export default async function ImportHistoryPage({
                         </span>
                       )}
                     </Td>
-                    <Td>
+                    <Td stack="badge">
                       <Badge variant={item.state === "downloaded" ? "success" : "danger"}>
                         {m.exports.states[item.state]}
                       </Badge>

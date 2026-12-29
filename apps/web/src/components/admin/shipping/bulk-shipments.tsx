@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
-import { Badge, Button, TBody, THead, Table, Td, Th, Tr } from "@ecom/ui";
+import { Badge, Button, cn, TBody, THead, Table, Td, Th, Tr } from "@ecom/ui";
 import { createBulkShipmentsAction } from "@/app/(admin)/admin/comenzi/expediere-actions";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.shipping.bulk;
 const errors = getMessages().admin.shipping.panel.errors;
+const phone = getMessages().admin.phone;
 
 export interface BulkRowDto {
   orderId: string;
@@ -46,6 +47,8 @@ export function BulkShipments({
   const [summary, setSummary] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // pe telefon bifele apar doar după «Selectează»
+  const [selecting, setSelecting] = useState(false);
 
   const enabled = canFulfill && carrierLabel !== null;
   const toggle = (orderId: string) =>
@@ -57,6 +60,9 @@ export function BulkShipments({
     });
   const allSelected =
     rows.length > 0 && rows.slice(0, 50).every((row) => selected.has(row.orderId));
+
+  const selectAll = (on: boolean) =>
+    setSelected(on ? new Set(rows.slice(0, 50).map((row) => row.orderId)) : new Set());
 
   const submit = () => {
     if (!enabled || pending || selected.size === 0) return;
@@ -107,8 +113,34 @@ export function BulkShipments({
         <span className="text-body text-ink-secondary" aria-live="polite">
           {m.selected(selected.size)} · {m.limit}
         </span>
+        {enabled ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="min-h-11 text-link md:hidden"
+            aria-pressed={selecting}
+            onClick={() => {
+              if (selecting) setSelected(new Set());
+              setSelecting(!selecting);
+            }}
+          >
+            {selecting ? phone.done : phone.select}
+          </Button>
+        ) : null}
       </div>
-      <Table stacked aria-label={m.title}>
+      {selecting ? (
+        <label className="flex min-h-11 items-center gap-3 text-body md:hidden">
+          <input
+            type="checkbox"
+            className="size-5 accent-brand"
+            checked={allSelected}
+            onChange={(event) => selectAll(event.target.checked)}
+          />
+          {m.selectAll}
+        </label>
+      ) : null}
+      <Table stacked="rows" aria-label={m.title}>
         <THead>
           <Tr>
             <Th priority="primary">
@@ -118,13 +150,7 @@ export function BulkShipments({
                   className="size-4 accent-brand"
                   checked={allSelected}
                   disabled={!enabled}
-                  onChange={(event) =>
-                    setSelected(
-                      event.target.checked
-                        ? new Set(rows.slice(0, 50).map((row) => row.orderId))
-                        : new Set(),
-                    )
-                  }
+                  onChange={(event) => selectAll(event.target.checked)}
                   aria-label={m.selectAll}
                 />
                 {m.colOrder}
@@ -144,16 +170,23 @@ export function BulkShipments({
             const outcome = results[row.orderId];
             return (
               <Tr key={row.orderId} data-bulk-row={row.orderId}>
-                <Td>
+                <Td stack="title">
                   <label className="flex items-center gap-2">
-                    <input
-                      id={`${base}-${row.orderId}`}
-                      type="checkbox"
-                      className="size-4 accent-brand"
-                      checked={selected.has(row.orderId)}
-                      disabled={!enabled}
-                      onChange={() => toggle(row.orderId)}
-                    />
+                    <span
+                      className={cn(
+                        "relative z-10 inline-flex items-center justify-center max-md:size-11",
+                        !selecting && "max-md:hidden",
+                      )}
+                    >
+                      <input
+                        id={`${base}-${row.orderId}`}
+                        type="checkbox"
+                        className="size-4 accent-brand max-md:size-5"
+                        checked={selected.has(row.orderId)}
+                        disabled={!enabled}
+                        onChange={() => toggle(row.orderId)}
+                      />
+                    </span>
                     <Link
                       href={`/admin/comenzi/${encodeURIComponent(row.orderId)}`}
                       className="text-link underline-offset-2 hover:underline"
@@ -162,9 +195,9 @@ export function BulkShipments({
                     </Link>
                   </label>
                 </Td>
-                <Td>{row.placedText}</Td>
-                <Td>{row.destination}</Td>
-                <Td>
+                <Td stack="none">{row.placedText}</Td>
+                <Td className="min-w-0 flex-1">{row.destination}</Td>
+                <Td stack="badge">
                   {row.cod ? (
                     <Badge variant="warning">{m.cod}</Badge>
                   ) : (
@@ -172,8 +205,10 @@ export function BulkShipments({
                   )}{" "}
                   {row.paymentText}
                 </Td>
-                <Td numeric>{row.totalText}</Td>
-                <Td>
+                <Td numeric stack="value">
+                  {row.totalText}
+                </Td>
+                <Td stack="actions">
                   {outcome ? (
                     outcome.ok ? (
                       <span className="text-tone-success-fg">{m.ok(outcome.awb ?? "")}</span>

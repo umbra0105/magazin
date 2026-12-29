@@ -23,6 +23,7 @@ import {
   renameWarehouse,
   setWarehouseActive,
 } from "@/app/(admin)/admin/produse/depozite/actions";
+import { PhoneList } from "@/components/admin/phone/phone-kit";
 import type { ProductActionFailure } from "@/lib/product-action-support";
 import { getMessages } from "@/messages";
 
@@ -118,93 +119,156 @@ export function WarehouseManager({
           }
         />
       ) : (
-        <Table stacked aria-label={m.listLabel}>
-          <THead>
-            <Tr>
-              <Th>{m.columns.name}</Th>
-              <Th priority="secondary">{m.columns.code}</Th>
-              <Th priority="secondary">{m.columns.stock}</Th>
-              <Th>{m.columns.status}</Th>
-              <Th numeric>{m.columns.actions}</Th>
-            </Tr>
-          </THead>
-          <TBody>
-            {rows.map((row) => (
-              <Tr
-                key={row.id}
-                data-warehouse-row={row.code}
-                data-active={row.isActive ? "true" : "false"}
-                data-default={row.isDefault ? "true" : "false"}
-              >
-                <RowHeader className="font-medium group-data-[stacked]/table:@max-2xl/table:pr-24">
-                  {row.name}
-                </RowHeader>
-                <Td
-                  priority="secondary"
-                  className="whitespace-nowrap text-ink-secondary"
-                  data-cell="code"
-                >
-                  <span data-cell-text title={row.code} className="block max-w-44 truncate">
-                    {row.code}
-                  </span>
-                </Td>
-                <Td priority="secondary" className="whitespace-nowrap" data-cell="stock">
-                  {m.stockedItems(row.stockedItems)}
-                </Td>
-                <Td data-cell="status">
-                  <span className="inline-flex flex-wrap gap-1">
-                    <Badge variant={row.isActive ? "success" : "neutral"} dot data-status-pill>
-                      {row.isActive ? m.status.active : m.status.inactive}
-                    </Badge>
-                    {row.isDefault && (
-                      <Badge variant="info" data-status-pill>
-                        {m.status.default}
-                      </Badge>
-                    )}
-                  </span>
-                </Td>
-                <Td stack="corner" data-cell="actions">
-                  <div className="flex justify-end gap-1 group-data-[stacked]/table:@max-2xl/table:justify-start">
+        <>
+          <PhoneList
+            label={m.listLabel}
+            items={rows.map((row) => ({
+              id: row.id,
+              title: row.name,
+              subtitle: [row.code, m.stockedItems(row.stockedItems)].join(" · "),
+              badge: (
+                <Badge variant={row.isActive ? "success" : "neutral"} dot>
+                  {row.isActive ? m.status.active : m.status.inactive}
+                </Badge>
+              ),
+              facts: [
+                { label: m.columns.code, value: row.code },
+                { label: m.columns.stock, value: m.stockedItems(row.stockedItems) },
+                {
+                  label: m.columns.status,
+                  value: [
+                    row.isActive ? m.status.active : m.status.inactive,
+                    row.isDefault ? m.status.default : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · "),
+                },
+              ],
+              ...(canWrite && {
+                actions: (
+                  <>
                     <Button
-                      variant="ghost"
-                      size="icon"
-                      disabled={!canWrite}
+                      variant="outline"
                       aria-label={m.actions.rename(row.name)}
-                      title={m.actions.renameLabel}
                       onClick={() => setForm(row)}
                     >
-                      <Pencil aria-hidden="true" className="size-4" />
+                      {m.actions.renameLabel}
                     </Button>
                     {!row.isDefault &&
                       (row.isActive ? (
                         <Button
-                          variant="ghost"
-                          size="icon"
-                          disabled={!canWrite}
+                          variant="outline"
                           aria-label={m.actions.deactivate(row.name)}
-                          title={m.actions.deactivateLabel}
                           onClick={() => setConfirming(row)}
                         >
-                          <Power aria-hidden="true" className="size-4" />
+                          {m.actions.deactivateLabel}
                         </Button>
                       ) : (
                         <Button
-                          variant="ghost"
-                          size="icon"
-                          disabled={!canWrite || pending}
+                          variant="outline"
+                          disabled={pending}
                           aria-label={m.actions.activate(row.name)}
-                          title={m.actions.activateLabel}
                           onClick={() => activate(row)}
                         >
-                          <Power aria-hidden="true" className="size-4" />
+                          {m.actions.activateLabel}
                         </Button>
                       ))}
-                  </div>
-                </Td>
-              </Tr>
-            ))}
-          </TBody>
-        </Table>
+                  </>
+                ),
+              }),
+              data: { "data-phone-row": row.code },
+            }))}
+          />
+          <div className="max-md:hidden">
+            <Table stacked aria-label={m.listLabel}>
+              <THead>
+                <Tr>
+                  <Th>{m.columns.name}</Th>
+                  <Th priority="secondary">{m.columns.code}</Th>
+                  <Th priority="secondary">{m.columns.stock}</Th>
+                  <Th>{m.columns.status}</Th>
+                  <Th numeric>{m.columns.actions}</Th>
+                </Tr>
+              </THead>
+              <TBody>
+                {rows.map((row) => (
+                  <Tr
+                    key={row.id}
+                    data-warehouse-row={row.code}
+                    data-active={row.isActive ? "true" : "false"}
+                    data-default={row.isDefault ? "true" : "false"}
+                  >
+                    <RowHeader className="font-medium group-data-[stacked]/table:@max-2xl/table:pr-24">
+                      {row.name}
+                    </RowHeader>
+                    <Td
+                      priority="secondary"
+                      className="whitespace-nowrap text-ink-secondary"
+                      data-cell="code"
+                    >
+                      <span data-cell-text title={row.code} className="block max-w-44 truncate">
+                        {row.code}
+                      </span>
+                    </Td>
+                    <Td priority="secondary" className="whitespace-nowrap" data-cell="stock">
+                      {m.stockedItems(row.stockedItems)}
+                    </Td>
+                    <Td data-cell="status">
+                      <span className="inline-flex flex-wrap gap-1">
+                        <Badge variant={row.isActive ? "success" : "neutral"} dot data-status-pill>
+                          {row.isActive ? m.status.active : m.status.inactive}
+                        </Badge>
+                        {row.isDefault && (
+                          <Badge variant="info" data-status-pill>
+                            {m.status.default}
+                          </Badge>
+                        )}
+                      </span>
+                    </Td>
+                    <Td stack="corner" data-cell="actions">
+                      <div className="flex justify-end gap-1 group-data-[stacked]/table:@max-2xl/table:justify-start">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          disabled={!canWrite}
+                          aria-label={m.actions.rename(row.name)}
+                          title={m.actions.renameLabel}
+                          onClick={() => setForm(row)}
+                        >
+                          <Pencil aria-hidden="true" className="size-4" />
+                        </Button>
+                        {!row.isDefault &&
+                          (row.isActive ? (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={!canWrite}
+                              aria-label={m.actions.deactivate(row.name)}
+                              title={m.actions.deactivateLabel}
+                              onClick={() => setConfirming(row)}
+                            >
+                              <Power aria-hidden="true" className="size-4" />
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={!canWrite || pending}
+                              aria-label={m.actions.activate(row.name)}
+                              title={m.actions.activateLabel}
+                              onClick={() => activate(row)}
+                            >
+                              <Power aria-hidden="true" className="size-4" />
+                            </Button>
+                          ))}
+                      </div>
+                    </Td>
+                  </Tr>
+                ))}
+              </TBody>
+            </Table>
+          </div>
+        </>
       )}
 
       <NameDialog

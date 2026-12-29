@@ -8,7 +8,7 @@ import {
   Input,
   Label,
   RowHeader,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   TBody,
   THead,
   Table,
@@ -24,6 +24,7 @@ import { requireAdmin } from "@/lib/admin-page";
 import { getContactService } from "@/lib/contact";
 import { formatDateTime } from "@/lib/format-date";
 import { getSettings } from "@/lib/services";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.contact;
@@ -77,7 +78,7 @@ export default async function ContactMessagesPage({
         description={m.description(contact.retentionDays)}
         notes={can(subject, "contact.write") ? [] : [m.readOnly]}
       />
-      <nav aria-label={m.viewsLabel} className={TAB_LIST_CLASS}>
+      <nav aria-label={m.viewsLabel} className={VIEW_LIST_CLASS}>
         {CONTACT_VIEWS.map((item) => (
           <Link
             key={item}
@@ -89,20 +90,36 @@ export default async function ContactMessagesPage({
           </Link>
         ))}
       </nav>
-      <form action={BASE} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+      <form action={BASE}>
         {view !== "all" ? <input type="hidden" name="vedere" value={PARAM[view]} /> : null}
-        <div className="flex min-w-0 flex-col gap-1 sm:w-80">
-          <Label htmlFor="contact-q">{m.searchLabel}</Label>
-          <Input id="contact-q" name="q" defaultValue={q} maxLength={120} autoComplete="off" />
-        </div>
-        <Button type="submit" variant="outline">
-          {m.search}
-        </Button>
-        {q !== "" ? (
-          <Link href={href(view, "")} className={buttonVariants({ variant: "ghost" })}>
-            {m.reset}
-          </Link>
-        ) : null}
+        <FilterBar
+          count={0}
+          search={
+            <>
+              <Label htmlFor="contact-q">{m.searchLabel}</Label>
+              <Input
+                id="contact-q"
+                name="q"
+                defaultValue={q}
+                maxLength={120}
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+            </>
+          }
+          submit={
+            <Button type="submit" variant="outline">
+              {m.search}
+            </Button>
+          }
+          reset={
+            q !== "" ? (
+              <Link href={href(view, "")} className={buttonVariants({ variant: "ghost" })}>
+                {m.reset}
+              </Link>
+            ) : null
+          }
+        />
       </form>
       {list.rows.length === 0 ? (
         q !== "" || view !== "all" ? (
@@ -111,7 +128,7 @@ export default async function ContactMessagesPage({
           <EmptyState title={m.empty.title} description={m.empty.description} />
         )
       ) : (
-        <Table stacked aria-label={m.listLabel}>
+        <Table stacked="rows" aria-label={m.listLabel}>
           <THead>
             <Tr>
               <Th>{m.columns.sender}</Th>
@@ -131,16 +148,16 @@ export default async function ContactMessagesPage({
                   >
                     {row.name}
                   </Link>
-                  <span className="block break-all text-label font-normal text-ink-secondary">
+                  <span className="block break-all text-label font-normal text-ink-secondary max-md:hidden">
                     {row.email}
                   </span>
                 </RowHeader>
-                <Td>
+                <Td stack="badge">
                   <Badge variant={CONTACT_STATUS_VARIANT[row.status]} dot data-message-status>
                     {m.status[row.status]}
                   </Badge>
                 </Td>
-                <Td className="break-words">
+                <Td className="min-w-0 flex-1 break-words max-md:truncate">
                   {row.subject ?? <span className="text-ink-secondary">{m.noSubject}</span>}
                 </Td>
                 <Td priority="secondary" className="whitespace-nowrap">

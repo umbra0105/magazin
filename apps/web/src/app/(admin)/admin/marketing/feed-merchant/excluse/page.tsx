@@ -106,7 +106,7 @@ export default async function FeedExcludedPage({
           <EmptyState title={m.excluded.empty.title} description={m.excluded.empty.description} />
         )
       ) : (
-        <Table stacked aria-label={m.excluded.listLabel}>
+        <Table stacked="rows" aria-label={m.excluded.listLabel}>
           <THead>
             <Tr>
               <Th>{m.excluded.columns.product}</Th>
@@ -132,7 +132,7 @@ export default async function FeedExcludedPage({
                     {row.sku ? m.excluded.variantSku(row.sku) : m.excluded.wholeProduct}
                   </span>
                 </RowHeader>
-                <Td>
+                <Td stack="value">
                   <Badge variant={TONE[row.reason as keyof typeof TONE] ?? "neutral"} dot>
                     {m.reasons[row.reason] ?? row.reason}
                   </Badge>

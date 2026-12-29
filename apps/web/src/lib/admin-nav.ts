@@ -102,7 +102,8 @@ export type AdminNavItemId =
   | "contentPortfolio"
   | "contentFaq"
   | "contentLegal"
-  | "contentContact";
+  | "contentContact"
+  | "contentPackage";
 
 /** Orice id cu etichetă în `admin.nav.<id>`. */
 export type AdminNavIcon = AdminNavSectionId | AdminNavItemId;
@@ -413,6 +414,8 @@ export const SETTINGS_ITEMS: readonly AdminNavItem[] = [
  */
 export const CONTENT_ITEMS: readonly AdminNavItem[] = [
   { id: "appearance", href: "/admin/setari/aspect", permission: "settings.read" },
+  // pachetul de conținut: aceleași drepturi ca ruta de încărcare (pagina le verifică pe toate)
+  { id: "contentPackage", href: "/admin/continut/incarcare", permission: "settings.write" },
   { id: "contentPages", href: "/admin/continut/pagini", permission: "content.read" },
   { id: "contentMenus", href: "/admin/continut/meniuri", permission: "content.read" },
   { id: "contentBlocks", href: "/admin/continut/blocuri", permission: "content.read" },

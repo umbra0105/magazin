@@ -19,6 +19,7 @@ import {
 } from "@ecom/ui";
 import { deleteCollection } from "@/app/(admin)/admin/produse/colectii/actions";
 import { ConfirmDialog } from "@/components/admin/content/confirm-dialog";
+import { PhoneList } from "@/components/admin/phone/phone-kit";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.collections;
@@ -92,74 +93,108 @@ export function CollectionList({
       ) : (
         <>
           {canWrite ? <div className="flex justify-end">{newLink}</div> : null}
-          <Table stacked aria-label={m.listLabel}>
-            <THead>
-              <Tr>
-                <Th>{m.columns.name}</Th>
-                <Th>{m.columns.type}</Th>
-                <Th numeric>{m.columns.products}</Th>
-                <Th priority="secondary">{m.columns.address}</Th>
-                <Th numeric>{m.columns.actions}</Th>
-              </Tr>
-            </THead>
-            <TBody>
-              {rows.map((row) => (
-                <Tr key={row.id} data-collection-row={row.name}>
-                  <RowHeader
-                    stack="title"
-                    className="group-data-[stacked]/table:@max-2xl/table:pr-24"
+          <PhoneList
+            label={m.listLabel}
+            items={rows.map((row) => ({
+              id: row.id,
+              title: row.name,
+              value: row.productCount.toLocaleString("ro-RO"),
+              subtitle: `/colectie/${row.slug}`,
+              badge: <Badge>{m.types[row.type]}</Badge>,
+              href: `${BASE}/${row.id}`,
+              facts: [
+                { label: m.columns.type, value: m.types[row.type] },
+                { label: m.columns.products, value: row.productCount.toLocaleString("ro-RO") },
+                { label: m.columns.address, value: `/colectie/${row.slug}` },
+                ...(row.type === "automated"
+                  ? [{ label: m.columns.name, value: m.automatedNote }]
+                  : []),
+              ],
+              ...(canWrite && {
+                actions: (
+                  <Button
+                    variant="destructive"
+                    disabled={pending}
+                    aria-label={m.delete.action(row.name)}
+                    onClick={() => setDeleting(row)}
                   >
-                    <Link
-                      href={`${BASE}/${row.id}`}
-                      className="block break-words rounded font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                    {m.delete.label}
+                  </Button>
+                ),
+              }),
+              data: { "data-phone-row": row.name },
+            }))}
+          />
+          <div className="max-md:hidden">
+            <Table stacked aria-label={m.listLabel}>
+              <THead>
+                <Tr>
+                  <Th>{m.columns.name}</Th>
+                  <Th>{m.columns.type}</Th>
+                  <Th numeric>{m.columns.products}</Th>
+                  <Th priority="secondary">{m.columns.address}</Th>
+                  <Th numeric>{m.columns.actions}</Th>
+                </Tr>
+              </THead>
+              <TBody>
+                {rows.map((row) => (
+                  <Tr key={row.id} data-collection-row={row.name}>
+                    <RowHeader
+                      stack="title"
+                      className="group-data-[stacked]/table:@max-2xl/table:pr-24"
                     >
-                      {row.name}
-                    </Link>
-                    {row.type === "automated" ? (
-                      <span className="block text-label font-normal text-ink-secondary">
-                        {m.automatedNote}
-                      </span>
-                    ) : null}
-                  </RowHeader>
-                  <Td>
-                    <Badge>{m.types[row.type]}</Badge>
-                  </Td>
-                  <Td numeric className="whitespace-nowrap">
-                    {row.productCount.toLocaleString("ro-RO")}
-                  </Td>
-                  <Td priority="secondary" className="max-w-60">
-                    <span className="block truncate" title={`/colectie/${row.slug}`}>
-                      /colectie/{row.slug}
-                    </span>
-                  </Td>
-                  <Td stack="corner" data-cell="actions">
-                    <div className="flex justify-end gap-1">
                       <Link
                         href={`${BASE}/${row.id}`}
-                        className={buttonVariants({ variant: "ghost", size: "icon" })}
-                        aria-label={m.edit.action(row.name)}
-                        title={m.edit.label}
+                        className="block break-words rounded font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                       >
-                        <Pencil aria-hidden="true" className="size-4" />
+                        {row.name}
                       </Link>
-                      {canWrite ? (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          disabled={pending}
-                          aria-label={m.delete.action(row.name)}
-                          title={m.delete.label}
-                          onClick={() => setDeleting(row)}
-                        >
-                          <Trash2 aria-hidden="true" className="size-4" />
-                        </Button>
+                      {row.type === "automated" ? (
+                        <span className="block text-label font-normal text-ink-secondary">
+                          {m.automatedNote}
+                        </span>
                       ) : null}
-                    </div>
-                  </Td>
-                </Tr>
-              ))}
-            </TBody>
-          </Table>
+                    </RowHeader>
+                    <Td>
+                      <Badge>{m.types[row.type]}</Badge>
+                    </Td>
+                    <Td numeric className="whitespace-nowrap">
+                      {row.productCount.toLocaleString("ro-RO")}
+                    </Td>
+                    <Td priority="secondary" className="max-w-60">
+                      <span className="block truncate" title={`/colectie/${row.slug}`}>
+                        /colectie/{row.slug}
+                      </span>
+                    </Td>
+                    <Td stack="corner" data-cell="actions">
+                      <div className="flex justify-end gap-1">
+                        <Link
+                          href={`${BASE}/${row.id}`}
+                          className={buttonVariants({ variant: "ghost", size: "icon" })}
+                          aria-label={m.edit.action(row.name)}
+                          title={m.edit.label}
+                        >
+                          <Pencil aria-hidden="true" className="size-4" />
+                        </Link>
+                        {canWrite ? (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={pending}
+                            aria-label={m.delete.action(row.name)}
+                            title={m.delete.label}
+                            onClick={() => setDeleting(row)}
+                          >
+                            <Trash2 aria-hidden="true" className="size-4" />
+                          </Button>
+                        ) : null}
+                      </div>
+                    </Td>
+                  </Tr>
+                ))}
+              </TBody>
+            </Table>
+          </div>
         </>
       )}
       <ConfirmDialog

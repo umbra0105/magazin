@@ -80,7 +80,7 @@ function Form({
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex max-w-3xl flex-col gap-8">
-      <Section id="maintenance" title={m.title}>
+      <Section collapsible id="maintenance" title={m.title}>
         <label className="flex items-center gap-2">
           <input
             type="checkbox"

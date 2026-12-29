@@ -28,7 +28,7 @@ export function CollectionFields({
 }) {
   return (
     <>
-      <Section id="collection-details" title={m.details}>
+      <Section collapsible id="collection-details" title={m.details}>
         <div className="flex flex-col gap-1">
           <Label htmlFor="collection-name">{m.name}</Label>
           <Input
@@ -70,7 +70,7 @@ export function CollectionFields({
           <FieldError errors={errors} path="description" />
         </div>
       </Section>
-      <Section id="collection-seo" title={m.seo} description={m.seoHelp}>
+      <Section collapsible id="collection-seo" title={m.seo} description={m.seoHelp}>
         <div className="flex flex-col gap-1">
           <Label htmlFor="collection-seo-title">{m.seoTitle}</Label>
           <Input

@@ -324,7 +324,7 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
         data-appearance-form
         className="flex max-w-3xl min-w-0 flex-col gap-8"
       >
-        <Section id="theme" title={m.theme.title} description={m.theme.help}>
+        <Section collapsible id="theme" title={m.theme.title} description={m.theme.help}>
           <Field id={id("theme")} label={m.theme.label}>
             <Select
               id={id("theme")}
@@ -343,7 +343,12 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
         </Section>
 
         {themed ? null : (
-          <Section id="preset" title={m.sections.preset} description={m.sections.presetHelp}>
+          <Section
+            collapsible
+            id="preset"
+            title={m.sections.preset}
+            description={m.sections.presetHelp}
+          >
             <div role="group" aria-label={m.sections.preset} className="grid gap-3 sm:grid-cols-3">
               {options.presets.map((preset) => {
                 const current = form.branding.preset === preset.key;
@@ -386,6 +391,7 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
         )}
 
         <Section
+          collapsible
           id="colors"
           title={themed ? m.theme.colors : m.sections.colors}
           description={m.sections.colorsHelp}
@@ -450,7 +456,7 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
           </div>
         </Section>
 
-        <Section id="type" title={m.sections.typography}>
+        <Section collapsible id="type" title={m.sections.typography}>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field id={id("font-heading")} label={m.typography.headingFont}>
               <Select
@@ -506,6 +512,7 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
         </Section>
 
         <Section
+          collapsible
           id="assets"
           title={m.sections.brandAssets}
           description={m.sections.brandAssetsHelp}
@@ -540,7 +547,7 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
         </Section>
 
         {themed ? (
-          <Section id="chrome" title={m.theme.chrome} description={m.theme.chromeHelp}>
+          <Section collapsible id="chrome" title={m.theme.chrome} description={m.theme.chromeHelp}>
             {(
               [
                 ["logoMediaId", m.theme.logo],
@@ -585,7 +592,7 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
           </Section>
         ) : null}
 
-        <Section id="layout" title={m.sections.layout}>
+        <Section collapsible id="layout" title={m.sections.layout}>
           <div className="grid gap-4 sm:grid-cols-2">
             {themed ? null : (
               <>
@@ -659,6 +666,7 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
         </Section>
 
         <Section
+          collapsible
           id="announcement"
           title={m.sections.announcement}
           description={m.sections.announcementHelp}
@@ -736,7 +744,12 @@ function EditorForm({ initial, options, canSave, storeName }: AppearanceEditorPr
           </div>
         </Section>
 
-        <Section id="css" title={m.sections.customCss} description={m.sections.customCssHelp}>
+        <Section
+          collapsible
+          id="css"
+          title={m.sections.customCss}
+          description={m.sections.customCssHelp}
+        >
           <Field
             id={id("custom-css")}
             label={m.customCss.label}

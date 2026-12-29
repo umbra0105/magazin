@@ -22,6 +22,7 @@ import { MoveWorkButtons } from "@/components/admin/portfolio/move-work-buttons"
 import { requireAdmin } from "@/lib/admin-page";
 import { mediaThumbs } from "@/lib/banner-admin";
 import { getPortfolioService } from "@/lib/cms-admin";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.portfolio;
@@ -78,30 +79,47 @@ export default async function PortfolioWorksPage({
         </Link>
         {canWrite && (rows.length > 0 || filtered) ? newLink : null}
       </div>
-      <form action={BASE} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="work-filter-type">{m.filters.type}</Label>
-          <Select id="work-filter-type" name="tip" defaultValue={typeId}>
-            <option value="">{m.filters.all}</option>
-            {types.map((type) => (
-              <option key={type.id} value={type.id}>
-                {type.name}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div className="flex min-w-0 flex-col gap-1 sm:w-72">
-          <Label htmlFor="work-filter-q">{m.filters.search}</Label>
-          <Input id="work-filter-q" name="q" defaultValue={q} maxLength={120} autoComplete="off" />
-        </div>
-        <Button type="submit" variant="outline">
-          {m.filters.submit}
-        </Button>
-        {filtered ? (
-          <Link href={BASE} className={buttonVariants({ variant: "ghost" })}>
-            {m.filters.reset}
-          </Link>
-        ) : null}
+      <form action={BASE}>
+        <FilterBar
+          count={typeId ? 1 : 0}
+          search={
+            <>
+              <Label htmlFor="work-filter-q">{m.filters.search}</Label>
+              <Input
+                id="work-filter-q"
+                name="q"
+                defaultValue={q}
+                maxLength={120}
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+            </>
+          }
+          submit={
+            <Button type="submit" variant="outline">
+              {m.filters.submit}
+            </Button>
+          }
+          reset={
+            filtered ? (
+              <Link href={BASE} className={buttonVariants({ variant: "ghost" })}>
+                {m.filters.reset}
+              </Link>
+            ) : null
+          }
+        >
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="work-filter-type">{m.filters.type}</Label>
+            <Select id="work-filter-type" name="tip" defaultValue={typeId}>
+              <option value="">{m.filters.all}</option>
+              {types.map((type) => (
+                <option key={type.id} value={type.id}>
+                  {type.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </FilterBar>
       </form>
       {canWrite && rows.length > 1 ? (
         <p className="text-label text-ink-secondary">{filtered ? m.orderFiltered : m.orderHelp}</p>
@@ -117,7 +135,7 @@ export default async function PortfolioWorksPage({
           />
         )
       ) : (
-        <Table stacked aria-label={m.listLabel}>
+        <Table stacked="rows" aria-label={m.listLabel}>
           <THead>
             <Tr>
               <Th>{m.columns.title}</Th>
@@ -146,7 +164,7 @@ export default async function PortfolioWorksPage({
                     <span className="min-w-0 break-words">{row.title}</span>
                   </Link>
                 </RowHeader>
-                <Td>
+                <Td stack="badge">
                   <Badge
                     variant={row.status === "published" ? "success" : "neutral"}
                     data-work-status
@@ -154,10 +172,12 @@ export default async function PortfolioWorksPage({
                     {m.status[row.status]}
                   </Badge>
                 </Td>
-                <Td priority="secondary">{row.typeName ?? m.noType}</Td>
+                <Td priority="secondary" stack="meta">
+                  {row.typeName ?? m.noType}
+                </Td>
                 <Td priority="secondary">{row.locality ?? ""}</Td>
                 {canOrder ? (
-                  <Td stack="actions" data-cell="actions">
+                  <Td stack="end" className="relative z-10" data-cell="actions">
                     <MoveWorkButtons
                       id={row.id}
                       title={row.title}

@@ -8,7 +8,7 @@ import {
   EmptyState,
   Pagination,
   RowHeader,
-  TAB_LIST_CLASS,
+  VIEW_LIST_CLASS,
   TBody,
   THead,
   Table,
@@ -68,7 +68,7 @@ export default async function OffersPage({
     <div className="flex flex-col gap-6">
       <PageHeader title={o.title} count={list.total} description={o.description} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label={o.views.nav} className={TAB_LIST_CLASS}>
+        <nav aria-label={o.views.nav} className={VIEW_LIST_CLASS}>
           <Link
             href="/admin/comenzi/oferte"
             aria-current={view === "open" ? "page" : undefined}
@@ -91,7 +91,7 @@ export default async function OffersPage({
       {list.rows.length === 0 ? (
         <EmptyState title={o.empty} />
       ) : (
-        <Table stacked aria-label={o.title}>
+        <Table stacked="rows" aria-label={o.title}>
           <THead>
             <Tr>
               <Th priority="primary">{o.columns.number}</Th>
@@ -117,10 +117,10 @@ export default async function OffersPage({
                 <Td priority="secondary">
                   {row.customerName ?? <span className="text-ink-secondary">{o.piiHidden}</span>}
                 </Td>
-                <Td priority="primary" className="whitespace-nowrap">
+                <Td stack="value" className="whitespace-nowrap">
                   {money(row.totalMinor)}
                 </Td>
-                <Td priority="primary">
+                <Td stack="badge">
                   <Badge variant={TONE[row.status] ?? "neutral"} dot>
                     {o.statuses[row.status] ?? row.status}
                   </Badge>

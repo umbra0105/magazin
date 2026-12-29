@@ -163,7 +163,7 @@ function Form({
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6" data-company-form>
-      <Section id="company-identity" title={m.sections.identity}>
+      <Section collapsible id="company-identity" title={m.sections.identity}>
         <div className="grid gap-4 md:grid-cols-2">
           {text("legalName", m.legalName)}
           {text("vatId", m.vatId, m.vatIdHelp)}
@@ -186,19 +186,19 @@ function Form({
           </div>
         </div>
       </Section>
-      <Section id="company-contact" title={m.sections.contact}>
+      <Section collapsible id="company-contact" title={m.sections.contact}>
         <div className="grid gap-4 md:grid-cols-2">
           {text("phone", m.phone)}
           {text("email", m.email)}
         </div>
       </Section>
-      <Section id="company-contact-form" title={m.sections.contactForm}>
+      <Section collapsible id="company-contact-form" title={m.sections.contactForm}>
         <div className="grid gap-4 md:grid-cols-2">
           {text("contactHours", m.contactHours, m.contactHoursHelp, true)}
           {text("contactRetentionDays", m.contactRetentionDays, m.contactRetentionHelp)}
         </div>
       </Section>
-      <Section id="company-address" title={m.sections.address}>
+      <Section collapsible id="company-address" title={m.sections.address}>
         <p className="text-body text-ink-secondary">{m.addressHelp}</p>
         <div className="grid gap-4 md:grid-cols-2">
           {text("street", m.street, undefined, true)}
@@ -208,24 +208,24 @@ function Form({
           {text("country", m.country)}
         </div>
       </Section>
-      <Section id="company-bank" title={m.sections.bank}>
+      <Section collapsible id="company-bank" title={m.sections.bank}>
         <div className="grid gap-4 md:grid-cols-2">
           {text("iban", m.iban)}
           {text("bankName", m.bankName)}
         </div>
       </Section>
-      <Section id="company-pickup" title={m.sections.pickup}>
+      <Section collapsible id="company-pickup" title={m.sections.pickup}>
         <div className="grid gap-4">
           {text("pickupHours", m.pickupHours, m.pickupHoursHelp, true)}
         </div>
       </Section>
-      <Section id="company-legal" title={m.sections.legal}>
+      <Section collapsible id="company-legal" title={m.sections.legal}>
         <div className="grid gap-4 md:grid-cols-2">
           {text("anpcUrl", m.anpcUrl)}
           {text("salUrl", m.salUrl)}
         </div>
       </Section>
-      <Section id="company-vat" title={m.sections.vat}>
+      <Section collapsible id="company-vat" title={m.sections.vat}>
         <p className="text-body" data-vat-rate>
           {m.vatRate}: <strong>{m.vatRateValue(vatPercent)}</strong>
         </p>

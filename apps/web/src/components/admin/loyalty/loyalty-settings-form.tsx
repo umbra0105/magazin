@@ -186,7 +186,7 @@ function Form({ initial, currency }: { initial: LoyaltySettingsValues; currency:
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex max-w-3xl flex-col gap-8">
-      <Section id="loyalty-program" title={m.sections.program}>
+      <Section collapsible id="loyalty-program" title={m.sections.program}>
         {toggle("enabled", m.enabled)}
         <p className="text-label text-ink-secondary">{m.enabledHelp}</p>
         <p className="text-label text-ink-secondary" data-loyalty-restart-warning>
@@ -218,19 +218,19 @@ function Form({ initial, currency }: { initial: LoyaltySettingsValues; currency:
         </div>
       </Section>
 
-      <Section id="loyalty-earn" title={m.sections.earn}>
+      <Section collapsible id="loyalty-earn" title={m.sections.earn}>
         {text("earnRate", m.earnRate, m.earnRateHelp)}
         {toggle("earnOnDiscountedItems", m.earnOnDiscounted)}
       </Section>
 
-      <Section id="loyalty-redeem" title={m.sections.redeem}>
+      <Section collapsible id="loyalty-redeem" title={m.sections.redeem}>
         {text("pointValue", m.pointValue, m.pointValueHelp)}
         {text("minRedeemPoints", m.minRedeem)}
         {text("maxRedeemPercent", m.maxPercent, m.maxPercentHelp)}
         {text("minCashAmount", m.minCash, m.minCashHelp)}
       </Section>
 
-      <Section id="loyalty-expiry" title={m.sections.expiry}>
+      <Section collapsible id="loyalty-expiry" title={m.sections.expiry}>
         {text("expiryMonths", m.expiryMonths)}
         {text("expiryWarningDays", m.warningDays)}
         {text("releasedGraceDays", m.graceDays, m.graceDaysHelp)}

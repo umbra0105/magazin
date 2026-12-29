@@ -109,7 +109,7 @@ export function CodReconciliation({
 
   return (
     <div className="flex flex-col gap-4" data-cod-reconciliation>
-      <Table stacked aria-label={m.title}>
+      <Table stacked="rows" aria-label={m.title}>
         <THead>
           <Tr>
             <Th priority="primary">{m.colOrder}</Th>
@@ -128,7 +128,7 @@ export function CodReconciliation({
         <TBody>
           {rows.map((row) => (
             <Tr key={row.orderId} data-cod-row={row.orderId}>
-              <Td>
+              <Td stack="title">
                 <Link
                   href={`/admin/comenzi/${encodeURIComponent(row.orderId)}`}
                   className="text-link underline-offset-2 hover:underline"
@@ -138,14 +138,16 @@ export function CodReconciliation({
               </Td>
               <Td>{row.carrier}</Td>
               <Td>{row.awb}</Td>
-              <Td>
+              <Td stack="badge">
                 <Badge variant={row.status === "delivered" ? "success" : "info"} dot>
                   {statuses[row.status] ?? row.status}
                 </Badge>
               </Td>
-              <Td>{row.shippedText}</Td>
-              <Td numeric>{row.totalText}</Td>
-              <Td>
+              <Td stack="none">{row.shippedText}</Td>
+              <Td numeric stack="value">
+                {row.totalText}
+              </Td>
+              <Td stack="end" className="relative z-10">
                 <Button
                   type="button"
                   variant="outline"

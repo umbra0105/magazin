@@ -124,7 +124,7 @@ export function GroupManager({ rows, canWrite }: { rows: readonly GroupRow[]; ca
       {rows.length === 0 ? (
         <EmptyState title={m.empty} />
       ) : (
-        <Table stacked aria-label={m.listLabel}>
+        <Table stacked="rows" aria-label={m.listLabel}>
           <THead>
             <Tr>
               <Th>{m.columns.name}</Th>
@@ -154,7 +154,7 @@ export function GroupManager({ rows, canWrite }: { rows: readonly GroupRow[]; ca
                 <Td priority="secondary" className="text-ink-secondary">
                   {m.types[row.pricingType]}
                 </Td>
-                <Td className="whitespace-nowrap" data-cell="percent">
+                <Td stack="value" className="whitespace-nowrap" data-cell="percent">
                   {percentText(row)}
                 </Td>
                 <Td priority="secondary" numeric data-cell="members">
@@ -166,7 +166,7 @@ export function GroupManager({ rows, canWrite }: { rows: readonly GroupRow[]; ca
                 <Td priority="tertiary" className="whitespace-nowrap">
                   {row.earnsLoyaltyPoints ? m.loyalty.yes : m.loyalty.no}
                 </Td>
-                <Td data-cell="status">
+                <Td stack="badge" data-cell="status">
                   <span className="inline-flex flex-wrap gap-1">
                     <Badge variant={row.isActive ? "success" : "neutral"} dot>
                       {row.isActive ? m.status.active : m.status.inactive}
@@ -175,7 +175,7 @@ export function GroupManager({ rows, canWrite }: { rows: readonly GroupRow[]; ca
                   </span>
                 </Td>
                 {canWrite && (
-                  <Td stack="corner" data-cell="actions">
+                  <Td stack="end" className="relative z-10" data-cell="actions">
                     <div className="flex justify-end gap-1">
                       <Button
                         variant="ghost"

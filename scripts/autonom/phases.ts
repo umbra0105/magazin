@@ -44,6 +44,7 @@ export const PHASE_MODES: Readonly<Record<string, Mode>> = {
   "tema-piatra-apa": "A",
   "admin-temelie": "A",
   "admin-panou-comenzi": "A",
+  "admin-ecrane": "A",
   "8": "B",
   "9": "B",
   "10": "B",
