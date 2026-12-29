@@ -1042,8 +1042,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 ## Mini-fază `editor-pagini` (modul A, ramura `faza-editor-pagini`; decisă de utilizator la 2026-12-29)
 > Editare direct pe site, partea 1: tot ce ține de o pagină din blocuri (texte, butoane, legături, fotografii, secțiuni, elemente, aspect pe secțiune), cu ciornă, publicare și revenire. Partea 2 (`editor-magazin`: meniu, antet, subsol, logo, texte fixe de interfață) nu se construiește acum.
 
-- [~] `editor-pagini` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [ ] Componenta comună de telefon: textul ajutător al căutării în listele rămase
+- [x] `editor-pagini` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Componenta comună de telefon: textul ajutător al căutării în listele rămase
 - [ ] Nucleul: ciornă cu detectarea editărilor simultane, variante publicate (ultimele 20), renunțare, revenire, aspectul secțiunilor
 - [ ] Editorul pe pagină (calculator și telefon), butonul din magazin, legăturile spre ce se schimbă în altă parte
 - [ ] Testul de arhitectură al acoperirii, E2E pe ambele teme și pe telefon, accesibilitatea temei «Piatră și apă»
