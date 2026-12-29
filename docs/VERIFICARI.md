@@ -39,6 +39,17 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `corectie-texte` — Textele rămase în cod și un contrast
+
+**Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run dev:web` (fără migrație). Contul: proprietarul magazinului.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | «Editor pe site» → «Antet, meniu, subsol și texte» → «Toate textele»: caută «Cod invalid sau expirat», schimbă-l, «Publică». În magazin, la finalizarea comenzii, scrie un cod de voucher inventat. Rezultat: apare textul tău. | Esențial | de verificat în luna de probă |
+| 2 | Caută «Transport paletizat», schimbă-l, «Publică». Rezultat: numele nou apare la alegerea livrării pentru un produs care pleacă pe palet și pe pagina comenzii plasate. | Esențial | de verificat în luna de probă |
+| 3 | Cu tema «Piatră și apă» și politica de cookie-uri publicată, deschide magazinul într-o fereastră privată, pe telefon. Rezultat: legătura «Politica de cookie-uri» din bara de jos se citește clar. | Dacă ai timp | de verificat în luna de probă |
+| 4 | Caută «punct»: textul «puncte» de fidelitate se poate schimba, cu formele lui (1 punct, 7 puncte, 37 de puncte). | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `editor-magazin` — Meniul, antetul, subsolul, logo-ul și textele
 
 **Pornire:** oprește serverul de dezvoltare și workerul; `npm.cmd run db:backup`; în `packages\db` rulează `npm.cmd run db:deploy` (migrația nouă `20261229200000_store_content`, doar o tabelă nouă); apoi, din rădăcină, `npm.cmd run dev:web`. Contul: proprietarul magazinului.
