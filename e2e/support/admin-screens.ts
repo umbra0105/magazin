@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { expect, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 import {
+  clearE2eSetting,
   enableE2eLoyalty,
   disableE2eLoyalty,
   insertE2eInterruptedImport,
@@ -36,6 +37,7 @@ import {
   seedE2eStaleOffer,
   seedE2eSubscriber,
   setE2eFeatureFlag,
+  setE2eSetting,
   fillE2eLegalDraft,
   removeE2eLegalVersions,
   removeE2eWithdrawals,
@@ -266,6 +268,9 @@ export async function seedAdminScreens(input: {
   const { request, browser, baseURL } = input;
   for (const feature of FEATURES) await setE2eFeatureFlag(feature, true);
   await enableE2eLoyalty();
+  // Ecranele «Feed Merchant» construiesc feedul, iar serverul îl ține în memorie `feed.cacheMinutes`, pe cheia setărilor:
+  // cu un plafon propriu, feedul de aici (fără produse eligibile) nu mai e servit specurilor care rulează după.
+  await setE2eSetting("feed.maxPriceMinor", 999_000_000);
 
   const owner = await createAccount(request, baseURL, "owner");
   const client = await createAccount(request, baseURL, "");
@@ -387,5 +392,6 @@ export async function removeAdminScreens(): Promise<void> {
   await removeE2eProducts();
   await removeE2eCustomerGroups(tag);
   await disableE2eLoyalty();
+  await clearE2eSetting("feed.maxPriceMinor");
   for (const feature of FEATURES) await setE2eFeatureFlag(feature, false);
 }
