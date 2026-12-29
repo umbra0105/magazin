@@ -12,7 +12,9 @@
 
 **De urmărit:** celelalte legături în culoarea magazinului din paginile de cont au probabil același 4,47:1 pe «Piatră și apă» (nemăsurate, în `FINISAJE.md`).
 
-**De unde reiau:** `verify:full`, PR, CI, poarta, pachetul reconstruit din `main`; apoi pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3).
+**De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
+
+**Încheiat:** `verify:full` pe codul final (unitare 7188, integrare 4923 pe fiecare bază, E2E 910, 0 picate, 0 sărite), după două rulări picate din cauze preexistente (AWB DEMO dublat; atribute de probă rămase în baza de test). PR #103 îmbinat prin poartă la `3b5f3cd8`; în CI-ul PR-ului un test unitar a picat din întâmplare («111» în ora rândului de audit) și a trecut la reluare. CI verde pe `main` (un test de import a trecut la reîncercare). Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main`, versiunea 0.7.1, sumele de control se potrivesc; fără probă nouă de instalare din el.
 
 ## 2026-12-29 · Sesiunea 89 · Mini-faza `editor-magazin` (mod A, ramura `faza-editor-magazin`)
 
