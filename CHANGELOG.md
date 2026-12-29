@@ -3,6 +3,18 @@
 Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Setări» → «Actualizări» o citește de aici.
 Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găsești la secțiunea versiunii.
 
+## [0.7.0] - 2026-12-29
+
+### Editezi meniul, antetul, subsolul, logo-ul și textele magazinului
+
+- «Magazinul meu» → «Editor pe site» → «Antet, meniu, subsol și texte»: vezi magazinul în tema aleasă, apeși un text și îl schimbi, sau îl cauți în lista tuturor textelor. Orice text schimbat poate reveni la original.
+- Meniurile (intrări noi, redenumite, mutate, ascunse, șterse), logo-ul (și cel pentru fundal închis), textele antetului și ale subsolului și coloanele subsolului se schimbă din același loc.
+- Textele cu o parte variabilă (număr, preț, nume) păstrează variabila; dacă lipsește, primești un mesaj.
+- Textele cerute de lege (retragerea din contract, garanția, SAL, ANPC, consimțămintele, mențiunile de preț și de comandă) se văd, dar nu se schimbă.
+- Nimic nu se vede public până la «Publică». Poți renunța sau readuce una din ultimele 20 de variante. Un meniu schimbat între timp din ecranul «Meniuri» nu e suprascris fără să fii întrebat.
+- Emailurile rămân la «Șabloane email», culorile și fonturile la «Aspect».
+- Actualizarea adaugă o tabelă (ciorna și ce ai publicat). Textele, meniurile și paginile existente rămân neschimbate; textele pe care nu le-ai schimbat urmează versiunile viitoare.
+
 ## [0.6.0] - 2026-12-29
 
 ### Editezi direct pe pagină

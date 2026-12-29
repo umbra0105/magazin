@@ -39,6 +39,20 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `editor-magazin` — Meniul, antetul, subsolul, logo-ul și textele
+
+**Pornire:** oprește serverul de dezvoltare și workerul; `npm.cmd run db:backup`; în `packages\db` rulează `npm.cmd run db:deploy` (migrația nouă `20261229200000_store_content`, doar o tabelă nouă); apoi, din rădăcină, `npm.cmd run dev:web`. Contul: proprietarul magazinului.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | «Magazinul meu» → «Editor pe site» → «Antet, meniu, subsol și texte». La «Pagina arătată» alege «Coșul», apasă «Coșul tău este gol», schimbă textul, «Aplică». Într-o fereastră privată deschide coșul. Rezultat: acolo e tot textul vechi. «Publică», reîncarcă: apare textul nou. | Esențial | de verificat în luna de probă |
+| 2 | Fila «Meniuri»: adaugă o intrare în meniul din subsol, «Aplică meniul», «Publică». Rezultat: apare în magazin, pe ambele teme (schimbă tema în «Aspect» și revino). | Esențial | de verificat în luna de probă |
+| 3 | Fila «Antet și subsol»: pune un logo, «Publică». Rezultat: apare în antetul magazinului; scoate-l și publică din nou: revine numele magazinului. | Esențial | de verificat în luna de probă |
+| 4 | De pe telefon: schimbă un text din pagină (butonul «Unelte» deschide panoul) și publică. Rezultat: se vede în magazin; nu există derulare laterală. | Esențial | de verificat în luna de probă |
+| 5 | În «Toate textele» caută «Retrageți-vă» și deschide-l. Rezultat: se vede textul și motivul pentru care nu se poate schimba; nu există câmp de scris. | Esențial | de verificat în luna de probă |
+| 6 | Caută «Tot din», șterge `{categorie}` din text și apasă «Aplică». Rezultat: mesaj clar, textul nu se schimbă. | Dacă ai timp | de verificat în luna de probă |
+| 7 | «Variante vechi» → încarcă varianta dinainte. Rezultat: ciorna o arată, magazinul rămâne neschimbat până la «Publică». | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `editor-pagini` — Editarea direct pe pagină
 
 **Pornire:** oprește serverul de dezvoltare și workerul; `npm.cmd run db:backup`; în `packages\db` rulează `npm.cmd run db:deploy` (migrația nouă `20261229090000_page_editor`, doar o tabelă nouă); apoi, din rădăcină, `npm.cmd run dev:web`. Contul: proprietarul magazinului.
