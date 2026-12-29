@@ -185,7 +185,8 @@ export const adminInvoicingRo = {
       save: "Salvează textele",
       saved: "Salvat.",
       invalidUnits: "Fiecare rând are forma «simbol = nume», cu cel mult 40 de caractere.",
-      invalidText: "Completează denumirea (cel mult 80 de caractere).",
+      invalidText: "Denumirea e prea lungă (cel mult 80 de caractere, unitatea cel mult 40).",
+      blankHelp: "Un câmp lăsat gol revine la denumirea implicită.",
     },
     errors: {
       INVOICING_PROVIDER_UNKNOWN: "Furnizor necunoscut.",

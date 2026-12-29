@@ -378,6 +378,55 @@ describe("storno", () => {
   });
 });
 
+describe("denumirile rândurilor, schimbate din administrare", () => {
+  const rename = (h: Harness, value: string) =>
+    h.tx.setting.upsert({
+      where: { key: "invoicing.shippingLabel" },
+      create: { key: "invoicing.shippingLabel", group: "invoicing", value },
+      update: { value },
+    });
+  const titles = async (h: Harness, invoiceId: string) =>
+    (await h.tx.invoiceLine.findMany({ where: { invoiceId }, orderBy: { position: "asc" } })).map(
+      (l) => l.title,
+    );
+
+  it("factura emisă își păstrează denumirile, iar stornoul le folosește pe ale ei", async () => {
+    await withInvoicing(
+      async ({ h, spy, service }) => {
+        const { orderId } = await place(h);
+        await service.processDue();
+        const invoice = (await docs(h, orderId))[0]!;
+        const before = await titles(h, invoice.id);
+        expect(spy.requests.at(-1)?.lines.map((l) => l.name)).toContain("Curierat inițial");
+        await rename(h, "Alt nume");
+        await transitionOrder(
+          h.tx,
+          orderId,
+          { status: "cancelled" },
+          { type: "order.cancelled", message: "Anulată" },
+          NOW,
+        );
+        await service.processDue();
+        const storno = (await docs(h, orderId)).find((d) => d.kind === "storno")!;
+        expect(await titles(h, invoice.id)).toEqual(before);
+        expect(await titles(h, storno.id)).toEqual(before);
+      },
+      { "invoicing.shippingLabel": "Curierat inițial" },
+    );
+  });
+
+  it("o denumire ajunsă goală în bază nu ajunge pe factură: se folosește cea implicită", async () => {
+    await withInvoicing(
+      async ({ h, spy, service }) => {
+        await place(h);
+        await service.processDue();
+        expect(spy.requests.at(-1)?.lines.map((l) => l.name)).toContain("Transport");
+      },
+      { "invoicing.shippingLabel": "" },
+    );
+  });
+});
+
 describe("storno parțial pe produse", () => {
   async function issuedWithTwoLines(h: Harness, service: InvoiceService) {
     const a = await h.product({ price: 12_345 });
