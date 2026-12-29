@@ -64,6 +64,18 @@ describe("curierul DEMO", () => {
     ]);
   });
 
+  it("AWB-urile create în aceeași secundă nu se repetă, nici între instanțe (creare în masă)", async () => {
+    const numbers: string[] = [];
+    for (let index = 0; index < 1000; index += 1) {
+      const carrier = new DemoCarrier({ env, now: () => T0 });
+      numbers.push((await carrier.createAwb(request)).awb);
+    }
+    expect(new Set(numbers).size).toBe(numbers.length);
+    for (const awb of numbers) {
+      expect(demoAwbCreatedAt(awb)?.getTime()).toBe(T0.getTime());
+    }
+  });
+
   it("ofertele au aceleași coduri și prețuri ca furnizorul DEMO de tarife (demo:courier, demo:easybox)", async () => {
     const carrier = new DemoCarrier({ env });
     const quotes = await carrier.quote({
