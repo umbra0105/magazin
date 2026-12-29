@@ -6,7 +6,7 @@ import { editField } from "@/components/blocks/edit-mark";
 import { Buttons } from "@/components/blocks/section-parts";
 import { getMessages } from "@/messages";
 
-const home = getMessages().storefront.catalog.breadcrumbs.home;
+const crumbs = getMessages().storefront.catalog.breadcrumbs;
 
 /**
  * Deschiderea paginii: fotografie pe tot ecranul (cu una separată, verticală, pe telefon), reflexe de apă peste ea și textul
@@ -43,7 +43,7 @@ export function StoneHero({ data, context, isPageHeading, first }: BlockProps<"h
       <span aria-hidden="true" className="fx" data-fx="water" />
       <div className="th-hero-inner">
         {context.trail && isPageHeading ? (
-          <Breadcrumbs items={[{ name: home, href: "/" }]} current={context.trail} />
+          <Breadcrumbs items={[{ name: crumbs.home, href: "/" }]} current={context.trail} />
         ) : null}
         {kicker ? (
           <p className="sec-kicker" {...editField(context, "kicker")}>

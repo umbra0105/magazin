@@ -10,7 +10,9 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().reviews.form;
 
-export const metadata: Metadata = { title: m.titleEdit };
+export function generateMetadata(): Metadata {
+  return { title: m.titleEdit };
+}
 export const dynamic = "force-dynamic";
 
 /** Editarea unei recenzii proprii. O recenzie care nu e a ta «nu există» (404), la fel ca una inexistentă. */

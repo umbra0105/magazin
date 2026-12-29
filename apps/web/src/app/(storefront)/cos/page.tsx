@@ -21,10 +21,12 @@ import { UntilActive } from "@/components/until-active";
 const m = getMessages().storefront.cart;
 
 /** Coșul e pagină privată: nu se indexează (și `robots.txt` o interzice, docs/19 §1). */
-export const metadata: Metadata = {
-  title: m.title,
-  robots: { index: false, follow: false },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: m.title,
+    robots: { index: false, follow: false },
+  };
+}
 
 // Citește cookie-ul coșului: pagina e dinamică, iar cadrul (header, footer) rămâne din cache.
 export const dynamic = "force-dynamic";

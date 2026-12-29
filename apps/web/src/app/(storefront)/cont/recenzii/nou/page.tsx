@@ -10,7 +10,9 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().reviews.form;
 
-export const metadata: Metadata = { title: m.titleNew };
+export function generateMetadata(): Metadata {
+  return { title: m.titleNew };
+}
 export const dynamic = "force-dynamic";
 
 /**

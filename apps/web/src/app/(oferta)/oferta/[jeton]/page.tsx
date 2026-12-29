@@ -16,11 +16,13 @@ import { getMessages } from "@/messages";
 const m = getMessages().storefront.offer;
 
 /** Pagina e personală: nu se indexează, iar jetonul din adresă nu pleacă mai departe prin antetul Referer. */
-export const metadata: Metadata = {
-  title: m.pageTitle,
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: m.pageTitle,
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
+}
 
 export const dynamic = "force-dynamic";
 

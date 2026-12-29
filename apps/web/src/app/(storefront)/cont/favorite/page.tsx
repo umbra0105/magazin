@@ -11,7 +11,9 @@ import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().account;
 
-export const metadata: Metadata = { title: m.favorites.title };
+export function generateMetadata(): Metadata {
+  return { title: m.favorites.title };
+}
 export const dynamic = "force-dynamic";
 
 /**

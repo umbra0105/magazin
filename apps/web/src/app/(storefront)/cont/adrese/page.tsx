@@ -6,7 +6,9 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().account;
 
-export const metadata: Metadata = { title: m.addresses.title };
+export function generateMetadata(): Metadata {
+  return { title: m.addresses.title };
+}
 export const dynamic = "force-dynamic";
 
 /** Agenda de adrese a clientului: adrese salvate (separate de adresele imuabile ale comenzilor), cu una implicită pe tip. */

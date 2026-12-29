@@ -12,16 +12,18 @@ import { WITHDRAWAL_PATH } from "@/lib/withdrawal-path";
 import { getMessages } from "@/messages";
 
 const m = getMessages().storefront.withdrawal;
-const home = getMessages().storefront.catalog.breadcrumbs.home;
+const crumbs = getMessages().storefront.catalog.breadcrumbs;
 
 // fiecare afișare primește propria cheie de idempotență: pagina nu se servește din cache
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: m.title,
-  description: m.description,
-  alternates: { canonical: WITHDRAWAL_PATH },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: m.title,
+    description: m.description,
+    alternates: { canonical: WITHDRAWAL_PATH },
+  };
+}
 
 /** `/retragere`: funcția de retragere din contract, fără cont. `?comanda=` doar precompletează numărul comenzii. */
 export default async function WithdrawalPage({
@@ -41,7 +43,7 @@ export default async function WithdrawalPage({
   const policy = chrome.menus["footer-legal"].find((link) => link.href === legalPath("returns"));
   return (
     <Container className="flex flex-col gap-8 py-8 sm:py-12">
-      <Breadcrumbs items={[{ name: home, href: "/" }]} current={m.title} />
+      <Breadcrumbs items={[{ name: crumbs.home, href: "/" }]} current={m.title} />
       <div className="flex max-w-xl flex-col gap-6">
         <h1 className="heading-display text-headline text-balance">{m.title}</h1>
         <div className="flex flex-col gap-2 text-ink-secondary">

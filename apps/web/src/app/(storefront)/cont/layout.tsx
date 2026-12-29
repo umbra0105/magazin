@@ -10,10 +10,12 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().account;
 
-export const metadata: Metadata = {
-  title: { template: `%s | ${m.metaTitle}`, default: m.metaTitle },
-  robots: { index: false, follow: false },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: { template: `%s | ${m.metaTitle}`, default: m.metaTitle },
+    robots: { index: false, follow: false },
+  };
+}
 
 // sesiunea se citește la fiecare cerere
 export const dynamic = "force-dynamic";

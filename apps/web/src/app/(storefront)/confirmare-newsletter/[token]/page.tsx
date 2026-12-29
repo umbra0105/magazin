@@ -6,11 +6,13 @@ import { confirmNewsletterAction } from "../actions";
 
 const m = getMessages().newsletter.confirm;
 
-export const metadata: Metadata = {
-  title: m.title,
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: m.title,
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
+}
 export const dynamic = "force-dynamic";
 
 /**

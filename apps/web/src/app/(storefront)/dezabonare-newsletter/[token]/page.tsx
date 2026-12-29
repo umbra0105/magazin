@@ -8,11 +8,13 @@ import { unsubscribeNewsletterAction } from "../actions";
 
 const m = getMessages().newsletter;
 
-export const metadata: Metadata = {
-  title: m.unsubscribe.title,
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: m.unsubscribe.title,
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
+}
 export const dynamic = "force-dynamic";
 
 /**

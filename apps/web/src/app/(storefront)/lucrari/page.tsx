@@ -15,7 +15,7 @@ import { PORTFOLIO_PATH, portfolioTypeHref, portfolioWorkHref } from "@/lib/stor
 import { getMessages } from "@/messages";
 
 const m = getMessages().storefront.portfolio;
-const home = getMessages().storefront.catalog.breadcrumbs.home;
+const crumbs = getMessages().storefront.catalog.breadcrumbs;
 
 // funcția se verifică la fiecare cerere; datele vin din cache-ul portofoliului
 export const dynamic = "force-dynamic";
@@ -68,7 +68,7 @@ export default async function PortfolioPage({
     getPlacementPage("works"),
   ]);
   const base = loadEnv().APP_URL;
-  const trail = [{ name: home, href: "/" }];
+  const trail = [{ name: crumbs.home, href: "/" }];
   const jsonLd = (
     <JsonLdScript
       data={[

@@ -3975,10 +3975,6 @@ export const ro = {
       description: "Această secțiune va fi disponibilă într-o etapă următoare.",
     },
   },
-  /** Descrierea bogată a produsului (randare). */
-  richText: {
-    tableLabel: "Tabel derulabil",
-  },
 } as const;
 
 export type Messages = typeof ro;

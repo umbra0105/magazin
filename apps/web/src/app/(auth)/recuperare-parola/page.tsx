@@ -5,7 +5,9 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().auth.forgot;
 
-export const metadata: Metadata = { title: m.metaTitle, robots: { index: false } };
+export function generateMetadata(): Metadata {
+  return { title: m.metaTitle, robots: { index: false } };
+}
 
 export default function ForgotPasswordPage() {
   return (

@@ -11,10 +11,12 @@ import { demoPayAction } from "../actions";
 
 const m = getMessages().storefront.cardPayment.demo;
 
-export const metadata: Metadata = {
-  title: m.title,
-  robots: { index: false, follow: false },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: m.title,
+    robots: { index: false, follow: false },
+  };
+}
 
 export const dynamic = "force-dynamic";
 

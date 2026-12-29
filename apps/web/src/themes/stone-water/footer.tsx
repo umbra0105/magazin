@@ -13,7 +13,7 @@ import { getMessages } from "@/messages";
 import { ThemeLogo } from "./header";
 
 const m = getMessages().storefront.footer;
-const guarantee = getMessages().storefront.guarantee.footer;
+const guarantee = getMessages().storefront.guarantee;
 
 type Links = StorefrontChrome["menus"]["footer-info"];
 
@@ -93,7 +93,7 @@ export function StoneFooter({ chrome, year }: { chrome: StorefrontChrome; year: 
               </li>
             ))}
             <li>
-              <Link href={GUARANTEE_PATH}>{guarantee}</Link>
+              <Link href={GUARANTEE_PATH}>{guarantee.footer}</Link>
             </li>
             <li>
               <ConsentSettingsButton className="th-consent" />

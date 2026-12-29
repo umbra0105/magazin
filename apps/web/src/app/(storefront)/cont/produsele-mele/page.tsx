@@ -9,7 +9,9 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().digital.library;
 
-export const metadata: Metadata = { title: m.metaTitle };
+export function generateMetadata(): Metadata {
+  return { title: m.metaTitle };
+}
 export const dynamic = "force-dynamic";
 
 /**

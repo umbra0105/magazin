@@ -7,10 +7,12 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().storefront.order;
 
-export const metadata: Metadata = {
-  title: m.trackTitle,
-  robots: { index: false, follow: false },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: m.trackTitle,
+    robots: { index: false, follow: false },
+  };
+}
 
 export const dynamic = "force-dynamic";
 

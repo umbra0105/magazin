@@ -9,7 +9,9 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().account.vouchers;
 
-export const metadata: Metadata = { title: m.title };
+export function generateMetadata(): Metadata {
+  return { title: m.title };
+}
 export const dynamic = "force-dynamic";
 
 const TONES: Record<string, StorePillTone> = {

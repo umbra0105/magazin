@@ -11,7 +11,9 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().account;
 
-export const metadata: Metadata = { title: m.returns.title };
+export function generateMetadata(): Metadata {
+  return { title: m.returns.title };
+}
 export const dynamic = "force-dynamic";
 
 /** Inițierea unui retur: doar pentru o comandă a clientului, livrată, în fereastra de retur și cu cantități rămase. */

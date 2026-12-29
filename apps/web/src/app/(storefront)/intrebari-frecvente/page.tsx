@@ -14,7 +14,7 @@ import { FAQ_PATH } from "@/lib/storefront-urls";
 import { getMessages } from "@/messages";
 
 const m = getMessages().storefront.faq;
-const home = getMessages().storefront.catalog.breadcrumbs.home;
+const crumbs = getMessages().storefront.catalog.breadcrumbs;
 
 // flag-ul se verifică la fiecare cerere; întrebările vin din cache-ul lor
 export const dynamic = "force-dynamic";
@@ -43,7 +43,7 @@ export default async function FaqPage() {
   // cu o singură grupă fără categorie nu e nimic de grupat: întrebările stau direct sub titlul paginii
   const headed = groups.some((group) => group.name !== null);
   const base = loadEnv().APP_URL;
-  const trail = [{ name: home, href: "/" }];
+  const trail = [{ name: crumbs.home, href: "/" }];
   return (
     <Container className="flex flex-col gap-8 py-8 sm:py-12">
       <JsonLdScript

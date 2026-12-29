@@ -19,7 +19,7 @@ import { BLOG_PATH, blogCategoryHref, blogPageHref } from "@/lib/storefront-urls
 import { getMessages } from "@/messages";
 
 const m = getMessages().storefront.blog;
-const home = getMessages().storefront.catalog.breadcrumbs.home;
+const crumbs = getMessages().storefront.catalog.breadcrumbs;
 
 export const dynamic = "force-dynamic";
 
@@ -64,7 +64,7 @@ export default async function BlogCategoryPage({
   if (page > list.pageCount) notFound();
   const base = blogCategoryHref(category.slug);
   const trail = [
-    { name: home, href: "/" },
+    { name: crumbs.home, href: "/" },
     { name: m.title, href: BLOG_PATH },
   ];
   return (

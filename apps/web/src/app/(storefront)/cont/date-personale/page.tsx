@@ -14,7 +14,9 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().account;
 
-export const metadata: Metadata = { title: m.profile.title };
+export function generateMetadata(): Metadata {
+  return { title: m.profile.title };
+}
 export const dynamic = "force-dynamic";
 
 /** Datele personale: profil, parolă, preferințe de comunicare, export GDPR și ștergerea contului (anonimizare). */

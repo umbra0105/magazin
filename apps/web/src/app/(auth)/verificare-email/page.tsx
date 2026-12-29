@@ -6,11 +6,13 @@ import { getMessages } from "@/messages";
 const m = getMessages().auth.verify;
 
 // Tokenul e în fragment (citit în browser); pagina nu se indexează și nu trimite Referer.
-export const metadata: Metadata = {
-  title: m.metaTitle,
-  robots: { index: false },
-  referrer: "no-referrer",
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: m.metaTitle,
+    robots: { index: false },
+    referrer: "no-referrer",
+  };
+}
 
 export default function VerifyEmailPage() {
   return (

@@ -11,7 +11,7 @@ import { ALL_PRODUCTS_HREF } from "./store-header";
 import { WithdrawalLink } from "./withdrawal/withdrawal-link";
 
 const m = getMessages().storefront.footer;
-const guarantee = getMessages().storefront.guarantee.footer;
+const guarantee = getMessages().storefront.guarantee;
 
 export interface StoreFooterProps {
   storeName: string;
@@ -99,7 +99,7 @@ export function StoreFooter({
         ))}
         <li>
           <Link href={GUARANTEE_PATH} className={LINK}>
-            {guarantee}
+            {guarantee.footer}
           </Link>
         </li>
         <li>

@@ -9,7 +9,9 @@ import { getMessages } from "@/messages";
 
 const m = getMessages().account;
 
-export const metadata: Metadata = { title: m.nav.dashboard };
+export function generateMetadata(): Metadata {
+  return { title: m.nav.dashboard };
+}
 export const dynamic = "force-dynamic";
 
 /** Sumarul contului: ultimele comenzi, retururile deschise și acțiunile rapide. */
