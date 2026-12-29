@@ -82,6 +82,7 @@ export default async function SiteEditorPage({ params }: { params: Promise<{ id:
         }))}
         hiddenTypes={blog ? [] : ["blogPosts"]}
         options={options}
+        textValues={{ storeName: chrome.storeName, tagline: chrome.tagline }}
         canWrite={can(subject, "content.write")}
         canPickMedia={can(subject, "media.read")}
         locale={regional.locale}

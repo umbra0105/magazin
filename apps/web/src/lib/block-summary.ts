@@ -3,7 +3,15 @@
  * import din nucleu (se folosesc și în componente client) și fără listă de tipuri: se uită la numele uzuale ale câmpurilor.
  */
 
+import { CMS_TEXT_TOKENS } from "@ecom/shared/cms-texts-ro";
+
 type Data = Readonly<Record<string, unknown>>;
+
+/** Valorile semnelor «{magazin}» și «{slogan}»; fără ele, textul rămâne cum e scris. */
+export interface SummaryValues {
+  storeName: string;
+  tagline: string;
+}
 
 const ENTITIES: Readonly<Record<string, string>> = {
   "&nbsp;": " ",
@@ -27,7 +35,16 @@ const text = (value: unknown): string => (typeof value === "string" ? collapse(v
 const isRecord = (value: unknown): value is Data =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-export function blockSummary(data: Data): string {
+export function blockSummary(data: Data, values?: SummaryValues): string {
+  const summary = rawSummary(data);
+  if (!values) return summary;
+  // funcție în loc de șir: «$&» dintr-un nume de magazin rămâne text
+  return summary
+    .replaceAll(CMS_TEXT_TOKENS.store, () => values.storeName)
+    .replaceAll(CMS_TEXT_TOKENS.tagline, () => values.tagline);
+}
+
+function rawSummary(data: Data): string {
   const items = Array.isArray(data["items"]) ? data["items"] : [];
   return (
     text(data["title"]) ||

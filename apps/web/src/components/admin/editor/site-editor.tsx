@@ -26,6 +26,7 @@ import { focusFirstError, type FieldErrors } from "@/components/admin/content/fi
 import type { FieldEnvironment } from "@/components/admin/content/field-types";
 import { getMessages } from "@/messages";
 import { ElsewherePanel } from "./elsewhere-panel";
+import type { SummaryValues } from "@/lib/block-summary";
 import { HistoryDialog } from "./history-dialog";
 import {
   clickedView,
@@ -68,6 +69,8 @@ export interface SiteEditorProps {
   definitions: readonly EditorDefinition[];
   hiddenTypes: readonly BlockType[];
   options: PageEditorOptions;
+  /** Numele magazinului și sloganul, pentru rezumatele secțiunilor. */
+  textValues: SummaryValues;
   canWrite: boolean;
   canPickMedia: boolean;
   locale: string;
@@ -498,6 +501,7 @@ export function SiteEditor(props: SiteEditorProps) {
             .filter((type) => !props.hiddenTypes.includes(type))}
           canWrite={canWrite}
           busy={busy}
+          values={props.textValues}
           title={
             isHome
               ? undefined

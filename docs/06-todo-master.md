@@ -1054,7 +1054,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 > Editare direct pe site, partea 2: meniu, antet, subsol, logo și textele fixe ale magazinului, cu ciornă, publicare și revenire, pe orice temă.
 
 - [~] `editor-magazin` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [ ] Lista de secțiuni din editor: «Hero» arată numele magazinului, nu «{magazin}»
+- [x] Lista de secțiuni din editor: «Hero» arată numele magazinului, nu «{magazin}»
 - [ ] Registrul textelor editabile (valori, variabile, texte cerute de lege) și citirea lor de către magazin
 - [ ] Nucleul: ciorna magazinului (texte, meniuri, antet, subsol, logo), publicare, renunțare, revenire, permisiuni și jurnal
 - [ ] Editorul: apăsare în pagină, lista de texte cu căutare, meniurile, antetul, subsolul și logo-ul; telefon
