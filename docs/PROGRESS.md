@@ -10,7 +10,7 @@
 
 **Decizii autonome:** apăsarea pe un text se recunoaște prin semne invizibile puse doar în previzualizare; numele categoriilor se schimbă din «Categorii», emailurile din «Șabloane email», textele de consimțământ din setări din locul lor; o singură excepție scrisă la testul de arhitectură («DEMO ·» pe pagina plății simulate); `db:backup` nu s-a rulat de mine, fiindcă citește baza `ecom`.
 
-**De urmărit:** butonul «Plasează comanda» poate să nu fie de ajuns pentru OUG 34/2014 art. 8 alin. (2) («comandă cu obligație de plată»); nu l-am schimbat, de întrebat avocatul. Contrast 4,47:1 pe o legătură din tema «Piatră și apă», preexistent, în `FINISAJE.md`.
+**De urmărit:** trei mesaje de eroare de la voucherul cadou (finalizarea comenzii) vin din nucleu și nu se pot edita, iar testul textelor nu le vede (găsit după îmbinare, în `FINISAJE.md`). Butonul «Plasează comanda» poate să nu fie de ajuns pentru OUG 34/2014 art. 8 alin. (2) («comandă cu obligație de plată»); nu l-am schimbat, de întrebat avocatul. Contrast 4,47:1 pe o legătură din tema «Piatră și apă», preexistent, în `FINISAJE.md`.
 
 **De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
 
