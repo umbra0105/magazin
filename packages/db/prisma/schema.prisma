@@ -42,6 +42,7 @@ model User {
   /// Faza 16a: paginile de conținut create de utilizator.
   authoredPages          Page[]
   authoredPresets        BlockPreset[]
+  contentRevisions       ContentRevision[]
   banners                Banner[]
   blogPosts              BlogPost[]
   /// Invitațiile de cont de administrare trimise de utilizator (mini-faza utilizatori-roluri).
@@ -2796,6 +2797,24 @@ model BlockPreset {
   @@unique([type, name])
   @@index([authorId])
   @@map("block_preset")
+}
+
+/// O variantă publicată a unui conținut editabil pe site (azi: pagini). Se păstrează ultimele 20 pe conținut.
+model ContentRevision {
+  id          String   @id @default(cuid())
+  /// ordinea variantelor (crește mereu)
+  number      Int      @default(autoincrement())
+  /// felul conținutului: «page»
+  scope       String
+  entityId    String
+  snapshot    Json
+  authorId    String?
+  author      User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  publishedAt DateTime @default(now())
+
+  @@index([scope, entityId, number])
+  @@index([authorId])
+  @@map("content_revision")
 }
 
 model BlockPresetMedia {

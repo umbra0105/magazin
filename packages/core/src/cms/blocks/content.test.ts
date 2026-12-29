@@ -314,3 +314,32 @@ describe("ascunderea blocurilor și a elementelor (mini-faza `tema-piatra-apa`)"
     ).toEqual(["blocks.0.data.items.0.image.alt"]);
   });
 });
+
+describe("aspectul secțiunii, la citire", () => {
+  const block = (style: unknown) => ({
+    id: "aspect00001",
+    type: "richText",
+    data: { html: "<p>x</p>" },
+    style,
+  });
+
+  it("o variantă necunoscută se ignoră, restul rămân, iar blocul nu se pierde", () => {
+    const { blocks, skipped } = parseStoredBlocks([
+      block({ background: "tinted", spaceTop: "uriaș", culoare: "roșu" }),
+    ]);
+    expect(skipped).toEqual([]);
+    expect(blocks[0]!.style).toEqual({ background: "tinted" });
+  });
+
+  it("fără nicio variantă valabilă blocul arată ca dintotdeauna (fără `style`)", () => {
+    for (const style of [{}, null, "tinted", { background: "roz" }]) {
+      const { blocks } = parseStoredBlocks([block(style)]);
+      expect(blocks[0], JSON.stringify(style)).not.toHaveProperty("style");
+    }
+  });
+
+  it("aspectul rămâne și după ce se scot blocurile și elementele ascunse", () => {
+    const { blocks } = parseStoredBlocks([block({ align: "center" })]);
+    expect(visibleBlocks(blocks)[0]!.style).toEqual({ align: "center" });
+  });
+});

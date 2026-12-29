@@ -32,9 +32,23 @@ import {
   applyTemplateSchema,
   createPageSchema,
   draftSchema,
+  pageStamp,
   parseInput,
+  restoreSchema,
+  saveBlocksSchema,
+  stampSchema,
   syncPageMedia,
 } from "./page-support";
+import {
+  deleteRevisions,
+  hasRevisions,
+  listRevisions,
+  readRevision,
+  recordRevision,
+  unusableMedia,
+  withoutMedia,
+  type PageSnapshot,
+} from "./revisions";
 import { readEditorOptions, type PageEditorOptions } from "./editor-options";
 import { instantiateTemplate, type StoreIdentity } from "./templates/registry";
 
@@ -42,6 +56,10 @@ import { instantiateTemplate, type StoreIdentity } from "./templates/registry";
  * Paginile de conținut (Faza 16a). Citirea cere `content.read`, orice scriere cere `content.write`, verificate AICI. Ciorna
  * (titlu, adresă, SEO, blocuri) și varianta publicată sunt copii separate: doar «Publică» le copiază, doar «Retrage» le
  * golește. Fiecare scriere intră în jurnalul de audit cu identificatori, tipuri de blocuri și numere, niciodată cu conținutul.
+ *
+ * Editări simultane: `get` întoarce amprenta ciornei (`stamp`); cine scrie o dă înapoi (`baseStamp`), iar dacă între timp
+ * pagina s-a schimbat în alt loc, scrierea se refuză (`CMS_DRAFT_CONFLICT`) în loc să suprascrie pe tăcute.
+ * Fiecare publicare lasă o variantă (ultimele 20), din care ciorna se poate reface.
  */
 
 export interface CmsDeps {
@@ -80,11 +98,56 @@ export interface PageEditorData extends PageListItem {
   publishedAt: Date | null;
   /** Locul variantei publicate. */
   publishedPlacement: PagePlacement | null;
+  /** Amprenta ciornei, de dat înapoi la scriere (`baseStamp`). */
+  stamp: string;
+}
+
+export interface DraftStamp {
+  stamp: string;
+}
+
+export interface PageRevision {
+  number: number;
+  publishedAt: Date;
+  author: string | null;
+  title: string;
+  blockCount: number;
+  /** varianta pe care o văd vizitatorii acum */
+  current: boolean;
+  /** fotografii din această variantă care nu mai există */
+  missing: string[];
+}
+
+export interface RestoredRevision extends DraftStamp {
+  missing: { blockType: string; filename: string }[];
+  /** secțiuni din varianta veche care nu se mai pot citi */
+  skipped: number;
 }
 
 type PageRow = Prisma.PageGetPayload<Record<string, never>>;
 
 const notFound = () => new CmsError("CMS_PAGE_NOT_FOUND", "Pagina nu există.");
+const conflict = () =>
+  new CmsError(
+    "CMS_DRAFT_CONFLICT",
+    "Pagina a fost schimbată între timp în alt loc (altă fereastră sau altă persoană). Ce ai schimbat acum nu a fost salvat. Reîncarcă pagina ca să vezi varianta nouă.",
+  );
+
+/** Refuză o scriere pornită de la o ciornă mai veche decât cea din bază. */
+function assertFresh(row: PageRow, baseStamp: string | undefined): void {
+  if (baseStamp !== undefined && baseStamp !== pageStamp(row)) throw conflict();
+}
+
+/** Ce se păstrează dintr-o variantă publicată. */
+const publishedSnapshot = (row: PageRow): Omit<PageSnapshot, "media"> => ({
+  title: row.publishedTitle ?? row.title,
+  slug: row.publishedSlug,
+  seoTitle: row.publishedSeoTitle,
+  seoDescription: row.publishedSeoDescription,
+  noindex: row.publishedNoindex ?? false,
+  placement: row.publishedPlacement,
+  blocks: Array.isArray(row.publishedContent) ? row.publishedContent : [],
+});
 const homeProtected = (what: string) =>
   new CmsError("CMS_HOME_PROTECTED", `Pagina de start nu se poate ${what}.`);
 
@@ -153,6 +216,7 @@ export class PageService {
       skipped,
       publishedAt: row.publishedAt,
       publishedPlacement: placementOf(row.publishedPlacement),
+      stamp: pageStamp(row),
     };
   }
 
@@ -214,21 +278,25 @@ export class PageService {
     subject: PermissionSubject | null,
     id: string,
     input: unknown,
-  ): Promise<{ blocks: Block[] }> {
+  ): Promise<{ blocks: Block[] } & DraftStamp> {
     assertCan(subject, "content.write");
-    const { templateId } = parseInput(applyTemplateSchema, input);
+    const { templateId, baseStamp } = parseInput(applyTemplateSchema, input);
     const blocks = await this.templateBlocks(templateId);
-    const replaced = await inTx(this.deps.db, async (tx) => {
+    const done = await inTx(this.deps.db, async (tx) => {
       const row = await this.lock(tx, id);
-      await tx.page.update({
+      assertFresh(row, baseStamp);
+      const next = await tx.page.update({
         where: { id },
         data: { draftContent: blocks as unknown as Prisma.InputJsonValue },
       });
       await syncPageMedia(tx, id);
-      return Array.isArray(row.draftContent) ? row.draftContent.length : 0;
+      return {
+        replaced: Array.isArray(row.draftContent) ? row.draftContent.length : 0,
+        stamp: pageStamp(next),
+      };
     });
-    await this.recordTemplate(subject, id, templateId, replaced);
-    return { blocks };
+    await this.recordTemplate(subject, id, templateId, done.replaced);
+    return { blocks, stamp: done.stamp };
   }
 
   /** Pagina de start pe o instalare fără seed: se creează publicată cu compoziția pe care vizitatorul o vede deja. */
@@ -242,18 +310,25 @@ export class PageService {
     const blocks = defaultHomeBlocks();
     const content = blocks as unknown as Prisma.InputJsonValue;
     const row = await this.unique(() =>
-      this.deps.db.page.create({
-        data: {
-          key: HOME_PAGE_KEY,
-          title: cmsHomeTextsRo.pageTitle,
-          draftContent: content,
-          status: "published",
-          publishedContent: content,
-          publishedTitle: cmsHomeTextsRo.pageTitle,
-          publishedNoindex: false,
-          publishedAt: this.now(),
+      inTx(this.deps.db, async (tx) => {
+        const created = await tx.page.create({
+          data: {
+            key: HOME_PAGE_KEY,
+            title: cmsHomeTextsRo.pageTitle,
+            draftContent: content,
+            status: "published",
+            publishedContent: content,
+            publishedTitle: cmsHomeTextsRo.pageTitle,
+            publishedNoindex: false,
+            publishedAt: this.now(),
+            authorId: subject.userId,
+          },
+        });
+        await recordRevision(tx, created.id, publishedSnapshot(created), {
           authorId: subject.userId,
-        },
+          publishedAt: this.now(),
+        });
+        return created;
       }),
     );
     await this.record(subject, "cms.page.create", row.id, {
@@ -264,7 +339,11 @@ export class PageService {
   }
 
   /** Salvează ciorna. Ce văd vizitatorii nu se schimbă. */
-  async saveDraft(subject: PermissionSubject | null, id: string, input: unknown): Promise<void> {
+  async saveDraft(
+    subject: PermissionSubject | null,
+    id: string,
+    input: unknown,
+  ): Promise<DraftStamp> {
     assertCan(subject, "content.write");
     const data = parseInput(draftSchema, input);
     const blocks = normalizeBlocks(data.blocks);
@@ -294,8 +373,10 @@ export class PageService {
           ...(placement !== row.placement ? ["placement"] : []),
           ...(canonicalJson(blocks) !== canonicalJson(row.draftContent) ? ["blocks"] : []),
         ];
-        if (changed.length === 0) return null;
-        await tx.page.update({
+        // aceeași salvare trimisă din nou nu suprascrie nimic, deci nu e conflict
+        if (changed.length === 0) return { stamp: pageStamp(row), audit: null };
+        assertFresh(row, data.baseStamp);
+        const next = await tx.page.update({
           where: { id },
           data: {
             title: data.title,
@@ -308,18 +389,186 @@ export class PageService {
           },
         });
         await syncPageMedia(tx, id);
-        return { before: contentAudit(before), after: { ...contentAudit(blocks), changed } };
+        return {
+          stamp: pageStamp(next),
+          audit: { before: contentAudit(before), after: { ...contentAudit(blocks), changed } },
+        };
       }),
     );
-    if (change) await this.record(subject, "cms.page.update", id, change);
+    if (change.audit) await this.record(subject, "cms.page.update", id, change.audit);
+    return { stamp: change.stamp };
+  }
+
+  /** Salvarea din editorul de pe pagină: doar secțiunile ciornei; restul paginii nu se atinge. */
+  async saveBlocks(
+    subject: PermissionSubject | null,
+    id: string,
+    input: unknown,
+  ): Promise<DraftStamp> {
+    assertCan(subject, "content.write");
+    const data = parseInput(saveBlocksSchema, input);
+    const blocks = normalizeBlocks(data.blocks);
+    const change = await inTx(this.deps.db, async (tx) => {
+      const row = await this.lock(tx, id);
+      if (canonicalJson(blocks) === canonicalJson(row.draftContent)) {
+        return { stamp: pageStamp(row), before: null };
+      }
+      assertFresh(row, data.baseStamp);
+      await assertMediaUsable(tx, blocks);
+      const next = await tx.page.update({
+        where: { id },
+        data: { draftContent: blocks as unknown as Prisma.InputJsonValue },
+      });
+      await syncPageMedia(tx, id);
+      return {
+        stamp: pageStamp(next),
+        before: contentAudit(parseStoredBlocks(row.draftContent).blocks),
+      };
+    });
+    if (change.before) {
+      await this.record(subject, "cms.page.update", id, {
+        before: change.before,
+        after: { ...contentAudit(blocks), changed: ["blocks"] },
+      });
+    }
+    return { stamp: change.stamp };
+  }
+
+  /** Ciorna revine la varianta publicată. */
+  async discardDraft(
+    subject: PermissionSubject | null,
+    id: string,
+    input: unknown = {},
+  ): Promise<DraftStamp> {
+    assertCan(subject, "content.write");
+    const { baseStamp } = parseInput(stampSchema, input);
+    const done = await this.unique(() =>
+      inTx(this.deps.db, async (tx) => {
+        const row = await this.lock(tx, id);
+        assertFresh(row, baseStamp);
+        if (row.status !== "published") {
+          throw new CmsError(
+            "CMS_NOTHING_PUBLISHED",
+            "Pagina nu a fost publicată încă, deci nu există o variantă la care să revii.",
+          );
+        }
+        if (!hasUnpublishedChanges(row)) return { stamp: pageStamp(row), before: null };
+        const published = publishedSnapshot(row);
+        const next = await tx.page.update({
+          where: { id },
+          data: {
+            title: published.title,
+            slug: published.slug,
+            seoTitle: published.seoTitle,
+            seoDescription: published.seoDescription,
+            noindex: published.noindex,
+            placement: published.placement,
+            draftContent: published.blocks as Prisma.InputJsonValue,
+          },
+        });
+        await syncPageMedia(tx, id);
+        return {
+          stamp: pageStamp(next),
+          before: contentAudit(parseStoredBlocks(row.draftContent).blocks),
+        };
+      }),
+    );
+    if (done.before) await this.record(subject, "cms.page.discard", id, { before: done.before });
+    return { stamp: done.stamp };
+  }
+
+  /** Variantele publicate păstrate, cele mai noi întâi. */
+  async history(subject: PermissionSubject | null, id: string): Promise<PageRevision[]> {
+    assertCan(subject, "content.read");
+    const row = await this.deps.db.page.findUnique({ where: { id }, select: { status: true } });
+    if (!row) throw notFound();
+    const revisions = await listRevisions(this.deps.db, id);
+    const lost = await unusableMedia(
+      this.deps.db,
+      revisions.map((revision) => revision.snapshot.blocks),
+    );
+    return revisions.map(({ number, publishedAt, authorName, snapshot }, index) => ({
+      number,
+      publishedAt,
+      author: authorName,
+      title: snapshot.title,
+      blockCount: snapshot.blocks.length,
+      current: index === 0 && row.status === "published",
+      missing: withoutMedia(snapshot.blocks, lost).removed.map(
+        (entry) => snapshot.media[entry.mediaId] ?? entry.mediaId,
+      ),
+    }));
+  }
+
+  /**
+   * Încarcă o variantă veche în CIORNĂ (vizitatorii nu văd nimic până la «Publică»). Adresa și locul paginii rămân cele de
+   * acum. O fotografie ștearsă între timp lasă câmpul gol și e numită în răspuns.
+   */
+  async restoreRevision(
+    subject: PermissionSubject | null,
+    id: string,
+    input: unknown,
+  ): Promise<RestoredRevision> {
+    assertCan(subject, "content.write");
+    const { number, baseStamp } = parseInput(restoreSchema, input);
+    const done = await inTx(this.deps.db, async (tx) => {
+      const row = await this.lock(tx, id);
+      assertFresh(row, baseStamp);
+      const revision = await readRevision(tx, id, number);
+      if (!revision) {
+        throw new CmsError("CMS_REVISION_NOT_FOUND", "Varianta aleasă nu mai există.");
+      }
+      const { snapshot } = revision;
+      const lost = await unusableMedia(tx, snapshot.blocks);
+      const cleaned = withoutMedia(snapshot.blocks, lost);
+      const parsed = parseStoredBlocks(cleaned.blocks);
+      const blocks = normalizeBlocks(parsed.blocks);
+      const next = await tx.page.update({
+        where: { id },
+        data: {
+          title: snapshot.title,
+          seoTitle: snapshot.seoTitle,
+          seoDescription: snapshot.seoDescription,
+          noindex: snapshot.noindex,
+          draftContent: blocks as unknown as Prisma.InputJsonValue,
+        },
+      });
+      await syncPageMedia(tx, id);
+      return {
+        stamp: pageStamp(next),
+        blocks,
+        skipped: parsed.skipped.length,
+        missing: cleaned.removed.map((entry) => ({
+          blockType: entry.blockType,
+          filename: snapshot.media[entry.mediaId] ?? entry.mediaId,
+        })),
+      };
+    });
+    await this.record(subject, "cms.page.restore", id, {
+      after: { revision: number, missingMedia: done.missing.length, ...contentAudit(done.blocks) },
+    });
+    return { stamp: done.stamp, missing: done.missing, skipped: done.skipped };
   }
 
   /** Copiază ciorna (re-validată și re-sanitizată) în varianta publicată. */
-  async publish(subject: PermissionSubject | null, id: string): Promise<void> {
+  async publish(
+    subject: PermissionSubject | null,
+    id: string,
+    input: unknown = {},
+  ): Promise<DraftStamp> {
     assertCan(subject, "content.write");
-    const blocks = await this.unique(() =>
+    const { baseStamp } = parseInput(stampSchema, input);
+    const done = await this.unique(() =>
       inTx(this.deps.db, async (tx) => {
         const row = await this.lock(tx, id);
+        assertFresh(row, baseStamp);
+        // o pagină publicată înainte de istoric: varianta de acum se păstrează înainte să fie înlocuită
+        if (row.status === "published" && !(await hasRevisions(tx, id))) {
+          await recordRevision(tx, id, publishedSnapshot(row), {
+            authorId: null,
+            publishedAt: row.publishedAt ?? this.now(),
+          });
+        }
         const content = normalizeBlocks(row.draftContent);
         await assertMediaUsable(tx, content);
         if (row.key === null) {
@@ -329,7 +578,7 @@ export class PageService {
         const placement = placementOf(row.placement);
         if (placement !== null) await this.assertPlacementFree(tx, placement, id);
         const json = content as unknown as Prisma.InputJsonValue;
-        await tx.page.update({
+        const next = await tx.page.update({
           where: { id },
           data: {
             status: "published",
@@ -345,13 +594,18 @@ export class PageService {
           },
         });
         await syncPageMedia(tx, id);
-        return content;
+        await recordRevision(tx, id, publishedSnapshot(next), {
+          authorId: subject.userId,
+          publishedAt: this.now(),
+        });
+        return { content, stamp: pageStamp(next) };
       }),
     );
     await this.record(subject, "cms.page.publish", id, {
-      after: { status: "published", ...contentAudit(blocks) },
+      after: { status: "published", ...contentAudit(done.content) },
     });
     await this.refresh();
+    return { stamp: done.stamp };
   }
 
   /** Scoate pagina din vitrină: varianta publicată se golește; ciorna rămâne. */
@@ -392,6 +646,7 @@ export class PageService {
       const row = await this.lock(tx, id);
       if (row.key === HOME_PAGE_KEY) throw homeProtected("șterge");
       await tx.page.delete({ where: { id } });
+      await deleteRevisions(tx, id);
       return { status: row.status, ...contentAudit(parseStoredBlocks(row.draftContent).blocks) };
     });
     await this.record(subject, "cms.page.delete", id, { before });

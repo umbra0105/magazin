@@ -25,6 +25,8 @@ const block = z.strictObject({
   type: short(40),
   data: z.record(z.string(), z.unknown()),
   hidden: z.boolean().optional(),
+  /** variante de aspect; le validează pagina, ca la orice salvare */
+  style: z.record(z.string(), short(20)).optional(),
 });
 
 const page = z.strictObject({
