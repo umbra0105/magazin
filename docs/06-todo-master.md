@@ -1065,9 +1065,9 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 ## Mini-fază `corectie-texte` (modul A, ramura `faza-corectie-texte`; decisă de utilizator la 2026-12-29)
 > Textele din nucleu și din cod care ajung la client devin editabile ca restul, iar contrastul legăturii din bara de cookie-uri ajunge la 4,5:1. Butonul «Plasează comanda» nu se schimbă; logica de comandă nu se atinge.
 
-- [~] `corectie-texte` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [ ] Testul textelor acoperă și ce vine din `packages/*`; voucherul, formularul de contact, transportul paletizat, «puncte» și «zile»
-- [ ] Contrastul legăturii «Politica de cookie-uri» pe «Piatră și apă»
+- [x] `corectie-texte` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Testul textelor acoperă și ce vine din `packages/*`; voucherul, formularul de contact, transportul paletizat, «puncte» și «zile»
+- [~] Contrastul legăturii «Politica de cookie-uri» pe «Piatră și apă»
 - [ ] `VERIFICARI.md`, versiunea și proba de actualizare de la 0.7.0
 - [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
