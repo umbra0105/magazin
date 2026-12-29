@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "@/components/store-link";
 import { customerLoyaltyOverview, type LoyaltyHistoryRow } from "@ecom/core";
 import { getDb } from "@ecom/db";
-import { pluralRo } from "@ecom/shared";
 import { StoreCard } from "@ecom/ui";
 import { getAccountFormat } from "@/lib/account-format";
 import { requireCustomer } from "@/lib/account";
@@ -16,7 +15,7 @@ export function generateMetadata(): Metadata {
 }
 export const dynamic = "force-dynamic";
 
-const points = (count: number) => pluralRo(count, "punct", "puncte", "de puncte");
+const points = (count: number) => getMessages().storefront.checkout.loyalty.pointsCount(count);
 
 /**
  * Punctele clientului autentificat (Faza 15b): sold, valoare în lei, următorul lot care expiră, punctele în așteptare cu data și

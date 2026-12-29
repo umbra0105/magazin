@@ -64,15 +64,17 @@ describe("POST /api/contact", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
-  it("limita: 429 cu Retry-After; date greșite: 400 cu mesajele pe câmp", async () => {
+  it("limita: 429 cu Retry-After; date greșite: 400 doar cu numele câmpurilor, fără textele nucleului", async () => {
     submit.mockResolvedValue({ outcome: "limited", retryAfterSeconds: 90 });
     const limited = await send(body);
     expect(limited.status).toBe(429);
     expect(limited.headers.get("retry-after")).toBe("90");
-    submit.mockRejectedValue(new ValidationError("Date invalide.", { fields: { email: "Rău." } }));
+    submit.mockRejectedValue(
+      new ValidationError("Date invalide.", { fields: { email: "Rău.", name: "Lipsă." } }),
+    );
     const invalid = await send(body);
     expect(invalid.status).toBe(400);
-    expect(await invalid.json()).toEqual({ code: "VALIDATION", fields: { email: "Rău." } });
+    expect(await invalid.json()).toEqual({ code: "VALIDATION", fields: ["email", "name"] });
   });
 
   it("o defecțiune: 500 fără detalii, iar logul nu primește eroarea bazei (poate purta datele)", async () => {

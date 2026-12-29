@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/store-link";
 import { WithdrawalLink } from "@/components/storefront/withdrawal/withdrawal-link";
 import { notFound } from "next/navigation";
-import { formatQuantityWithUnit, pluralRo, quantityFromTicks } from "@ecom/shared";
+import { formatQuantityWithUnit, quantityFromTicks } from "@ecom/shared";
 import { AccountError, getAccountOrder, type AccountAddressView } from "@ecom/core";
 import { StoreCard, StorePill, storeButtonVariants } from "@ecom/ui";
 import { getDb } from "@ecom/db";
@@ -55,7 +55,7 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ i
   ]);
   if (!order) notFound();
   const loyalty = (await isFlagOn("loyalty")) ? order.loyalty : null;
-  const points = (count: number) => pluralRo(count, "punct", "puncte", "de puncte");
+  const points = (count: number) => getMessages().storefront.checkout.loyalty.pointsCount(count);
   const w = order.returnWindow;
   const hasEnded = !w.open && w.deliveredAt !== null;
   return (

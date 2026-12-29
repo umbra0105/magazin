@@ -1,6 +1,5 @@
 import { estimatePurchasePoints } from "@ecom/core";
 import { getDb } from "@ecom/db";
-import { pluralRo } from "@ecom/shared";
 import { getMessages } from "@/messages";
 import { readCartSettings, resolveCartOwner } from "./cart";
 
@@ -23,6 +22,6 @@ export async function getPurchasePointsNote(request: {
   );
   if (!estimate) return null;
   const text = getMessages().storefront.checkout.loyalty;
-  const points = pluralRo(estimate.points, "punct", "puncte", "de puncte");
+  const points = text.pointsCount(estimate.points);
   return estimate.audience === "guest" ? text.pdpGuest(points) : text.pdpMember(points);
 }

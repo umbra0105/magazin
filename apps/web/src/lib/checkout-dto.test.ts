@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CheckoutPreview, RateOffer } from "@ecom/core";
+import { setPublishedTexts } from "@/messages/editable/text-store";
 import { toCheckoutPreviewDto } from "./checkout-dto";
 
 const FORMAT = { currency: "RON", locale: "ro-RO" };
@@ -310,6 +311,35 @@ describe("voucherul cadou în previzualizare (Faza 15c)", () => {
       errorText: "Cod invalid sau expirat",
     });
     expect(result.totals).not.toHaveProperty("voucher");
+  });
+
+  it("cele trei mesaje de voucher vin din registru, nu din eroarea nucleului", () => {
+    const codes = ["VOUCHER_INVALID", "VOUCHER_WITH_POINTS", "VOUCHER_NOT_APPLICABLE"] as const;
+    setPublishedTexts(
+      Object.fromEntries(
+        codes.map((code) => [`storefront.checkout.errors.${code}`, `Textul meu: ${code}`]),
+      ),
+    );
+    try {
+      for (const code of codes) {
+        const result = dto({
+          voucher: {
+            offered: true,
+            applied: null,
+            error: { code, message: "Mesajul nucleului" },
+          },
+        });
+        expect(result.voucher?.errorText).toBe(`Textul meu: ${code}`);
+        expect(JSON.stringify(result)).not.toContain("Mesajul nucleului");
+      }
+    } finally {
+      setPublishedTexts({});
+    }
+  });
+
+  it("previzualizarea blocată trimite doar codul, nu textul din nucleu", () => {
+    const result = dto({ blocked: { code: "CART_EMPTY", message: "Mesajul nucleului" } });
+    expect(result.blocked).toEqual({ code: "CART_EMPTY" });
   });
 
   it("metoda «voucher» are numele și explicația ei", () => {

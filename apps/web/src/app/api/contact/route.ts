@@ -49,7 +49,8 @@ export async function POST(request: Request): Promise<Response> {
   } catch (error) {
     if (error instanceof ValidationError) {
       const { fields } = (error.details ?? {}) as { fields?: Record<string, string> };
-      return reply(400, { code: "VALIDATION", ...(fields && { fields }) });
+      // doar numele câmpurilor: textele lor din nucleu nu pleacă, formularul le ia din registru
+      return reply(400, { code: "VALIDATION", ...(fields && { fields: Object.keys(fields) }) });
     }
     // eroarea bazei de date poate purta rândul întreg în mesaj: în log intră doar felul ei
     const { name, code } = error as { name?: unknown; code?: unknown };

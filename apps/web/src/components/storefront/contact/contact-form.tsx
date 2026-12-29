@@ -4,6 +4,7 @@ import Link from "@/components/store-link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { StoreButton } from "@ecom/ui";
 import { FIELD, Field, TEXTAREA } from "@/components/storefront/checkout/fields";
+import { CONTACT_MAX, contactFieldErrors } from "@/lib/contact-errors";
 import { getStoreMessages } from "@/messages/store";
 
 const m = getStoreMessages().storefront.contact;
@@ -74,8 +75,9 @@ export function ContactForm({
       if (response.ok) return setState("sent");
       if (response.status === 429) return setState("limited");
       if (response.status === 400) {
-        const body = (await response.json()) as { fields?: Errors };
-        if (body.fields && ORDER.some((name) => body.fields?.[name])) return fail(body.fields);
+        const body = (await response.json()) as { fields?: string[] };
+        const wrong = contactFieldErrors(body.fields ?? [], values);
+        if (ORDER.some((name) => wrong[name])) return fail(wrong);
       }
       setState("failed");
     } catch {
@@ -127,10 +129,10 @@ export function ContactForm({
       data-contact-form
     >
       <div className="grid gap-5 sm:grid-cols-2">
-        {input("name", m.name, 120, { autoComplete: "name" })}
-        {input("email", m.email, 254, { autoComplete: "email", inputMode: "email" })}
-        {input("phone", m.phone, 40, { autoComplete: "tel", inputMode: "tel" })}
-        {input("subject", m.subject, 200)}
+        {input("name", m.name, CONTACT_MAX.name, { autoComplete: "name" })}
+        {input("email", m.email, CONTACT_MAX.email, { autoComplete: "email", inputMode: "email" })}
+        {input("phone", m.phone, CONTACT_MAX.phone, { autoComplete: "tel", inputMode: "tel" })}
+        {input("subject", m.subject, CONTACT_MAX.subject)}
       </div>
       <Field id={id("message")} label={m.message} error={errors.message}>
         {(props) => (
@@ -138,7 +140,7 @@ export function ContactForm({
             {...props}
             name="message"
             rows={6}
-            maxLength={5000}
+            maxLength={CONTACT_MAX.message}
             defaultValue={initialMessage}
             className={TEXTAREA}
           />
