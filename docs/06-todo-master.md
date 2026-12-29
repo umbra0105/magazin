@@ -1039,6 +1039,17 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Teste pe toate ecranele, `docs/17`, capturi înainte și după, `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare de la 0.4.0
 - [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #100, îmbinat la `fb385924`, CI verde pe `main`)_
 
+## Mini-fază `editor-pagini` (modul A, ramura `faza-editor-pagini`; decisă de utilizator la 2026-12-29)
+> Editare direct pe site, partea 1: tot ce ține de o pagină din blocuri (texte, butoane, legături, fotografii, secțiuni, elemente, aspect pe secțiune), cu ciornă, publicare și revenire. Partea 2 (`editor-magazin`: meniu, antet, subsol, logo, texte fixe de interfață) nu se construiește acum.
+
+- [~] `editor-pagini` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [ ] Componenta comună de telefon: textul ajutător al căutării în listele rămase
+- [ ] Nucleul: ciornă cu detectarea editărilor simultane, variante publicate (ultimele 20), renunțare, revenire, aspectul secțiunilor
+- [ ] Editorul pe pagină (calculator și telefon), butonul din magazin, legăturile spre ce se schimbă în altă parte
+- [ ] Testul de arhitectură al acoperirii, E2E pe ambele teme și pe telefon, accesibilitatea temei «Piatră și apă»
+- [ ] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare
+- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+
 ## Între Faza 21 și VPS
 
 - [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.
