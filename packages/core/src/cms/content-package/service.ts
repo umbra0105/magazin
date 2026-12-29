@@ -114,6 +114,7 @@ function pageBlocks(
     type: block.type,
     data: resolveData(block.data, media, workType),
     ...(block.hidden && { hidden: true }),
+    ...(block.style && { style: block.style }),
   }));
 }
 

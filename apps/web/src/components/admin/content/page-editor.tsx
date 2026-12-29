@@ -61,6 +61,8 @@ export interface EditorPage {
   publishedPath: string | null;
   blocks: EditorBlock[];
   skippedCount: number;
+  /** Amprenta ciornei deschise, dată înapoi la fiecare scriere. */
+  stamp: string;
 }
 
 export interface PageEditorProps {
@@ -106,6 +108,8 @@ function Editor(props: PageEditorProps) {
     blocks: page.blocks,
   };
   const [draft, setDraft] = useState<Draft>(initial);
+  // nu se ia din props la reîmprospătare: ar trece peste o schimbare făcută în alt loc, fără să o fi văzut
+  const stamp = useRef(page.stamp);
   const [saved, setSaved] = useState(() => JSON.stringify(initial));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [problem, setProblem] = useState<string | null>(null);
@@ -241,8 +245,9 @@ function Editor(props: PageEditorProps) {
     setStatus("");
     startTransition(async () => {
       try {
-        const result = await action({ id: page.id, ...sent });
+        const result = await action({ id: page.id, ...sent, baseStamp: stamp.current });
         if (!result.ok) return fail(result);
+        stamp.current = result.stamp;
         setErrors({});
         setSaved(JSON.stringify(sent));
         setStatus(done);
@@ -260,8 +265,13 @@ function Editor(props: PageEditorProps) {
     setStatus("");
     startTransition(async () => {
       try {
-        const result = await applyContentTemplate({ id: page.id, templateId: template.id });
+        const result = await applyContentTemplate({
+          id: page.id,
+          templateId: template.id,
+          baseStamp: stamp.current,
+        });
         if (!result.ok) return fail(result);
+        stamp.current = result.stamp;
         const blocks = result.blocks as unknown as EditorBlock[];
         setErrors({});
         setDraft((current) => ({ ...current, blocks }));

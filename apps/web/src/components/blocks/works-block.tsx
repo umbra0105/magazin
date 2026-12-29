@@ -6,6 +6,7 @@ import { getStoreMessages } from "@/messages/store";
 import type { BlockProps } from "./block-context";
 import { blockText } from "./block-text";
 import { Carousel } from "./carousel";
+import { marked } from "./edit-mark";
 import { Section, SectionHead, SafeLink } from "./section-parts";
 import { WorkCard, type ShownWork } from "./work-card";
 
@@ -30,7 +31,7 @@ export async function WorksBlock({ data, context }: BlockProps<"portfolioWorks">
   const more = blockText(data.linkLabel, context);
 
   return (
-    <Section name="works" layout={data.layout}>
+    <Section name="works" layout={data.layout} tone={context.look?.background}>
       <SectionHead kicker={data.kicker} title={data.title} text={data.text} context={context} />
       {data.layout === "carousel" ? (
         <Carousel previousLabel={m.previous} nextLabel={m.next}>
@@ -42,7 +43,7 @@ export async function WorksBlock({ data, context }: BlockProps<"portfolioWorks">
       {more && data.linkHref ? (
         <p className="sec-after">
           <SafeLink href={data.linkHref} className="sec-more">
-            {more}
+            {marked(context, "linkLabel linkHref", more)}
           </SafeLink>
         </p>
       ) : null}

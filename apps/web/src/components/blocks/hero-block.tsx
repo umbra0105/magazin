@@ -5,6 +5,7 @@ import { productHref } from "@/lib/storefront-urls";
 import { ContentLink } from "@/components/storefront/menu-link";
 import type { BlockProps } from "./block-context";
 import { blockButton, blockText } from "./block-text";
+import { editField, marked } from "./edit-mark";
 
 /** Din câte produse recomandate se alege cel din hero. */
 const HERO_CANDIDATES = 8;
@@ -58,7 +59,7 @@ export async function HeroBlock({ data, context, isPageHeading }: BlockProps<"he
   const mobile = data.mobileImage ? context.images[data.mobileImage.mediaId] : undefined;
   const aside =
     image && data.image ? (
-      <span className={TABLE}>
+      <span className={TABLE} {...editField(context, "image", "mobileImage")}>
         <picture>
           {mobile ? (
             <source media="(max-width: 39.99rem)" srcSet={mobile.srcSet ?? mobile.src} />
@@ -81,9 +82,9 @@ export async function HeroBlock({ data, context, isPageHeading }: BlockProps<"he
   return (
     <HeroSplit
       titleAs={isPageHeading ? "h1" : "h2"}
-      title={blockText(data.title, context) ?? context.chrome.storeName}
-      kicker={blockText(data.kicker ?? "", context)}
-      lede={blockText(data.text, context)}
+      title={marked(context, "title", blockText(data.title, context) ?? context.chrome.storeName)}
+      kicker={marked(context, "kicker", blockText(data.kicker ?? "", context))}
+      lede={marked(context, "text", blockText(data.text, context))}
       actions={
         button || second ? (
           <>
@@ -92,7 +93,7 @@ export async function HeroBlock({ data, context, isPageHeading }: BlockProps<"he
                 link={button.link}
                 className={storeButtonVariants({ variant: "primary", size: "lg" })}
               >
-                {button.label}
+                {marked(context, "buttonLabel buttonHref", button.label)}
               </ContentLink>
             ) : null}
             {second ? (
@@ -100,7 +101,7 @@ export async function HeroBlock({ data, context, isPageHeading }: BlockProps<"he
                 link={second.link}
                 className={storeButtonVariants({ variant: "secondary", size: "lg" })}
               >
-                {second.label}
+                {marked(context, "secondButtonLabel secondButtonHref", second.label)}
               </ContentLink>
             ) : null}
           </>

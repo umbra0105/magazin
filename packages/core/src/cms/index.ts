@@ -25,6 +25,13 @@ export {
   type BlockType,
   type ProductSource,
 } from "./blocks/definitions";
+export {
+  APPEARANCE_KEYS,
+  APPEARANCE_OPTIONS,
+  BLOCK_APPEARANCE,
+  type AppearanceKey,
+  type BlockStyle,
+} from "./blocks/appearance";
 export type { FieldCondition, FieldSpec, MediaFieldValue } from "./blocks/fields";
 export {
   applyTextTokens,
@@ -38,9 +45,12 @@ export { defaultHomeBlocks, DEFAULT_MENU_ITEMS } from "./defaults";
 export {
   PageService,
   type CmsDeps,
+  type DraftStamp,
   type PageDeps,
   type PageEditorData,
   type PageListItem,
+  type PageRevision,
+  type RestoredRevision,
 } from "./page-service";
 export { PAGE_TEMPLATES, type PageTemplate, type StoreIdentity } from "./templates/registry";
 export { PresetService, type PresetListItem } from "./preset-service";

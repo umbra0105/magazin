@@ -6,6 +6,7 @@ import { BLOG_PATH } from "@/lib/storefront-urls";
 import { getMessages } from "@/messages";
 import type { BlockProps } from "./block-context";
 import { blockText } from "./block-text";
+import { marked } from "./edit-mark";
 
 const m = getMessages().storefront.blog;
 
@@ -26,8 +27,8 @@ export async function BlogPostsBlock({ data, context }: BlockProps<"blogPosts">)
   return (
     <section className="flex flex-col gap-8">
       <SectionHeading
-        title={blockText(data.title, context) ?? ""}
-        {...(lede ? { lede } : {})}
+        title={marked(context, "title", blockText(data.title, context) ?? "")}
+        {...(lede ? { lede: marked(context, "text", lede) } : {})}
         action={
           <Link href={BLOG_PATH} className={storeButtonVariants({ variant: "secondary" })}>
             {m.allPosts}

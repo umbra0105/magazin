@@ -25,6 +25,7 @@ export function StorefrontShell({
   minimal = false,
   backToCart = true,
   consent = true,
+  effects = true,
 }: {
   chrome: StorefrontChrome;
   year: number;
@@ -35,6 +36,8 @@ export function StorefrontShell({
   backToCart?: boolean;
   /** `false` în previzualizarea ciornei: bannerul de cookie-uri (și ce încarcă el) nu se pune. */
   consent?: boolean;
+  /** `false` în editor: mișcările temei (apariția la derulare) ar ascunde ce tocmai se editează. */
+  effects?: boolean;
 }) {
   const frame = THEME_FRAMES[chrome.theme];
   return (
@@ -97,7 +100,7 @@ export function StorefrontShell({
           newsletter={chrome.newsletter ? <NewsletterForm /> : null}
         />
       )}
-      {!minimal && frame ? frame.extras() : null}
+      {effects && !minimal && frame ? frame.extras() : null}
       {consent ? (
         <>
           <ConsentBanner policyHref={chrome.cookiePolicyHref} />

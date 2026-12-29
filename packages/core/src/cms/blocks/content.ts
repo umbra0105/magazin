@@ -4,6 +4,7 @@ import { sanitizeDescription } from "../../catalog/rich-text/description";
 import { MAX_BLOCKS_PER_PAGE, MAX_CONTENT_CHARS } from "../constants";
 import { cmsValidationError, type CmsIssue } from "../errors";
 import { LINK_MESSAGE } from "../links";
+import { readBlockStyle } from "./appearance";
 import { BLOCK_DEFINITIONS, isBlockType, type Block } from "./definitions";
 import type { FieldSpec, MediaFieldValue } from "./fields";
 import { hasForbiddenLink, unwrapForbiddenLinks } from "./rich-links";
@@ -48,10 +49,15 @@ function parseBlock(input: unknown, index: number, strict: boolean): Parsed {
       })),
     };
   }
+  const appearance = readBlockStyle(type, input["style"]);
+  if (strict && appearance.rejected.length > 0) {
+    return fail(`${at}.style`, "Aspectul ales nu există pentru această secțiune.");
+  }
   const block = {
     id,
     type,
     data: result.data,
+    ...(appearance.style && { style: appearance.style }),
     ...(input["hidden"] === true && { hidden: true as const }),
   } as Block;
   if (block.type === "richText") {

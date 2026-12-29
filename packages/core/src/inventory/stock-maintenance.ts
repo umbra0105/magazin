@@ -258,7 +258,7 @@ export class StockMaintenance {
     };
     // lock-ul advisory «de tranzacție» ține cât ține tranzacția: pe clientul rădăcină deschidem una; pe o tranzacție
     // deschisă de apelant (teste) lock-ul e al ei
-    return isRootClient(this.db) ? this.db.$transaction(work, TRANSACTION) : work(this.db);
+    return isRootClient(this.db) ? this.db.$transaction(work, { ...TRANSACTION }) : work(this.db);
   }
 
   private async lastAlertState(

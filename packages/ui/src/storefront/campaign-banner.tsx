@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 export interface CampaignBannerProps {
-  title: string;
-  text?: string | undefined;
+  title: ReactNode;
+  text?: ReactNode;
   /** Imaginea (deja o `<img>` cu dimensiuni explicite); lipsă = doar textul. */
   media?: ReactNode;
   /** Legătura-buton a campaniei. */

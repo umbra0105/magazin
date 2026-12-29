@@ -13,6 +13,8 @@ import { withPermission } from "@/lib/session";
 
 const id = z.string().min(1).max(40);
 const withId = z.looseObject({ id });
+/** Scrierile ciornei spun de la ce variantă au plecat: altă fereastră sau editorul de pe pagină nu se suprascriu pe tăcute. */
+const withStamp = z.looseObject({ id, baseStamp: z.string().min(1).max(80) });
 const META = { entity: "page" } as const;
 
 export const createContentPage = withPermission(
@@ -45,9 +47,9 @@ export const saveContentDraft = withPermission(
   "content.write",
   async (input: unknown, subject) => {
     try {
-      const { id: pageId, ...draft } = withId.parse(input);
-      await getPageService().saveDraft(subject, pageId, draft);
-      return { ok: true as const };
+      const { id: pageId, ...draft } = withStamp.parse(input);
+      const { stamp } = await getPageService().saveDraft(subject, pageId, draft);
+      return { ok: true as const, stamp };
     } catch (error) {
       return failure(error);
     }
@@ -60,11 +62,11 @@ export const publishContentPage = withPermission(
   "content.write",
   async (input: unknown, subject) => {
     try {
-      const { id: pageId, ...draft } = withId.parse(input);
+      const { id: pageId, ...draft } = withStamp.parse(input);
       const service = getPageService();
-      await service.saveDraft(subject, pageId, draft);
-      await service.publish(subject, pageId);
-      return { ok: true as const };
+      const saved = await service.saveDraft(subject, pageId, draft);
+      const { stamp } = await service.publish(subject, pageId, { baseStamp: saved.stamp });
+      return { ok: true as const, stamp };
     } catch (error) {
       return failure(error);
     }
@@ -77,9 +79,9 @@ export const applyContentTemplate = withPermission(
   "content.write",
   async (input: unknown, subject) => {
     try {
-      const { id: pageId, ...choice } = withId.parse(input);
-      const { blocks } = await getPageService().applyTemplate(subject, pageId, choice);
-      return { ok: true as const, blocks };
+      const { id: pageId, ...choice } = withStamp.parse(input);
+      const { blocks, stamp } = await getPageService().applyTemplate(subject, pageId, choice);
+      return { ok: true as const, blocks, stamp };
     } catch (error) {
       return failure(error);
     }

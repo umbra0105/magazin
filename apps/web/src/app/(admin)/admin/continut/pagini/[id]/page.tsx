@@ -74,6 +74,7 @@ export default async function ContentEditorPage({ params }: { params: Promise<{ 
           publishedPath,
           blocks: page.blocks as unknown as EditorBlock[],
           skippedCount: page.skipped.length,
+          stamp: page.stamp,
         }}
       />
     </>

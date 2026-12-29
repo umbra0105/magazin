@@ -39,6 +39,19 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `editor-pagini` — Editarea direct pe pagină
+
+**Pornire:** oprește serverul de dezvoltare și workerul; `npm.cmd run db:backup`; în `packages\db` rulează `npm.cmd run db:deploy` (migrația nouă `20261229090000_page_editor`, doar o tabelă nouă); apoi, din rădăcină, `npm.cmd run dev:web`. Contul: proprietarul magazinului.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | «Magazinul meu» → «Editor pe site» → «Pagina de start». Apasă titlul mare, schimbă-l, «Aplică». Într-o fereastră privată deschide magazinul. Rezultat: acolo e tot titlul vechi. Apasă «Publică» și reîncarcă fereastra privată: apare titlul nou. | Esențial | de verificat în luna de probă |
+| 2 | Adaugă o secțiune «Text cu imagine», pune o fotografie, «Publică»; apoi schimb-o și «Publică» din nou. «Variante vechi» → încarcă varianta dinainte. Rezultat: pagina în lucru arată fotografia veche, magazinul pe cea nouă, până apeși «Publică». | Esențial | de verificat în luna de probă |
+| 3 | De pe telefon (sau o fereastră îngustă), în editor: schimbă un text, mută și ascunde o secțiune, «Publică». Rezultat: se vede în magazin așa; nu există derulare laterală. | Esențial | de verificat în luna de probă |
+| 4 | «Editor pe site» → «Deschide magazinul în mod editare», mergi pe o pagină de conținut și apasă «Editează pagina». Rezultat: ajungi la editorul acelei pagini. «Ieși» scoate butonul; într-o fereastră privată nu apare niciodată. | Esențial | de verificat în luna de probă |
+| 5 | În editor apasă subsolul, apoi un produs de pe pagina de start. Rezultat: panoul spune de unde se schimbă, cu legătură; elementele legale din subsol nu au buton de ștergere. | Dacă ai timp | de verificat în luna de probă |
+| 6 | Deschide aceeași pagină în două ferestre, schimbă în prima, apoi în a doua. Rezultat: a doua spune că pagina a fost schimbată între timp și cere reîncărcarea; prima rămâne. | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `admin-ecrane` — Designul nou al adminului, partea 3 (restul ecranelor)
 
 **Pornire:** oprește serverul de dezvoltare; `npm.cmd run db:backup`; în `packages\db` rulează `npm.cmd run db:deploy` (faza asta nu aduce nicio migrare); apoi `npm.cmd run dev:web`. Contul: proprietarul magazinului. Pașii 1–4 se fac pe telefon.
@@ -91,7 +104,7 @@ sesiunea fazei din `docs/PROGRESS.md`).
 
 ## Mini-faza `lucrari` — Portofoliul «Lucrări»
 
-**Pornire:** oprește serverul de dezvoltare și workerul, apoi `npm.cmd run db:migrate` (migrația nouă `20261227090000_portfolio`, doar tabele noi), apoi `npm.cmd run dev:web` și, într-o a doua fereastră, `npm.cmd run worker`. Contul: proprietarul magazinului.
+**Pornire:** oprește serverul de dezvoltare și workerul, apoi `npm.cmd run db:backup`, în `packages\db` rulează `npm.cmd run db:deploy` (migrația nouă `20261227090000_portfolio`, doar tabele noi), apoi `npm.cmd run dev:web` și, într-o a doua fereastră, `npm.cmd run worker`. Contul: proprietarul magazinului.
 
 | Nr. | Pas | Importanță | Stare |
 | --- | --- | --- | --- |

@@ -17,6 +17,7 @@ import type { BenefitIcon } from "@ecom/core";
 import { TrustBar } from "@ecom/ui";
 import type { BlockProps } from "./block-context";
 import { blockText } from "./block-text";
+import { itemAt, marked } from "./edit-mark";
 
 /** Pictogramele din lista fixă a blocului. */
 export const BENEFIT_ICON_COMPONENTS: Readonly<Record<BenefitIcon, LucideIcon>> = {
@@ -38,11 +39,12 @@ export function BenefitsBlock({ data, context }: BlockProps<"benefitsBar">) {
   return (
     <TrustBar
       label={blockText(data.label, context) ?? context.chrome.storeName}
-      items={data.items.map((item) => {
+      items={data.items.map((item, index) => {
         const Icon = BENEFIT_ICON_COMPONENTS[item.icon];
+        const at = `items.${itemAt(context, item, index)}`;
         return {
-          title: blockText(item.title, context) ?? "",
-          text: blockText(item.text, context),
+          title: marked(context, `${at}.title`, blockText(item.title, context) ?? ""),
+          text: marked(context, `${at}.text`, blockText(item.text, context)),
           icon: <Icon aria-hidden="true" className="size-7" />,
         };
       })}

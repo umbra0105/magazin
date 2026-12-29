@@ -60,6 +60,8 @@ const SCREENS: readonly Screen[] = [
   ["/admin/marketing/feed-merchant", "marketing.read", "merchantFeed"],
   ["/admin/marketing/analytics", "marketing.read", "analytics"],
   ["/admin/marketing/audit-seo", "marketing.read", null],
+  // «Editor pe site» (mini-faza editor-pagini): ecran nou, cu dreptul de citire a conținutului
+  ["/admin/editor", "content.read", null],
   ["/admin/continut/pagini", "content.read", null],
   ["/admin/continut/meniuri", "content.read", null],
   ["/admin/continut/blocuri", "content.read", null],
@@ -229,6 +231,7 @@ describe("cele 9 intrări ale meniului", () => {
       "seoAudit",
     ]);
     expect(groups["content"]).toEqual([
+      "siteEditor",
       "appearance",
       "contentPackage",
       "contentPages",

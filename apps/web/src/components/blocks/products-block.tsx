@@ -5,6 +5,7 @@ import { ContentLink } from "@/components/storefront/menu-link";
 import { BlockImage, hasImage } from "./block-image";
 import type { BlockContext, BlockProps } from "./block-context";
 import { blockButton, blockText } from "./block-text";
+import { editField, marked } from "./edit-mark";
 
 async function productsOf(data: BlockProps<"products">["data"], format: BlockContext["format"]) {
   if (data.source === "manual") {
@@ -39,7 +40,11 @@ export async function ProductsBlock({ data, context }: BlockProps<"products">) {
       data-block={context.theme && context.theme !== "default" ? "products" : undefined}
     >
       {hasImage(data.image, context) ? (
-        <div className="overflow-hidden rounded-card bg-media" data-block-media>
+        <div
+          className="overflow-hidden rounded-card bg-media"
+          data-block-media
+          {...editField(context, "image")}
+        >
           <BlockImage
             media={data.image}
             context={context}
@@ -49,12 +54,12 @@ export async function ProductsBlock({ data, context }: BlockProps<"products">) {
         </div>
       ) : null}
       <SectionHeading
-        title={title}
-        {...(lede ? { lede } : {})}
+        title={marked(context, "title", title)}
+        {...(lede ? { lede: marked(context, "text", lede) } : {})}
         action={
           more ? (
             <ContentLink link={more.link} className={storeButtonVariants({ variant: "secondary" })}>
-              {more.label}
+              {marked(context, "linkLabel linkHref", more.label)}
             </ContentLink>
           ) : undefined
         }

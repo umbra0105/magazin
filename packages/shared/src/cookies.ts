@@ -5,11 +5,13 @@
 export type CookieCategory = "necessary" | "analytics" | "marketing";
 
 export type CookiePurpose =
-  "cart" | "orderAccess" | "consent" | "session" | "analytics" | "installer";
+  "cart" | "orderAccess" | "consent" | "session" | "analytics" | "installer" | "editing";
 
-/** Cât trăiește: fix (în secunde) sau după o setare a magazinului (în zile). */
+/** Cât trăiește: fix (în secunde), după o setare a magazinului (în zile) sau până la închiderea browserului. */
 export type CookieDuration =
-  { seconds: number } | { daysFromSetting: "cart.guestCartDays" | "auth.customerSessionDays" };
+  | { seconds: number }
+  | { daysFromSetting: "cart.guestCartDays" | "auth.customerSessionDays" }
+  | { session: true };
 
 export interface CookieEntry {
   name: string;
@@ -25,6 +27,8 @@ export interface CookieEntry {
 
 export const CART_COOKIE_NAME = "ecom_cart";
 export const ORDER_ACCESS_COOKIE_NAME = "ecom_order";
+/** Modul de editare din magazin: cookie-ul pus de `draftMode()` din Next, doar pentru personalul cu drept de conținut. */
+export const EDITING_COOKIE_NAME = "__prerender_bypass";
 export const CONSENT_COOKIE_NAME = "ecom_consent";
 export const SESSION_COOKIE_NAME = "better-auth.session_token";
 
@@ -77,6 +81,14 @@ export const COOKIE_REGISTRY: readonly CookieEntry[] = [
     category: "necessary",
     purpose: "session",
     duration: { daysFromSetting: "auth.customerSessionDays" },
+    httpOnly: true,
+    provider: "own",
+  },
+  {
+    name: EDITING_COOKIE_NAME,
+    category: "necessary",
+    purpose: "editing",
+    duration: { session: true },
     httpOnly: true,
     provider: "own",
   },

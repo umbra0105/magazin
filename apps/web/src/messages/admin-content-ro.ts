@@ -590,6 +590,7 @@ export const adminContentRo = {
     imageMissing: "Imaginea e aleasă (previzualizarea nu e disponibilă încă).",
     noMediaRight: "Nu ai drept de acces la biblioteca media.",
     addItem: "Adaugă",
+    copyItem: (n: number) => `Copiază elementul ${n}`,
     removeItem: (n: number) => `Șterge elementul ${n}`,
     itemTitle: (n: number) => `Elementul ${n}`,
     chooseCollection: "Alege colecția",

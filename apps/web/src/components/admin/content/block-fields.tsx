@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import type { ComponentType } from "react";
 import type { FieldSpec } from "@ecom/core";
 import { Button } from "@ecom/ui";
@@ -126,6 +126,21 @@ function ItemsField(props: FieldControlProps & { texts: BlockTexts }) {
                 onClick={() => move(index, 1)}
               >
                 <ArrowDown aria-hidden="true" className="size-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={m.fields.copyItem(index + 1)}
+                title={m.fields.copyItem(index + 1)}
+                disabled={items.length >= spec.max}
+                onClick={() =>
+                  onChange(
+                    items.flatMap((one, i) => (i === index ? [one, structuredClone(one)] : [one])),
+                  )
+                }
+              >
+                <Copy aria-hidden="true" className="size-4" />
               </Button>
               <Button
                 type="button"

@@ -4,6 +4,7 @@ import { SlidersHorizontal } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { Button, useIsPhone } from "@ecom/ui";
 import { getMessages } from "@/messages";
+import { withSearchPlaceholder } from "./search-placeholder";
 
 const m = getMessages().admin.phone;
 
@@ -45,7 +46,7 @@ export function FilterBar({
       key="search"
       className="flex min-w-0 flex-1 flex-col gap-1.5 md:min-w-56 max-md:[&_label]:sr-only"
     >
-      {search}
+      {phone ? withSearchPlaceholder(search) : search}
     </div>
   ) : null;
   const actions = (

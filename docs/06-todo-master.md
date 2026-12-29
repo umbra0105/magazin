@@ -1037,7 +1037,18 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Listele din Produse, Clienți, Comenzi, Bani, Promovare, Magazinul meu, Rapoarte și Setări pe telefon
 - [x] Secțiunile de formular închise pe telefon; zonele din «Roluri»; «Încărcare conținut» la «Magazinul meu»
 - [x] Teste pe toate ecranele, `docs/17`, capturi înainte și după, `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare de la 0.4.0
-- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main` _(PR #100, îmbinat la `fb385924`, CI verde pe `main`)_
+
+## Mini-fază `editor-pagini` (modul A, ramura `faza-editor-pagini`; decisă de utilizator la 2026-12-29)
+> Editare direct pe site, partea 1: tot ce ține de o pagină din blocuri (texte, butoane, legături, fotografii, secțiuni, elemente, aspect pe secțiune), cu ciornă, publicare și revenire. Partea 2 (`editor-magazin`: meniu, antet, subsol, logo, texte fixe de interfață) nu se construiește acum.
+
+- [x] `editor-pagini` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Componenta comună de telefon: textul ajutător al căutării în listele rămase
+- [x] Nucleul: ciornă cu detectarea editărilor simultane, variante publicate (ultimele 20), renunțare, revenire, aspectul secțiunilor
+- [x] Editorul pe pagină (calculator și telefon), butonul din magazin, legăturile spre ce se schimbă în altă parte
+- [x] Testul de arhitectură al acoperirii, E2E pe ambele teme și pe telefon, accesibilitatea temei «Piatră și apă»
+- [~] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare
+- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 

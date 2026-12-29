@@ -34,6 +34,8 @@ CUM ARATĂ
 - Două teme de aspect, alese din Magazinul meu > Aspect și temă: cea de bază și «Piatră și apă» (pentru firme care vând servicii
   și au un magazin alături). Schimbarea temei nu modifică și nu șterge conținutul.
 - Paginile, inclusiv prima pagină, se construiesc din blocuri reutilizabile, pornind de la șabloane.
+- Editezi direct pe pagină: apeși un text sau o fotografie și o schimbi, adaugi și muți secțiuni, publici când ești gata și
+  poți reveni la o variantă publicată mai veche.
 - Se potrivește pe telefon și pe calculator. Pe telefon, listele din administrare au rânduri scurte, iar modificările se
   fac dintr-un panou deschis la atingerea rândului. Ecranele au fost verificate cu un instrument automat de
   accesibilitate (contrast, etichete), nu și cu un cititor de ecran real.
@@ -378,6 +380,13 @@ TEMA «PIATRĂ ȘI APĂ» (dacă o vrei). În administrare:
   3. paginile și lucrările intră ca ciorne: le citești, le corectezi și le publici una câte una (Magazinul meu > Pagini și
      Magazinul meu > Lucrări). Ce e deja publicat nu se suprascrie.
 Telefonul, emailul și datele firmei din antet și subsol vin din Setări > Firma, nu din fișier.
+
+SCHIMBAREA TEXTELOR ȘI A FOTOGRAFIILOR DIN PAGINI:
+  1. în administrare, la Magazinul meu > Editor pe site, alegi pagina;
+  2. apeși în pagină textul sau fotografia, schimbi, apeși «Aplică»;
+  3. când e gata, apeși «Publică». Până atunci vizitatorii văd pagina veche.
+«Variante vechi» readuce o pagină publicată mai demult. Prețul, stocul, lucrările, meniurile, datele firmei și paginile
+legale se schimbă în ecranele lor; editorul îți arată legătura când apeși pe ele.
 
 
 11. CLOUDFLARE (opțional, plan gratuit)

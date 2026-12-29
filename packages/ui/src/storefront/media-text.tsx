@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 export interface MediaTextProps {
-  title: string;
-  text?: string | undefined;
+  title: ReactNode;
+  text?: ReactNode;
   media?: ReactNode;
   /** De la `lg` în sus; pe telefon imaginea stă mereu deasupra textului. */
   imagePosition?: "left" | "right";

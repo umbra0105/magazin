@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Prisma } from "@ecom/db";
 import { z } from "zod";
 import type { Db } from "../db-tx";
@@ -37,7 +38,24 @@ export const createPageSchema = z.object({
   templateId: templateId.optional(),
 });
 
-export const applyTemplateSchema = z.object({ templateId });
+/** Amprenta ciornei de la care a plecat cel care scrie: altă amprentă în bază = cineva a schimbat pagina între timp. */
+const baseStamp = z.string({ error: "Valoare invalidă." }).min(1).max(80);
+
+export const applyTemplateSchema = z.object({ templateId, baseStamp: baseStamp.optional() });
+
+/** Editorul de pe pagină schimbă doar secțiunile (și, opțional, titlul) și spune mereu de la ce variantă a plecat. */
+export const saveBlocksSchema = z.object({
+  blocks: z.unknown(),
+  title: title.optional(),
+  baseStamp: z.string({ error: "Reîncarcă pagina și încearcă din nou." }).min(1).max(80),
+});
+
+export const stampSchema = z.object({ baseStamp: baseStamp.optional() });
+
+export const restoreSchema = z.object({
+  number: z.number({ error: "Alege varianta." }).int().positive(),
+  baseStamp: baseStamp.optional(),
+});
 
 export const draftSchema = z.object({
   title,
@@ -48,6 +66,7 @@ export const draftSchema = z.object({
   /** Lipsă = rămâne cum e; `null` = pagina e la adresa ei. */
   placement: z.enum(PAGE_PLACEMENTS, { error: "Alege unde se afișează pagina." }).nullish(),
   blocks: z.unknown(),
+  baseStamp: baseStamp.optional(),
 });
 
 export function parseInput<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
@@ -68,6 +87,24 @@ export function canonicalJson(value: unknown): string {
       ? Object.fromEntries(Object.entries(node).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
       : node,
   );
+}
+
+/** Amprenta a tot ce se editează la o pagină (ciorna). */
+export function pageStamp(row: {
+  title: string;
+  slug: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  noindex: boolean;
+  placement: string | null;
+  draftContent: unknown;
+}): string {
+  const { title, slug, seoTitle, seoDescription, noindex, placement, draftContent } = row;
+  return createHash("sha256")
+    .update(
+      canonicalJson({ title, slug, seoTitle, seoDescription, noindex, placement, draftContent }),
+    )
+    .digest("base64url");
 }
 
 /** Locul fiecărei imagini din blocuri, ca o problemă să ajungă la câmpul ei. */

@@ -36,8 +36,8 @@ const DESCRIPTION_WRITERS: readonly string[] = [
 /** Singurele fișiere care au voie să folosească `dangerouslySetInnerHTML`. */
 const INNER_HTML_ALLOWED: readonly string[] = [
   "apps/web/src/components/rich-text/rich-text.tsx",
-  // scriptul de inițializare a temei (constantă din cod, nu conținut din bază)
-  "apps/web/src/app/(admin)/admin/layout.tsx",
+  // scriptul de inițializare a temei (constantă din cod, nu conținut din bază), folosit de cadrul de admin și de editor
+  "apps/web/src/components/admin/theme-init-script.tsx",
 ];
 const INNER_HTML = /\bdangerouslySetInnerHTML\b/;
 
@@ -212,7 +212,9 @@ describe("findDescriptionWriteViolations pe fișiere sintetice (testul pică câ
     const code = "<div dangerouslySetInnerHTML={{ __html: html }} />";
     expect(check("apps/web/src/components/x.tsx", code)).toHaveLength(1);
     expect(check("apps/web/src/components/rich-text/rich-text.tsx", code)).toEqual([]);
-    expect(check("apps/web/src/app/(admin)/admin/layout.tsx", code)).toEqual([]);
+    expect(check("apps/web/src/components/admin/theme-init-script.tsx", code)).toEqual([]);
+    // cadrul de admin nu mai are voie: scriptul lui stă în componenta de mai sus
+    expect(check("apps/web/src/app/(admin)/admin/layout.tsx", code)).toHaveLength(1);
     expect(check("apps/web/src/components/x.test.tsx", code)).toEqual([]);
   });
 

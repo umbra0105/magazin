@@ -1,0 +1,5 @@
+/* Bara «Editează pagina» a personalului nu se pune peste fereastra de cookie-uri: cât e afișată, bara urcă sus. */
+body:has([data-consent-banner]) [data-staff-edit] {
+  top: 1rem;
+  bottom: auto;
+}

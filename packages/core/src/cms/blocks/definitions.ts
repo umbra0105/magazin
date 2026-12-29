@@ -5,6 +5,7 @@ import {
   cmsSectionTextsRo,
 } from "@ecom/shared/cms-texts-ro";
 import { z } from "zod";
+import type { BlockStyle } from "./appearance";
 import {
   choice,
   intBetween,
@@ -755,7 +756,14 @@ export type BlockData<T extends BlockType> = z.output<(typeof BLOCK_DEFINITIONS)
 
 export type Block = {
   /** `hidden`: blocul rămâne în ciornă, dar nu se arată (nici în pagina publicată, nici în previzualizare). */
-  [T in BlockType]: { id: string; type: T; data: BlockData<T>; hidden?: true };
+  [T in BlockType]: {
+    id: string;
+    type: T;
+    data: BlockData<T>;
+    hidden?: true;
+    /** variantele de aspect alese (vezi `appearance.ts`); lipsă = cum arăta dintotdeauna */
+    style?: BlockStyle;
+  };
 }[BlockType];
 
 export const BLOCK_TYPES = Object.keys(BLOCK_DEFINITIONS) as BlockType[];

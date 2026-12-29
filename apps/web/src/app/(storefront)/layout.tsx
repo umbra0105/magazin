@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { loadEnv } from "@ecom/config";
+import { StaffEditLink } from "@/components/storefront/staff-edit-link";
 import { StorefrontShell } from "@/components/storefront/storefront-shell";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
 
@@ -21,6 +22,7 @@ export default async function StorefrontLayout({ children }: { children: ReactNo
   return (
     <StorefrontShell chrome={chrome} year={new Date().getFullYear()}>
       {children}
+      <StaffEditLink />
     </StorefrontShell>
   );
 }

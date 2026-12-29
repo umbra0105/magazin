@@ -127,7 +127,7 @@ export class BackInStockService {
 
   private async atomic<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
     // într-o tranzacție deja deschisă (teste cu tranzacție anulată) se lucrează direct în ea
-    return isRootClient(this.db) ? this.db.$transaction(fn, TRANSACTION) : fn(this.db);
+    return isRootClient(this.db) ? this.db.$transaction(fn, { ...TRANSACTION }) : fn(this.db);
   }
 
   private async warehouseId(): Promise<string> {

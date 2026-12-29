@@ -22,7 +22,8 @@ import {
 
 const ROOT = process.cwd();
 const CI_DATABASE = "ecom_ci_test";
-const POSTGRES_CONTAINER = "ecom-dev-postgres-1";
+/** Containerul în care se creează baza CI; suprascris când verificarea rulează pe servicii de probă, nu pe cele de dezvoltare. */
+const POSTGRES_CONTAINER = process.env["VERIFY_POSTGRES_CONTAINER"] || "ecom-dev-postgres-1";
 
 const BIN: Record<string, string> = {
   eslint: "node_modules/eslint/bin/eslint.js",

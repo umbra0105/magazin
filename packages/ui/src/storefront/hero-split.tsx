@@ -3,10 +3,10 @@ import { cn } from "../lib/cn";
 import { Container } from "./container";
 
 export interface HeroSplitProps {
-  title: string;
+  title: ReactNode;
   /** Text mic deasupra titlului; nu face parte din titlu. */
-  kicker?: string | undefined;
-  lede?: string | undefined;
+  kicker?: ReactNode;
+  lede?: ReactNode;
   /** Acțiunile (legături reale, nu butoane moarte); de obicei una principală. */
   actions?: ReactNode;
   /** Coloana din dreapta: de obicei un produs pe masa foto (`HeroProduct`). Pe telefon trece sub text. */

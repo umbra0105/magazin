@@ -1,0 +1,40 @@
+/* Doar în cadrul editorului (pagina văzută în editare); nu se încarcă în paginile publice. */
+[data-cms-outline] {
+  position: fixed;
+  z-index: 2147483000;
+  pointer-events: none;
+  border-radius: 2px;
+  /* două inele (culoarea de accent, apoi fundalul paginii): se văd și pe fotografii închise */
+  outline: 2px solid var(--color-primary);
+  border: 2px solid var(--color-bg);
+}
+[data-cms-outline="hover"] {
+  outline-style: dashed;
+  outline-width: 1px;
+}
+[data-cms-outline][hidden] {
+  display: none;
+}
+
+html [data-surface="storefront"] {
+  [data-cms-block] {
+    cursor: pointer;
+  }
+  /* o secțiune fără nimic de arătat rămâne vizibilă în editor, ca să se poată alege (și să primească chenar) */
+  [data-cms-block]:empty {
+    display: block;
+  }
+  [data-cms-block]:empty::after {
+    content: attr(data-cms-empty);
+    display: block;
+    margin: 1rem var(--sf-gutter);
+    padding: 1.5rem;
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-card);
+    text-align: center;
+  }
+  /* cursorul «înainte și după» nu acoperă fotografiile: un clic pe ele le alege */
+  .sec-compare input[type="range"] {
+    pointer-events: none;
+  }
+}
