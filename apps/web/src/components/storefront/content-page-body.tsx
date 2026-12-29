@@ -13,6 +13,8 @@ export interface ContentPageOptions {
   placement?: PagePlacement | null;
   content?: ReactNode;
   initialMessage?: string;
+  /** Doar în editorul de pe pagină. */
+  edit?: BlockContext["edit"];
 }
 
 /**
@@ -34,7 +36,7 @@ export function placedBlocks(
 /** Conținutul unei pagini din admin; același pentru adresa publică și pentru previzualizarea ciornei. */
 export async function contentPageBody(
   page: PageView,
-  { preview, placement, content, initialMessage }: ContentPageOptions = {},
+  { preview, placement, content, initialMessage, edit }: ContentPageOptions = {},
 ) {
   const [chrome, format] = await Promise.all([getStorefrontChrome(), getStorefrontFormat()]);
   const title = applyTextTokens(page.title, chrome) || page.title;
@@ -51,6 +53,7 @@ export async function contentPageBody(
         ...(content !== undefined && { content }),
         ...(initialMessage && { initialMessage }),
         ...(preview && { preview }),
+        ...(edit && { edit }),
       }}
       heading={title}
     />

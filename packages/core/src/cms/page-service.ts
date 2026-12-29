@@ -410,25 +410,31 @@ export class PageService {
     const blocks = normalizeBlocks(data.blocks);
     const change = await inTx(this.deps.db, async (tx) => {
       const row = await this.lock(tx, id);
-      if (canonicalJson(blocks) === canonicalJson(row.draftContent)) {
-        return { stamp: pageStamp(row), before: null };
-      }
+      const changed = [
+        ...(canonicalJson(blocks) === canonicalJson(row.draftContent) ? [] : ["blocks"]),
+        ...(data.title === undefined || data.title === row.title ? [] : ["title"]),
+      ];
+      if (changed.length === 0) return { stamp: pageStamp(row), before: null, changed };
       assertFresh(row, data.baseStamp);
       await assertMediaUsable(tx, blocks);
       const next = await tx.page.update({
         where: { id },
-        data: { draftContent: blocks as unknown as Prisma.InputJsonValue },
+        data: {
+          draftContent: blocks as unknown as Prisma.InputJsonValue,
+          ...(data.title !== undefined && { title: data.title }),
+        },
       });
       await syncPageMedia(tx, id);
       return {
         stamp: pageStamp(next),
         before: contentAudit(parseStoredBlocks(row.draftContent).blocks),
+        changed,
       };
     });
     if (change.before) {
       await this.record(subject, "cms.page.update", id, {
         before: change.before,
-        after: { ...contentAudit(blocks), changed: ["blocks"] },
+        after: { ...contentAudit(blocks), changed: change.changed },
       });
     }
     return { stamp: change.stamp };

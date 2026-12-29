@@ -74,7 +74,12 @@ export function BlockRenderer({
           <h1 className="sr-only">{heading}</h1>
         ) : (
           <Container className="pt-section">
-            <h1 className="heading-display text-headline text-balance">{heading}</h1>
+            <h1
+              className="heading-display text-headline text-balance"
+              {...(context.edit && { "data-cms-title": "" })}
+            >
+              {heading}
+            </h1>
           </Container>
         )
       ) : null}

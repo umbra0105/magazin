@@ -29,6 +29,7 @@ export type AdminNavChapterId = "company" | "sales" | "billing" | "email" | "tea
 /** Sub-elementele grupurilor (fără pictogramă; etichetele vin din traduceri). */
 export type AdminNavItemId =
   | "payments"
+  | "siteEditor"
   | "media"
   | "audit"
   | "discounts"
@@ -413,6 +414,7 @@ export const SETTINGS_ITEMS: readonly AdminNavItem[] = [
  * (scrierile cer `content.write`); «Blog», «Lucrări» și «Întrebări frecvente» apar doar cu flag-ul lor.
  */
 export const CONTENT_ITEMS: readonly AdminNavItem[] = [
+  { id: "siteEditor", href: "/admin/editor", permission: "content.read" },
   { id: "appearance", href: "/admin/setari/aspect", permission: "settings.read" },
   // pachetul de conținut: aceleași drepturi ca ruta de încărcare (pagina le verifică pe toate)
   { id: "contentPackage", href: "/admin/continut/incarcare", permission: "settings.write" },

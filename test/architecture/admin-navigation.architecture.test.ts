@@ -176,6 +176,7 @@ describe("grupul «Magazinul meu» din meniu (același model ca «Catalog»)", (
 
   it("are aspectul, conținutul și biblioteca de imagini, cu pagini care există; adresa grupului duce la o pagină", () => {
     expect(CONTENT_ITEMS.map((item) => [item.id, item.href, item.permission])).toEqual([
+      ["siteEditor", "/admin/editor", "content.read"],
       ["appearance", "/admin/setari/aspect", "settings.read"],
       ["contentPackage", "/admin/continut/incarcare", "settings.write"],
       ["contentPages", "/admin/continut/pagini", "content.read"],

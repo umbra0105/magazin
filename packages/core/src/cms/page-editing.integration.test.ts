@@ -145,6 +145,39 @@ describe("două editări ale aceleiași pagini", () => {
     });
   });
 
+  it("editorul de pe pagină poate schimba și titlul; lipsa lui îl lasă neschimbat, iar unul gol e refuzat", async () => {
+    await run(async (world) => {
+      const { id, input } = await makePage(world);
+      const start = await world.pages.get(world.editor, id);
+      const blocks = start.blocks;
+
+      const saved = await world.pages.saveBlocks(world.editor, id, {
+        blocks,
+        title: "Titlu nou",
+        baseStamp: start.stamp,
+      });
+      expect(await world.pages.get(world.editor, id)).toMatchObject({
+        title: "Titlu nou",
+        slug: input.slug,
+        stamp: saved.stamp,
+      });
+      expect(
+        await codeOf(
+          world.pages.saveBlocks(world.editor, id, {
+            blocks,
+            title: "  ",
+            baseStamp: saved.stamp,
+          }),
+        ),
+      ).toBe("VALIDATION_ERROR");
+      await world.pages.saveBlocks(world.editor, id, {
+        blocks: [textBlock("<p>Alt text</p>")],
+        baseStamp: saved.stamp,
+      });
+      expect((await world.pages.get(world.editor, id)).title).toBe("Titlu nou");
+    });
+  });
+
   it("publicarea, șablonul, renunțarea și revenirea refuză și ele o variantă veche", async () => {
     await run(async (world) => {
       const { id, input } = await makePage(world);

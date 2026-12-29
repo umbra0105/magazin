@@ -892,6 +892,13 @@ export class ProductService {
     });
   }
 
+  /** Produsul de la o adresă din magazin, pentru legăturile spre editorul lui; `null` dacă nu (mai) există. */
+  async findIdBySlug(subject: PermissionSubject | null, slug: string): Promise<string | null> {
+    assertCan(subject, "products.read");
+    const owner = await this.deps.store.findSlugOwner(slug);
+    return owner && !owner.deletedAt ? owner.id : null;
+  }
+
   /** Verifică o adresă propusă (pentru formular): liberă sau cine o folosește. */
   async checkSlug(
     subject: PermissionSubject | null,

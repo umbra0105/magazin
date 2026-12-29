@@ -43,9 +43,10 @@ const baseStamp = z.string({ error: "Valoare invalidă." }).min(1).max(80);
 
 export const applyTemplateSchema = z.object({ templateId, baseStamp: baseStamp.optional() });
 
-/** Editorul de pe pagină schimbă doar secțiunile și spune mereu de la ce variantă a plecat. */
+/** Editorul de pe pagină schimbă doar secțiunile (și, opțional, titlul) și spune mereu de la ce variantă a plecat. */
 export const saveBlocksSchema = z.object({
   blocks: z.unknown(),
+  title: title.optional(),
   baseStamp: z.string({ error: "Reîncarcă pagina și încearcă din nou." }).min(1).max(80),
 });
 

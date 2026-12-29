@@ -18,6 +18,8 @@ export async function homePageBody(
   home: PageView,
   /** Doar în previzualizare. */
   preview?: BlockContext["preview"],
+  /** Doar în editorul de pe pagină. */
+  edit?: BlockContext["edit"],
 ) {
   const [chrome, format] = await Promise.all([getStorefrontChrome(), getStorefrontFormat()]);
   const company = await getSettings().getGroup("company");
@@ -54,6 +56,7 @@ export async function homePageBody(
           format,
           images: home.images,
           ...(preview && { preview }),
+          ...(edit && { edit }),
         }}
         heading={chrome.storeName}
         hideHeading
