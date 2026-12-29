@@ -39,6 +39,18 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `finisaje-a` — Textele emailurilor și denumirile de pe factură
+
+**Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run dev:web` (fără migrație). Contul: proprietarul magazinului.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | «Editor pe site» → «Antet, meniu, subsol și texte» → «Toate textele», «Zona»: «Emailuri: comenzi și plăți». Caută «Comanda ta», schimbă, «Publică». «Comenzi» → «Șabloane email» → confirmarea comenzii. Rezultat: previzualizarea arată textul tău. | Esențial | de verificat în luna de probă |
+| 2 | În aceeași zonă caută «Formularul-model de retragere». Rezultat: niciun text (e cerut de lege și nu se schimbă). | Dacă ai timp | de verificat în luna de probă |
+| 3 | Caută «Ridicare personală» în «Toate zonele», schimbă numele, «Publică», plasează o comandă de probă cu ridicare. Rezultat: numele nou apare la alegerea livrării, pe pagina comenzii și în emailul de confirmare. | Esențial | de verificat în luna de probă |
+| 4 | Caută «Ramburs» în zona «Emailuri: comenzi și plăți», schimbă-l, «Publică», plasează o comandă cu ramburs. Rezultat: emailul are textul tău la «Metoda de plată». | Dacă ai timp | de verificat în luna de probă |
+| 5 | «Setări» → «Facturare» → textele de pe factură: golește «Denumirea liniei de transport», «Salvează textele». Rezultat: câmpul revine la «Transport», fără mesaj de eroare. | Esențial | de verificat în luna de probă |
+
 ## Mini-faza `corectie-texte` — Textele rămase în cod și un contrast
 
 **Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run dev:web` (fără migrație). Contul: proprietarul magazinului.

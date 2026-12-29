@@ -3,6 +3,17 @@
 Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Setări» → «Actualizări» o citește de aici.
 Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găsești la secțiunea versiunii.
 
+## [0.7.2] - 2026-12-30
+
+### Textele emailurilor se schimbă din administrare
+
+- «Editor pe site» → «Antet, meniu, subsol și texte» → «Toate textele», zonele «Emailuri»: subiectele, titlurile, frazele și butoanele emailurilor către client, numele metodelor de plată, «Gratuit», linia de cupon și de voucher, motivele de anulare, numărul de zile și de puncte. Un text lăsat gol revine la cel din cod.
+- Numele transportului («Ridicare personală», «Transport paletizat») schimbat de tine apare la fel în magazin și în emailuri; emailul de comandă are și rândul «Transport».
+- Previzualizarea din «Șabloane email» și emailurile de test arată textele publicate.
+- Textele cerute de lege (retragerea, garanția, reclamațiile, mențiunile de preț și TVA, dezabonarea, condițiile legale ale voucherului) rămân fixe.
+- «Setări» → «Facturare»: o denumire de rând lăsată goală revine la cea implicită. Facturile deja emise nu se schimbă, iar stornoul folosește denumirile facturii.
+- Actualizarea nu schimbă baza de date; textele pe care le-ai schimbat rămân.
+
 ## [0.7.1] - 2026-12-29
 
 ### Textele care nu se puteau schimba și o legătură mai ușor de citit

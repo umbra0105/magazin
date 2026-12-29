@@ -272,6 +272,24 @@ test("tema «Piatră și apă»: textele rămân, subsolul se schimbă de aici",
   expect((await accessibilityReport(page)).problems).toEqual([]);
 });
 
+test("textele emailurilor se schimbă din același loc; cele cerute de lege nu sunt în listă", async ({
+  page,
+}) => {
+  const block = `Comanda ta ${tag}`;
+  await openEditor(page);
+  await tabButton(page, "Toate textele").click();
+  await panel(page).getByLabel("Zona").selectOption({ label: "Emailuri: comenzi și plăți" });
+  await panel(page).getByLabel("Caută un text").fill("Formularul-model de retragere");
+  await expect(panel(page).getByRole("status").last()).toHaveText("Niciun text nu se potrivește.");
+  await chooseFromList(page, "Comanda ta", "Comanda ta");
+  await applyText(page, block);
+  await publish(page);
+
+  await page.goto("/admin/comenzi/sabloane-email/order.confirmation");
+  const preview = page.frameLocator("[data-email-preview]");
+  await expect(preview.getByText(block, { exact: true })).toBeVisible();
+});
+
 test("pe telefon se editează la fel", async ({ browser, baseURL }) => {
   const context = await browser.newContext({
     baseURL: baseURL as string,
