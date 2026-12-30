@@ -3,6 +3,14 @@
 Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Setări» → «Actualizări» o citește de aici.
 Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găsești la secțiunea versiunii.
 
+## [0.7.5] - 2026-12-31
+
+### Formularele din asistentul de instalare și din administrare
+
+- Asistentul de instalare: niciun pas nu mai poate fi trimis înainte ca pagina să fie gata, deci codul de instalare și parola proprietarului nu mai ajung în adresa paginii.
+- Administrare: niciun formular nu mai poate fi trimis înainte ca pagina să fie gata, deci ce ai completat nu se mai pierde. Până atunci câmpurile apar estompate, o clipă.
+- Actualizarea nu schimbă baza de date.
+
 ## [0.7.4] - 2026-12-30
 
 ### Contact și stabilitatea paginilor
