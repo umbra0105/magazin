@@ -11,6 +11,7 @@ import {
   removeE2eProducts,
   seedE2eCartProduct,
   seedE2eCheckoutSettings,
+  setE2eFeatureFlag,
   setE2eSettings,
   type E2eCartProduct,
 } from "../packages/core/test/e2e-support";
@@ -498,6 +499,29 @@ test.describe("județul și localitatea cu căutare, pe telefon", () => {
 });
 
 test.describe("cerere de instalare și note", () => {
+  test.beforeAll(async () => {
+    await setE2eFeatureFlag("installationRequests", true);
+  });
+  test.afterAll(async () => {
+    await setE2eFeatureFlag("installationRequests", false);
+  });
+
+  test("cu funcția «Cereri de instalare» oprită, bifa nu apare", async ({ page }) => {
+    await setE2eFeatureFlag("installationRequests", false);
+    try {
+      await addToCart(page, normal);
+      await goToCheckout(page);
+      await throughToPayment(page, { email: `fara-instalare-${tag}${E2E_ORDER_EMAIL_DOMAIN}` });
+      await review(page, "cod");
+      await expect(step(page, "review")).toBeVisible();
+      await expect(
+        page.getByRole("checkbox", { name: /Doresc o ofertă pentru instalare/ }),
+      ).toHaveCount(0);
+    } finally {
+      await setE2eFeatureFlag("installationRequests", true);
+    }
+  });
+
   test("bifa de instalare e nebifată implicit, nu schimbă totalul, iar observațiile se salvează", async ({
     page,
   }) => {

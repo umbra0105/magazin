@@ -7,11 +7,13 @@ import { createAuth, type AuthSettings } from "./auth";
 import { AuthGuard } from "./auth-guard";
 import { MemoryCounterStore, RedisCounterStore, ResilientCounterStore } from "./counter-store";
 import { createRedisSecondaryStorage } from "./redis-storage";
+import { acceptedTerms } from "../test-utils/auth-terms";
 
 const db = getDb();
 const redisUrl = process.env["REDIS_URL"] ?? "redis://localhost:6379";
 const redis = new Redis(redisUrl);
 const RUN = randomBytes(4).toString("hex");
+const TERMS = await acceptedTerms();
 const emails: string[] = [];
 
 const rand = () => randomBytes(18).toString("base64url");
@@ -45,7 +47,7 @@ function setup(overrides: Partial<AuthSettings> = {}) {
 function newUser() {
   const email = `lock-${RUN}-${emails.length}@test.invalid`;
   emails.push(email);
-  return { email, password: rand(), name: "Client Test" };
+  return { ...TERMS, email, password: rand(), name: "Client Test" };
 }
 
 interface Failure {

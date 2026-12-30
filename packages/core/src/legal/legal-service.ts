@@ -7,7 +7,7 @@ import {
   LEGAL_TITLE_MAX,
   type LegalKind,
 } from "@ecom/shared";
-import { legalTitlesRo } from "@ecom/shared/legal-texts-ro";
+import { legalTitlesRo, WITHDRAWAL_FORM_HEADING_RO } from "@ecom/shared/legal-texts-ro";
 import { z } from "zod";
 import type { AuditService } from "../audit/audit-service";
 import { CMS_TAG } from "../cms/constants";
@@ -16,6 +16,7 @@ import { parseInput } from "../cms/page-support";
 import { inTx, type Db } from "../db-tx";
 import { assertCan, type PermissionSubject } from "../rbac/can";
 import { STOREFRONT_CHROME_TAG } from "../storefront/revalidation";
+import { splitWithdrawalForm } from "@ecom/shared/legal-withdrawal";
 import { LEGAL_TAG } from "./constants";
 import {
   isLegalContentEmpty,
@@ -398,6 +399,7 @@ export class LegalService {
     const data = parseInput(publishSchema, input);
     const row = await this.onDraft(id, data.expectedRevision, async (tx, current) => {
       this.assertPublishable(current);
+      this.assertWithdrawalForm(current);
       const at = this.now();
       await tx.legalDocumentVersion.updateMany({
         where: { documentId: current.documentId, status: "published" },
@@ -460,6 +462,18 @@ export class LegalService {
       if (row.revision !== expectedRevision) throw changed();
       return fn(tx, row);
     });
+  }
+
+  /**
+   * Pagina de retur are formularul-model într-o secțiune proprie, pe care butonul «Imprimă» o tipărește: fără titlul ei,
+   * aceeași regulă ca la desenarea paginii, secțiunea ar dispărea în tăcere.
+   */
+  private assertWithdrawalForm(row: VersionRow): void {
+    if (row.document.kind !== "returns" || splitWithdrawalForm(row.contentHtml)) return;
+    throw new LegalError(
+      "LEGAL_NO_WITHDRAWAL_FORM",
+      `Pagina de retur nu are titlul «${WITHDRAWAL_FORM_HEADING_RO}»: scrie-l pe un rând al lui, cu stilul «Titlu», înaintea formularului, apoi salvează și revizuiește din nou.`,
+    );
   }
 
   /** Regulile de publicare: revizuită pe acest text, textul curat, cu cuvinte și fără locuri «de completat». */

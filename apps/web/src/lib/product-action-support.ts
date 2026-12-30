@@ -191,6 +191,7 @@ const DOMAIN_CODES = new Set([
   "LEGAL_NOT_REVIEWED",
   "LEGAL_EMPTY",
   "LEGAL_PLACEHOLDERS",
+  "LEGAL_NO_WITHDRAWAL_FORM",
   // limitele pe utilizator (pașii importului): mesajul e deja în română și se arată ca atare
   "AUTH_RATE_LIMITED",
 ]);

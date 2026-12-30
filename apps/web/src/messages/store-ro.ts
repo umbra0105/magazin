@@ -98,6 +98,11 @@ export const storeTexts = {
       checkEmailTitle: "Verifică-ți emailul",
       checkEmail:
         "Ți-am trimis un mesaj de confirmare. Deschide linkul din el ca să-ți activezi contul.",
+      consentLinks: { terms: "Termeni și condiții", privacy: "Politica de confidențialitate" },
+      draftNotice: "Textele juridice sunt în curs de redactare.",
+      consentRequired: "Bifează acordul ca să poți crea contul.",
+      termsChanged:
+        "Termenii și condițiile sau Politica de confidențialitate s-au actualizat: citește textele și bifează din nou.",
     },
     forgot: {
       metaTitle: "Recuperare parolă",
@@ -253,6 +258,8 @@ export const storeTexts = {
       title: "Coșul tău",
       drawerLabel: "Coșul tău",
       close: "Închide coșul",
+      /** Butonul notei de pe ecran cu motivul pentru care un produs nu a intrat în coș. */
+      dismissNotice: "Închide mesajul",
       /** Eticheta butonului din header: numărul de produse din coș. */
       openLabel: (count: number) =>
         count === 0
@@ -410,6 +417,10 @@ export const storeTexts = {
       },
       contactLede: "Pe acest email și la acest telefon te anunțăm despre comandă.",
       guestNote: "Comanzi fără cont. Poți urmări comanda cu numărul ei și emailul de mai sus.",
+      accountNote: (email: string) =>
+        `Ești conectat ca ${email}. Comanda apare în contul tău dacă folosești acest email.`,
+      accountUnverifiedNote: (email: string) =>
+        `Ești conectat ca ${email}. După ce îți confirmi emailul, comenzile făcute pe el apar în contul tău.`,
       shippingLede: "Alege cum vrei să primești comanda.",
       shippingNeedAddress: "Completează mai întâi adresa de livrare.",
       shippingLoading: "Calculăm livrarea…",

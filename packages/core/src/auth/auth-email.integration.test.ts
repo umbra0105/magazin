@@ -8,10 +8,12 @@ import { createAuth, type AuthEmailSender, type AuthSettings } from "./auth";
 import { AuthGuard } from "./auth-guard";
 import { MemoryCounterStore } from "./counter-store";
 import { DEFAULT_AUTH_PREFIX, createRedisSecondaryStorage } from "./redis-storage";
+import { acceptedTerms } from "../test-utils/auth-terms";
 
 const db = getDb();
 const redis = new Redis(process.env["REDIS_URL"] ?? "redis://localhost:6379");
 const RUN = randomBytes(4).toString("hex");
+const TERMS = await acceptedTerms();
 /**
  * Prefix de chei Redis propriu fișierului și rulării: testul vede doar ce a scris el. Indexul Redis de test nu se golește
  * (sesiunile au TTL de zile), deci citirea tuturor cheilor `ecom:auth:*` creștea cu fiecare rulare (41.761 de chei, 14,2 s de
@@ -24,7 +26,7 @@ const gen = () => randomBytes(18).toString("base64url");
 function newUser() {
   const email = `mail-${RUN}-${emails.length}@test.invalid`;
   emails.push(email);
-  return { email, password: gen(), name: "Cont Test" };
+  return { ...TERMS, email, password: gen(), name: "Cont Test" };
 }
 
 function makeAuth(sender: AuthEmailSender, overrides: Partial<AuthSettings> = {}) {
@@ -213,5 +215,46 @@ describe("emailurile de autentificare pe Better Auth real", () => {
     const ttl = await newVerificationTtl(before);
     expect(ttl).toBeGreaterThan(13 * 60);
     expect(ttl).toBeLessThanOrEqual(15 * 60);
+  });
+
+  describe("un link nou de resetare le anulează pe cele vechi", () => {
+    async function twoLinks() {
+      const tokens: string[] = [];
+      const auth = makeAuth({
+        sendVerification: async () => undefined,
+        sendPasswordReset: async (d) => void tokens.push(d.token),
+      });
+      const u = newUser();
+      await auth.api.signUpEmail({ body: u });
+      await auth.api.requestPasswordReset({ body: { email: u.email } });
+      await auth.api.requestPasswordReset({ body: { email: u.email } });
+      const [old, latest] = tokens as [string, string];
+      expect(tokens).toHaveLength(2);
+      const reset = (token: string) =>
+        errorOf(auth.api.resetPassword({ body: { newPassword: gen(), token } }));
+      return { auth, u, old, latest, reset, tokens };
+    }
+
+    it("după a doua cerere merge doar ultimul link", async () => {
+      const { old, latest, reset } = await twoLinks();
+      expect((await reset(old))?.body?.code).toBe("INVALID_TOKEN");
+      expect(await reset(latest)).toBeNull();
+    });
+
+    it("după resetare nu mai merge niciunul, iar o cerere nouă dă un link bun", async () => {
+      const { auth, u, old, latest, reset, tokens } = await twoLinks();
+      expect(await reset(latest)).toBeNull();
+      expect((await reset(old))?.body?.code).toBe("INVALID_TOKEN");
+      expect((await reset(latest))?.body?.code).toBe("INVALID_TOKEN");
+      await auth.api.requestPasswordReset({ body: { email: u.email } });
+      expect(await reset(tokens[2] as string)).toBeNull();
+    });
+
+    it("linkul unui cont nu e atins de cererea altui cont", async () => {
+      const first = await twoLinks();
+      const second = await twoLinks();
+      expect(await first.reset(first.latest)).toBeNull();
+      expect(await second.reset(second.latest)).toBeNull();
+    });
   });
 });

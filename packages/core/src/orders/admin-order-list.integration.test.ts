@@ -2,7 +2,14 @@ import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { getDb } from "@ecom/db";
 import { requestOrderRefund } from "../payments/order-refund";
-import { NOW, codeOf, harness, q, type Harness } from "../test-utils/checkout-fixtures";
+import {
+  NOW,
+  codeOf,
+  harness,
+  q,
+  type Harness,
+  setInstallationRequests,
+} from "../test-utils/checkout-fixtures";
 import {
   cardHarness,
   deliver,
@@ -210,6 +217,7 @@ describe("filtrele", () => {
 
   it("cererile de instalare: filtru pe stare, doar comenzile care au cerut", async () => {
     await harness(async (h) => {
+      await setInstallationRequests(h.tx, true);
       const plain = await place(h);
       const wants = await place(h, undefined, {
         installation: { requested: true, note: "Piscină 8x4" },

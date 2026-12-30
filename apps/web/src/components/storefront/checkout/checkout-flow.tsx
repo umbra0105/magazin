@@ -132,14 +132,16 @@ export interface CheckoutFlowProps {
   digital: { present: boolean; only: boolean };
   /** Textul și versiunea bifei legale, doar cu produse digitale în coș. */
   digitalConsent: { text: string; version: string } | null;
-  /** Emailul contului autentificat (cumpărător cu produse digitale), pentru completarea contactului. */
-  accountEmail: string | null;
+  /** Contul autentificat: emailul lui completează contactul; `verified` = emailul e confirmat. */
+  account: { email: string; verified: boolean } | null;
   /** Punctele de primit pentru coșul de la deschiderea paginii, până la prima previzualizare cerută din formular. */
   initialPointsNote: string | null;
   /** Faza 15c: coșul cumpără un voucher cadou (are bifa lui); `only` = doar vouchere cadou. */
   giftVoucher: { consent: { text: string; version: string }; only: boolean } | null;
   /** Faza 17c: se oferă bifa «oferte și noutăți» (funcția pornită și clientul nu e deja abonat). */
   newsletterOffer: boolean;
+  /** Funcția «Cereri de instalare» e pornită și coșul are produse fizice: se oferă bifa. */
+  installationOffer: boolean;
 }
 
 type CuiState =
@@ -199,11 +201,21 @@ function useLocalities() {
   return { cache, load };
 }
 
+/** Nota de sub contact: vizitatorul poate comanda fără cont; cine e autentificat vede cu ce cont comandă. */
+function contactNote(account: CheckoutFlowProps["account"], digital: boolean): string {
+  if (!account) return m.guestNote;
+  if (digital) return md.accountNote(account.email);
+  return account.verified ? m.accountNote(account.email) : m.accountUnverifiedNote(account.email);
+}
+
 export function CheckoutFlow(props: CheckoutFlowProps) {
   const router = useRouter();
   const STEPS = props.digital.only ? DIGITAL_ONLY_STEPS : PHYSICAL_STEPS;
   const base = useId();
-  const [values, setValues] = useState<Values>(EMPTY);
+  const [values, setValues] = useState<Values>(() => ({
+    ...EMPTY,
+    email: props.account?.email ?? "",
+  }));
   const [hydrated, setHydrated] = useState(false);
   const [open, setOpen] = useState<StepId>("contact");
   const [reached, setReached] = useState(0);
@@ -234,7 +246,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
       void localities.load(draft.billing.countyCode);
     }
     // cumpărătorul cu cont: contactul pornește de la emailul contului (poate fi schimbat)
-    const accountEmail = props.accountEmail;
+    const accountEmail = props.account?.email;
     if (accountEmail) {
       setValues((previous) => ({ ...previous, email: previous.email || accountEmail }));
     }
@@ -508,8 +520,8 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
           ...(data.coupon?.amountMinor ? { expectedCouponMinor: data.coupon.amountMinor } : {}),
           ...(values.note.trim() ? { customerNote: values.note.trim() } : {}),
           installation: {
-            requested: values.installRequested,
-            ...(values.installRequested && values.installNote.trim()
+            requested: props.installationOffer && values.installRequested,
+            ...(props.installationOffer && values.installRequested && values.installNote.trim()
               ? { note: values.installNote.trim() }
               : {}),
           },
@@ -837,11 +849,9 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
               </div>
               <p
                 className="text-sm text-ink-secondary"
-                data-account-note={props.accountEmail ? "" : undefined}
+                data-account-note={props.account ? "" : undefined}
               >
-                {props.digital.present && props.accountEmail
-                  ? md.accountNote(props.accountEmail)
-                  : m.guestNote}
+                {contactNote(props.account, props.digital.present)}
               </p>
               {props.digital.only ? (
                 <p className="text-sm text-ink-secondary" data-digital-only-note>
@@ -1267,7 +1277,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                   />
                 )}
               </Field>
-              {props.digital.only ? null : (
+              {props.installationOffer ? (
                 <div className="flex flex-col gap-2">
                   <label className="flex min-h-11 items-start gap-3">
                     <input
@@ -1297,7 +1307,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                     </Field>
                   ) : null}
                 </div>
-              )}
+              ) : null}
               {props.digital.present && props.digitalConsent ? (
                 <div className="flex flex-col gap-2" data-digital-consent>
                   <p className="font-medium">{md.consentTitle}</p>

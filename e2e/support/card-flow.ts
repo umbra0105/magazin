@@ -1,5 +1,6 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 import {
+  acceptedTerms,
   E2E_ORDER_EMAIL_DOMAIN,
   promoteE2eUser,
   type E2eCartProduct,
@@ -93,7 +94,7 @@ export async function createAccount(
   const password = randomBytes(18).toString("base64url");
   const response = await request.post(`${baseURL}/api/auth/sign-up/email`, {
     headers: { origin: baseURL, "x-forwarded-for": uniqueClientIp() },
-    data: { name: `${role} E2E`, email, password },
+    data: { ...(await acceptedTerms()), name: `${role} E2E`, email, password },
   });
   await expectResponseOk(response, "înregistrarea contului de test");
   await promoteE2eUser(email, role);

@@ -21,20 +21,6 @@ import { QuantityStepper } from "./steps-stepper";
 
 const m = getStoreMessages().storefront.cart;
 
-/** Regiunea `aria-live` a coșului: anunță rezultatul fiecărei acțiuni (adăugat, actualizat, motivul unui refuz). Un singur exemplar pe pagină. */
-export function CartLive() {
-  const { message } = useCartState();
-  return (
-    <div
-      className="sr-only"
-      role={message?.kind === "error" ? "alert" : "status"}
-      aria-live="polite"
-    >
-      {message ? <span key={message.id}>{message.text}</span> : null}
-    </div>
-  );
-}
-
 function IssueRow({
   issue,
   line,

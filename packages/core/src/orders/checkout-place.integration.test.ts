@@ -7,7 +7,15 @@ import type { ShippingRateProvider } from "../shipping/types";
 import type { TestTx } from "../test-utils/rollback";
 import { CHECKOUT_TERMS_CONSENT } from "./consent";
 import { getOrderSummary } from "./order-read";
-import { NOW, codeOf, harness, orderOf, q, type Harness } from "../test-utils/checkout-fixtures";
+import {
+  NOW,
+  codeOf,
+  harness,
+  orderOf,
+  q,
+  setInstallationRequests,
+  type Harness,
+} from "../test-utils/checkout-fixtures";
 
 /**
  * Plasarea comenzii pe Postgres real, în tranzacție anulată (fixture-urile sunt în `checkout-fixtures.ts`). Concurența cu date
@@ -753,6 +761,26 @@ describe("CUI și facturare pe firmă", () => {
 });
 
 describe("cererea de instalare și notele", () => {
+  it("cu funcția «Cereri de instalare» oprită, o cerere trimisă oricum nu se reține", async () => {
+    await harness(async (h) => {
+      await setInstallationRequests(h.tx, false);
+      const a = await h.product();
+      const owner = await h.fill([{ variantId: a.variantId }]);
+      const asked = await h.input(owner, {
+        installation: { requested: true, note: "Etaj 2, fără lift" },
+        customerNote: "Sunați înainte",
+      });
+      const placed = await orderOf(h.tx, (await h.checkout.place(owner, asked)).orderId);
+      expect(placed).toMatchObject({
+        installationRequested: false,
+        installationStatus: null,
+        installationStatusAt: null,
+        installationNote: null,
+        customerNote: "Sunați înainte",
+      });
+    });
+  });
+
   it("bifa de instalare e nebifată implicit și nu schimbă totalul; observațiile se salvează doar dacă e bifată", async () => {
     await harness(async (h) => {
       const a = await h.product();
@@ -762,6 +790,7 @@ describe("cererea de instalare și notele", () => {
       const a1 = await orderOf(h.tx, without.orderId);
       expect(a1.installationRequested).toBe(false);
 
+      await setInstallationRequests(h.tx, true);
       const b = await h.product();
       const owner2 = await h.fill([{ variantId: b.variantId }]);
       const asked = await h.input(owner2, {

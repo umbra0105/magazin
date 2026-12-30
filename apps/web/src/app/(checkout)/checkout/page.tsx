@@ -19,7 +19,7 @@ import {
 } from "@/lib/checkout";
 import { pointsNote } from "@/lib/checkout-dto";
 import { offerNewsletterAtCheckout } from "@/lib/newsletter";
-import { getSettings } from "@/lib/services";
+import { getFeatureFlags, getSettings } from "@/lib/services";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
 import { getMessages } from "@/messages";
@@ -90,20 +90,30 @@ export default async function CheckoutPage() {
     ? consentSnapshot((await readDigitalSettings(getDb())).consentText)
     : null;
 
-  const [counties, bank, transferDeadline, shipping, initial, consent, newsletterOffer, chrome] =
-    await Promise.all([
-      getGeoService().counties(),
-      readBankDetails(),
-      transferDeadlineText(),
-      getSettings().getGroup("shipping"),
-      // punctele de primit apar din prima clipă în sumar; le calculează nucleul, la fiecare cerere (pagina nu se pune în cache)
-      getCheckoutService().preview({ owner, destination: null }),
-      // acordul valabil acum, din bază (Faza 16d); plasarea îl verifică din nou
-      readCheckoutConsent(getDb()),
-      // bifa de newsletter: doar cu funcția pornită, și doar cine nu e deja abonat
-      offerNewsletterAtCheckout(customer?.user.id ?? null),
-      getStorefrontChrome(),
-    ]);
+  const [
+    counties,
+    bank,
+    transferDeadline,
+    shipping,
+    initial,
+    consent,
+    newsletterOffer,
+    chrome,
+    installationOn,
+  ] = await Promise.all([
+    getGeoService().counties(),
+    readBankDetails(),
+    transferDeadlineText(),
+    getSettings().getGroup("shipping"),
+    // punctele de primit apar din prima clipă în sumar; le calculează nucleul, la fiecare cerere (pagina nu se pune în cache)
+    getCheckoutService().preview({ owner, destination: null }),
+    // acordul valabil acum, din bază (Faza 16d); plasarea îl verifică din nou
+    readCheckoutConsent(getDb()),
+    // bifa de newsletter: doar cu funcția pornită, și doar cine nu e deja abonat
+    offerNewsletterAtCheckout(customer?.user.id ?? null),
+    getStorefrontChrome(),
+    getFeatureFlags().isEnabled("installationRequests"),
+  ]);
   // măsurare (Faza 17d): doar cu Analytics pornit; valorile vin din motorul de prețuri, fără preț de grup
   const analytics = chrome.analytics
     ? cartEventFor("begin_checkout", view, chrome.analytics.currency)
@@ -126,9 +136,12 @@ export default async function CheckoutPage() {
         groundNotice={shipping.groundLevelNotice}
         digital={{ present: hasDigital, only: digitalOnly }}
         digitalConsent={digitalConsent}
-        accountEmail={hasDigital && customer ? customer.user.email : null}
+        account={
+          customer ? { email: customer.user.email, verified: customer.user.emailVerified } : null
+        }
         initialPointsNote={pointsNote(initial.loyalty)}
         newsletterOffer={newsletterOffer}
+        installationOffer={installationOn && !digitalOnly}
         giftVoucher={
           initial.giftVoucher ? { consent: initial.giftVoucher.consent, only: giftOnly } : null
         }

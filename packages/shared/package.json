@@ -34,6 +34,7 @@
     "./cookies": "./src/cookies.ts",
     "./ga4": "./src/ga4.ts",
     "./legal-texts-ro": "./src/legal-texts-ro.ts",
+    "./legal-withdrawal": "./src/legal-withdrawal.ts",
     "./security-headers": "./src/security-headers.ts"
   }
 }

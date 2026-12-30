@@ -18,6 +18,11 @@ model User {
   updatedAt              DateTime                @updatedAt
   sessions               Session[]
   accounts               Account[]
+  /// Acordul pentru Termeni și Politica de confidențialitate dat la crearea contului: momentul, textul exact și versiunea
+  /// lui (ca pe comandă). Toate trei setate sau toate trei nule (CHECK în migrație); conturile vechi rămân fără.
+  termsAcceptedAt        DateTime?
+  termsConsentText       String?
+  termsConsentVersion    String?
   /// Faza 20c: autentificarea în doi pași (doar conturile de administrare).
   twoFactorEnabled       Boolean                 @default(false)
   twoFactor              TwoFactor?

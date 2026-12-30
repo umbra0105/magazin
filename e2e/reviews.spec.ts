@@ -302,14 +302,23 @@ test("dezabonarea din link funcționează, în pagină de confirmare, și cu fla
     "invalid",
   );
   expect(await isE2eReviewOptedOut(buyer.email)).toBe(false);
+  // deschiderea linkului (ce face și un scaner de linkuri) arată butonul, fără să dezaboneze
   await page.goto(`/dezabonare-recenzii/${token}`);
+  await expect(page.locator("[data-review-unsubscribe]")).toHaveAttribute(
+    "data-review-unsubscribe",
+    "ready",
+  );
+  expect(await isE2eReviewOptedOut(buyer.email)).toBe(false);
+  const button = page.getByRole("button", { name: "Oprește cererile de recenzie" });
+  await button.click();
   await expect(page.locator("[data-review-unsubscribe]")).toHaveAttribute(
     "data-review-unsubscribe",
     "done",
   );
   expect(await isE2eReviewOptedOut(buyer.email)).toBe(true);
-  // încă o deschidere: același rezultat, nimic nou
+  // încă o apăsare, din linkul deschis iar: același rezultat, nimic nou
   await page.goto(`/dezabonare-recenzii/${token}`);
+  await button.click();
   await expect(page.locator("[data-review-unsubscribe]")).toHaveAttribute(
     "data-review-unsubscribe",
     "done",

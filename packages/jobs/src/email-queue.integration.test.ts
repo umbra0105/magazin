@@ -75,7 +75,8 @@ function setup(options: {
 const reset = (): Extract<EmailPayload, { kind: "reset-password" }> => ({
   kind: "reset-password",
   to: "client@example.test",
-  name: "Ana",
+  // «ă» nu există în base64url: numele nu poate apărea din întâmplare în textul cifrat.
+  name: "Ană",
   token: randomBytes(32).toString("base64url"),
   validForMinutes: 60,
 });

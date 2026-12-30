@@ -39,6 +39,21 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `finisaje-b` — Finisajele dinainte de LIVE
+
+**Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run db:migrate` (o migrare: trei coloane pe conturi) și `npm.cmd run dev:web`; în alt terminal `npm.cmd run worker`. Contul: proprietarul magazinului și un client.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | Într-o fereastră privată: «Creează cont», fără bifă. Rezultat: mesaj sub bifă, contul nu se creează; legăturile deschid Termenii și Politica în filă nouă. Bifezi și creezi contul. | Esențial | de verificat în luna de probă |
+| 2 | Parola uitată: cere linkul de două ori, deschide-l pe PRIMUL și pune o parolă nouă. Rezultat: link nevalid; al doilea merge, iar după el niciunul. | Esențial | de verificat în luna de probă |
+| 3 | «Setări» → «Funcții»: «Cereri de instalare» oprită; comandă un produs fizic. Rezultat: la «Finalizare» nu apare bifa de instalare. Pornită: apare și se salvează pe comandă. | Esențial | de verificat în luna de probă |
+| 4 | Autentificat ca un client, mergi la finalizare. Rezultat: emailul e completat și scrie cu ce cont comanzi, nu «Comanzi fără cont…». | Dacă ai timp | de verificat în luna de probă |
+| 5 | Deschide o listă de produse, apoi în administrare pune un produs «Stoc epuizat»; în listă apasă «Adaugă în coș». Rezultat: motivul apare pe ecran, cu buton de închidere. | Dacă ai timp | de verificat în luna de probă |
+| 6 | La un produs epuizat, «Anunță-mă când revine» merge ca înainte, iar adresa paginii nu primește emailul. | Dacă ai timp | de verificat în luna de probă |
+| 7 | Din emailul de cerere de recenzie deschide linkul de dezabonare. Rezultat: un buton; abia după apăsare scrie «Gata». Merge și cu «Recenzii» oprită. | Esențial | de verificat în luna de probă |
+| 8 | «Pagini legale» → pagina de retur: șterge titlul «Formular de retragere» din ciornă și «Publică». Rezultat: refuz cu mesaj; renunți la ciornă. | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `finisaje-a` — Textele emailurilor și denumirile de pe factură
 
 **Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run dev:web` (fără migrație). Contul: proprietarul magazinului.

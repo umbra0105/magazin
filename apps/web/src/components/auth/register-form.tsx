@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { legalPath } from "@ecom/shared/legal";
 import { Button, Input, PasswordInput } from "@ecom/ui";
 import { mergeGuestCartAction } from "@/app/(storefront)/cos/actions";
 import { resetCart } from "@/components/storefront/cart/cart-store";
@@ -24,11 +25,14 @@ export function RegisterForm({
   minPasswordLength,
   requireEmailVerification,
   loginHref,
+  consent,
 }: {
   nextPath: string | null;
   minPasswordLength: number;
   requireEmailVerification: boolean;
   loginHref: string;
+  /** Acordul valabil acum: textul afișat și versiunea trimisă înapoi serverului. */
+  consent: { text: string; version: string; versioned: boolean };
 }) {
   const router = useRouter();
   const schema = useMemo(
@@ -40,6 +44,7 @@ export function RegisterForm({
           .string()
           .min(minPasswordLength, m.common.passwordMin(minPasswordLength))
           .max(MAX_PASSWORD, m.common.passwordMax(MAX_PASSWORD)),
+        acceptTerms: z.boolean().refine((accepted) => accepted, m.register.consentRequired),
       }),
     [minPasswordLength],
   );
@@ -47,10 +52,11 @@ export function RegisterForm({
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { name: "", email: "", password: "" },
+    defaultValues: { name: "", email: "", password: "", acceptTerms: false },
   });
 
   const [formError, setFormError] = useState<string | null>(null);
@@ -60,10 +66,16 @@ export function RegisterForm({
     setFormError(null);
     const result = await authPost("/api/auth/sign-up/email", {
       ...values,
+      termsVersion: consent.version,
       callbackURL: "/verificare-email",
     });
     if (!result.ok) {
       setFormError(authErrorMessage(result, "register", m));
+      if (result.code === "TERMS_CHANGED") {
+        // textul nou vine de la server; acordul se dă din nou, pe el
+        setValue("acceptTerms", false);
+        router.refresh();
+      }
       return;
     }
     if (requireEmailVerification) {
@@ -147,6 +159,48 @@ export function RegisterForm({
             {...register("password")}
           />
         </AuthField>
+
+        <div className="flex flex-col gap-2">
+          <label className="flex min-h-11 items-start gap-3 text-body">
+            <input
+              id="register-terms"
+              type="checkbox"
+              aria-invalid={errors.acceptTerms ? true : undefined}
+              aria-describedby={describedBy("register-terms", {
+                hint: true,
+                error: !!errors.acceptTerms,
+              })}
+              className="mt-1 size-5 shrink-0 accent-brand"
+              {...register("acceptTerms")}
+            />
+            <span data-register-consent-text>{consent.text}</span>
+          </label>
+          <p id="register-terms-hint" className="text-body text-ink-secondary">
+            <Link
+              href={legalPath("terms")}
+              target="_blank"
+              rel="noopener"
+              className="underline underline-offset-4"
+            >
+              {m.register.consentLinks.terms}
+            </Link>{" "}
+            ·{" "}
+            <Link
+              href={legalPath("privacy")}
+              target="_blank"
+              rel="noopener"
+              className="underline underline-offset-4"
+            >
+              {m.register.consentLinks.privacy}
+            </Link>
+            {consent.versioned ? null : ` (${m.register.draftNotice})`}
+          </p>
+          {errors.acceptTerms ? (
+            <p id="register-terms-error" role="alert" className="text-body text-tone-problem-fg">
+              {errors.acceptTerms.message}
+            </p>
+          ) : null}
+        </div>
 
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? m.common.submitting : m.register.submit}

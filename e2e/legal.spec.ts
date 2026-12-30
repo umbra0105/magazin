@@ -16,6 +16,7 @@ import {
   setE2eSetting,
   setE2eSettings,
   type E2eCartProduct,
+  acceptedTerms,
 } from "../packages/core/test/e2e-support";
 import { createRemoteRevalidator } from "../packages/core/src/storefront/revalidation";
 import { COOKIE_REGISTRY } from "../packages/shared/src/cookies";
@@ -66,7 +67,7 @@ async function createAccount(
   const password = randomBytes(18).toString("base64url");
   const response = await request.post(`${baseURL}/api/auth/sign-up/email`, {
     headers: { origin: baseURL, "x-forwarded-for": uniqueClientIp() },
-    data: { name: "Cont E2E", email, password },
+    data: { ...(await acceptedTerms()), name: "Cont E2E", email, password },
   });
   await expectResponseOk(response, "înregistrarea contului de test");
   await promoteE2eUser(email, roleKey);

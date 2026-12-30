@@ -1338,6 +1338,16 @@ export class CheckoutService {
         };
       }
 
+      // funcția «Cereri de instalare» oprită: bifa nu se oferă, iar o cerere trimisă oricum nu se reține
+      const installationAsked =
+        input.installation.requested &&
+        (
+          await tx.featureFlag.findUnique({
+            where: { key: "installationRequests" },
+            select: { enabled: true },
+          })
+        )?.enabled === true;
+
       // voucherele și punctele: flag-urile se recitesc și se blochează în tranzacția comenzii, deci oprirea lor din
       // administrare (`features/prisma-store.ts`) fie numără comanda aceasta, fie e văzută de ea
       const moneyFlags = await lockMoneyFlags(tx);
@@ -1517,11 +1527,11 @@ export class CheckoutService {
               }
             : {}),
           ...(input.customerNote ? { customerNote: input.customerNote } : {}),
-          installationRequested: input.installation.requested,
-          ...(input.installation.requested
+          installationRequested: installationAsked,
+          ...(installationAsked
             ? { installationStatus: "requested", installationStatusAt: now }
             : {}),
-          ...(input.installation.requested && input.installation.note
+          ...(installationAsked && input.installation.note
             ? { installationNote: input.installation.note }
             : {}),
           termsAcceptedAt: now,

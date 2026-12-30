@@ -7,10 +7,12 @@ import { createAuth, type AuthSettings } from "./auth";
 import { AuthGuard } from "./auth-guard";
 import { MemoryCounterStore } from "./counter-store";
 import { createRedisSecondaryStorage } from "./redis-storage";
+import { acceptedTerms } from "../test-utils/auth-terms";
 
 const db = getDb();
 const redis = new Redis(process.env["REDIS_URL"] ?? "redis://localhost:6379");
 const RUN = randomBytes(4).toString("hex");
+const TERMS = await acceptedTerms();
 const emails: string[] = [];
 
 function makeAuth(overrides: Partial<AuthSettings> = {}) {
@@ -30,7 +32,12 @@ function makeAuth(overrides: Partial<AuthSettings> = {}) {
 function newUser() {
   const email = `auth-${RUN}-${emails.length}@test.invalid`;
   emails.push(email);
-  return { email, password: randomBytes(18).toString("base64url"), name: "Client Test" };
+  return {
+    ...TERMS,
+    email,
+    password: randomBytes(18).toString("base64url"),
+    name: "Client Test",
+  };
 }
 
 const origin = { headers: new Headers({ origin: "http://localhost:3000" }) };

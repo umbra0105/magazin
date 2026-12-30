@@ -27,6 +27,8 @@ const m = () => getStoreMessages().storefront.cart;
 export interface CartMessage {
   kind: "status" | "error";
   text: string;
+  /** Mesajul se vede și pe ecran (refuzul de la «Adaugă în coș»), nu doar în regiunea pentru cititoarele de ecran. */
+  onScreen?: boolean;
   /** Numărul acțiunii, ca același text repetat să fie anunțat din nou. */
   id: number;
 }
@@ -59,9 +61,14 @@ function set(patch: Partial<CartState>): void {
   for (const listener of listeners) listener();
 }
 
-function say(kind: CartMessage["kind"], text: string): void {
+function say(kind: CartMessage["kind"], text: string, onScreen = false): void {
   counter += 1;
-  set({ message: { kind, text, id: counter } });
+  set({ message: { kind, text, id: counter, onScreen } });
+}
+
+/** Închide mesajul de pe ecran (butonul lui sau trecerea la altă pagină). */
+export function dismissNotice(): void {
+  if (state.message?.onScreen) set({ message: null });
 }
 
 /** După autentificare sau deconectare: coșul vizibil nu mai e cel de dinainte; se reîncarcă la următoarea afișare. */
@@ -112,6 +119,7 @@ export function closeDrawer(): void {
 export async function runCartAction(
   run: () => Promise<CartActionResult>,
   successText: string,
+  { refusalOnScreen = false }: { refusalOnScreen?: boolean } = {},
 ): Promise<CartActionResult> {
   set({ busy: true });
   try {
@@ -121,11 +129,11 @@ export async function runCartAction(
       say("status", successText);
     } else {
       const errors = m().errors as Record<string, string>;
-      say("error", errors[result.code] ?? m().errors.failed);
+      say("error", errors[result.code] ?? m().errors.failed, refusalOnScreen);
     }
     return result;
   } catch {
-    say("error", m().errors.failed);
+    say("error", m().errors.failed, refusalOnScreen);
     return { ok: false, code: "failed", cart: null };
   } finally {
     set({ busy: false });
@@ -165,6 +173,7 @@ export function addToCart(
         ...(gift ? { gift } : {}),
       }),
     m().added(title),
+    { refusalOnScreen: true },
   );
 }
 

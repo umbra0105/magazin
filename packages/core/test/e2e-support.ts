@@ -5587,3 +5587,26 @@ export async function removeE2eAdminExtras(tag: string): Promise<void> {
     await db.query(`delete from portfolio_type where slug like $1`, [like]);
   });
 }
+
+/**
+ * Ce trimite formularul de creare a contului când clientul bifează acordul: versiunea valabilă acum, compusă ca pe server
+ * (`composeCheckoutConsent`) din paginile publicate. Specurile care creează conturi direct prin API o trimit cu contul.
+ */
+export async function acceptedTerms(): Promise<{ acceptTerms: true; termsVersion: string }> {
+  const rows = await withClient(async (client) => {
+    const result = await client.query<{ kind: string; versionNumber: number }>(
+      `SELECT d."kind", v."versionNumber" FROM "legal_document_version" v
+         JOIN "legal_document" d ON d."id" = v."documentId"
+        WHERE v."status" = 'published' AND v."publishedAt" IS NOT NULL AND d."kind" IN ('terms', 'privacy')`,
+    );
+    return result.rows;
+  });
+  const numberOf = (kind: string) => rows.find((row) => row.kind === kind)?.versionNumber;
+  const terms = numberOf("terms");
+  const privacy = numberOf("privacy");
+  const termsVersion =
+    terms === undefined || privacy === undefined
+      ? "provizoriu-1"
+      : `terms=${terms};privacy=${privacy}`;
+  return { acceptTerms: true, termsVersion };
+}

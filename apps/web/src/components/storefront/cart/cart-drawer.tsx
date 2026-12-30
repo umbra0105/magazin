@@ -6,8 +6,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef } from "react";
 import { cn, storeButtonVariants } from "@ecom/ui";
 import { getStoreMessages } from "@/messages/store";
-import { CartLive, CartPanel } from "./cart-panel";
-import { closeDrawer, loadCartCount, openDrawer, useCartState } from "./cart-store";
+import { CartLive } from "./cart-live";
+import { CartPanel } from "./cart-panel";
+import { closeDrawer, dismissNotice, loadCartCount, openDrawer, useCartState } from "./cart-store";
 
 const m = getStoreMessages().storefront.cart;
 
@@ -17,7 +18,8 @@ const m = getStoreMessages().storefront.cart;
  * deschide (pagina e deja coșul). Conținutul e `CartPanel`, același ca pe pagină.
  */
 export function HeaderCartButton() {
-  const onCartPage = usePathname() === "/cos";
+  const pathname = usePathname();
+  const onCartPage = pathname === "/cos";
   const { count, drawerOpen } = useCartState();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const openRef = useRef(drawerOpen);
@@ -27,6 +29,9 @@ export function HeaderCartButton() {
   useEffect(() => {
     void loadCartCount();
   }, []);
+
+  // refuzul de pe pagina dinainte nu rămâne pe cea nouă
+  useEffect(() => dismissNotice(), [pathname]);
 
   useEffect(() => {
     const dialog = dialogRef.current;

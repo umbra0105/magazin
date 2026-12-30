@@ -1071,6 +1071,22 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] `VERIFICARI.md`, versiunea și proba de actualizare de la 0.7.0
 - [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
+## Mini-fază `finisaje-b` (modul A, ramura `faza-finisaje-b`; decisă de utilizator la 2026-12-30)
+> Finisajele dinainte de LIVE, notate în `docs/FINISAJE.md`. Sumele, TVA-ul, plățile, voucherele, punctele și facturarea nu se ating; migrarea e doar aditivă.
+
+- [x] `finisaje-b` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Creare cont: bifa pentru Termeni și Politica de confidențialitate, verificată pe server și salvată cu text și versiune
+- [x] Retur: publicarea paginii cere titlul «Formular de retragere»
+- [x] «Anunță-mă când revine»: formularul nu se poate trimite înainte să fie activ
+- [x] «Adaugă în coș» refuzat: mesajul se vede pe ecran, în toate locurile cu butonul
+- [x] Finalizare: fără bifa de instalare cu funcția «Cereri de instalare» oprită
+- [x] Finalizare: clientul autentificat nu vede «Comanzi fără cont…», iar emailul e completat
+- [x] Resetare parolă: un link nou le anulează pe cele vechi
+- [x] Dezabonare de la cererile de recenzie: buton, nu la deschiderea linkului
+- [x] Avize de securitate: audit și actualizări mici, `docs/DEPENDENTE-AUDIT.md`
+- [ ] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare de la 0.7.2
+- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+
 ## Între Faza 21 și VPS
 
 - [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.

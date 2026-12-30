@@ -11,6 +11,7 @@ import { AuthGuard } from "./auth-guard";
 import { MemoryCounterStore } from "./counter-store";
 import { createRedisSecondaryStorage } from "./redis-storage";
 import type { TwoFactorEvent } from "./two-factor";
+import { acceptedTerms } from "../test-utils/auth-terms";
 
 /**
  * 2FA (Faza 20c) pe Postgres și Redis reale, prin handlerul HTTP al better-auth (aceeași cale ca `/api/auth/*`), cu un
@@ -19,6 +20,7 @@ import type { TwoFactorEvent } from "./two-factor";
 const db = getDb();
 const redis = new Redis(process.env["REDIS_URL"] ?? "redis://localhost:6379");
 const RUN = randomBytes(4).toString("hex");
+const TERMS = await acceptedTerms();
 const BASE = "http://localhost:3000";
 const STORE = "Magazin de test";
 const userIds: string[] = [];
@@ -148,7 +150,9 @@ interface Account {
 async function newAccount(setup: Setup, admin: boolean): Promise<Account> {
   const email = `tfa-${RUN}-${userIds.length}@test.invalid`;
   const password = rand();
-  const created = await setup.auth.api.signUpEmail({ body: { email, password, name: "Test" } });
+  const created = await setup.auth.api.signUpEmail({
+    body: { ...TERMS, email, password, name: "Test" },
+  });
   userIds.push(created.user.id);
   if (admin) await db.userRole.create({ data: { userId: created.user.id, roleId } });
   return { id: created.user.id, email, password };
@@ -473,6 +477,7 @@ describe("celelalte căi nu dau sesiune fără cod", () => {
     const { account } = await enrolled(setup);
     const browser = new Browser(setup);
     const reply = await browser.post("/sign-up/email", {
+      ...TERMS,
       email: account.email,
       password: account.password,
       name: "Altul",

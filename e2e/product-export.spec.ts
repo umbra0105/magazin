@@ -10,6 +10,7 @@ import {
   removeE2eProducts,
   seedE2eProducts,
   trackE2eImportFile,
+  acceptedTerms,
 } from "../packages/core/test/e2e-support";
 import { decodeUtf16le } from "../packages/core/test/utf-16le";
 import { uniqueClientIp } from "./support/client-ip";
@@ -35,7 +36,7 @@ async function createAccount(
   const password = randomBytes(18).toString("base64url");
   const response = await request.post(`${baseURL}/api/auth/sign-up/email`, {
     headers: { origin: baseURL, "x-forwarded-for": uniqueClientIp() },
-    data: { name: "Cont E2E", email, password },
+    data: { ...(await acceptedTerms()), name: "Cont E2E", email, password },
   });
   await expectResponseOk(response, "înregistrarea contului de test");
   await promoteE2eUser(email, roleKey);

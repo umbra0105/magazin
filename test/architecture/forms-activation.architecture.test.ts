@@ -31,8 +31,6 @@ const BUTTON_FILES = [
 const EXEMPT: Record<string, string> = {
   [`${WEB}/components/storefront/contact/contact-form.tsx`]:
     "pagina de contact se atinge tot prin navigare de client",
-  [`${WEB}/components/storefront/catalog/purchase-panel.tsx`]:
-    "pagina de produs e servită din cache și se atinge tot prin navigare de client",
 };
 
 export interface SourceFile {

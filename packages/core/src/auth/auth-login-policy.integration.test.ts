@@ -8,6 +8,7 @@ import { AuthGuard, emailFingerprint } from "./auth-guard";
 import { RedisCounterStore } from "./counter-store";
 import { PASSWORD_WORK, hashPassword } from "./password";
 import { createRedisSecondaryStorage } from "./redis-storage";
+import { acceptedTerms } from "../test-utils/auth-terms";
 
 /**
  * Politica de autentificare (Blocul C: C-05, C-06), pe Redis și Postgres reale.
@@ -20,6 +21,7 @@ import { createRedisSecondaryStorage } from "./redis-storage";
 const db = getDb();
 const redis = new Redis(process.env["REDIS_URL"] ?? "redis://localhost:6379");
 const RUN = randomBytes(4).toString("hex");
+const TERMS = await acceptedTerms();
 const emails: string[] = [];
 const rand = () => randomBytes(18).toString("base64url");
 let ipCounter = 0;
@@ -63,7 +65,7 @@ async function newUser(auth: ReturnType<typeof setup>["auth"]) {
   emails.push(email);
   const password = rand();
   await auth.api.signUpEmail({
-    body: { email, password, name: "Cont Test" },
+    body: { ...TERMS, email, password, name: "Cont Test" },
     headers: headersOf(ip()),
   });
   return { email, password };

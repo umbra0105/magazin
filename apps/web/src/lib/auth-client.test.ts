@@ -82,6 +82,12 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage(asFail(fail("", 429, 120)), "register", m)).toContain("2 minute");
   });
 
+  it("acordul lipsă sau schimbat la crearea contului", () => {
+    const at = (code: string) => authErrorMessage(asFail(fail(code, 400)), "register", m);
+    expect(at("TERMS_NOT_ACCEPTED")).toBe(m.register.consentRequired);
+    expect(at("TERMS_CHANGED")).toBe(m.register.termsChanged);
+  });
+
   it("email neverificat, token invalid, rețea și necunoscut", () => {
     expect(authErrorMessage(asFail(fail("EMAIL_NOT_VERIFIED", 403)), "login", m)).toBe(
       m.login.emailNotVerified,

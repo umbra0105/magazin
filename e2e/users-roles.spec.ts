@@ -12,6 +12,7 @@ import {
   promoteE2eUser,
   readE2eRoleKeys,
   removeE2eCustomRoles,
+  acceptedTerms,
 } from "../packages/core/test/e2e-support";
 import { uniqueClientIp } from "./support/client-ip";
 import { expectResponseOk } from "./support/diagnostics";
@@ -42,7 +43,7 @@ async function createAccount(
   const account = { email: address(), password: secret() };
   const response = await request.post(`${baseURL}/api/auth/sign-up/email`, {
     headers: { origin: baseURL, "x-forwarded-for": uniqueClientIp() },
-    data: { name: `Cont ${account.email.slice(4, 10)}`, ...account },
+    data: { ...(await acceptedTerms()), name: `Cont ${account.email.slice(4, 10)}`, ...account },
   });
   await expectResponseOk(response, "înregistrarea contului de test");
   await promoteE2eUser(account.email, roleKey);

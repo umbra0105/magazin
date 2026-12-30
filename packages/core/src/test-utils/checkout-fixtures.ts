@@ -306,6 +306,14 @@ export async function codeOf(promise: Promise<unknown>): Promise<string> {
   return "nicio eroare";
 }
 
+/** Pornește sau oprește funcția «Cereri de instalare» în tranzacția testului (implicit oprită). */
+export const setInstallationRequests = (tx: TestTx, enabled: boolean) =>
+  tx.featureFlag.upsert({
+    where: { key: "installationRequests" },
+    create: { key: "installationRequests", enabled },
+    update: { enabled },
+  });
+
 export const orderOf = (tx: TestTx, id: string) =>
   tx.order.findUniqueOrThrow({
     where: { id },

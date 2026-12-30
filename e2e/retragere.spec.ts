@@ -7,6 +7,7 @@ import {
   readE2eWithdrawals,
   removeE2eWithdrawals,
   setE2eSettings,
+  acceptedTerms,
 } from "../packages/core/test/e2e-support";
 import { uniqueClientIp } from "./support/client-ip";
 import { expectResponseOk } from "./support/diagnostics";
@@ -121,7 +122,7 @@ async function createOwner(request: APIRequestContext, baseURL: string) {
   };
   const response = await request.post(`${baseURL}/api/auth/sign-up/email`, {
     headers: { origin: baseURL, "x-forwarded-for": uniqueClientIp() },
-    data: { name: "Cont E2E", ...account },
+    data: { ...(await acceptedTerms()), name: "Cont E2E", ...account },
   });
   await expectResponseOk(response, "înregistrarea contului de test");
   await promoteE2eUser(account.email, "owner");

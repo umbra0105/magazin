@@ -153,3 +153,44 @@ configurarea 2FA, ca să deseneze codul QR cu adresa `otpauth://`; nimic nu plea
 integritatea identică cu cea din registru. Local s-a instalat cu `pnpm install --frozen-lockfile`.
 
 Cealaltă candidată: `qrcode-generator` 2.0.4 (MIT, fără dependențe, 555 539 de octeți), respinsă pentru mărime.
+
+## Actualizări mici din mini-faza `finisaje-b`
+
+Data: 2026-12-30. Aceeași metodă (`pnpm audit` în container `node:24-bookworm-slim`, repo doar pentru citire). Lockfile-ul s-a produs
+în container (`pnpm install --lockfile-only`, apoi `pnpm update -r --depth 100` doar pentru `vite`, `cross-spawn`, `fast-uri`,
+`es-toolkit`, `semver`, `domutils`), local s-a instalat cu `pnpm install --frozen-lockfile`.
+
+| Moment                  | Critice | Ridicate | Medii | Scăzute |
+| ----------------------- | ------- | -------- | ----- | ------- |
+| Înainte (2026-12-30)    | 2       | 12       | 16    | 2       |
+| După                    | 0       | 2        | 8     | 0       |
+
+Doar versiuni mici (patch sau minor) la ce folosim direct și **nicio dependență nouă în `package.json`**.
+
+| Pachet                                   | De la   | La      | Cum                                        | Observații                                                                                                                                  |
+| ---------------------------------------- | ------- | ------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `better-auth` (și `@better-auth/*`)      | 1.7.7   | 1.7.32  | `apps/web`, `packages/core`                | **la rulare.** Printre avizele închise: sesiuni revocate care puteau rămâne valabile cu `secondaryStorage` (`GHSA-fvxx-76fc-893x`)          |
+| `sanitize-html`                          | 2.18.1  | 2.18.2  | `packages/core`                            | la rulare (descrieri de produs)                                                                                                             |
+| `prisma`, `@prisma/client`, `@prisma/adapter-pg` | 7.10.0 | 7.10.1 | `packages/db`                        | aduce `deepmerge-ts` 8.0.2 (versiune majoră, tranzitivă, doar în unealta Prisma)                                                            |
+| `domutils` (linia 4)                     | 4.0.2   | 4.1.0   | `overrides`                                | prin `sanitize-html`; fixat la 4.1.0, ca să nu aducă pachete tranzitive noi                                                                 |
+| `postcss` (al lui `next`)                | 8.4.31  | 8.5.x   | `overrides`                                | la build                                                                                                                                    |
+| `mysql2` (al lui `prisma`)               | 3.15.3  | 3.25.0  | `overrides`                                | nefolosit (baza e PostgreSQL); aduce `sql-escaper` în locul a trei pachete mici                                                             |
+| `effect` (al lui `@prisma/config`)       | 3.20.0  | 3.22.1  | `overrides`                                | unealta Prisma                                                                                                                              |
+| `semver` (al lui `bullmq`)               | 7.8.5   | 7.8.6   | `overrides`                                | la rulare, pe versiuni                                                                                                                      |
+| `vite`                                   | 8.3.3   | 8.3.8   | `overrides` (`~8.3.8`)                     | doar teste; linia 8.4 ar fi adus un pachet nativ nou                                                                                        |
+| `cross-spawn`, `es-toolkit`, `fast-uri`, `semver` 6 | | | lockfile                         | unelte de dezvoltare și de build                                                                                                            |
+
+**Pachete tranzitive noi în lockfile:** `sql-escaper` (de la `mysql2`) și `@rolldown/binding-wasm32-wasi` cu `@emnapi/*` (de la
+`vite` 8.3.8; se instalează doar pe platforme WASM).
+
+Secțiunea `overrides` din `pnpm-workspace.yaml` se golește pe măsură ce pachetele-părinte ajung singure la aceste versiuni.
+
+### Ce rămâne (toate cer o versiune majoră)
+
+| Pachet                  | Gravitate           | Cine îl aduce                             | Când rulează              | De ce a rămas                                                                                                   |
+| ----------------------- | ------------------- | ----------------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `domutils` 3.2.2        | 2 ridicate, 4 medii | `@react-email/render` → `html-to-text` → `htmlparser2` 8 | la trimiterea emailurilor (varianta text a HTML-ului nostru) | reparat doar în `domutils` 4: ar cere `htmlparser2` major sau `@react-email` nou |
+| `glob` 13.0.6           | 2 medii             | `@sentry/nextjs`                          | la build                  | reparat doar în `glob` 14                                                                                        |
+| `minimatch` 10.2.6      | 2 medii             | `glob`, `eslint`                          | la build și la lint       | reparat doar în `minimatch` 11                                                                                   |
+
+`next` rămâne 15.5.31 (ultima 15.5.x publicată; avizele GitHub ale proiectului de după 2026-12-15 au fost verificate: niciunul nou).

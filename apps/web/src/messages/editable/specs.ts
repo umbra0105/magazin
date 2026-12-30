@@ -243,6 +243,8 @@ export const TEXT_SPECS: Readonly<Record<string, TextSpec>> = {
   "storefront.coupon.shippingCovered": text("suma"),
   "storefront.coupon.shippingCoveredBy": text("cod", "suma"),
   "storefront.coupon.reasons.min_subtotal": text("suma"),
+  "storefront.checkout.accountNote": text("email"),
+  "storefront.checkout.accountUnverifiedNote": text("email"),
   "storefront.checkout.stepLabel": text("numar", "nume"),
   "storefront.checkout.days": pluralZero(0, "zile"),
   "storefront.checkout.pickupAddress": text("adresa"),
