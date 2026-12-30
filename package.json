@@ -26,6 +26,7 @@
     "test:integration": "vitest run --project integration",
     "lint:root": "eslint e2e test scripts vitest.config.mts playwright.config.ts eslint.config.mjs commitlint.config.mjs",
     "db:migrate": "node scripts/in.mjs packages/db node_modules/prisma/build/index.js migrate dev",
+    "db:deploy": "node scripts/in.mjs packages/db node_modules/prisma/build/index.js migrate deploy",
     "db:seed": "node --import tsx packages/core/scripts/seed.ts",
     "db:studio": "node scripts/in.mjs packages/db node_modules/prisma/build/index.js studio",
     "db:seed:store": "node --import tsx packages/core/scripts/seed-store.ts",
