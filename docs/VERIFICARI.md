@@ -39,6 +39,15 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `finisaje-c` — Formularul de contact și construirea incompletă
+
+**Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run db:backup`, `npm.cmd run db:deploy` (faza asta nu are migrare; comanda aplică doar ce a mai rămas de la versiunile dinainte) și `npm.cmd run dev:web`; în alt terminal `npm.cmd run worker`. Contul: proprietarul magazinului.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | Deschide `/contact` într-o filă nouă, completează și trimite. Rezultat: «mesajul a fost trimis», iar în adresa paginii nu apare nimic din ce ai scris. | Esențial | de verificat în luna de probă |
+| 2 | «Produse» → «Import NIR» și «Stoc» → «Ajustează stoc» se deschid. Rezultat: fără eroare. | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `finisaje-b` — Finisajele dinainte de LIVE
 
 **Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run db:migrate` (o migrare: trei coloane pe conturi) și `npm.cmd run dev:web`; în alt terminal `npm.cmd run worker`. Contul: proprietarul magazinului și un client.

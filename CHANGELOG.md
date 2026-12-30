@@ -3,6 +3,14 @@
 Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Setări» → «Actualizări» o citește de aici.
 Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găsești la secțiunea versiunii.
 
+## [0.7.4] - 2026-12-30
+
+### Contact și stabilitatea paginilor
+
+- Formularul de contact nu mai poate fi trimis înainte ca pagina să fie gata, deci datele nu mai ajung în adresa paginii.
+- Reparată o eroare care apărea uneori după construirea aplicației: o pagină răspundea cu eroare (de exemplu «Produse» → «Import NIR») până la o nouă construire.
+- Actualizarea nu schimbă baza de date.
+
 ## [0.7.3] - 2026-12-30
 
 ### Finisaje dinainte de deschiderea magazinului
