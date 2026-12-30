@@ -14,6 +14,8 @@
 
 **De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
 
+**Încheiat:** `verify:full` verde din prima (unitare 7246, integrare 4951 pe fiecare bază, E2E 918; 0 picate, 0 sărite, 0 intermitente). PR #106 îmbinat prin poartă la `09279c9d`; CI verde pe ramură și pe `main` din prima. Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (0.7.4; sumele 16/16).
+
 **Neprobat:** cont Oblio real, SMTP real, VPS.
 
 ## 2026-12-30 · Sesiunea 92 · Mini-faza `finisaje-b` (mod A, ramura `faza-finisaje-b`)
