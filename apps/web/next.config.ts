@@ -3,6 +3,7 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import { adminPrivateHeaders } from "./src/lib/admin-headers";
 import { legacyAdminRedirects } from "./src/lib/admin-redirects";
 import { pageExtensionsFor } from "./src/lib/page-extensions";
+import { ReserveModuleIdZeroPlugin } from "./src/lib/webpack-reserved-module-id";
 // cale relativă: configurația nu rezolvă pachetele workspace livrate ca TypeScript
 import { STATIC_SECURITY_HEADERS } from "../../packages/shared/src/security-headers";
 
@@ -50,16 +51,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: [...STATIC_SECURITY_HEADERS] }, ...adminPrivateHeaders()];
   },
-  // La construirea imaginii (Dockerfile), fără cache-ul de compilare: e ținut în memorie și nu folosește la nimic într-o
-  // construire de la zero. Cu el, `next build` nu încape pe un calculator cu 4 GB pentru Docker (Faza 21).
-  ...(process.env["NEXT_BUILD_LOW_MEMORY"] === "1"
-    ? {
-        webpack: (config: { cache: unknown }) => {
-          config.cache = false;
-          return config;
-        },
-      }
-    : {}),
+  webpack: (config: { cache: unknown; plugins: unknown[] }) => {
+    // Fără el, unele construiri lasă o componentă de client în afara manifestului, iar paginile ei răspund 500.
+    config.plugins.push(new ReserveModuleIdZeroPlugin());
+    // La construirea imaginii (Dockerfile), fără cache-ul de compilare: e ținut în memorie și nu folosește la nimic într-o
+    // construire de la zero. Cu el, `next build` nu încape pe un calculator cu 4 GB pentru Docker (Faza 21).
+    if (process.env["NEXT_BUILD_LOW_MEMORY"] === "1") config.cache = false;
+    return config;
+  },
   experimental: {
     // Cu middleware, Next păstrează în memorie corpul cererii și îl TRUNCHIAZĂ la limită în tăcere, ÎNAINTE de orice
     // verificare. Rutele de încărcare (până la 50 MB) sunt scoase din middleware (`matcher`), iar restul au nevoie

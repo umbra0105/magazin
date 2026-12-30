@@ -4,6 +4,7 @@ import Link from "@/components/store-link";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { StoreButton } from "@ecom/ui";
 import { FIELD, Field, TEXTAREA } from "@/components/storefront/checkout/fields";
+import { UntilActive } from "@/components/until-active";
 import { CONTACT_MAX, contactFieldErrors } from "@/lib/contact-errors";
 import { getStoreMessages } from "@/messages/store";
 
@@ -128,76 +129,81 @@ export function ContactForm({
       className="flex flex-col gap-5"
       data-contact-form
     >
-      <div className="grid gap-5 sm:grid-cols-2">
-        {input("name", m.name, CONTACT_MAX.name, { autoComplete: "name" })}
-        {input("email", m.email, CONTACT_MAX.email, { autoComplete: "email", inputMode: "email" })}
-        {input("phone", m.phone, CONTACT_MAX.phone, { autoComplete: "tel", inputMode: "tel" })}
-        {input("subject", m.subject, CONTACT_MAX.subject)}
-      </div>
-      <Field id={id("message")} label={m.message} error={errors.message}>
-        {(props) => (
-          <textarea
-            {...props}
-            name="message"
-            rows={6}
-            maxLength={CONTACT_MAX.message}
-            defaultValue={initialMessage}
-            className={TEXTAREA}
-          />
-        )}
-      </Field>
-      {/* capcană pentru roboți: un om nu vede și nu completează câmpul */}
-      <input
-        name="website"
-        type="text"
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-        className="hidden"
-      />
-      <div className="flex flex-col gap-1.5">
-        <label className="flex items-start gap-3 text-sm">
-          <input
-            id={id("consent")}
-            name="consent"
-            type="checkbox"
-            aria-invalid={errors.consent ? true : undefined}
-            aria-describedby={errors.consent ? `${id("consent")}-error` : undefined}
-            className="mt-0.5 size-5 shrink-0 accent-brand"
-          />
-          <span data-contact-consent>{consentText}</span>
-        </label>
-        {privacyHref ? (
-          <p className="pl-8 text-sm">
-            <Link
-              href={privacyHref}
-              target="_blank"
-              rel="noopener"
-              className="underline underline-offset-4"
-            >
-              {m.privacyLink}
-            </Link>
+      <UntilActive>
+        <div className="grid gap-5 sm:grid-cols-2">
+          {input("name", m.name, CONTACT_MAX.name, { autoComplete: "name" })}
+          {input("email", m.email, CONTACT_MAX.email, {
+            autoComplete: "email",
+            inputMode: "email",
+          })}
+          {input("phone", m.phone, CONTACT_MAX.phone, { autoComplete: "tel", inputMode: "tel" })}
+          {input("subject", m.subject, CONTACT_MAX.subject)}
+        </div>
+        <Field id={id("message")} label={m.message} error={errors.message}>
+          {(props) => (
+            <textarea
+              {...props}
+              name="message"
+              rows={6}
+              maxLength={CONTACT_MAX.message}
+              defaultValue={initialMessage}
+              className={TEXTAREA}
+            />
+          )}
+        </Field>
+        {/* capcană pentru roboți: un om nu vede și nu completează câmpul */}
+        <input
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="hidden"
+        />
+        <div className="flex flex-col gap-1.5">
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              id={id("consent")}
+              name="consent"
+              type="checkbox"
+              aria-invalid={errors.consent ? true : undefined}
+              aria-describedby={errors.consent ? `${id("consent")}-error` : undefined}
+              className="mt-0.5 size-5 shrink-0 accent-brand"
+            />
+            <span data-contact-consent>{consentText}</span>
+          </label>
+          {privacyHref ? (
+            <p className="pl-8 text-sm">
+              <Link
+                href={privacyHref}
+                target="_blank"
+                rel="noopener"
+                className="underline underline-offset-4"
+              >
+                {m.privacyLink}
+              </Link>
+            </p>
+          ) : null}
+          {errors.consent ? (
+            <p id={`${id("consent")}-error`} className="text-sm text-tone-problem-fg">
+              {errors.consent}
+            </p>
+          ) : null}
+        </div>
+        {state === "limited" || state === "failed" ? (
+          <p role="alert" className="text-sm text-tone-problem-fg">
+            {state === "limited" ? m.limited : m.failed}
           </p>
         ) : null}
-        {errors.consent ? (
-          <p id={`${id("consent")}-error`} className="text-sm text-tone-problem-fg">
-            {errors.consent}
-          </p>
-        ) : null}
-      </div>
-      {state === "limited" || state === "failed" ? (
-        <p role="alert" className="text-sm text-tone-problem-fg">
-          {state === "limited" ? m.limited : m.failed}
-        </p>
-      ) : null}
-      <StoreButton
-        type="submit"
-        size="lg"
-        disabled={state === "sending" || token === ""}
-        className="sm:w-fit"
-      >
-        {state === "sending" ? m.sending : m.send}
-      </StoreButton>
+        <StoreButton
+          type="submit"
+          size="lg"
+          disabled={state === "sending" || token === ""}
+          className="sm:w-fit"
+        >
+          {state === "sending" ? m.sending : m.send}
+        </StoreButton>
+      </UntilActive>
     </form>
   );
 }

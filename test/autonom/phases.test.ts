@@ -58,6 +58,7 @@ const MODE_A = [
   "corectie-texte",
   "finisaje-a",
   "finisaje-b",
+  "finisaje-c",
 ];
 const MODE_B = [
   "8",
@@ -1745,6 +1746,38 @@ describe("docs/20 §3: rândul mini-fazei finisaje-b", () => {
     "o migrare care modifică sau șterge date existente",
     "`.github/`",
     "o schimbare de sume, TVA sau logică de plată, voucher, puncte ori facturare",
+    "un element legal ascuns sau dispărut",
+    "un test existent slăbit",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza finisaje-c (contactul și construirea incompletă, modul A)", () => {
+  it("modul A; ramura faza-finisaje-c și etichetele ei", () => {
+    expect(modeOf("finisaje-c")).toBe("A");
+    expect(branchOf("finisaje-c")).toBe("faza-finisaje-c");
+    expect(tagsOf("finisaje-c")).toEqual({
+      pre: "pre-faza-finisaje-c",
+      done: "faza-finisaje-c-completa",
+    });
+    expect(isValidPhaseId("finisaje-c")).toBe(true);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei finisaje-c", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`finisaje-c` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑",
+    "dependență nouă sau versiune schimbată",
+    "o migrare",
+    "`.github/`",
+    "o schimbare în logica de comandă, plată, voucher, puncte sau facturare",
     "un element legal ascuns sau dispărut",
     "un test existent slăbit",
   ])("lista de opriri numește: %s", (phrase) => {
