@@ -86,11 +86,11 @@ const features: Record<FeatureKey, FeatureHelp> = {
   },
   installationRequests: {
     appears:
-      "Ecranul «Cereri de instalare» și filtrul de instalare din comenzi, ca să urmărești cine a cerut ofertă. Atenție: bifa «ofertă pentru instalare» de la finalizarea comenzii apare și când funcția e oprită.",
+      "Ecranul «Cereri de instalare» și filtrul de instalare din comenzi, ca să urmărești cine a cerut ofertă, plus bifa «ofertă pentru instalare» de la finalizarea comenzii.",
     configure:
       "Urmărește cererile în «Comenzi» → «Cereri de instalare». Instalarea se ofertează și se facturează separat.",
     links: [{ href: "/admin/comenzi/cereri-instalare", label: "Cereri de instalare" }],
-    off: "Ecranul de urmărire dispare. Cererile rămân pe comenzi, iar bifa de la finalizarea comenzii rămâne.",
+    off: "Ecranul de urmărire dispare, iar bifa de la finalizarea comenzii nu mai apare. Cererile deja primite rămân pe comenzi.",
   },
   faq: {
     appears: "Pagina «Întrebări frecvente» (adresa /intrebari-frecvente).",

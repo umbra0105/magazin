@@ -140,6 +140,8 @@ export interface CheckoutFlowProps {
   giftVoucher: { consent: { text: string; version: string }; only: boolean } | null;
   /** Faza 17c: se oferă bifa «oferte și noutăți» (funcția pornită și clientul nu e deja abonat). */
   newsletterOffer: boolean;
+  /** Funcția «Cereri de instalare» e pornită și coșul are produse fizice: se oferă bifa. */
+  installationOffer: boolean;
 }
 
 type CuiState =
@@ -508,8 +510,8 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
           ...(data.coupon?.amountMinor ? { expectedCouponMinor: data.coupon.amountMinor } : {}),
           ...(values.note.trim() ? { customerNote: values.note.trim() } : {}),
           installation: {
-            requested: values.installRequested,
-            ...(values.installRequested && values.installNote.trim()
+            requested: props.installationOffer && values.installRequested,
+            ...(props.installationOffer && values.installRequested && values.installNote.trim()
               ? { note: values.installNote.trim() }
               : {}),
           },
@@ -1267,7 +1269,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                   />
                 )}
               </Field>
-              {props.digital.only ? null : (
+              {props.installationOffer ? (
                 <div className="flex flex-col gap-2">
                   <label className="flex min-h-11 items-start gap-3">
                     <input
@@ -1297,7 +1299,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                     </Field>
                   ) : null}
                 </div>
-              )}
+              ) : null}
               {props.digital.present && props.digitalConsent ? (
                 <div className="flex flex-col gap-2" data-digital-consent>
                   <p className="font-medium">{md.consentTitle}</p>

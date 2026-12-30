@@ -1,6 +1,12 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { getDb } from "@ecom/db";
-import { NOW, harness, q, type Harness } from "../test-utils/checkout-fixtures";
+import {
+  NOW,
+  harness,
+  q,
+  type Harness,
+  setInstallationRequests,
+} from "../test-utils/checkout-fixtures";
 import {
   cardHarness,
   deliver,
@@ -274,6 +280,7 @@ describe("cererea de instalare", () => {
       ).toEqual([]);
       const product = await h.product({ physical: "100" });
       const owner = await h.fill([{ variantId: product.variantId, quantity: q("1") }]);
+      await setInstallationRequests(h.tx, true);
       const wants = await h.checkout.place(
         owner,
         await h.input(owner, {
