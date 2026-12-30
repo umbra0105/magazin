@@ -132,8 +132,8 @@ export interface CheckoutFlowProps {
   digital: { present: boolean; only: boolean };
   /** Textul și versiunea bifei legale, doar cu produse digitale în coș. */
   digitalConsent: { text: string; version: string } | null;
-  /** Emailul contului autentificat (cumpărător cu produse digitale), pentru completarea contactului. */
-  accountEmail: string | null;
+  /** Contul autentificat: emailul lui completează contactul; `verified` = emailul e confirmat. */
+  account: { email: string; verified: boolean } | null;
   /** Punctele de primit pentru coșul de la deschiderea paginii, până la prima previzualizare cerută din formular. */
   initialPointsNote: string | null;
   /** Faza 15c: coșul cumpără un voucher cadou (are bifa lui); `only` = doar vouchere cadou. */
@@ -201,11 +201,21 @@ function useLocalities() {
   return { cache, load };
 }
 
+/** Nota de sub contact: vizitatorul poate comanda fără cont; cine e autentificat vede cu ce cont comandă. */
+function contactNote(account: CheckoutFlowProps["account"], digital: boolean): string {
+  if (!account) return m.guestNote;
+  if (digital) return md.accountNote(account.email);
+  return account.verified ? m.accountNote(account.email) : m.accountUnverifiedNote(account.email);
+}
+
 export function CheckoutFlow(props: CheckoutFlowProps) {
   const router = useRouter();
   const STEPS = props.digital.only ? DIGITAL_ONLY_STEPS : PHYSICAL_STEPS;
   const base = useId();
-  const [values, setValues] = useState<Values>(EMPTY);
+  const [values, setValues] = useState<Values>(() => ({
+    ...EMPTY,
+    email: props.account?.email ?? "",
+  }));
   const [hydrated, setHydrated] = useState(false);
   const [open, setOpen] = useState<StepId>("contact");
   const [reached, setReached] = useState(0);
@@ -236,7 +246,7 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
       void localities.load(draft.billing.countyCode);
     }
     // cumpărătorul cu cont: contactul pornește de la emailul contului (poate fi schimbat)
-    const accountEmail = props.accountEmail;
+    const accountEmail = props.account?.email;
     if (accountEmail) {
       setValues((previous) => ({ ...previous, email: previous.email || accountEmail }));
     }
@@ -839,11 +849,9 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
               </div>
               <p
                 className="text-sm text-ink-secondary"
-                data-account-note={props.accountEmail ? "" : undefined}
+                data-account-note={props.account ? "" : undefined}
               >
-                {props.digital.present && props.accountEmail
-                  ? md.accountNote(props.accountEmail)
-                  : m.guestNote}
+                {contactNote(props.account, props.digital.present)}
               </p>
               {props.digital.only ? (
                 <p className="text-sm text-ink-secondary" data-digital-only-note>

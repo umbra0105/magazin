@@ -136,7 +136,9 @@ export default async function CheckoutPage() {
         groundNotice={shipping.groundLevelNotice}
         digital={{ present: hasDigital, only: digitalOnly }}
         digitalConsent={digitalConsent}
-        accountEmail={hasDigital && customer ? customer.user.email : null}
+        account={
+          customer ? { email: customer.user.email, verified: customer.user.emailVerified } : null
+        }
         initialPointsNote={pointsNote(initial.loyalty)}
         newsletterOffer={newsletterOffer}
         installationOffer={installationOn && !digitalOnly}

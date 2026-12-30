@@ -417,6 +417,10 @@ export const storeTexts = {
       },
       contactLede: "Pe acest email și la acest telefon te anunțăm despre comandă.",
       guestNote: "Comanzi fără cont. Poți urmări comanda cu numărul ei și emailul de mai sus.",
+      accountNote: (email: string) =>
+        `Ești conectat ca ${email}. Comanda apare în contul tău dacă folosești acest email.`,
+      accountUnverifiedNote: (email: string) =>
+        `Ești conectat ca ${email}. După ce îți confirmi emailul, comenzile făcute pe el apar în contul tău.`,
       shippingLede: "Alege cum vrei să primești comanda.",
       shippingNeedAddress: "Completează mai întâi adresa de livrare.",
       shippingLoading: "Calculăm livrarea…",
