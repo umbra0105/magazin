@@ -363,7 +363,9 @@ Apoi:
   - la domeniul principal, deschide https://www.DOMENIUL: adresa din browser trebuie să devină https://DOMENIUL;
   - pe «Panou», cardul «Copia de siguranță zilnică» spune «Programată»;
   - plățile, curierul și facturarea se configurează din administrare, la «Setări».
-Paginile legale rămân nepublicate până le verifică un avocat.
+Paginile legale rămân nepublicate până le verifică un avocat. Pe pagina de retur păstrează titlul «Formular de
+retragere»: fără el publicarea e refuzată. După ce publici Termenii și Politica de confidențialitate, fiecare cont
+nou salvează textul acceptat și versiunea lor.
 
 FUNCȚIILE OPȚIONALE sunt oprite la instalare. Le pornești din administrare, la Setări > Funcții, una câte una.
 Fiecare spune acolo ce apare în magazin, ce mai ai de configurat și unde. Pornește doar ce folosești:

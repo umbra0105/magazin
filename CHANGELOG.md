@@ -3,6 +3,21 @@
 Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Setări» → «Actualizări» o citește de aici.
 Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găsești la secțiunea versiunii.
 
+## [0.7.3] - 2026-12-30
+
+### Finisaje dinainte de deschiderea magazinului
+
+- La crearea contului, clientul bifează acordul pentru Termeni și condiții și Politica de confidențialitate. Se salvează data, textul acceptat și versiunea lui. Conturile existente rămân fără.
+- Pagina de retur nu se mai poate publica fără titlul «Formular de retragere».
+- Când «Adaugă în coș» e refuzat (de exemplu stocul tocmai s-a terminat), clientul vede motivul pe ecran.
+- «Anunță-mă când revine» nu se mai poate trimite înainte ca pagina să fie gata, deci emailul nu mai ajunge în adresa paginii.
+- Cu funcția «Cereri de instalare» oprită, bifa de instalare nu mai apare la finalizarea comenzii.
+- Clientul autentificat vede cu ce cont comandă, iar emailul lui e completat.
+- Resetarea parolei: un link nou le anulează pe cele vechi.
+- Dezabonarea de la cererile de recenzie se face apăsând un buton, nu la simpla deschidere a linkului.
+- Actualizări de securitate ale componentelor (autentificare, descrieri de produs, baza de date).
+- Actualizarea adaugă trei coloane pe conturi (acordul de la înregistrare). Datele existente nu se schimbă.
+
 ## [0.7.2] - 2026-12-30
 
 ### Textele emailurilor se schimbă din administrare
