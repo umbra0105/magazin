@@ -4,11 +4,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { Button, Input, Label, Textarea } from "@ecom/ui";
 import { saveInvoicingTexts } from "@/app/(admin)/admin/setari/facturare/actions";
-import {
-  INVOICE_LABEL_FIELDS,
-  parseUnitNames,
-  type InvoiceLabelField,
-} from "@/lib/invoicing-texts";
+import { parseUnitNames } from "@/lib/invoicing-texts";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.invoicing.settings.texts;
@@ -26,6 +22,19 @@ export interface InvoicingTextsValues {
   unitNames: string;
   sendEmailByProvider: boolean;
 }
+
+const LABEL_FIELDS = [
+  "shippingLabel",
+  "codFeeLabel",
+  "pointsDiscountLabel",
+  "couponDiscountLabel",
+  "couponAndPointsLabel",
+  "voucherUseLabel",
+  "refundLabel",
+  "refundOffsetLabel",
+  "serviceUnit",
+] as const;
+type LabelField = (typeof LABEL_FIELDS)[number];
 
 /** Textele și unitățile de pe factură (denumirea transportului și a taxei de ramburs, numele unităților din contul furnizorului). */
 export function InvoicingTextsForm({
@@ -53,7 +62,7 @@ export function InvoicingTextsForm({
     if (!canWrite || pending) return;
     const found: Record<string, string> = {};
     // un câmp gol nu e o greșeală: la salvare revine la denumirea implicită
-    for (const key of INVOICE_LABEL_FIELDS) {
+    for (const key of LABEL_FIELDS) {
       if (form[key].trim().length > (key === "serviceUnit" ? 40 : 80)) found[key] = m.invalidText;
     }
     if (parseUnitNames(form.unitNames) === null) found["unitNames"] = m.invalidUnits;
@@ -84,7 +93,7 @@ export function InvoicingTextsForm({
     });
   };
 
-  const field = (key: InvoiceLabelField, label: string, help?: string) => (
+  const field = (key: LabelField, label: string, help?: string) => (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={`${base}-${key}`}>{label}</Label>
       <Input

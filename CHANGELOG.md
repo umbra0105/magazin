@@ -11,7 +11,7 @@ Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găse�
 - Numele transportului («Ridicare personală», «Transport paletizat») schimbat de tine apare la fel în magazin și în emailuri; emailul de comandă are și rândul «Transport».
 - Previzualizarea din «Șabloane email» și emailurile de test arată textele publicate.
 - Textele cerute de lege (retragerea, garanția, reclamațiile, mențiunile de preț și TVA, dezabonarea, condițiile legale ale voucherului) rămân fixe.
-- «Setări» → «Facturare»: o denumire de rând lăsată goală revine la cea implicită. Facturile deja emise nu se schimbă, iar stornoul folosește denumirile facturii.
+- «Setări» → «Facturare»: o denumire de rând lăsată goală revine la cea implicită. Facturile deja emise nu se schimbă, factura făcută din proformă păstrează denumirile proformei, iar stornoul le folosește pe ale facturii.
 - Actualizarea nu schimbă baza de date; textele pe care le-ai schimbat rămân.
 
 ## [0.7.1] - 2026-12-29

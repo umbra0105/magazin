@@ -536,6 +536,19 @@ export class InvoiceService {
     return found > 0;
   }
 
+  private async withTitlesOf(invoiceId: string, lines: DraftLine[]): Promise<DraftLine[]> {
+    const source = await this.db.invoiceLine.findMany({
+      where: { invoiceId },
+      select: { kind: true, orderLineId: true, title: true, unitName: true },
+    });
+    return lines.map((line) => {
+      const same = source.find(
+        (other) => other.kind === line.kind && other.orderLineId === line.orderLineId,
+      );
+      return same ? { ...line, title: same.title, unitName: same.unitName } : line;
+    });
+  }
+
   private async prepare(
     doc: DocRow,
     settings: InvoicingSettings,
@@ -628,7 +641,7 @@ export class InvoiceService {
     if (doc.kind === "invoice") {
       const proforma = await this.db.invoice.findUnique({
         where: { orderId_docKey: { orderId: order.id, docKey: "proforma" } },
-        select: { status: true, series: true, number: true, provider: true },
+        select: { id: true, status: true, series: true, number: true, provider: true },
       });
       // o proformă emisă de alt program nu există în contul celui de acum: factura se face din comandă
       if (
@@ -638,6 +651,9 @@ export class InvoiceService {
         proforma.number
       ) {
         fromProforma = { series: proforma.series, number: proforma.number };
+        // documentul din contul furnizorului preia liniile proformei: magazinul păstrează aceleași denumiri (și stornoul
+        // le folosește), chiar dacă între timp au fost schimbate în setări. Doar textele; sumele rămân cele calculate acum
+        if (existing.length === 0) lines = await this.withTitlesOf(proforma.id, lines);
       }
     }
     const method = order.paymentMethod as InvoicePaymentMethod;

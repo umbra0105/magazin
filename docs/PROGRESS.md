@@ -1,5 +1,19 @@
 # Jurnal de progres
 
+## 2026-12-30 · Sesiunea 91 · Mini-faza `finisaje-a` (mod A, ramura `faza-finisaje-a`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-finisaje-a.md` (testele nestabile notate, contrastul legăturilor din paginile de cont, textele din emailurile către client și denumirile rândurilor de factură editabile din admin).
+
+**Făcut:** patru teste nestabile (AWB DEMO cu contor, atributele de probă șterse, ora rândului de audit, butonul de fișier); contrastul măsurat (4,86:1 și 8,94:1, deja peste prag, nicio culoare schimbată) și păzit cu test; textele emailurilor în «Editor pe site», trei zone noi; același nume de transport în magazin și în emailuri; o denumire de rând lăsată goală revine la cea implicită. Versiunea 0.7.2, fără migrație.
+
+**Decizii autonome:** textele legale, mențiunile de preț și TVA, dezabonarea și acordul rămân în cod; factura făcută din proformă păstrează denumirile proformei (Oblio preia liniile din ea, deci magazinul trebuie să aibă aceleași texte); sumele și momentul emiterii nu s-au schimbat; `db:backup` nu s-a rulat (citește baza `ecom`).
+
+**Rămân în cod:** textele legale din emailuri; etichetele de preț («din care TVA», «Total de plată»); dezabonarea și confirmarea abonării; condițiile legale ale voucherului; frazele de confidențialitate din anunțul de stoc; emailurile interne și invitația de administrator; numele tarifelor DEMO.
+
+**Alte texte trimise pe factură, neschimbate:** mențiunile «Comanda {nr}», sufixele de storno («(storno rest)», «(storno rambursare)», «(storno parțial)»), numărul de document de la încasare, tipul încasării («Card», «Ordin de plata», «Ramburs»), limba «RO», tipul de produs («Marfa», «Serviciu»), țara clientului «Romania».
+
+**De unde reiau:** `verify:full`, PR, CI, poarta, pachetul reconstruit din `main`; apoi pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
+
 ## 2026-12-29 · Sesiunea 90 · Mini-faza `corectie-texte` (mod A, ramura `faza-corectie-texte`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-corectie-texte.md` (cele trei mesaje de voucher devin editabile, testul textelor acoperă și `packages/*`, contrastul legăturii de cookie-uri ajunge la 4,5:1; butonul «Plasează comanda» NU se schimbă).

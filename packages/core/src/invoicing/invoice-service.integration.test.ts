@@ -415,6 +415,29 @@ describe("denumirile rândurilor, schimbate din administrare", () => {
     );
   });
 
+  it("factura făcută din proformă are denumirile proformei, ca documentul din contul furnizorului", async () => {
+    await withInvoicing(
+      async ({ h, service }) => {
+        const { orderId } = await place(h, { paymentMethod: "bank_transfer" });
+        await service.processDue();
+        const proforma = (await docs(h, orderId))[0]!;
+        const before = await titles(h, proforma.id);
+        expect(before).toContain("Curierat inițial");
+        await rename(h, "Alt nume");
+        await addOrderEvent(h.tx, orderId, {
+          type: "payment.confirmed",
+          message: "Plată confirmată",
+        });
+        await service.processDue();
+        const invoice = (await docs(h, orderId)).find((d) => d.kind === "invoice")!;
+        expect(invoice.status).toBe("issued");
+        expect(await titles(h, invoice.id)).toEqual(before);
+        expect(await titles(h, proforma.id)).toEqual(before);
+      },
+      { "invoicing.shippingLabel": "Curierat inițial" },
+    );
+  });
+
   it("o denumire ajunsă goală în bază nu ajunge pe factură: se folosește cea implicită", async () => {
     await withInvoicing(
       async ({ h, spy, service }) => {

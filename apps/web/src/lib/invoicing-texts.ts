@@ -27,27 +27,13 @@ export function formatUnitNames(names: Readonly<Record<string, string>>): string
     .join("\n");
 }
 
-/** Denumirile rândurilor trimise la furnizorul de facturare, editabile din «Setări» → «Facturare». */
-export const INVOICE_LABEL_FIELDS = [
-  "shippingLabel",
-  "codFeeLabel",
-  "pointsDiscountLabel",
-  "couponDiscountLabel",
-  "couponAndPointsLabel",
-  "voucherUseLabel",
-  "refundLabel",
-  "refundOffsetLabel",
-  "serviceUnit",
-] as const;
-
-export type InvoiceLabelField = (typeof INVOICE_LABEL_FIELDS)[number];
-
-/** O denumire nu poate rămâne goală: câmpul lăsat gol revine la textul implicit. */
-export function invoiceLabels(
-  input: Readonly<Record<InvoiceLabelField, string>>,
-  fallback: (field: InvoiceLabelField) => string,
-): Record<InvoiceLabelField, string> {
+/** Denumirile rândurilor de pe factură nu pot rămâne goale: câmpul lăsat gol revine la textul implicit. */
+export function filledLabels<Field extends string>(
+  input: Readonly<Record<Field, string>>,
+  fields: readonly Field[],
+  fallback: (field: Field) => string,
+): Record<Field, string> {
   return Object.fromEntries(
-    INVOICE_LABEL_FIELDS.map((field) => [field, input[field].trim() || fallback(field)]),
-  ) as Record<InvoiceLabelField, string>;
+    fields.map((field) => [field, input[field].trim() || fallback(field)]),
+  ) as Record<Field, string>;
 }

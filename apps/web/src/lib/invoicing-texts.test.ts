@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  INVOICE_LABEL_FIELDS,
-  formatUnitNames,
-  invoiceLabels,
-  parseUnitNames,
-} from "./invoicing-texts";
+import { filledLabels, formatUnitNames, parseUnitNames } from "./invoicing-texts";
 
 describe("numele unităților din contul de facturare", () => {
   it("citește perechi «simbol = nume», cu spații și rânduri goale", () => {
@@ -32,18 +27,17 @@ describe("numele unităților din contul de facturare", () => {
 });
 
 describe("denumirile rândurilor de pe factură", () => {
-  const blank = Object.fromEntries(INVOICE_LABEL_FIELDS.map((field) => [field, ""])) as Record<
-    (typeof INVOICE_LABEL_FIELDS)[number],
-    string
-  >;
-
   it("un câmp gol sau doar cu spații revine la denumirea implicită", () => {
-    const labels = invoiceLabels(
-      { ...blank, shippingLabel: "   ", codFeeLabel: "  Comision ramburs  " },
+    const fields = ["shippingLabel", "codFeeLabel", "serviceUnit"] as const;
+    const labels = filledLabels(
+      { shippingLabel: "   ", codFeeLabel: "  Comision ramburs  ", serviceUnit: "" },
+      fields,
       (field) => `implicit ${field}`,
     );
-    expect(labels.shippingLabel).toBe("implicit shippingLabel");
-    expect(labels.codFeeLabel).toBe("Comision ramburs");
-    for (const field of INVOICE_LABEL_FIELDS) expect(labels[field], field).not.toBe("");
+    expect(labels).toEqual({
+      shippingLabel: "implicit shippingLabel",
+      codFeeLabel: "Comision ramburs",
+      serviceUnit: "implicit serviceUnit",
+    });
   });
 });
