@@ -4,6 +4,7 @@ import {
   expireE2eVerificationToken,
   isE2eUserVerified,
   promoteE2eUser,
+  acceptedTerms,
 } from "../packages/core/test/e2e-support";
 import { expectNoEmail, extractTokenLink, waitForEmail } from "./support/mailpit";
 import { uniqueClientIp } from "./support/client-ip";
@@ -23,7 +24,7 @@ async function verifiedAccount(request: APIRequestContext, baseURL: string) {
   const password = newPassword();
   const response = await request.post(`${baseURL}/api/auth/sign-up/email`, {
     headers: { origin: baseURL, "x-forwarded-for": uniqueClientIp() },
-    data: { name: "Cont E2E", email, password },
+    data: { ...(await acceptedTerms()), name: "Cont E2E", email, password },
   });
   await expectResponseOk(response, "înregistrarea contului de test");
   await promoteE2eUser(email, null);
@@ -42,6 +43,7 @@ async function register(page: Page, email: string, password: string) {
   await page.getByLabel("Nume").fill("Client E2E");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Parolă", { exact: true }).fill(password);
+  await page.getByRole("checkbox", { name: /Am citit și sunt de acord/ }).check();
   await page.getByRole("button", { name: "Creează contul" }).click();
   await expect(page.getByText("Verifică-ți emailul")).toBeVisible();
 }

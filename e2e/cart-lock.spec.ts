@@ -10,6 +10,7 @@ import {
   removeE2eProducts,
   seedE2eCartProduct,
   type E2eCartProduct,
+  acceptedTerms,
 } from "../packages/core/test/e2e-support";
 import { uniqueClientIp } from "./support/client-ip";
 import { expectResponseOk } from "./support/diagnostics";
@@ -82,7 +83,7 @@ test.describe("blocarea coșului în producție", () => {
     const password = randomBytes(18).toString("base64url");
     const response = await request.post(`${baseURL as string}/api/auth/sign-up/email`, {
       headers: { origin: baseURL as string, "x-forwarded-for": uniqueClientIp() },
-      data: { name: "Client E2E", email, password },
+      data: { ...(await acceptedTerms()), name: "Client E2E", email, password },
     });
     await expectResponseOk(response, "înregistrarea clientului de test");
     await promoteE2eUser(email, null);

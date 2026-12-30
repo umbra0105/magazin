@@ -124,6 +124,31 @@ test.describe("celelalte pagini", () => {
     await expect(page.getByText("Parola trebuie să aibă cel puțin 12 de caractere.")).toBeVisible();
   });
 
+  test("înregistrare: acordul e nebifat, are legături și fără el contul nu se creează", async ({
+    page,
+  }) => {
+    await page.goto("/inregistrare");
+    const terms = page.getByRole("checkbox", { name: /Am citit și sunt de acord/ });
+    await expect(terms).not.toBeChecked();
+    for (const [name, href] of [
+      ["Termeni și condiții", "/termeni-si-conditii"],
+      ["Politica de confidențialitate", "/politica-de-confidentialitate"],
+    ] as const) {
+      await expect(page.locator("form").getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+    await page.getByLabel("Nume").fill("Test");
+    await page.getByLabel("Email").fill(uniqueEmail());
+    await page.getByLabel("Parolă", { exact: true }).fill("parola-de-proba-123456");
+    let requests = 0;
+    page.on("request", (r) => {
+      if (r.url().includes("/api/auth/sign-up")) requests++;
+    });
+    await page.getByRole("button", { name: "Creează contul" }).click();
+    await expect(page.getByText("Bifează acordul ca să poți crea contul.")).toBeVisible();
+    await expect(terms).toBeFocused();
+    expect(requests).toBe(0);
+  });
+
   test("recuperare parolă: validare de email", async ({ page }) => {
     await page.goto("/recuperare-parola");
     await expect(page.getByRole("heading", { level: 1, name: "Ai uitat parola?" })).toBeVisible();

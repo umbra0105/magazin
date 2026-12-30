@@ -27,6 +27,9 @@ export async function buildAccountExport(
       email: true,
       emailVerified: true,
       createdAt: true,
+      termsAcceptedAt: true,
+      termsConsentText: true,
+      termsConsentVersion: true,
       preference: {
         select: {
           phone: true,
@@ -183,6 +186,13 @@ export async function buildAccountExport(
       emailVerified: account?.emailVerified ?? false,
       createdAt: account?.createdAt.toISOString() ?? null,
       phone: account?.preference?.phone ?? null,
+      termsAcceptance: account?.termsAcceptedAt
+        ? {
+            acceptedAt: account.termsAcceptedAt.toISOString(),
+            text: account.termsConsentText,
+            version: account.termsConsentVersion,
+          }
+        : null,
     },
     preferences: {
       serviceEmails: "mereu active (emailuri despre comenzi)",

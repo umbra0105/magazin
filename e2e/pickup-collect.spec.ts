@@ -21,6 +21,7 @@ import {
   setE2eSettings,
   setE2eUserVerified,
   type E2eCartProduct,
+  acceptedTerms,
 } from "../packages/core/test/e2e-support";
 import { addToCart, createAccount, login, step, type Account } from "./support/card-flow";
 import { uniqueClientIp } from "./support/client-ip";
@@ -80,7 +81,12 @@ test.beforeAll(async ({ request, baseURL }) => {
   member = { email: emailOf("membru"), password: randomBytes(18).toString("base64url") };
   const signUp = await request.post(url + "/api/auth/sign-up/email", {
     headers: { origin: url, "x-forwarded-for": uniqueClientIp() },
-    data: { name: "Client E2E", email: member.email, password: member.password },
+    data: {
+      ...(await acceptedTerms()),
+      name: "Client E2E",
+      email: member.email,
+      password: member.password,
+    },
   });
   await expectResponseOk(signUp, "înregistrarea clientului de test");
   // comenzile din cont (și retururile lor) se văd și se cer cu emailul verificat

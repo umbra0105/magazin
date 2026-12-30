@@ -3,6 +3,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 import type { PrismaClient } from "@ecom/db";
 import { createLogger } from "@ecom/shared";
+import { readCheckoutConsent, type CheckoutConsent } from "../orders/consent";
 import type { SettingGroupValue } from "../settings";
 import { RateLimitedError, type AuthGuard } from "./auth-guard";
 import { authEventsPlugin, type AuthEvent } from "./auth-events";
@@ -73,6 +74,8 @@ export interface CreateAuthDeps {
   isTwoFactorRequired?: () => Promise<boolean>;
   /** Evenimentele 2FA, pentru jurnal; nu primesc coduri, secrete sau adrese IP. */
   onTwoFactorEvent?: (event: TwoFactorEvent) => Promise<void> | void;
+  /** Acordul valabil la crearea contului; implicit cel al finalizării comenzii, citit din bază. */
+  readSignUpConsent?: () => Promise<CheckoutConsent>;
 }
 
 const DAY_SECONDS = 24 * 60 * 60;
@@ -106,6 +109,24 @@ const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+$/;
 const invalidEmail = () =>
   new APIError("BAD_REQUEST", { code: "INVALID_EMAIL", message: "Invalid email" });
 
+const refusedTerms = (code: "TERMS_NOT_ACCEPTED" | "TERMS_CHANGED") =>
+  new APIError("BAD_REQUEST", { code, message: "Terms not accepted" });
+
+/**
+ * Crearea contului cere bifa pentru Termeni și Confidențialitate și versiunea acordului pe care a văzut-o clientul. Textul
+ * și versiunea care se salvează sunt ale serverului, ca la comandă.
+ */
+async function acceptedSignUpConsent(
+  body: unknown,
+  read: () => Promise<CheckoutConsent>,
+): Promise<CheckoutConsent> {
+  const sent = body as { acceptTerms?: unknown; termsVersion?: unknown } | null | undefined;
+  if (sent?.acceptTerms !== true) throw refusedTerms("TERMS_NOT_ACCEPTED");
+  const current = await read();
+  if (sent.termsVersion !== current.version) throw refusedTerms("TERMS_CHANGED");
+  return current;
+}
+
 /**
  * Instanța Better Auth. Politica de securitate stă aici, într-un singur loc:
  * parole argon2id, minim 12 caractere, sesiuni în DB cu cache Redis, cookie httpOnly/lax,
@@ -115,6 +136,7 @@ const invalidEmail = () =>
 export function createAuth(deps: CreateAuthDeps) {
   const { settings, email } = deps;
   const logger = createLogger();
+  const readSignUpConsent = deps.readSignUpConsent ?? (() => readCheckoutConsent(deps.db));
   const emit = async (event: AuthEvent): Promise<void> => {
     try {
       await deps.onAuthEvent?.(event);
@@ -156,7 +178,32 @@ export function createAuth(deps: CreateAuthDeps) {
       authEventsPlugin(emit),
     ],
     // Sesiune refuzată implicit pentru un cont cu 2FA, pe orice cale care nu e în lista din `two-factor.ts`.
+    user: {
+      // Scrise doar de server (`input: false`) și neîntoarse în răspunsuri (`returned: false`).
+      additionalFields: {
+        termsAcceptedAt: { type: "date", required: false, input: false, returned: false },
+        termsConsentText: { type: "string", required: false, input: false, returned: false },
+        termsConsentVersion: { type: "string", required: false, input: false, returned: false },
+      },
+    },
     databaseHooks: {
+      user: {
+        create: {
+          // În același INSERT cu contul: un cont creat din formular nu rămâne niciodată fără acordul salvat.
+          before: async (user, context) => {
+            if (context?.path !== "/sign-up/email") return undefined;
+            const consent = await acceptedSignUpConsent(context.body, readSignUpConsent);
+            return {
+              data: {
+                ...user,
+                termsAcceptedAt: new Date(),
+                termsConsentText: consent.text,
+                termsConsentVersion: consent.version,
+              },
+            };
+          },
+        },
+      },
       session: {
         create: {
           before: async (session, context) => {
@@ -242,6 +289,11 @@ export function createAuth(deps: CreateAuthDeps) {
         } catch (error) {
           if (error instanceof RateLimitedError) throw tooManyRequests(error);
           throw error;
+        }
+        // Aici, înaintea Better Auth: la un email deja folosit el răspunde ca la un cont nou (fără enumerare), deci refuzul
+        // pentru acordul lipsă trebuie să nu depindă de existența contului.
+        if (ctx.path === "/sign-up/email") {
+          await acceptedSignUpConsent(ctx.body, readSignUpConsent);
         }
         return undefined;
       }),

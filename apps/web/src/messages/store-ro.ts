@@ -98,6 +98,11 @@ export const storeTexts = {
       checkEmailTitle: "Verifică-ți emailul",
       checkEmail:
         "Ți-am trimis un mesaj de confirmare. Deschide linkul din el ca să-ți activezi contul.",
+      consentLinks: { terms: "Termeni și condiții", privacy: "Politica de confidențialitate" },
+      draftNotice: "Textele juridice sunt în curs de redactare.",
+      consentRequired: "Bifează acordul ca să poți crea contul.",
+      termsChanged:
+        "Termenii și condițiile sau Politica de confidențialitate s-au actualizat: citește textele și bifează din nou.",
     },
     forgot: {
       metaTitle: "Recuperare parolă",

@@ -9,11 +9,13 @@ import { AuthGuard } from "./auth-guard";
 import { MemoryCounterStore } from "./counter-store";
 import { createRedisSecondaryStorage } from "./redis-storage";
 import { revokeCachedSessions, setAccountPassword } from "./set-password";
+import { acceptedTerms } from "../test-utils/auth-terms";
 
 const db = getDb();
 const redis = new Redis(process.env["REDIS_URL"] ?? "redis://localhost:6379");
 const storage = createRedisSecondaryStorage(redis);
 const RUN = randomBytes(4).toString("hex");
+const TERMS = await acceptedTerms();
 const emails: string[] = [];
 
 const settings = authSettings({ requireEmailVerification: false });
@@ -31,7 +33,7 @@ const gen = () => randomBytes(18).toString("base64url");
 function newUser() {
   const email = `setpw-${RUN}-${emails.length}@test.invalid`;
   emails.push(email);
-  return { email, password: gen(), name: "Cont Test" };
+  return { ...TERMS, email, password: gen(), name: "Cont Test" };
 }
 const cookieOf = (h: Headers) => (h.get("set-cookie") ?? "").split(";")[0] ?? "";
 

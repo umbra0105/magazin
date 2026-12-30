@@ -8,10 +8,12 @@ import { createAuth, type AuthEmailSender, type AuthSettings } from "./auth";
 import { AuthGuard } from "./auth-guard";
 import { MemoryCounterStore } from "./counter-store";
 import { DEFAULT_AUTH_PREFIX, createRedisSecondaryStorage } from "./redis-storage";
+import { acceptedTerms } from "../test-utils/auth-terms";
 
 const db = getDb();
 const redis = new Redis(process.env["REDIS_URL"] ?? "redis://localhost:6379");
 const RUN = randomBytes(4).toString("hex");
+const TERMS = await acceptedTerms();
 /**
  * Prefix de chei Redis propriu fișierului și rulării: testul vede doar ce a scris el. Indexul Redis de test nu se golește
  * (sesiunile au TTL de zile), deci citirea tuturor cheilor `ecom:auth:*` creștea cu fiecare rulare (41.761 de chei, 14,2 s de
@@ -24,7 +26,7 @@ const gen = () => randomBytes(18).toString("base64url");
 function newUser() {
   const email = `mail-${RUN}-${emails.length}@test.invalid`;
   emails.push(email);
-  return { email, password: gen(), name: "Cont Test" };
+  return { ...TERMS, email, password: gen(), name: "Cont Test" };
 }
 
 function makeAuth(sender: AuthEmailSender, overrides: Partial<AuthSettings> = {}) {

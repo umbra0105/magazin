@@ -94,6 +94,10 @@ export function authErrorMessage(
     case "USER_ALREADY_EXISTS":
     case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
       return m.register.emailTaken;
+    case "TERMS_NOT_ACCEPTED":
+      return m.register.consentRequired;
+    case "TERMS_CHANGED":
+      return m.register.termsChanged;
     default:
       return m.common.genericError;
   }

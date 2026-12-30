@@ -7,6 +7,7 @@ import { createAuth, type AuthSettings } from "./auth";
 import { AuthGuard } from "./auth-guard";
 import { RedisCounterStore } from "./counter-store";
 import { createRedisSecondaryStorage } from "./redis-storage";
+import { acceptedTerms } from "../test-utils/auth-terms";
 
 /**
  * Blocul C, C-07, pe Redis real: hook-ul de autentificare construia chei Redis din emailul BRUT (neverificat, până la
@@ -17,6 +18,7 @@ import { createRedisSecondaryStorage } from "./redis-storage";
 const db = getDb();
 const redis = new Redis(process.env["REDIS_URL"] ?? "redis://localhost:6379");
 const RUN = randomBytes(4).toString("hex");
+const TERMS = await acceptedTerms();
 const emails: string[] = [];
 afterAll(async () => {
   await db.user.deleteMany({ where: { email: { in: emails } } });
@@ -65,7 +67,7 @@ describe("hook-ul de autentificare nu ia încredere în intrare (Redis real)", (
         () => auth.api.signInEmail({ body: { email: huge, password: "x".repeat(20) }, headers }),
         () =>
           auth.api.signUpEmail({
-            body: { email: huge, password: "x".repeat(20), name: "A" },
+            body: { ...TERMS, email: huge, password: "x".repeat(20), name: "A" },
             headers,
           }),
         () => auth.api.requestPasswordReset({ body: { email: huge }, headers }),
@@ -99,7 +101,9 @@ describe("hook-ul de autentificare nu ia încredere în intrare (Redis real)", (
     const auth = setup();
     const email = `parola-${RUN}@test.invalid`;
     emails.push(email);
-    await auth.api.signUpEmail({ body: { email, password: "valid-password-123456", name: "A" } });
+    await auth.api.signUpEmail({
+      body: { ...TERMS, email, password: "valid-password-123456", name: "A" },
+    });
     const started = performance.now();
     const status = await statusOf(
       auth.api.signInEmail({ body: { email, password: "p".repeat(200_000) } }),
