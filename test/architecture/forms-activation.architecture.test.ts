@@ -27,12 +27,6 @@ const BUTTON_FILES = [
   "app/(storefront)/cont/favorite/page.tsx",
 ].map((path) => `${WEB}/${path}`);
 
-/** Formulare de pe pagini care NU se încarcă din nou. */
-const EXEMPT: Record<string, string> = {
-  [`${WEB}/components/storefront/contact/contact-form.tsx`]:
-    "pagina de contact se atinge tot prin navigare de client",
-};
-
 export interface SourceFile {
   path: string;
   content: string;
@@ -45,7 +39,7 @@ const gated = (code: string): boolean => /<UntilActive[\s>]/.test(code);
 
 export function findUngatedForms(files: readonly SourceFile[]): string[] {
   return files
-    .filter(({ path }) => FORM_DIRS.some((dir) => path.startsWith(`${dir}/`)) && !(path in EXEMPT))
+    .filter(({ path }) => FORM_DIRS.some((dir) => path.startsWith(`${dir}/`)))
     .filter(({ content }) => {
       const code = stripComments(content);
       return /<form[\s>]/.test(code) && /onSubmit=\{/.test(code) && !gated(code);
@@ -78,6 +72,12 @@ describe("formularele sunt inactive până la activarea paginii", () => {
       return !file || !gated(stripComments(file.content));
     });
     expect(missing).toEqual([]);
+  });
+
+  it("formularul de contact e protejat: pagina se deschide și direct, din adresă", () => {
+    const path = `${WEB}/components/storefront/contact/contact-form.tsx`;
+    const form = files.find((entry) => entry.path === path);
+    expect(form && gated(stripComments(form.content))).toBe(true);
   });
 
   it("prinde un formular nou fără UntilActive și nu se plânge de cel protejat", () => {
