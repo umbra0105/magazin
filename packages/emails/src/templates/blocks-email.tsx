@@ -150,8 +150,8 @@ export function BlocksEmail(props: BlocksEmailProps) {
                 ) : null}
                 <table role="presentation" width="100%" style={{ borderCollapse: "collapse" }}>
                   <tbody>
-                    {block.rows.map((row) => (
-                      <tr key={row.label}>
+                    {block.rows.map((row, i) => (
+                      <tr key={`${row.label}-${i}`}>
                         <td style={{ ...cell, color: colors.muted, width: "40%" }}>{row.label}</td>
                         <td style={cell}>{row.value}</td>
                       </tr>
@@ -196,8 +196,8 @@ export function BlocksEmail(props: BlocksEmailProps) {
                         </td>
                       </tr>
                     ))}
-                    {block.totals.map((total) => (
-                      <tr key={total.label}>
+                    {block.totals.map((total, i) => (
+                      <tr key={`${total.label}-${i}`}>
                         <td
                           colSpan={2}
                           style={{

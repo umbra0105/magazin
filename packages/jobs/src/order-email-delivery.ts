@@ -34,6 +34,8 @@ export interface OrderEmailDeliveryDeps {
   loadTheme(): Promise<EmailTheme>;
   loadStore(): Promise<StoreEmailSettings>;
   loadOverride(template: string): Promise<TemplateOverride | null>;
+  /** Textele publicate de administrator. */
+  loadTexts(): Promise<Record<string, string>>;
   sendMail(config: MailerConfig, message: OutgoingMessage): Promise<void>;
   logger: JobLogger;
 }
@@ -83,7 +85,7 @@ export function createOrderEmailDelivery(deps: OrderEmailDeliveryDeps) {
     }
     const secrets: string[] = [row.recipient];
     try {
-      const store = await deps.loadStore();
+      const [store, texts] = await Promise.all([deps.loadStore(), deps.loadTexts()]);
       const built = await buildOrderEmailContext(
         {
           db: deps.db,
@@ -91,6 +93,7 @@ export function createOrderEmailDelivery(deps: OrderEmailDeliveryDeps) {
           ...(deps.appKey !== undefined && { appKey: deps.appKey }),
           now: deps.now,
           store,
+          texts,
         },
         row,
       );
@@ -107,7 +110,10 @@ export function createOrderEmailDelivery(deps: OrderEmailDeliveryDeps) {
         deps.loadTheme(),
         deps.loadOverride(row.template),
       ]);
-      const rendered = await renderTemplateEmail(theme, row.template, built.context, { override });
+      const rendered = await renderTemplateEmail(theme, row.template, built.context, {
+        override,
+        texts,
+      });
       secrets.push(rendered.html, rendered.text);
       await deps.sendMail(mailer, {
         from: { name: mailer.fromName, address: mailer.fromAddress },

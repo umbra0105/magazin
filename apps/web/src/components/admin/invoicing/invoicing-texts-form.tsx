@@ -23,6 +23,19 @@ export interface InvoicingTextsValues {
   sendEmailByProvider: boolean;
 }
 
+const LABEL_FIELDS = [
+  "shippingLabel",
+  "codFeeLabel",
+  "pointsDiscountLabel",
+  "couponDiscountLabel",
+  "couponAndPointsLabel",
+  "voucherUseLabel",
+  "refundLabel",
+  "refundOffsetLabel",
+  "serviceUnit",
+] as const;
+type LabelField = (typeof LABEL_FIELDS)[number];
+
 /** Textele și unitățile de pe factură (denumirea transportului și a taxei de ramburs, numele unităților din contul furnizorului). */
 export function InvoicingTextsForm({
   initial,
@@ -48,20 +61,9 @@ export function InvoicingTextsForm({
     event.preventDefault();
     if (!canWrite || pending) return;
     const found: Record<string, string> = {};
-    for (const key of [
-      "shippingLabel",
-      "codFeeLabel",
-      "pointsDiscountLabel",
-      "couponDiscountLabel",
-      "couponAndPointsLabel",
-      "voucherUseLabel",
-      "refundLabel",
-      "refundOffsetLabel",
-      "serviceUnit",
-    ] as const) {
-      const value = form[key].trim();
-      if (value === "" || value.length > (key === "serviceUnit" ? 40 : 80))
-        found[key] = m.invalidText;
+    // un câmp gol nu e o greșeală: la salvare revine la denumirea implicită
+    for (const key of LABEL_FIELDS) {
+      if (form[key].trim().length > (key === "serviceUnit" ? 40 : 80)) found[key] = m.invalidText;
     }
     if (parseUnitNames(form.unitNames) === null) found["unitNames"] = m.invalidUnits;
     setErrors(found);
@@ -74,6 +76,7 @@ export function InvoicingTextsForm({
     start(async () => {
       const result = await saveInvoicingTexts(form);
       if (result.ok) {
+        setForm((previous) => ({ ...previous, ...result.labels }));
         setStatus(m.saved);
         router.refresh();
       } else {
@@ -90,20 +93,7 @@ export function InvoicingTextsForm({
     });
   };
 
-  const field = (
-    key:
-      | "shippingLabel"
-      | "codFeeLabel"
-      | "pointsDiscountLabel"
-      | "couponDiscountLabel"
-      | "couponAndPointsLabel"
-      | "voucherUseLabel"
-      | "refundLabel"
-      | "refundOffsetLabel"
-      | "serviceUnit",
-    label: string,
-    help?: string,
-  ) => (
+  const field = (key: LabelField, label: string, help?: string) => (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={`${base}-${key}`}>{label}</Label>
       <Input
@@ -125,7 +115,9 @@ export function InvoicingTextsForm({
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4" data-invoicing-texts>
-      <p className="text-body text-ink-secondary">{m.description}</p>
+      <p className="text-body text-ink-secondary">
+        {m.description} {m.blankHelp}
+      </p>
       <div className="grid gap-4 md:grid-cols-2">
         {field("shippingLabel", m.shippingLabel)}
         {field("codFeeLabel", m.codFeeLabel)}

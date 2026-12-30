@@ -1,5 +1,6 @@
 export * from "./theme";
 export * from "./messages";
+export * from "./texts";
 export * from "./render";
 export * from "./blocks";
 export * from "./template-model";

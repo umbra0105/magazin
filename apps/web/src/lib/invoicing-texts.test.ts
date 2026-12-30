@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatUnitNames, parseUnitNames } from "./invoicing-texts";
+import { filledLabels, formatUnitNames, parseUnitNames } from "./invoicing-texts";
 
 describe("numele unităților din contul de facturare", () => {
   it("citește perechi «simbol = nume», cu spații și rânduri goale", () => {
@@ -23,5 +23,21 @@ describe("numele unităților din contul de facturare", () => {
     const names = { sac: "Sac", mp: "mp" };
     expect(formatUnitNames(names)).toBe("mp = mp\nsac = Sac");
     expect(parseUnitNames(formatUnitNames(names))).toEqual(names);
+  });
+});
+
+describe("denumirile rândurilor de pe factură", () => {
+  it("un câmp gol sau doar cu spații revine la denumirea implicită", () => {
+    const fields = ["shippingLabel", "codFeeLabel", "serviceUnit"] as const;
+    const labels = filledLabels(
+      { shippingLabel: "   ", codFeeLabel: "  Comision ramburs  ", serviceUnit: "" },
+      fields,
+      (field) => `implicit ${field}`,
+    );
+    expect(labels).toEqual({
+      shippingLabel: "implicit shippingLabel",
+      codFeeLabel: "Comision ramburs",
+      serviceUnit: "implicit serviceUnit",
+    });
   });
 });

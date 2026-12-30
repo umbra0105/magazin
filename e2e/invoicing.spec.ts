@@ -169,6 +169,30 @@ test.describe("configurarea facturării", () => {
   });
 });
 
+test.describe("denumirile rândurilor de pe factură", () => {
+  test("o denumire schimbată se păstrează; lăsată goală, revine la cea implicită", async ({
+    page,
+  }) => {
+    await login(page, owner, "/admin/setari/facturare");
+    const form = page.locator("[data-invoicing-texts]");
+    const shipping = form.getByLabel("Denumirea liniei de transport");
+    await shipping.fill("Curierat de probă");
+    await form.getByRole("button", { name: "Salvează textele" }).click();
+    await expect(form.getByRole("status")).toHaveText("Salvat.");
+    await page.reload();
+    await expect(shipping).toHaveValue("Curierat de probă");
+
+    await shipping.fill("");
+    await form.getByRole("button", { name: "Salvează textele" }).click();
+    // apare doar după răspunsul serverului: câmpul primește denumirea implicită
+    await expect(shipping).toHaveValue("Transport");
+    await expect(form.getByRole("status")).toHaveText("Salvat.");
+    await page.reload();
+    await expect(shipping).toHaveValue("Transport");
+    expect(await readE2eSetting("invoicing.shippingLabel")).toBe("Transport");
+  });
+});
+
 test.describe("comandă cu ramburs și ridicare, cu facturare activă", () => {
   test("checkout-ul și confirmarea arată programul de ridicare; la plasare factura intră în coadă", async ({
     page,

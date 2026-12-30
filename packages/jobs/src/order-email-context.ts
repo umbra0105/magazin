@@ -34,15 +34,20 @@ import {
   type Db,
   type OrderSummary,
 } from "@ecom/core";
-import { formatQuantityWithUnit, pluralRo, quantityFromTicks, storeMoneyText } from "@ecom/shared";
+import { formatQuantityWithUnit, quantityFromTicks, storeMoneyText } from "@ecom/shared";
 import { GUARANTEE_EU_URL, GUARANTEE_PATH } from "@ecom/shared/legal";
+import {
+  SHIPPING_TEXT_KEYS,
+  shippingDisplayName,
+  shippingTextsRo,
+} from "@ecom/shared/shipping-texts-ro";
 import type {
   MerchantModel,
   OrderEmailModel,
   TemplateContext,
   TemplateDefinition,
 } from "@ecom/emails";
-import { templateDefinition } from "@ecom/emails";
+import { emailTexts, templateDefinition, type EmailTextKey, type EmailTexts } from "@ecom/emails";
 
 /**
  * Construiește contextul unui email de comandă din baza de date, în momentul trimiterii (nu al punerii în coadă): datele
@@ -81,6 +86,8 @@ export interface OrderEmailContextEnv {
   appKey?: string;
   now: () => Date;
   store: StoreEmailSettings;
+  /** Textele publicate de administrator (emailurile și numele transporturilor). */
+  texts?: Readonly<Record<string, string>>;
 }
 
 export type OrderEmailContextResult =
@@ -101,12 +108,27 @@ const asRecord = (value: unknown): Record<string, unknown> =>
 
 const origin = (appUrl: string): string => new URL(appUrl).origin;
 
-const METHOD_LABELS: Record<string, string> = {
-  cod: "Ramburs",
-  bank_transfer: "Transfer bancar",
-  card: "Card online",
-  voucher: "Voucher cadou",
+const METHOD_LABELS: Record<string, EmailTextKey> = {
+  cod: "email.ctx.paymentCod",
+  bank_transfer: "email.ctx.paymentBankTransfer",
+  card: "email.ctx.paymentCard",
+  voucher: "email.ctx.paymentVoucher",
 };
+
+const methodLabel = (t: EmailTexts, method: string): string => {
+  const key = METHOD_LABELS[method];
+  return key ? t(key) : method;
+};
+
+/** Numele transportului, exact cum îl vede clientul în magazin. */
+const transportName = (
+  shipping: OrderSummary["shipping"],
+  texts: Readonly<Record<string, string>>,
+): string =>
+  shippingDisplayName(shipping, {
+    pickup: texts[SHIPPING_TEXT_KEYS.pickup] || shippingTextsRo.pickup,
+    offerPallet: texts[SHIPPING_TEXT_KEYS.offerPallet] || shippingTextsRo.offerPallet,
+  });
 
 export function formatMoney(minor: number, currency: string, locale: string): string {
   return storeMoneyText(
@@ -127,12 +149,6 @@ export function formatDateTime(date: Date, locale: string, timeZone: string): st
 const percentText = (bps: number, locale: string): string =>
   `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(bps / 100)}%`;
 
-const points = (count: number): string => pluralRo(count, "punct", "puncte", "de puncte");
-
-function daysText(days: number): string {
-  return days === 1 ? "1 zi" : days < 20 ? `${days} zile` : `${days} de zile`;
-}
-
 export function merchantOf(store: StoreEmailSettings): MerchantModel {
   return {
     name: store.storeName,
@@ -150,7 +166,14 @@ export function merchantOf(store: StoreEmailSettings): MerchantModel {
   };
 }
 
-function orderModelOf(summary: OrderSummary, store: StoreEmailSettings): OrderEmailModel {
+function orderModelOf(
+  summary: OrderSummary,
+  store: StoreEmailSettings,
+  texts: Readonly<Record<string, string>>,
+): OrderEmailModel {
+  const t = emailTexts(texts);
+  const points = (count: number): string => t.count("point", count);
+  const daysText = (days: number): string => t.count("day", days);
   const money = (minor: number) => formatMoney(minor, store.currency, store.locale);
   const pickup = summary.shipping.kind === "pickup";
   // transport paletizat (decizia 2026-11-22): rambursul rămâne, dar transportatorul nu acceptă numerar
@@ -191,12 +214,14 @@ function orderModelOf(summary: OrderSummary, store: StoreEmailSettings): OrderEm
     totals: {
       products: money(summary.totals.subtotalMinor),
       shipping:
-        summary.totals.shippingMinor === 0 ? "Gratuit" : money(summary.totals.shippingMinor),
+        summary.totals.shippingMinor === 0
+          ? t("email.ctx.shippingFree")
+          : money(summary.totals.shippingMinor),
       codFee: summary.totals.codFeeMinor > 0 ? money(summary.totals.codFeeMinor) : null,
       ...(summary.coupon && summary.coupon.discountMinor > 0
         ? {
             couponDiscount: {
-              label: `Reducere cupon ${summary.coupon.code}`,
+              label: t("email.ctx.couponLine", { cod: summary.coupon.code }),
               value: money(-summary.coupon.discountMinor),
             },
           }
@@ -208,7 +233,7 @@ function orderModelOf(summary: OrderSummary, store: StoreEmailSettings): OrderEm
       ...(summary.voucher
         ? {
             voucher: {
-              label: `Voucher cadou …${summary.voucher.lastFour}`,
+              label: t("email.ctx.voucherLine", { cifre: summary.voucher.lastFour }),
               amount: money(-summary.voucher.amountMinor),
               payable: money(summary.voucher.payableMinor),
               remaining: money(summary.voucher.remainingMinor),
@@ -219,48 +244,52 @@ function orderModelOf(summary: OrderSummary, store: StoreEmailSettings): OrderEm
     payment: {
       method,
       methodLabel:
-        pickup && method === "cod"
-          ? "Ramburs (în magazin, la ridicare)"
-          : (METHOD_LABELS[method] ?? method),
+        pickup && method === "cod" ? t("email.ctx.paymentCodPickup") : methodLabel(t, method),
       note:
         method === "cod"
-          ? pickup
-            ? "Plătești în magazin la ridicare"
-            : pallet
-              ? "Plata la livrare doar cu cardul; curierul nu acceptă numerar"
-              : "Plătești curierului la primirea coletului"
+          ? t(
+              pickup
+                ? "email.ctx.noteCodPickup"
+                : pallet
+                  ? "email.ctx.noteCodPallet"
+                  : "email.ctx.noteCod",
+            )
           : null,
     },
     delivery: digitalOnly
       ? {
           kind: "digital",
-          heading: "Livrare",
-          text: summary.giftVoucherOnly
-            ? "Voucherul cadou se trimite pe email destinatarului, după confirmarea plății, fără transport"
-            : "Produsele digitale se primesc în contul tău, fără transport",
+          heading: t("email.ctx.headingDigital"),
+          text: t(
+            summary.giftVoucherOnly ? "email.ctx.deliveryGiftVoucher" : "email.ctx.deliveryDigital",
+          ),
           termText: null,
         }
       : pickup
         ? {
             kind: "pickup",
-            heading: "Ridicare personală de la",
+            heading: t("email.ctx.headingPickup", {
+              transport: transportName(summary.shipping, texts),
+            }),
             // adresa MAGAZINULUI din snapshot; fără ea, doar eticheta (niciodată adresa clientului)
-            text: summary.shipping.pickupAddressText ?? "adresa magazinului",
+            text: summary.shipping.pickupAddressText ?? t("email.ctx.pickupNoAddress"),
             termText: null,
             // programul de ridicare, doar când e completat în setări (se citește la trimitere, nu din snapshot)
             pickupHoursText: summary.shipping.pickupHoursText,
           }
         : {
             kind: "courier",
-            heading: "Livrare în",
+            heading: t("email.ctx.headingCourier"),
+            // comenzile mai vechi, fără numele transportului în snapshot, nu primesc rândul
+            transport: transportName(summary.shipping, texts) || null,
             text: summary.destination
               ? `${summary.destination.localityName}, ${summary.destination.countyName}`
-              : "adresa indicată de tine",
+              : t("email.ctx.noDestination"),
             termText:
               term !== null
-                ? `aproximativ ${daysText(term)} (toată comanda odată, cel mai lung termen)`
+                ? t("email.ctx.termLongest", { zile: daysText(term) })
                 : estimated !== null && estimated > 0
-                  ? `aproximativ ${daysText(estimated)}`
+                  ? t("email.ctx.term", { zile: daysText(estimated) })
                   : null,
           },
     hasOnOrderLines: hasOnOrder,
@@ -270,10 +299,10 @@ function orderModelOf(summary: OrderSummary, store: StoreEmailSettings): OrderEm
   };
 }
 
-const REASON_AUTO: Record<string, string> = {
-  bank_transfer: "Termenul de plată prin transfer bancar a expirat",
-  card: "Fereastra de plată cu cardul a expirat",
-  cod: "Comanda nu a mai putut fi onorată",
+const REASON_AUTO: Record<string, EmailTextKey> = {
+  bank_transfer: "email.ctx.cancelAutoBankTransfer",
+  card: "email.ctx.cancelAutoCard",
+  cod: "email.ctx.cancelAutoCod",
 };
 
 /** Șabloanele în care `{{total}}` înseamnă banii de plătit sau plătiți. */
@@ -391,6 +420,8 @@ export async function buildOrderEmailContext(
   const money = (minor: number) => formatMoney(minor, store.currency, store.locale);
   const merchant = merchantOf(store);
   const legal = store.legal;
+  const texts = env.texts ?? {};
+  const t = emailTexts(texts);
 
   // avertizarea de expirare a punctelor (Faza 15b): fără comandă; se reverifică lotul și destinatarul la trimitere
   if (dispatch.template === LOYALTY_WARNING_TEMPLATE) {
@@ -424,7 +455,7 @@ export async function buildOrderEmailContext(
       context: {
         vars: {
           magazin: store.storeName,
-          puncte: points(lot.remaining),
+          puncte: t.count("point", lot.remaining),
           valoare: money(lot.remaining * pointValue),
           dataExpirare: new Intl.DateTimeFormat(store.locale, {
             dateStyle: "long",
@@ -774,7 +805,7 @@ export async function buildOrderEmailContext(
         : summary.totals.totalMinor,
     ),
     link: `${base}/comanda/urmarire`,
-    metodaPlata: METHOD_LABELS[summary.paymentMethod] ?? summary.paymentMethod,
+    metodaPlata: methodLabel(t, summary.paymentMethod),
     linkAdmin: `${base}/admin/comenzi/${order.id}`,
     nota: order.installationNote?.trim() || "nespecificate",
   };
@@ -820,14 +851,11 @@ export async function buildOrderEmailContext(
       const reason = typeof data["reason"] === "string" ? data["reason"] : "";
       vars["motiv"] =
         reason === "auto"
-          ? (REASON_AUTO[summary.paymentMethod] ?? "Comanda a fost anulată automat")
+          ? t(REASON_AUTO[summary.paymentMethod] ?? "email.ctx.cancelAuto")
           : reason.trim() !== ""
             ? reason.trim()
-            : "Comanda a fost anulată";
-      vars["notaPlata"] =
-        data["paid"] === true
-          ? "Ai plătit această comandă: te anunțăm printr-un email separat când rambursarea este confirmată."
-          : "";
+            : t("email.ctx.cancelled");
+      vars["notaPlata"] = data["paid"] === true ? t("email.ctx.cancelledPaidNote") : "";
       break;
     }
     case "order.refunded":
@@ -909,7 +937,7 @@ export async function buildOrderEmailContext(
       merchant,
       legal,
       order: {
-        ...orderModelOf(summary, store),
+        ...orderModelOf(summary, store, texts),
         // funcția de retragere din contract: adresa apare în confirmarea comenzii (OUG 34/2014 art. 11^1)
         withdrawalLink: `${base}/retragere?comanda=${encodeURIComponent(summary.number)}`,
         // garanția legală privește bunurile: o comandă doar digitală nu primește notificarea

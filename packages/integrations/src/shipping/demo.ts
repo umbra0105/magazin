@@ -33,6 +33,16 @@ export interface DemoCarrierOptions {
   now?: () => Date;
 }
 
+/**
+ * Ultimele 3 cifre ale numărului: un contor al procesului, pornit de la întâmplare, ca AWB-urile create în aceeași secundă
+ * (în masă) să nu se repete. Instanțele curierului se fac pe fiecare apel, deci contorul stă în modul.
+ */
+let awbSequence = randomInt(0, 1000);
+const nextAwbSuffix = (): string => {
+  awbSequence = (awbSequence + 1) % 1000;
+  return String(awbSequence).padStart(3, "0");
+};
+
 /** Secundele de la creare, din numărul AWB DEMO; `null` dacă nu e un AWB DEMO. */
 export function demoAwbCreatedAt(awb: string): Date | null {
   const match = /^DEMO(\d{10})\d{3}$/.exec(awb);
@@ -119,7 +129,7 @@ export class DemoCarrier implements ShippingCarrier {
 
   createAwb(request: CarrierAwbRequest): Promise<CarrierAwbResult> {
     const seconds = Math.floor(this.now().getTime() / 1000);
-    const awb = `DEMO${String(seconds).padStart(10, "0")}${String(randomInt(0, 1000)).padStart(3, "0")}`;
+    const awb = `DEMO${String(seconds).padStart(10, "0")}${nextAwbSuffix()}`;
     void request;
     return Promise.resolve({
       awb,

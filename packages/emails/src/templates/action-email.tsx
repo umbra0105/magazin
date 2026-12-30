@@ -31,8 +31,8 @@ export function ActionEmail(props: ActionEmailProps) {
         {props.heading}
       </Heading>
       <Text style={text}>{props.greeting}</Text>
-      {props.paragraphs.map((paragraph) => (
-        <Text key={paragraph} style={text}>
+      {props.paragraphs.map((paragraph, index) => (
+        <Text key={`paragraph-${index}`} style={text}>
           {paragraph}
         </Text>
       ))}

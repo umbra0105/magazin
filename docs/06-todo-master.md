@@ -1069,7 +1069,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Testul textelor acoperă și ce vine din `packages/*`; voucherul, formularul de contact, transportul paletizat, «puncte» și «zile»
 - [x] Contrastul legăturii «Politica de cookie-uri» pe «Piatră și apă»
 - [x] `VERIFICARI.md`, versiunea și proba de actualizare de la 0.7.0
-- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 

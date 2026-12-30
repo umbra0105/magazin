@@ -131,6 +131,7 @@ export {
 export {
   STORE_SCOPE,
   StoreContentService,
+  readPublishedStoreTexts,
   type ChromeChange,
   type StoreDraft,
   type StorePreview,

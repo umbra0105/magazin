@@ -36,6 +36,8 @@ export interface OfferEmailDeliveryDeps {
   loadTheme(): Promise<EmailTheme>;
   loadStore(): Promise<StoreEmailSettings>;
   loadOverride(template: string): Promise<TemplateOverride | null>;
+  /** Textele publicate de administrator. */
+  loadTexts(): Promise<Record<string, string>>;
   sendMail(config: MailerConfig, message: OutgoingMessage): Promise<void>;
   logger: JobLogger;
 }
@@ -84,9 +86,10 @@ export function createOfferEmailDelivery(deps: OfferEmailDeliveryDeps) {
     const secrets: string[] = [job.to, job.token, link];
     try {
       const store = await deps.loadStore();
-      const [theme, override] = await Promise.all([
+      const [theme, override, texts] = await Promise.all([
         deps.loadTheme(),
         deps.loadOverride("offer.payment_link"),
+        deps.loadTexts(),
       ]);
       const vars: Record<string, string> = {
         magazin: store.storeName,
@@ -100,7 +103,7 @@ export function createOfferEmailDelivery(deps: OfferEmailDeliveryDeps) {
         theme,
         "offer.payment_link",
         { vars, merchant: merchantOf(store), legal: store.legal, order: null },
-        { override },
+        { override, texts },
       );
       secrets.push(rendered.html, rendered.text);
       await deps.sendMail(mailer, {

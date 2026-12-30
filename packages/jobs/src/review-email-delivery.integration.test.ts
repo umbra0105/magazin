@@ -88,6 +88,7 @@ function mailbox(tx: TestTx, withKey = true) {
     ...(withKey && { appKey: APP_KEY }),
     now: () => NOW,
     loadMailer: async () => MAILER,
+    loadTexts: async () => ({}),
     loadTheme: async () => THEME,
     loadStore: async () => STORE,
     loadOverride: async () => null,

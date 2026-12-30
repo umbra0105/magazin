@@ -58,6 +58,7 @@ function setup(options: {
       appKey: APP_KEY,
       appUrl: "https://magazin.example",
       loadMailer: options.loadMailer ?? (async () => MAILER),
+      loadTexts: async () => ({}),
       loadTheme: async () => THEME,
       sendMail: options.sendMail,
       logger,

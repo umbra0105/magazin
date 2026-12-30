@@ -71,6 +71,7 @@ function setup(h: Harness, now: Date = NOW) {
     appUrl: "https://magazin.test",
     now: () => now,
     loadMailer: async () => MAILER,
+    loadTexts: async () => ({}),
     loadTheme: async () => THEME,
     loadStore: async () => STORE,
     loadOverride: async () => null,

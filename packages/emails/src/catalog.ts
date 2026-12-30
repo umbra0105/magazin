@@ -8,6 +8,7 @@ import {
   type TemplateKey,
   type TemplateVariable,
 } from "./template-model";
+import type { EmailTexts } from "./texts";
 
 /**
  * Catalogul șabloanelor emailurilor de comenzi (Faza 11, docs/02 §B8). Fiecare șablon are subiect, titlu și text de început
@@ -38,10 +39,10 @@ const para = (text: string, tone?: "muted" | "strong"): EmailBlock => ({
   ...(tone ? { tone } : {}),
 });
 
-function linesBlock(order: OrderEmailModel): EmailBlock {
+function linesBlock(order: OrderEmailModel, t: EmailTexts): EmailBlock {
   return {
     type: "lines",
-    title: "Comanda ta",
+    title: t("email.block.order"),
     rows: order.lines.map((line) => ({
       title: line.title,
       detail: line.detail,
@@ -49,13 +50,15 @@ function linesBlock(order: OrderEmailModel): EmailBlock {
       amount: line.amount,
     })),
     totals: [
-      { label: "Produse", value: order.totals.products },
+      { label: t("email.row.products"), value: order.totals.products },
       ...(order.totals.couponDiscount ? [order.totals.couponDiscount] : []),
       ...(order.totals.pointsDiscount
-        ? [{ label: "Reducere din puncte de loialitate", value: order.totals.pointsDiscount }]
+        ? [{ label: t("email.row.pointsDiscount"), value: order.totals.pointsDiscount }]
         : []),
-      { label: "Livrare", value: order.totals.shipping },
-      ...(order.totals.codFee ? [{ label: "Taxă de ramburs", value: order.totals.codFee }] : []),
+      { label: t("email.row.shipping"), value: order.totals.shipping },
+      ...(order.totals.codFee
+        ? [{ label: t("email.row.codFee"), value: order.totals.codFee }]
+        : []),
       ...(order.totals.vat === null ? [] : [{ label: "din care TVA", value: order.totals.vat }]),
       ...(order.totals.voucher
         ? [
@@ -65,7 +68,7 @@ function linesBlock(order: OrderEmailModel): EmailBlock {
             },
             { label: order.totals.voucher.label, value: order.totals.voucher.amount },
             { label: "De plătit", value: order.totals.voucher.payable, strong: true },
-            { label: "Sold rămas pe voucher", value: order.totals.voucher.remaining },
+            { label: t("email.row.voucherRemaining"), value: order.totals.voucher.remaining },
           ]
         : [
             {
@@ -79,32 +82,33 @@ function linesBlock(order: OrderEmailModel): EmailBlock {
 }
 
 /** Punctele folosite și cele de primit, în confirmarea comenzii (Faza 15b). */
-function loyaltyBlocks(order: OrderEmailModel | null): EmailBlock[] {
+function loyaltyBlocks(order: OrderEmailModel | null, t: EmailTexts): EmailBlock[] {
   const loyalty = order?.loyalty;
   if (!loyalty) return [];
   const sentences = [
-    loyalty.pointsUsed ? `La această comandă ai folosit ${loyalty.pointsUsed} de loialitate.` : "",
-    loyalty.pointsToEarn
-      ? `Pentru această comandă vei primi ${loyalty.pointsToEarn}, după încheierea perioadei de retur.`
-      : "",
+    loyalty.pointsUsed ? t("email.loyalty.used", { puncte: loyalty.pointsUsed }) : "",
+    loyalty.pointsToEarn ? t("email.loyalty.earn", { puncte: loyalty.pointsToEarn }) : "",
   ].filter((sentence) => sentence !== "");
   return sentences.length > 0 ? [para(sentences.join(" "))] : [];
 }
 
-function paymentDeliveryBlock(order: OrderEmailModel): EmailBlock {
+function paymentDeliveryBlock(order: OrderEmailModel, t: EmailTexts): EmailBlock {
   return {
     type: "keyvalue",
-    title: "Plată și livrare",
+    title: t("email.block.paymentDelivery"),
     rows: [
       {
-        label: "Modalitate de plată",
+        label: t("email.row.paymentMethod"),
         value: order.payment.note
           ? `${order.payment.methodLabel}. ${order.payment.note}`
           : order.payment.methodLabel,
       },
+      ...(order.delivery.transport
+        ? [{ label: t("email.row.transport"), value: order.delivery.transport }]
+        : []),
       { label: order.delivery.heading, value: order.delivery.text },
       ...(order.delivery.pickupHoursText
-        ? [{ label: "Program de ridicare", value: order.delivery.pickupHoursText }]
+        ? [{ label: t("email.row.pickupHours"), value: order.delivery.pickupHoursText }]
         : []),
       ...(order.delivery.termText
         ? [{ label: "Termen de executare", value: order.delivery.termText }]
@@ -225,17 +229,17 @@ function confirmationLegalBlocks(context: TemplateContext, order: OrderEmailMode
 }
 
 /** Produsele digitale: regula accesului și bifa legală reluată (dovada acordului, pe suport durabil). Fără link de conținut. */
-function digitalBlocks(order: OrderEmailModel): EmailBlock[] {
+function digitalBlocks(order: OrderEmailModel, t: EmailTexts): EmailBlock[] {
   const digital = order.digital;
   if (!digital) return [];
   const rule =
     digital.accessRule === "after_delivery"
-      ? "Plata se face la livrare: accesul la produsele digitale se activează după livrarea confirmată a coletului, nu la plata către curier. Te anunțăm printr-un email când accesul e gata."
-      : "Accesul la produsele digitale se activează după confirmarea plății. Te anunțăm printr-un email când e gata; îl găsești în contul tău, la «Produsele mele digitale».";
+      ? t("email.digital.afterDelivery")
+      : t("email.digital.afterPayment");
   return [
     {
       type: "section",
-      title: "Produse digitale",
+      title: t("email.digital.title"),
       paragraphs: [
         rule,
         ...(digital.consentText
@@ -246,10 +250,10 @@ function digitalBlocks(order: OrderEmailModel): EmailBlock[] {
   ];
 }
 
-function orderBody(context: TemplateContext): EmailBlock[] {
+function orderBody(context: TemplateContext, t: EmailTexts): EmailBlock[] {
   const { order } = context;
   if (!order) return [];
-  return [linesBlock(order), paymentDeliveryBlock(order), ...digitalBlocks(order)];
+  return [linesBlock(order, t), paymentDeliveryBlock(order, t), ...digitalBlocks(order, t)];
 }
 
 const customerVars = (...extra: TemplateVariable[]): TemplateVariable[] => [
@@ -261,7 +265,7 @@ const customerVars = (...extra: TemplateVariable[]): TemplateVariable[] => [
   ...extra,
 ];
 
-const trackButton = (context: TemplateContext, label = "Urmărește comanda"): EmailBlock[] =>
+const trackButton = (context: TemplateContext, label: string): EmailBlock[] =>
   context.vars["link"] ? [{ type: "button", label, link: context.vars["link"] }] : [];
 
 const DEFINITIONS: readonly TemplateDefinition[] = [
@@ -279,10 +283,10 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Comanda {{numar}} a fost înregistrată.",
     defaultIntro:
       "Mulțumim pentru comandă! Am înregistrat comanda {{numar}}, în valoare de {{total}}. Mai jos găsești tot ce trebuie să știi despre ea.",
-    build: (context) => [
-      ...orderBody(context),
-      ...loyaltyBlocks(context.order),
-      ...trackButton(context),
+    build: (context, t) => [
+      ...orderBody(context, t),
+      ...loyaltyBlocks(context.order, t),
+      ...trackButton(context, t("email.button.track")),
       ...(context.order ? confirmationLegalBlocks(context, context.order) : []),
     ],
   },
@@ -300,20 +304,26 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Plătește comanda {{numar}} până la {{termen}}.",
     defaultIntro:
       "Ai ales plata prin transfer bancar pentru comanda {{numar}}. Plătește suma de {{total}} până la {{termen}}; până atunci îți rezervăm produsele, iar după termen comanda se anulează automat.",
-    build: (context) => [
+    build: (context, t) => [
       {
         type: "keyvalue",
-        title: "Datele de plată",
+        title: t("email.proforma.title"),
         rows: [
-          { label: "Beneficiar", value: context.merchant.legalName || context.merchant.name },
-          { label: "IBAN", value: context.merchant.iban },
-          { label: "Banca", value: context.merchant.bankName },
+          {
+            label: t("email.proforma.beneficiary"),
+            value: context.merchant.legalName || context.merchant.name,
+          },
+          { label: t("email.proforma.iban"), value: context.merchant.iban },
+          { label: t("email.proforma.bank"), value: context.merchant.bankName },
           { label: "Suma de plată", value: context.vars["total"] ?? "" },
-          { label: "Detalii plată", value: `Comanda ${context.vars["numar"] ?? ""}` },
-          { label: "Termen", value: context.vars["termen"] ?? "" },
+          {
+            label: t("email.proforma.reference"),
+            value: t("email.proforma.referenceValue", { numar: context.vars["numar"] ?? "" }),
+          },
+          { label: t("email.proforma.deadline"), value: context.vars["termen"] ?? "" },
         ].filter((row) => row.value.trim() !== ""),
       },
-      ...trackButton(context),
+      ...trackButton(context, t("email.button.track")),
     ],
   },
   {
@@ -329,7 +339,10 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Plata pentru comanda {{numar}} a fost confirmată.",
     defaultIntro:
       "Am primit plata de {{total}} pentru comanda {{numar}}. Comanda ta este confirmată și trece la pregătire.",
-    build: (context) => [...orderBody(context), ...trackButton(context)],
+    build: (context, t) => [
+      ...orderBody(context, t),
+      ...trackButton(context, t("email.button.track")),
+    ],
   },
   {
     key: "order.payment_failed",
@@ -352,18 +365,18 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Poți reîncerca plata comenzii {{numar}}.",
     defaultIntro:
       "Plata cu cardul pentru comanda {{numar}} nu a reușit. Nu ți s-a luat nicio sumă. Poți reîncerca până la {{termen}}; produsele nu sunt rezervate între încercări.",
-    build: (context) => [
+    build: (context, t) => [
       ...(context.vars["linkPlata"]
         ? [
             {
               type: "button",
-              label: "Reîncearcă plata",
+              label: t("email.button.retryPayment"),
               link: context.vars["linkPlata"],
             } satisfies EmailBlock,
           ]
         : []),
-      para("După termen, comanda se anulează automat.", "muted"),
-      ...orderBody(context),
+      para(t("email.paymentFailed.note"), "muted"),
+      ...orderBody(context, t),
     ],
   },
   {
@@ -378,7 +391,10 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     heading: "Comanda ta este în pregătire",
     preview: "Pregătim comanda {{numar}}.",
     defaultIntro: "Am început pregătirea comenzii {{numar}}. Te anunțăm când este expediată.",
-    build: (context) => [...orderBody(context), ...trackButton(context)],
+    build: (context, t) => [
+      ...orderBody(context, t),
+      ...trackButton(context, t("email.button.track")),
+    ],
   },
   {
     key: "order.shipped",
@@ -397,23 +413,23 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     heading: "Comanda ta a fost expediată",
     preview: "Comanda {{numar}} este pe drum.",
     defaultIntro: "Comanda {{numar}} a fost predată curierului și este pe drum către tine.",
-    build: (context) => [
+    build: (context, t) => [
       ...(context.vars["awb"]
         ? [
             {
               type: "keyvalue",
-              title: "Urmărirea coletului",
+              title: t("email.shipped.title"),
               rows: [
                 ...(context.vars["curier"]
-                  ? [{ label: "Curier", value: context.vars["curier"] }]
+                  ? [{ label: t("email.shipped.carrier"), value: context.vars["curier"] }]
                   : []),
-                { label: "AWB", value: context.vars["awb"] },
+                { label: t("email.shipped.awb"), value: context.vars["awb"] },
               ],
             } satisfies EmailBlock,
           ]
         : []),
-      ...orderBody(context),
-      ...trackButton(context),
+      ...orderBody(context, t),
+      ...trackButton(context, t("email.button.track")),
     ],
   },
   {
@@ -431,7 +447,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Comanda {{numar}} a fost livrată.",
     defaultIntro:
       "Comanda {{numar}} a fost livrată. Îți mulțumim că ai cumpărat de la {{magazin}}!",
-    build: (context) => [...trackButton(context, "Vezi comanda")],
+    build: (context, t) => [...trackButton(context, t("email.button.view"))],
   },
   {
     key: "digital.ready",
@@ -447,7 +463,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Accesul la produsul digital din comanda {{numar}} e activ.",
     defaultIntro:
       "Accesul la {{produse}} (comanda {{numar}}) e activ. Intră în contul tău, la «Produsele mele digitale», ca să vizionezi sau să descarci. Din motive de siguranță, linkurile de acces se creează la fiecare deschidere și expiră repede; nu trimitem linkuri de conținut pe email.",
-    build: (context) => [...trackButton(context, "Deschide produsele mele digitale")],
+    build: (context, t) => [...trackButton(context, t("email.button.digital"))],
   },
   {
     key: "order.cancelled",
@@ -469,9 +485,9 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     heading: "Comanda ta a fost anulată",
     preview: "Comanda {{numar}} a fost anulată.",
     defaultIntro: "Comanda {{numar}} a fost anulată. Motiv: {{motiv}}.",
-    build: (context) => [
+    build: (context, t) => [
       ...(context.vars["notaPlata"] ? [para(context.vars["notaPlata"])] : []),
-      ...orderBody(context),
+      ...orderBody(context, t),
     ],
   },
   {
@@ -488,7 +504,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Am rambursat {{suma}} pentru comanda {{numar}}.",
     defaultIntro:
       "Rambursarea de {{suma}} pentru comanda {{numar}} a fost confirmată. Banii ajung în contul tău în funcție de banca ta.",
-    build: (context) => [...trackButton(context, "Vezi comanda")],
+    build: (context, t) => [...trackButton(context, t("email.button.view"))],
   },
   {
     key: "order.stock_lost",
@@ -504,13 +520,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Comanda {{numar}} a fost anulată; suma plătită va fi returnată.",
     defaultIntro:
       "Plata a ajuns după expirarea rezervării, iar produsele nu mai sunt în stoc. Comanda {{numar}} a fost anulată, iar suma plătită va fi returnată.",
-    build: (context) => [
-      para(
-        "Te anunțăm printr-un email separat când rambursarea este confirmată. În unele cazuri rambursarea cere o acțiune manuală din partea noastră; nu trebuie să faci nimic.",
-        "muted",
-      ),
-      ...orderBody(context),
-    ],
+    build: (context, t) => [para(t("email.refundPending.note"), "muted"), ...orderBody(context, t)],
   },
   {
     key: "voucher.received",
@@ -530,30 +540,34 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Un voucher cadou de {{valoare}} la {{magazin}}.",
     defaultIntro:
       "Ai primit un voucher cadou de {{valoare}} la {{magazin}}. Îl poți folosi până la {{dataExpirare}}, la una sau mai multe comenzi, până se termină soldul.",
-    build: (context) => [
+    build: (context, t) => [
       {
         type: "keyvalue",
-        title: "Voucherul tău",
+        title: t("email.voucher.title"),
         rows: [
-          { label: "Cod", value: context.vars["cod"] || "XXXX-XXXX-XXXX-XXXX" },
-          { label: "Valoare", value: context.vars["valoare"] ?? "" },
-          { label: "Valabil până la", value: context.vars["dataExpirare"] ?? "" },
+          { label: t("email.voucher.code"), value: context.vars["cod"] || "XXXX-XXXX-XXXX-XXXX" },
+          { label: t("email.voucher.value"), value: context.vars["valoare"] ?? "" },
+          { label: t("email.voucher.validUntil"), value: context.vars["dataExpirare"] ?? "" },
         ],
       },
       ...(context.vars["mesaj"]
         ? [
             {
               type: "section",
-              title: "Mesajul care îl însoțește",
+              title: t("email.voucher.message"),
               paragraphs: [context.vars["mesaj"]],
             } as EmailBlock,
           ]
         : []),
       para(
-        "Scrie codul la finalizarea comenzii, la «Ai un voucher cadou?». Voucherul nu se schimbă în bani. Păstrează acest email și nu da codul mai departe decât cui vrei să îl folosească.",
+        [
+          t("email.voucher.howTo"),
+          "Voucherul nu se schimbă în bani.",
+          t("email.voucher.keep"),
+        ].join(" "),
         "muted",
       ),
-      ...trackButton(context, "Mergi la magazin"),
+      ...trackButton(context, t("email.button.shop")),
     ],
   },
   {
@@ -576,20 +590,23 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Voucherul de {{valoare}} pleacă spre {{destinatar}}.",
     defaultIntro:
       "Am creat voucherul cadou de {{valoare}} din comanda {{numar}} și îl trimitem la {{destinatar}}. Se poate folosi până la {{dataExpirare}}.",
-    build: (context) => [
+    build: (context, t) => [
       ...(context.vars["codMascat"]
         ? [
             {
               type: "keyvalue",
-              rows: [{ label: "Voucher", value: context.vars["codMascat"] }],
+              rows: [{ label: t("email.voucher.row"), value: context.vars["codMascat"] }],
             } as EmailBlock,
           ]
         : []),
       para(
-        "Codul întreg ajunge doar la destinatar. Poți cere rambursarea în 14 zile de la plată, doar cât voucherul nu a fost folosit deloc.",
+        [
+          t("email.voucher.onlyRecipient"),
+          "Poți cere rambursarea în 14 zile de la plată, doar cât voucherul nu a fost folosit deloc.",
+        ].join(" "),
         "muted",
       ),
-      ...trackButton(context, "Vezi comanda"),
+      ...trackButton(context, t("email.button.view")),
     ],
   },
   {
@@ -610,17 +627,17 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Mai ai {{sold}} pe voucher, până la {{dataExpirare}}.",
     defaultIntro:
       "Pe voucherul tău cadou de la {{magazin}} mai sunt {{sold}}. Îi poți folosi până la {{dataExpirare}}.",
-    build: (context) => [
+    build: (context, t) => [
       ...(context.vars["codMascat"]
         ? [
             {
               type: "keyvalue",
-              rows: [{ label: "Voucher", value: context.vars["codMascat"] }],
+              rows: [{ label: t("email.voucher.row"), value: context.vars["codMascat"] }],
             } as EmailBlock,
           ]
         : []),
-      para("Codul întreg e în emailul cu care ai primit voucherul.", "muted"),
-      ...trackButton(context, "Mergi la magazin"),
+      para(t("email.voucher.codeInFirstEmail"), "muted"),
+      ...trackButton(context, t("email.button.shop")),
     ],
   },
   {
@@ -637,12 +654,15 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "{{suma}} din voucher nu se mai pot restitui.",
     defaultIntro:
       "La comanda {{numar}}, {{suma}} fuseseră plătiți cu un voucher cadou. Voucherul a expirat sau a fost anulat, așa că această valoare nu se poate întoarce pe el.",
-    build: (context) => [
+    build: (context, t) => [
       para(
-        "Valoarea plătită cu un voucher cadou nu se restituie în bani și nu se transformă în alt voucher. Dacă ai întrebări, scrie-ne.",
+        [
+          "Valoarea plătită cu un voucher cadou nu se restituie în bani și nu se transformă în alt voucher.",
+          t("email.voucher.questions"),
+        ].join(" "),
         "muted",
       ),
-      ...trackButton(context, "Vezi comanda"),
+      ...trackButton(context, t("email.button.view")),
     ],
   },
   {
@@ -659,13 +679,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Comanda {{numar}} a fost anulată; suma de pe card va fi returnată.",
     defaultIntro:
       "Plata cu cardul a ajuns după ce voucherul folosit la comanda {{numar}} nu mai avea soldul necesar. Comanda a fost anulată, iar suma plătită cu cardul va fi returnată.",
-    build: (context) => [
-      para(
-        "Te anunțăm printr-un email separat când rambursarea este confirmată. În unele cazuri rambursarea cere o acțiune manuală din partea noastră; nu trebuie să faci nimic.",
-        "muted",
-      ),
-      ...orderBody(context),
-    ],
+    build: (context, t) => [para(t("email.refundPending.note"), "muted"), ...orderBody(context, t)],
   },
   {
     key: "offer.payment_link",
@@ -688,23 +702,17 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Oferta {{numar}}, {{total}}: verifică-o și plătește cu cardul.",
     defaultIntro:
       "Ți-am pregătit oferta {{numar}}, în valoare de {{total}}. Deschide pagina ofertei, verifică produsele și livrarea și plătește cu cardul.",
-    build: (context) => [
+    build: (context, t) => [
       ...(context.vars["link"]
         ? [
             {
               type: "button",
-              label: "Vezi oferta și plătește",
+              label: t("email.button.offer"),
               link: context.vars["link"],
             } satisfies EmailBlock,
           ]
         : []),
-      para(
-        "Oferta este valabilă până la {{expira}}. Linkul este personal: nu îl da mai departe. Comanda se creează abia când plătești.".replace(
-          "{{expira}}",
-          context.vars["expira"] ?? "",
-        ),
-        "muted",
-      ),
+      para(t("email.offer.note", { expira: context.vars["expira"] ?? "" }), "muted"),
     ],
   },
   {
@@ -763,8 +771,8 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Comandă nouă {{numar}}, {{total}}.",
     defaultIntro:
       "A intrat comanda {{numar}} de la {{client}}, în valoare de {{total}} ({{metodaPlata}}).",
-    build: (context) => [
-      ...orderBody(context),
+    build: (context, t) => [
+      ...orderBody(context, t),
       ...(context.vars["linkAdmin"]
         ? [
             {
@@ -1188,39 +1196,29 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     heading,
     preview: heading,
     defaultIntro: intro,
-    build: (context) => {
+    build: (context, t) => {
       const rows: { label: string; value: string }[] = [];
       const vars = context.vars;
       if (key === "return.approved" && vars["adresaRetur"]) {
-        rows.push({ label: "Trimite produsele la", value: vars["adresaRetur"] });
+        rows.push({ label: t("email.return.sendTo"), value: vars["adresaRetur"] });
       }
       if ((key === "return.approved" || key === "return.awb") && vars["awb"]) {
-        rows.push({ label: "AWB de retur", value: vars["awb"] });
-        if (vars["curier"]) rows.push({ label: "Curier", value: vars["curier"] });
-        if (vars["linkUrmarire"]) rows.push({ label: "Urmărire", value: vars["linkUrmarire"] });
+        rows.push({ label: t("email.return.awb"), value: vars["awb"] });
+        if (vars["curier"]) rows.push({ label: t("email.return.carrier"), value: vars["curier"] });
+        if (vars["linkUrmarire"])
+          rows.push({ label: t("email.return.tracking"), value: vars["linkUrmarire"] });
       }
       return [
         ...(rows.length > 0
-          ? [{ type: "keyvalue", title: "Detalii pentru retur", rows } as EmailBlock]
+          ? [{ type: "keyvalue", title: t("email.return.title"), rows } as EmailBlock]
           : []),
         // rambursare cu bani pentru produse plătite parțial cu puncte: partea de puncte nu se transformă în bani
         ...(key === "return.refunded" && vars["puncteIntoarse"]
-          ? [
-              para(
-                "Partea plătită cu puncte de loialitate pentru produsele returnate s-a întors în contul tău ca puncte.",
-              ),
-            ]
+          ? [para(t("email.return.pointsBack"))]
           : []),
-        ...(key === "return.approved"
-          ? [
-              para(
-                "Împachetează produsele în ambalajul original, dacă îl ai, și include o copie a facturii sau numărul comenzii.",
-                "muted",
-              ),
-            ]
-          : []),
+        ...(key === "return.approved" ? [para(t("email.return.packing"), "muted")] : []),
         ...(vars["link"]
-          ? [{ type: "button", label: "Vezi returul", link: vars["link"] } as EmailBlock]
+          ? [{ type: "button", label: t("email.button.return"), link: vars["link"] } as EmailBlock]
           : []),
       ];
     },
@@ -1245,7 +1243,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "{{puncte}} expiră pe {{dataExpirare}}.",
     defaultIntro:
       "La {{magazin}} ai {{puncte}} de loialitate, în valoare de {{valoare}}, cu expirare pe {{dataExpirare}}. Le poți folosi la o comandă până atunci.",
-    build: (context) => [...trackButton(context, "Vezi punctele tale")],
+    build: (context, t) => [...trackButton(context, t("email.button.points"))],
   },
   {
     key: "account.welcome",
@@ -1309,9 +1307,11 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     heading,
     preview: heading,
     defaultIntro: intro,
-    build: (context) => [
-      ...(context.vars["produse"] ? [para(`În coș ai: ${context.vars["produse"]}.`)] : []),
-      ...trackButton(context, "Înapoi la coș"),
+    build: (context, t) => [
+      ...(context.vars["produse"]
+        ? [para(t("email.cart.items", { produse: context.vars["produse"] }))]
+        : []),
+      ...trackButton(context, t("email.button.cart")),
       ...(context.vars["dezabonare"]
         ? ([
             {
@@ -1353,11 +1353,11 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Părerea ta contează.",
     defaultIntro:
       "Ți-a plăcut ce ai comandat de la {{magazin}}? Părerea ta ne ajută pe noi și pe ceilalți clienți.",
-    build: (context) => [
+    build: (context, t) => [
       ...(context.vars["produse"]
-        ? [para(`Produse pe care le poți evalua: ${context.vars["produse"]}.`)]
+        ? [para(t("email.review.items", { produse: context.vars["produse"] }))]
         : []),
-      ...trackButton(context, "Scrie o recenzie"),
+      ...trackButton(context, t("email.button.review")),
       ...(context.vars["dezabonare"]
         ? ([
             {
@@ -1425,23 +1425,23 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     preview: "Un cod de reducere de {{reducere}}, doar pentru tine.",
     defaultIntro:
       "Îți mulțumim că te-ai abonat! Ca să începem bine, ai un cod de reducere de {{reducere}} la prima ta comandă din {{magazin}}.",
-    build: (context) => [
+    build: (context, t) => [
       {
         type: "keyvalue",
-        title: "Codul tău de reducere",
+        title: t("email.coupon.title"),
         rows: [
-          { label: "Cod", value: context.vars["cod"] || "BV-XXXXXXXXXXXX" },
-          { label: "Reducere", value: context.vars["reducere"] ?? "" },
-          { label: "Valabil până la", value: context.vars["dataExpirare"] ?? "" },
+          { label: t("email.coupon.code"), value: context.vars["cod"] || "BV-XXXXXXXXXXXX" },
+          { label: t("email.coupon.discount"), value: context.vars["reducere"] ?? "" },
+          { label: t("email.coupon.validUntil"), value: context.vars["dataExpirare"] ?? "" },
         ],
       },
       para(
-        `Codul se poate folosi o singură dată, doar la prima comandă${
-          context.vars["minim"] ? `, pentru produse de minimum ${context.vars["minim"]}` : ""
-        }. Scrie-l la finalizarea comenzii, la «Ai un cupon?». Nu îl da mai departe.`,
+        context.vars["minim"]
+          ? t("email.coupon.conditionsMin", { minim: context.vars["minim"] })
+          : t("email.coupon.conditions"),
         "muted",
       ),
-      ...trackButton(context, "Mergi la magazin"),
+      ...trackButton(context, t("email.button.shop")),
       ...(context.vars["dezabonare"]
         ? ([
             {

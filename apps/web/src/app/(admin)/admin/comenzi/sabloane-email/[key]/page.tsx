@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { can, getEmailOverride } from "@ecom/core";
+import { can, getEmailOverride, readPublishedStoreTexts } from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { renderTemplateEmail, sampleContext, templateDefinition } from "@ecom/jobs";
 import { Badge, Section } from "@ecom/ui";
@@ -34,6 +34,7 @@ export default async function EmailTemplatePage({ params }: { params: Promise<{ 
     {
       override: override ? { subject: override.subject, intro: override.intro } : null,
       sample: true,
+      texts: await readPublishedStoreTexts(getDb()),
     },
   );
 

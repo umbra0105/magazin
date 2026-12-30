@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   deleteEmailOverride,
   getEmailOverride,
+  readPublishedStoreTexts,
   resendDispatch,
   saveEmailOverride,
 } from "@ecom/core";
@@ -135,6 +136,7 @@ export const sendTestAction = withPermission(
           override: override ? { subject: override.subject, intro: override.intro } : null,
           sample: true,
           testSend: true,
+          texts: await readPublishedStoreTexts(getDb()),
         },
       );
       await sendViaSmtp(mailer, {

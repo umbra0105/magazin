@@ -1,6 +1,11 @@
 import { UnrecoverableError } from "bullmq";
 import { afterAll, describe, expect, it } from "vitest";
-import { claimDispatch, enqueueDispatches, type MailerConfig } from "@ecom/core";
+import {
+  claimDispatch,
+  enqueueDispatches,
+  readPublishedStoreTexts,
+  type MailerConfig,
+} from "@ecom/core";
 import { getDb } from "@ecom/db";
 import type { EmailTheme } from "@ecom/emails";
 import { harness, q, type Harness } from "../../core/src/test-utils/checkout-fixtures";
@@ -81,6 +86,7 @@ function setup(
     mailer?: MailerConfig | null;
     send?: (message: OutgoingMessage) => Promise<void>;
     override?: { subject: string; intro: string } | null;
+    texts?: () => Promise<Record<string, string>>;
   } = {},
 ) {
   const sent: Sent[] = [];
@@ -95,6 +101,7 @@ function setup(
     appUrl: "https://magazin.test/orice/cale",
     now: () => NOW,
     loadMailer: async () => (over.mailer === undefined ? MAILER : over.mailer),
+    loadTexts: over.texts ?? (async () => ({})),
     loadTheme: async () => THEME,
     loadStore: async () => STORE,
     loadOverride: async () => over.override ?? null,
@@ -659,6 +666,111 @@ describe("comanda cu cupon (Faza 17a)", () => {
         expect(part).not.toContain("Reducere din puncte");
       }
       expect(message.subject).not.toContain(code);
+    });
+  });
+});
+
+describe("textele publicate din administrare ajung în emailurile comenzilor", () => {
+  /** Publicate ca din editor: în rândul magazinului, de unde le citește lucrătorul. */
+  const publish = async (h: Harness, texts: Record<string, string>) => {
+    await h.tx.storeContent.upsert({
+      where: { key: "default" },
+      create: { key: "default", texts },
+      update: { texts },
+    });
+    return () => readPublishedStoreTexts(h.tx);
+  };
+
+  const confirmation = async (
+    h: Harness,
+    orderId: string,
+    texts: () => Promise<Record<string, string>>,
+  ) => {
+    const { sent, run } = setup(h, { texts });
+    await run((await rowOf(h, orderId, "order.confirmation")).id);
+    return (sent[0] as Sent).message.text;
+  };
+
+  it("curier cu ramburs: metoda, explicația, titlurile rândurilor și numele transportului", async () => {
+    await harness(async (h) => {
+      const { orderId } = await placed(h);
+      const texts = await publish(h, {
+        "email.ctx.paymentCod": "Bani la curier",
+        "email.ctx.noteCod": "Pregătește suma exactă",
+        "email.ctx.headingCourier": "Trimitem în",
+        "email.row.transport": "Cu cine",
+        "email.row.paymentMethod": "Cum plătești",
+        "email.common.greeting": "Salut {nume}!",
+        "email.template.order.confirmation.heading": "Gata, {numar} e la noi",
+      });
+      const text = await confirmation(h, orderId, texts);
+      for (const part of ["Bani la curier", "Pregătește suma exactă", "Trimitem în", "Cu cine"]) {
+        expect(text).toContain(part);
+      }
+      expect(text).toContain("Cum plătești");
+      expect(text).toContain("Salut ");
+      expect(text.toLocaleLowerCase("ro")).toContain("gata, ");
+      expect(text).not.toContain("Plătești curierului la primirea coletului");
+      // informațiile cerute de lege rămân
+      expect(text.toLocaleLowerCase("ro")).toContain("formularul-model de retragere");
+    });
+  });
+
+  it("numele ridicării schimbat în magazin apare la fel în email", async () => {
+    await harness(async (h) => {
+      const { orderId } = await placed(h, { shippingOfferCode: "pickup" });
+      const texts = await publish(h, { "storefront.checkout.pickup": "Ridicare din showroom" });
+      const text = await confirmation(h, orderId, texts);
+      expect(text).toContain("Ridicare din showroom de la");
+      expect(text).not.toContain("Ridicare personală");
+    });
+  });
+
+  it("numele transportului paletizat schimbat în magazin apare în rândul «Transport»", async () => {
+    await harness(async (h) => {
+      const { orderId } = await placed(
+        h,
+        { shippingOfferCode: "pallet" },
+        { shippingClass: "pallet" },
+      );
+      const texts = await publish(h, { "storefront.checkout.offerPallet": "Camionul nostru" });
+      const text = await confirmation(h, orderId, texts);
+      expect(text).toContain("Camionul nostru");
+      expect(text).not.toContain("Transport paletizat");
+    });
+  });
+
+  it("fără nimic publicat, emailul are numele din cod", async () => {
+    await harness(async (h) => {
+      const { orderId } = await placed(
+        h,
+        { shippingOfferCode: "pallet" },
+        { shippingClass: "pallet" },
+      );
+      const text = await confirmation(h, orderId, () => readPublishedStoreTexts(h.tx));
+      expect(text).toContain("Transport paletizat (marfă grea sau voluminoasă)");
+    });
+  });
+
+  it("anulare automată: motivul publicat", async () => {
+    await harness(async (h) => {
+      const { orderId } = await placed(h, { paymentMethod: "bank_transfer" });
+      await h.tx.emailDispatch.deleteMany({ where: { orderId } });
+      await h.tx.emailDispatch.create({
+        data: {
+          orderId,
+          template: "order.cancelled",
+          recipient: "client@magazin.test",
+          eventKey: `test-cancel-${orderId}`,
+          data: { reason: "auto" },
+        },
+      });
+      const texts = await publish(h, {
+        "email.ctx.cancelAutoBankTransfer": "Banii nu au ajuns la timp",
+      });
+      const { sent, run } = setup(h, { texts });
+      await run((await rowOf(h, orderId, "order.cancelled")).id);
+      expect((sent[0] as Sent).message.text).toContain("Banii nu au ajuns la timp");
     });
   });
 });

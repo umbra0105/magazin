@@ -115,6 +115,7 @@ async function withOffer<T>(
       appUrl: "https://magazin.test/orice/cale",
       now: () => NOW,
       loadMailer: async () => (over.mailer === undefined ? MAILER : over.mailer),
+      loadTexts: async () => ({}),
       loadTheme: async () => THEME,
       loadStore: async () => STORE,
       loadOverride: async () => null,

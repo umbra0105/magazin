@@ -120,6 +120,37 @@ const bannerContrast = (text: Locator): Promise<number> =>
     return (pair[0] + 0.05) / (pair[1] + 0.05);
   });
 
+/**
+ * Contrastul unui text față de primul fundal opac de sub el (WCAG). Ca la bara de cookie-uri, culorile aplicate de browser se
+ * desenează pe o pânză, ca să meargă și cu `color-mix` sau `light-dark`.
+ */
+const pageContrast = (text: Locator): Promise<number> =>
+  text.evaluate((element) => {
+    const rgba = (css: string): number[] => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d") as CanvasRenderingContext2D;
+      context.fillStyle = css;
+      context.fillRect(0, 0, 1, 1);
+      return [...context.getImageData(0, 0, 1, 1).data];
+    };
+    const luminance = (css: string): number => {
+      const [r = 0, g = 0, b = 0] = rgba(css).map((channel) => {
+        const value = channel / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    let node: Element | null = element;
+    while (node && rgba(getComputedStyle(node).backgroundColor)[3] !== 255)
+      node = node.parentElement;
+    const pair = [
+      luminance(getComputedStyle(element).color),
+      luminance(node ? getComputedStyle(node).backgroundColor : "Canvas"),
+    ].sort((x, y) => y - x) as [number, number];
+    return (pair[0] + 0.05) / (pair[1] + 0.05);
+  });
+
 const body = (page: Page) => page.getByRole("textbox", { name: "Textul paginii" });
 const saved = (page: Page) => page.locator("[data-legal-status]");
 const announced = (page: Page) => page.locator("[data-legal-announcement]");
@@ -436,6 +467,47 @@ test("pe «Piatră și apă», legătura din bara de cookie-uri are contrast de 
       await expect(link).toBeVisible();
       expect(await bannerContrast(link), colorScheme).toBeGreaterThanOrEqual(4.5);
     }
+  } finally {
+    await resetE2eAppearance();
+    await revalidate(baseURL as string);
+  }
+});
+
+test("pe «Piatră și apă», legăturile colorate din paginile de cont au contrast de cel puțin 4,5:1", async ({
+  page,
+  baseURL,
+}) => {
+  await setE2eSetting("appearance.theme", "stone-water");
+  try {
+    await revalidate(baseURL as string);
+    const measured: string[] = [];
+    const low: string[] = [];
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      for (const path of [
+        "/autentificare",
+        "/inregistrare",
+        "/recuperare-parola",
+        "/resetare-parola",
+      ]) {
+        await page.goto(path);
+        const links = page.locator("main a.text-link");
+        await expect(links.first(), path).toBeVisible();
+        // culorile chiar sunt ale «Piatră și apă», nu albastrul temei implicite
+        await expect(links.first(), path).not.toHaveCSS(
+          "color",
+          /^rgb\((11, 92, 173|90, 169, 242)\)$/,
+        );
+        for (const link of await links.all()) {
+          const ratio = await pageContrast(link);
+          const line = `${colorScheme} ${path} «${(await link.innerText()).trim()}» ${ratio.toFixed(2)}`;
+          measured.push(line);
+          if (ratio < 4.5) low.push(line);
+        }
+      }
+    }
+    console.log(measured.join("\n"));
+    expect(low).toEqual([]);
   } finally {
     await resetE2eAppearance();
     await revalidate(baseURL as string);

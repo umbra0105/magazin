@@ -6,7 +6,7 @@ import { getSettingSchema, isInvoiceProviderCode, type SettingKey } from "@ecom/
 import { errorCodeOf } from "@/lib/error-code";
 import { getAdminWrites, getAudit } from "@/lib/admin-writes";
 import { getInvoicingConfig } from "@/lib/invoicing";
-import { parseUnitNames } from "@/lib/invoicing-texts";
+import { filledLabels, parseUnitNames } from "@/lib/invoicing-texts";
 import { getSettings } from "@/lib/services";
 import { withPermission } from "@/lib/session";
 
@@ -223,6 +223,19 @@ export const saveOblioDischargeManagement = withPermission(
   { action: "invoicing.oblio.discharge", entity: "setting" },
 );
 
+const LABEL_FIELDS = [
+  "shippingLabel",
+  "codFeeLabel",
+  "pointsDiscountLabel",
+  "couponDiscountLabel",
+  "couponAndPointsLabel",
+  "voucherUseLabel",
+  "refundLabel",
+  "refundOffsetLabel",
+  "serviceUnit",
+] as const;
+type LabelField = (typeof LABEL_FIELDS)[number];
+
 const textsForm = z.strictObject({
   shippingLabel: z.string().max(200),
   codFeeLabel: z.string().max(200),
@@ -237,7 +250,8 @@ const textsForm = z.strictObject({
   sendEmailByProvider: z.boolean(),
 });
 
-export type SaveInvoicingTextsResult = { ok: true } | { ok: false; errors: Record<string, string> };
+export type SaveInvoicingTextsResult =
+  { ok: true; labels: Record<LabelField, string> } | { ok: false; errors: Record<string, string> };
 
 export const saveInvoicingTexts = withPermission(
   PERMISSION,
@@ -248,16 +262,15 @@ export const saveInvoicingTexts = withPermission(
     const errors: Record<string, string> = {};
     const unitNames = parseUnitNames(data.unitNames);
     if (unitNames === null) errors["unitNames"] = "invalid";
+    const labels = filledLabels(data, LABEL_FIELDS, (field) =>
+      String(getSettingSchema(`invoicing.${field}`)?.parse(undefined) ?? ""),
+    );
     const next: Array<[SettingKey, unknown, string]> = [
-      ["invoicing.shippingLabel", data.shippingLabel.trim(), "shippingLabel"],
-      ["invoicing.codFeeLabel", data.codFeeLabel.trim(), "codFeeLabel"],
-      ["invoicing.pointsDiscountLabel", data.pointsDiscountLabel.trim(), "pointsDiscountLabel"],
-      ["invoicing.couponDiscountLabel", data.couponDiscountLabel.trim(), "couponDiscountLabel"],
-      ["invoicing.couponAndPointsLabel", data.couponAndPointsLabel.trim(), "couponAndPointsLabel"],
-      ["invoicing.voucherUseLabel", data.voucherUseLabel.trim(), "voucherUseLabel"],
-      ["invoicing.refundLabel", data.refundLabel.trim(), "refundLabel"],
-      ["invoicing.refundOffsetLabel", data.refundOffsetLabel.trim(), "refundOffsetLabel"],
-      ["invoicing.serviceUnit", data.serviceUnit.trim(), "serviceUnit"],
+      ...LABEL_FIELDS.map((field): [SettingKey, unknown, string] => [
+        `invoicing.${field}`,
+        labels[field],
+        field,
+      ]),
       ["invoicing.unitNames", unitNames ?? {}, "unitNames"],
       ["invoicing.sendEmailByProvider", data.sendEmailByProvider, "sendEmailByProvider"],
     ];
@@ -275,7 +288,7 @@ export const saveInvoicingTexts = withPermission(
         { id: subject.userId, label: subject.email },
       );
     }
-    return { ok: true };
+    return { ok: true, labels };
   },
   { action: "invoicing.texts.update", entity: "setting" },
 );

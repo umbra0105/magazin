@@ -26,3 +26,14 @@ export function formatUnitNames(names: Readonly<Record<string, string>>): string
     .map((key) => `${key} = ${names[key]}`)
     .join("\n");
 }
+
+/** Denumirile rândurilor de pe factură nu pot rămâne goale: câmpul lăsat gol revine la textul implicit. */
+export function filledLabels<Field extends string>(
+  input: Readonly<Record<Field, string>>,
+  fields: readonly Field[],
+  fallback: (field: Field) => string,
+): Record<Field, string> {
+  return Object.fromEntries(
+    fields.map((field) => [field, input[field].trim() || fallback(field)]),
+  ) as Record<Field, string>;
+}

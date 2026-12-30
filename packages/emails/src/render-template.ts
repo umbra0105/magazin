@@ -1,8 +1,7 @@
 import { render } from "@react-email/render";
 import { createElement } from "react";
-import { emailMessagesRo as m } from "./messages";
 import { templateDefinition, sampleVars } from "./catalog";
-import type { RenderedEmail } from "./render";
+import { greetingOf, type RenderedEmail } from "./render";
 import {
   type MerchantModel,
   type OrderEmailModel,
@@ -10,6 +9,7 @@ import {
   type TemplateDefinition,
 } from "./template-model";
 import { interpolate, singleLine } from "./template-text";
+import { emailTexts, type EmailTextOverrides } from "./texts";
 import type { EmailTheme } from "./theme";
 import { BlocksEmail } from "./templates/blocks-email";
 
@@ -27,9 +27,15 @@ export interface RenderTemplateOptions {
   /** Previzualizare sau email de test: banda «date de probă» în email și prefixul `[TEST]` în subiect (doar la test). */
   sample?: boolean;
   testSend?: boolean;
+  /** Textele publicate de administrator («Editor pe site», zonele «Emailuri»). */
+  texts?: EmailTextOverrides;
 }
 
 const SAMPLE_NOTICE = "DATE DE PROBĂ: acesta este un exemplu, nu o comandă reală.";
+
+/** Cheia sub care se salvează titlul sau previzualizarea unui șablon. */
+export const templateTextKey = (template: string, part: "heading" | "preview"): string =>
+  `email.template.${template}.${part}`;
 
 export class UnknownTemplateError extends Error {
   readonly code = "EMAIL_TEMPLATE_UNKNOWN";
@@ -55,6 +61,18 @@ export async function renderTemplateEmail(
   if (!definition) throw new UnknownTemplateError(key);
   const vars = context.vars;
   const override = definition.fixedText ? null : options.override;
+  // emailurile cu text fix (linkul lor dă drepturi) nu iau nimic din administrare
+  const t = emailTexts(definition.fixedText ? {} : options.texts);
+  // titlul și previzualizarea publicate folosesc `{variabila}`; cele din cod, `{{variabila}}`
+  const titled = (part: "heading" | "preview"): string => {
+    const published = t.published(templateTextKey(definition.key, part));
+    return interpolate(
+      published === undefined
+        ? definition[part]
+        : published.replace(/\{([A-Za-z0-9_]+)\}/g, "{{$1}}"),
+      vars,
+    );
+  };
   const subjectText = override?.subject ?? definition.defaultSubject;
   const introText = override?.intro ?? definition.defaultIntro;
   const subject = singleLine(
@@ -62,12 +80,12 @@ export async function renderTemplateEmail(
   );
   const element = createElement(BlocksEmail, {
     theme,
-    preview: singleLine(interpolate(definition.preview, vars)),
-    heading: interpolate(definition.heading, vars),
-    greeting: m.common.greeting(vars["client"] ?? ""),
+    preview: singleLine(titled("preview")),
+    heading: titled("heading"),
+    greeting: greetingOf(t, vars["client"] ?? ""),
     intro: paragraphsOf(interpolate(introText, vars)),
-    blocks: definition.build(context),
-    footer: m.common.sentBy(theme.storeName),
+    blocks: definition.build(context, t),
+    footer: t("email.common.sentBy", { magazin: theme.storeName }),
     ...(options.sample ? { sampleNotice: SAMPLE_NOTICE } : {}),
   });
   const [html, text] = await Promise.all([render(element), render(element, { plainText: true })]);

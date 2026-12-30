@@ -28,6 +28,7 @@
     "./review-constants": "./src/review-constants.ts",
     "./marketing-constants": "./src/marketing-constants.ts",
     "./cms-texts-ro": "./src/cms-texts-ro.ts",
+    "./shipping-texts-ro": "./src/shipping-texts-ro.ts",
     "./safe-link": "./src/safe-link.ts",
     "./legal": "./src/legal.ts",
     "./cookies": "./src/cookies.ts",
