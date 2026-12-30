@@ -10,6 +10,7 @@ import { authEventsPlugin, type AuthEvent } from "./auth-events";
 import { resolveClientIp } from "./client-ip";
 import { hashPassword, isPasswordWorkSaturated, verifyPassword } from "./password";
 import type { AuthSecondaryStorage } from "./redis-storage";
+import { createResetLinks } from "./reset-links";
 import { SESSION_PASSWORD_CLOSED_PATHS, sessionPasswordPlugin } from "./session-password";
 import {
   TWO_FACTOR_CLOSED_PATHS,
@@ -137,6 +138,7 @@ export function createAuth(deps: CreateAuthDeps) {
   const { settings, email } = deps;
   const logger = createLogger();
   const readSignUpConsent = deps.readSignUpConsent ?? (() => readCheckoutConsent(deps.db));
+  const resetLinks = createResetLinks(deps.secondaryStorage, settings.passwordResetMinutes * 60);
   const emit = async (event: AuthEvent): Promise<void> => {
     try {
       await deps.onAuthEvent?.(event);
@@ -219,15 +221,19 @@ export function createAuth(deps: CreateAuthDeps) {
       requireEmailVerification: settings.requireEmailVerification,
       revokeSessionsOnPasswordReset: true,
       onPasswordReset: async ({ user }) => {
+        await resetLinks.used(user.id);
         await revokeTrustedDevices(deps.db, user.id);
         await emit({ type: "password_reset", userId: user.id });
       },
       password: { hash: hashPassword, verify: verifyPassword },
-      // Resetarea: tokenul Better Auth (stocat în `verification`, se șterge la folosire = unică folosință).
+      // Resetarea: tokenul Better Auth (stocat în `verification`, se șterge la folosire = unică folosință). Doar ultimul
+      // link cerut e bun (`reset-links.ts`).
       resetPasswordTokenExpiresIn: settings.passwordResetMinutes * 60,
       ...(email && {
         sendResetPassword: async ({ user, token }) => {
           try {
+            // întâi se ține minte linkul nou: dacă nu reușește, nu pleacă niciun email
+            await resetLinks.issued(user.id, token);
             await email.sendPasswordReset({ email: user.email, name: user.name, token });
           } catch {
             // Nu dăm erori diferite pentru cont existent/inexistent și nu blocăm cererea.
@@ -265,6 +271,22 @@ export function createAuth(deps: CreateAuthDeps) {
         // Coada de argon2 e plină (C-06): respingere imediată (429), înainte de orice contor sau muncă costisitoare.
         if (HASHING_PATHS.has(ctx.path) && isPasswordWorkSaturated()) {
           throw tooManyRequests(new RateLimitedError(1));
+        }
+        // Un link de resetare înlocuit de unul mai nou e refuzat înainte să fie consumat.
+        if (ctx.path === "/reset-password") {
+          const token: unknown = ctx.body?.token ?? ctx.query?.token;
+          if (typeof token === "string" && token) {
+            const verification = await ctx.context.internalAdapter.findVerificationValue(
+              `reset-password:${token}`,
+            );
+            if (verification && (await resetLinks.isReplaced(verification.value, token))) {
+              throw new APIError("BAD_REQUEST", {
+                code: "INVALID_TOKEN",
+                message: "Invalid token",
+              });
+            }
+          }
+          return undefined;
         }
         // La schimbarea parolei se închid mereu celelalte sesiuni, indiferent ce trimite clientul.
         if (ctx.path === "/change-password") {

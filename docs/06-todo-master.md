@@ -1081,7 +1081,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] «Adaugă în coș» refuzat: mesajul se vede pe ecran, în toate locurile cu butonul
 - [x] Finalizare: fără bifa de instalare cu funcția «Cereri de instalare» oprită
 - [x] Finalizare: clientul autentificat nu vede «Comanzi fără cont…», iar emailul e completat
-- [ ] Resetare parolă: un link nou le anulează pe cele vechi
+- [x] Resetare parolă: un link nou le anulează pe cele vechi
 - [ ] Dezabonare de la cererile de recenzie: buton, nu la deschiderea linkului
 - [ ] Avize de securitate: audit și actualizări mici, `docs/DEPENDENTE-AUDIT.md`
 - [ ] `VERIFICARI.md`, instrucțiunile pachetului, versiunea și proba de actualizare de la 0.7.2

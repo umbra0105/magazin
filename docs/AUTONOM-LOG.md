@@ -674,3 +674,4 @@ La final de pas: verificarea completă, citită integral (`npm.cmd run verify:fu
 - 2026-12-30 · finisaje-b · «Adaugă în coș» refuzat: mesajul se vede pe ecran | următorul | `cart-notice.test.ts` 4 din 4 (2 roșii înainte); E2E în rularea finală | -
 - 2026-12-30 · finisaje-b · finalizare: bifa de instalare doar cu funcția «Cereri de instalare» pornită; serverul ignoră cererea cu funcția oprită; 4 teste existente pornesc funcția (verificările lor neschimbate) | următorul | integrare 67 din 67 (testul nou roșu înainte); E2E în rularea finală | -
 - 2026-12-30 · finisaje-b · finalizare: clientul autentificat nu mai vede «Comanzi fără cont…», iar emailul contului e completat | următorul | `checkout-contact.test.ts` 3 din 3 (2 roșii înainte) | -
+- 2026-12-30 · finisaje-b · resetare parolă: doar ultimul link cerut e bun, iar după resetare niciunul (se ține amprenta, nu tokenul) | următorul | autentificare 123 din 123 (2 roșii înainte) | -
