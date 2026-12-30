@@ -14,6 +14,10 @@
 
 **De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
 
+**Încheiat:** prima `verify:full` a picat la un test intermitent preexistent din coada de emailuri (reparat numai în test); reluarea e verde (unitare 7233, integrare 4951 pe fiecare bază, E2E 917, 0 picate, 0 sărite, 0 intermitente). Pe PR #105 a picat o dată jobul `e2e-isolated` (notat în `docs/FINISAJE.md`); la decizia utilizatorului a fost relansat doar el, o singură dată, și a trecut. PR #105 îmbinat prin poartă la `f463a0be`; CI verde pe `main` din prima. Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (0.7.3; sumele 16/16).
+
+**Neprobat:** cont Oblio real, SMTP real, VPS.
+
 ## 2026-12-30 · Sesiunea 91 · Mini-faza `finisaje-a` (mod A, ramura `faza-finisaje-a`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-finisaje-a.md` (testele nestabile notate, contrastul legăturilor din paginile de cont, textele din emailurile către client și denumirile rândurilor de factură editabile din admin).
