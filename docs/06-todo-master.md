@@ -1099,9 +1099,9 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 ## Mini-fază `finisaje-d` (modul A, ramura `faza-finisaje-d`; decisă de utilizator la 2026-12-30)
 > Formularele asistentului de instalare și ale administrării nu se pot trimite înainte să fie active. Fără migrație, fără dependențe noi; logica de instalare, autentificare, comandă, plată și facturare nu se atinge.
 
-- [~] `finisaje-d` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [ ] Asistentul de instalare: pasul cu parola reprodus, apoi reparat; toate formularele inactive până la activare
-- [ ] Administrare: toate formularele inactive până la activare
+- [x] `finisaje-d` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Asistentul de instalare: pasul cu parola reprodus, apoi reparat; toate formularele inactive până la activare
+- [~] Administrare: toate formularele inactive până la activare
 - [ ] `forms-activation` acoperă asistentul și administrarea
 - [ ] Versiunea, asistentul pe o instalare proaspătă de probă și proba de actualizare de la 0.7.4
 - [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`

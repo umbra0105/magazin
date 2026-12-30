@@ -32,6 +32,7 @@ import {
   placeWithCard,
   type Account,
 } from "./support/card-flow";
+import { holdScripts } from "./support/activation";
 import { waitForEmail } from "./support/mailpit";
 
 /**
@@ -102,27 +103,6 @@ test.afterAll(async () => {
   for (const flag of FLAGS) await setE2eFeatureFlag(flag, false);
   await clearE2eSettings(SETTING_KEYS);
 });
-
-const SCRIPTS = /\/_next\/static\/.*\.js/;
-
-/** Ține pe loc JavaScript-ul paginilor cerute de acum; întoarce funcția care îl lasă să treacă. */
-async function holdScripts(page: Page): Promise<() => Promise<void>> {
-  let open!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    open = resolve;
-  });
-  await page.route(SCRIPTS, async (route) => {
-    await gate;
-    await route.continue();
-  });
-  return async () => {
-    open();
-    await page.waitForLoadState("networkidle");
-    await page.unroute(SCRIPTS);
-    // fără blocare nu există un semn de activare: se lasă hidratarea și efectele de la montare să treacă
-    await page.waitForTimeout(700);
-  };
-}
 
 const CONTROLS = "input:not([type=hidden]), select, textarea, button";
 

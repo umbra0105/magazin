@@ -5,6 +5,7 @@ import { useId, useState, useTransition, type FormEvent } from "react";
 import { Button, Input, Label, Textarea } from "@ecom/ui";
 import type { SaveSmtpResult, SmtpEmailResult, SmtpTestResult } from "@/lib/smtp-admin";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const t = getMessages().admin.email.smtp;
 
@@ -198,111 +199,113 @@ export function SmtpForm({ canWrite, initial, actions }: SmtpFormProps) {
   return (
     <div className="flex max-w-3xl flex-col gap-8">
       <form noValidate onSubmit={submit} className="flex flex-col gap-6" data-smtp-form>
-        <fieldset className="flex flex-col gap-4" disabled={!canWrite}>
-          <legend className="text-section">{t.title}</legend>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="sm:col-span-2">{field("host", t.host, host, setHost)}</div>
-            {field("port", t.port, port, setPort, { inputMode: "numeric" })}
-          </div>
-          <label className="flex items-start gap-2 text-body">
-            <input
-              type="checkbox"
-              className="mt-1 size-4 accent-brand"
-              checked={secure}
-              onChange={(event) => setSecure(event.target.checked)}
-            />
-            <span>
-              {t.secure}
-              <span className="block text-label text-ink-secondary">{t.secureHelp}</span>
-            </span>
-          </label>
-          {field("user", t.user, user, setUser)}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-password`}>{t.password}</Label>
-            <Input
-              id={`${id}-password`}
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              disabled={!canWrite}
-              placeholder={initial.passwordSaved ? "••••••••" : ""}
-              onChange={(event) => setPassword(event.target.value)}
-              aria-describedby={`${id}-password-help`}
-            />
-            <span id={`${id}-password-help`} className="text-label text-ink-secondary">
-              {initial.passwordSaved ? (
-                <strong data-password-saved>{t.passwordSaved}. </strong>
-              ) : null}
-              {t.passwordHelp}
-            </span>
-            {initial.passwordSaved && (
-              <label className="flex items-center gap-2 text-label">
-                <input
-                  type="checkbox"
-                  className="size-4 accent-brand"
-                  checked={clearPassword}
-                  onChange={(event) => setClearPassword(event.target.checked)}
-                />
-                {t.clearPassword}
-              </label>
-            )}
-          </div>
-          <label className="flex items-center gap-2 text-body">
-            <input
-              type="checkbox"
-              className="size-4 accent-brand"
-              checked={isActive}
-              onChange={(event) => setIsActive(event.target.checked)}
-            />
-            {t.active}
-          </label>
-        </fieldset>
+        <UntilActive>
+          <fieldset className="flex flex-col gap-4" disabled={!canWrite}>
+            <legend className="text-section">{t.title}</legend>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="sm:col-span-2">{field("host", t.host, host, setHost)}</div>
+              {field("port", t.port, port, setPort, { inputMode: "numeric" })}
+            </div>
+            <label className="flex items-start gap-2 text-body">
+              <input
+                type="checkbox"
+                className="mt-1 size-4 accent-brand"
+                checked={secure}
+                onChange={(event) => setSecure(event.target.checked)}
+              />
+              <span>
+                {t.secure}
+                <span className="block text-label text-ink-secondary">{t.secureHelp}</span>
+              </span>
+            </label>
+            {field("user", t.user, user, setUser)}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${id}-password`}>{t.password}</Label>
+              <Input
+                id={`${id}-password`}
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                disabled={!canWrite}
+                placeholder={initial.passwordSaved ? "••••••••" : ""}
+                onChange={(event) => setPassword(event.target.value)}
+                aria-describedby={`${id}-password-help`}
+              />
+              <span id={`${id}-password-help`} className="text-label text-ink-secondary">
+                {initial.passwordSaved ? (
+                  <strong data-password-saved>{t.passwordSaved}. </strong>
+                ) : null}
+                {t.passwordHelp}
+              </span>
+              {initial.passwordSaved && (
+                <label className="flex items-center gap-2 text-label">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-brand"
+                    checked={clearPassword}
+                    onChange={(event) => setClearPassword(event.target.checked)}
+                  />
+                  {t.clearPassword}
+                </label>
+              )}
+            </div>
+            <label className="flex items-center gap-2 text-body">
+              <input
+                type="checkbox"
+                className="size-4 accent-brand"
+                checked={isActive}
+                onChange={(event) => setIsActive(event.target.checked)}
+              />
+              {t.active}
+            </label>
+          </fieldset>
 
-        <fieldset className="flex flex-col gap-4" disabled={!canWrite}>
-          <legend className="text-section">{t.sender}</legend>
-          {field("fromName", t.fromName, fromName, setFromName)}
-          {field("fromAddress", t.fromAddress, fromAddress, setFromAddress)}
-          {field("replyTo", t.replyTo, replyTo, setReplyTo)}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-internalRecipients`}>{t.internalRecipients}</Label>
-            <Textarea
-              id={`${id}-internalRecipients`}
-              rows={3}
-              value={recipients}
-              disabled={!canWrite}
-              aria-invalid={errors["internalRecipients"] ? true : undefined}
-              onChange={(event) => setRecipients(event.target.value)}
-            />
-            <span
-              className={
-                errors["internalRecipients"]
-                  ? "text-label text-tone-problem-fg"
-                  : "text-label text-ink-secondary"
-              }
+          <fieldset className="flex flex-col gap-4" disabled={!canWrite}>
+            <legend className="text-section">{t.sender}</legend>
+            {field("fromName", t.fromName, fromName, setFromName)}
+            {field("fromAddress", t.fromAddress, fromAddress, setFromAddress)}
+            {field("replyTo", t.replyTo, replyTo, setReplyTo)}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${id}-internalRecipients`}>{t.internalRecipients}</Label>
+              <Textarea
+                id={`${id}-internalRecipients`}
+                rows={3}
+                value={recipients}
+                disabled={!canWrite}
+                aria-invalid={errors["internalRecipients"] ? true : undefined}
+                onChange={(event) => setRecipients(event.target.value)}
+              />
+              <span
+                className={
+                  errors["internalRecipients"]
+                    ? "text-label text-tone-problem-fg"
+                    : "text-label text-ink-secondary"
+                }
+              >
+                {errors["internalRecipients"] ?? t.internalHelp}
+              </span>
+            </div>
+          </fieldset>
+
+          {canWrite && (
+            <div className="flex flex-wrap items-center gap-3">
+              <Button type="submit" disabled={pending}>
+                {t.save}
+              </Button>
+              <span role="status" aria-live="polite" className="text-body text-ink-secondary">
+                {status}
+              </span>
+            </div>
+          )}
+          {problem && (
+            <p
+              role="alert"
+              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
             >
-              {errors["internalRecipients"] ?? t.internalHelp}
-            </span>
-          </div>
-        </fieldset>
-
-        {canWrite && (
-          <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={pending}>
-              {t.save}
-            </Button>
-            <span role="status" aria-live="polite" className="text-body text-ink-secondary">
-              {status}
-            </span>
-          </div>
-        )}
-        {problem && (
-          <p
-            role="alert"
-            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-          >
-            {problem}
-          </p>
-        )}
+              {problem}
+            </p>
+          )}
+        </UntilActive>
       </form>
 
       {canWrite && (
