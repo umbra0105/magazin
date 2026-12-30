@@ -1,5 +1,19 @@
 # Jurnal de progres
 
+## 2026-12-30 · Sesiunea 92 · Mini-faza `finisaje-b` (mod A, ramura `faza-finisaje-b`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-finisaje-b.md` (finisajele dinainte de LIVE: acordul la crearea contului, titlul «Formular de retragere», «Anunță-mă», refuzul de la «Adaugă în coș», cererea de instalare cu funcția oprită, finalizarea pentru clientul autentificat, linkurile de resetare, dezabonarea de la cererile de recenzie, avizele de securitate).
+
+**Făcut:** toate cele nouă, fiecare cu test care pică fără reparație. Versiunea 0.7.3, o migrare doar aditivă (`account_terms`: trei coloane pe `user`, cu CHECK; conturile existente rămân fără). Actualizări mici de componente (better-auth 1.7.32, sanitize-html 2.18.2, prisma 7.10.1 și tranzitive prin `overrides`); `pnpm audit` de la 2 critice și 12 ridicate la 0 critice și 2 ridicate, care cer versiuni majore.
+
+**Decizii autonome:** acordul de la înregistrare folosește textul și versiunea de la finalizarea comenzii, iar serverul refuză și un acord pe o versiune veche; un link de resetare înlocuit e refuzat cu același mesaj ca unul nevalid; cererea de instalare trimisă cu funcția oprită e ignorată, comanda se plasează; cele patru teste de integrare care cer instalarea pornesc acum funcția (verificările lor sunt aceleași); `db:backup` nu s-a rulat (citește baza `ecom`).
+
+**Rămâne deschis:** formularul de contact are aceeași problemă de trimitere înainte de activare ca «Anunță-mă» (în afara acestei liste; notată în `docs/FINISAJE.md`).
+
+**Ce face utilizatorul pe PC-ul lui:** `npm.cmd run db:migrate`, apoi repornește serverul de dezvoltare și workerul (dependențele din `node_modules` și clientul Prisma sunt deja actualizate).
+
+**De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
+
 ## 2026-12-30 · Sesiunea 91 · Mini-faza `finisaje-a` (mod A, ramura `faza-finisaje-a`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-finisaje-a.md` (testele nestabile notate, contrastul legăturilor din paginile de cont, textele din emailurile către client și denumirile rândurilor de factură editabile din admin).
