@@ -611,3 +611,47 @@ describe("jurnalul de audit", () => {
     });
   });
 });
+
+describe("politica de retur cere formularul de retragere", () => {
+  /** O ciornă de retur, revizuită, cu textul dat. */
+  async function reviewedReturns(w: World, content: string) {
+    const created = await w.service.createDraft(w.owner, "returns");
+    const saved = await w.service.saveDraft(w.owner, created.id, {
+      title: "Politica de retur",
+      content,
+      expectedRevision: created.revision,
+    });
+    await w.service.markReviewed(w.owner, created.id, {
+      note: "Av. Probă",
+      expectedRevision: saved.revision,
+    });
+    return { id: created.id, revision: saved.revision };
+  }
+
+  it.each([
+    ["fără niciun titlu", "<p>Reguli de retur.</p>"],
+    ["cu textul într-un paragraf", "<p>Formular de retragere</p>"],
+    ["cu alt titlu", "<h2>Formularul de retur</h2><p>Către</p>"],
+    ["cu titlul de nivel 3", "<h3>Formular de retragere</h3><p>Către</p>"],
+    ["cu titlul într-un citat", "<blockquote><h2>Formular de retragere</h2></blockquote>"],
+  ])("%s: publicarea e refuzată și nimic nu devine public", async (_what, content) => {
+    await inWorld(async (w) => {
+      const made = await reviewedReturns(w, content);
+      await expect(
+        w.service.publish(w.owner, made.id, publishInput(made.revision)),
+      ).rejects.toThrow(/Formular de retragere/);
+      expect(await readPublishedLegal(w.tx, "returns")).toBeNull();
+    });
+  });
+
+  it("cu titlul, publicarea merge", async () => {
+    await inWorld(async (w) => {
+      const made = await reviewedReturns(
+        w,
+        "<p>Reguli.</p><h2>Formular de retragere</h2><p>Către magazin</p>",
+      );
+      await w.service.publish(w.owner, made.id, publishInput(made.revision));
+      expect(await readPublishedLegal(w.tx, "returns")).not.toBeNull();
+    });
+  });
+});

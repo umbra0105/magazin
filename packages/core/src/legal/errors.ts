@@ -9,6 +9,7 @@ export const LEGAL_ERROR_CODES = [
   "LEGAL_NOT_REVIEWED",
   "LEGAL_EMPTY",
   "LEGAL_PLACEHOLDERS",
+  "LEGAL_NO_WITHDRAWAL_FORM",
 ] as const;
 export type LegalErrorCode = (typeof LEGAL_ERROR_CODES)[number];
 
