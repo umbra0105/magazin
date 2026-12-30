@@ -9,6 +9,7 @@ import {
   setInstallationStatusAction,
 } from "@/app/(admin)/admin/comenzi/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const t = getMessages().admin.orders;
 
@@ -44,30 +45,32 @@ export function NoteForm({ orderId }: { orderId: string }) {
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-2">
-      <Label htmlFor={`${id}-body`}>{t.detail.notes.label}</Label>
-      <Textarea
-        id={`${id}-body`}
-        rows={3}
-        maxLength={2000}
-        value={body}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={`${id}-help`}
-        onChange={(event) => setBody(event.target.value)}
-      />
-      <span
-        id={`${id}-help`}
-        className={error ? "text-label text-tone-problem-fg" : "text-label text-ink-secondary"}
-      >
-        {error ?? t.detail.notes.help}
-      </span>
-      <div className="flex items-center gap-3">
-        <Button type="submit" variant="outline" disabled={pending}>
-          {t.detail.notes.submit}
-        </Button>
-        <span role="status" aria-live="polite" className="text-body text-ink-secondary">
-          {status}
+      <UntilActive>
+        <Label htmlFor={`${id}-body`}>{t.detail.notes.label}</Label>
+        <Textarea
+          id={`${id}-body`}
+          rows={3}
+          maxLength={2000}
+          value={body}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={`${id}-help`}
+          onChange={(event) => setBody(event.target.value)}
+        />
+        <span
+          id={`${id}-help`}
+          className={error ? "text-label text-tone-problem-fg" : "text-label text-ink-secondary"}
+        >
+          {error ?? t.detail.notes.help}
         </span>
-      </div>
+        <div className="flex items-center gap-3">
+          <Button type="submit" variant="outline" disabled={pending}>
+            {t.detail.notes.submit}
+          </Button>
+          <span role="status" aria-live="polite" className="text-body text-ink-secondary">
+            {status}
+          </span>
+        </div>
+      </UntilActive>
     </form>
   );
 }
@@ -165,32 +168,34 @@ export function InstallationStatusForm({
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-wrap items-end gap-2">
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-status`}>{t.detail.installation.change}</Label>
-        <Select
-          id={`${id}-status`}
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          className="min-w-48"
-        >
-          {statuses.map((status) => (
-            <option key={status.value} value={status.value}>
-              {status.label}
-            </option>
-          ))}
-        </Select>
-      </div>
-      <Button type="submit" variant="outline" disabled={pending || value === current}>
-        {t.detail.installation.submit}
-      </Button>
-      <span role="status" aria-live="polite" className="text-body text-ink-secondary">
-        {message}
-      </span>
-      {error && (
-        <span role="alert" className="text-label text-tone-problem-fg">
-          {error}
+      <UntilActive>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${id}-status`}>{t.detail.installation.change}</Label>
+          <Select
+            id={`${id}-status`}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            className="min-w-48"
+          >
+            {statuses.map((status) => (
+              <option key={status.value} value={status.value}>
+                {status.label}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <Button type="submit" variant="outline" disabled={pending || value === current}>
+          {t.detail.installation.submit}
+        </Button>
+        <span role="status" aria-live="polite" className="text-body text-ink-secondary">
+          {message}
         </span>
-      )}
+        {error && (
+          <span role="alert" className="text-label text-tone-problem-fg">
+            {error}
+          </span>
+        )}
+      </UntilActive>
     </form>
   );
 }

@@ -29,6 +29,7 @@ import {
 } from "@/app/(admin)/admin/setari/utilizatori/actions";
 import type { StaffActionFailure } from "@/lib/staff-action";
 import { PhoneSheetControl } from "@/components/admin/phone/phone-sheet-control";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.staff;
@@ -444,57 +445,59 @@ function InviteDialog({
           submit();
         }}
       >
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="invite-email">{m.invite.email}</Label>
-          <Input
-            id="invite-email"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="off"
-            maxLength={320}
-            {...(errors.email && {
-              "aria-invalid": true as const,
-              "aria-describedby": "invite-email-error",
-            })}
-          />
-          {errors.email && (
-            <p id="invite-email-error" className="text-label text-tone-problem-fg">
-              {errors.email}
+        <UntilActive>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="invite-email">{m.invite.email}</Label>
+            <Input
+              id="invite-email"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              autoComplete="off"
+              maxLength={320}
+              {...(errors.email && {
+                "aria-invalid": true as const,
+                "aria-describedby": "invite-email-error",
+              })}
+            />
+            {errors.email && (
+              <p id="invite-email-error" className="text-label text-tone-problem-fg">
+                {errors.email}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="invite-role">{m.invite.role}</Label>
+            <Select
+              id="invite-role"
+              value={roleId}
+              onChange={(event) => setRoleId(event.target.value)}
+              {...(errors.role && { "aria-invalid": true as const })}
+              aria-describedby="invite-role-help"
+            >
+              <option value="">{m.invite.choose}</option>
+              {roles.map((role) => (
+                <option key={role.id} value={role.id}>
+                  {role.name}
+                </option>
+              ))}
+            </Select>
+            <p id="invite-role-help" className="text-label text-ink-secondary">
+              {errors.role ? <span className="text-tone-problem-fg">{errors.role} </span> : null}
+              {description}
             </p>
-          )}
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="invite-role">{m.invite.role}</Label>
-          <Select
-            id="invite-role"
-            value={roleId}
-            onChange={(event) => setRoleId(event.target.value)}
-            {...(errors.role && { "aria-invalid": true as const })}
-            aria-describedby="invite-role-help"
-          >
-            <option value="">{m.invite.choose}</option>
-            {roles.map((role) => (
-              <option key={role.id} value={role.id}>
-                {role.name}
-              </option>
-            ))}
-          </Select>
-          <p id="invite-role-help" className="text-label text-ink-secondary">
-            {errors.role ? <span className="text-tone-problem-fg">{errors.role} </span> : null}
-            {description}
-          </p>
-        </div>
-        <p className="text-body text-ink-secondary">{m.invite.note(inviteHours)}</p>
-        <Problem text={problem} />
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>
-            {m.cancel}
-          </Button>
-          <Button type="submit" disabled={pending}>
-            {pending ? m.invite.sending : m.invite.send}
-          </Button>
-        </div>
+          </div>
+          <p className="text-body text-ink-secondary">{m.invite.note(inviteHours)}</p>
+          <Problem text={problem} />
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="outline" onClick={onClose}>
+              {m.cancel}
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? m.invite.sending : m.invite.send}
+            </Button>
+          </div>
+        </UntilActive>
       </form>
     </Dialog>
   );
@@ -544,37 +547,39 @@ function RolesDialog({
           if (chosen.size > 0) onSubmit([...chosen]);
         }}
       >
-        <fieldset className="flex flex-col gap-3">
-          <legend className="sr-only">{m.columns.roles}</legend>
-          {roles.map((role) => (
-            <label key={role.id} className="flex items-start gap-2">
-              <input
-                type="checkbox"
-                className="mt-1 size-4 shrink-0"
-                checked={chosen.has(role.id)}
-                onChange={(event) => toggle(role.id, event.target.checked)}
-              />
-              <span className="flex flex-col">
-                <span className="font-medium">{role.name}</span>
-                <span className="text-label text-ink-secondary">{role.description}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        {missing && (
-          <p role="alert" className="text-label text-tone-problem-fg">
-            {m.roles.required}
-          </p>
-        )}
-        <Problem text={problem} />
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>
-            {m.cancel}
-          </Button>
-          <Button type="submit" disabled={pending}>
-            {pending ? m.roles.saving : m.roles.save}
-          </Button>
-        </div>
+        <UntilActive>
+          <fieldset className="flex flex-col gap-3">
+            <legend className="sr-only">{m.columns.roles}</legend>
+            {roles.map((role) => (
+              <label key={role.id} className="flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  className="mt-1 size-4 shrink-0"
+                  checked={chosen.has(role.id)}
+                  onChange={(event) => toggle(role.id, event.target.checked)}
+                />
+                <span className="flex flex-col">
+                  <span className="font-medium">{role.name}</span>
+                  <span className="text-label text-ink-secondary">{role.description}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          {missing && (
+            <p role="alert" className="text-label text-tone-problem-fg">
+              {m.roles.required}
+            </p>
+          )}
+          <Problem text={problem} />
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="outline" onClick={onClose}>
+              {m.cancel}
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? m.roles.saving : m.roles.save}
+            </Button>
+          </div>
+        </UntilActive>
       </form>
     </Dialog>
   );

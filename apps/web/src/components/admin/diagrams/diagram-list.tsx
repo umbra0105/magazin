@@ -19,6 +19,7 @@ import {
 import { createDiagram } from "@/app/(admin)/admin/produse/fise-explodate/actions";
 import { PhoneList } from "@/components/admin/phone/phone-kit";
 import { Field } from "@/components/admin/products/editor-ui";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 import { MediaPicker } from "../media/media-picker";
 
@@ -208,62 +209,64 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
         className="max-w-xl"
       >
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-          <Field
-            id="diagram-title"
-            label={m.create.titleField}
-            help={m.create.titleHelp}
-            error={errors["title"]}
-          >
-            {(control) => (
-              <Input
-                {...control}
-                ref={titleRef}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                maxLength={200}
-                autoFocus
-              />
-            )}
-          </Field>
-          <div className="flex flex-col gap-2">
-            <span className="text-label text-ink-secondary">{m.create.image}</span>
-            <p className="text-label text-ink-secondary">{m.create.imageHelp}</p>
-            <p className="text-body" data-diagram-image-state>
-              {mediaId ? m.create.chosen : m.create.none}
-            </p>
-            <div>
-              <Button
-                ref={pickRef}
-                type="button"
-                variant="outline"
-                onClick={() => setPickerOpen(true)}
-              >
-                {mediaId ? m.create.change : m.create.pick}
-              </Button>
+          <UntilActive>
+            <Field
+              id="diagram-title"
+              label={m.create.titleField}
+              help={m.create.titleHelp}
+              error={errors["title"]}
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  ref={titleRef}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  maxLength={200}
+                  autoFocus
+                />
+              )}
+            </Field>
+            <div className="flex flex-col gap-2">
+              <span className="text-label text-ink-secondary">{m.create.image}</span>
+              <p className="text-label text-ink-secondary">{m.create.imageHelp}</p>
+              <p className="text-body" data-diagram-image-state>
+                {mediaId ? m.create.chosen : m.create.none}
+              </p>
+              <div>
+                <Button
+                  ref={pickRef}
+                  type="button"
+                  variant="outline"
+                  onClick={() => setPickerOpen(true)}
+                >
+                  {mediaId ? m.create.change : m.create.pick}
+                </Button>
+              </div>
+              {errors["image"] && (
+                <p data-problem className="text-body text-tone-problem-fg">
+                  {errors["image"]}
+                </p>
+              )}
             </div>
-            {errors["image"] && (
-              <p data-problem className="text-body text-tone-problem-fg">
-                {errors["image"]}
+            {problem && (
+              <p
+                role="alert"
+                data-problem
+                className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+              >
+                {problem}
               </p>
             )}
-          </div>
-          {problem && (
-            <p
-              role="alert"
-              data-problem
-              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-            >
-              {problem}
-            </p>
-          )}
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onClose}>
-              {m.create.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? m.create.submitting : m.create.submit}
-            </Button>
-          </div>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="outline" onClick={onClose}>
+                {m.create.cancel}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {pending ? m.create.submitting : m.create.submit}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       </Dialog>
 

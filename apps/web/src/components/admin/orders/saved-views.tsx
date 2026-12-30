@@ -11,6 +11,7 @@ import {
   type ViewResult,
 } from "@/app/(admin)/admin/comenzi/lista-actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const t = getMessages().admin.orders;
 
@@ -148,32 +149,34 @@ export function SavedViewsManager({
             </ul>
           )}
           <form noValidate onSubmit={save} className="flex flex-col gap-2">
-            <Label htmlFor={`${id}-name`}>{t.saved.name}</Label>
-            <Input
-              id={`${id}-name`}
-              maxLength={40}
-              autoComplete="off"
-              value={name}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={`${id}-help`}
-              onChange={(event) => setName(event.target.value)}
-            />
-            <span id={`${id}-help`} className="text-label text-ink-secondary">
-              {t.saved.nameHelp}
-            </span>
-            {error && (
-              <p role="alert" className="text-label text-tone-problem-fg">
-                {error}
-              </p>
-            )}
-            <div className="flex items-center gap-3">
-              <Button type="submit" disabled={pending}>
-                {t.saved.save}
-              </Button>
-              <span role="status" aria-live="polite" className="text-body text-ink-secondary">
-                {status}
+            <UntilActive>
+              <Label htmlFor={`${id}-name`}>{t.saved.name}</Label>
+              <Input
+                id={`${id}-name`}
+                maxLength={40}
+                autoComplete="off"
+                value={name}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={`${id}-help`}
+                onChange={(event) => setName(event.target.value)}
+              />
+              <span id={`${id}-help`} className="text-label text-ink-secondary">
+                {t.saved.nameHelp}
               </span>
-            </div>
+              {error && (
+                <p role="alert" className="text-label text-tone-problem-fg">
+                  {error}
+                </p>
+              )}
+              <div className="flex items-center gap-3">
+                <Button type="submit" disabled={pending}>
+                  {t.saved.save}
+                </Button>
+                <span role="status" aria-live="polite" className="text-body text-ink-secondary">
+                  {status}
+                </span>
+              </div>
+            </UntilActive>
           </form>
         </div>
       </Dialog>
@@ -185,27 +188,29 @@ export function SavedViewsManager({
         className="max-w-md"
       >
         <form noValidate onSubmit={rename} className="flex flex-col gap-3">
-          <Label htmlFor={`${id}-rename`}>{t.saved.name}</Label>
-          <Input
-            id={`${id}-rename`}
-            maxLength={40}
-            autoComplete="off"
-            value={renameValue}
-            onChange={(event) => setRenameValue(event.target.value)}
-          />
-          {error && (
-            <p role="alert" className="text-label text-tone-problem-fg">
-              {error}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => setRenaming(null)}>
-              {t.saved.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {t.saved.rename}
-            </Button>
-          </div>
+          <UntilActive>
+            <Label htmlFor={`${id}-rename`}>{t.saved.name}</Label>
+            <Input
+              id={`${id}-rename`}
+              maxLength={40}
+              autoComplete="off"
+              value={renameValue}
+              onChange={(event) => setRenameValue(event.target.value)}
+            />
+            {error && (
+              <p role="alert" className="text-label text-tone-problem-fg">
+                {error}
+              </p>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setRenaming(null)}>
+                {t.saved.cancel}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {t.saved.rename}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       </Dialog>
       <Dialog

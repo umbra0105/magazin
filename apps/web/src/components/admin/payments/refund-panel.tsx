@@ -6,6 +6,7 @@ import { Button, Dialog, Input, Label, Textarea } from "@ecom/ui";
 import { markRefundDoneManually, refundPayment } from "@/app/(admin)/admin/comenzi/plati/actions";
 import { formatMoney, formatMoneyInput, parseMoneyInput } from "@/lib/money-input";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.payments;
 
@@ -95,86 +96,90 @@ export function RefundForm({
   if (remainingMinor <= 0) return null;
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-      <p className="text-body text-ink-secondary">{m.refund.help}</p>
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-amount`}>{m.refund.amount}</Label>
-          <Input
-            id={`${id}-amount`}
-            inputMode="decimal"
-            autoComplete="off"
-            value={amount}
-            disabled={!canRefund}
-            aria-invalid={errors.amount ? true : undefined}
-            aria-describedby={errors.amount ? `${id}-amount-error` : undefined}
-            onChange={(event) => setAmount(event.target.value)}
-          />
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="self-start"
-            disabled={!canRefund}
-            onClick={() => setAmount(formatMoneyInput(remainingMinor))}
-          >
-            {m.refund.refundAll} ({moneyLabel(remainingMinor)})
-          </Button>
-          {errors.amount && (
-            <p id={`${id}-amount-error`} className="text-label text-tone-problem-fg">
-              {errors.amount}
-            </p>
-          )}
+      <UntilActive>
+        <p className="text-body text-ink-secondary">{m.refund.help}</p>
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${id}-amount`}>{m.refund.amount}</Label>
+            <Input
+              id={`${id}-amount`}
+              inputMode="decimal"
+              autoComplete="off"
+              value={amount}
+              disabled={!canRefund}
+              aria-invalid={errors.amount ? true : undefined}
+              aria-describedby={errors.amount ? `${id}-amount-error` : undefined}
+              onChange={(event) => setAmount(event.target.value)}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="self-start"
+              disabled={!canRefund}
+              onClick={() => setAmount(formatMoneyInput(remainingMinor))}
+            >
+              {m.refund.refundAll} ({moneyLabel(remainingMinor)})
+            </Button>
+            {errors.amount && (
+              <p id={`${id}-amount-error`} className="text-label text-tone-problem-fg">
+                {errors.amount}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5 md:col-span-2">
+            <Label htmlFor={`${id}-reason`}>{m.refund.reason}</Label>
+            <Textarea
+              id={`${id}-reason`}
+              rows={3}
+              maxLength={500}
+              value={reason}
+              disabled={!canRefund}
+              aria-invalid={errors.reason ? true : undefined}
+              aria-describedby={`${id}-reason-help`}
+              onChange={(event) => setReason(event.target.value)}
+            />
+            <span id={`${id}-reason-help`} className="text-label text-ink-secondary">
+              {errors.reason ?? m.refund.reasonHelp}
+            </span>
+          </div>
         </div>
-        <div className="flex flex-col gap-1.5 md:col-span-2">
-          <Label htmlFor={`${id}-reason`}>{m.refund.reason}</Label>
-          <Textarea
-            id={`${id}-reason`}
-            rows={3}
-            maxLength={500}
-            value={reason}
-            disabled={!canRefund}
-            aria-invalid={errors.reason ? true : undefined}
-            aria-describedby={`${id}-reason-help`}
-            onChange={(event) => setReason(event.target.value)}
-          />
-          <span id={`${id}-reason-help`} className="text-label text-ink-secondary">
-            {errors.reason ?? m.refund.reasonHelp}
+        <div className="flex items-center gap-3">
+          <Button type="submit" disabled={!canRefund || pending}>
+            {m.refund.submit}
+          </Button>
+          <span role="status" aria-live="polite" className="text-body text-ink-secondary">
+            {status}
           </span>
         </div>
-      </div>
-      <div className="flex items-center gap-3">
-        <Button type="submit" disabled={!canRefund || pending}>
-          {m.refund.submit}
-        </Button>
-        <span role="status" aria-live="polite" className="text-body text-ink-secondary">
-          {status}
-        </span>
-      </div>
-      {problem && (
-        <p
-          role="alert"
-          className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+        {problem && (
+          <p
+            role="alert"
+            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+          >
+            {problem}
+          </p>
+        )}
+        <Dialog
+          open={confirming !== null}
+          onClose={() => setConfirming(null)}
+          title={m.refund.confirmTitle}
+          description={
+            confirming === null ? undefined : m.refund.confirmBody(moneyLabel(confirming))
+          }
+          closeLabel={m.refund.cancel}
+          className="max-w-lg"
         >
-          {problem}
-        </p>
-      )}
-      <Dialog
-        open={confirming !== null}
-        onClose={() => setConfirming(null)}
-        title={m.refund.confirmTitle}
-        description={confirming === null ? undefined : m.refund.confirmBody(moneyLabel(confirming))}
-        closeLabel={m.refund.cancel}
-        className="max-w-lg"
-      >
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => setConfirming(null)}>
-            {m.refund.cancel}
-          </Button>
-          <Button type="button" onClick={confirm} disabled={pending}>
-            {m.refund.confirm}
-          </Button>
-        </div>
-      </Dialog>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setConfirming(null)}>
+              {m.refund.cancel}
+            </Button>
+            <Button type="button" onClick={confirm} disabled={pending}>
+              {m.refund.confirm}
+            </Button>
+          </div>
+        </Dialog>
+      </UntilActive>
     </form>
   );
 }
@@ -216,39 +221,41 @@ export function ManualRefundForm({
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-2">
-      <Label htmlFor={`${id}-reference`}>{m.manual.reference}</Label>
-      <div className="flex flex-wrap items-start gap-2">
-        <Input
-          id={`${id}-reference`}
-          className="max-w-sm"
-          autoComplete="off"
-          value={reference}
-          disabled={!canRefund}
-          aria-invalid={error ? true : undefined}
-          onChange={(event) => setReference(event.target.value)}
-        />
-        <Button type="submit" variant="outline" disabled={!canRefund || pending}>
-          {m.manual.submit}
-        </Button>
-      </div>
-      {error && <p className="text-label text-tone-problem-fg">{error}</p>}
-      <Dialog
-        open={open}
-        onClose={() => setOpen(false)}
-        title={m.manual.confirmTitle}
-        description={m.manual.confirmBody}
-        closeLabel={m.refund.cancel}
-        className="max-w-lg"
-      >
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-            {m.refund.cancel}
-          </Button>
-          <Button type="button" onClick={confirm} disabled={pending}>
-            {m.manual.confirm}
+      <UntilActive>
+        <Label htmlFor={`${id}-reference`}>{m.manual.reference}</Label>
+        <div className="flex flex-wrap items-start gap-2">
+          <Input
+            id={`${id}-reference`}
+            className="max-w-sm"
+            autoComplete="off"
+            value={reference}
+            disabled={!canRefund}
+            aria-invalid={error ? true : undefined}
+            onChange={(event) => setReference(event.target.value)}
+          />
+          <Button type="submit" variant="outline" disabled={!canRefund || pending}>
+            {m.manual.submit}
           </Button>
         </div>
-      </Dialog>
+        {error && <p className="text-label text-tone-problem-fg">{error}</p>}
+        <Dialog
+          open={open}
+          onClose={() => setOpen(false)}
+          title={m.manual.confirmTitle}
+          description={m.manual.confirmBody}
+          closeLabel={m.refund.cancel}
+          className="max-w-lg"
+        >
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              {m.refund.cancel}
+            </Button>
+            <Button type="button" onClick={confirm} disabled={pending}>
+              {m.manual.confirm}
+            </Button>
+          </div>
+        </Dialog>
+      </UntilActive>
     </form>
   );
 }

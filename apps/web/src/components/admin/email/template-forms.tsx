@@ -10,6 +10,7 @@ import {
   sendTestAction,
 } from "@/app/(admin)/admin/comenzi/sabloane-email/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const t = getMessages().admin.email;
 
@@ -94,88 +95,90 @@ export function OverrideForm({
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4" data-override-form>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-subject`}>{t.detail.subject}</Label>
-        <Input
-          id={`${id}-subject`}
-          autoComplete="off"
-          value={subject}
-          disabled={!canWrite}
-          aria-invalid={errors.subject ? true : undefined}
-          aria-describedby={errors.subject ? `${id}-subject-error` : undefined}
-          onChange={(event) => setSubject(event.target.value)}
-        />
-        {errors.subject && (
-          <p id={`${id}-subject-error`} className="text-label text-tone-problem-fg">
-            {errors.subject}
-          </p>
-        )}
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-intro`}>{t.detail.intro}</Label>
-        <Textarea
-          id={`${id}-intro`}
-          rows={5}
-          value={intro}
-          disabled={!canWrite}
-          aria-invalid={errors.intro ? true : undefined}
-          aria-describedby={`${id}-intro-help`}
-          onChange={(event) => setIntro(event.target.value)}
-        />
-        <span
-          id={`${id}-intro-help`}
-          className={
-            errors.intro ? "text-label text-tone-problem-fg" : "text-label text-ink-secondary"
-          }
-        >
-          {errors.intro ?? t.detail.introHelp}
-        </span>
-      </div>
-      {canWrite && (
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={pending}>
-            {t.detail.save}
-          </Button>
-          {initial && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setResetOpen(true)}
-              disabled={pending}
-            >
-              {t.detail.reset}
-            </Button>
+      <UntilActive>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${id}-subject`}>{t.detail.subject}</Label>
+          <Input
+            id={`${id}-subject`}
+            autoComplete="off"
+            value={subject}
+            disabled={!canWrite}
+            aria-invalid={errors.subject ? true : undefined}
+            aria-describedby={errors.subject ? `${id}-subject-error` : undefined}
+            onChange={(event) => setSubject(event.target.value)}
+          />
+          {errors.subject && (
+            <p id={`${id}-subject-error`} className="text-label text-tone-problem-fg">
+              {errors.subject}
+            </p>
           )}
-          <span role="status" aria-live="polite" className="text-body text-ink-secondary">
-            {status}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${id}-intro`}>{t.detail.intro}</Label>
+          <Textarea
+            id={`${id}-intro`}
+            rows={5}
+            value={intro}
+            disabled={!canWrite}
+            aria-invalid={errors.intro ? true : undefined}
+            aria-describedby={`${id}-intro-help`}
+            onChange={(event) => setIntro(event.target.value)}
+          />
+          <span
+            id={`${id}-intro-help`}
+            className={
+              errors.intro ? "text-label text-tone-problem-fg" : "text-label text-ink-secondary"
+            }
+          >
+            {errors.intro ?? t.detail.introHelp}
           </span>
         </div>
-      )}
-      {problem && (
-        <p
-          role="alert"
-          className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+        {canWrite && (
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" disabled={pending}>
+              {t.detail.save}
+            </Button>
+            {initial && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setResetOpen(true)}
+                disabled={pending}
+              >
+                {t.detail.reset}
+              </Button>
+            )}
+            <span role="status" aria-live="polite" className="text-body text-ink-secondary">
+              {status}
+            </span>
+          </div>
+        )}
+        {problem && (
+          <p
+            role="alert"
+            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+          >
+            {problem}
+          </p>
+        )}
+        <Dialog
+          open={resetOpen}
+          onClose={() => setResetOpen(false)}
+          title={t.detail.resetTitle}
+          description={t.detail.resetBody}
+          closeLabel="Închide"
+          className="max-w-md"
         >
-          {problem}
-        </p>
-      )}
-      <Dialog
-        open={resetOpen}
-        onClose={() => setResetOpen(false)}
-        title={t.detail.resetTitle}
-        description={t.detail.resetBody}
-        closeLabel="Închide"
-        className="max-w-md"
-      >
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => setResetOpen(false)}>
-            Renunță
-          </Button>
-          <Button type="button" onClick={reset} disabled={pending}>
-            {t.detail.reset}
-          </Button>
-        </div>
-      </Dialog>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setResetOpen(false)}>
+              Renunță
+            </Button>
+            <Button type="button" onClick={reset} disabled={pending}>
+              {t.detail.reset}
+            </Button>
+          </div>
+        </Dialog>
+      </UntilActive>
     </form>
   );
 }
@@ -215,29 +218,31 @@ export function TestSendForm({ template }: { template: string }) {
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-2" data-test-send>
-      <Label htmlFor={`${id}-to`}>{t.detail.testRecipient}</Label>
-      <div className="flex flex-wrap items-start gap-2">
-        <Input
-          id={`${id}-to`}
-          className="max-w-sm"
-          autoComplete="off"
-          value={to}
-          onChange={(event) => setTo(event.target.value)}
-        />
-        <Button type="submit" variant="outline" disabled={pending}>
-          {t.detail.testSubmit}
-        </Button>
-      </div>
-      <span className="text-label text-ink-secondary">{t.detail.testHelp}</span>
-      <p
-        role={result && !result.ok ? "alert" : "status"}
-        aria-live="polite"
-        className={
-          result && !result.ok ? "text-body text-tone-problem-fg" : "text-body text-ink-secondary"
-        }
-      >
-        {result?.text}
-      </p>
+      <UntilActive>
+        <Label htmlFor={`${id}-to`}>{t.detail.testRecipient}</Label>
+        <div className="flex flex-wrap items-start gap-2">
+          <Input
+            id={`${id}-to`}
+            className="max-w-sm"
+            autoComplete="off"
+            value={to}
+            onChange={(event) => setTo(event.target.value)}
+          />
+          <Button type="submit" variant="outline" disabled={pending}>
+            {t.detail.testSubmit}
+          </Button>
+        </div>
+        <span className="text-label text-ink-secondary">{t.detail.testHelp}</span>
+        <p
+          role={result && !result.ok ? "alert" : "status"}
+          aria-live="polite"
+          className={
+            result && !result.ok ? "text-body text-tone-problem-fg" : "text-body text-ink-secondary"
+          }
+        >
+          {result?.text}
+        </p>
+      </UntilActive>
     </form>
   );
 }

@@ -11,6 +11,7 @@ import {
   type VoucherActionResult,
 } from "@/app/(admin)/admin/clienti/vouchere/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.vouchers.detail;
 
@@ -180,79 +181,81 @@ export function VoucherActions(props: {
         closeLabel={m.dialogClose}
       >
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-          {open === "adjust" ? (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${base}-amount`}>{m.adjustAmount}</Label>
-              <Input
-                id={`${base}-amount`}
-                autoComplete="off"
-                maxLength={12}
-                value={amount}
-                aria-invalid={errors.amount ? true : undefined}
-                aria-describedby={errors.amount ? `${base}-amount-error` : undefined}
-                onChange={(event) => {
-                  requestKey.current = null;
-                  setAmount(event.target.value);
-                }}
-                className="max-w-40"
-              />
-              {errors.amount ? (
-                <p
-                  id={`${base}-amount-error`}
-                  role="alert"
-                  className="text-label text-tone-problem-fg"
-                >
-                  {errors.amount}
+          <UntilActive>
+            {open === "adjust" ? (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={`${base}-amount`}>{m.adjustAmount}</Label>
+                <Input
+                  id={`${base}-amount`}
+                  autoComplete="off"
+                  maxLength={12}
+                  value={amount}
+                  aria-invalid={errors.amount ? true : undefined}
+                  aria-describedby={errors.amount ? `${base}-amount-error` : undefined}
+                  onChange={(event) => {
+                    requestKey.current = null;
+                    setAmount(event.target.value);
+                  }}
+                  className="max-w-40"
+                />
+                {errors.amount ? (
+                  <p
+                    id={`${base}-amount-error`}
+                    role="alert"
+                    className="text-label text-tone-problem-fg"
+                  >
+                    {errors.amount}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+            {open === "adjust" || open === "cancel" ? (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={`${base}-reason`}>{m.reason}</Label>
+                <Textarea
+                  id={`${base}-reason`}
+                  rows={2}
+                  maxLength={300}
+                  value={reason}
+                  aria-invalid={errors.reason ? true : undefined}
+                  aria-describedby={`${base}-reason-help${errors.reason ? ` ${base}-reason-error` : ""}`}
+                  onChange={(event) => {
+                    requestKey.current = null;
+                    setReason(event.target.value);
+                  }}
+                />
+                <p id={`${base}-reason-help`} className="text-label text-ink-secondary">
+                  {m.reasonHelp}
                 </p>
-              ) : null}
-            </div>
-          ) : null}
-          {open === "adjust" || open === "cancel" ? (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${base}-reason`}>{m.reason}</Label>
-              <Textarea
-                id={`${base}-reason`}
-                rows={2}
-                maxLength={300}
-                value={reason}
-                aria-invalid={errors.reason ? true : undefined}
-                aria-describedby={`${base}-reason-help${errors.reason ? ` ${base}-reason-error` : ""}`}
-                onChange={(event) => {
-                  requestKey.current = null;
-                  setReason(event.target.value);
-                }}
-              />
-              <p id={`${base}-reason-help`} className="text-label text-ink-secondary">
-                {m.reasonHelp}
+                {errors.reason ? (
+                  <p
+                    id={`${base}-reason-error`}
+                    role="alert"
+                    className="text-label text-tone-problem-fg"
+                  >
+                    {errors.reason}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+            {problem ? (
+              <p role="alert" className="text-body text-tone-problem-fg" data-voucher-problem>
+                {problem}
               </p>
-              {errors.reason ? (
-                <p
-                  id={`${base}-reason-error`}
-                  role="alert"
-                  className="text-label text-tone-problem-fg"
-                >
-                  {errors.reason}
-                </p>
-              ) : null}
+            ) : null}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setOpen(null)}>
+                {m.close}
+              </Button>
+              <Button
+                type="submit"
+                disabled={pending}
+                {...(open === "cancel" ? { variant: "destructive" as const } : {})}
+              >
+                {pending ? m.working : open === "withdraw" ? m.withdrawConfirm : m.submit}
+              </Button>
             </div>
-          ) : null}
-          {problem ? (
-            <p role="alert" className="text-body text-tone-problem-fg" data-voucher-problem>
-              {problem}
-            </p>
-          ) : null}
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => setOpen(null)}>
-              {m.close}
-            </Button>
-            <Button
-              type="submit"
-              disabled={pending}
-              {...(open === "cancel" ? { variant: "destructive" as const } : {})}
-            >
-              {pending ? m.working : open === "withdraw" ? m.withdrawConfirm : m.submit}
-            </Button>
-          </div>
+          </UntilActive>
         </form>
       </Dialog>
     </section>

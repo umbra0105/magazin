@@ -24,6 +24,7 @@ import {
   setWarehouseActive,
 } from "@/app/(admin)/admin/produse/depozite/actions";
 import { PhoneList } from "@/components/admin/phone/phone-kit";
+import { UntilActive } from "@/components/until-active";
 import type { ProductActionFailure } from "@/lib/product-action-support";
 import { getMessages } from "@/messages";
 
@@ -368,45 +369,47 @@ function NameDialog({
           submit();
         }}
       >
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="warehouse-name">{m.form.name}</Label>
-          <Input
-            id="warehouse-name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            maxLength={NAME_MAX}
-            autoComplete="off"
-            {...(error && { "aria-invalid": true as const })}
-            aria-describedby={
-              error ? "warehouse-name-help warehouse-name-error" : "warehouse-name-help"
-            }
-          />
-          <p id="warehouse-name-help" className="text-label text-ink-secondary">
-            {m.form.nameHelp}
-          </p>
-          {error && (
-            <p id="warehouse-name-error" className="text-label text-tone-problem-fg">
-              {error}
+        <UntilActive>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="warehouse-name">{m.form.name}</Label>
+            <Input
+              id="warehouse-name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              maxLength={NAME_MAX}
+              autoComplete="off"
+              {...(error && { "aria-invalid": true as const })}
+              aria-describedby={
+                error ? "warehouse-name-help warehouse-name-error" : "warehouse-name-help"
+              }
+            />
+            <p id="warehouse-name-help" className="text-label text-ink-secondary">
+              {m.form.nameHelp}
+            </p>
+            {error && (
+              <p id="warehouse-name-error" className="text-label text-tone-problem-fg">
+                {error}
+              </p>
+            )}
+          </div>
+          {problem && (
+            <p
+              role="alert"
+              data-problem
+              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+            >
+              {problem}
             </p>
           )}
-        </div>
-        {problem && (
-          <p
-            role="alert"
-            data-problem
-            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-          >
-            {problem}
-          </p>
-        )}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            {m.form.cancel}
-          </Button>
-          <Button type="submit" disabled={pending}>
-            {pending ? m.form.saving : m.form.save}
-          </Button>
-        </div>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              {m.form.cancel}
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? m.form.saving : m.form.save}
+            </Button>
+          </div>
+        </UntilActive>
       </form>
     </Dialog>
   );

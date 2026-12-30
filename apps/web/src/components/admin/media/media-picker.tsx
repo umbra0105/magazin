@@ -14,6 +14,7 @@ import type { LibraryFolder, LibraryItem } from "./media-types";
 import { UploadPanel } from "./upload-panel";
 import { useMediaUploads } from "./use-media-uploads";
 import { useStatusPolling } from "./use-status-polling";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.media;
 
@@ -207,27 +208,29 @@ export function MediaPicker({
             submitFilters();
           }}
         >
-          <MediaFilterFields
-            idPrefix="picker"
-            folders={listing?.folders ?? []}
-            q={q}
-            folder={folder}
-            showStatus={false}
-            onQChange={setQ}
-            onFolderChange={(value) => {
-              setFolder(value);
-              const next = { q: q.trim(), folder: value, page: 1 };
-              setApplied(next);
-              void load(next);
-            }}
-          />
-          <Button
-            type="submit"
-            variant="outline"
-            className="col-start-4 row-start-1 px-3 sm:col-auto sm:row-auto sm:px-4"
-          >
-            {m.picker.applyFilters}
-          </Button>
+          <UntilActive>
+            <MediaFilterFields
+              idPrefix="picker"
+              folders={listing?.folders ?? []}
+              q={q}
+              folder={folder}
+              showStatus={false}
+              onQChange={setQ}
+              onFolderChange={(value) => {
+                setFolder(value);
+                const next = { q: q.trim(), folder: value, page: 1 };
+                setApplied(next);
+                void load(next);
+              }}
+            />
+            <Button
+              type="submit"
+              variant="outline"
+              className="col-start-4 row-start-1 px-3 sm:col-auto sm:row-auto sm:px-4"
+            >
+              {m.picker.applyFilters}
+            </Button>
+          </UntilActive>
         </form>
         <p className="text-label text-ink-secondary">{m.picker.onlyReady}</p>
 

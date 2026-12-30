@@ -7,6 +7,7 @@ import { savePalletSettings } from "@/app/(admin)/admin/setari/paleti/actions";
 import { parseMoneyInput } from "@/lib/money-input";
 import { parseScaledInput } from "@/lib/scaled-input";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.shipping.pallet;
 
@@ -123,90 +124,92 @@ export function PalletSettingsForm({
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-8" data-pallet-settings>
-      <Section collapsible id="pallet-price" title={m.title}>
-        <div className="flex max-w-md flex-col gap-1.5">
-          <Label htmlFor={`${base}-price`}>
-            {m.price} ({currency})
-          </Label>
-          <Input
-            {...field("price")}
-            inputMode="decimal"
-            autoComplete="off"
-            value={form.price}
-            disabled={!canSave}
-            onChange={(event) => set({ price: event.target.value })}
-          />
-          {errorFor("price") ?? help("price", vatPayer ? m.priceHelp : m.priceHelpExempt)}
+      <UntilActive>
+        <Section collapsible id="pallet-price" title={m.title}>
+          <div className="flex max-w-md flex-col gap-1.5">
+            <Label htmlFor={`${base}-price`}>
+              {m.price} ({currency})
+            </Label>
+            <Input
+              {...field("price")}
+              inputMode="decimal"
+              autoComplete="off"
+              value={form.price}
+              disabled={!canSave}
+              onChange={(event) => set({ price: event.target.value })}
+            />
+            {errorFor("price") ?? help("price", vatPayer ? m.priceHelp : m.priceHelpExempt)}
+          </div>
+          <div className="flex max-w-md flex-col gap-1.5">
+            <Label htmlFor={`${base}-threshold`}>
+              {m.threshold} ({currency})
+            </Label>
+            <Input
+              {...field("threshold")}
+              inputMode="decimal"
+              autoComplete="off"
+              value={form.threshold}
+              disabled={!canSave}
+              onChange={(event) => set({ threshold: event.target.value })}
+            />
+            {errorFor("threshold") ??
+              help("threshold", vatPayer ? m.thresholdHelp : m.thresholdHelpExempt)}
+          </div>
+          <div className="flex max-w-md flex-col gap-1.5">
+            <Label htmlFor={`${base}-maxWeight`}>{m.maxWeight}</Label>
+            <Input
+              {...field("maxWeight")}
+              inputMode="decimal"
+              autoComplete="off"
+              value={form.maxWeightKg}
+              disabled={!canSave}
+              onChange={(event) => set({ maxWeightKg: event.target.value })}
+            />
+            {errorFor("maxWeight") ?? help("maxWeight", m.maxWeightHelp)}
+          </div>
+          <div className="flex max-w-md flex-col gap-1.5">
+            <Label htmlFor={`${base}-maxVolume`}>{m.maxVolume}</Label>
+            <Input
+              {...field("maxVolume")}
+              inputMode="decimal"
+              autoComplete="off"
+              value={form.maxVolumeM3}
+              disabled={!canSave}
+              onChange={(event) => set({ maxVolumeM3: event.target.value })}
+            />
+            {errorFor("maxVolume") ?? help("maxVolume", m.maxVolumeHelp)}
+          </div>
+        </Section>
+        <Section collapsible id="manual-carriers" title={m.manualCarriers}>
+          <div className="flex max-w-md flex-col gap-1.5">
+            <Label htmlFor={`${base}-manualCarriers`}>{m.manualCarriers}</Label>
+            <Textarea
+              {...field("manualCarriers")}
+              rows={5}
+              value={form.manualCarriers}
+              disabled={!canSave}
+              onChange={(event) => set({ manualCarriers: event.target.value })}
+            />
+            {errorFor("manualCarriers") ?? help("manualCarriers", m.manualCarriersHelp)}
+          </div>
+        </Section>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={!canSave || pending}>
+            {pending ? m.saving : m.save}
+          </Button>
+          <span role="status" aria-live="polite" className="text-body text-ink-secondary">
+            {status}
+          </span>
         </div>
-        <div className="flex max-w-md flex-col gap-1.5">
-          <Label htmlFor={`${base}-threshold`}>
-            {m.threshold} ({currency})
-          </Label>
-          <Input
-            {...field("threshold")}
-            inputMode="decimal"
-            autoComplete="off"
-            value={form.threshold}
-            disabled={!canSave}
-            onChange={(event) => set({ threshold: event.target.value })}
-          />
-          {errorFor("threshold") ??
-            help("threshold", vatPayer ? m.thresholdHelp : m.thresholdHelpExempt)}
-        </div>
-        <div className="flex max-w-md flex-col gap-1.5">
-          <Label htmlFor={`${base}-maxWeight`}>{m.maxWeight}</Label>
-          <Input
-            {...field("maxWeight")}
-            inputMode="decimal"
-            autoComplete="off"
-            value={form.maxWeightKg}
-            disabled={!canSave}
-            onChange={(event) => set({ maxWeightKg: event.target.value })}
-          />
-          {errorFor("maxWeight") ?? help("maxWeight", m.maxWeightHelp)}
-        </div>
-        <div className="flex max-w-md flex-col gap-1.5">
-          <Label htmlFor={`${base}-maxVolume`}>{m.maxVolume}</Label>
-          <Input
-            {...field("maxVolume")}
-            inputMode="decimal"
-            autoComplete="off"
-            value={form.maxVolumeM3}
-            disabled={!canSave}
-            onChange={(event) => set({ maxVolumeM3: event.target.value })}
-          />
-          {errorFor("maxVolume") ?? help("maxVolume", m.maxVolumeHelp)}
-        </div>
-      </Section>
-      <Section collapsible id="manual-carriers" title={m.manualCarriers}>
-        <div className="flex max-w-md flex-col gap-1.5">
-          <Label htmlFor={`${base}-manualCarriers`}>{m.manualCarriers}</Label>
-          <Textarea
-            {...field("manualCarriers")}
-            rows={5}
-            value={form.manualCarriers}
-            disabled={!canSave}
-            onChange={(event) => set({ manualCarriers: event.target.value })}
-          />
-          {errorFor("manualCarriers") ?? help("manualCarriers", m.manualCarriersHelp)}
-        </div>
-      </Section>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={!canSave || pending}>
-          {pending ? m.saving : m.save}
-        </Button>
-        <span role="status" aria-live="polite" className="text-body text-ink-secondary">
-          {status}
-        </span>
-      </div>
-      {problem && (
-        <p
-          role="alert"
-          className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-        >
-          {problem}
-        </p>
-      )}
+        {problem && (
+          <p
+            role="alert"
+            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+          >
+            {problem}
+          </p>
+        )}
+      </UntilActive>
     </form>
   );
 }

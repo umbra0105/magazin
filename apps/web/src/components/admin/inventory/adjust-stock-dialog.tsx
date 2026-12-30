@@ -17,6 +17,7 @@ import {
 import { formatLocalDate, formatLocalTime, parseLocalDateTime } from "@/lib/stock-time";
 import { warningText } from "@/lib/stock-view";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.inventory;
 
@@ -265,129 +266,131 @@ function AdjustForm({
             submit();
           }}
         >
-          <p className="text-sm text-muted-foreground">{text.current(target.physicalText)}</p>
+          <UntilActive>
+            <p className="text-sm text-muted-foreground">{text.current(target.physicalText)}</p>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="adjust-reason">{text.reason}</Label>
-            <Select
-              id="adjust-reason"
-              value={reason}
-              onChange={(event) => chooseReason(event.target.value)}
-              {...invalid("reason")}
-              {...(describedBy("reason", false) && {
-                "aria-describedby": describedBy("reason", false),
-              })}
-            >
-              <option value="">{text.reasonPlaceholder}</option>
-              {reasons.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
-                </option>
-              ))}
-            </Select>
-            {fieldError("reason")}
-          </div>
-
-          <fieldset className="flex flex-col gap-1.5">
-            <legend className="text-sm font-medium">{text.direction}</legend>
-            <div className="flex gap-4">
-              {(["subtract", "add"] as const).map((value) => (
-                <label key={value} className="flex items-center gap-2 text-sm">
-                  <input
-                    type="radio"
-                    name="adjust-direction"
-                    value={value}
-                    checked={direction === value}
-                    disabled={!directions.includes(value)}
-                    onChange={() => setDirection(value)}
-                  />
-                  {value === "add" ? text.add : text.subtract}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="adjust-amount">{text.amount}</Label>
-            <Input
-              id="adjust-amount"
-              inputMode="decimal"
-              autoComplete="off"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-              {...invalid("amount")}
-              aria-describedby={describedBy("amount", true)}
-            />
-            <p id="adjust-amount-help" className="text-xs text-muted-foreground">
-              {text.amountHelp(target.unit.symbol, target.unit.decimals)}
-            </p>
-            {fieldError("amount")}
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="adjust-date">{text.date}</Label>
-              <Input
-                id="adjust-date"
-                inputMode="numeric"
-                autoComplete="off"
-                value={date}
-                onChange={(event) => setDate(event.target.value)}
-                {...invalid("date")}
-                aria-describedby={describedBy("date", false)}
-              />
-              {fieldError("date")}
+              <Label htmlFor="adjust-reason">{text.reason}</Label>
+              <Select
+                id="adjust-reason"
+                value={reason}
+                onChange={(event) => chooseReason(event.target.value)}
+                {...invalid("reason")}
+                {...(describedBy("reason", false) && {
+                  "aria-describedby": describedBy("reason", false),
+                })}
+              >
+                <option value="">{text.reasonPlaceholder}</option>
+                {reasons.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {r.label}
+                  </option>
+                ))}
+              </Select>
+              {fieldError("reason")}
             </div>
+
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className="text-sm font-medium">{text.direction}</legend>
+              <div className="flex gap-4">
+                {(["subtract", "add"] as const).map((value) => (
+                  <label key={value} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="radio"
+                      name="adjust-direction"
+                      value={value}
+                      checked={direction === value}
+                      disabled={!directions.includes(value)}
+                      onChange={() => setDirection(value)}
+                    />
+                    {value === "add" ? text.add : text.subtract}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="adjust-time">{text.time}</Label>
+              <Label htmlFor="adjust-amount">{text.amount}</Label>
               <Input
-                id="adjust-time"
-                inputMode="numeric"
+                id="adjust-amount"
+                inputMode="decimal"
                 autoComplete="off"
-                value={time}
-                onChange={(event) => setTime(event.target.value)}
-                {...invalid("time")}
-                aria-describedby={describedBy("time", true)}
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+                {...invalid("amount")}
+                aria-describedby={describedBy("amount", true)}
               />
-              {fieldError("time")}
+              <p id="adjust-amount-help" className="text-xs text-muted-foreground">
+                {text.amountHelp(target.unit.symbol, target.unit.decimals)}
+              </p>
+              {fieldError("amount")}
             </div>
-          </div>
-          <p id="adjust-time-help" className="-mt-2 text-xs text-muted-foreground">
-            {text.timeHelp(timeZone)}
-          </p>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="adjust-note">{text.note}</Label>
-            <Textarea
-              id="adjust-note"
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              {...invalid("note")}
-              aria-describedby={describedBy("note", true)}
-            />
-            <p id="adjust-note-help" className="text-xs text-muted-foreground">
-              {text.noteHelp}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="adjust-date">{text.date}</Label>
+                <Input
+                  id="adjust-date"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={date}
+                  onChange={(event) => setDate(event.target.value)}
+                  {...invalid("date")}
+                  aria-describedby={describedBy("date", false)}
+                />
+                {fieldError("date")}
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="adjust-time">{text.time}</Label>
+                <Input
+                  id="adjust-time"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={time}
+                  onChange={(event) => setTime(event.target.value)}
+                  {...invalid("time")}
+                  aria-describedby={describedBy("time", true)}
+                />
+                {fieldError("time")}
+              </div>
+            </div>
+            <p id="adjust-time-help" className="-mt-2 text-xs text-muted-foreground">
+              {text.timeHelp(timeZone)}
             </p>
-            {fieldError("note")}
-          </div>
 
-          {problem && (
-            <p
-              role="alert"
-              data-problem
-              className="rounded-md border border-danger p-3 text-sm text-danger"
-            >
-              {problem}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={close}>
-              {text.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? text.saving : text.save}
-            </Button>
-          </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="adjust-note">{text.note}</Label>
+              <Textarea
+                id="adjust-note"
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                {...invalid("note")}
+                aria-describedby={describedBy("note", true)}
+              />
+              <p id="adjust-note-help" className="text-xs text-muted-foreground">
+                {text.noteHelp}
+              </p>
+              {fieldError("note")}
+            </div>
+
+            {problem && (
+              <p
+                role="alert"
+                data-problem
+                className="rounded-md border border-danger p-3 text-sm text-danger"
+              >
+                {problem}
+              </p>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={close}>
+                {text.cancel}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {pending ? text.saving : text.save}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       )}
     </Dialog>

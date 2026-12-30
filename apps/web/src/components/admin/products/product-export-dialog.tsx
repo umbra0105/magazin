@@ -4,6 +4,7 @@ import { Download } from "lucide-react";
 import { useState } from "react";
 import { Button, Dialog, Label } from "@ecom/ui";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.productExport;
 
@@ -152,107 +153,109 @@ export function ProductExportDialog({
             void run();
           }}
         >
-          <fieldset className="flex flex-col gap-2" data-export-scope>
-            <legend className="mb-1 text-body font-medium">{m.scopeLegend}</legend>
-            <Label className="flex items-start gap-2 font-normal">
-              <input
-                type="radio"
-                name="export-scope"
-                value="selection"
-                className={RADIO}
-                checked={scope === "selection"}
-                disabled={!hasSelection}
-                onChange={() => setScopeChoice("selection")}
-              />
-              <span>
-                {hasSelection ? m.scope.selection(selectedIds.length) : m.scope.selectionNone}
-              </span>
-            </Label>
-            <Label className="flex items-start gap-2 font-normal">
-              <input
-                type="radio"
-                name="export-scope"
-                value="filters"
-                className={RADIO}
-                checked={scope === "filters"}
-                onChange={() => setScopeChoice("filters")}
-              />
-              <span>{m.scope.filters(filteredTotal)}</span>
-            </Label>
-            <Label className="flex items-start gap-2 font-normal">
-              <input
-                type="radio"
-                name="export-scope"
-                value="all"
-                className={RADIO}
-                checked={scope === "all"}
-                onChange={() => setScopeChoice("all")}
-              />
-              <span>{m.scope.all}</span>
-            </Label>
-          </fieldset>
+          <UntilActive>
+            <fieldset className="flex flex-col gap-2" data-export-scope>
+              <legend className="mb-1 text-body font-medium">{m.scopeLegend}</legend>
+              <Label className="flex items-start gap-2 font-normal">
+                <input
+                  type="radio"
+                  name="export-scope"
+                  value="selection"
+                  className={RADIO}
+                  checked={scope === "selection"}
+                  disabled={!hasSelection}
+                  onChange={() => setScopeChoice("selection")}
+                />
+                <span>
+                  {hasSelection ? m.scope.selection(selectedIds.length) : m.scope.selectionNone}
+                </span>
+              </Label>
+              <Label className="flex items-start gap-2 font-normal">
+                <input
+                  type="radio"
+                  name="export-scope"
+                  value="filters"
+                  className={RADIO}
+                  checked={scope === "filters"}
+                  onChange={() => setScopeChoice("filters")}
+                />
+                <span>{m.scope.filters(filteredTotal)}</span>
+              </Label>
+              <Label className="flex items-start gap-2 font-normal">
+                <input
+                  type="radio"
+                  name="export-scope"
+                  value="all"
+                  className={RADIO}
+                  checked={scope === "all"}
+                  onChange={() => setScopeChoice("all")}
+                />
+                <span>{m.scope.all}</span>
+              </Label>
+            </fieldset>
 
-          <div className="flex flex-col gap-1">
-            <Label className="flex items-start gap-2 font-normal">
-              <input
-                type="checkbox"
-                className={RADIO}
-                checked={trashChecked}
-                disabled={trashLocked}
-                onChange={(event) => setIncludeTrash(event.target.checked)}
-                aria-describedby="export-trash-help"
-                data-export-trash
-              />
-              <span>{m.includeTrash}</span>
-            </Label>
-            <p id="export-trash-help" className="pl-6 text-label text-ink-secondary">
-              {m.includeTrashHelp}
+            <div className="flex flex-col gap-1">
+              <Label className="flex items-start gap-2 font-normal">
+                <input
+                  type="checkbox"
+                  className={RADIO}
+                  checked={trashChecked}
+                  disabled={trashLocked}
+                  onChange={(event) => setIncludeTrash(event.target.checked)}
+                  aria-describedby="export-trash-help"
+                  data-export-trash
+                />
+                <span>{m.includeTrash}</span>
+              </Label>
+              <p id="export-trash-help" className="pl-6 text-label text-ink-secondary">
+                {m.includeTrashHelp}
+              </p>
+            </div>
+
+            <fieldset className="flex flex-col gap-2" data-export-format>
+              <legend className="mb-1 text-body font-medium">{m.formatLegend}</legend>
+              <Label className="flex items-start gap-2 font-normal">
+                <input
+                  type="radio"
+                  name="export-format"
+                  value="xlsx"
+                  className={RADIO}
+                  checked={format === "xlsx"}
+                  onChange={() => setFormat("xlsx")}
+                />
+                <span className="flex flex-col">
+                  <span>{m.format.xlsx}</span>
+                  <span className="text-label text-ink-secondary">{m.format.xlsxHelp}</span>
+                </span>
+              </Label>
+              <Label className="flex items-start gap-2 font-normal">
+                <input
+                  type="radio"
+                  name="export-format"
+                  value="csv"
+                  className={RADIO}
+                  checked={format === "csv"}
+                  onChange={() => setFormat("csv")}
+                />
+                <span className="flex flex-col">
+                  <span>{m.format.csv}</span>
+                  <span className="text-label text-ink-secondary">{m.format.csvHelp}</span>
+                </span>
+              </Label>
+            </fieldset>
+
+            <p role="alert" className="min-h-5 text-body text-tone-problem-fg" data-export-error>
+              {error}
             </p>
-          </div>
-
-          <fieldset className="flex flex-col gap-2" data-export-format>
-            <legend className="mb-1 text-body font-medium">{m.formatLegend}</legend>
-            <Label className="flex items-start gap-2 font-normal">
-              <input
-                type="radio"
-                name="export-format"
-                value="xlsx"
-                className={RADIO}
-                checked={format === "xlsx"}
-                onChange={() => setFormat("xlsx")}
-              />
-              <span className="flex flex-col">
-                <span>{m.format.xlsx}</span>
-                <span className="text-label text-ink-secondary">{m.format.xlsxHelp}</span>
-              </span>
-            </Label>
-            <Label className="flex items-start gap-2 font-normal">
-              <input
-                type="radio"
-                name="export-format"
-                value="csv"
-                className={RADIO}
-                checked={format === "csv"}
-                onChange={() => setFormat("csv")}
-              />
-              <span className="flex flex-col">
-                <span>{m.format.csv}</span>
-                <span className="text-label text-ink-secondary">{m.format.csvHelp}</span>
-              </span>
-            </Label>
-          </fieldset>
-
-          <p role="alert" className="min-h-5 text-body text-tone-problem-fg" data-export-error>
-            {error}
-          </p>
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="outline" onClick={close} disabled={working}>
-              {m.cancel}
-            </Button>
-            <Button type="submit" disabled={working} data-export-submit>
-              {working ? m.working : m.submit}
-            </Button>
-          </div>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="outline" onClick={close} disabled={working}>
+                {m.cancel}
+              </Button>
+              <Button type="submit" disabled={working} data-export-submit>
+                {working ? m.working : m.submit}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       </Dialog>
     </>

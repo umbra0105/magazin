@@ -18,6 +18,7 @@ import {
 } from "./sale-form";
 import { parseStepLabelInput } from "./stock-form";
 import { useTabForm } from "./use-tab-form";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.products;
 const e = m.editor;
@@ -145,125 +146,127 @@ export function SaleTab({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex max-w-3xl flex-col gap-5">
-      <h2 className="text-section font-semibold">{t.heading}</h2>
-      <p className="text-body text-ink-secondary">{t.intro}</p>
+      <UntilActive>
+        <h2 className="text-section font-semibold">{t.heading}</h2>
+        <p className="text-body text-ink-secondary">{t.intro}</p>
 
-      <Field id="sale-unit" label={t.unit} help={t.unitHelp} error={errors["measureUnitId"]}>
-        {(control) => (
-          <Select
-            {...control}
-            value={form.values.measureUnitId}
-            onChange={(event) => form.set("measureUnitId", event.target.value)}
-            disabled={!editable}
+        <Field id="sale-unit" label={t.unit} help={t.unitHelp} error={errors["measureUnitId"]}>
+          {(control) => (
+            <Select
+              {...control}
+              value={form.values.measureUnitId}
+              onChange={(event) => form.set("measureUnitId", event.target.value)}
+              disabled={!editable}
+            >
+              <option value="">{bucOption}</option>
+              {units
+                .filter((u) => u.code !== DEFAULT_UNIT_CODE)
+                .filter((u) => u.isActive || u.id === product.measureUnitId)
+                .map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {t.unitOption(u.name, u.symbol)}
+                    {u.isActive ? "" : ` — ${t.unitInactive}`}
+                  </option>
+                ))}
+            </Select>
+          )}
+        </Field>
+
+        <Field id="sale-basis" label={t.priceBasis} help={t.basisHelp} error={errors["priceBasis"]}>
+          {(control) => (
+            <Select
+              {...control}
+              value={form.values.priceBasis}
+              onChange={(event) => form.set("priceBasis", event.target.value)}
+              disabled={!editable}
+            >
+              <option value="unit">{t.basisUnit(symbol)}</option>
+              <option value="step">{t.basisStep}</option>
+            </Select>
+          )}
+        </Field>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            id="sale-step"
+            label={t.step}
+            help={t.stepHelp(symbol, decimals)}
+            error={errors["saleStep"]}
           >
-            <option value="">{bucOption}</option>
-            {units
-              .filter((u) => u.code !== DEFAULT_UNIT_CODE)
-              .filter((u) => u.isActive || u.id === product.measureUnitId)
-              .map((u) => (
-                <option key={u.id} value={u.id}>
-                  {t.unitOption(u.name, u.symbol)}
-                  {u.isActive ? "" : ` — ${t.unitInactive}`}
-                </option>
-              ))}
-          </Select>
-        )}
-      </Field>
+            {(control) => (
+              <Input
+                {...control}
+                value={form.values.saleStep}
+                onChange={(event) => form.set("saleStep", event.target.value)}
+                inputMode="decimal"
+                autoComplete="off"
+                disabled={!editable}
+              />
+            )}
+          </Field>
+          <Field id="sale-min" label={t.minSteps} help={t.minHelp} error={errors["minSteps"]}>
+            {(control) => (
+              <Input
+                {...control}
+                value={form.values.minSteps}
+                onChange={(event) => form.set("minSteps", event.target.value)}
+                inputMode="numeric"
+                autoComplete="off"
+                disabled={!editable}
+              />
+            )}
+          </Field>
+        </div>
 
-      <Field id="sale-basis" label={t.priceBasis} help={t.basisHelp} error={errors["priceBasis"]}>
-        {(control) => (
-          <Select
-            {...control}
-            value={form.values.priceBasis}
-            onChange={(event) => form.set("priceBasis", event.target.value)}
-            disabled={!editable}
-          >
-            <option value="unit">{t.basisUnit(symbol)}</option>
-            <option value="step">{t.basisStep}</option>
-          </Select>
-        )}
-      </Field>
-
-      <div className="grid gap-4 sm:grid-cols-2">
         <Field
-          id="sale-step"
-          label={t.step}
-          help={t.stepHelp(symbol, decimals)}
-          error={errors["saleStep"]}
+          id="sale-step-label"
+          label={t.stepLabel}
+          help={t.stepLabelHelp}
+          error={errors["saleStepLabel"]}
         >
           {(control) => (
             <Input
               {...control}
-              value={form.values.saleStep}
-              onChange={(event) => form.set("saleStep", event.target.value)}
-              inputMode="decimal"
+              value={form.values.saleStepLabel}
+              onChange={(event) => form.set("saleStepLabel", event.target.value)}
               autoComplete="off"
               disabled={!editable}
             />
           )}
         </Field>
-        <Field id="sale-min" label={t.minSteps} help={t.minHelp} error={errors["minSteps"]}>
-          {(control) => (
-            <Input
-              {...control}
-              value={form.values.minSteps}
-              onChange={(event) => form.set("minSteps", event.target.value)}
-              inputMode="numeric"
-              autoComplete="off"
-              disabled={!editable}
-            />
+
+        <CheckField
+          id="sale-show-step-price"
+          label={t.showStepPrice}
+          checked={form.values.showStepPrice}
+          disabled={!editable}
+          onChange={(v) => form.set("showStepPrice", v)}
+        />
+
+        <section
+          aria-labelledby="sale-preview-heading"
+          data-sale-preview
+          className="rounded-md border border-line-subtle bg-surface-subtle p-3 text-body"
+        >
+          <h3 id="sale-preview-heading" className="font-medium">
+            {t.preview}
+          </h3>
+          <p data-sale-preview-list>{t.previewList(preview, symbol)}</p>
+          {minimum > 1 && minimumText !== null && (
+            <p className="text-ink-secondary">{t.previewMin(minimumText, symbol)}</p>
           )}
-        </Field>
-      </div>
+        </section>
 
-      <Field
-        id="sale-step-label"
-        label={t.stepLabel}
-        help={t.stepLabelHelp}
-        error={errors["saleStepLabel"]}
-      >
-        {(control) => (
-          <Input
-            {...control}
-            value={form.values.saleStepLabel}
-            onChange={(event) => form.set("saleStepLabel", event.target.value)}
-            autoComplete="off"
-            disabled={!editable}
-          />
-        )}
-      </Field>
-
-      <CheckField
-        id="sale-show-step-price"
-        label={t.showStepPrice}
-        checked={form.values.showStepPrice}
-        disabled={!editable}
-        onChange={(v) => form.set("showStepPrice", v)}
-      />
-
-      <section
-        aria-labelledby="sale-preview-heading"
-        data-sale-preview
-        className="rounded-md border border-line-subtle bg-surface-subtle p-3 text-body"
-      >
-        <h3 id="sale-preview-heading" className="font-medium">
-          {t.preview}
-        </h3>
-        <p data-sale-preview-list>{t.previewList(preview, symbol)}</p>
-        {minimum > 1 && minimumText !== null && (
-          <p className="text-ink-secondary">{t.previewMin(minimumText, symbol)}</p>
-        )}
-      </section>
-
-      {!editable && <p className="text-body text-ink-secondary">{e.common.readOnlyTab}</p>}
-      <SaveBar
-        pending={pending}
-        canSave={editable}
-        dirty={form.dirty}
-        status={status}
-        problem={problem}
-        labels={{ ...e.common, unsavedMark: e.unsavedMark }}
-      />
+        {!editable && <p className="text-body text-ink-secondary">{e.common.readOnlyTab}</p>}
+        <SaveBar
+          pending={pending}
+          canSave={editable}
+          dirty={form.dirty}
+          status={status}
+          problem={problem}
+          labels={{ ...e.common, unsavedMark: e.unsavedMark }}
+        />
+      </UntilActive>
     </form>
   );
 }

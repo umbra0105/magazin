@@ -12,6 +12,7 @@ import {
 } from "@/app/(admin)/admin/setari/livrare-digitala/actions";
 import { getMessages } from "@/messages";
 import { Field } from "../products/editor-ui";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().digitalAdmin;
 const t = m.delivery;
@@ -106,65 +107,67 @@ export function DeliverySettingsForm({
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex max-w-2xl flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="dd-video" label={t.videoProvider}>
-          {(control) => (
-            <Select
-              {...control}
-              value={values.videoProvider}
-              disabled={!canWrite}
-              onChange={(event) => set("videoProvider", event.target.value as "local" | "bunny")}
-            >
-              <option value="local">{t.providerLocal}</option>
-              <option value="bunny">{t.providerBunny}</option>
-            </Select>
-          )}
-        </Field>
-        <Field id="dd-file" label={t.fileProvider}>
-          {(control) => (
-            <Select
-              {...control}
-              value={values.fileProvider}
-              disabled={!canWrite}
-              onChange={(event) => set("fileProvider", event.target.value as "local" | "s3")}
-            >
-              <option value="local">{t.providerLocal}</option>
-              <option value="s3">{t.providerS3}</option>
-            </Select>
-          )}
-        </Field>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {numeric("linkSeconds", "dd-link", t.linkSeconds)}
-        {numeric("maxUploadMb", "dd-upload", t.maxUploadMb)}
-        {numeric("maxIpsPerEntitlement", "dd-ips", t.maxIps)}
-        {numeric("ipWindowHours", "dd-window", t.ipWindow)}
-      </div>
-      {numeric("accessLogRetentionDays", "dd-retention", t.retention, t.retentionHelp)}
-      <Field
-        id="dd-consent"
-        label={t.consentText}
-        help={t.consentHelp}
-        error={errors["consentText"]}
-      >
-        {(control) => (
-          <Textarea
-            {...control}
-            rows={3}
-            value={values.consentText}
-            disabled={!canWrite}
-            onChange={(event) => set("consentText", event.target.value)}
-          />
-        )}
-      </Field>
-      <div aria-live="polite" className="min-h-6 text-tone-success-fg">
-        {status}
-      </div>
-      {canWrite ? (
-        <div>
-          <Button type="submit">{t.save}</Button>
+      <UntilActive>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id="dd-video" label={t.videoProvider}>
+            {(control) => (
+              <Select
+                {...control}
+                value={values.videoProvider}
+                disabled={!canWrite}
+                onChange={(event) => set("videoProvider", event.target.value as "local" | "bunny")}
+              >
+                <option value="local">{t.providerLocal}</option>
+                <option value="bunny">{t.providerBunny}</option>
+              </Select>
+            )}
+          </Field>
+          <Field id="dd-file" label={t.fileProvider}>
+            {(control) => (
+              <Select
+                {...control}
+                value={values.fileProvider}
+                disabled={!canWrite}
+                onChange={(event) => set("fileProvider", event.target.value as "local" | "s3")}
+              >
+                <option value="local">{t.providerLocal}</option>
+                <option value="s3">{t.providerS3}</option>
+              </Select>
+            )}
+          </Field>
         </div>
-      ) : null}
+        <div className="grid gap-4 sm:grid-cols-2">
+          {numeric("linkSeconds", "dd-link", t.linkSeconds)}
+          {numeric("maxUploadMb", "dd-upload", t.maxUploadMb)}
+          {numeric("maxIpsPerEntitlement", "dd-ips", t.maxIps)}
+          {numeric("ipWindowHours", "dd-window", t.ipWindow)}
+        </div>
+        {numeric("accessLogRetentionDays", "dd-retention", t.retention, t.retentionHelp)}
+        <Field
+          id="dd-consent"
+          label={t.consentText}
+          help={t.consentHelp}
+          error={errors["consentText"]}
+        >
+          {(control) => (
+            <Textarea
+              {...control}
+              rows={3}
+              value={values.consentText}
+              disabled={!canWrite}
+              onChange={(event) => set("consentText", event.target.value)}
+            />
+          )}
+        </Field>
+        <div aria-live="polite" className="min-h-6 text-tone-success-fg">
+          {status}
+        </div>
+        {canWrite ? (
+          <div>
+            <Button type="submit">{t.save}</Button>
+          </div>
+        ) : null}
+      </UntilActive>
     </form>
   );
 }
@@ -267,34 +270,36 @@ export function DeliveryCard({ card }: { card: DeliveryCardDto }) {
         ))}
       </ul>
       <form noValidate onSubmit={onSaveKeys} className="flex flex-col gap-3">
-        {card.fields.map((field) => (
-          <Field
-            key={field.key}
-            id={`dd-${card.code}-${field.key}`}
-            label={`${field.label}${field.required ? " *" : ""}`}
-            help={
-              card.saved[field.key] ? `${t.savedField}. ${t.keysKept}` : (field.hint ?? undefined)
-            }
-          >
-            {(control) => (
-              <Input
-                {...control}
-                type={field.secret ? "password" : "text"}
-                autoComplete="off"
-                placeholder={field.secret ? "" : (card.values[field.key] ?? "")}
-                value={inputs[field.key] ?? ""}
-                onChange={(event) =>
-                  setInputs((current) => ({ ...current, [field.key]: event.target.value }))
-                }
-              />
-            )}
-          </Field>
-        ))}
-        <div>
-          <Button type="submit" variant="outline">
-            {t.saveKeys}
-          </Button>
-        </div>
+        <UntilActive>
+          {card.fields.map((field) => (
+            <Field
+              key={field.key}
+              id={`dd-${card.code}-${field.key}`}
+              label={`${field.label}${field.required ? " *" : ""}`}
+              help={
+                card.saved[field.key] ? `${t.savedField}. ${t.keysKept}` : (field.hint ?? undefined)
+              }
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  type={field.secret ? "password" : "text"}
+                  autoComplete="off"
+                  placeholder={field.secret ? "" : (card.values[field.key] ?? "")}
+                  value={inputs[field.key] ?? ""}
+                  onChange={(event) =>
+                    setInputs((current) => ({ ...current, [field.key]: event.target.value }))
+                  }
+                />
+              )}
+            </Field>
+          ))}
+          <div>
+            <Button type="submit" variant="outline">
+              {t.saveKeys}
+            </Button>
+          </div>
+        </UntilActive>
       </form>
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" onClick={() => void onTest()}>

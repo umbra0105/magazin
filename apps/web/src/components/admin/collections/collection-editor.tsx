@@ -13,6 +13,7 @@ import { ConfirmDialog } from "@/components/admin/content/confirm-dialog";
 import { FieldError, errorProps, focusFirstError } from "@/components/admin/content/field-error";
 import { ProductPicker } from "@/components/admin/product-picker";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import type { ChosenProductView } from "@/lib/cms-products";
 import { getMessages } from "@/messages";
 import { CollectionFields, type CollectionValues } from "./collection-fields";
@@ -149,46 +150,48 @@ function Editor({
       </header>
 
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-6">
-        <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
-          <CollectionFields
-            values={values}
-            onChange={(patch) => setValues((before) => ({ ...before, ...patch }))}
-            errors={errors}
-            slugHelp={m.form.slugHelpEdit}
-          />
-          <Section
-            collapsible
-            id="collection-products"
-            title={m.form.products}
-            description={m.form.productsHelp}
-          >
-            <ProductPicker
-              id="collection-picker"
-              label={m.form.products}
-              selected={ids}
-              max={maxProducts}
-              canWrite={canWrite}
-              onChange={setIds}
-              initial={products}
-              search={(q) => searchCollectionProducts({ q })}
-              removedText={m.form.removed}
-              error={<FieldError errors={errors} path="productIds" />}
-              groupProps={errorProps(errors, "productIds")}
+        <UntilActive>
+          <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
+            <CollectionFields
+              values={values}
+              onChange={(patch) => setValues((before) => ({ ...before, ...patch }))}
+              errors={errors}
+              slugHelp={m.form.slugHelpEdit}
             />
-          </Section>
-        </fieldset>
-        <SaveBar
-          pending={pending}
-          canSave={canWrite}
-          dirty={dirty}
-          status={status}
-          problem={problem}
-          labels={{
-            save: m.form.save,
-            saving: m.form.saving,
-            unsavedMark: m.form.unsavedMark,
-          }}
-        />
+            <Section
+              collapsible
+              id="collection-products"
+              title={m.form.products}
+              description={m.form.productsHelp}
+            >
+              <ProductPicker
+                id="collection-picker"
+                label={m.form.products}
+                selected={ids}
+                max={maxProducts}
+                canWrite={canWrite}
+                onChange={setIds}
+                initial={products}
+                search={(q) => searchCollectionProducts({ q })}
+                removedText={m.form.removed}
+                error={<FieldError errors={errors} path="productIds" />}
+                groupProps={errorProps(errors, "productIds")}
+              />
+            </Section>
+          </fieldset>
+          <SaveBar
+            pending={pending}
+            canSave={canWrite}
+            dirty={dirty}
+            status={status}
+            problem={problem}
+            labels={{
+              save: m.form.save,
+              saving: m.form.saving,
+              unsavedMark: m.form.unsavedMark,
+            }}
+          />
+        </UntilActive>
       </form>
 
       <ConfirmDialog

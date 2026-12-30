@@ -24,6 +24,7 @@ import {
   updateMeasureUnit,
 } from "@/app/(admin)/admin/produse/unitati-de-masura/actions";
 import { PhoneList } from "@/components/admin/phone/phone-kit";
+import { UntilActive } from "@/components/until-active";
 import type { ProductActionFailure } from "@/lib/product-action-support";
 import { getMessages } from "@/messages";
 
@@ -419,87 +420,89 @@ function UnitFormDialog({
           submit();
         }}
       >
-        {(
-          [
-            ["code", parts.code, code, setCode, !isNew, 30],
-            ["name", parts.name, name, setName, false, 100],
-            ["symbol", parts.symbol, symbol, setSymbol, false, 20],
-          ] as const
-        ).map(([key, p, value, setValue, locked, max]) => (
-          <div key={key} className="flex flex-col gap-1.5">
-            <Label htmlFor={p.id}>{p.label}</Label>
-            <Input
-              id={p.id}
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-              maxLength={max}
-              disabled={locked}
-              autoComplete="off"
-              {...(p.error && { "aria-invalid": true as const })}
-              {...(describedBy(p) && { "aria-describedby": describedBy(p) })}
-            />
-            {p.help && (
-              <p id={`${p.id}-help`} className="text-label text-ink-secondary">
-                {p.help}
-              </p>
-            )}
-            {p.error && (
-              <p id={`${p.id}-error`} className="text-label text-tone-problem-fg">
-                {p.error}
-              </p>
-            )}
+        <UntilActive>
+          {(
+            [
+              ["code", parts.code, code, setCode, !isNew, 30],
+              ["name", parts.name, name, setName, false, 100],
+              ["symbol", parts.symbol, symbol, setSymbol, false, 20],
+            ] as const
+          ).map(([key, p, value, setValue, locked, max]) => (
+            <div key={key} className="flex flex-col gap-1.5">
+              <Label htmlFor={p.id}>{p.label}</Label>
+              <Input
+                id={p.id}
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+                maxLength={max}
+                disabled={locked}
+                autoComplete="off"
+                {...(p.error && { "aria-invalid": true as const })}
+                {...(describedBy(p) && { "aria-describedby": describedBy(p) })}
+              />
+              {p.help && (
+                <p id={`${p.id}-help`} className="text-label text-ink-secondary">
+                  {p.help}
+                </p>
+              )}
+              {p.error && (
+                <p id={`${p.id}-error`} className="text-label text-tone-problem-fg">
+                  {p.error}
+                </p>
+              )}
+            </div>
+          ))}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={parts.decimals.id}>{parts.decimals.label}</Label>
+            <Select
+              id={parts.decimals.id}
+              value={decimals}
+              onChange={(event) => setDecimals(event.target.value)}
+              disabled={isDefault}
+              aria-describedby={`${parts.decimals.id}-help`}
+            >
+              {[0, 1, 2, 3, 4].map((n) => (
+                <option key={n} value={String(n)}>
+                  {m.form.decimalsOption(n)}
+                </option>
+              ))}
+            </Select>
+            <p id={`${parts.decimals.id}-help`} className="text-label text-ink-secondary">
+              {parts.decimals.help}
+            </p>
           </div>
-        ))}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={parts.decimals.id}>{parts.decimals.label}</Label>
-          <Select
-            id={parts.decimals.id}
-            value={decimals}
-            onChange={(event) => setDecimals(event.target.value)}
-            disabled={isDefault}
-            aria-describedby={`${parts.decimals.id}-help`}
-          >
-            {[0, 1, 2, 3, 4].map((n) => (
-              <option key={n} value={String(n)}>
-                {m.form.decimalsOption(n)}
-              </option>
-            ))}
-          </Select>
-          <p id={`${parts.decimals.id}-help`} className="text-label text-ink-secondary">
-            {parts.decimals.help}
-          </p>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={parts.smartbill.id}>{parts.smartbill.label}</Label>
-          <Input
-            id={parts.smartbill.id}
-            value={smartbillName}
-            onChange={(event) => setSmartbillName(event.target.value)}
-            maxLength={100}
-            autoComplete="off"
-            aria-describedby={`${parts.smartbill.id}-help`}
-          />
-          <p id={`${parts.smartbill.id}-help`} className="text-label text-ink-secondary">
-            {parts.smartbill.help}
-          </p>
-        </div>
-        {problem && (
-          <p
-            role="alert"
-            data-problem
-            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-          >
-            {problem}
-          </p>
-        )}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            {m.form.cancel}
-          </Button>
-          <Button type="submit" disabled={pending}>
-            {pending ? m.form.saving : m.form.save}
-          </Button>
-        </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={parts.smartbill.id}>{parts.smartbill.label}</Label>
+            <Input
+              id={parts.smartbill.id}
+              value={smartbillName}
+              onChange={(event) => setSmartbillName(event.target.value)}
+              maxLength={100}
+              autoComplete="off"
+              aria-describedby={`${parts.smartbill.id}-help`}
+            />
+            <p id={`${parts.smartbill.id}-help`} className="text-label text-ink-secondary">
+              {parts.smartbill.help}
+            </p>
+          </div>
+          {problem && (
+            <p
+              role="alert"
+              data-problem
+              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+            >
+              {problem}
+            </p>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              {m.form.cancel}
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? m.form.saving : m.form.save}
+            </Button>
+          </div>
+        </UntilActive>
       </form>
     </Dialog>
   );

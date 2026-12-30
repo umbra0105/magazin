@@ -5,6 +5,7 @@ import { useId, useRef, useState, useTransition } from "react";
 import { Button, Input, Label, Textarea } from "@ecom/ui";
 import { adjustLoyaltyPoints } from "@/app/(admin)/admin/clienti/puncte/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.loyalty.adjust;
 
@@ -78,65 +79,67 @@ export function AdjustPointsForm({ customerId }: { customerId: string }) {
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex max-w-xl flex-col gap-3" data-adjust-form>
-      <h2 className="text-section">{m.title}</h2>
-      <p id={`${base}-help`} className="text-label text-ink-secondary">
-        {m.help}
-      </p>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${base}-points`}>{m.points}</Label>
-        <Input
-          id={`${base}-points`}
-          name="points"
-          autoComplete="off"
-          maxLength={9}
-          value={points}
-          aria-invalid={errors.points ? true : undefined}
-          aria-describedby={describedBy("points", `${base}-help`)}
-          onChange={(event) => {
-            requestKey.current = null;
-            setPoints(event.target.value);
-          }}
-          className="max-w-40"
-        />
-        {errorFor("points")}
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${base}-reason`}>{m.reason}</Label>
-        <Textarea
-          id={`${base}-reason`}
-          name="reason"
-          rows={2}
-          maxLength={300}
-          value={reason}
-          aria-invalid={errors.reason ? true : undefined}
-          aria-describedby={describedBy("reason", `${base}-reason-help`)}
-          onChange={(event) => {
-            requestKey.current = null;
-            setReason(event.target.value);
-          }}
-        />
-        <p id={`${base}-reason-help`} className="text-label text-ink-secondary">
-          {m.reasonHelp}
+      <UntilActive>
+        <h2 className="text-section">{m.title}</h2>
+        <p id={`${base}-help`} className="text-label text-ink-secondary">
+          {m.help}
         </p>
-        {errorFor("reason")}
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={pending}>
-          {pending ? m.submitting : m.submit}
-        </Button>
-        <p role="status" className="text-body" data-adjust-status>
-          {status}
-        </p>
-      </div>
-      {problem ? (
-        <p
-          role="alert"
-          className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-          data-adjust-problem
-        >
-          {problem}
-        </p>
-      ) : null}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${base}-points`}>{m.points}</Label>
+          <Input
+            id={`${base}-points`}
+            name="points"
+            autoComplete="off"
+            maxLength={9}
+            value={points}
+            aria-invalid={errors.points ? true : undefined}
+            aria-describedby={describedBy("points", `${base}-help`)}
+            onChange={(event) => {
+              requestKey.current = null;
+              setPoints(event.target.value);
+            }}
+            className="max-w-40"
+          />
+          {errorFor("points")}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${base}-reason`}>{m.reason}</Label>
+          <Textarea
+            id={`${base}-reason`}
+            name="reason"
+            rows={2}
+            maxLength={300}
+            value={reason}
+            aria-invalid={errors.reason ? true : undefined}
+            aria-describedby={describedBy("reason", `${base}-reason-help`)}
+            onChange={(event) => {
+              requestKey.current = null;
+              setReason(event.target.value);
+            }}
+          />
+          <p id={`${base}-reason-help`} className="text-label text-ink-secondary">
+            {m.reasonHelp}
+          </p>
+          {errorFor("reason")}
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={pending}>
+            {pending ? m.submitting : m.submit}
+          </Button>
+          <p role="status" className="text-body" data-adjust-status>
+            {status}
+          </p>
+        </div>
+        {problem ? (
+          <p
+            role="alert"
+            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+            data-adjust-problem
+          >
+            {problem}
+          </p>
+        ) : null}
+      </UntilActive>
     </form>
   );
 }

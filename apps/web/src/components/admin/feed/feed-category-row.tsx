@@ -5,6 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { Button, Input } from "@ecom/ui";
 import { saveFeedMappingAction } from "@/app/(admin)/admin/marketing/feed-merchant/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.feed.categories;
 
@@ -66,49 +67,51 @@ export function FeedCategoryRow({
         send(value.trim() === "" ? null : value);
       }}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          id={`${base}-field`}
-          aria-label={m.field(name)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={`${base}-note`}
-          autoComplete="off"
-          disabled={!canSave}
-          placeholder={inherited ?? m.placeholder}
-          value={value}
-          maxLength={250}
-          onChange={(event) => {
-            setStatus(null);
-            setValue(event.target.value);
-          }}
-          className="min-w-0 flex-1 sm:max-w-md"
-        />
-        {canSave ? (
-          <>
-            <Button type="submit" variant="outline" size="sm" disabled={pending || !dirty}>
-              {pending ? m.saving : m.save}
-            </Button>
-            {saved !== "" ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={pending}
-                onClick={() => send(null)}
-              >
-                {m.clear}
+      <UntilActive>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            id={`${base}-field`}
+            aria-label={m.field(name)}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={`${base}-note`}
+            autoComplete="off"
+            disabled={!canSave}
+            placeholder={inherited ?? m.placeholder}
+            value={value}
+            maxLength={250}
+            onChange={(event) => {
+              setStatus(null);
+              setValue(event.target.value);
+            }}
+            className="min-w-0 flex-1 sm:max-w-md"
+          />
+          {canSave ? (
+            <>
+              <Button type="submit" variant="outline" size="sm" disabled={pending || !dirty}>
+                {pending ? m.saving : m.save}
               </Button>
-            ) : null}
-          </>
-        ) : null}
-      </div>
-      <p
-        id={`${base}-note`}
-        role={error ? "alert" : "status"}
-        className={error ? "text-label text-tone-problem-fg" : "text-label text-ink-secondary"}
-      >
-        {error ?? status ?? (saved === "" && inherited ? m.inherited(inherited) : "")}
-      </p>
+              {saved !== "" ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={pending}
+                  onClick={() => send(null)}
+                >
+                  {m.clear}
+                </Button>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+        <p
+          id={`${base}-note`}
+          role={error ? "alert" : "status"}
+          className={error ? "text-label text-tone-problem-fg" : "text-label text-ink-secondary"}
+        >
+          {error ?? status ?? (saved === "" && inherited ? m.inherited(inherited) : "")}
+        </p>
+      </UntilActive>
     </form>
   );
 }

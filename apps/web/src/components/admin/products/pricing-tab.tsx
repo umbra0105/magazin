@@ -18,6 +18,7 @@ import {
   type PreviewVariant,
 } from "./price-preview";
 import { useTabForm } from "./use-tab-form";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.products;
 const e = m.editor;
@@ -291,146 +292,148 @@ function SingleVariantForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="variant-sku" label={e.pricing.sku} error={errors["sku"]}>
-          {(control) => (
-            <Input
-              {...control}
-              value={values.sku}
-              onChange={(ev) => form.set("sku", ev.target.value)}
-              maxLength={64}
-              disabled={!editable}
-            />
-          )}
-        </Field>
-        <Field id="variant-ean" label={e.pricing.ean} error={errors["ean"]}>
-          {(control) => (
-            <Input
-              {...control}
-              value={values.ean}
-              onChange={(ev) => form.set("ean", ev.target.value)}
-              inputMode="numeric"
-              maxLength={14}
-              disabled={!editable}
-            />
-          )}
-        </Field>
-        <Field
-          id="variant-price"
-          label={context.vatRateBps === 0 ? e.pricing.priceExempt : e.pricing.price}
-          help={[
-            context.vatRateBps === 0 ? e.pricing.priceHelpExempt : e.pricing.priceHelp,
-            preview(values.price),
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          error={errors["price"]}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              value={values.price}
-              onChange={(ev) => form.set("price", ev.target.value)}
-              inputMode="decimal"
-              autoComplete="off"
-              disabled={!editable}
-            />
-          )}
-        </Field>
-        <Field
-          id="variant-sale-price"
-          label={context.vatRateBps === 0 ? e.pricing.salePriceExempt : e.pricing.salePrice}
-          help={[e.pricing.salePriceHelp, values.salePrice ? preview(values.salePrice) : null]
-            .filter(Boolean)
-            .join(" ")}
-          error={errors["salePrice"]}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              value={values.salePrice}
-              onChange={(ev) => form.set("salePrice", ev.target.value)}
-              inputMode="decimal"
-              autoComplete="off"
-              disabled={!editable}
-            />
-          )}
-        </Field>
-        <Field
-          id="variant-sale-starts"
-          label={e.pricing.saleStarts}
-          help={e.pricing.saleWindowHelp(context.timezone)}
-          error={errors["saleStartsAt"]}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              type="datetime-local"
-              value={values.saleStartsAt}
-              onChange={(ev) => form.set("saleStartsAt", ev.target.value)}
-              disabled={!editable}
-            />
-          )}
-        </Field>
-        <Field id="variant-sale-ends" label={e.pricing.saleEnds} error={errors["saleEndsAt"]}>
-          {(control) => (
-            <Input
-              {...control}
-              type="datetime-local"
-              value={values.saleEndsAt}
-              onChange={(ev) => form.set("saleEndsAt", ev.target.value)}
-              disabled={!editable}
-            />
-          )}
-        </Field>
-        <Field
-          id="variant-warranty"
-          label={e.pricing.warranty}
-          help={e.pricing.warrantyHelp(String(context.defaultWarrantyMonths))}
-          error={errors["warrantyMonths"]}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              value={values.warrantyMonths}
-              onChange={(ev) => form.set("warrantyMonths", ev.target.value)}
-              inputMode="numeric"
-              maxLength={3}
-              disabled={!editable}
-            />
-          )}
-        </Field>
-      </div>
+      <UntilActive>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field id="variant-sku" label={e.pricing.sku} error={errors["sku"]}>
+            {(control) => (
+              <Input
+                {...control}
+                value={values.sku}
+                onChange={(ev) => form.set("sku", ev.target.value)}
+                maxLength={64}
+                disabled={!editable}
+              />
+            )}
+          </Field>
+          <Field id="variant-ean" label={e.pricing.ean} error={errors["ean"]}>
+            {(control) => (
+              <Input
+                {...control}
+                value={values.ean}
+                onChange={(ev) => form.set("ean", ev.target.value)}
+                inputMode="numeric"
+                maxLength={14}
+                disabled={!editable}
+              />
+            )}
+          </Field>
+          <Field
+            id="variant-price"
+            label={context.vatRateBps === 0 ? e.pricing.priceExempt : e.pricing.price}
+            help={[
+              context.vatRateBps === 0 ? e.pricing.priceHelpExempt : e.pricing.priceHelp,
+              preview(values.price),
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            error={errors["price"]}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                value={values.price}
+                onChange={(ev) => form.set("price", ev.target.value)}
+                inputMode="decimal"
+                autoComplete="off"
+                disabled={!editable}
+              />
+            )}
+          </Field>
+          <Field
+            id="variant-sale-price"
+            label={context.vatRateBps === 0 ? e.pricing.salePriceExempt : e.pricing.salePrice}
+            help={[e.pricing.salePriceHelp, values.salePrice ? preview(values.salePrice) : null]
+              .filter(Boolean)
+              .join(" ")}
+            error={errors["salePrice"]}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                value={values.salePrice}
+                onChange={(ev) => form.set("salePrice", ev.target.value)}
+                inputMode="decimal"
+                autoComplete="off"
+                disabled={!editable}
+              />
+            )}
+          </Field>
+          <Field
+            id="variant-sale-starts"
+            label={e.pricing.saleStarts}
+            help={e.pricing.saleWindowHelp(context.timezone)}
+            error={errors["saleStartsAt"]}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                type="datetime-local"
+                value={values.saleStartsAt}
+                onChange={(ev) => form.set("saleStartsAt", ev.target.value)}
+                disabled={!editable}
+              />
+            )}
+          </Field>
+          <Field id="variant-sale-ends" label={e.pricing.saleEnds} error={errors["saleEndsAt"]}>
+            {(control) => (
+              <Input
+                {...control}
+                type="datetime-local"
+                value={values.saleEndsAt}
+                onChange={(ev) => form.set("saleEndsAt", ev.target.value)}
+                disabled={!editable}
+              />
+            )}
+          </Field>
+          <Field
+            id="variant-warranty"
+            label={e.pricing.warranty}
+            help={e.pricing.warrantyHelp(String(context.defaultWarrantyMonths))}
+            error={errors["warrantyMonths"]}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                value={values.warrantyMonths}
+                onChange={(ev) => form.set("warrantyMonths", ev.target.value)}
+                inputMode="numeric"
+                maxLength={3}
+                disabled={!editable}
+              />
+            )}
+          </Field>
+        </div>
 
-      <PricePreview
-        rows={[
-          {
-            key: variant.id,
-            sku: null,
-            variant: {
-              ...variant,
-              // în timp ce scrii: previzualizarea urmărește câmpurile (o valoare încă neterminată păstrează ultimul preț valid)
-              price: parseMoneyInput(values.price) ?? variant.price,
-              salePrice:
-                values.salePrice.trim() === ""
-                  ? null
-                  : (parseMoneyInput(values.salePrice) ?? variant.salePrice),
+        <PricePreview
+          rows={[
+            {
+              key: variant.id,
+              sku: null,
+              variant: {
+                ...variant,
+                // în timp ce scrii: previzualizarea urmărește câmpurile (o valoare încă neterminată păstrează ultimul preț valid)
+                price: parseMoneyInput(values.price) ?? variant.price,
+                salePrice:
+                  values.salePrice.trim() === ""
+                    ? null
+                    : (parseMoneyInput(values.salePrice) ?? variant.salePrice),
+              },
             },
-          },
-        ]}
-        sale={sale}
-        context={context}
-      />
+          ]}
+          sale={sale}
+          context={context}
+        />
 
-      {!editable && <p className="text-body text-ink-secondary">{e.common.readOnlyTab}</p>}
-      <SaveBar
-        pending={pending}
-        canSave={editable}
-        dirty={form.dirty}
-        status={status}
-        problem={problem}
-        labels={{ ...e.common, unsavedMark: e.unsavedMark }}
-      />
+        {!editable && <p className="text-body text-ink-secondary">{e.common.readOnlyTab}</p>}
+        <SaveBar
+          pending={pending}
+          canSave={editable}
+          dirty={form.dirty}
+          status={status}
+          problem={problem}
+          labels={{ ...e.common, unsavedMark: e.unsavedMark }}
+        />
+      </UntilActive>
     </form>
   );
 }

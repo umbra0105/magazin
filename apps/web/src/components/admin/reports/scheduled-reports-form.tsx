@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Label, SaveBar, Section, Select } from "@ecom/ui";
 import { saveScheduledReports } from "@/app/(admin)/admin/rapoarte/programate/actions";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.reports.scheduled;
@@ -140,56 +141,58 @@ function Form({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6" data-scheduled-reports>
-      <Section collapsible id="sales" title={m.sales.title}>
-        <p className="text-label text-ink-secondary">{m.sales.help}</p>
-        <label className="flex min-h-11 items-center gap-3">
-          <input
-            type="checkbox"
-            checked={form.salesEnabled}
-            disabled={!canSave}
-            onChange={(event) => set({ salesEnabled: event.target.checked })}
-            className="size-5"
-          />
-          <span>{m.enabled}</span>
-        </label>
-        <div className="flex max-w-xs flex-col gap-1.5">
-          <Label htmlFor="sales-frequency">{m.frequency}</Label>
-          <Select
-            id="sales-frequency"
-            value={form.salesFrequency}
-            disabled={!canSave}
-            onChange={(event) =>
-              set({ salesFrequency: event.target.value === "monthly" ? "monthly" : "weekly" })
-            }
-          >
-            <option value="weekly">{m.frequencies.weekly}</option>
-            <option value="monthly">{m.frequencies.monthly}</option>
-          </Select>
-        </div>
-        {recipients("salesRecipients", salesCandidates, m.recipients)}
-      </Section>
-      <Section collapsible id="late" title={m.late.title}>
-        <p className="text-label text-ink-secondary">{m.late.help}</p>
-        <label className="flex min-h-11 items-center gap-3">
-          <input
-            type="checkbox"
-            checked={form.lateEnabled}
-            disabled={!canSave}
-            onChange={(event) => set({ lateEnabled: event.target.checked })}
-            className="size-5"
-          />
-          <span>{m.enabled}</span>
-        </label>
-        {recipients("lateRecipients", lateCandidates, m.recipients)}
-      </Section>
-      <SaveBar
-        pending={pending}
-        canSave={canSave}
-        dirty={dirty}
-        status={status}
-        problem={problem}
-        labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsaved }}
-      />
+      <UntilActive>
+        <Section collapsible id="sales" title={m.sales.title}>
+          <p className="text-label text-ink-secondary">{m.sales.help}</p>
+          <label className="flex min-h-11 items-center gap-3">
+            <input
+              type="checkbox"
+              checked={form.salesEnabled}
+              disabled={!canSave}
+              onChange={(event) => set({ salesEnabled: event.target.checked })}
+              className="size-5"
+            />
+            <span>{m.enabled}</span>
+          </label>
+          <div className="flex max-w-xs flex-col gap-1.5">
+            <Label htmlFor="sales-frequency">{m.frequency}</Label>
+            <Select
+              id="sales-frequency"
+              value={form.salesFrequency}
+              disabled={!canSave}
+              onChange={(event) =>
+                set({ salesFrequency: event.target.value === "monthly" ? "monthly" : "weekly" })
+              }
+            >
+              <option value="weekly">{m.frequencies.weekly}</option>
+              <option value="monthly">{m.frequencies.monthly}</option>
+            </Select>
+          </div>
+          {recipients("salesRecipients", salesCandidates, m.recipients)}
+        </Section>
+        <Section collapsible id="late" title={m.late.title}>
+          <p className="text-label text-ink-secondary">{m.late.help}</p>
+          <label className="flex min-h-11 items-center gap-3">
+            <input
+              type="checkbox"
+              checked={form.lateEnabled}
+              disabled={!canSave}
+              onChange={(event) => set({ lateEnabled: event.target.checked })}
+              className="size-5"
+            />
+            <span>{m.enabled}</span>
+          </label>
+          {recipients("lateRecipients", lateCandidates, m.recipients)}
+        </Section>
+        <SaveBar
+          pending={pending}
+          canSave={canSave}
+          dirty={dirty}
+          status={status}
+          problem={problem}
+          labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsaved }}
+        />
+      </UntilActive>
     </form>
   );
 }

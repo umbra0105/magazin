@@ -2,6 +2,13 @@ import type { Page } from "@playwright/test";
 
 /** Textele vizibile cu contrast sub prag și controalele fără nume, pe pagina curentă. */
 export async function accessibilityProblems(page: Page): Promise<string[]> {
+  // Se măsoară pagina așezată: câmpurile sunt oprite până la activare (`UntilActive`), iar la pornire culoarea lor trece lin
+  // de la cea «oprită» la cea normală; o măsurătoare în mijlocul tranziției ar raporta o culoare care nu rămâne pe ecran.
+  await page.waitForFunction(
+    () =>
+      !document.querySelector("[data-activating]") &&
+      document.getAnimations().every((animation) => !(animation instanceof CSSTransition)),
+  );
   return page.evaluate(() => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1;

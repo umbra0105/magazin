@@ -16,6 +16,7 @@ import {
   replyToReview,
 } from "@/app/(admin)/admin/marketing/recenzii/actions";
 import { ConfirmDialog } from "@/components/admin/content/confirm-dialog";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.reviews;
@@ -122,42 +123,44 @@ export function ReviewActions({ id, status }: { id: string; status: ReviewStatus
             run(() => rejectReview({ id, reason }));
           }}
         >
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="review-reason">{m.actions.reasonLabel}</Label>
-            <Select
-              id="review-reason"
-              value={reason}
-              aria-invalid={reasonMissing}
-              aria-describedby="review-reason-help"
-              onChange={(event) => {
-                setReason(event.target.value);
-                setReasonMissing(false);
-              }}
-            >
-              <option value="">{m.actions.reasonPlaceholder}</option>
-              {REVIEW_REJECTION_REASONS.map((code) => (
-                <option key={code} value={code}>
-                  {reasons[code]}
-                </option>
-              ))}
-            </Select>
-            <p id="review-reason-help" className="text-label text-ink-secondary">
-              {m.actions.reasonHelp}
-            </p>
-            {reasonMissing ? (
-              <p role="alert" className="text-label text-tone-problem-fg">
-                {m.errors["REVIEW_REASON_REQUIRED"]}
+          <UntilActive>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="review-reason">{m.actions.reasonLabel}</Label>
+              <Select
+                id="review-reason"
+                value={reason}
+                aria-invalid={reasonMissing}
+                aria-describedby="review-reason-help"
+                onChange={(event) => {
+                  setReason(event.target.value);
+                  setReasonMissing(false);
+                }}
+              >
+                <option value="">{m.actions.reasonPlaceholder}</option>
+                {REVIEW_REJECTION_REASONS.map((code) => (
+                  <option key={code} value={code}>
+                    {reasons[code]}
+                  </option>
+                ))}
+              </Select>
+              <p id="review-reason-help" className="text-label text-ink-secondary">
+                {m.actions.reasonHelp}
               </p>
-            ) : null}
-          </div>
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" onClick={closeReject}>
-              {m.actions.cancel}
-            </Button>
-            <Button type="submit" variant="destructive" data-confirm>
-              {withdraw ? m.actions.withdrawConfirm : m.actions.rejectConfirm}
-            </Button>
-          </div>
+              {reasonMissing ? (
+                <p role="alert" className="text-label text-tone-problem-fg">
+                  {m.errors["REVIEW_REASON_REQUIRED"]}
+                </p>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="outline" onClick={closeReject}>
+                {m.actions.cancel}
+              </Button>
+              <Button type="submit" variant="destructive" data-confirm>
+                {withdraw ? m.actions.withdrawConfirm : m.actions.rejectConfirm}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       </Dialog>
       <ConfirmDialog

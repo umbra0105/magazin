@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
 import { Input, Label, SaveBar, Section } from "@ecom/ui";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 import { leiToMinor } from "@/lib/lei";
 
@@ -169,54 +170,56 @@ function Form({
       className="flex max-w-3xl flex-col gap-8"
       data-marketing-settings
     >
-      {sections.map((section) => (
-        <Section collapsible key={section.id} id={section.id} title={section.title}>
-          {section.fields.map((spec) =>
-            spec.kind === "bool" ? (
-              <div key={spec.name} className="flex flex-col gap-1">
-                <label className="flex items-center gap-2 text-body">
-                  <input
+      <UntilActive>
+        {sections.map((section) => (
+          <Section collapsible key={section.id} id={section.id} title={section.title}>
+            {section.fields.map((spec) =>
+              spec.kind === "bool" ? (
+                <div key={spec.name} className="flex flex-col gap-1">
+                  <label className="flex items-center gap-2 text-body">
+                    <input
+                      id={`${base}-${spec.name}`}
+                      type="checkbox"
+                      checked={form[spec.name] === true}
+                      disabled={!canSave}
+                      aria-describedby={`${base}-${spec.name}-help`}
+                      onChange={(event) => set(spec.name, event.target.checked)}
+                      className="size-4 accent-brand"
+                    />
+                    {spec.label}
+                  </label>
+                  {note(spec)}
+                </div>
+              ) : (
+                <div key={spec.name} className="flex flex-col gap-1 sm:max-w-md">
+                  <Label htmlFor={`${base}-${spec.name}`}>{spec.label}</Label>
+                  <Input
                     id={`${base}-${spec.name}`}
-                    type="checkbox"
-                    checked={form[spec.name] === true}
                     disabled={!canSave}
-                    aria-describedby={`${base}-${spec.name}-help`}
-                    onChange={(event) => set(spec.name, event.target.checked)}
-                    className="size-4 accent-brand"
+                    inputMode={spec.kind === "steps" ? "text" : "numeric"}
+                    autoComplete="off"
+                    aria-invalid={errors[spec.name] ? true : undefined}
+                    aria-describedby={
+                      errors[spec.name] ? `${base}-${spec.name}-error` : `${base}-${spec.name}-help`
+                    }
+                    value={String(form[spec.name] ?? "")}
+                    onChange={(event) => set(spec.name, event.target.value)}
                   />
-                  {spec.label}
-                </label>
-                {note(spec)}
-              </div>
-            ) : (
-              <div key={spec.name} className="flex flex-col gap-1 sm:max-w-md">
-                <Label htmlFor={`${base}-${spec.name}`}>{spec.label}</Label>
-                <Input
-                  id={`${base}-${spec.name}`}
-                  disabled={!canSave}
-                  inputMode={spec.kind === "steps" ? "text" : "numeric"}
-                  autoComplete="off"
-                  aria-invalid={errors[spec.name] ? true : undefined}
-                  aria-describedby={
-                    errors[spec.name] ? `${base}-${spec.name}-error` : `${base}-${spec.name}-help`
-                  }
-                  value={String(form[spec.name] ?? "")}
-                  onChange={(event) => set(spec.name, event.target.value)}
-                />
-                {note(spec)}
-              </div>
-            ),
-          )}
-        </Section>
-      ))}
-      <SaveBar
-        pending={pending}
-        canSave={canSave}
-        dirty={dirty}
-        status={status}
-        problem={problem}
-        labels={{ save: texts.save, saving: texts.saving, unsavedMark: texts.unsaved }}
-      />
+                  {note(spec)}
+                </div>
+              ),
+            )}
+          </Section>
+        ))}
+        <SaveBar
+          pending={pending}
+          canSave={canSave}
+          dirty={dirty}
+          status={status}
+          problem={problem}
+          labels={{ save: texts.save, saving: texts.saving, unsavedMark: texts.unsaved }}
+        />
+      </UntilActive>
     </form>
   );
 }

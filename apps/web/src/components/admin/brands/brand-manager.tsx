@@ -27,6 +27,7 @@ import { PhoneList } from "@/components/admin/phone/phone-kit";
 import { getMediaStatuses } from "@/app/(admin)/admin/media/actions";
 import { MediaPicker } from "@/components/admin/media/media-picker";
 import { parseLeadTimeInput, type StockTexts } from "@/components/admin/products/stock-form";
+import { UntilActive } from "@/components/until-active";
 import { daysText } from "@/lib/stock-view";
 import { getMessages } from "@/messages";
 
@@ -453,169 +454,171 @@ function BrandFormDialog({
             submit();
           }}
         >
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="brand-name">{m.form.name}</Label>
-            <Input
-              id="brand-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              maxLength={150}
-              disabled={!canEditContent}
-            />
-          </div>
-          {(isNew || capabilities.structure) && (
+          <UntilActive>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="brand-slug">{m.form.slug}</Label>
+              <Label htmlFor="brand-name">{m.form.name}</Label>
               <Input
-                id="brand-slug"
-                value={slug}
-                onChange={(e) => setSlug(e.target.value)}
-                maxLength={80}
-                aria-describedby="brand-slug-help"
+                id="brand-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                maxLength={150}
+                disabled={!canEditContent}
+              />
+            </div>
+            {(isNew || capabilities.structure) && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="brand-slug">{m.form.slug}</Label>
+                <Input
+                  id="brand-slug"
+                  value={slug}
+                  onChange={(e) => setSlug(e.target.value)}
+                  maxLength={80}
+                  aria-describedby="brand-slug-help"
+                  disabled={!capabilities.structure}
+                />
+                <p id="brand-slug-help" className="text-label text-ink-secondary">
+                  {m.form.slugHelp}
+                </p>
+              </div>
+            )}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="brand-description">{m.form.description}</Label>
+              <Textarea
+                id="brand-description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={4}
+                disabled={!canEditContent}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="brand-lead-time">{m.form.leadTime}</Label>
+              <Input
+                id="brand-lead-time"
+                value={leadTime}
+                onChange={(e) => setLeadTime(e.target.value)}
+                inputMode="numeric"
+                autoComplete="off"
+                aria-describedby="brand-lead-time-help"
+                aria-invalid={leadTimeError ? true : undefined}
                 disabled={!capabilities.structure}
               />
-              <p id="brand-slug-help" className="text-label text-ink-secondary">
-                {m.form.slugHelp}
+              <p id="brand-lead-time-help" className="text-label text-ink-secondary">
+                {m.form.leadTimeHelp}
               </p>
+              {leadTimeError && (
+                <p data-problem className="text-body text-tone-problem-fg">
+                  {leadTimeError}
+                </p>
+              )}
             </div>
-          )}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="brand-description">{m.form.description}</Label>
-            <Textarea
-              id="brand-description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={4}
-              disabled={!canEditContent}
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="brand-lead-time">{m.form.leadTime}</Label>
-            <Input
-              id="brand-lead-time"
-              value={leadTime}
-              onChange={(e) => setLeadTime(e.target.value)}
-              inputMode="numeric"
-              autoComplete="off"
-              aria-describedby="brand-lead-time-help"
-              aria-invalid={leadTimeError ? true : undefined}
-              disabled={!capabilities.structure}
-            />
-            <p id="brand-lead-time-help" className="text-label text-ink-secondary">
-              {m.form.leadTimeHelp}
-            </p>
-            {leadTimeError && (
-              <p data-problem className="text-body text-tone-problem-fg">
-                {leadTimeError}
-              </p>
-            )}
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="brand-seo-title">{m.form.seoTitle}</Label>
-              <Input
-                id="brand-seo-title"
-                value={seoTitle}
-                onChange={(e) => setSeoTitle(e.target.value)}
-                maxLength={255}
-                disabled={!canEditContent}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="brand-seo-description">{m.form.seoDescription}</Label>
-              <Input
-                id="brand-seo-description"
-                value={seoDescription}
-                onChange={(e) => setSeoDescription(e.target.value)}
-                maxLength={500}
-                disabled={!canEditContent}
-              />
-            </div>
-          </div>
-
-          <fieldset className="flex flex-col gap-2 rounded-lg bg-surface-subtle p-3">
-            <legend className="float-left mb-1 w-full p-0 text-body font-medium">
-              {m.form.logo}
-            </legend>
-            {logoMediaId ? (
-              logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- miniatura din /media
-                <img
-                  src={logoUrl}
-                  alt={m.form.logoAlt}
-                  className="h-16 w-16 rounded-md border border-line-subtle object-contain"
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="brand-seo-title">{m.form.seoTitle}</Label>
+                <Input
+                  id="brand-seo-title"
+                  value={seoTitle}
+                  onChange={(e) => setSeoTitle(e.target.value)}
+                  maxLength={255}
+                  disabled={!canEditContent}
                 />
-              ) : (
-                <span className="text-body text-ink-secondary">{m.form.logoAlt}</span>
-              )
-            ) : (
-              <p className="text-body text-ink-secondary">{m.form.logoNone}</p>
-            )}
-            {canEditContent && capabilities.pickMedia && (
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" onClick={() => setPickerOpen(true)}>
-                  {logoMediaId ? m.form.logoChange : m.form.logoPick}
-                </Button>
-                {logoMediaId && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setLogoMediaId(null);
-                      setLogoUrl(null);
-                    }}
-                  >
-                    {m.form.logoRemove}
-                  </Button>
-                )}
               </div>
-            )}
-          </fieldset>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="brand-seo-description">{m.form.seoDescription}</Label>
+                <Input
+                  id="brand-seo-description"
+                  value={seoDescription}
+                  onChange={(e) => setSeoDescription(e.target.value)}
+                  maxLength={500}
+                  disabled={!canEditContent}
+                />
+              </div>
+            </div>
 
-          {capabilities.legacy && (
-            <fieldset className="flex flex-col gap-3 rounded-lg bg-surface-subtle p-3">
+            <fieldset className="flex flex-col gap-2 rounded-lg bg-surface-subtle p-3">
               <legend className="float-left mb-1 w-full p-0 text-body font-medium">
-                {m.form.legacyTitle}
+                {m.form.logo}
               </legend>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="brand-legacy-id">{m.form.legacyId}</Label>
-                <Input
-                  id="brand-legacy-id"
-                  value={legacyId}
-                  onChange={(e) => setLegacyId(e.target.value)}
-                  maxLength={100}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="brand-legacy-url">{m.form.legacyUrl}</Label>
-                <Input
-                  id="brand-legacy-url"
-                  value={legacyUrl}
-                  onChange={(e) => setLegacyUrl(e.target.value)}
-                  maxLength={1000}
-                />
-              </div>
-              <p className="text-label text-ink-secondary">{m.form.legacyHelp}</p>
+              {logoMediaId ? (
+                logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- miniatura din /media
+                  <img
+                    src={logoUrl}
+                    alt={m.form.logoAlt}
+                    className="h-16 w-16 rounded-md border border-line-subtle object-contain"
+                  />
+                ) : (
+                  <span className="text-body text-ink-secondary">{m.form.logoAlt}</span>
+                )
+              ) : (
+                <p className="text-body text-ink-secondary">{m.form.logoNone}</p>
+              )}
+              {canEditContent && capabilities.pickMedia && (
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant="outline" onClick={() => setPickerOpen(true)}>
+                    {logoMediaId ? m.form.logoChange : m.form.logoPick}
+                  </Button>
+                  {logoMediaId && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setLogoMediaId(null);
+                        setLogoUrl(null);
+                      }}
+                    >
+                      {m.form.logoRemove}
+                    </Button>
+                  )}
+                </div>
+              )}
             </fieldset>
-          )}
 
-          {error && (
-            <p
-              role="alert"
-              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-            >
-              {error}
-            </p>
-          )}
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onClose}>
-              {m.form.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? m.form.saving : m.form.save}
-            </Button>
-          </div>
+            {capabilities.legacy && (
+              <fieldset className="flex flex-col gap-3 rounded-lg bg-surface-subtle p-3">
+                <legend className="float-left mb-1 w-full p-0 text-body font-medium">
+                  {m.form.legacyTitle}
+                </legend>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="brand-legacy-id">{m.form.legacyId}</Label>
+                  <Input
+                    id="brand-legacy-id"
+                    value={legacyId}
+                    onChange={(e) => setLegacyId(e.target.value)}
+                    maxLength={100}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="brand-legacy-url">{m.form.legacyUrl}</Label>
+                  <Input
+                    id="brand-legacy-url"
+                    value={legacyUrl}
+                    onChange={(e) => setLegacyUrl(e.target.value)}
+                    maxLength={1000}
+                  />
+                </div>
+                <p className="text-label text-ink-secondary">{m.form.legacyHelp}</p>
+              </fieldset>
+            )}
+
+            {error && (
+              <p
+                role="alert"
+                className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+              >
+                {error}
+              </p>
+            )}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="outline" onClick={onClose}>
+                {m.form.cancel}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {pending ? m.form.saving : m.form.save}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       </Dialog>
 

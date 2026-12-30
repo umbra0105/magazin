@@ -15,6 +15,7 @@ import type { ProductActionFailure } from "@/lib/product-action-support";
 import { getMessages } from "@/messages";
 import type { EditorCaps, EditorRelation } from "./editor-types";
 import { Field } from "./editor-ui";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.products;
 const e = m.editor;
@@ -224,22 +225,28 @@ export function RelationsTab({
             )}
           </Field>
           <form onSubmit={search} className="flex flex-wrap items-end gap-2">
-            <div className="min-w-56 flex-1">
-              <Field id="relation-search" label={r.search}>
-                {(control) => (
-                  <Input
-                    {...control}
-                    value={query}
-                    onChange={(ev) => setQuery(ev.target.value)}
-                    autoComplete="off"
-                    maxLength={100}
-                  />
-                )}
-              </Field>
-            </div>
-            <Button type="submit" variant="outline" disabled={searching || query.trim().length < 2}>
-              {searching ? r.searching : r.searchButton}
-            </Button>
+            <UntilActive>
+              <div className="min-w-56 flex-1">
+                <Field id="relation-search" label={r.search}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      value={query}
+                      onChange={(ev) => setQuery(ev.target.value)}
+                      autoComplete="off"
+                      maxLength={100}
+                    />
+                  )}
+                </Field>
+              </div>
+              <Button
+                type="submit"
+                variant="outline"
+                disabled={searching || query.trim().length < 2}
+              >
+                {searching ? r.searching : r.searchButton}
+              </Button>
+            </UntilActive>
           </form>
           {hits !== null &&
             (hits.length === 0 ? (

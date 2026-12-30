@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { Button, Input, Label, Select } from "@ecom/ui";
 import { FilterBar } from "@/components/admin/filter-bar";
+import { UntilActive } from "@/components/until-active";
 import { looksLikeVoucherCode } from "@/lib/voucher-search";
 import { getMessages } from "@/messages";
 
@@ -53,78 +54,80 @@ export function VoucherFilters({
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-2" data-voucher-filters>
-      <FilterBar
-        count={[initial.status, initial.from, initial.to].filter(Boolean).length}
-        search={
-          <>
-            <Label htmlFor={`${base}-q`}>{m.searchLabel}</Label>
+      <UntilActive>
+        <FilterBar
+          count={[initial.status, initial.from, initial.to].filter(Boolean).length}
+          search={
+            <>
+              <Label htmlFor={`${base}-q`}>{m.searchLabel}</Label>
+              <Input
+                id={`${base}-q`}
+                value={values.q}
+                maxLength={80}
+                autoComplete="off"
+                enterKeyHint="search"
+                aria-invalid={problem ? true : undefined}
+                aria-describedby={`${base}-help${problem ? ` ${base}-problem` : ""}`}
+                onChange={(event) => {
+                  setProblem(null);
+                  set({ q: event.target.value });
+                }}
+              />
+            </>
+          }
+          submit={
+            <Button type="submit" variant="outline">
+              {m.search}
+            </Button>
+          }
+        >
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${base}-status`}>{m.statusLabel}</Label>
+            <Select
+              id={`${base}-status`}
+              value={values.status}
+              onChange={(event) => set({ status: event.target.value })}
+            >
+              <option value="">{m.anyStatus}</option>
+              {Object.entries(statuses).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${base}-from`}>{m.from}</Label>
             <Input
-              id={`${base}-q`}
-              value={values.q}
-              maxLength={80}
-              autoComplete="off"
-              enterKeyHint="search"
-              aria-invalid={problem ? true : undefined}
-              aria-describedby={`${base}-help${problem ? ` ${base}-problem` : ""}`}
-              onChange={(event) => {
-                setProblem(null);
-                set({ q: event.target.value });
-              }}
+              id={`${base}-from`}
+              value={values.from}
+              maxLength={10}
+              placeholder={m.dateHelp}
+              className="max-w-40"
+              onChange={(event) => set({ from: event.target.value })}
             />
-          </>
-        }
-        submit={
-          <Button type="submit" variant="outline">
-            {m.search}
-          </Button>
-        }
-      >
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${base}-status`}>{m.statusLabel}</Label>
-          <Select
-            id={`${base}-status`}
-            value={values.status}
-            onChange={(event) => set({ status: event.target.value })}
-          >
-            <option value="">{m.anyStatus}</option>
-            {Object.entries(statuses).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${base}-from`}>{m.from}</Label>
-          <Input
-            id={`${base}-from`}
-            value={values.from}
-            maxLength={10}
-            placeholder={m.dateHelp}
-            className="max-w-40"
-            onChange={(event) => set({ from: event.target.value })}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${base}-to`}>{m.to}</Label>
-          <Input
-            id={`${base}-to`}
-            value={values.to}
-            maxLength={10}
-            placeholder={m.dateHelp}
-            className="max-w-40"
-            onChange={(event) => set({ to: event.target.value })}
-          />
-        </div>
-      </FilterBar>
-      <p id={`${base}-help`} className="text-label text-ink-secondary">
-        {canSearchEmail ? m.searchHelp : m.searchByEmailOnly}
-      </p>
-      {problem ? (
-        <p id={`${base}-problem`} role="alert" className="text-label text-tone-problem-fg">
-          {problem}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${base}-to`}>{m.to}</Label>
+            <Input
+              id={`${base}-to`}
+              value={values.to}
+              maxLength={10}
+              placeholder={m.dateHelp}
+              className="max-w-40"
+              onChange={(event) => set({ to: event.target.value })}
+            />
+          </div>
+        </FilterBar>
+        <p id={`${base}-help`} className="text-label text-ink-secondary">
+          {canSearchEmail ? m.searchHelp : m.searchByEmailOnly}
         </p>
-      ) : null}
+        {problem ? (
+          <p id={`${base}-problem`} role="alert" className="text-label text-tone-problem-fg">
+            {problem}
+          </p>
+        ) : null}
+      </UntilActive>
     </form>
   );
 }

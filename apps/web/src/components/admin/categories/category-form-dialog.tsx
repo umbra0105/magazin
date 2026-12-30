@@ -5,6 +5,7 @@ import { Button, Dialog, Input, Label, Select, Textarea } from "@ecom/ui";
 import { getMessages } from "@/messages";
 import { getMediaStatuses } from "@/app/(admin)/admin/media/actions";
 import { MediaPicker } from "@/components/admin/media/media-picker";
+import { UntilActive } from "@/components/until-active";
 import { createCategory, updateCategory } from "@/app/(admin)/admin/produse/categorii/actions";
 import type { CategoryCapabilities, CategoryRow } from "./category-types";
 
@@ -169,192 +170,194 @@ export function CategoryFormDialog({
             submit();
           }}
         >
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="cat-name">{m.form.name}</Label>
-            <Input
-              id="cat-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              maxLength={150}
-              disabled={!canEditContent}
-            />
-          </div>
-
-          {(isNew || canEditStructure) && (
+          <UntilActive>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cat-slug">{m.form.slug}</Label>
+              <Label htmlFor="cat-name">{m.form.name}</Label>
               <Input
-                id="cat-slug"
-                value={slug}
-                onChange={(e) => setSlug(e.target.value)}
-                maxLength={80}
-                aria-describedby="cat-slug-help"
-                disabled={!canEditStructure}
-              />
-              <p id="cat-slug-help" className="text-label text-ink-secondary">
-                {m.form.slugHelp}
-              </p>
-            </div>
-          )}
-
-          {isNew && (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cat-parent">{m.form.parent}</Label>
-              <Select
-                id="cat-parent"
-                value={parentId}
-                onChange={(e) => setParentId(e.target.value)}
-              >
-                <option value="">{m.form.parentRoot}</option>
-                {parents.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {indent(p.depth)}
-                    {p.name}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          )}
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="cat-description">{m.form.description}</Label>
-            <Textarea
-              id="cat-description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={4}
-              disabled={!canEditContent}
-            />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cat-seo-title">{m.form.seoTitle}</Label>
-              <Input
-                id="cat-seo-title"
-                value={seoTitle}
-                onChange={(e) => setSeoTitle(e.target.value)}
-                maxLength={255}
+                id="cat-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                maxLength={150}
                 disabled={!canEditContent}
               />
             </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="cat-seo-description">{m.form.seoDescription}</Label>
-              <Input
-                id="cat-seo-description"
-                value={seoDescription}
-                onChange={(e) => setSeoDescription(e.target.value)}
-                maxLength={500}
-                disabled={!canEditContent}
-              />
-            </div>
-          </div>
 
-          <fieldset className="flex flex-col gap-2 rounded-lg bg-surface-subtle p-3">
-            <legend className="float-left mb-1 w-full p-0 text-body font-medium">
-              {m.form.image}
-            </legend>
-            {imageMediaId ? (
-              <div className="flex items-center gap-3">
-                {imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- miniatura din /media (variante generate)
-                  <img
-                    src={imageUrl}
-                    alt={m.form.imageAlt}
-                    className="h-16 w-16 rounded-md border border-line-subtle object-cover"
-                  />
-                ) : (
-                  <span className="text-body text-ink-secondary">{m.form.imageAlt}</span>
-                )}
-              </div>
-            ) : (
-              <p className="text-body text-ink-secondary">{m.form.imageNone}</p>
-            )}
-            {canEditContent && capabilities.pickMedia && (
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" onClick={() => setPickerOpen(true)}>
-                  {imageMediaId ? m.form.imageChange : m.form.imagePick}
-                </Button>
-                {imageMediaId && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setImageMediaId(null);
-                      setImageUrl(null);
-                    }}
-                  >
-                    {m.form.imageRemove}
-                  </Button>
-                )}
-              </div>
-            )}
-          </fieldset>
-
-          {canEditStructure && (
-            <div className="flex items-start gap-2">
-              <input
-                id="cat-exclude"
-                type="checkbox"
-                checked={exclude}
-                onChange={(e) => setExclude(e.target.checked)}
-                className="mt-1 h-4 w-4"
-                aria-describedby="cat-exclude-help"
-              />
-              <div className="flex flex-col">
-                <Label htmlFor="cat-exclude">{m.form.excludeFromGroupDiscount}</Label>
-                <p id="cat-exclude-help" className="text-label text-ink-secondary">
-                  {m.form.excludeHelp}
+            {(isNew || canEditStructure) && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="cat-slug">{m.form.slug}</Label>
+                <Input
+                  id="cat-slug"
+                  value={slug}
+                  onChange={(e) => setSlug(e.target.value)}
+                  maxLength={80}
+                  aria-describedby="cat-slug-help"
+                  disabled={!canEditStructure}
+                />
+                <p id="cat-slug-help" className="text-label text-ink-secondary">
+                  {m.form.slugHelp}
                 </p>
               </div>
+            )}
+
+            {isNew && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="cat-parent">{m.form.parent}</Label>
+                <Select
+                  id="cat-parent"
+                  value={parentId}
+                  onChange={(e) => setParentId(e.target.value)}
+                >
+                  <option value="">{m.form.parentRoot}</option>
+                  {parents.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {indent(p.depth)}
+                      {p.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="cat-description">{m.form.description}</Label>
+              <Textarea
+                id="cat-description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={4}
+                disabled={!canEditContent}
+              />
             </div>
-          )}
 
-          {capabilities.legacy && (
-            <fieldset className="flex flex-col gap-3 rounded-lg bg-surface-subtle p-3">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="cat-seo-title">{m.form.seoTitle}</Label>
+                <Input
+                  id="cat-seo-title"
+                  value={seoTitle}
+                  onChange={(e) => setSeoTitle(e.target.value)}
+                  maxLength={255}
+                  disabled={!canEditContent}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="cat-seo-description">{m.form.seoDescription}</Label>
+                <Input
+                  id="cat-seo-description"
+                  value={seoDescription}
+                  onChange={(e) => setSeoDescription(e.target.value)}
+                  maxLength={500}
+                  disabled={!canEditContent}
+                />
+              </div>
+            </div>
+
+            <fieldset className="flex flex-col gap-2 rounded-lg bg-surface-subtle p-3">
               <legend className="float-left mb-1 w-full p-0 text-body font-medium">
-                {m.form.legacyTitle}
+                {m.form.image}
               </legend>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="cat-legacy-id">{m.form.legacyId}</Label>
-                <Input
-                  id="cat-legacy-id"
-                  value={legacyId}
-                  onChange={(e) => setLegacyId(e.target.value)}
-                  maxLength={100}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="cat-legacy-url">{m.form.legacyUrl}</Label>
-                <Input
-                  id="cat-legacy-url"
-                  value={legacyUrl}
-                  onChange={(e) => setLegacyUrl(e.target.value)}
-                  maxLength={1000}
-                />
-              </div>
-              <p className="text-label text-ink-secondary">{m.form.legacyHelp}</p>
+              {imageMediaId ? (
+                <div className="flex items-center gap-3">
+                  {imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- miniatura din /media (variante generate)
+                    <img
+                      src={imageUrl}
+                      alt={m.form.imageAlt}
+                      className="h-16 w-16 rounded-md border border-line-subtle object-cover"
+                    />
+                  ) : (
+                    <span className="text-body text-ink-secondary">{m.form.imageAlt}</span>
+                  )}
+                </div>
+              ) : (
+                <p className="text-body text-ink-secondary">{m.form.imageNone}</p>
+              )}
+              {canEditContent && capabilities.pickMedia && (
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant="outline" onClick={() => setPickerOpen(true)}>
+                    {imageMediaId ? m.form.imageChange : m.form.imagePick}
+                  </Button>
+                  {imageMediaId && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setImageMediaId(null);
+                        setImageUrl(null);
+                      }}
+                    >
+                      {m.form.imageRemove}
+                    </Button>
+                  )}
+                </div>
+              )}
             </fieldset>
-          )}
 
-          {error && (
-            <p
-              role="alert"
-              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-            >
-              {error}
-            </p>
-          )}
+            {canEditStructure && (
+              <div className="flex items-start gap-2">
+                <input
+                  id="cat-exclude"
+                  type="checkbox"
+                  checked={exclude}
+                  onChange={(e) => setExclude(e.target.checked)}
+                  className="mt-1 h-4 w-4"
+                  aria-describedby="cat-exclude-help"
+                />
+                <div className="flex flex-col">
+                  <Label htmlFor="cat-exclude">{m.form.excludeFromGroupDiscount}</Label>
+                  <p id="cat-exclude-help" className="text-label text-ink-secondary">
+                    {m.form.excludeHelp}
+                  </p>
+                </div>
+              </div>
+            )}
 
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onClose}>
-              {m.form.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? m.form.saving : m.form.save}
-            </Button>
-          </div>
+            {capabilities.legacy && (
+              <fieldset className="flex flex-col gap-3 rounded-lg bg-surface-subtle p-3">
+                <legend className="float-left mb-1 w-full p-0 text-body font-medium">
+                  {m.form.legacyTitle}
+                </legend>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="cat-legacy-id">{m.form.legacyId}</Label>
+                  <Input
+                    id="cat-legacy-id"
+                    value={legacyId}
+                    onChange={(e) => setLegacyId(e.target.value)}
+                    maxLength={100}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="cat-legacy-url">{m.form.legacyUrl}</Label>
+                  <Input
+                    id="cat-legacy-url"
+                    value={legacyUrl}
+                    onChange={(e) => setLegacyUrl(e.target.value)}
+                    maxLength={1000}
+                  />
+                </div>
+                <p className="text-label text-ink-secondary">{m.form.legacyHelp}</p>
+              </fieldset>
+            )}
+
+            {error && (
+              <p
+                role="alert"
+                className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+              >
+                {error}
+              </p>
+            )}
+
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="outline" onClick={onClose}>
+                {m.form.cancel}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {pending ? m.form.saving : m.form.save}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       </Dialog>
 

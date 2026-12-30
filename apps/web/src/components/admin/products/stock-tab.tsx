@@ -21,6 +21,7 @@ import {
   type VariantManage,
 } from "./stock-form";
 import { useTabForm } from "./use-tab-form";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.products;
 const e = m.editor;
@@ -163,96 +164,98 @@ function ProductStockForm({
       data-stock-form="product"
       className="flex max-w-3xl flex-col gap-5"
     >
-      <h2 className="text-section font-semibold">{t.heading}</h2>
-      <CheckField
-        id="stock-manage"
-        label={t.manageStock}
-        help={t.manageHelp(storeManagesStock)}
-        checked={form.values.manageStock}
-        disabled={!editable}
-        onChange={(v) => form.set("manageStock", v)}
-      />
+      <UntilActive>
+        <h2 className="text-section font-semibold">{t.heading}</h2>
+        <CheckField
+          id="stock-manage"
+          label={t.manageStock}
+          help={t.manageHelp(storeManagesStock)}
+          checked={form.values.manageStock}
+          disabled={!editable}
+          onChange={(v) => form.set("manageStock", v)}
+        />
 
-      {form.values.manageStock ? (
-        <>
-          <p
-            role="note"
-            className="rounded-md border border-line-subtle bg-surface-subtle p-3 text-body"
-          >
-            {t.statusManagedNote}
-          </p>
-          <CheckField
-            id="stock-backorder"
-            label={t.allowBackorder}
-            help={t.allowBackorderHelp}
-            checked={form.values.allowBackorder}
-            disabled={!editable}
-            onChange={(v) => form.set("allowBackorder", v)}
-          />
-        </>
-      ) : (
-        <>
-          <p
-            role="note"
-            data-stock-unmanaged
-            className="rounded-md border border-line-subtle bg-surface-subtle p-3 text-body"
-          >
-            {t.unmanagedNote}
-          </p>
-          <Field
-            id="stock-status"
-            label={t.stockStatus}
-            help={t.stockStatusHelp}
-            error={errors["stockStatus"]}
-          >
-            {(control) => (
-              <Select
-                {...control}
-                value={form.values.stockStatus}
-                onChange={(ev) => form.set("stockStatus", ev.target.value)}
-                disabled={!editable}
-              >
-                {STATUS_OPTIONS.map((value) => (
-                  <option key={value} value={value}>
-                    {m.stock[value]}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-        </>
-      )}
-
-      <Field
-        id="stock-lead-time"
-        label={t.leadTime}
-        help={t.leadTimeHelp}
-        error={errors["leadTimeDays"]}
-      >
-        {(control) => (
-          <Input
-            {...control}
-            value={form.values.leadTimeDays}
-            onChange={(ev) => form.set("leadTimeDays", ev.target.value)}
-            inputMode="numeric"
-            autoComplete="off"
-            disabled={!editable}
-          />
+        {form.values.manageStock ? (
+          <>
+            <p
+              role="note"
+              className="rounded-md border border-line-subtle bg-surface-subtle p-3 text-body"
+            >
+              {t.statusManagedNote}
+            </p>
+            <CheckField
+              id="stock-backorder"
+              label={t.allowBackorder}
+              help={t.allowBackorderHelp}
+              checked={form.values.allowBackorder}
+              disabled={!editable}
+              onChange={(v) => form.set("allowBackorder", v)}
+            />
+          </>
+        ) : (
+          <>
+            <p
+              role="note"
+              data-stock-unmanaged
+              className="rounded-md border border-line-subtle bg-surface-subtle p-3 text-body"
+            >
+              {t.unmanagedNote}
+            </p>
+            <Field
+              id="stock-status"
+              label={t.stockStatus}
+              help={t.stockStatusHelp}
+              error={errors["stockStatus"]}
+            >
+              {(control) => (
+                <Select
+                  {...control}
+                  value={form.values.stockStatus}
+                  onChange={(ev) => form.set("stockStatus", ev.target.value)}
+                  disabled={!editable}
+                >
+                  {STATUS_OPTIONS.map((value) => (
+                    <option key={value} value={value}>
+                      {m.stock[value]}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+          </>
         )}
-      </Field>
-      <p data-stock-lead-now className="-mt-3 text-body text-ink-secondary">
-        {t.leadTimeNow(daysText(effective.days), effective.origin, effective.brandName)}
-      </p>
 
-      {!editable && <p className="text-body text-ink-secondary">{e.common.readOnlyTab}</p>}
-      <SaveBar
-        pending={pending}
-        canSave={editable}
-        dirty={form.dirty}
-        status={status}
-        problem={problem}
-        labels={{ ...e.common, unsavedMark: e.unsavedMark }}
-      />
+        <Field
+          id="stock-lead-time"
+          label={t.leadTime}
+          help={t.leadTimeHelp}
+          error={errors["leadTimeDays"]}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              value={form.values.leadTimeDays}
+              onChange={(ev) => form.set("leadTimeDays", ev.target.value)}
+              inputMode="numeric"
+              autoComplete="off"
+              disabled={!editable}
+            />
+          )}
+        </Field>
+        <p data-stock-lead-now className="-mt-3 text-body text-ink-secondary">
+          {t.leadTimeNow(daysText(effective.days), effective.origin, effective.brandName)}
+        </p>
+
+        {!editable && <p className="text-body text-ink-secondary">{e.common.readOnlyTab}</p>}
+        <SaveBar
+          pending={pending}
+          canSave={editable}
+          dirty={form.dirty}
+          status={status}
+          problem={problem}
+          labels={{ ...e.common, unsavedMark: e.unsavedMark }}
+        />
+      </UntilActive>
     </form>
   );
 }
@@ -346,94 +349,100 @@ function VariantStockForm({
 
   return (
     <form onSubmit={onSubmit} noValidate data-stock-form="variants" className="flex flex-col gap-4">
-      <div>
-        <h3 className="text-body font-semibold">{v.heading}</h3>
-        <p className="text-body text-ink-secondary">{v.help}</p>
-      </div>
-      <div className="overflow-x-auto rounded-md border border-line-subtle">
-        <table className="w-full min-w-160 text-left text-body">
-          <thead className="border-b border-line-subtle bg-surface-subtle">
-            <tr>
-              <th scope="col" className="p-3 font-medium">
-                {v.variant}
-              </th>
-              <th scope="col" className="p-3 font-medium">
-                {v.manage}
-              </th>
-              <th scope="col" className="p-3 font-medium">
-                {v.status}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {variants.map((variant) => {
-              const manage = (form.values[variantKey(variant.id, "manage")] ??
-                "inherit") as VariantManage;
-              const manageId = `stock-variant-manage-${variant.id}`;
-              const statusId = `stock-variant-status-${variant.id}`;
-              const managed = effectiveManage(product.manageStock, manage);
-              const name = variant.label ? `${variant.sku} (${variant.label})` : variant.sku;
-              return (
-                <tr
-                  key={variant.id}
-                  data-variant-stock-row={variant.sku}
-                  className="border-t border-line-subtle"
-                >
-                  <th scope="row" className="p-3 align-top font-normal">
-                    <span className="font-medium">{variant.sku}</span>
-                    {variant.label && (
-                      <span className="block text-ink-secondary">{variant.label}</span>
-                    )}
-                    {failed[variant.id] && (
-                      <span data-problem className="block text-body text-tone-problem-fg">
-                        {failed[variant.id]}
-                      </span>
-                    )}
-                  </th>
-                  <td className="p-3 align-top">
-                    <Select
-                      id={manageId}
-                      aria-label={v.aria(name, v.manage)}
-                      value={manage}
-                      onChange={(ev) => form.set(variantKey(variant.id, "manage"), ev.target.value)}
-                      disabled={!editable}
-                    >
-                      <option value="inherit">{v.inherit(product.manageStock)}</option>
-                      <option value="managed">{v.managed}</option>
-                      <option value="unmanaged">{v.unmanaged}</option>
-                    </Select>
-                  </td>
-                  <td className="p-3 align-top">
-                    <Select
-                      id={statusId}
-                      aria-label={v.aria(name, v.status)}
-                      value={form.values[variantKey(variant.id, "status")] ?? ""}
-                      onChange={(ev) => form.set(variantKey(variant.id, "status"), ev.target.value)}
-                      disabled={!editable || managed}
-                    >
-                      <option value="">{v.inheritStatus(productStatusLabel ?? "")}</option>
-                      {STATUS_OPTIONS.map((value) => (
-                        <option key={value} value={value}>
-                          {m.stock[value]}
-                        </option>
-                      ))}
-                    </Select>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <SaveBar
-        pending={pending}
-        canSave={editable}
-        dirty={form.dirty}
-        status={status}
-        problem={problem}
-        labels={{ save: v.save, saving: e.common.saving, unsavedMark: e.unsavedMark }}
-        secondary
-      />
+      <UntilActive>
+        <div>
+          <h3 className="text-body font-semibold">{v.heading}</h3>
+          <p className="text-body text-ink-secondary">{v.help}</p>
+        </div>
+        <div className="overflow-x-auto rounded-md border border-line-subtle">
+          <table className="w-full min-w-160 text-left text-body">
+            <thead className="border-b border-line-subtle bg-surface-subtle">
+              <tr>
+                <th scope="col" className="p-3 font-medium">
+                  {v.variant}
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  {v.manage}
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  {v.status}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {variants.map((variant) => {
+                const manage = (form.values[variantKey(variant.id, "manage")] ??
+                  "inherit") as VariantManage;
+                const manageId = `stock-variant-manage-${variant.id}`;
+                const statusId = `stock-variant-status-${variant.id}`;
+                const managed = effectiveManage(product.manageStock, manage);
+                const name = variant.label ? `${variant.sku} (${variant.label})` : variant.sku;
+                return (
+                  <tr
+                    key={variant.id}
+                    data-variant-stock-row={variant.sku}
+                    className="border-t border-line-subtle"
+                  >
+                    <th scope="row" className="p-3 align-top font-normal">
+                      <span className="font-medium">{variant.sku}</span>
+                      {variant.label && (
+                        <span className="block text-ink-secondary">{variant.label}</span>
+                      )}
+                      {failed[variant.id] && (
+                        <span data-problem className="block text-body text-tone-problem-fg">
+                          {failed[variant.id]}
+                        </span>
+                      )}
+                    </th>
+                    <td className="p-3 align-top">
+                      <Select
+                        id={manageId}
+                        aria-label={v.aria(name, v.manage)}
+                        value={manage}
+                        onChange={(ev) =>
+                          form.set(variantKey(variant.id, "manage"), ev.target.value)
+                        }
+                        disabled={!editable}
+                      >
+                        <option value="inherit">{v.inherit(product.manageStock)}</option>
+                        <option value="managed">{v.managed}</option>
+                        <option value="unmanaged">{v.unmanaged}</option>
+                      </Select>
+                    </td>
+                    <td className="p-3 align-top">
+                      <Select
+                        id={statusId}
+                        aria-label={v.aria(name, v.status)}
+                        value={form.values[variantKey(variant.id, "status")] ?? ""}
+                        onChange={(ev) =>
+                          form.set(variantKey(variant.id, "status"), ev.target.value)
+                        }
+                        disabled={!editable || managed}
+                      >
+                        <option value="">{v.inheritStatus(productStatusLabel ?? "")}</option>
+                        {STATUS_OPTIONS.map((value) => (
+                          <option key={value} value={value}>
+                            {m.stock[value]}
+                          </option>
+                        ))}
+                      </Select>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <SaveBar
+          pending={pending}
+          canSave={editable}
+          dirty={form.dirty}
+          status={status}
+          problem={problem}
+          labels={{ save: v.save, saving: e.common.saving, unsavedMark: e.unsavedMark }}
+          secondary
+        />
+      </UntilActive>
     </form>
   );
 }

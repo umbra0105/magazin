@@ -1101,9 +1101,9 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 
 - [x] `finisaje-d` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
 - [x] Asistentul de instalare: pasul cu parola reprodus, apoi reparat; toate formularele inactive până la activare
-- [~] Administrare: toate formularele inactive până la activare
-- [ ] `forms-activation` acoperă asistentul și administrarea
-- [ ] Versiunea, asistentul pe o instalare proaspătă de probă și proba de actualizare de la 0.7.4
+- [x] Administrare: toate formularele inactive până la activare
+- [x] `forms-activation` acoperă asistentul și administrarea
+- [~] Versiunea, asistentul pe o instalare proaspătă de probă și proba de actualizare de la 0.7.4
 - [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS

@@ -6,6 +6,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { Button, buttonVariants } from "@ecom/ui";
 import { createCollection } from "@/app/(admin)/admin/produse/colectii/actions";
 import { focusFirstError } from "@/components/admin/content/field-error";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 import { CollectionFields, type CollectionValues } from "./collection-fields";
 
@@ -50,29 +51,31 @@ export function NewCollectionForm() {
 
   return (
     <form onSubmit={submit} noValidate className="flex max-w-3xl flex-col gap-6">
-      <CollectionFields
-        values={values}
-        onChange={(patch) => setValues((current) => ({ ...current, ...patch }))}
-        errors={errors}
-        slugHelp={m.form.slugHelpCreate}
-      />
-      {problem ? (
-        <p
-          role="alert"
-          data-problem
-          className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-        >
-          {problem}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Link href="/admin/produse/colectii" className={buttonVariants({ variant: "outline" })}>
-          {m.form.cancel}
-        </Link>
-        <Button type="submit" disabled={pending}>
-          {pending ? m.form.creating : m.form.create}
-        </Button>
-      </div>
+      <UntilActive>
+        <CollectionFields
+          values={values}
+          onChange={(patch) => setValues((current) => ({ ...current, ...patch }))}
+          errors={errors}
+          slugHelp={m.form.slugHelpCreate}
+        />
+        {problem ? (
+          <p
+            role="alert"
+            data-problem
+            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+          >
+            {problem}
+          </p>
+        ) : null}
+        <div className="flex flex-wrap justify-end gap-2">
+          <Link href="/admin/produse/colectii" className={buttonVariants({ variant: "outline" })}>
+            {m.form.cancel}
+          </Link>
+          <Button type="submit" disabled={pending}>
+            {pending ? m.form.creating : m.form.create}
+          </Button>
+        </div>
+      </UntilActive>
     </form>
   );
 }

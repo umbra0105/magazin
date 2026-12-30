@@ -12,6 +12,7 @@ import {
 } from "@/app/(admin)/admin/comenzi/lista-actions";
 import { BULK_LIMIT } from "@/lib/order-bulk";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const t = getMessages().admin.orders;
 
@@ -199,75 +200,79 @@ export function BulkDialog({
         </div>
       ) : (
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-          <ul className="flex flex-wrap gap-1 text-label text-ink-secondary">
-            {ids.map((orderId) => (
-              <li key={orderId}>{number(orderId)}</li>
-            ))}
-          </ul>
-          {kind === "cancel" && (
-            <>
-              <p className="text-body text-ink-secondary">{t.bulk.dialogCancelBody(ids.length)}</p>
+          <UntilActive>
+            <ul className="flex flex-wrap gap-1 text-label text-ink-secondary">
+              {ids.map((orderId) => (
+                <li key={orderId}>{number(orderId)}</li>
+              ))}
+            </ul>
+            {kind === "cancel" && (
+              <>
+                <p className="text-body text-ink-secondary">
+                  {t.bulk.dialogCancelBody(ids.length)}
+                </p>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor={`${id}-reason`}>{t.bulk.reason}</Label>
+                  <Input
+                    id={`${id}-reason`}
+                    maxLength={300}
+                    autoComplete="off"
+                    value={reason}
+                    aria-invalid={error ? true : undefined}
+                    onChange={(event) => setReason(event.target.value)}
+                  />
+                </div>
+              </>
+            )}
+            {kind === "supplierMark" && (
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor={`${id}-reason`}>{t.bulk.reason}</Label>
+                <Label htmlFor={`${id}-name`}>{t.bulk.supplierName}</Label>
                 <Input
-                  id={`${id}-reason`}
-                  maxLength={300}
+                  id={`${id}-name`}
+                  maxLength={200}
                   autoComplete="off"
-                  value={reason}
-                  aria-invalid={error ? true : undefined}
-                  onChange={(event) => setReason(event.target.value)}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
                 />
               </div>
-            </>
-          )}
-          {kind === "supplierMark" && (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${id}-name`}>{t.bulk.supplierName}</Label>
-              <Input
-                id={`${id}-name`}
-                maxLength={200}
-                autoComplete="off"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </div>
-          )}
-          {kind === "resend" && (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${id}-template`}>{t.bulk.template}</Label>
-              <Select
-                id={`${id}-template`}
-                value={template}
-                onChange={(event) => setTemplate(event.target.value)}
+            )}
+            {kind === "resend" && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={`${id}-template`}>{t.bulk.template}</Label>
+                <Select
+                  id={`${id}-template`}
+                  value={template}
+                  onChange={(event) => setTemplate(event.target.value)}
+                >
+                  {templates.map((entry) => (
+                    <option key={entry.key} value={entry.key}>
+                      {entry.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
+            {error && (
+              <p
+                role="alert"
+                className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
               >
-                {templates.map((entry) => (
-                  <option key={entry.key} value={entry.key}>
-                    {entry.label}
-                  </option>
-                ))}
-              </Select>
+                {error}
+              </p>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={onClose}>
+                {t.bulk.cancel}
+              </Button>
+              <Button
+                type="submit"
+                variant={kind === "cancel" ? "destructive" : "default"}
+                disabled={pending}
+              >
+                {t.bulk.confirm}
+              </Button>
             </div>
-          )}
-          {error && (
-            <p
-              role="alert"
-              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-            >
-              {error}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onClose}>
-              {t.bulk.cancel}
-            </Button>
-            <Button
-              type="submit"
-              variant={kind === "cancel" ? "destructive" : "default"}
-              disabled={pending}
-            >
-              {t.bulk.confirm}
-            </Button>
-          </div>
+          </UntilActive>
         </form>
       )}
     </Dialog>

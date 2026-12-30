@@ -9,6 +9,7 @@ import { describeFailure, focusFirstInvalid } from "./editor-support";
 import type { EditorCaps, EditorProduct } from "./editor-types";
 import { Field, SaveBar } from "./editor-ui";
 import { useTabForm } from "./use-tab-form";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.products;
 const e = m.editor;
@@ -65,63 +66,65 @@ export function SeoTab({ product, caps }: { product: EditorProduct; caps: Editor
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex max-w-3xl flex-col gap-5">
-      <h2 className="text-section font-semibold">{e.seo.heading}</h2>
-      <Field
-        id="seo-title"
-        label={e.seo.seoTitle}
-        help={`${e.seo.seoTitleHelp} ${e.seo.counter(values.seoTitle.length, RECOMMENDED_TITLE)}`}
-        error={errors["seoTitle"]}
-      >
-        {(control) => (
-          <Input
-            {...control}
-            value={values.seoTitle}
-            onChange={(ev) => form.set("seoTitle", ev.target.value)}
-            maxLength={255}
-            disabled={!editable}
-          />
-        )}
-      </Field>
-      <Field
-        id="seo-description"
-        label={e.seo.seoDescription}
-        help={`${e.seo.seoDescriptionHelp} ${e.seo.counter(
-          values.seoDescription.length,
-          RECOMMENDED_DESCRIPTION,
-        )}`}
-        error={errors["seoDescription"]}
-      >
-        {(control) => (
-          <Textarea
-            {...control}
-            value={values.seoDescription}
-            onChange={(ev) => form.set("seoDescription", ev.target.value)}
-            rows={3}
-            maxLength={500}
-            disabled={!editable}
-          />
-        )}
-      </Field>
+      <UntilActive>
+        <h2 className="text-section font-semibold">{e.seo.heading}</h2>
+        <Field
+          id="seo-title"
+          label={e.seo.seoTitle}
+          help={`${e.seo.seoTitleHelp} ${e.seo.counter(values.seoTitle.length, RECOMMENDED_TITLE)}`}
+          error={errors["seoTitle"]}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              value={values.seoTitle}
+              onChange={(ev) => form.set("seoTitle", ev.target.value)}
+              maxLength={255}
+              disabled={!editable}
+            />
+          )}
+        </Field>
+        <Field
+          id="seo-description"
+          label={e.seo.seoDescription}
+          help={`${e.seo.seoDescriptionHelp} ${e.seo.counter(
+            values.seoDescription.length,
+            RECOMMENDED_DESCRIPTION,
+          )}`}
+          error={errors["seoDescription"]}
+        >
+          {(control) => (
+            <Textarea
+              {...control}
+              value={values.seoDescription}
+              onChange={(ev) => form.set("seoDescription", ev.target.value)}
+              rows={3}
+              maxLength={500}
+              disabled={!editable}
+            />
+          )}
+        </Field>
 
-      <figure className="flex flex-col gap-1 rounded-md border border-line-subtle p-4">
-        <figcaption className="text-label font-medium text-ink-secondary">
-          {e.seo.preview}
-        </figcaption>
-        <p className="text-section text-link">{values.seoTitle.trim() || product.title}</p>
-        <p className="text-body text-ink-secondary">
-          {values.seoDescription.trim() || (product.description ?? "").slice(0, 160)}
-        </p>
-      </figure>
+        <figure className="flex flex-col gap-1 rounded-md border border-line-subtle p-4">
+          <figcaption className="text-label font-medium text-ink-secondary">
+            {e.seo.preview}
+          </figcaption>
+          <p className="text-section text-link">{values.seoTitle.trim() || product.title}</p>
+          <p className="text-body text-ink-secondary">
+            {values.seoDescription.trim() || (product.description ?? "").slice(0, 160)}
+          </p>
+        </figure>
 
-      {!editable && <p className="text-body text-ink-secondary">{e.common.readOnlyTab}</p>}
-      <SaveBar
-        pending={pending}
-        canSave={editable}
-        dirty={form.dirty}
-        status={status}
-        problem={problem}
-        labels={{ ...e.common, unsavedMark: e.unsavedMark }}
-      />
+        {!editable && <p className="text-body text-ink-secondary">{e.common.readOnlyTab}</p>}
+        <SaveBar
+          pending={pending}
+          canSave={editable}
+          dirty={form.dirty}
+          status={status}
+          problem={problem}
+          labels={{ ...e.common, unsavedMark: e.unsavedMark }}
+        />
+      </UntilActive>
     </form>
   );
 }

@@ -15,6 +15,7 @@ import {
 } from "@/app/(admin)/admin/produse/digital-actions";
 import { getMessages } from "@/messages";
 import { CheckField, Field, Section } from "./editor-ui";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().digitalAdmin;
 const t = m.tab;
@@ -273,70 +274,77 @@ export function DigitalTab({
 
       <Section id="dg-settings" title={t.settingsTitle}>
         <form noValidate onSubmit={onSaveSettings} className="flex max-w-2xl flex-col gap-4">
-          <Field id="dg-delivery" label={t.deliveryType}>
-            {(control) => (
-              <Select
-                {...control}
-                value={deliveryType}
-                disabled={!canManage}
-                onChange={(event) => setDeliveryType(event.target.value as typeof deliveryType)}
-              >
-                {DELIVERY_TYPES.map((key) => (
-                  <option key={key} value={key}>
-                    {t.deliveryTypes[key]}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <Field id="dg-limit" label={t.maxDownloads} help={t.maxDownloadsHelp} error={limitError}>
-            {(control) => (
-              <Input
-                {...control}
-                inputMode="numeric"
-                value={maxDownloads}
-                disabled={!canManage}
-                onChange={(event) => setMaxDownloads(event.target.value)}
-              />
-            )}
-          </Field>
-          <Field id="dg-get" label={t.whatYouGet}>
-            {(control) => (
-              <Textarea
-                {...control}
-                rows={3}
-                value={whatYouGet}
-                disabled={!canManage}
-                onChange={(event) => setWhatYouGet(event.target.value)}
-              />
-            )}
-          </Field>
-          <Field id="dg-req" label={t.requirements}>
-            {(control) => (
-              <Textarea
-                {...control}
-                rows={2}
-                value={requirements}
-                disabled={!canManage}
-                onChange={(event) => setRequirements(event.target.value)}
-              />
-            )}
-          </Field>
-          <Field id="dg-format" label={t.format}>
-            {(control) => (
-              <Input
-                {...control}
-                value={format}
-                disabled={!canManage}
-                onChange={(event) => setFormat(event.target.value)}
-              />
-            )}
-          </Field>
-          {canManage ? (
-            <div>
-              <Button type="submit">{t.saveSettings}</Button>
-            </div>
-          ) : null}
+          <UntilActive>
+            <Field id="dg-delivery" label={t.deliveryType}>
+              {(control) => (
+                <Select
+                  {...control}
+                  value={deliveryType}
+                  disabled={!canManage}
+                  onChange={(event) => setDeliveryType(event.target.value as typeof deliveryType)}
+                >
+                  {DELIVERY_TYPES.map((key) => (
+                    <option key={key} value={key}>
+                      {t.deliveryTypes[key]}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <Field
+              id="dg-limit"
+              label={t.maxDownloads}
+              help={t.maxDownloadsHelp}
+              error={limitError}
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  inputMode="numeric"
+                  value={maxDownloads}
+                  disabled={!canManage}
+                  onChange={(event) => setMaxDownloads(event.target.value)}
+                />
+              )}
+            </Field>
+            <Field id="dg-get" label={t.whatYouGet}>
+              {(control) => (
+                <Textarea
+                  {...control}
+                  rows={3}
+                  value={whatYouGet}
+                  disabled={!canManage}
+                  onChange={(event) => setWhatYouGet(event.target.value)}
+                />
+              )}
+            </Field>
+            <Field id="dg-req" label={t.requirements}>
+              {(control) => (
+                <Textarea
+                  {...control}
+                  rows={2}
+                  value={requirements}
+                  disabled={!canManage}
+                  onChange={(event) => setRequirements(event.target.value)}
+                />
+              )}
+            </Field>
+            <Field id="dg-format" label={t.format}>
+              {(control) => (
+                <Input
+                  {...control}
+                  value={format}
+                  disabled={!canManage}
+                  onChange={(event) => setFormat(event.target.value)}
+                />
+              )}
+            </Field>
+            {canManage ? (
+              <div>
+                <Button type="submit">{t.saveSettings}</Button>
+              </div>
+            ) : null}
+          </UntilActive>
         </form>
       </Section>
 
@@ -459,84 +467,88 @@ export function DigitalTab({
         <>
           <Section id="dg-upload" title={t.uploadTitle}>
             <form noValidate onSubmit={onUpload} className="flex max-w-2xl flex-col gap-4">
-              <p className="text-label text-ink-secondary">
-                {t.uploadHelp(
-                  t.provider[providers.video] ?? providers.video,
-                  t.provider[providers.file] ?? providers.file,
-                  maxUploadMb,
-                )}
-              </p>
-              <Field id="dg-file" label={t.uploadTitle} error={fileError}>
-                {(control) => (
-                  <FileInput
-                    key={fileKey}
-                    id={control.id}
-                    aria-invalid={control["aria-invalid"]}
-                    onFilesChange={(files) => setFile(files[0] ?? null)}
-                    disabled={percent !== null}
-                  />
-                )}
-              </Field>
-              <Field id="dg-upload-name" label={t.uploadTitleLabel}>
-                {(control) => (
-                  <Input
-                    {...control}
-                    value={uploadTitle}
-                    onChange={(event) => setUploadTitle(event.target.value)}
-                  />
-                )}
-              </Field>
-              <CheckField
-                id="dg-upload-preview"
-                label={t.uploadPreview}
-                checked={uploadPreview}
-                onChange={setUploadPreview}
-              />
-              {percent !== null ? (
-                <div className="flex flex-col gap-1">
-                  <Progress value={percent} label={t.uploadProgress} />
-                  <p className="text-label text-ink-secondary">{t.uploading(percent)}</p>
+              <UntilActive>
+                <p className="text-label text-ink-secondary">
+                  {t.uploadHelp(
+                    t.provider[providers.video] ?? providers.video,
+                    t.provider[providers.file] ?? providers.file,
+                    maxUploadMb,
+                  )}
+                </p>
+                <Field id="dg-file" label={t.uploadTitle} error={fileError}>
+                  {(control) => (
+                    <FileInput
+                      key={fileKey}
+                      id={control.id}
+                      aria-invalid={control["aria-invalid"]}
+                      onFilesChange={(files) => setFile(files[0] ?? null)}
+                      disabled={percent !== null}
+                    />
+                  )}
+                </Field>
+                <Field id="dg-upload-name" label={t.uploadTitleLabel}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      value={uploadTitle}
+                      onChange={(event) => setUploadTitle(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <CheckField
+                  id="dg-upload-preview"
+                  label={t.uploadPreview}
+                  checked={uploadPreview}
+                  onChange={setUploadPreview}
+                />
+                {percent !== null ? (
+                  <div className="flex flex-col gap-1">
+                    <Progress value={percent} label={t.uploadProgress} />
+                    <p className="text-label text-ink-secondary">{t.uploading(percent)}</p>
+                  </div>
+                ) : null}
+                <div>
+                  <Button type="submit" variant="outline" disabled={percent !== null}>
+                    {t.upload}
+                  </Button>
                 </div>
-              ) : null}
-              <div>
-                <Button type="submit" variant="outline" disabled={percent !== null}>
-                  {t.upload}
-                </Button>
-              </div>
+              </UntilActive>
             </form>
           </Section>
 
           <Section id="dg-link" title={t.linkTitle}>
             <form noValidate onSubmit={onAddLink} className="flex max-w-2xl flex-col gap-4">
-              <Field id="dg-link-name" label={t.linkName}>
-                {(control) => (
-                  <Input
-                    {...control}
-                    value={linkTitle}
-                    onChange={(event) => setLinkTitle(event.target.value)}
-                  />
-                )}
-              </Field>
-              <Field id="dg-link-url" label={t.linkUrl}>
-                {(control) => (
-                  <Input
-                    {...control}
-                    value={linkUrl}
-                    onChange={(event) => setLinkUrl(event.target.value)}
-                  />
-                )}
-              </Field>
-              <CheckField
-                id="dg-link-preview"
-                label={t.uploadPreview}
-                checked={linkPreview}
-                onChange={setLinkPreview}
-              />
-              <div>
-                <Button type="submit" variant="outline">
-                  {t.addLink}
-                </Button>
-              </div>
+              <UntilActive>
+                <Field id="dg-link-name" label={t.linkName}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      value={linkTitle}
+                      onChange={(event) => setLinkTitle(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field id="dg-link-url" label={t.linkUrl}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      value={linkUrl}
+                      onChange={(event) => setLinkUrl(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <CheckField
+                  id="dg-link-preview"
+                  label={t.uploadPreview}
+                  checked={linkPreview}
+                  onChange={setLinkPreview}
+                />
+                <div>
+                  <Button type="submit" variant="outline">
+                    {t.addLink}
+                  </Button>
+                </div>
+              </UntilActive>
             </form>
           </Section>
         </>

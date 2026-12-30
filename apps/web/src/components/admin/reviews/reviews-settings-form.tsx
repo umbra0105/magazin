@@ -5,6 +5,7 @@ import { useEffect, useId, useState, useTransition } from "react";
 import { Input, Label, SaveBar, Section, Select, Textarea } from "@ecom/ui";
 import { saveReviewSettings } from "@/app/(admin)/admin/marketing/recenzii/actions";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.reviews.settings;
@@ -177,68 +178,70 @@ function Form({ initial, canSave }: { initial: ReviewSettingsValues; canSave: bo
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex max-w-3xl flex-col gap-8">
-      <Section collapsible id="reviews-display" title={m.sections.display}>
-        {numberField("pageSize")}
-        {numberField("minCountToShow", m.help.minCountToShow)}
-        <div className="flex flex-col gap-1 sm:max-w-sm">
-          <Label htmlFor={`${base}-defaultDisplayName`}>{m.fields.defaultDisplayName}</Label>
-          <Select
-            {...fieldProps("defaultDisplayName")}
-            value={form.defaultDisplayName}
-            onChange={(event) =>
-              set({
-                defaultDisplayName: event.target.value === "anonymous" ? "anonymous" : "initial",
-              })
-            }
-          >
-            <option value="initial">{m.displayChoices.initial}</option>
-            <option value="anonymous">{m.displayChoices.anonymous}</option>
-          </Select>
-          {note("defaultDisplayName")}
-        </div>
-      </Section>
-      <Section collapsible id="reviews-writing" title={m.sections.writing}>
-        {numberField("bodyMinLength")}
-        {numberField("bodyMaxLength")}
-        {numberField("maxPerCustomerPerDay")}
-        {numberField("maxPerIpPerHour")}
-      </Section>
-      <Section collapsible id="reviews-requests" title={m.sections.requests}>
-        <label className="flex items-center gap-2 text-body">
-          <input
-            type="checkbox"
-            checked={form.requestsEnabled}
-            disabled={!canSave}
-            onChange={(event) => set({ requestsEnabled: event.target.checked })}
-            className="size-4 accent-brand"
-          />
-          {m.fields.requestsEnabled}
-        </label>
-        {numberField("requestDelayDays", m.help.requestDelayDays)}
-        {numberField("requestMaxAgeDays", m.help.requestMaxAgeDays)}
-        {numberField("unsubscribeValidDays", m.help.unsubscribeValidDays)}
-      </Section>
-      <Section collapsible id="reviews-info" title={m.sections.info}>
-        <div className="flex flex-col gap-1">
-          <Label htmlFor={`${base}-infoText`}>{m.fields.infoText}</Label>
-          <Textarea
-            {...fieldProps("infoText")}
-            rows={6}
-            maxLength={1_500}
-            value={form.infoText}
-            onChange={(event) => set({ infoText: event.target.value })}
-          />
-          {note("infoText", m.help.infoText)}
-        </div>
-      </Section>
-      <SaveBar
-        pending={pending}
-        canSave={canSave}
-        dirty={dirty}
-        status={status}
-        problem={problem}
-        labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsaved }}
-      />
+      <UntilActive>
+        <Section collapsible id="reviews-display" title={m.sections.display}>
+          {numberField("pageSize")}
+          {numberField("minCountToShow", m.help.minCountToShow)}
+          <div className="flex flex-col gap-1 sm:max-w-sm">
+            <Label htmlFor={`${base}-defaultDisplayName`}>{m.fields.defaultDisplayName}</Label>
+            <Select
+              {...fieldProps("defaultDisplayName")}
+              value={form.defaultDisplayName}
+              onChange={(event) =>
+                set({
+                  defaultDisplayName: event.target.value === "anonymous" ? "anonymous" : "initial",
+                })
+              }
+            >
+              <option value="initial">{m.displayChoices.initial}</option>
+              <option value="anonymous">{m.displayChoices.anonymous}</option>
+            </Select>
+            {note("defaultDisplayName")}
+          </div>
+        </Section>
+        <Section collapsible id="reviews-writing" title={m.sections.writing}>
+          {numberField("bodyMinLength")}
+          {numberField("bodyMaxLength")}
+          {numberField("maxPerCustomerPerDay")}
+          {numberField("maxPerIpPerHour")}
+        </Section>
+        <Section collapsible id="reviews-requests" title={m.sections.requests}>
+          <label className="flex items-center gap-2 text-body">
+            <input
+              type="checkbox"
+              checked={form.requestsEnabled}
+              disabled={!canSave}
+              onChange={(event) => set({ requestsEnabled: event.target.checked })}
+              className="size-4 accent-brand"
+            />
+            {m.fields.requestsEnabled}
+          </label>
+          {numberField("requestDelayDays", m.help.requestDelayDays)}
+          {numberField("requestMaxAgeDays", m.help.requestMaxAgeDays)}
+          {numberField("unsubscribeValidDays", m.help.unsubscribeValidDays)}
+        </Section>
+        <Section collapsible id="reviews-info" title={m.sections.info}>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor={`${base}-infoText`}>{m.fields.infoText}</Label>
+            <Textarea
+              {...fieldProps("infoText")}
+              rows={6}
+              maxLength={1_500}
+              value={form.infoText}
+              onChange={(event) => set({ infoText: event.target.value })}
+            />
+            {note("infoText", m.help.infoText)}
+          </div>
+        </Section>
+        <SaveBar
+          pending={pending}
+          canSave={canSave}
+          dirty={dirty}
+          status={status}
+          problem={problem}
+          labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsaved }}
+        />
+      </UntilActive>
     </form>
   );
 }

@@ -6,6 +6,7 @@ import { Badge, Button, Dialog, Input, Label, PasswordInput } from "@ecom/ui";
 import { authErrorMessage, authPost, authPostData, type AuthResult } from "@/lib/auth-client";
 import { getMessages } from "@/messages";
 import { twoFactorErrorMessage } from "@/components/auth/two-factor-step";
+import { UntilActive } from "@/components/until-active";
 import { BackupCodes, Problem, TwoFactorSetup } from "./two-factor-setup";
 
 const m = getMessages().admin.twoFactor;
@@ -123,13 +124,15 @@ function RegenerateCodes() {
       data-regenerate
       className="flex flex-col gap-3"
     >
-      <h3 className="text-body font-medium">{m.regenerateTitle}</h3>
-      <p className="text-label text-ink-secondary">{m.regenerateIntro}</p>
-      <Problem text={problem} />
-      <PasswordField id="regenerate-password" value={password} onChange={setPassword} />
-      <Button type="submit" variant="outline" disabled={pending} className="self-start">
-        {pending ? m.working : m.regenerate}
-      </Button>
+      <UntilActive>
+        <h3 className="text-body font-medium">{m.regenerateTitle}</h3>
+        <p className="text-label text-ink-secondary">{m.regenerateIntro}</p>
+        <Problem text={problem} />
+        <PasswordField id="regenerate-password" value={password} onChange={setPassword} />
+        <Button type="submit" variant="outline" disabled={pending} className="self-start">
+          {pending ? m.working : m.regenerate}
+        </Button>
+      </UntilActive>
     </form>
   );
 }
@@ -168,25 +171,27 @@ function Disable({ onDone }: { onDone: () => void }) {
       data-disable
       className="flex flex-col gap-3"
     >
-      <h3 className="text-body font-medium">{m.disableTitle}</h3>
-      <p className="text-label text-ink-secondary">{m.disableIntro}</p>
-      <Problem text={problem} />
-      <PasswordField id="disable-password" value={password} onChange={setPassword} />
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="disable-code">{m.disableCode}</Label>
-        <Input
-          id="disable-code"
-          autoComplete="one-time-code"
-          autoCapitalize="none"
-          spellCheck={false}
-          maxLength={32}
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-        />
-      </div>
-      <Button type="submit" variant="destructive" disabled={pending} className="self-start">
-        {pending ? m.working : m.disable}
-      </Button>
+      <UntilActive>
+        <h3 className="text-body font-medium">{m.disableTitle}</h3>
+        <p className="text-label text-ink-secondary">{m.disableIntro}</p>
+        <Problem text={problem} />
+        <PasswordField id="disable-password" value={password} onChange={setPassword} />
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="disable-code">{m.disableCode}</Label>
+          <Input
+            id="disable-code"
+            autoComplete="one-time-code"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={32}
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+          />
+        </div>
+        <Button type="submit" variant="destructive" disabled={pending} className="self-start">
+          {pending ? m.working : m.disable}
+        </Button>
+      </UntilActive>
     </form>
   );
 }

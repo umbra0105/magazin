@@ -30,6 +30,7 @@ import {
 } from "@/app/(admin)/admin/produse/atribute/actions";
 import { PhoneList } from "@/components/admin/phone/phone-kit";
 import { CheckField, Field } from "@/components/admin/products/editor-ui";
+import { UntilActive } from "@/components/until-active";
 import type { ProductActionFailure } from "@/lib/product-action-support";
 import { getMessages } from "@/messages";
 
@@ -347,109 +348,111 @@ function CreateDialog({
   return (
     <Dialog open onClose={onClose} title={f.createTitle} closeLabel={f.close} className="max-w-xl">
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <Field id="attr-name" label={f.name} error={errors["name"]}>
-          {(control) => (
-            <Input
-              {...control}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={100}
-              autoFocus
-            />
-          )}
-        </Field>
-        <Field id="attr-code" label={f.code} help={f.codeHelp} error={errors["code"]}>
-          {(control) => (
-            <Input
-              {...control}
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              maxLength={50}
-              autoComplete="off"
-            />
-          )}
-        </Field>
-        <Field id="attr-type" label={f.type}>
-          {(control) => (
-            <Select
-              {...control}
-              value={type}
-              onChange={(e) => {
-                const next = e.target.value as AttributeType;
-                setType(next);
-                if (next === "text") setFilterable(false);
-              }}
-            >
-              {(Object.keys(m.types) as AttributeType[]).map((t) => (
-                <option key={t} value={t}>
-                  {m.types[t]}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        {type === "number" && (
-          <Field id="attr-unit" label={f.unit} help={f.unitHelp}>
+        <UntilActive>
+          <Field id="attr-name" label={f.name} error={errors["name"]}>
             {(control) => (
               <Input
                 {...control}
-                value={unit}
-                onChange={(e) => setUnit(e.target.value)}
-                maxLength={20}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={100}
+                autoFocus
               />
             )}
           </Field>
-        )}
-        {type === "select" && (
-          <Field id="attr-options" label={f.optionsInitial} help={f.optionsAfterCreate}>
+          <Field id="attr-code" label={f.code} help={f.codeHelp} error={errors["code"]}>
             {(control) => (
-              <Textarea
+              <Input
                 {...control}
-                value={initialOptions}
-                onChange={(e) => setInitialOptions(e.target.value)}
-                rows={4}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                maxLength={50}
+                autoComplete="off"
               />
             )}
           </Field>
-        )}
-        {type !== "text" && (
-          <CheckField
-            id="attr-filterable"
-            label={f.filterable}
-            help={f.filterableHelp}
-            checked={filterable}
-            onChange={setFilterable}
-          />
-        )}
-        <Field id="attr-sort" label={f.sortOrder}>
-          {(control) => (
-            <Input
-              {...control}
-              type="number"
-              min={0}
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value)}
+          <Field id="attr-type" label={f.type}>
+            {(control) => (
+              <Select
+                {...control}
+                value={type}
+                onChange={(e) => {
+                  const next = e.target.value as AttributeType;
+                  setType(next);
+                  if (next === "text") setFilterable(false);
+                }}
+              >
+                {(Object.keys(m.types) as AttributeType[]).map((t) => (
+                  <option key={t} value={t}>
+                    {m.types[t]}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          {type === "number" && (
+            <Field id="attr-unit" label={f.unit} help={f.unitHelp}>
+              {(control) => (
+                <Input
+                  {...control}
+                  value={unit}
+                  onChange={(e) => setUnit(e.target.value)}
+                  maxLength={20}
+                />
+              )}
+            </Field>
+          )}
+          {type === "select" && (
+            <Field id="attr-options" label={f.optionsInitial} help={f.optionsAfterCreate}>
+              {(control) => (
+                <Textarea
+                  {...control}
+                  value={initialOptions}
+                  onChange={(e) => setInitialOptions(e.target.value)}
+                  rows={4}
+                />
+              )}
+            </Field>
+          )}
+          {type !== "text" && (
+            <CheckField
+              id="attr-filterable"
+              label={f.filterable}
+              help={f.filterableHelp}
+              checked={filterable}
+              onChange={setFilterable}
             />
           )}
-        </Field>
+          <Field id="attr-sort" label={f.sortOrder}>
+            {(control) => (
+              <Input
+                {...control}
+                type="number"
+                min={0}
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value)}
+              />
+            )}
+          </Field>
 
-        {problem && (
-          <p
-            role="alert"
-            data-problem
-            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-          >
-            {problem}
-          </p>
-        )}
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            {f.cancel}
-          </Button>
-          <Button type="submit" disabled={pending}>
-            {pending ? f.creating : f.create}
-          </Button>
-        </div>
+          {problem && (
+            <p
+              role="alert"
+              data-problem
+              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+            >
+              {problem}
+            </p>
+          )}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              {f.cancel}
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? f.creating : f.create}
+            </Button>
+          </div>
+        </UntilActive>
       </form>
     </Dialog>
   );
@@ -547,92 +550,94 @@ function EditDialog({
     >
       <div className="flex flex-col gap-6">
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-          <Field id="edit-name" label={f.name} error={errors["name"]}>
-            {(control) => (
-              <Input
-                {...control}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={100}
-              />
-            )}
-          </Field>
-          <Field id="edit-code" label={f.code}>
-            {(control) => <Input {...control} value={attribute.code} readOnly />}
-          </Field>
-          <Field
-            id="edit-type"
-            label={f.type}
-            help={locked ? f.typeLocked(attribute.productCount) : f.typeFree}
-          >
-            {(control) => (
-              <Select
-                {...control}
-                value={type}
-                disabled={locked}
-                onChange={(e) => {
-                  const next = e.target.value as AttributeType;
-                  setType(next);
-                  if (next === "text") setFilterable(false);
-                }}
-              >
-                {(Object.keys(m.types) as AttributeType[]).map((t) => (
-                  <option key={t} value={t}>
-                    {m.types[t]}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          {type === "number" && (
-            <Field id="edit-unit" label={f.unit} help={f.unitHelp}>
+          <UntilActive>
+            <Field id="edit-name" label={f.name} error={errors["name"]}>
               {(control) => (
                 <Input
                   {...control}
-                  value={unit}
-                  onChange={(e) => setUnit(e.target.value)}
-                  maxLength={20}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={100}
                 />
               )}
             </Field>
-          )}
-          {type !== "text" && (
-            <CheckField
-              id="edit-filterable"
-              label={f.filterable}
-              help={f.filterableHelp}
-              checked={filterable}
-              onChange={setFilterable}
-            />
-          )}
-          <Field id="edit-sort" label={f.sortOrder}>
-            {(control) => (
-              <Input
-                {...control}
-                type="number"
-                min={0}
-                value={sortOrder}
-                onChange={(e) => setSortOrder(e.target.value)}
+            <Field id="edit-code" label={f.code}>
+              {(control) => <Input {...control} value={attribute.code} readOnly />}
+            </Field>
+            <Field
+              id="edit-type"
+              label={f.type}
+              help={locked ? f.typeLocked(attribute.productCount) : f.typeFree}
+            >
+              {(control) => (
+                <Select
+                  {...control}
+                  value={type}
+                  disabled={locked}
+                  onChange={(e) => {
+                    const next = e.target.value as AttributeType;
+                    setType(next);
+                    if (next === "text") setFilterable(false);
+                  }}
+                >
+                  {(Object.keys(m.types) as AttributeType[]).map((t) => (
+                    <option key={t} value={t}>
+                      {m.types[t]}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            {type === "number" && (
+              <Field id="edit-unit" label={f.unit} help={f.unitHelp}>
+                {(control) => (
+                  <Input
+                    {...control}
+                    value={unit}
+                    onChange={(e) => setUnit(e.target.value)}
+                    maxLength={20}
+                  />
+                )}
+              </Field>
+            )}
+            {type !== "text" && (
+              <CheckField
+                id="edit-filterable"
+                label={f.filterable}
+                help={f.filterableHelp}
+                checked={filterable}
+                onChange={setFilterable}
               />
             )}
-          </Field>
-          {problem && (
-            <p
-              role="alert"
-              data-problem
-              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-            >
-              {problem}
-            </p>
-          )}
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onClose}>
-              {f.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? f.saving : f.save}
-            </Button>
-          </div>
+            <Field id="edit-sort" label={f.sortOrder}>
+              {(control) => (
+                <Input
+                  {...control}
+                  type="number"
+                  min={0}
+                  value={sortOrder}
+                  onChange={(e) => setSortOrder(e.target.value)}
+                />
+              )}
+            </Field>
+            {problem && (
+              <p
+                role="alert"
+                data-problem
+                className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+              >
+                {problem}
+              </p>
+            )}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="outline" onClick={onClose}>
+                {f.cancel}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {pending ? f.saving : f.save}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
 
         {attribute.type === "select" && (

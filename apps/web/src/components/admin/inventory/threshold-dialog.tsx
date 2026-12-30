@@ -9,6 +9,7 @@ import type { ProductActionFailure } from "@/lib/product-action-support";
 import { validateThreshold } from "@/lib/stock-form";
 import { stepsText } from "@/lib/stock-view";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.inventory;
 
@@ -150,46 +151,48 @@ function ThresholdForm({
             submit();
           }}
         >
-          <p className="text-sm text-muted-foreground">
-            {text.current(target.effectiveText, target.originLabel)}
-          </p>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="threshold-value">{text.label}</Label>
-            <Input
-              id="threshold-value"
-              inputMode="numeric"
-              autoComplete="off"
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-              {...(error && { "aria-invalid": true as const })}
-              aria-describedby={`threshold-help${error ? " threshold-error" : ""}`}
-            />
-            <p id="threshold-help" className="text-xs text-muted-foreground">
-              {text.help(target.globalText)}
+          <UntilActive>
+            <p className="text-sm text-muted-foreground">
+              {text.current(target.effectiveText, target.originLabel)}
             </p>
-            {error && (
-              <p id="threshold-error" className="text-xs text-danger">
-                {error}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="threshold-value">{text.label}</Label>
+              <Input
+                id="threshold-value"
+                inputMode="numeric"
+                autoComplete="off"
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+                {...(error && { "aria-invalid": true as const })}
+                aria-describedby={`threshold-help${error ? " threshold-error" : ""}`}
+              />
+              <p id="threshold-help" className="text-xs text-muted-foreground">
+                {text.help(target.globalText)}
+              </p>
+              {error && (
+                <p id="threshold-error" className="text-xs text-danger">
+                  {error}
+                </p>
+              )}
+            </div>
+            {problem && (
+              <p
+                role="alert"
+                data-problem
+                className="rounded-md border border-danger p-3 text-sm text-danger"
+              >
+                {problem}
               </p>
             )}
-          </div>
-          {problem && (
-            <p
-              role="alert"
-              data-problem
-              className="rounded-md border border-danger p-3 text-sm text-danger"
-            >
-              {problem}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={close}>
-              {text.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? text.saving : text.save}
-            </Button>
-          </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={close}>
+                {text.cancel}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {pending ? text.saving : text.save}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       )}
     </Dialog>

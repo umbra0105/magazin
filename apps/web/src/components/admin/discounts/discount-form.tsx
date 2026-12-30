@@ -19,6 +19,7 @@ import { ConfirmDialog } from "@/components/admin/content/confirm-dialog";
 import { FieldError, errorProps, focusFirstError } from "@/components/admin/content/field-error";
 import { ProductPicker, type ProductPickerResult } from "@/components/admin/product-picker";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import { toDiscountPayload, type DiscountValues } from "@/lib/discount-form";
 import { getMessages } from "@/messages";
 import { DISCOUNT_STATUS_VARIANT } from "./discount-list";
@@ -318,250 +319,252 @@ function Form({
       </header>
 
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-6">
-        <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
-          <Section collapsible id="discount-reward" title={m.form.sections.reward}>
-            <div className="flex flex-col gap-4">
-              {text("name", m.form.name, { max: 120, help: m.form.nameHelp })}
-              {mode === "generate" ? (
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <Label htmlFor="discount-prefix">{m.form.prefix}</Label>
-                    <Input
-                      id="discount-prefix"
-                      value={prefix}
-                      maxLength={20}
-                      autoComplete="off"
-                      onChange={(event) => setPrefix(event.target.value)}
-                      {...errorProps(errors, "prefix", "discount-prefix-help")}
-                    />
-                    <p id="discount-prefix-help" className="text-label text-ink-secondary">
-                      {m.form.prefixHelp}
-                    </p>
-                    <FieldError errors={errors} path="prefix" />
-                  </div>
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <Label htmlFor="discount-count">{m.form.count}</Label>
-                    <Input
-                      id="discount-count"
-                      value={count}
-                      maxLength={5}
-                      inputMode="numeric"
-                      autoComplete="off"
-                      onChange={(event) => setCount(event.target.value)}
-                      {...errorProps(errors, "count", "discount-count-help")}
-                    />
-                    <p id="discount-count-help" className="text-label text-ink-secondary">
-                      {m.form.countHelp(maxBatch)}
-                    </p>
-                    <FieldError errors={errors} path="count" />
-                  </div>
-                </div>
-              ) : (
-                text("code", m.form.code, { max: 40, help: m.form.codeHelp })
-              )}
-              <fieldset className="flex flex-col gap-1">
-                <legend className="text-label text-ink-secondary">{m.form.type}</legend>
-                {TYPES.map((type) => (
-                  <label key={type} className={CHECK}>
-                    <input
-                      type="radio"
-                      name="discount-type"
-                      className="size-4 shrink-0 accent-brand"
-                      checked={values.type === type}
-                      onChange={() => patch({ type })}
-                    />
-                    {m.form.types[type]}
-                  </label>
-                ))}
-              </fieldset>
-              {values.type === "percent" ? (
-                <div className="grid gap-4 md:grid-cols-2">
-                  {text("percent", m.form.percent, {
-                    path: "percentBps",
-                    max: 6,
-                    decimal: true,
-                  })}
-                  {text("maxDiscount", m.form.maxDiscount, {
-                    path: "maxDiscountMinor",
-                    max: 12,
-                    decimal: true,
-                    help: m.form.maxDiscountHelp,
-                  })}
-                </div>
-              ) : null}
-              {values.type === "fixed" ? (
-                <div className="grid gap-4 md:grid-cols-2">
-                  {text("amount", m.form.amount, {
-                    path: "amountMinor",
-                    max: 12,
-                    decimal: true,
-                  })}
-                </div>
-              ) : null}
-              {values.type === "free_shipping" ? (
-                <>
+        <UntilActive>
+          <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
+            <Section collapsible id="discount-reward" title={m.form.sections.reward}>
+              <div className="flex flex-col gap-4">
+                {text("name", m.form.name, { max: 120, help: m.form.nameHelp })}
+                {mode === "generate" ? (
                   <div className="grid gap-4 md:grid-cols-2">
-                    {text("maxShipping", m.form.maxShipping, {
-                      path: "maxShippingMinor",
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <Label htmlFor="discount-prefix">{m.form.prefix}</Label>
+                      <Input
+                        id="discount-prefix"
+                        value={prefix}
+                        maxLength={20}
+                        autoComplete="off"
+                        onChange={(event) => setPrefix(event.target.value)}
+                        {...errorProps(errors, "prefix", "discount-prefix-help")}
+                      />
+                      <p id="discount-prefix-help" className="text-label text-ink-secondary">
+                        {m.form.prefixHelp}
+                      </p>
+                      <FieldError errors={errors} path="prefix" />
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <Label htmlFor="discount-count">{m.form.count}</Label>
+                      <Input
+                        id="discount-count"
+                        value={count}
+                        maxLength={5}
+                        inputMode="numeric"
+                        autoComplete="off"
+                        onChange={(event) => setCount(event.target.value)}
+                        {...errorProps(errors, "count", "discount-count-help")}
+                      />
+                      <p id="discount-count-help" className="text-label text-ink-secondary">
+                        {m.form.countHelp(maxBatch)}
+                      </p>
+                      <FieldError errors={errors} path="count" />
+                    </div>
+                  </div>
+                ) : (
+                  text("code", m.form.code, { max: 40, help: m.form.codeHelp })
+                )}
+                <fieldset className="flex flex-col gap-1">
+                  <legend className="text-label text-ink-secondary">{m.form.type}</legend>
+                  {TYPES.map((type) => (
+                    <label key={type} className={CHECK}>
+                      <input
+                        type="radio"
+                        name="discount-type"
+                        className="size-4 shrink-0 accent-brand"
+                        checked={values.type === type}
+                        onChange={() => patch({ type })}
+                      />
+                      {m.form.types[type]}
+                    </label>
+                  ))}
+                </fieldset>
+                {values.type === "percent" ? (
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {text("percent", m.form.percent, {
+                      path: "percentBps",
+                      max: 6,
+                      decimal: true,
+                    })}
+                    {text("maxDiscount", m.form.maxDiscount, {
+                      path: "maxDiscountMinor",
                       max: 12,
                       decimal: true,
-                      help: m.form.maxShippingHelp,
+                      help: m.form.maxDiscountHelp,
                     })}
                   </div>
-                  <fieldset className="flex flex-col gap-1">
-                    <legend className="text-label text-ink-secondary">
-                      {m.form.shippingClasses}
-                    </legend>
-                    {CLASSES.map((one) => box("freeShippingClasses", one, m.form.classes[one]))}
-                    <p className="text-label text-ink-secondary">{m.form.shippingClassesHelp}</p>
-                  </fieldset>
-                </>
-              ) : null}
-            </div>
-          </Section>
-
-          <Section collapsible id="discount-conditions" title={m.form.sections.conditions}>
-            <div className="flex flex-col gap-4">
-              <div className="grid gap-4 md:grid-cols-2">
-                {text("minSubtotal", m.form.minSubtotal, {
-                  path: "minSubtotalMinor",
-                  max: 12,
-                  decimal: true,
-                  help: m.form.minSubtotalHelp,
-                })}
-              </div>
-              <div className="flex flex-col">
-                {flag("firstOrderOnly", m.form.firstOrderOnly)}
-                {flag("notForDiscountedGroups", m.form.notForDiscountedGroups)}
-              </div>
-              {options.groups.length > 0 ? (
-                <fieldset className="flex flex-col">
-                  <legend className="text-label text-ink-secondary">{m.form.groups}</legend>
-                  {options.groups.map((group) => box("customerGroupIds", group.id, group.name))}
-                  <p className="text-label text-ink-secondary">{m.form.groupsHelp}</p>
-                </fieldset>
-              ) : null}
-              {options.categories.length > 0 ? (
-                <fieldset className="flex flex-col">
-                  <legend className="text-label text-ink-secondary">{m.form.categories}</legend>
-                  <div
-                    className="max-h-64 overflow-y-auto rounded-lg bg-surface-subtle p-3"
-                    tabIndex={0}
-                    role="group"
-                    aria-label={m.form.categories}
-                  >
-                    {options.categories.map((category) =>
-                      box("excludedCategoryIds", category.id, category.name, category.depth),
-                    )}
+                ) : null}
+                {values.type === "fixed" ? (
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {text("amount", m.form.amount, {
+                      path: "amountMinor",
+                      max: 12,
+                      decimal: true,
+                    })}
                   </div>
-                  <p className="text-label text-ink-secondary">{m.form.categoriesHelp}</p>
-                </fieldset>
-              ) : null}
-              <ProductPicker
-                id="discount-products"
-                label={m.form.products}
-                hint={m.form.productsHint}
-                selected={values.excludedProductIds}
-                max={500}
-                canWrite={canWrite}
-                onChange={(excludedProductIds) => patch({ excludedProductIds })}
-                search={(query) => toPicker(searchDiscountProducts(query))}
-                describe={(ids) => toPicker(describeDiscountProducts(ids))}
-              />
-            </div>
-          </Section>
-
-          <Section collapsible id="discount-limits" title={m.form.sections.limits}>
-            <div className="flex flex-col gap-4">
-              <div className="grid gap-4 md:grid-cols-2">
-                {text("startsAt", m.form.startsAt, {
-                  max: 40,
-                  placeholder: m.form.datePlaceholder,
-                  help: m.form.startsHelp(timeZone),
-                })}
-                {text("endsAt", m.form.endsAt, {
-                  max: 40,
-                  placeholder: m.form.datePlaceholder,
-                  help: m.form.endsHelp,
-                })}
-                {text("usageLimit", m.form.usageLimit, {
-                  max: 7,
-                  decimal: true,
-                  help: mode === "generate" ? m.form.usageLimitBatchHelp : m.form.usageLimitHelp,
-                })}
-                {text("usageLimitPerCustomer", m.form.usageLimitPerCustomer, {
-                  max: 7,
-                  decimal: true,
-                  help: m.form.usageLimitPerCustomerHelp,
-                })}
+                ) : null}
+                {values.type === "free_shipping" ? (
+                  <>
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {text("maxShipping", m.form.maxShipping, {
+                        path: "maxShippingMinor",
+                        max: 12,
+                        decimal: true,
+                        help: m.form.maxShippingHelp,
+                      })}
+                    </div>
+                    <fieldset className="flex flex-col gap-1">
+                      <legend className="text-label text-ink-secondary">
+                        {m.form.shippingClasses}
+                      </legend>
+                      {CLASSES.map((one) => box("freeShippingClasses", one, m.form.classes[one]))}
+                      <p className="text-label text-ink-secondary">{m.form.shippingClassesHelp}</p>
+                    </fieldset>
+                  </>
+                ) : null}
               </div>
-              {mode === "edit" ? null : (
-                <label className={CHECK}>
-                  <input
-                    type="checkbox"
-                    className="size-4 accent-brand"
-                    checked={isActive}
-                    onChange={(event) => setIsActive(event.target.checked)}
-                  />
-                  {m.form.active}
-                </label>
-              )}
-            </div>
-          </Section>
-        </fieldset>
+            </Section>
 
-        {batch ? (
-          <div
-            role="status"
-            data-batch-done
-            className="flex flex-col items-start gap-2 rounded-lg bg-tone-success-bg p-3 text-body text-tone-success-fg"
-          >
-            <p>{m.form.generated(batch.count)}</p>
-            <a
-              href={`/api/admin/discounts/export?lot=${encodeURIComponent(batch.batchId)}`}
-              className={buttonVariants({ variant: "outline" })}
+            <Section collapsible id="discount-conditions" title={m.form.sections.conditions}>
+              <div className="flex flex-col gap-4">
+                <div className="grid gap-4 md:grid-cols-2">
+                  {text("minSubtotal", m.form.minSubtotal, {
+                    path: "minSubtotalMinor",
+                    max: 12,
+                    decimal: true,
+                    help: m.form.minSubtotalHelp,
+                  })}
+                </div>
+                <div className="flex flex-col">
+                  {flag("firstOrderOnly", m.form.firstOrderOnly)}
+                  {flag("notForDiscountedGroups", m.form.notForDiscountedGroups)}
+                </div>
+                {options.groups.length > 0 ? (
+                  <fieldset className="flex flex-col">
+                    <legend className="text-label text-ink-secondary">{m.form.groups}</legend>
+                    {options.groups.map((group) => box("customerGroupIds", group.id, group.name))}
+                    <p className="text-label text-ink-secondary">{m.form.groupsHelp}</p>
+                  </fieldset>
+                ) : null}
+                {options.categories.length > 0 ? (
+                  <fieldset className="flex flex-col">
+                    <legend className="text-label text-ink-secondary">{m.form.categories}</legend>
+                    <div
+                      className="max-h-64 overflow-y-auto rounded-lg bg-surface-subtle p-3"
+                      tabIndex={0}
+                      role="group"
+                      aria-label={m.form.categories}
+                    >
+                      {options.categories.map((category) =>
+                        box("excludedCategoryIds", category.id, category.name, category.depth),
+                      )}
+                    </div>
+                    <p className="text-label text-ink-secondary">{m.form.categoriesHelp}</p>
+                  </fieldset>
+                ) : null}
+                <ProductPicker
+                  id="discount-products"
+                  label={m.form.products}
+                  hint={m.form.productsHint}
+                  selected={values.excludedProductIds}
+                  max={500}
+                  canWrite={canWrite}
+                  onChange={(excludedProductIds) => patch({ excludedProductIds })}
+                  search={(query) => toPicker(searchDiscountProducts(query))}
+                  describe={(ids) => toPicker(describeDiscountProducts(ids))}
+                />
+              </div>
+            </Section>
+
+            <Section collapsible id="discount-limits" title={m.form.sections.limits}>
+              <div className="flex flex-col gap-4">
+                <div className="grid gap-4 md:grid-cols-2">
+                  {text("startsAt", m.form.startsAt, {
+                    max: 40,
+                    placeholder: m.form.datePlaceholder,
+                    help: m.form.startsHelp(timeZone),
+                  })}
+                  {text("endsAt", m.form.endsAt, {
+                    max: 40,
+                    placeholder: m.form.datePlaceholder,
+                    help: m.form.endsHelp,
+                  })}
+                  {text("usageLimit", m.form.usageLimit, {
+                    max: 7,
+                    decimal: true,
+                    help: mode === "generate" ? m.form.usageLimitBatchHelp : m.form.usageLimitHelp,
+                  })}
+                  {text("usageLimitPerCustomer", m.form.usageLimitPerCustomer, {
+                    max: 7,
+                    decimal: true,
+                    help: m.form.usageLimitPerCustomerHelp,
+                  })}
+                </div>
+                {mode === "edit" ? null : (
+                  <label className={CHECK}>
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-brand"
+                      checked={isActive}
+                      onChange={(event) => setIsActive(event.target.checked)}
+                    />
+                    {m.form.active}
+                  </label>
+                )}
+              </div>
+            </Section>
+          </fieldset>
+
+          {batch ? (
+            <div
+              role="status"
+              data-batch-done
+              className="flex flex-col items-start gap-2 rounded-lg bg-tone-success-bg p-3 text-body text-tone-success-fg"
             >
-              {m.form.download}
-            </a>
-          </div>
-        ) : null}
-
-        {mode === "edit" ? (
-          <SaveBar
-            pending={pending}
-            canSave={canWrite}
-            dirty={dirty}
-            status={status}
-            problem={problem}
-            labels={{ save: m.form.save, saving: m.form.saving, unsavedMark: m.form.unsavedMark }}
-          />
-        ) : (
-          <>
-            {problem ? (
-              <p
-                role="alert"
-                data-problem
-                className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+              <p>{m.form.generated(batch.count)}</p>
+              <a
+                href={`/api/admin/discounts/export?lot=${encodeURIComponent(batch.batchId)}`}
+                className={buttonVariants({ variant: "outline" })}
               >
-                {problem}
-              </p>
-            ) : null}
-            <div className="flex flex-wrap justify-end gap-2">
-              <Link href={LIST} className={buttonVariants({ variant: "outline" })}>
-                {m.form.cancel}
-              </Link>
-              <Button type="submit" disabled={pending || !canWrite}>
-                {mode === "generate"
-                  ? pending
-                    ? m.form.generating
-                    : m.form.generateButton
-                  : pending
-                    ? m.form.creating
-                    : m.form.createButton}
-              </Button>
+                {m.form.download}
+              </a>
             </div>
-          </>
-        )}
+          ) : null}
+
+          {mode === "edit" ? (
+            <SaveBar
+              pending={pending}
+              canSave={canWrite}
+              dirty={dirty}
+              status={status}
+              problem={problem}
+              labels={{ save: m.form.save, saving: m.form.saving, unsavedMark: m.form.unsavedMark }}
+            />
+          ) : (
+            <>
+              {problem ? (
+                <p
+                  role="alert"
+                  data-problem
+                  className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+                >
+                  {problem}
+                </p>
+              ) : null}
+              <div className="flex flex-wrap justify-end gap-2">
+                <Link href={LIST} className={buttonVariants({ variant: "outline" })}>
+                  {m.form.cancel}
+                </Link>
+                <Button type="submit" disabled={pending || !canWrite}>
+                  {mode === "generate"
+                    ? pending
+                      ? m.form.generating
+                      : m.form.generateButton
+                    : pending
+                      ? m.form.creating
+                      : m.form.createButton}
+                </Button>
+              </div>
+            </>
+          )}
+        </UntilActive>
       </form>
 
       <ConfirmDialog

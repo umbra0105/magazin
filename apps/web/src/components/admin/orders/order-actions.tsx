@@ -15,6 +15,7 @@ import {
 } from "@/app/(admin)/admin/comenzi/actions";
 import { formatMoney, formatMoneyInput, parseMoneyInput } from "@/lib/money-input";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const t = getMessages().admin.orders;
 
@@ -343,58 +344,60 @@ export function CancelDialog({
       className="max-w-lg"
     >
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-        {moneyHeld && (
-          <p
-            role="note"
-            className="rounded-lg bg-tone-warning-bg p-3 text-body text-tone-warning-fg"
-          >
-            {voucher?.only ? t.cancel.voucherOnlyWarning : t.cancel.paidWarning}
-            {voucher && !voucher.only ? ` ${t.cancel.voucherNote}` : ""}
-          </p>
-        )}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-reason`}>{t.cancel.reason}</Label>
-          <Textarea
-            id={`${id}-reason`}
-            rows={3}
-            maxLength={300}
-            value={reason}
-            aria-invalid={errors.reason ? true : undefined}
-            aria-describedby={`${id}-reason-help`}
-            onChange={(event) => setReason(event.target.value)}
-          />
-          <span
-            id={`${id}-reason-help`}
-            className={
-              errors.reason ? "text-label text-tone-problem-fg" : "text-label text-ink-secondary"
-            }
-          >
-            {errors.reason ?? t.cancel.reasonHelp}
-          </span>
-        </div>
-        {moneyHeld && (
-          <div className="flex flex-col gap-1">
-            <label className="flex items-start gap-2 text-body">
-              <input
-                id={`${id}-ack`}
-                type="checkbox"
-                className="mt-1 size-4 accent-brand"
-                checked={ack}
-                aria-invalid={errors.ack ? true : undefined}
-                onChange={(event) => setAck(event.target.checked)}
-              />
-              <span>{t.cancel.acknowledge}</span>
-            </label>
-            <FieldError id={`${id}-ack-error`}>{errors.ack}</FieldError>
+        <UntilActive>
+          {moneyHeld && (
+            <p
+              role="note"
+              className="rounded-lg bg-tone-warning-bg p-3 text-body text-tone-warning-fg"
+            >
+              {voucher?.only ? t.cancel.voucherOnlyWarning : t.cancel.paidWarning}
+              {voucher && !voucher.only ? ` ${t.cancel.voucherNote}` : ""}
+            </p>
+          )}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${id}-reason`}>{t.cancel.reason}</Label>
+            <Textarea
+              id={`${id}-reason`}
+              rows={3}
+              maxLength={300}
+              value={reason}
+              aria-invalid={errors.reason ? true : undefined}
+              aria-describedby={`${id}-reason-help`}
+              onChange={(event) => setReason(event.target.value)}
+            />
+            <span
+              id={`${id}-reason-help`}
+              className={
+                errors.reason ? "text-label text-tone-problem-fg" : "text-label text-ink-secondary"
+              }
+            >
+              {errors.reason ?? t.cancel.reasonHelp}
+            </span>
           </div>
-        )}
-        <Alert>{problem}</Alert>
-        <DialogFooter
-          onClose={onClose}
-          submitLabel={t.cancel.submit}
-          pending={pending}
-          destructive
-        />
+          {moneyHeld && (
+            <div className="flex flex-col gap-1">
+              <label className="flex items-start gap-2 text-body">
+                <input
+                  id={`${id}-ack`}
+                  type="checkbox"
+                  className="mt-1 size-4 accent-brand"
+                  checked={ack}
+                  aria-invalid={errors.ack ? true : undefined}
+                  onChange={(event) => setAck(event.target.checked)}
+                />
+                <span>{t.cancel.acknowledge}</span>
+              </label>
+              <FieldError id={`${id}-ack-error`}>{errors.ack}</FieldError>
+            </div>
+          )}
+          <Alert>{problem}</Alert>
+          <DialogFooter
+            onClose={onClose}
+            submitLabel={t.cancel.submit}
+            pending={pending}
+            destructive
+          />
+        </UntilActive>
       </form>
     </Dialog>
   );
@@ -487,64 +490,68 @@ function RefundDialog({
         className="max-w-lg"
       >
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-          <p className="text-body">{t.refund.remaining(money(remainingMinor))}</p>
-          {limit && (
-            <p role="note" className="rounded-lg bg-surface-subtle p-3 text-body">
-              {limit.remainingMinor > 0
-                ? t.refund.limit(money(limit.limitMinor), money(limit.remainingMinor))
-                : t.refund.limitNone}
-            </p>
-          )}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-amount`}>{t.refund.amount}</Label>
-            <Input
-              id={`${id}-amount`}
-              inputMode="decimal"
-              autoComplete="off"
-              value={amount}
-              aria-invalid={errors.amount ? true : undefined}
-              aria-describedby={errors.amount ? `${id}-amount-error` : undefined}
-              onChange={(event) => setAmount(event.target.value)}
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="self-start"
+          <UntilActive>
+            <p className="text-body">{t.refund.remaining(money(remainingMinor))}</p>
+            {limit && (
+              <p role="note" className="rounded-lg bg-surface-subtle p-3 text-body">
+                {limit.remainingMinor > 0
+                  ? t.refund.limit(money(limit.limitMinor), money(limit.remainingMinor))
+                  : t.refund.limitNone}
+              </p>
+            )}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${id}-amount`}>{t.refund.amount}</Label>
+              <Input
+                id={`${id}-amount`}
+                inputMode="decimal"
+                autoComplete="off"
+                value={amount}
+                aria-invalid={errors.amount ? true : undefined}
+                aria-describedby={errors.amount ? `${id}-amount-error` : undefined}
+                onChange={(event) => setAmount(event.target.value)}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="self-start"
+                disabled={ceiling <= 0}
+                onClick={() => setAmount(formatMoneyInput(ceiling))}
+              >
+                {t.refund.all} ({money(ceiling)})
+              </Button>
+              <FieldError id={`${id}-amount-error`}>{errors.amount}</FieldError>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${id}-reason`}>{t.refund.reason}</Label>
+              <Textarea
+                id={`${id}-reason`}
+                rows={3}
+                maxLength={500}
+                value={reason}
+                aria-invalid={errors.reason ? true : undefined}
+                aria-describedby={`${id}-reason-help`}
+                onChange={(event) => setReason(event.target.value)}
+              />
+              <span
+                id={`${id}-reason-help`}
+                className={
+                  errors.reason
+                    ? "text-label text-tone-problem-fg"
+                    : "text-label text-ink-secondary"
+                }
+              >
+                {errors.reason ?? t.refund.reasonHelp}
+              </span>
+            </div>
+            <Alert>{problem}</Alert>
+            <DialogFooter
+              onClose={onClose}
+              submitLabel={t.refund.submit}
+              pending={pending}
               disabled={ceiling <= 0}
-              onClick={() => setAmount(formatMoneyInput(ceiling))}
-            >
-              {t.refund.all} ({money(ceiling)})
-            </Button>
-            <FieldError id={`${id}-amount-error`}>{errors.amount}</FieldError>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-reason`}>{t.refund.reason}</Label>
-            <Textarea
-              id={`${id}-reason`}
-              rows={3}
-              maxLength={500}
-              value={reason}
-              aria-invalid={errors.reason ? true : undefined}
-              aria-describedby={`${id}-reason-help`}
-              onChange={(event) => setReason(event.target.value)}
             />
-            <span
-              id={`${id}-reason-help`}
-              className={
-                errors.reason ? "text-label text-tone-problem-fg" : "text-label text-ink-secondary"
-              }
-            >
-              {errors.reason ?? t.refund.reasonHelp}
-            </span>
-          </div>
-          <Alert>{problem}</Alert>
-          <DialogFooter
-            onClose={onClose}
-            submitLabel={t.refund.submit}
-            pending={pending}
-            disabled={ceiling <= 0}
-          />
+          </UntilActive>
         </form>
       </Dialog>
       <Dialog
@@ -639,64 +646,68 @@ export function MarkPaidDialog({
       className="max-w-lg"
     >
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-        <p className="text-body">{t.markPaid.expected(money(totalMinor))}</p>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-amount`}>{t.markPaid.amount}</Label>
-          <Input
-            id={`${id}-amount`}
-            inputMode="decimal"
-            autoComplete="off"
-            value={amount}
-            aria-invalid={errors.amount ? true : undefined}
-            onChange={(event) => setAmount(event.target.value)}
-          />
-          <FieldError id={`${id}-amount-error`}>{errors.amount}</FieldError>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-reference`}>{t.markPaid.reference}</Label>
-          <Input
-            id={`${id}-reference`}
-            autoComplete="off"
-            maxLength={100}
-            value={reference}
-            aria-invalid={errors.reference ? true : undefined}
-            aria-describedby={`${id}-reference-help`}
-            onChange={(event) => setReference(event.target.value)}
-          />
-          <span
-            id={`${id}-reference-help`}
-            className={
-              errors.reference ? "text-label text-tone-problem-fg" : "text-label text-ink-secondary"
-            }
-          >
-            {errors.reference ?? t.markPaid.referenceHelp}
-          </span>
-        </div>
-        {differs && parsed !== null && (
-          <div
-            role="note"
-            className="flex flex-col gap-2 rounded-lg bg-tone-warning-bg p-3 text-tone-warning-fg"
-          >
-            <p className="text-heading">{t.markPaid.differenceTitle}</p>
-            <p className="text-body">
-              {t.markPaid.differenceBody(money(totalMinor), money(parsed))}
-            </p>
-            <label className="flex items-start gap-2 text-body">
-              <input
-                id={`${id}-accept`}
-                type="checkbox"
-                className="mt-1 size-4 accent-brand"
-                checked={accept}
-                aria-invalid={errors.accept ? true : undefined}
-                onChange={(event) => setAccept(event.target.checked)}
-              />
-              <span>{t.markPaid.acceptDifference}</span>
-            </label>
-            <FieldError id={`${id}-accept-error`}>{errors.accept}</FieldError>
+        <UntilActive>
+          <p className="text-body">{t.markPaid.expected(money(totalMinor))}</p>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${id}-amount`}>{t.markPaid.amount}</Label>
+            <Input
+              id={`${id}-amount`}
+              inputMode="decimal"
+              autoComplete="off"
+              value={amount}
+              aria-invalid={errors.amount ? true : undefined}
+              onChange={(event) => setAmount(event.target.value)}
+            />
+            <FieldError id={`${id}-amount-error`}>{errors.amount}</FieldError>
           </div>
-        )}
-        <Alert>{problem}</Alert>
-        <DialogFooter onClose={onClose} submitLabel={t.markPaid.submit} pending={pending} />
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${id}-reference`}>{t.markPaid.reference}</Label>
+            <Input
+              id={`${id}-reference`}
+              autoComplete="off"
+              maxLength={100}
+              value={reference}
+              aria-invalid={errors.reference ? true : undefined}
+              aria-describedby={`${id}-reference-help`}
+              onChange={(event) => setReference(event.target.value)}
+            />
+            <span
+              id={`${id}-reference-help`}
+              className={
+                errors.reference
+                  ? "text-label text-tone-problem-fg"
+                  : "text-label text-ink-secondary"
+              }
+            >
+              {errors.reference ?? t.markPaid.referenceHelp}
+            </span>
+          </div>
+          {differs && parsed !== null && (
+            <div
+              role="note"
+              className="flex flex-col gap-2 rounded-lg bg-tone-warning-bg p-3 text-tone-warning-fg"
+            >
+              <p className="text-heading">{t.markPaid.differenceTitle}</p>
+              <p className="text-body">
+                {t.markPaid.differenceBody(money(totalMinor), money(parsed))}
+              </p>
+              <label className="flex items-start gap-2 text-body">
+                <input
+                  id={`${id}-accept`}
+                  type="checkbox"
+                  className="mt-1 size-4 accent-brand"
+                  checked={accept}
+                  aria-invalid={errors.accept ? true : undefined}
+                  onChange={(event) => setAccept(event.target.checked)}
+                />
+                <span>{t.markPaid.acceptDifference}</span>
+              </label>
+              <FieldError id={`${id}-accept-error`}>{errors.accept}</FieldError>
+            </div>
+          )}
+          <Alert>{problem}</Alert>
+          <DialogFooter onClose={onClose} submitLabel={t.markPaid.submit} pending={pending} />
+        </UntilActive>
       </form>
     </Dialog>
   );
@@ -813,51 +824,53 @@ function EditDialog({
       className="max-w-xl"
     >
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-        <fieldset className="flex flex-col gap-3 rounded-lg bg-surface-subtle p-3">
-          <legend className="px-1 text-heading">{t.edit.contact}</legend>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-email`}>{t.edit.email}</Label>
-            <Input
-              id={`${id}-email`}
-              autoComplete="off"
-              value={email}
-              aria-invalid={errors["email"] ? true : undefined}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-            <FieldError id={`${id}-email-error`}>{errors["email"]}</FieldError>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-phone`}>{t.edit.phone}</Label>
-            <Input
-              id={`${id}-phone`}
-              autoComplete="off"
-              inputMode="tel"
-              value={phone}
-              aria-invalid={errors["phone"] ? true : undefined}
-              onChange={(event) => setPhone(event.target.value)}
-            />
-            <FieldError id={`${id}-phone-error`}>{errors["phone"]}</FieldError>
-          </div>
-        </fieldset>
-        <AddressInputs
-          prefix={`${id}-shipping`}
-          title={t.edit.address}
-          value={shipping}
-          onChange={setShipping}
-          errors={scoped("shipping")}
-        />
-        {billing && (
+        <UntilActive>
+          <fieldset className="flex flex-col gap-3 rounded-lg bg-surface-subtle p-3">
+            <legend className="px-1 text-heading">{t.edit.contact}</legend>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${id}-email`}>{t.edit.email}</Label>
+              <Input
+                id={`${id}-email`}
+                autoComplete="off"
+                value={email}
+                aria-invalid={errors["email"] ? true : undefined}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+              <FieldError id={`${id}-email-error`}>{errors["email"]}</FieldError>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${id}-phone`}>{t.edit.phone}</Label>
+              <Input
+                id={`${id}-phone`}
+                autoComplete="off"
+                inputMode="tel"
+                value={phone}
+                aria-invalid={errors["phone"] ? true : undefined}
+                onChange={(event) => setPhone(event.target.value)}
+              />
+              <FieldError id={`${id}-phone-error`}>{errors["phone"]}</FieldError>
+            </div>
+          </fieldset>
           <AddressInputs
-            prefix={`${id}-billing`}
-            title={t.edit.billing}
-            value={billing}
-            onChange={setBilling}
-            errors={scoped("billing")}
+            prefix={`${id}-shipping`}
+            title={t.edit.address}
+            value={shipping}
+            onChange={setShipping}
+            errors={scoped("shipping")}
           />
-        )}
-        <p className="text-label text-ink-secondary">{t.edit.zoneLocked}</p>
-        <Alert>{problem}</Alert>
-        <DialogFooter onClose={onClose} submitLabel={t.edit.submit} pending={pending} />
+          {billing && (
+            <AddressInputs
+              prefix={`${id}-billing`}
+              title={t.edit.billing}
+              value={billing}
+              onChange={setBilling}
+              errors={scoped("billing")}
+            />
+          )}
+          <p className="text-label text-ink-secondary">{t.edit.zoneLocked}</p>
+          <Alert>{problem}</Alert>
+          <DialogFooter onClose={onClose} submitLabel={t.edit.submit} pending={pending} />
+        </UntilActive>
       </form>
     </Dialog>
   );
@@ -906,28 +919,30 @@ export function SupplierDialog({
       className="max-w-lg"
     >
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-name`}>{t.supplier.name}</Label>
-          <Input
-            id={`${id}-name`}
-            autoComplete="off"
-            maxLength={200}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-note`}>{t.supplier.note}</Label>
-          <Textarea
-            id={`${id}-note`}
-            rows={3}
-            maxLength={1000}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-          />
-        </div>
-        <Alert>{problem}</Alert>
-        <DialogFooter onClose={onClose} submitLabel={t.supplier.submit} pending={pending} />
+        <UntilActive>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${id}-name`}>{t.supplier.name}</Label>
+            <Input
+              id={`${id}-name`}
+              autoComplete="off"
+              maxLength={200}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${id}-note`}>{t.supplier.note}</Label>
+            <Textarea
+              id={`${id}-note`}
+              rows={3}
+              maxLength={1000}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </div>
+          <Alert>{problem}</Alert>
+          <DialogFooter onClose={onClose} submitLabel={t.supplier.submit} pending={pending} />
+        </UntilActive>
       </form>
     </Dialog>
   );

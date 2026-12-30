@@ -36,6 +36,7 @@ import {
 import { getMessages } from "@/messages";
 import { ImageProgress, RetryImagesButton } from "./product-import-images";
 import { ImportImageReport, WooOptionsPanel, WooReportExtras } from "./product-import-woo";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.productImport;
 
@@ -379,47 +380,49 @@ export function ProductImportWizard({
               void upload();
             }}
           >
-            <fieldset className="flex flex-col gap-2" data-import-profile>
-              <legend className="mb-1 text-body font-medium">{m.profile.legend}</legend>
-              {(
-                [
-                  ["generic", m.profile.generic, m.profile.genericHelp],
-                  ["woocommerce", m.profile.woocommerce, m.profile.woocommerceHelp],
-                ] as const
-              ).map(([value, label, help]) => (
-                <label key={value} className="flex items-start gap-2 text-body">
-                  <input
-                    type="radio"
-                    name="import-profile"
-                    value={value}
-                    className="mt-1 size-4 shrink-0 accent-brand"
-                    checked={profile === value}
-                    onChange={() => setProfile(value)}
-                  />
-                  <span className="flex flex-col">
-                    <span className="font-medium">{label}</span>
-                    <span className="text-label font-normal text-ink-secondary">{help}</span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="import-file">{m.upload.file}</Label>
-              <FileInput
-                id="import-file"
-                ref={fileInput}
-                accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                aria-describedby="import-file-help"
-              />
-              <p id="import-file-help" className="text-label font-normal text-ink-secondary">
-                {m.upload.help(maxUploadMb)}
-              </p>
-            </div>
-            <div>
-              <Button type="submit" disabled={uploading}>
-                {uploading ? m.upload.uploading : m.upload.submit}
-              </Button>
-            </div>
+            <UntilActive>
+              <fieldset className="flex flex-col gap-2" data-import-profile>
+                <legend className="mb-1 text-body font-medium">{m.profile.legend}</legend>
+                {(
+                  [
+                    ["generic", m.profile.generic, m.profile.genericHelp],
+                    ["woocommerce", m.profile.woocommerce, m.profile.woocommerceHelp],
+                  ] as const
+                ).map(([value, label, help]) => (
+                  <label key={value} className="flex items-start gap-2 text-body">
+                    <input
+                      type="radio"
+                      name="import-profile"
+                      value={value}
+                      className="mt-1 size-4 shrink-0 accent-brand"
+                      checked={profile === value}
+                      onChange={() => setProfile(value)}
+                    />
+                    <span className="flex flex-col">
+                      <span className="font-medium">{label}</span>
+                      <span className="text-label font-normal text-ink-secondary">{help}</span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="import-file">{m.upload.file}</Label>
+                <FileInput
+                  id="import-file"
+                  ref={fileInput}
+                  accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                  aria-describedby="import-file-help"
+                />
+                <p id="import-file-help" className="text-label font-normal text-ink-secondary">
+                  {m.upload.help(maxUploadMb)}
+                </p>
+              </div>
+              <div>
+                <Button type="submit" disabled={uploading}>
+                  {uploading ? m.upload.uploading : m.upload.submit}
+                </Button>
+              </div>
+            </UntilActive>
           </form>
         </section>
       )}

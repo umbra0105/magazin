@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Input, Label, SaveBar, Section, Textarea } from "@ecom/ui";
 import { saveCartSettings } from "@/app/(admin)/admin/setari/cos/actions";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import { parseMoneyInput } from "@/lib/money-input";
 import { getMessages } from "@/messages";
 
@@ -203,225 +204,229 @@ function Form({
   const savedThreshold = saved.threshold.trim();
   return (
     <form noValidate onSubmit={onSubmit} className="flex max-w-3xl flex-col gap-8">
-      <Section collapsible id="free-shipping" title={m.sections.freeShipping}>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${base}-threshold`}>
-            {m.threshold} ({currency})
-          </Label>
-          <Input
-            {...field("threshold")}
-            ref={thresholdRef}
-            inputMode="decimal"
-            autoComplete="off"
-            value={form.threshold}
-            disabled={!canSave}
-            onChange={(event) => set({ threshold: event.target.value })}
-            className="max-w-48"
-          />
-          <p id={`${base}-threshold-help`} className="text-label text-ink-secondary">
-            {vatPayer ? m.thresholdHelp : m.thresholdHelpExempt}
-          </p>
-          {errorFor("threshold")}
-        </div>
-        <p role="status" data-threshold-state className="text-body text-ink-secondary">
-          {savedThreshold === "" ? m.thresholdOff : m.thresholdOn(`${savedThreshold} ${currency}`)}
-        </p>
-        <fieldset className="flex flex-col gap-2" data-free-shipping-classes>
-          <legend className="text-label font-medium">{m.classesTitle}</legend>
-          {CLASS_KEYS.map((key) => (
-            <label key={key} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={form.classes.includes(key)}
-                disabled={!canSave}
-                onChange={(event) =>
-                  set({
-                    classes: event.target.checked
-                      ? [...form.classes, key]
-                      : form.classes.filter((candidate) => candidate !== key),
-                  })
-                }
-                className="size-4"
-              />
-              <span>{m.classes[key]}</span>
-            </label>
-          ))}
-          <p className="text-label text-ink-secondary">{m.classesHelp}</p>
-        </fieldset>
-        {extra}
-        <p className="text-label text-ink-secondary">{m.delayNote}</p>
-      </Section>
-
-      <Section collapsible id="shipping" title={m.sections.shipping}>
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={form.pickupEnabled}
-            disabled={!canSave}
-            onChange={(event) => set({ pickupEnabled: event.target.checked })}
-            className="size-4"
-          />
-          <span>{m.pickup}</span>
-        </label>
-        <p className="text-label text-ink-secondary">{m.pickupHelp}</p>
-        {pickupAddress ? (
-          <p className="text-label text-ink-secondary" data-pickup-address>
-            {m.pickupAddressIs(pickupAddress)}
-          </p>
-        ) : (
-          <p
-            role="note"
-            className="rounded-lg bg-tone-warning-bg p-3 text-body text-tone-warning-fg"
-            data-pickup-needs-address
-          >
-            {m.pickupNeedsAddress}
-          </p>
-        )}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${base}-groundNotice`}>{m.groundNotice}</Label>
-          <Textarea
-            {...field("groundNotice")}
-            rows={3}
-            maxLength={500}
-            value={form.groundNotice}
-            disabled={!canSave}
-            onChange={(event) => set({ groundNotice: event.target.value })}
-          />
-          <p id={`${base}-groundNotice-help`} className="text-label text-ink-secondary">
-            {m.groundNoticeHelp}
-          </p>
-          {errorFor("groundNotice")}
-        </div>
-        <div className="flex max-w-sm flex-col gap-1.5">
-          <Label htmlFor={`${base}-lateAfterWorkdays`}>{m.lateAfterWorkdays}</Label>
-          <Input
-            {...field("lateAfterWorkdays")}
-            inputMode="numeric"
-            autoComplete="off"
-            value={form.lateAfterWorkdays}
-            disabled={!canSave}
-            onChange={(event) => set({ lateAfterWorkdays: event.target.value })}
-            className="max-w-32"
-          />
-          <p id={`${base}-lateAfterWorkdays-help`} className="text-label text-ink-secondary">
-            {m.lateAfterWorkdaysHelp}
-          </p>
-          {errorFor("lateAfterWorkdays")}
-        </div>
-      </Section>
-
-      <Section collapsible id="payment" title={m.sections.payment}>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <UntilActive>
+        <Section collapsible id="free-shipping" title={m.sections.freeShipping}>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${base}-codIndividual`}>
-              {m.codIndividual} ({currency})
+            <Label htmlFor={`${base}-threshold`}>
+              {m.threshold} ({currency})
             </Label>
             <Input
-              {...field("codIndividual")}
+              {...field("threshold")}
+              ref={thresholdRef}
               inputMode="decimal"
               autoComplete="off"
-              value={form.codIndividual}
+              value={form.threshold}
               disabled={!canSave}
-              onChange={(event) => set({ codIndividual: event.target.value })}
+              onChange={(event) => set({ threshold: event.target.value })}
+              className="max-w-48"
             />
-            {errorFor("codIndividual")}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${base}-codCompany`}>
-              {m.codCompany} ({currency})
-            </Label>
-            <Input
-              {...field("codCompany")}
-              inputMode="decimal"
-              autoComplete="off"
-              value={form.codCompany}
-              disabled={!canSave}
-              onChange={(event) => set({ codCompany: event.target.value })}
-            />
-            {errorFor("codCompany")}
-          </div>
-        </div>
-        <p id={`${base}-codIndividual-help`} className="text-label text-ink-secondary">
-          {vatPayer ? m.codHelp : m.codHelpExempt}
-        </p>
-        <div className="flex max-w-sm flex-col gap-1.5">
-          <Label htmlFor={`${base}-supportRefundLimit`}>
-            {m.supportRefundLimit} ({currency})
-          </Label>
-          <Input
-            {...field("supportRefundLimit")}
-            inputMode="decimal"
-            autoComplete="off"
-            value={form.supportRefundLimit}
-            disabled={!canSave}
-            aria-describedby={`${base}-supportRefundLimit-help`}
-            onChange={(event) => set({ supportRefundLimit: event.target.value })}
-          />
-          <span id={`${base}-supportRefundLimit-help`} className="text-label text-ink-secondary">
-            {m.supportRefundLimitHelp}
-          </span>
-          {errorFor("supportRefundLimit")}
-        </div>
-      </Section>
-
-      <Section collapsible id="orders" title={m.sections.orders}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${base}-orderPrefix`}>{m.orderPrefix}</Label>
-            <Input
-              {...field("orderPrefix")}
-              autoComplete="off"
-              maxLength={10}
-              value={form.orderPrefix}
-              disabled={!canSave}
-              onChange={(event) => set({ orderPrefix: event.target.value })}
-            />
-            <p id={`${base}-orderPrefix-help`} className="text-label text-ink-secondary">
-              {m.orderPrefixHelp}
+            <p id={`${base}-threshold-help`} className="text-label text-ink-secondary">
+              {vatPayer ? m.thresholdHelp : m.thresholdHelpExempt}
             </p>
-            {errorFor("orderPrefix")}
+            {errorFor("threshold")}
           </div>
+          <p role="status" data-threshold-state className="text-body text-ink-secondary">
+            {savedThreshold === ""
+              ? m.thresholdOff
+              : m.thresholdOn(`${savedThreshold} ${currency}`)}
+          </p>
+          <fieldset className="flex flex-col gap-2" data-free-shipping-classes>
+            <legend className="text-label font-medium">{m.classesTitle}</legend>
+            {CLASS_KEYS.map((key) => (
+              <label key={key} className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={form.classes.includes(key)}
+                  disabled={!canSave}
+                  onChange={(event) =>
+                    set({
+                      classes: event.target.checked
+                        ? [...form.classes, key]
+                        : form.classes.filter((candidate) => candidate !== key),
+                    })
+                  }
+                  className="size-4"
+                />
+                <span>{m.classes[key]}</span>
+              </label>
+            ))}
+            <p className="text-label text-ink-secondary">{m.classesHelp}</p>
+          </fieldset>
+          {extra}
+          <p className="text-label text-ink-secondary">{m.delayNote}</p>
+        </Section>
+
+        <Section collapsible id="shipping" title={m.sections.shipping}>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={form.pickupEnabled}
+              disabled={!canSave}
+              onChange={(event) => set({ pickupEnabled: event.target.checked })}
+              className="size-4"
+            />
+            <span>{m.pickup}</span>
+          </label>
+          <p className="text-label text-ink-secondary">{m.pickupHelp}</p>
+          {pickupAddress ? (
+            <p className="text-label text-ink-secondary" data-pickup-address>
+              {m.pickupAddressIs(pickupAddress)}
+            </p>
+          ) : (
+            <p
+              role="note"
+              className="rounded-lg bg-tone-warning-bg p-3 text-body text-tone-warning-fg"
+              data-pickup-needs-address
+            >
+              {m.pickupNeedsAddress}
+            </p>
+          )}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${base}-orderDigits`}>{m.orderDigits}</Label>
+            <Label htmlFor={`${base}-groundNotice`}>{m.groundNotice}</Label>
+            <Textarea
+              {...field("groundNotice")}
+              rows={3}
+              maxLength={500}
+              value={form.groundNotice}
+              disabled={!canSave}
+              onChange={(event) => set({ groundNotice: event.target.value })}
+            />
+            <p id={`${base}-groundNotice-help`} className="text-label text-ink-secondary">
+              {m.groundNoticeHelp}
+            </p>
+            {errorFor("groundNotice")}
+          </div>
+          <div className="flex max-w-sm flex-col gap-1.5">
+            <Label htmlFor={`${base}-lateAfterWorkdays`}>{m.lateAfterWorkdays}</Label>
             <Input
-              {...field("orderDigits")}
+              {...field("lateAfterWorkdays")}
               inputMode="numeric"
               autoComplete="off"
-              value={form.orderDigits}
+              value={form.lateAfterWorkdays}
               disabled={!canSave}
-              onChange={(event) => set({ orderDigits: event.target.value })}
+              onChange={(event) => set({ lateAfterWorkdays: event.target.value })}
               className="max-w-32"
             />
-            <p id={`${base}-orderDigits-help`} className="text-label text-ink-secondary">
-              {m.orderDigitsHelp}
+            <p id={`${base}-lateAfterWorkdays-help`} className="text-label text-ink-secondary">
+              {m.lateAfterWorkdaysHelp}
             </p>
-            {errorFor("orderDigits")}
+            {errorFor("lateAfterWorkdays")}
           </div>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${base}-nonWorkingDates`}>{m.nonWorkingDates}</Label>
-          <Textarea
-            {...field("nonWorkingDates")}
-            rows={5}
-            value={form.nonWorkingDates}
-            disabled={!canSave}
-            onChange={(event) => set({ nonWorkingDates: event.target.value })}
-          />
-          <p id={`${base}-nonWorkingDates-help`} className="text-label text-ink-secondary">
-            {m.nonWorkingDatesHelp}
-          </p>
-          {errorFor("nonWorkingDates")}
-        </div>
-      </Section>
+        </Section>
 
-      <SaveBar
-        pending={pending}
-        canSave={canSave}
-        dirty={dirty}
-        status={status}
-        problem={problem}
-        labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsaved }}
-      />
+        <Section collapsible id="payment" title={m.sections.payment}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${base}-codIndividual`}>
+                {m.codIndividual} ({currency})
+              </Label>
+              <Input
+                {...field("codIndividual")}
+                inputMode="decimal"
+                autoComplete="off"
+                value={form.codIndividual}
+                disabled={!canSave}
+                onChange={(event) => set({ codIndividual: event.target.value })}
+              />
+              {errorFor("codIndividual")}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${base}-codCompany`}>
+                {m.codCompany} ({currency})
+              </Label>
+              <Input
+                {...field("codCompany")}
+                inputMode="decimal"
+                autoComplete="off"
+                value={form.codCompany}
+                disabled={!canSave}
+                onChange={(event) => set({ codCompany: event.target.value })}
+              />
+              {errorFor("codCompany")}
+            </div>
+          </div>
+          <p id={`${base}-codIndividual-help`} className="text-label text-ink-secondary">
+            {vatPayer ? m.codHelp : m.codHelpExempt}
+          </p>
+          <div className="flex max-w-sm flex-col gap-1.5">
+            <Label htmlFor={`${base}-supportRefundLimit`}>
+              {m.supportRefundLimit} ({currency})
+            </Label>
+            <Input
+              {...field("supportRefundLimit")}
+              inputMode="decimal"
+              autoComplete="off"
+              value={form.supportRefundLimit}
+              disabled={!canSave}
+              aria-describedby={`${base}-supportRefundLimit-help`}
+              onChange={(event) => set({ supportRefundLimit: event.target.value })}
+            />
+            <span id={`${base}-supportRefundLimit-help`} className="text-label text-ink-secondary">
+              {m.supportRefundLimitHelp}
+            </span>
+            {errorFor("supportRefundLimit")}
+          </div>
+        </Section>
+
+        <Section collapsible id="orders" title={m.sections.orders}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${base}-orderPrefix`}>{m.orderPrefix}</Label>
+              <Input
+                {...field("orderPrefix")}
+                autoComplete="off"
+                maxLength={10}
+                value={form.orderPrefix}
+                disabled={!canSave}
+                onChange={(event) => set({ orderPrefix: event.target.value })}
+              />
+              <p id={`${base}-orderPrefix-help`} className="text-label text-ink-secondary">
+                {m.orderPrefixHelp}
+              </p>
+              {errorFor("orderPrefix")}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${base}-orderDigits`}>{m.orderDigits}</Label>
+              <Input
+                {...field("orderDigits")}
+                inputMode="numeric"
+                autoComplete="off"
+                value={form.orderDigits}
+                disabled={!canSave}
+                onChange={(event) => set({ orderDigits: event.target.value })}
+                className="max-w-32"
+              />
+              <p id={`${base}-orderDigits-help`} className="text-label text-ink-secondary">
+                {m.orderDigitsHelp}
+              </p>
+              {errorFor("orderDigits")}
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${base}-nonWorkingDates`}>{m.nonWorkingDates}</Label>
+            <Textarea
+              {...field("nonWorkingDates")}
+              rows={5}
+              value={form.nonWorkingDates}
+              disabled={!canSave}
+              onChange={(event) => set({ nonWorkingDates: event.target.value })}
+            />
+            <p id={`${base}-nonWorkingDates-help`} className="text-label text-ink-secondary">
+              {m.nonWorkingDatesHelp}
+            </p>
+            {errorFor("nonWorkingDates")}
+          </div>
+        </Section>
+
+        <SaveBar
+          pending={pending}
+          canSave={canSave}
+          dirty={dirty}
+          status={status}
+          problem={problem}
+          labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsaved }}
+        />
+      </UntilActive>
     </form>
   );
 }

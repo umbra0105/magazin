@@ -16,6 +16,7 @@ import {
   movableTargets,
   type LibraryFolder,
 } from "./media-types";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.media;
 
@@ -204,49 +205,51 @@ export function FolderPanel({
             submit();
           }}
         >
-          {mode?.kind !== "move" && (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="folder-name">{m.folders.name}</Label>
-              <Input
-                id="folder-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={60}
-                autoFocus
-                required
-              />
+          <UntilActive>
+            {mode?.kind !== "move" && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="folder-name">{m.folders.name}</Label>
+                <Input
+                  id="folder-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={60}
+                  autoFocus
+                  required
+                />
+              </div>
+            )}
+            {mode?.kind !== "rename" && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="folder-parent">{m.folders.parent}</Label>
+                <Select
+                  id="folder-parent"
+                  value={parentId}
+                  onChange={(e) => setParentId(e.target.value)}
+                >
+                  <option value="">{m.folders.noParent}</option>
+                  {(mode?.kind === "move" ? movableTargets(folders, mode.folder.id) : flat).map(
+                    ({ folder, depth }) => (
+                      <option key={folder.id} value={folder.id}>
+                        {`${"  ".repeat(depth)}${folder.name}`}
+                      </option>
+                    ),
+                  )}
+                </Select>
+              </div>
+            )}
+            <p role="alert" className="min-h-5 text-body text-tone-problem-fg">
+              {error}
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setMode(null)}>
+                {m.folders.cancel}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {m.folders.save}
+              </Button>
             </div>
-          )}
-          {mode?.kind !== "rename" && (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="folder-parent">{m.folders.parent}</Label>
-              <Select
-                id="folder-parent"
-                value={parentId}
-                onChange={(e) => setParentId(e.target.value)}
-              >
-                <option value="">{m.folders.noParent}</option>
-                {(mode?.kind === "move" ? movableTargets(folders, mode.folder.id) : flat).map(
-                  ({ folder, depth }) => (
-                    <option key={folder.id} value={folder.id}>
-                      {`${"  ".repeat(depth)}${folder.name}`}
-                    </option>
-                  ),
-                )}
-              </Select>
-            </div>
-          )}
-          <p role="alert" className="min-h-5 text-body text-tone-problem-fg">
-            {error}
-          </p>
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setMode(null)}>
-              {m.folders.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {m.folders.save}
-            </Button>
-          </div>
+          </UntilActive>
         </form>
       </Dialog>
     </nav>
