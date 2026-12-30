@@ -140,6 +140,8 @@ export const reviewsRo = {
   },
   unsubscribe: {
     title: "Cereri de recenzie",
+    help: "Apasă butonul ca să nu mai primești cereri de recenzie pe email.",
+    button: "Oprește cererile de recenzie",
     done: "Gata, nu vei mai primi cereri de recenzie pe email.",
     doneHelp:
       "Dacă te răzgândești, poți porni din nou cererile din contul tău, la «Recenziile mele».",
