@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   E2E_ORDER_EMAIL_DOMAIN,
+  changeE2eCartProduct,
   clearE2eSettings,
   linkE2eProducts,
   placeE2eProductInCatalog,
@@ -272,6 +273,41 @@ test("al doilea clic cât se adaugă nu pune de două ori și nu deschide pagina
   await expect(badge(page)).toHaveText("1");
   await page.locator("[data-cart-button]").click();
   await expect(lineOf(page, simplu).locator("[data-line-quantity]")).toHaveText("1 buc");
+});
+
+test("refuzul de la «Adaugă în coș» se vede pe ecran, pe card și pe pagina produsului", async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(240_000);
+  const scos = await seedE2eCartProduct(tag, "scos", { price: 5_000 });
+  await placeE2eProductInCatalog(scos.productId, { sortOrder: -990, tag });
+  await revalidateStorefront(baseURL as string);
+  await openList(page, category, scos);
+  // pagina din fața clientului spune «În stoc», iar stocul se termină între timp
+  await changeE2eCartProduct(scos, { stockStatus: "outofstock" });
+  await addButton(page, scos).click();
+  const notice = page.locator("[data-cart-notice]");
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText("indisponibil");
+  await expect(drawer(page)).toBeHidden();
+  await notice.getByRole("button", { name: "Închide mesajul" }).click();
+  await expect(notice).toHaveCount(0);
+
+  await changeE2eCartProduct(scos, { stockStatus: "instock" });
+  await revalidateStorefront(baseURL as string);
+  const add = page
+    .locator("[data-purchase-panel]")
+    .getByRole("button", { name: "Adaugă în coș", exact: true })
+    .first();
+  await expect(async () => {
+    await page.goto(`/produs/${scos.slug}`);
+    await expect(add).toBeEnabled({ timeout: 2_000 });
+  }).toPass({ timeout: 90_000, intervals: [3_000] });
+  await changeE2eCartProduct(scos, { stockStatus: "outofstock" });
+  await add.click();
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText("indisponibil");
 });
 
 test("pe pagina coșului, produsele sugerate au butonul; adăugarea actualizează coșul", async ({

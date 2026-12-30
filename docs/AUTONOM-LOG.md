@@ -671,3 +671,4 @@ La final de pas: verificarea completă, citită integral (`npm.cmd run verify:fu
 - 2026-12-30 · finisaje-b · creare cont: acordul pentru Termeni și Confidențialitate, verificat pe server, salvat cu data, textul și versiunea (migrare aditivă) | ce943d70 | integrare `sign-up-consent` 9 din 9 (9 roșii înainte); autentificare 120 din 120 | -
 - 2026-12-30 · finisaje-b · retur: publicarea cere titlul «Formular de retragere» | 5c8380d9 | legal 119 din 119 (5 roșii înainte) | -
 - 2026-12-30 · finisaje-b · «Anunță-mă când revine» inactiv până la activarea paginii | următorul | test de arhitectură roșu înainte; E2E în rularea finală | -
+- 2026-12-30 · finisaje-b · «Adaugă în coș» refuzat: mesajul se vede pe ecran | următorul | `cart-notice.test.ts` 4 din 4 (2 roșii înainte); E2E în rularea finală | -

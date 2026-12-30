@@ -258,6 +258,8 @@ export const storeTexts = {
       title: "Coșul tău",
       drawerLabel: "Coșul tău",
       close: "Închide coșul",
+      /** Butonul notei de pe ecran cu motivul pentru care un produs nu a intrat în coș. */
+      dismissNotice: "Închide mesajul",
       /** Eticheta butonului din header: numărul de produse din coș. */
       openLabel: (count: number) =>
         count === 0
