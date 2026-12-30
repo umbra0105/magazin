@@ -1103,8 +1103,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Asistentul de instalare: pasul cu parola reprodus, apoi reparat; toate formularele inactive până la activare
 - [x] Administrare: toate formularele inactive până la activare
 - [x] `forms-activation` acoperă asistentul și administrarea
-- [~] Versiunea, asistentul pe o instalare proaspătă de probă și proba de actualizare de la 0.7.4
-- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] Versiunea, asistentul pe o instalare proaspătă de probă și proba de actualizare de la 0.7.4
+- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 
