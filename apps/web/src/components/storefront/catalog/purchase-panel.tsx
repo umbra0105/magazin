@@ -3,6 +3,7 @@
 import Link from "@/components/store-link";
 import { WishlistButton } from "../account/wishlist-button";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { UntilActive } from "@/components/until-active";
 import { StoreButton, StorePill, type StorePillTone } from "@ecom/ui";
 import { QUANTITY_FACTOR, formatQuantity, quantityFromTicks } from "@ecom/shared/quantity";
 import { addToCart, openDrawer, useCartState } from "@/components/storefront/cart/cart-store";
@@ -378,7 +379,8 @@ export function PurchasePanel({
               {message[notify]}
             </p>
           ) : (
-            <>
+            // inactiv până la activarea paginii: un clic înainte ar trimite nativ, cu emailul în adresă
+            <UntilActive>
               <label htmlFor={emailId} className="sr-only">
                 {m.notifyEmail}
               </label>
@@ -436,7 +438,7 @@ export function PurchasePanel({
                   </>
                 ) : null}
               </p>
-            </>
+            </UntilActive>
           )}
         </form>
       ) : null}

@@ -262,6 +262,29 @@ test("un clic înainte de activare nu trimite nimic în adresă (urmărire și n
   }
 });
 
+test("«Anunță-mă când revine»: inactiv până la activare, iar datele nu ajung în adresă", async ({
+  page,
+}) => {
+  const soldOut = await seedE2eCartProduct(tag, "epuizat", {
+    price: 19_900,
+    stockStatus: "outofstock",
+  });
+  const release = await holdScripts(page);
+  await page.goto(`/produs/${soldOut.slug}`, { waitUntil: "domcontentloaded" });
+  const form = page.locator("#anunta-ma");
+  await expect(form.locator("input[name=email]")).toBeVisible();
+  for (const control of ["input[name=email]", "input[name=consent]", "button[type=submit]"]) {
+    await expect.soft(form.locator(control)).toBeDisabled();
+  }
+  await form.locator("input[name=email]").click({ force: true });
+  await page.keyboard.type("proba@example.test");
+  await form.locator("button[type=submit]").click({ force: true, noWaitAfter: true });
+  await page.waitForTimeout(700);
+  expect.soft(new URL(page.url()).search, "datele au ajuns în adresă").toBe("");
+  await release();
+  await expectActive(page, "#anunta-ma input[name=email]");
+});
+
 test("căutarea din antet păstrează ce s-a scris înainte de activare", async ({ page }) => {
   const release = await holdScripts(page);
   await page.goto("/comanda/urmarire", { waitUntil: "domcontentloaded" });

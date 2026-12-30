@@ -1075,9 +1075,9 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 > Finisajele dinainte de LIVE, notate în `docs/FINISAJE.md`. Sumele, TVA-ul, plățile, voucherele, punctele și facturarea nu se ating; migrarea e doar aditivă.
 
 - [x] `finisaje-b` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [ ] Creare cont: bifa pentru Termeni și Politica de confidențialitate, verificată pe server și salvată cu text și versiune
-- [ ] Retur: publicarea paginii cere titlul «Formular de retragere»
-- [ ] «Anunță-mă când revine»: formularul nu se poate trimite înainte să fie activ
+- [x] Creare cont: bifa pentru Termeni și Politica de confidențialitate, verificată pe server și salvată cu text și versiune
+- [x] Retur: publicarea paginii cere titlul «Formular de retragere»
+- [x] «Anunță-mă când revine»: formularul nu se poate trimite înainte să fie activ
 - [ ] «Adaugă în coș» refuzat: mesajul se vede pe ecran, în toate locurile cu butonul
 - [ ] Finalizare: fără bifa de instalare cu funcția «Cereri de instalare» oprită
 - [ ] Finalizare: clientul autentificat nu vede «Comanzi fără cont…», iar emailul e completat
