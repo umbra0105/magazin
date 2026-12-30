@@ -1093,7 +1093,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] `finisaje-c` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
 - [x] Contact: formularul nu poate fi trimis nativ înainte să fie activ; scoasă excepția lui din testul de arhitectură
 - [x] Construirea incompletă (`NirImportPanel`, `AdjustStockButton`): cauza dovedită (modulul cu id 0, Next 15.5) și reparată
-- [ ] Versiunea și proba de actualizare de la 0.7.3
+- [x] Versiunea și proba de actualizare de la 0.7.3
 - [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS

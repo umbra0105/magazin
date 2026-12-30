@@ -1,5 +1,21 @@
 # Jurnal de progres
 
+## 2026-12-30 · Sesiunea 93 · Mini-faza `finisaje-c` (mod A, ramura `faza-finisaje-c`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-finisaje-c.md` (formularul de contact; construirea incompletă, reparată doar dacă e dovedită; alte excepții doar listate).
+
+**Făcut:** formularul de contact e inactiv până la activarea paginii; construirea incompletă are cauza dovedită și reparată (`apps/web/src/lib/webpack-reserved-module-id.ts`: id-ul de modul 0 e rezervat; de scos doar după o versiune Next care compară id-ul cu `null`). Versiunea 0.7.4, fără migrare și fără dependențe noi.
+
+**Decizii autonome:** `db:deploy` adăugat în `package.json` din rădăcină (același `prisma migrate deploy` care exista doar în `packages/db`); `db:backup` nu s-a rulat (citește baza `ecom`).
+
+**Rămâne deschis:** formularele asistentului de instalare pot fi trimise înainte de activare (codul de instalare ajunge în adresă; de reparat primul); formularele din administrare la fel, dar fără parole în adresă. Ambele în `docs/FINISAJE.md`.
+
+**Ce face utilizatorul pe PC-ul lui:** `npm.cmd run db:backup`, apoi `npm.cmd run db:deploy`, apoi repornește serverul de dezvoltare și workerul.
+
+**De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
+
+**Neprobat:** cont Oblio real, SMTP real, VPS.
+
 ## 2026-12-30 · Sesiunea 92 · Mini-faza `finisaje-b` (mod A, ramura `faza-finisaje-b`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-finisaje-b.md` (finisajele dinainte de LIVE: acordul la crearea contului, titlul «Formular de retragere», «Anunță-mă», refuzul de la «Adaugă în coș», cererea de instalare cu funcția oprită, finalizarea pentru clientul autentificat, linkurile de resetare, dezabonarea de la cererile de recenzie, avizele de securitate).
