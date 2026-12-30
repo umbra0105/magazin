@@ -12,7 +12,11 @@
 
 **Alte texte trimise pe factură, neschimbate:** mențiunile «Comanda {nr}», sufixele de storno («(storno rest)», «(storno rambursare)», «(storno parțial)»), numărul de document de la încasare, tipul încasării («Card», «Ordin de plata», «Ramburs»), limba «RO», tipul de produs («Marfa», «Serviciu»), țara clientului «Romania».
 
-**De unde reiau:** `verify:full`, PR, CI, poarta, pachetul reconstruit din `main`; apoi pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
+**De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
+
+**Încheiat:** `verify:full` pe codul final, din prima rulare (unitare 7212, integrare 4931 pe fiecare bază, E2E 913, 0 picate, 0 sărite, 0 intermitente). PR #104 îmbinat prin poartă la `d6372455`; CI verde pe PR și pe `main`. Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (0.7.2; sumele verificate).
+
+**Neprobat:** cont Oblio real, SMTP real, VPS. Proba de actualizare a folosit imagini construite înaintea ultimei corecții (factura din proformă). Cauza cursei de la butonul de fișier nu a fost reprodusă.
 
 ## 2026-12-29 · Sesiunea 90 · Mini-faza `corectie-texte` (mod A, ramura `faza-corectie-texte`)
 
