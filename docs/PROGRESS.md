@@ -16,6 +16,8 @@
 
 **Neprobat:** cont Oblio real, SMTP real, VPS.
 
+**Încheiat:** `verify:full` verde din prima (unitare 7259, integrare 4951 pe fiecare bază, E2E 920; 0 picate, 0 sărite, 0 intermitente). PR #107 îmbinat prin poartă la `24cd14e1`; CI verde pe ramură și pe `main` din prima. Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (0.7.5; sumele 16/16).
+
 ## 2026-12-30 · Sesiunea 93 · Mini-faza `finisaje-c` (mod A, ramura `faza-finisaje-c`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-finisaje-c.md` (formularul de contact; construirea incompletă, reparată doar dacă e dovedită; alte excepții doar listate).
