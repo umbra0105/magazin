@@ -213,13 +213,20 @@ async function fitsScreen(page: Page, where: string): Promise<void> {
 }
 
 let watch: CspWatch;
+/** Erorile necapturate ale paginilor, inclusiv hidratarea React (#418): formulare imbricate, text diferit de cel de la server. */
+let pageErrors: string[] = [];
 
 test.beforeEach(async ({ context }) => {
   watch = await watchCsp(context);
+  pageErrors = [];
+  context.on("weberror", (event) => {
+    pageErrors.push(`${event.page()?.url() ?? "?"}: ${event.error().message}`);
+  });
 });
 
 test.afterEach(() => {
   expect(watch.violations).toEqual([]);
+  expect(pageErrors).toEqual([]);
 });
 
 test("înainte de activare, formularul codului e inactiv, iar codul nu ajunge în adresă", async ({
