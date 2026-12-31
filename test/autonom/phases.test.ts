@@ -62,6 +62,7 @@ const MODE_A = [
   "finisaje-d",
   "finisaje-e",
   "exemplu-neutru",
+  "neutru-oferte",
 ];
 const MODE_B = [
   "8",
@@ -1877,6 +1878,38 @@ describe("docs/20 §3: rândul mini-fazei exemplu-neutru", () => {
     "o migrare",
     "`.github/`",
     "o schimbare de logică",
+    "un element legal ascuns sau dispărut",
+    "un test existent slăbit",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza neutru-oferte (cursa din plata ofertelor și exemple neutre, modul A)", () => {
+  it("modul A; ramura faza-neutru-oferte și etichetele ei", () => {
+    expect(modeOf("neutru-oferte")).toBe("A");
+    expect(branchOf("neutru-oferte")).toBe("faza-neutru-oferte");
+    expect(tagsOf("neutru-oferte")).toEqual({
+      pre: "pre-faza-neutru-oferte",
+      done: "faza-neutru-oferte-completa",
+    });
+    expect(isValidPhaseId("neutru-oferte")).toBe(true);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei neutru-oferte", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`neutru-oferte` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑",
+    "dependență nouă sau versiune schimbată",
+    "o migrare",
+    "`.github/`",
+    "o schimbare de logică în afara plății ofertei",
     "un element legal ascuns sau dispărut",
     "un test existent slăbit",
   ])("lista de opriri numește: %s", (phrase) => {

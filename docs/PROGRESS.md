@@ -1,5 +1,19 @@
 # Jurnal de progres
 
+## 2026-12-31 · Sesiunea 97 · Mini-faza `neutru-oferte` (mod A, ramura `faza-neutru-oferte`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-neutru-oferte.md` (cursa din plata ofertelor se repară tratând refuzul coșului ca ofertă «stale»; toate exemplele legate de un domeniu devin neutre; «Planul unui bazin» rămâne doar la alegere).
+
+**Făcut:** plata unei oferte cu stoc, preț sau produs schimbat în timpul plății trece oferta în «stale», cu notificare și motivul real, în toate cele trei momente în care schimbarea poate apărea. Exemplele livrate (previzualizare, garanția implicită, mostrele de email, șablonul de import, textele de ajutor, sonda de rotunjire) sunt neutre, păzite de testul `neutral-examples`. Versiunea 0.7.8, fără migrare și fără dependențe noi.
+
+**Decizii autonome:** motivul salvat s-a corectat și la celelalte două momente ale cursei (refuzul previzualizării și `ORDER_CART_CHANGED`), altfel testul de concurență rămânea intermitent; `db:backup` nu s-a rulat (citește baza `ecom`); datele demo generale (unelte, casă, grădină) au rămas.
+
+**Ce face utilizatorul pe PC-ul lui:** `npm.cmd run db:backup`, apoi `npm.cmd run db:deploy`, apoi repornește serverul de dezvoltare și workerul. Un magazin deja instalat își păstrează pagina de start salvată: textul vechi de garanție se schimbă din «Editor pe site».
+
+**De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
+
+**Neprobat:** cont Oblio real, SMTP real, VPS; cursa din ofertă pe aplicația pornită, cu două plăți reale (dovedită doar prin teste forțate pe Postgres).
+
 ## 2026-12-31 · Sesiunea 96 · Mini-faza `exemplu-neutru` (mod A, ramura `faza-exemplu-neutru`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-exemplu-neutru.md` (exemplul din previzualizarea «Aspect» devine neutru; celelalte exemple de domeniu doar se listează).
@@ -10,7 +24,13 @@
 
 **Ce face utilizatorul pe PC-ul lui:** `npm.cmd run db:backup`, apoi `npm.cmd run db:deploy`, apoi repornește serverul de dezvoltare și workerul.
 
-**De unde reiau:** `verify:full`, PR, CI, poarta și pachetul; apoi «Planul rămas», punctele 2 și 3 din `06-todo-master.md`.
+**🛑 Cursa din plata ofertei (S2, PREEXISTENTĂ din Faza 11, a picat în CI pe `main`):** la două oferte pentru ultima bucată, dacă stocul e rezervat de prima plată între recalculare și plasare, `checkout.place` refuză cu `ORDER_CART_NOT_READY`, iar `placeOrder` din `offer-service.ts` nu îl tratează: a doua ofertă rămâne «activă» și administratorul nu e anunțat până la o a doua încercare (care o trece în «stale», motiv stoc). Clientul vede «Oferta nu mai este disponibilă…»; stocul nu scade sub 0 și se creează o singură comandă. Reprodus forțat pe o bază de probă. Din citirea codului, neprobat: dacă rezervarea cade între punerea în coș și previzualizare, motivul salvat e «produs» în loc de «stoc».
+
+**De unde reiau:** decizia utilizatorului despre cursa de mai sus; apoi «Planul rămas», punctele 2 și 3 din `06-todo-master.md`.
+
+**Neprobat:** cont Oblio real, SMTP real, VPS.
+
+**Încheiat cu 🛑:** `verify:full` verde din prima (unitare 7290, integrare 4951 pe fiecare bază, E2E 921; 0 picate, 0 sărite, 0 intermitente). PR #109 îmbinat prin poartă la `14c9c658`; CI verde pe ramură, **picat pe `main`** la `integration` (un test din 4951, nerelansat). Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (0.7.7; sumele 16/16).
 
 ## 2026-12-31 · Sesiunea 95 · Mini-faza `finisaje-e` (mod A, ramura `faza-finisaje-e`)
 

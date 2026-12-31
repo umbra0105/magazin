@@ -43,26 +43,25 @@ export interface ProbeScenario {
 export const PROBE_SCENARIOS: readonly ProbeScenario[] = [
   {
     id: "1",
-    title:
-      "Coșul din docs/09: mozaic 6,09 mp × 123,45, bisulfat 2 saci × 120,00 și un produs de 9.490,00",
+    title: "Coșul din docs/09: 6,09 mp × 123,45, 2 saci × 120,00 și un produs de 9.490,00",
     items: [
       {
-        sku: "PROBA-MOZAIC",
-        title: "Mozaic piscină (probă)",
+        sku: "PROBA-MP",
+        title: "Produs la mp (probă)",
         unitSymbol: "mp",
         priceMinor: 12_345,
         quantity: "6,09",
       },
       {
-        sku: "PROBA-BISULFAT",
-        title: "Bisulfat (probă)",
+        sku: "PROBA-SAC",
+        title: "Produs la sac (probă)",
         unitSymbol: "sac",
         priceMinor: 12_000,
         quantity: "2",
       },
       {
-        sku: "PROBA-ECHIPAMENT",
-        title: "Echipament (probă)",
+        sku: "PROBA-BUC",
+        title: "Produs la bucată (probă)",
         unitSymbol: "buc",
         priceMinor: 949_000,
         quantity: "1",
@@ -73,11 +72,11 @@ export const PROBE_SCENARIOS: readonly ProbeScenario[] = [
   },
   {
     id: "2",
-    title: "Liner 41,25 mp × 89,90 (jumătate de ban rotunjită în sus) cu transport de 35,00",
+    title: "Rolă de 41,25 mp × 89,90 (jumătate de ban rotunjită în sus) cu transport de 35,00",
     items: [
       {
-        sku: "PROBA-LINER",
-        title: "Liner piscină (probă)",
+        sku: "PROBA-ROLA",
+        title: "Produs la rolă (probă)",
         unitSymbol: "mp",
         priceMinor: 8_990,
         quantity: "41,25",
@@ -88,11 +87,11 @@ export const PROBE_SCENARIOS: readonly ProbeScenario[] = [
   },
   {
     id: "3",
-    title: "Mozaic 6,09 mp × 123,45 cu transport paletizat de 350,00 și taxă de ramburs de 15,00",
+    title: "6,09 mp × 123,45 cu transport paletizat de 350,00 și taxă de ramburs de 15,00",
     items: [
       {
-        sku: "PROBA-MOZAIC",
-        title: "Mozaic piscină (probă)",
+        sku: "PROBA-MP",
+        title: "Produs la mp (probă)",
         unitSymbol: "mp",
         priceMinor: 12_345,
         quantity: "6,09",

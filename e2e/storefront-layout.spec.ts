@@ -91,10 +91,10 @@ test.describe("mega menu (desktop)", () => {
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await trigger.click();
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByRole("link", { name: "Tot din Pompe și filtrare" })).toBeVisible();
-    await page.getByRole("link", { name: "Încălzire", exact: true }).first().hover();
-    await expect(page.getByRole("link", { name: "Tot din Încălzire" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Tot din Pompe și filtrare" })).toBeHidden();
+    await expect(page.getByRole("link", { name: "Tot din Categoria A" })).toBeVisible();
+    await page.getByRole("link", { name: "Categoria B", exact: true }).first().hover();
+    await expect(page.getByRole("link", { name: "Tot din Categoria B" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Tot din Categoria A" })).toBeHidden();
     await page.keyboard.press("Escape");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(trigger).toBeFocused();
@@ -115,7 +115,7 @@ test.describe("mega menu: plăci de categorie cu imagine (opționale)", () => {
     const tileCount = await tiles.count();
     expect(tileCount).toBeGreaterThan(0);
     // o categorie fără imagine există și rămâne link text (fără <img>)
-    const textOnly = panel.getByRole("link", { name: "Filtre cu nisip", exact: true });
+    const textOnly = panel.getByRole("link", { name: "Subcategoria A2", exact: true });
     await expect(textOnly).toBeVisible();
     await expect(textOnly.locator("img")).toHaveCount(0);
     // placa e vizibilă, cu dimensiuni explicite și încărcare leneșă
@@ -256,8 +256,8 @@ test.describe("meniul de pe telefon", () => {
     await open.click();
     const dialog = page.getByRole("dialog", { name: "Meniu" });
     await expect(dialog).toBeVisible();
-    await dialog.getByText("Încălzire", { exact: true }).click();
-    await expect(dialog.getByRole("link", { name: "Pompe de căldură" })).toBeVisible();
+    await dialog.getByText("Categoria B", { exact: true }).click();
+    await expect(dialog.getByRole("link", { name: "Subcategoria B1" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
   });

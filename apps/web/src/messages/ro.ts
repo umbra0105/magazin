@@ -1082,7 +1082,7 @@ export const ro = {
         description: "Editează textul alternativ, tagurile și folderul.",
         alt: "Text alternativ",
         altHint:
-          "Recomandat: descrie în 1–2 propoziții ce se vede în imagine (ex. „Pompă de căldură aer-apă 12 kW, montată lângă piscină”). Îl citesc cititoarele de ecran și îl folosesc motoarele de căutare. Lasă gol doar pentru imagini decorative.",
+          "Recomandat: descrie în 1–2 propoziții ce se vede în imagine (ex. „Produsul văzut din față, pe fundal alb”). Îl citesc cititoarele de ecran și îl folosesc motoarele de căutare. Lasă gol doar pentru imagini decorative.",
         altMissing: "Lipsește textul alternativ.",
         tags: "Taguri",
         tagsHint: "Separate prin virgulă. Litere mici; cel mult 20, câte 30 de caractere.",
@@ -1973,7 +1973,7 @@ export const ro = {
       filters: {
         label: "Filtre",
         search: "Caută după produs sau SKU",
-        searchPlaceholder: "De exemplu: liner, bisulfat, SKU",
+        searchPlaceholder: "De exemplu: denumire sau SKU",
         kind: "Tip",
         state: "Stare",
         all: "Toate",
@@ -2612,7 +2612,7 @@ export const ro = {
           basisUnit: (symbol: string) => `pe unitate (lei / ${symbol})`,
           basisStep: "pe pas (prețul unui ambalaj întreg)",
           basisHelp:
-            "Ex.: linerul la 87,35 lei/mp e «pe unitate»; sacul de 25 kg la 120 lei e «pe pas».",
+            "Ex.: o rolă vândută la 87,35 lei/mp e «pe unitate»; sacul de 25 kg la 120 lei e «pe pas».",
           step: "Pas de vânzare",
           stepHelp: (symbol: string, decimals: number) =>
             `În ${symbol}, cu cel mult ${decimals} ${decimals === 1 ? "zecimală" : "zecimale"} (ex. 2,03). Gol = o unitate.`,
@@ -2891,7 +2891,7 @@ export const ro = {
         },
         spareParts: {
           heading: "Piese de schimb",
-          help: "Fișele explodate asociate acestui produs. O fișă poate fi asociată mai multor produse (de ex. o familie de pompe). Hotspot-urile și imaginea se editează în pagina Fișe explodate.",
+          help: "Fișele explodate asociate acestui produs. O fișă poate fi asociată mai multor produse (de ex. o familie de produse). Hotspot-urile și imaginea se editează în pagina Fișe explodate.",
           attached: "Fișe asociate acestui produs",
           none: "Nicio fișă asociată încă.",
           open: (title: string) => `Deschide fișa ${title}`,
@@ -2984,7 +2984,7 @@ export const ro = {
           energyClass: "Clasă energetică",
           energyNone: "— Fără clasă energetică —",
           energyHelp:
-            "Scara A+++ … G. Pompele de căldură și dezumidificatoarele au nevoie de etichetă energetică afișată înainte de finalizarea comenzii.",
+            "Scara A+++ … G. Produsele pentru care legea cere etichetă energetică o au afișată înainte de finalizarea comenzii.",
           eprelUrl: "Link EPREL",
           eprelHelp:
             "Adresa înregistrării din baza europeană EPREL (doar https://). Magazinul doar o afișează; serverul nu o accesează niciodată.",
@@ -3765,7 +3765,7 @@ export const ro = {
       create: {
         title: "Fișă explodată nouă",
         titleField: "Titlu",
-        titleHelp: "De ex. „Pompă seria XYZ — vedere explodată”.",
+        titleHelp: "De ex. „Ansamblul X — vedere explodată”.",
         image: "Imagine din bibliotecă",
         imageHelp:
           "Doar imagini gata de folosit. Poziția hotspot-urilor se exprimă în procente din imagine.",
@@ -3913,7 +3913,7 @@ export const ro = {
           `Tipul nu se mai poate schimba: atributul are valori la ${produse(n)}.`,
         typeFree: "Tipul se poate schimba doar cât atributul nu are valori pe produse.",
         unit: "Unitate de măsură",
-        unitHelp: "Doar la atributele numerice (ex. mm, m³/h, kW).",
+        unitHelp: "Doar la atributele numerice (ex. mm, kg, W).",
         filterable: "Filtrabil în magazin",
         filterableHelp: "Poate fi folosit la filtrele din listele de produse (nu la text liber).",
         sortOrder: "Ordine de afișare",

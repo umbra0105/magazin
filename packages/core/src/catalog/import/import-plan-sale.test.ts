@@ -678,8 +678,14 @@ describe("șablonul și amprenta", () => {
       { columns: IMPORT_FIELDS.map((f) => f.key) },
       {
         ...snapshot(),
-
-        brandIndex: buildBrandIndex([{ id: "b-hayward", name: "Hayward" }]),
+        categoryIndex: buildCategoryIndex([
+          { id: "c-ex", name: "Categorie", parentId: null },
+          { id: "c-ex-sub", name: "Subcategorie", parentId: "c-ex" },
+          { id: "c-alt", name: "Altă categorie", parentId: null },
+          { id: "c-alt-sub", name: "Subcategorie", parentId: "c-alt" },
+          { id: "c-acc", name: "Accesorii", parentId: null },
+        ]),
+        brandIndex: buildBrandIndex([{ id: "b-ex", name: "Marca Exemplu" }]),
       },
     );
     expect(plan.rows.map((r) => [r.outcome, messages(plan, plan.rows.indexOf(r))])).toEqual([

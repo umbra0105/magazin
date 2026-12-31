@@ -111,13 +111,13 @@ export const SAMPLE_ORDER: OrderEmailModel = {
   placedAt: "19 noiembrie 2026, 14:30",
   lines: [
     {
-      title: "Pompă de căldură piscină 12 kW",
+      title: "Produs exemplu 1",
       detail: null,
       quantity: "1 buc",
       amount: "1.099,00 lei",
     },
     {
-      title: "Liner piscină",
+      title: "Produs exemplu 2",
       detail: "Culoare: albastru",
       quantity: "6,09 mp",
       amount: "135,50 lei",
