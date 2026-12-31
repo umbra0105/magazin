@@ -1123,7 +1123,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Exemplul neutru în previzualizarea din «Aspect»
 - [x] Celelalte exemple de domeniu, listate (neschimbate)
 - [x] Versiunea și proba de actualizare de la 0.7.6
-- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [!] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`: făcute, dar CI pe `main` a picat la un test de concurență al ofertelor (cursă preexistentă, vezi `PROGRESS.md`, sesiunea 96); aștept decizia utilizatorului
 
 ## Între Faza 21 și VPS
 

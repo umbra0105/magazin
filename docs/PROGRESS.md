@@ -10,7 +10,13 @@
 
 **Ce face utilizatorul pe PC-ul lui:** `npm.cmd run db:backup`, apoi `npm.cmd run db:deploy`, apoi repornește serverul de dezvoltare și workerul.
 
-**De unde reiau:** `verify:full`, PR, CI, poarta și pachetul; apoi «Planul rămas», punctele 2 și 3 din `06-todo-master.md`.
+**🛑 Cursa din plata ofertei (S2, PREEXISTENTĂ din Faza 11, a picat în CI pe `main`):** la două oferte pentru ultima bucată, dacă stocul e rezervat de prima plată între recalculare și plasare, `checkout.place` refuză cu `ORDER_CART_NOT_READY`, iar `placeOrder` din `offer-service.ts` nu îl tratează: a doua ofertă rămâne «activă» și administratorul nu e anunțat până la o a doua încercare (care o trece în «stale», motiv stoc). Clientul vede «Oferta nu mai este disponibilă…»; stocul nu scade sub 0 și se creează o singură comandă. Reprodus forțat pe o bază de probă. Din citirea codului, neprobat: dacă rezervarea cade între punerea în coș și previzualizare, motivul salvat e «produs» în loc de «stoc».
+
+**De unde reiau:** decizia utilizatorului despre cursa de mai sus; apoi «Planul rămas», punctele 2 și 3 din `06-todo-master.md`.
+
+**Neprobat:** cont Oblio real, SMTP real, VPS.
+
+**Încheiat cu 🛑:** `verify:full` verde din prima (unitare 7290, integrare 4951 pe fiecare bază, E2E 921; 0 picate, 0 sărite, 0 intermitente). PR #109 îmbinat prin poartă la `14c9c658`; CI verde pe ramură, **picat pe `main`** la `integration` (un test din 4951, nerelansat). Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (0.7.7; sumele 16/16).
 
 ## 2026-12-31 · Sesiunea 95 · Mini-faza `finisaje-e` (mod A, ramura `faza-finisaje-e`)
 
