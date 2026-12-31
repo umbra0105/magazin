@@ -11,6 +11,7 @@ import {
   revokeEntitlementAction,
 } from "@/app/(admin)/admin/comenzi/digital-actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().digitalAdmin;
 const t = m.order;
@@ -243,62 +244,64 @@ export function DigitalPanel({
         closeLabel={t.cancel}
       >
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-          {active?.kind === "extend" ? (
-            <div className="flex flex-col gap-2">
-              <label htmlFor="dg-add" className="text-label font-medium">
-                {t.addDownloads}
-              </label>
-              <Input
-                id="dg-add"
-                inputMode="numeric"
-                value={addDownloads}
-                disabled={unlimited}
-                onChange={(event) => setAddDownloads(event.target.value)}
-              />
-              <label className="flex items-center gap-2 text-label">
-                <input
-                  type="checkbox"
-                  checked={unlimited}
-                  onChange={(event) => setUnlimited(event.target.checked)}
-                  className="size-4 accent-brand"
+          <UntilActive>
+            {active?.kind === "extend" ? (
+              <div className="flex flex-col gap-2">
+                <label htmlFor="dg-add" className="text-label font-medium">
+                  {t.addDownloads}
+                </label>
+                <Input
+                  id="dg-add"
+                  inputMode="numeric"
+                  value={addDownloads}
+                  disabled={unlimited}
+                  onChange={(event) => setAddDownloads(event.target.value)}
                 />
-                {t.unlimited}
+                <label className="flex items-center gap-2 text-label">
+                  <input
+                    type="checkbox"
+                    checked={unlimited}
+                    onChange={(event) => setUnlimited(event.target.checked)}
+                    className="size-4 accent-brand"
+                  />
+                  {t.unlimited}
+                </label>
+              </div>
+            ) : null}
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="dg-reason" className="text-label font-medium">
+                {t.reason}
               </label>
+              <Textarea
+                id="dg-reason"
+                rows={3}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+                aria-describedby="dg-reason-help"
+                aria-invalid={error ? true : undefined}
+              />
+              <p id="dg-reason-help" className="text-label text-ink-secondary">
+                {t.reasonHelp}
+              </p>
             </div>
-          ) : null}
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="dg-reason" className="text-label font-medium">
-              {t.reason}
-            </label>
-            <Textarea
-              id="dg-reason"
-              rows={3}
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-              aria-describedby="dg-reason-help"
-              aria-invalid={error ? true : undefined}
-            />
-            <p id="dg-reason-help" className="text-label text-ink-secondary">
-              {t.reasonHelp}
-            </p>
-          </div>
-          {error ? (
-            <p role="alert" className="text-tone-problem-fg">
-              {error}
-            </p>
-          ) : null}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => setActive(null)}>
-              {t.cancel}
-            </Button>
-            <Button
-              type="submit"
-              variant={active?.kind === "refund" ? "destructive" : "default"}
-              disabled={busy}
-            >
-              {t.confirm}
-            </Button>
-          </div>
+            {error ? (
+              <p role="alert" className="text-tone-problem-fg">
+                {error}
+              </p>
+            ) : null}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setActive(null)}>
+                {t.cancel}
+              </Button>
+              <Button
+                type="submit"
+                variant={active?.kind === "refund" ? "destructive" : "default"}
+                disabled={busy}
+              >
+                {t.confirm}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       </Dialog>
     </div>

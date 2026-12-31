@@ -9,6 +9,7 @@ import {
 } from "@/app/(admin)/admin/comenzi/ridicare-actions";
 import { formatMoneyInput, parseMoneyInput } from "@/lib/money-input";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.orders.pickup;
 
@@ -157,73 +158,75 @@ export function PickupPanel(props: PickupPanelProps) {
         className="max-w-lg"
       >
         <form noValidate onSubmit={submit} className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${base}-amount`}>{m.amount}</Label>
-            <Input
-              id={`${base}-amount`}
-              inputMode="decimal"
-              autoComplete="off"
-              value={amount}
-              aria-invalid={errors["amount"] ? true : undefined}
-              aria-describedby={`${base}-total`}
-              onChange={(event) => setAmount(event.target.value)}
-            />
-            <p id={`${base}-total`} className="text-label text-ink-secondary">
-              {getMessages().admin.orders.markPaid.expected(props.totalText)}
-            </p>
-            {errors["amount"] ? (
-              <p role="alert" className="text-label text-tone-problem-fg">
-                {errors["amount"]}
+          <UntilActive>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${base}-amount`}>{m.amount}</Label>
+              <Input
+                id={`${base}-amount`}
+                inputMode="decimal"
+                autoComplete="off"
+                value={amount}
+                aria-invalid={errors["amount"] ? true : undefined}
+                aria-describedby={`${base}-total`}
+                onChange={(event) => setAmount(event.target.value)}
+              />
+              <p id={`${base}-total`} className="text-label text-ink-secondary">
+                {getMessages().admin.orders.markPaid.expected(props.totalText)}
               </p>
-            ) : null}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${base}-date`}>{m.date}</Label>
-            <Input
-              id={`${base}-date`}
-              placeholder={m.dateHelp}
-              autoComplete="off"
-              maxLength={10}
-              value={date}
-              aria-invalid={errors["date"] ? true : undefined}
-              onChange={(event) => setDate(event.target.value)}
-            />
-            {errors["date"] ? (
-              <p role="alert" className="text-label text-tone-problem-fg">
-                {errors["date"]}
-              </p>
-            ) : null}
-          </div>
-          {differs ? (
-            <div className="flex flex-col gap-1" data-pickup-difference>
-              <label className="flex min-h-11 items-center gap-2 text-body md:min-h-0">
-                <input
-                  type="checkbox"
-                  className="size-4 accent-brand"
-                  checked={accept}
-                  onChange={(event) => setAccept(event.target.checked)}
-                />
-                {m.acceptDifference}
-              </label>
-              <span className="text-label text-ink-secondary">{m.differenceHelp}</span>
+              {errors["amount"] ? (
+                <p role="alert" className="text-label text-tone-problem-fg">
+                  {errors["amount"]}
+                </p>
+              ) : null}
             </div>
-          ) : null}
-          {problem ? (
-            <p
-              role="alert"
-              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-            >
-              {problem}
-            </p>
-          ) : null}
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-              {m.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? m.submitting : m.submit}
-            </Button>
-          </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${base}-date`}>{m.date}</Label>
+              <Input
+                id={`${base}-date`}
+                placeholder={m.dateHelp}
+                autoComplete="off"
+                maxLength={10}
+                value={date}
+                aria-invalid={errors["date"] ? true : undefined}
+                onChange={(event) => setDate(event.target.value)}
+              />
+              {errors["date"] ? (
+                <p role="alert" className="text-label text-tone-problem-fg">
+                  {errors["date"]}
+                </p>
+              ) : null}
+            </div>
+            {differs ? (
+              <div className="flex flex-col gap-1" data-pickup-difference>
+                <label className="flex min-h-11 items-center gap-2 text-body md:min-h-0">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-brand"
+                    checked={accept}
+                    onChange={(event) => setAccept(event.target.checked)}
+                  />
+                  {m.acceptDifference}
+                </label>
+                <span className="text-label text-ink-secondary">{m.differenceHelp}</span>
+              </div>
+            ) : null}
+            {problem ? (
+              <p
+                role="alert"
+                className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+              >
+                {problem}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                {m.cancel}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {pending ? m.submitting : m.submit}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       </Dialog>
     </div>

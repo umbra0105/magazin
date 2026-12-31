@@ -7,6 +7,7 @@ import { Button, Dialog, Input, Label } from "@ecom/ui";
 import { setSafetyBuffer } from "@/app/(admin)/admin/produse/stoc/actions";
 import type { ProductActionFailure } from "@/lib/product-action-support";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.inventory;
 
@@ -129,39 +130,41 @@ function SafetyBufferForm({
             submit();
           }}
         >
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="buffer-value">{text.label(target.unitSymbol)}</Label>
-            <Input
-              id="buffer-value"
-              inputMode="decimal"
-              autoComplete="off"
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-              {...(problem && { "aria-invalid": true as const })}
-              aria-describedby={`buffer-help${problem ? " buffer-error" : ""}`}
-            />
-            <p id="buffer-help" className="text-xs text-muted-foreground">
-              {text.help}
-            </p>
-          </div>
-          {problem && (
-            <p
-              id="buffer-error"
-              role="alert"
-              data-problem
-              className="rounded-md border border-danger p-3 text-sm text-danger"
-            >
-              {problem}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={close}>
-              {text.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? text.saving : text.save}
-            </Button>
-          </div>
+          <UntilActive>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="buffer-value">{text.label(target.unitSymbol)}</Label>
+              <Input
+                id="buffer-value"
+                inputMode="decimal"
+                autoComplete="off"
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+                {...(problem && { "aria-invalid": true as const })}
+                aria-describedby={`buffer-help${problem ? " buffer-error" : ""}`}
+              />
+              <p id="buffer-help" className="text-xs text-muted-foreground">
+                {text.help}
+              </p>
+            </div>
+            {problem && (
+              <p
+                id="buffer-error"
+                role="alert"
+                data-problem
+                className="rounded-md border border-danger p-3 text-sm text-danger"
+              >
+                {problem}
+              </p>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={close}>
+                {text.cancel}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {pending ? text.saving : text.save}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       )}
     </Dialog>

@@ -13,6 +13,7 @@ import type { ProductActionFailure } from "@/lib/product-action-support";
 import { getMessages } from "@/messages";
 import type { EditorCaps, EditorDocument } from "./editor-types";
 import { CheckField, Field } from "./editor-ui";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.products;
 const e = m.editor;
@@ -207,75 +208,77 @@ export function DocumentsTab({
           className="flex flex-col gap-4 rounded-md border border-line-subtle p-4"
           aria-label={d.upload}
         >
-          <h3 className="text-body font-semibold">{d.upload}</h3>
-          <Field
-            id="doc-file"
-            label={d.file}
-            help={d.accepted(maxUploadMb)}
-            error={fileError ?? undefined}
-          >
-            {(control) => (
-              <FileInput
-                {...control}
-                key={fileKey}
-                ref={fileRef}
-                accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp"
-              />
-            )}
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="doc-type" label={d.type}>
+          <UntilActive>
+            <h3 className="text-body font-semibold">{d.upload}</h3>
+            <Field
+              id="doc-file"
+              label={d.file}
+              help={d.accepted(maxUploadMb)}
+              error={fileError ?? undefined}
+            >
               {(control) => (
-                <Select
+                <FileInput
                   {...control}
-                  value={type}
-                  onChange={(ev) => setType(ev.target.value as DocumentType)}
-                >
-                  {TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {d.types[t]}
-                    </option>
-                  ))}
-                </Select>
+                  key={fileKey}
+                  ref={fileRef}
+                  accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp"
+                />
               )}
             </Field>
-            <Field id="doc-language" label={d.language}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field id="doc-type" label={d.type}>
+                {(control) => (
+                  <Select
+                    {...control}
+                    value={type}
+                    onChange={(ev) => setType(ev.target.value as DocumentType)}
+                  >
+                    {TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {d.types[t]}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+              <Field id="doc-language" label={d.language}>
+                {(control) => (
+                  <Select
+                    {...control}
+                    value={language}
+                    onChange={(ev) => setLanguage(ev.target.value as Language)}
+                  >
+                    {LANGUAGES.map((l) => (
+                      <option key={l} value={l}>
+                        {d.languages[l]}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+            </div>
+            <Field id="doc-title" label={d.title}>
               {(control) => (
-                <Select
+                <Input
                   {...control}
-                  value={language}
-                  onChange={(ev) => setLanguage(ev.target.value as Language)}
-                >
-                  {LANGUAGES.map((l) => (
-                    <option key={l} value={l}>
-                      {d.languages[l]}
-                    </option>
-                  ))}
-                </Select>
+                  value={title}
+                  maxLength={200}
+                  onChange={(ev) => setTitle(ev.target.value)}
+                />
               )}
             </Field>
-          </div>
-          <Field id="doc-title" label={d.title}>
-            {(control) => (
-              <Input
-                {...control}
-                value={title}
-                maxLength={200}
-                onChange={(ev) => setTitle(ev.target.value)}
-              />
-            )}
-          </Field>
-          <CheckField
-            id="doc-show"
-            label={d.showInTab}
-            checked={showInTab}
-            onChange={setShowInTab}
-          />
-          <div>
-            <Button type="submit" disabled={uploading}>
-              {uploading ? d.uploading : d.submit}
-            </Button>
-          </div>
+            <CheckField
+              id="doc-show"
+              label={d.showInTab}
+              checked={showInTab}
+              onChange={setShowInTab}
+            />
+            <div>
+              <Button type="submit" disabled={uploading}>
+                {uploading ? d.uploading : d.submit}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       )}
 
@@ -451,64 +454,70 @@ function EditRow({
       className="rounded-md border border-line-subtle bg-surface-subtle p-4"
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <p className="text-body font-medium">{d.edit(doc.title)}</p>
-        <Field id={`doc-edit-title-${doc.id}`} label={d.title}>
-          {(control) => (
-            <Input
-              {...control}
-              value={title}
-              maxLength={200}
-              onChange={(ev) => setTitle(ev.target.value)}
-            />
+        <UntilActive>
+          <p className="text-body font-medium">{d.edit(doc.title)}</p>
+          <Field id={`doc-edit-title-${doc.id}`} label={d.title}>
+            {(control) => (
+              <Input
+                {...control}
+                value={title}
+                maxLength={200}
+                onChange={(ev) => setTitle(ev.target.value)}
+              />
+            )}
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id={`doc-edit-type-${doc.id}`} label={d.type}>
+              {(control) => (
+                <Select {...control} value={type} onChange={(ev) => setType(ev.target.value)}>
+                  {TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {d.types[t]}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <Field id={`doc-edit-language-${doc.id}`} label={d.language}>
+              {(control) => (
+                <Select
+                  {...control}
+                  value={language}
+                  onChange={(ev) => setLanguage(ev.target.value)}
+                >
+                  {LANGUAGES.map((l) => (
+                    <option key={l} value={l}>
+                      {d.languages[l]}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+          </div>
+          <CheckField
+            id={`doc-edit-show-${doc.id}`}
+            label={d.showInTab}
+            checked={showInTab}
+            onChange={setShowInTab}
+          />
+          {problem && (
+            <p
+              role="alert"
+              data-problem
+              className="rounded-md bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+            >
+              {problem}
+            </p>
           )}
-        </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field id={`doc-edit-type-${doc.id}`} label={d.type}>
-            {(control) => (
-              <Select {...control} value={type} onChange={(ev) => setType(ev.target.value)}>
-                {TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {d.types[t]}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <Field id={`doc-edit-language-${doc.id}`} label={d.language}>
-            {(control) => (
-              <Select {...control} value={language} onChange={(ev) => setLanguage(ev.target.value)}>
-                {LANGUAGES.map((l) => (
-                  <option key={l} value={l}>
-                    {d.languages[l]}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-        </div>
-        <CheckField
-          id={`doc-edit-show-${doc.id}`}
-          label={d.showInTab}
-          checked={showInTab}
-          onChange={setShowInTab}
-        />
-        {problem && (
-          <p
-            role="alert"
-            data-problem
-            className="rounded-md bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-          >
-            {problem}
-          </p>
-        )}
-        <div className="flex gap-2">
-          <Button type="submit" disabled={pending}>
-            {d.save}
-          </Button>
-          <Button type="button" variant="outline" onClick={onCancel}>
-            {d.cancel}
-          </Button>
-        </div>
+          <div className="flex gap-2">
+            <Button type="submit" disabled={pending}>
+              {d.save}
+            </Button>
+            <Button type="button" variant="outline" onClick={onCancel}>
+              {d.cancel}
+            </Button>
+          </div>
+        </UntilActive>
       </form>
     </li>
   );

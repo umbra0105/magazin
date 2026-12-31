@@ -6,6 +6,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { Button, Input, Label, buttonVariants } from "@ecom/ui";
 import { createBlogPost } from "@/app/(admin)/admin/continut/blog/actions";
 import { FieldError, errorProps, focusFirstError } from "@/components/admin/content/field-error";
+import { UntilActive } from "@/components/until-active";
 import { suggestPageSlug } from "@/lib/page-slug-suggestion";
 import { getMessages } from "@/messages";
 
@@ -48,54 +49,56 @@ export function NewPostForm() {
 
   return (
     <form onSubmit={submit} noValidate className="flex max-w-3xl flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="post-title">{m.name}</Label>
-        <Input
-          id="post-title"
-          value={title}
-          maxLength={200}
-          onChange={(event) => {
-            setTitle(event.target.value);
-            if (!slugTouched) setSlug(suggestPageSlug(event.target.value));
-          }}
-          {...errorProps(errors, "title")}
-        />
-        <FieldError errors={errors} path="title" />
-      </div>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="post-slug">{m.slug}</Label>
-        <Input
-          id="post-slug"
-          value={slug}
-          maxLength={80}
-          onChange={(event) => {
-            setSlugTouched(true);
-            setSlug(event.target.value);
-          }}
-          {...errorProps(errors, "slug", "post-slug-help")}
-        />
-        <p id="post-slug-help" className="text-label text-ink-secondary">
-          {m.slugHelp}
-        </p>
-        <FieldError errors={errors} path="slug" />
-      </div>
-      {problem ? (
-        <p
-          role="alert"
-          data-problem
-          className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-        >
-          {problem}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap justify-end gap-2">
-        <Link href="/admin/continut/blog" className={buttonVariants({ variant: "outline" })}>
-          {m.cancel}
-        </Link>
-        <Button type="submit" disabled={pending}>
-          {pending ? m.submitting : m.submit}
-        </Button>
-      </div>
+      <UntilActive>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="post-title">{m.name}</Label>
+          <Input
+            id="post-title"
+            value={title}
+            maxLength={200}
+            onChange={(event) => {
+              setTitle(event.target.value);
+              if (!slugTouched) setSlug(suggestPageSlug(event.target.value));
+            }}
+            {...errorProps(errors, "title")}
+          />
+          <FieldError errors={errors} path="title" />
+        </div>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="post-slug">{m.slug}</Label>
+          <Input
+            id="post-slug"
+            value={slug}
+            maxLength={80}
+            onChange={(event) => {
+              setSlugTouched(true);
+              setSlug(event.target.value);
+            }}
+            {...errorProps(errors, "slug", "post-slug-help")}
+          />
+          <p id="post-slug-help" className="text-label text-ink-secondary">
+            {m.slugHelp}
+          </p>
+          <FieldError errors={errors} path="slug" />
+        </div>
+        {problem ? (
+          <p
+            role="alert"
+            data-problem
+            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+          >
+            {problem}
+          </p>
+        ) : null}
+        <div className="flex flex-wrap justify-end gap-2">
+          <Link href="/admin/continut/blog" className={buttonVariants({ variant: "outline" })}>
+            {m.cancel}
+          </Link>
+          <Button type="submit" disabled={pending}>
+            {pending ? m.submitting : m.submit}
+          </Button>
+        </div>
+      </UntilActive>
     </form>
   );
 }

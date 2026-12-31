@@ -1094,7 +1094,17 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Contact: formularul nu poate fi trimis nativ înainte să fie activ; scoasă excepția lui din testul de arhitectură
 - [x] Construirea incompletă (`NirImportPanel`, `AdjustStockButton`): cauza dovedită (modulul cu id 0, Next 15.5) și reparată
 - [x] Versiunea și proba de actualizare de la 0.7.3
-- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+
+## Mini-fază `finisaje-d` (modul A, ramura `faza-finisaje-d`; decisă de utilizator la 2026-12-30)
+> Formularele asistentului de instalare și ale administrării nu se pot trimite înainte să fie active. Fără migrație, fără dependențe noi; logica de instalare, autentificare, comandă, plată și facturare nu se atinge.
+
+- [x] `finisaje-d` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Asistentul de instalare: pasul cu parola reprodus, apoi reparat; toate formularele inactive până la activare
+- [x] Administrare: toate formularele inactive până la activare
+- [x] `forms-activation` acoperă asistentul și administrarea
+- [x] Versiunea, asistentul pe o instalare proaspătă de probă și proba de actualizare de la 0.7.4
+- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 

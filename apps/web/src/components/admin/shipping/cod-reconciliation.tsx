@@ -7,6 +7,7 @@ import { Badge, Button, Dialog, Input, Label, TBody, THead, Table, Td, Th, Tr } 
 import { markCodCollectedAction } from "@/app/(admin)/admin/comenzi/expediere-actions";
 import { formatMoneyInput, parseMoneyInput } from "@/lib/money-input";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.shipping.cod;
 const statuses = getMessages().admin.shipping.panel.statuses;
@@ -174,85 +175,87 @@ export function CodReconciliation({
         className="max-w-lg"
       >
         <form noValidate onSubmit={submit} className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${base}-amount`}>{m.amount}</Label>
-            <Input
-              id={`${base}-amount`}
-              inputMode="decimal"
-              autoComplete="off"
-              value={amount}
-              aria-invalid={errors["amount"] ? true : undefined}
-              onChange={(event) => setAmount(event.target.value)}
-            />
-            {errors["amount"] ? (
-              <p role="alert" className="text-label text-tone-problem-fg">
-                {errors["amount"]}
-              </p>
-            ) : null}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${base}-reference`}>{m.reference}</Label>
-            <Input
-              id={`${base}-reference`}
-              autoComplete="off"
-              maxLength={100}
-              value={reference}
-              aria-invalid={errors["reference"] ? true : undefined}
-              onChange={(event) => setReference(event.target.value)}
-            />
-            {errors["reference"] ? (
-              <p role="alert" className="text-label text-tone-problem-fg">
-                {errors["reference"]}
-              </p>
-            ) : null}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${base}-date`}>{m.date}</Label>
-            <Input
-              id={`${base}-date`}
-              placeholder="AAAA-LL-ZZ"
-              autoComplete="off"
-              maxLength={10}
-              value={date}
-              aria-invalid={errors["date"] ? true : undefined}
-              onChange={(event) => setDate(event.target.value)}
-            />
-            {errors["date"] ? (
-              <p role="alert" className="text-label text-tone-problem-fg">
-                {errors["date"]}
-              </p>
-            ) : null}
-          </div>
-          {differs ? (
-            <div className="flex flex-col gap-1">
-              <label className="flex min-h-11 items-center gap-2 text-body md:min-h-0">
-                <input
-                  type="checkbox"
-                  className="size-4 accent-brand"
-                  checked={accept}
-                  onChange={(event) => setAccept(event.target.checked)}
-                />
-                {m.acceptDifference}
-              </label>
-              <span className="text-label text-ink-secondary">{m.differenceHelp}</span>
+          <UntilActive>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${base}-amount`}>{m.amount}</Label>
+              <Input
+                id={`${base}-amount`}
+                inputMode="decimal"
+                autoComplete="off"
+                value={amount}
+                aria-invalid={errors["amount"] ? true : undefined}
+                onChange={(event) => setAmount(event.target.value)}
+              />
+              {errors["amount"] ? (
+                <p role="alert" className="text-label text-tone-problem-fg">
+                  {errors["amount"]}
+                </p>
+              ) : null}
             </div>
-          ) : null}
-          {problem ? (
-            <p
-              role="alert"
-              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-            >
-              {problem}
-            </p>
-          ) : null}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => setOpen(null)}>
-              {m.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? m.submitting : m.submit}
-            </Button>
-          </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${base}-reference`}>{m.reference}</Label>
+              <Input
+                id={`${base}-reference`}
+                autoComplete="off"
+                maxLength={100}
+                value={reference}
+                aria-invalid={errors["reference"] ? true : undefined}
+                onChange={(event) => setReference(event.target.value)}
+              />
+              {errors["reference"] ? (
+                <p role="alert" className="text-label text-tone-problem-fg">
+                  {errors["reference"]}
+                </p>
+              ) : null}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${base}-date`}>{m.date}</Label>
+              <Input
+                id={`${base}-date`}
+                placeholder="AAAA-LL-ZZ"
+                autoComplete="off"
+                maxLength={10}
+                value={date}
+                aria-invalid={errors["date"] ? true : undefined}
+                onChange={(event) => setDate(event.target.value)}
+              />
+              {errors["date"] ? (
+                <p role="alert" className="text-label text-tone-problem-fg">
+                  {errors["date"]}
+                </p>
+              ) : null}
+            </div>
+            {differs ? (
+              <div className="flex flex-col gap-1">
+                <label className="flex min-h-11 items-center gap-2 text-body md:min-h-0">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-brand"
+                    checked={accept}
+                    onChange={(event) => setAccept(event.target.checked)}
+                  />
+                  {m.acceptDifference}
+                </label>
+                <span className="text-label text-ink-secondary">{m.differenceHelp}</span>
+              </div>
+            ) : null}
+            {problem ? (
+              <p
+                role="alert"
+                className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+              >
+                {problem}
+              </p>
+            ) : null}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setOpen(null)}>
+                {m.cancel}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {pending ? m.submitting : m.submit}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       </Dialog>
     </div>

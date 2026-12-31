@@ -14,6 +14,7 @@ import { ConfirmDialog } from "@/components/admin/content/confirm-dialog";
 import { FieldError, errorProps, focusFirstError } from "@/components/admin/content/field-error";
 import { TextBlockEditor } from "@/components/admin/content/text-block-editor";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 
 const all = getMessages().admin.faq;
@@ -128,84 +129,86 @@ function Editor({ id, initial, categories, canWrite }: FaqEditorProps) {
       </header>
 
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-6">
-        <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="faq-question">{m.question}</Label>
-            <Input
-              id="faq-question"
-              value={values.question}
-              maxLength={300}
-              autoComplete="off"
-              onChange={(event) => patch({ question: event.target.value })}
-              {...errorProps(errors, "question")}
-            />
-            <FieldError errors={errors} path="question" />
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="flex min-w-0 flex-col gap-1">
-              <Label htmlFor="faq-category">{m.category}</Label>
-              <Select
-                id="faq-category"
-                value={values.categoryId ?? ""}
-                onChange={(event) => patch({ categoryId: event.target.value || null })}
-                {...errorProps(errors, "categoryId")}
-              >
-                <option value="">{all.noCategory}</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </Select>
-              <FieldError errors={errors} path="categoryId" />
+        <UntilActive>
+          <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="faq-question">{m.question}</Label>
+              <Input
+                id="faq-question"
+                value={values.question}
+                maxLength={300}
+                autoComplete="off"
+                onChange={(event) => patch({ question: event.target.value })}
+                {...errorProps(errors, "question")}
+              />
+              <FieldError errors={errors} path="question" />
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="flex min-w-0 flex-col gap-1">
+                <Label htmlFor="faq-category">{m.category}</Label>
+                <Select
+                  id="faq-category"
+                  value={values.categoryId ?? ""}
+                  onChange={(event) => patch({ categoryId: event.target.value || null })}
+                  {...errorProps(errors, "categoryId")}
+                >
+                  <option value="">{all.noCategory}</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
+                </Select>
+                <FieldError errors={errors} path="categoryId" />
+              </div>
+              <div className="flex min-w-0 flex-col gap-1">
+                <Label htmlFor="faq-status">{m.state}</Label>
+                <Select
+                  id="faq-status"
+                  value={values.status}
+                  onChange={(event) => patch({ status: event.target.value as FaqStatus })}
+                  {...errorProps(errors, "status", "faq-status-help")}
+                >
+                  <option value="draft">{all.status.draft}</option>
+                  <option value="published">{all.status.published}</option>
+                </Select>
+                <p id="faq-status-help" className="text-label text-ink-secondary">
+                  {m.stateHelp}
+                </p>
+                <FieldError errors={errors} path="status" />
+              </div>
             </div>
             <div className="flex min-w-0 flex-col gap-1">
-              <Label htmlFor="faq-status">{m.state}</Label>
-              <Select
-                id="faq-status"
-                value={values.status}
-                onChange={(event) => patch({ status: event.target.value as FaqStatus })}
-                {...errorProps(errors, "status", "faq-status-help")}
-              >
-                <option value="draft">{all.status.draft}</option>
-                <option value="published">{all.status.published}</option>
-              </Select>
-              <p id="faq-status-help" className="text-label text-ink-secondary">
-                {m.stateHelp}
-              </p>
-              <FieldError errors={errors} path="status" />
+              <span className="text-label text-ink-secondary">{m.answer}</span>
+              <TextBlockEditor
+                id="faq-answer"
+                label={m.answer}
+                initialHtml={initial.answer}
+                editable={canWrite}
+                invalid={errors["answer"] !== undefined}
+                describedBy={errors["answer"] ? "faq-answer-error" : undefined}
+                onChange={(answer) => patch({ answer })}
+              />
+              {errors["answer"] ? (
+                <p
+                  id="faq-answer-error"
+                  data-field-error="answer"
+                  className="text-label text-tone-problem-fg"
+                >
+                  {errors["answer"]}
+                </p>
+              ) : null}
             </div>
-          </div>
-          <div className="flex min-w-0 flex-col gap-1">
-            <span className="text-label text-ink-secondary">{m.answer}</span>
-            <TextBlockEditor
-              id="faq-answer"
-              label={m.answer}
-              initialHtml={initial.answer}
-              editable={canWrite}
-              invalid={errors["answer"] !== undefined}
-              describedBy={errors["answer"] ? "faq-answer-error" : undefined}
-              onChange={(answer) => patch({ answer })}
-            />
-            {errors["answer"] ? (
-              <p
-                id="faq-answer-error"
-                data-field-error="answer"
-                className="text-label text-tone-problem-fg"
-              >
-                {errors["answer"]}
-              </p>
-            ) : null}
-          </div>
-        </fieldset>
-        <SaveBar
-          pending={pending}
-          canSave={canWrite}
-          dirty={dirty}
-          status={message}
-          problem={problem}
-          labels={{ save: id ? m.save : m.create, saving: m.saving, unsavedMark: m.unsavedMark }}
-        />
+          </fieldset>
+          <SaveBar
+            pending={pending}
+            canSave={canWrite}
+            dirty={dirty}
+            status={message}
+            problem={problem}
+            labels={{ save: id ? m.save : m.create, saving: m.saving, unsavedMark: m.unsavedMark }}
+          />
+        </UntilActive>
       </form>
 
       <ConfirmDialog

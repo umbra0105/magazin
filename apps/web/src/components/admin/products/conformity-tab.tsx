@@ -9,6 +9,7 @@ import { describeFailure, focusFirstInvalid } from "./editor-support";
 import type { EditorCaps, EditorProduct } from "./editor-types";
 import { Field, SaveBar } from "./editor-ui";
 import { useTabForm } from "./use-tab-form";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.products;
 const e = m.editor;
@@ -106,139 +107,141 @@ export function ConformityTab({ product, caps }: { product: EditorProduct; caps:
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex max-w-3xl flex-col gap-6">
-      <div>
-        <h2 className="text-section font-semibold">{c.heading}</h2>
-        <p className="text-body text-ink-secondary">{c.help}</p>
-      </div>
+      <UntilActive>
+        <div>
+          <h2 className="text-section font-semibold">{c.heading}</h2>
+          <p className="text-body text-ink-secondary">{c.help}</p>
+        </div>
 
-      <fieldset className="flex flex-col gap-4 rounded-md border border-line-subtle p-4">
-        <legend className="px-1 text-body font-medium">{c.energyHeading}</legend>
-        <Field
-          id="conf-energy"
-          label={c.energyClass}
-          help={c.energyHelp}
-          error={errors["energyClass"]}
-        >
-          {(control) => (
-            <Select
-              {...control}
-              value={values.energyClass}
-              disabled={!editable}
-              onChange={(ev) => form.set("energyClass", ev.target.value)}
-            >
-              <option value="">{c.energyNone}</option>
-              {ENERGY_CLASSES.map((cls) => (
-                <option key={cls} value={cls}>
-                  {cls}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field id="conf-eprel" label={c.eprelUrl} help={c.eprelHelp} error={errors["eprelUrl"]}>
-          {(control) => (
-            <Input
-              {...control}
-              type="url"
-              inputMode="url"
-              autoComplete="off"
-              value={values.eprelUrl}
-              disabled={!editable}
-              maxLength={500}
-              onChange={(ev) => form.set("eprelUrl", ev.target.value)}
-            />
-          )}
-        </Field>
-      </fieldset>
+        <fieldset className="flex flex-col gap-4 rounded-md border border-line-subtle p-4">
+          <legend className="px-1 text-body font-medium">{c.energyHeading}</legend>
+          <Field
+            id="conf-energy"
+            label={c.energyClass}
+            help={c.energyHelp}
+            error={errors["energyClass"]}
+          >
+            {(control) => (
+              <Select
+                {...control}
+                value={values.energyClass}
+                disabled={!editable}
+                onChange={(ev) => form.set("energyClass", ev.target.value)}
+              >
+                <option value="">{c.energyNone}</option>
+                {ENERGY_CLASSES.map((cls) => (
+                  <option key={cls} value={cls}>
+                    {cls}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field id="conf-eprel" label={c.eprelUrl} help={c.eprelHelp} error={errors["eprelUrl"]}>
+            {(control) => (
+              <Input
+                {...control}
+                type="url"
+                inputMode="url"
+                autoComplete="off"
+                value={values.eprelUrl}
+                disabled={!editable}
+                maxLength={500}
+                onChange={(ev) => form.set("eprelUrl", ev.target.value)}
+              />
+            )}
+          </Field>
+        </fieldset>
 
-      <fieldset className="flex flex-col gap-4 rounded-md border border-line-subtle p-4">
-        <legend className="px-1 text-body font-medium">{c.gpsrHeading}</legend>
-        <Field
-          id="conf-man-name"
-          label={c.gpsrManufacturerName}
-          error={errors["gpsrManufacturerName"]}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              value={values.gpsrManufacturerName}
-              disabled={!editable}
-              maxLength={200}
-              onChange={(ev) => form.set("gpsrManufacturerName", ev.target.value)}
-            />
-          )}
-        </Field>
-        <Field
-          id="conf-man-contact"
-          label={c.gpsrManufacturerContact}
-          error={errors["gpsrManufacturerContact"]}
-        >
-          {(control) => (
-            <Textarea
-              {...control}
-              rows={3}
-              value={values.gpsrManufacturerContact}
-              disabled={!editable}
-              maxLength={1000}
-              onChange={(ev) => form.set("gpsrManufacturerContact", ev.target.value)}
-            />
-          )}
-        </Field>
-        <Field
-          id="conf-resp-name"
-          label={c.gpsrResponsibleName}
-          help={c.gpsrResponsibleHelp}
-          error={errors["gpsrResponsibleName"]}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              value={values.gpsrResponsibleName}
-              disabled={!editable}
-              maxLength={200}
-              onChange={(ev) => form.set("gpsrResponsibleName", ev.target.value)}
-            />
-          )}
-        </Field>
-        <Field
-          id="conf-resp-contact"
-          label={c.gpsrResponsibleContact}
-          error={errors["gpsrResponsibleContact"]}
-        >
-          {(control) => (
-            <Textarea
-              {...control}
-              rows={3}
-              value={values.gpsrResponsibleContact}
-              disabled={!editable}
-              maxLength={1000}
-              onChange={(ev) => form.set("gpsrResponsibleContact", ev.target.value)}
-            />
-          )}
-        </Field>
-        <Field id="conf-safety" label={c.safetyWarnings} error={errors["safetyWarnings"]}>
-          {(control) => (
-            <Textarea
-              {...control}
-              rows={5}
-              value={values.safetyWarnings}
-              disabled={!editable}
-              maxLength={5000}
-              onChange={(ev) => form.set("safetyWarnings", ev.target.value)}
-            />
-          )}
-        </Field>
-      </fieldset>
+        <fieldset className="flex flex-col gap-4 rounded-md border border-line-subtle p-4">
+          <legend className="px-1 text-body font-medium">{c.gpsrHeading}</legend>
+          <Field
+            id="conf-man-name"
+            label={c.gpsrManufacturerName}
+            error={errors["gpsrManufacturerName"]}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                value={values.gpsrManufacturerName}
+                disabled={!editable}
+                maxLength={200}
+                onChange={(ev) => form.set("gpsrManufacturerName", ev.target.value)}
+              />
+            )}
+          </Field>
+          <Field
+            id="conf-man-contact"
+            label={c.gpsrManufacturerContact}
+            error={errors["gpsrManufacturerContact"]}
+          >
+            {(control) => (
+              <Textarea
+                {...control}
+                rows={3}
+                value={values.gpsrManufacturerContact}
+                disabled={!editable}
+                maxLength={1000}
+                onChange={(ev) => form.set("gpsrManufacturerContact", ev.target.value)}
+              />
+            )}
+          </Field>
+          <Field
+            id="conf-resp-name"
+            label={c.gpsrResponsibleName}
+            help={c.gpsrResponsibleHelp}
+            error={errors["gpsrResponsibleName"]}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                value={values.gpsrResponsibleName}
+                disabled={!editable}
+                maxLength={200}
+                onChange={(ev) => form.set("gpsrResponsibleName", ev.target.value)}
+              />
+            )}
+          </Field>
+          <Field
+            id="conf-resp-contact"
+            label={c.gpsrResponsibleContact}
+            error={errors["gpsrResponsibleContact"]}
+          >
+            {(control) => (
+              <Textarea
+                {...control}
+                rows={3}
+                value={values.gpsrResponsibleContact}
+                disabled={!editable}
+                maxLength={1000}
+                onChange={(ev) => form.set("gpsrResponsibleContact", ev.target.value)}
+              />
+            )}
+          </Field>
+          <Field id="conf-safety" label={c.safetyWarnings} error={errors["safetyWarnings"]}>
+            {(control) => (
+              <Textarea
+                {...control}
+                rows={5}
+                value={values.safetyWarnings}
+                disabled={!editable}
+                maxLength={5000}
+                onChange={(ev) => form.set("safetyWarnings", ev.target.value)}
+              />
+            )}
+          </Field>
+        </fieldset>
 
-      {!editable && <p className="text-body text-ink-secondary">{e.common.readOnlyTab}</p>}
-      <SaveBar
-        pending={pending}
-        canSave={editable}
-        dirty={form.dirty}
-        status={status}
-        problem={problem}
-        labels={{ ...e.common, unsavedMark: e.unsavedMark }}
-      />
+        {!editable && <p className="text-body text-ink-secondary">{e.common.readOnlyTab}</p>}
+        <SaveBar
+          pending={pending}
+          canSave={editable}
+          dirty={form.dirty}
+          status={status}
+          problem={problem}
+          labels={{ ...e.common, unsavedMark: e.unsavedMark }}
+        />
+      </UntilActive>
     </form>
   );
 }

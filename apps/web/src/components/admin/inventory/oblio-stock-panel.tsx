@@ -11,6 +11,7 @@ import {
   syncOblioStockNow,
 } from "@/app/(admin)/admin/produse/stoc/sincronizare/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.inventory.oblioStock;
 
@@ -109,37 +110,39 @@ export function OblioManagements({ saved }: { saved: Management[] }) {
 
   return (
     <form noValidate onSubmit={save} className="flex flex-col items-start gap-3">
-      <Button type="button" variant="outline" disabled={pending} onClick={read}>
-        {m.managements.read}
-      </Button>
-      {list && list.length > 0 && (
-        <>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="sr-only">{m.managements.heading}</legend>
-            {list.map((item) => (
-              <label key={keyOf(item)} className="flex items-center gap-2 text-body">
-                <input
-                  type="checkbox"
-                  checked={chosen.has(keyOf(item))}
-                  disabled={pending}
-                  onChange={(event) => {
-                    const next = new Set(chosen);
-                    if (event.target.checked) next.add(keyOf(item));
-                    else next.delete(keyOf(item));
-                    setStatus(null);
-                    setChosen(next);
-                  }}
-                />
-                {labelOf(item)}
-              </label>
-            ))}
-          </fieldset>
-          <Button type="submit" disabled={pending}>
-            {m.managements.save}
-          </Button>
-        </>
-      )}
-      <Feedback status={status} problem={problem} />
+      <UntilActive>
+        <Button type="button" variant="outline" disabled={pending} onClick={read}>
+          {m.managements.read}
+        </Button>
+        {list && list.length > 0 && (
+          <>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="sr-only">{m.managements.heading}</legend>
+              {list.map((item) => (
+                <label key={keyOf(item)} className="flex items-center gap-2 text-body">
+                  <input
+                    type="checkbox"
+                    checked={chosen.has(keyOf(item))}
+                    disabled={pending}
+                    onChange={(event) => {
+                      const next = new Set(chosen);
+                      if (event.target.checked) next.add(keyOf(item));
+                      else next.delete(keyOf(item));
+                      setStatus(null);
+                      setChosen(next);
+                    }}
+                  />
+                  {labelOf(item)}
+                </label>
+              ))}
+            </fieldset>
+            <Button type="submit" disabled={pending}>
+              {m.managements.save}
+            </Button>
+          </>
+        )}
+        <Feedback status={status} problem={problem} />
+      </UntilActive>
     </form>
   );
 }

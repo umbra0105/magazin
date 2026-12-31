@@ -27,6 +27,7 @@ import {
 import { adminPortal } from "@/components/admin/content/admin-portal";
 import { ConfirmDialog } from "@/components/admin/content/confirm-dialog";
 import { FieldError, errorProps, focusFirstError } from "@/components/admin/content/field-error";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 
 const all = getMessages().admin.portfolio;
@@ -227,34 +228,36 @@ function TypeDialog({
       className="max-w-lg"
     >
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="type-name">{m.name}</Label>
-          <Input
-            id="type-name"
-            value={name}
-            maxLength={80}
-            autoComplete="off"
-            onChange={(event) => setName(event.target.value)}
-            {...errorProps(errors, "name")}
-          />
-          <FieldError errors={errors} path="name" />
-        </div>
-        {problem ? (
-          <p
-            role="alert"
-            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-          >
-            {problem}
-          </p>
-        ) : null}
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            {common.cancel}
-          </Button>
-          <Button type="submit" disabled={pending}>
-            {type ? m.save : m.create}
-          </Button>
-        </div>
+        <UntilActive>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="type-name">{m.name}</Label>
+            <Input
+              id="type-name"
+              value={name}
+              maxLength={80}
+              autoComplete="off"
+              onChange={(event) => setName(event.target.value)}
+              {...errorProps(errors, "name")}
+            />
+            <FieldError errors={errors} path="name" />
+          </div>
+          {problem ? (
+            <p
+              role="alert"
+              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+            >
+              {problem}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              {common.cancel}
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {type ? m.save : m.create}
+            </Button>
+          </div>
+        </UntilActive>
       </form>
     </Dialog>,
   );

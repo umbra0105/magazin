@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Input, Label, SaveBar, Section, Textarea } from "@ecom/ui";
 import { saveSecurity } from "@/app/(admin)/admin/setari/securitate/actions";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.security;
@@ -102,52 +103,83 @@ function Form({ sections }: { sections: SectionData[] }) {
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-8">
-      {sections.map((section) => (
-        <Section
-          collapsible
-          key={section.id}
-          id={`security-${section.id}`}
-          title={m.sections[section.id].title}
-          description={m.sections[section.id].description}
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            {section.fields.map((field) => {
-              const id = `${base}-${field.key}`;
-              const error = errors[field.key];
-              const hint = m.hints[field.key];
-              if (field.kind === "boolean") {
-                return (
-                  <div key={field.key} className="flex flex-col gap-1 sm:col-span-2">
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
+      <UntilActive>
+        {sections.map((section) => (
+          <Section
+            collapsible
+            key={section.id}
+            id={`security-${section.id}`}
+            title={m.sections[section.id].title}
+            description={m.sections[section.id].description}
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              {section.fields.map((field) => {
+                const id = `${base}-${field.key}`;
+                const error = errors[field.key];
+                const hint = m.hints[field.key];
+                if (field.kind === "boolean") {
+                  return (
+                    <div key={field.key} className="flex flex-col gap-1 sm:col-span-2">
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          ref={register(field.key)}
+                          data-setting={field.key}
+                          checked={form[field.key] === true}
+                          aria-describedby={hint ? `${id}-help` : undefined}
+                          onChange={(event) => change(field.key, event.target.checked)}
+                          className="size-4"
+                        />
+                        <span>{m.fields[field.key]}</span>
+                      </label>
+                      {hint ? (
+                        <p id={`${id}-help`} className="text-label text-ink-secondary">
+                          {hint}
+                        </p>
+                      ) : null}
+                    </div>
+                  );
+                }
+                if (field.kind === "hosts") {
+                  return (
+                    <div key={field.key} className="flex flex-col gap-1.5 sm:col-span-2">
+                      <Label htmlFor={id}>{m.fields[field.key]}</Label>
+                      <Textarea
+                        id={id}
                         ref={register(field.key)}
                         data-setting={field.key}
-                        checked={form[field.key] === true}
-                        aria-describedby={hint ? `${id}-help` : undefined}
-                        onChange={(event) => change(field.key, event.target.checked)}
-                        className="size-4"
+                        rows={4}
+                        spellCheck={false}
+                        autoComplete="off"
+                        value={String(form[field.key] ?? "")}
+                        aria-invalid={error ? true : undefined}
+                        aria-describedby={error ? `${id}-error` : `${id}-help`}
+                        onChange={(event) => change(field.key, event.target.value)}
                       />
-                      <span>{m.fields[field.key]}</span>
-                    </label>
-                    {hint ? (
-                      <p id={`${id}-help`} className="text-label text-ink-secondary">
-                        {hint}
-                      </p>
-                    ) : null}
-                  </div>
-                );
-              }
-              if (field.kind === "hosts") {
+                      {error ? (
+                        <p
+                          id={`${id}-error`}
+                          role="alert"
+                          className="text-label text-tone-problem-fg"
+                        >
+                          {m.invalidHosts(error.invalid, error.max)}
+                        </p>
+                      ) : (
+                        <p id={`${id}-help`} className="text-label text-ink-secondary">
+                          {hint}
+                        </p>
+                      )}
+                    </div>
+                  );
+                }
                 return (
-                  <div key={field.key} className="flex flex-col gap-1.5 sm:col-span-2">
+                  <div key={field.key} className="flex flex-col gap-1.5">
                     <Label htmlFor={id}>{m.fields[field.key]}</Label>
-                    <Textarea
+                    <Input
                       id={id}
                       ref={register(field.key)}
                       data-setting={field.key}
-                      rows={4}
-                      spellCheck={false}
+                      inputMode="numeric"
                       autoComplete="off"
                       value={String(form[field.key] ?? "")}
                       aria-invalid={error ? true : undefined}
@@ -160,54 +192,29 @@ function Form({ sections }: { sections: SectionData[] }) {
                         role="alert"
                         className="text-label text-tone-problem-fg"
                       >
-                        {m.invalidHosts(error.invalid, error.max)}
+                        {m.invalid(error.min, error.max)}
                       </p>
                     ) : (
                       <p id={`${id}-help`} className="text-label text-ink-secondary">
-                        {hint}
+                        {m.range(field.min, field.max)}
+                        {hint ? ` ${hint}` : ""}
                       </p>
                     )}
                   </div>
                 );
-              }
-              return (
-                <div key={field.key} className="flex flex-col gap-1.5">
-                  <Label htmlFor={id}>{m.fields[field.key]}</Label>
-                  <Input
-                    id={id}
-                    ref={register(field.key)}
-                    data-setting={field.key}
-                    inputMode="numeric"
-                    autoComplete="off"
-                    value={String(form[field.key] ?? "")}
-                    aria-invalid={error ? true : undefined}
-                    aria-describedby={error ? `${id}-error` : `${id}-help`}
-                    onChange={(event) => change(field.key, event.target.value)}
-                  />
-                  {error ? (
-                    <p id={`${id}-error`} role="alert" className="text-label text-tone-problem-fg">
-                      {m.invalid(error.min, error.max)}
-                    </p>
-                  ) : (
-                    <p id={`${id}-help`} className="text-label text-ink-secondary">
-                      {m.range(field.min, field.max)}
-                      {hint ? ` ${hint}` : ""}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </Section>
-      ))}
-      <SaveBar
-        pending={pending}
-        canSave
-        dirty={dirty}
-        status={status}
-        problem={problem}
-        labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsaved }}
-      />
+              })}
+            </div>
+          </Section>
+        ))}
+        <SaveBar
+          pending={pending}
+          canSave
+          dirty={dirty}
+          status={status}
+          problem={problem}
+          labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsaved }}
+        />
+      </UntilActive>
     </form>
   );
 }

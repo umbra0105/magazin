@@ -24,6 +24,7 @@ import {
   type SaleUnit,
   type VariantSaleValues,
 } from "./sale-form";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.products;
 const e = m.editor;
@@ -352,227 +353,233 @@ function EditRow({
     <tr data-variant-edit={variant.sku} className="border-b border-line-subtle bg-surface-subtle">
       <td colSpan={colSpan} className="p-4">
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-          <p className="text-body font-medium">{v.edit(variant.sku)}</p>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field id={id("sku")} label={e.pricing.sku} error={errors["sku"]}>
-              {(control) => (
-                <Input
-                  {...control}
-                  value={values.sku}
-                  onChange={(ev) => set("sku", ev.target.value)}
-                  maxLength={64}
-                />
-              )}
-            </Field>
-            <Field id={id("ean")} label={e.pricing.ean} error={errors["ean"]}>
-              {(control) => (
-                <Input
-                  {...control}
-                  value={values.ean}
-                  onChange={(ev) => set("ean", ev.target.value)}
-                  inputMode="numeric"
-                  maxLength={14}
-                />
-              )}
-            </Field>
-            <Field id={id("warranty")} label={v.columns.warranty} error={errors["warrantyMonths"]}>
-              {(control) => (
-                <Input
-                  {...control}
-                  value={values.warrantyMonths}
-                  onChange={(ev) => set("warrantyMonths", ev.target.value)}
-                  inputMode="numeric"
-                  maxLength={3}
-                />
-              )}
-            </Field>
-            <Field
-              id={id("price")}
-              label={context.vatRateBps === 0 ? e.pricing.priceExempt : e.pricing.price}
-              error={errors["price"]}
-            >
-              {(control) => (
-                <Input
-                  {...control}
-                  value={values.price}
-                  onChange={(ev) => set("price", ev.target.value)}
-                  inputMode="decimal"
-                  autoComplete="off"
-                />
-              )}
-            </Field>
-            <Field
-              id={id("sale")}
-              label={context.vatRateBps === 0 ? e.pricing.salePriceExempt : e.pricing.salePrice}
-              error={errors["salePrice"]}
-            >
-              {(control) => (
-                <Input
-                  {...control}
-                  value={values.salePrice}
-                  onChange={(ev) => set("salePrice", ev.target.value)}
-                  inputMode="decimal"
-                  autoComplete="off"
-                />
-              )}
-            </Field>
-            <div className="hidden sm:block" />
-            <Field
-              id={id("starts")}
-              label={e.pricing.saleStarts}
-              help={e.pricing.saleWindowHelp(context.timezone)}
-              error={errors["saleStartsAt"]}
-            >
-              {(control) => (
-                <Input
-                  {...control}
-                  type="datetime-local"
-                  value={values.saleStartsAt}
-                  onChange={(ev) => set("saleStartsAt", ev.target.value)}
-                />
-              )}
-            </Field>
-            <Field id={id("ends")} label={e.pricing.saleEnds} error={errors["saleEndsAt"]}>
-              {(control) => (
-                <Input
-                  {...control}
-                  type="datetime-local"
-                  value={values.saleEndsAt}
-                  onChange={(ev) => set("saleEndsAt", ev.target.value)}
-                />
-              )}
-            </Field>
-            <div className="hidden sm:block" />
-            <Field id={id("weight")} label={v.weight} error={errors["weightGrams"]}>
-              {(control) => (
-                <Input
-                  {...control}
-                  value={values.weightGrams ?? ""}
-                  onChange={(ev) => set("weightGrams", ev.target.value)}
-                  inputMode="numeric"
-                />
-              )}
-            </Field>
-            <Field id={id("mpn")} label={v.mpn} error={errors["manufacturerPartNumber"]}>
-              {(control) => (
-                <Input
-                  {...control}
-                  value={values.manufacturerPartNumber ?? ""}
-                  onChange={(ev) => set("manufacturerPartNumber", ev.target.value)}
-                  maxLength={100}
-                />
-              )}
-            </Field>
-          </div>
-          <fieldset className="flex flex-col gap-4 rounded-md border border-line-subtle p-3">
-            <legend className="px-1 text-body font-medium">{e.sale.heading}</legend>
+          <UntilActive>
+            <p className="text-body font-medium">{v.edit(variant.sku)}</p>
             <div className="grid gap-4 sm:grid-cols-3">
+              <Field id={id("sku")} label={e.pricing.sku} error={errors["sku"]}>
+                {(control) => (
+                  <Input
+                    {...control}
+                    value={values.sku}
+                    onChange={(ev) => set("sku", ev.target.value)}
+                    maxLength={64}
+                  />
+                )}
+              </Field>
+              <Field id={id("ean")} label={e.pricing.ean} error={errors["ean"]}>
+                {(control) => (
+                  <Input
+                    {...control}
+                    value={values.ean}
+                    onChange={(ev) => set("ean", ev.target.value)}
+                    inputMode="numeric"
+                    maxLength={14}
+                  />
+                )}
+              </Field>
               <Field
-                id={id("saleStep")}
-                label={v.stepField}
-                help={v.stepFieldHelp(`${inheritedStep} ${unit.symbol}`)}
-                error={errors["saleStep"]}
+                id={id("warranty")}
+                label={v.columns.warranty}
+                error={errors["warrantyMonths"]}
               >
                 {(control) => (
                   <Input
                     {...control}
-                    value={saleValues.saleStep}
-                    onChange={(ev) => setSaleField("saleStep", ev.target.value)}
+                    value={values.warrantyMonths}
+                    onChange={(ev) => set("warrantyMonths", ev.target.value)}
+                    inputMode="numeric"
+                    maxLength={3}
+                  />
+                )}
+              </Field>
+              <Field
+                id={id("price")}
+                label={context.vatRateBps === 0 ? e.pricing.priceExempt : e.pricing.price}
+                error={errors["price"]}
+              >
+                {(control) => (
+                  <Input
+                    {...control}
+                    value={values.price}
+                    onChange={(ev) => set("price", ev.target.value)}
                     inputMode="decimal"
                     autoComplete="off"
                   />
                 )}
               </Field>
               <Field
-                id={id("minSteps")}
-                label={v.minField}
-                help={v.minFieldHelp}
-                error={errors["minSteps"]}
+                id={id("sale")}
+                label={context.vatRateBps === 0 ? e.pricing.salePriceExempt : e.pricing.salePrice}
+                error={errors["salePrice"]}
               >
                 {(control) => (
                   <Input
                     {...control}
-                    value={saleValues.minSteps}
-                    onChange={(ev) => setSaleField("minSteps", ev.target.value)}
-                    inputMode="numeric"
+                    value={values.salePrice}
+                    onChange={(ev) => set("salePrice", ev.target.value)}
+                    inputMode="decimal"
                     autoComplete="off"
                   />
                 )}
               </Field>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="hidden sm:block" />
               <Field
-                id={id("smartbillMode")}
-                label={v.smartbill.mode}
-                error={errors["smartbillMode"]}
+                id={id("starts")}
+                label={e.pricing.saleStarts}
+                help={e.pricing.saleWindowHelp(context.timezone)}
+                error={errors["saleStartsAt"]}
               >
                 {(control) => (
-                  <Select
+                  <Input
                     {...control}
-                    value={saleValues.smartbillMode}
-                    onChange={(ev) => setSaleField("smartbillMode", ev.target.value)}
-                  >
-                    <option value="">{v.smartbill.modes.none}</option>
-                    <option value="same_unit">{v.smartbill.modes.same_unit}</option>
-                    <option value="steps">{v.smartbill.modes.steps}</option>
-                    <option value="ratio">{v.smartbill.modes.ratio}</option>
-                  </Select>
+                    type="datetime-local"
+                    value={values.saleStartsAt}
+                    onChange={(ev) => set("saleStartsAt", ev.target.value)}
+                  />
                 )}
               </Field>
-              {saleValues.smartbillMode !== "" && (
+              <Field id={id("ends")} label={e.pricing.saleEnds} error={errors["saleEndsAt"]}>
+                {(control) => (
+                  <Input
+                    {...control}
+                    type="datetime-local"
+                    value={values.saleEndsAt}
+                    onChange={(ev) => set("saleEndsAt", ev.target.value)}
+                  />
+                )}
+              </Field>
+              <div className="hidden sm:block" />
+              <Field id={id("weight")} label={v.weight} error={errors["weightGrams"]}>
+                {(control) => (
+                  <Input
+                    {...control}
+                    value={values.weightGrams ?? ""}
+                    onChange={(ev) => set("weightGrams", ev.target.value)}
+                    inputMode="numeric"
+                  />
+                )}
+              </Field>
+              <Field id={id("mpn")} label={v.mpn} error={errors["manufacturerPartNumber"]}>
+                {(control) => (
+                  <Input
+                    {...control}
+                    value={values.manufacturerPartNumber ?? ""}
+                    onChange={(ev) => set("manufacturerPartNumber", ev.target.value)}
+                    maxLength={100}
+                  />
+                )}
+              </Field>
+            </div>
+            <fieldset className="flex flex-col gap-4 rounded-md border border-line-subtle p-3">
+              <legend className="px-1 text-body font-medium">{e.sale.heading}</legend>
+              <div className="grid gap-4 sm:grid-cols-3">
                 <Field
-                  id={id("smartbillUnitName")}
-                  label={v.smartbill.unitName}
-                  error={errors["smartbillUnitName"]}
+                  id={id("saleStep")}
+                  label={v.stepField}
+                  help={v.stepFieldHelp(`${inheritedStep} ${unit.symbol}`)}
+                  error={errors["saleStep"]}
                 >
                   {(control) => (
                     <Input
                       {...control}
-                      value={saleValues.smartbillUnitName}
-                      onChange={(ev) => setSaleField("smartbillUnitName", ev.target.value)}
-                      maxLength={40}
-                      autoComplete="off"
-                    />
-                  )}
-                </Field>
-              )}
-              {saleValues.smartbillMode === "ratio" && (
-                <Field
-                  id={id("smartbillRatio")}
-                  label={v.smartbill.ratio(unit.symbol)}
-                  help={v.smartbill.ratioHelp}
-                  error={errors["smartbillRatio"]}
-                >
-                  {(control) => (
-                    <Input
-                      {...control}
-                      value={saleValues.smartbillRatio}
-                      onChange={(ev) => setSaleField("smartbillRatio", ev.target.value)}
+                      value={saleValues.saleStep}
+                      onChange={(ev) => setSaleField("saleStep", ev.target.value)}
                       inputMode="decimal"
                       autoComplete="off"
                     />
                   )}
                 </Field>
-              )}
+                <Field
+                  id={id("minSteps")}
+                  label={v.minField}
+                  help={v.minFieldHelp}
+                  error={errors["minSteps"]}
+                >
+                  {(control) => (
+                    <Input
+                      {...control}
+                      value={saleValues.minSteps}
+                      onChange={(ev) => setSaleField("minSteps", ev.target.value)}
+                      inputMode="numeric"
+                      autoComplete="off"
+                    />
+                  )}
+                </Field>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Field
+                  id={id("smartbillMode")}
+                  label={v.smartbill.mode}
+                  error={errors["smartbillMode"]}
+                >
+                  {(control) => (
+                    <Select
+                      {...control}
+                      value={saleValues.smartbillMode}
+                      onChange={(ev) => setSaleField("smartbillMode", ev.target.value)}
+                    >
+                      <option value="">{v.smartbill.modes.none}</option>
+                      <option value="same_unit">{v.smartbill.modes.same_unit}</option>
+                      <option value="steps">{v.smartbill.modes.steps}</option>
+                      <option value="ratio">{v.smartbill.modes.ratio}</option>
+                    </Select>
+                  )}
+                </Field>
+                {saleValues.smartbillMode !== "" && (
+                  <Field
+                    id={id("smartbillUnitName")}
+                    label={v.smartbill.unitName}
+                    error={errors["smartbillUnitName"]}
+                  >
+                    {(control) => (
+                      <Input
+                        {...control}
+                        value={saleValues.smartbillUnitName}
+                        onChange={(ev) => setSaleField("smartbillUnitName", ev.target.value)}
+                        maxLength={40}
+                        autoComplete="off"
+                      />
+                    )}
+                  </Field>
+                )}
+                {saleValues.smartbillMode === "ratio" && (
+                  <Field
+                    id={id("smartbillRatio")}
+                    label={v.smartbill.ratio(unit.symbol)}
+                    help={v.smartbill.ratioHelp}
+                    error={errors["smartbillRatio"]}
+                  >
+                    {(control) => (
+                      <Input
+                        {...control}
+                        value={saleValues.smartbillRatio}
+                        onChange={(ev) => setSaleField("smartbillRatio", ev.target.value)}
+                        inputMode="decimal"
+                        autoComplete="off"
+                      />
+                    )}
+                  </Field>
+                )}
+              </div>
+            </fieldset>
+            {problem && (
+              <p
+                role="alert"
+                data-problem
+                className="rounded-md bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+              >
+                {problem}
+              </p>
+            )}
+            <div className="flex gap-2">
+              <Button type="submit" disabled={pending}>
+                {pending ? e.common.saving : v.save}
+              </Button>
+              <Button type="button" variant="outline" onClick={onCancel}>
+                {v.cancel}
+              </Button>
             </div>
-          </fieldset>
-          {problem && (
-            <p
-              role="alert"
-              data-problem
-              className="rounded-md bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-            >
-              {problem}
-            </p>
-          )}
-          <div className="flex gap-2">
-            <Button type="submit" disabled={pending}>
-              {pending ? e.common.saving : v.save}
-            </Button>
-            <Button type="button" variant="outline" onClick={onCancel}>
-              {v.cancel}
-            </Button>
-          </div>
+          </UntilActive>
         </form>
       </td>
     </tr>
@@ -684,106 +691,108 @@ function GeneratorPanel({
         {v.generator}
       </h2>
       <form onSubmit={preview} noValidate className="flex flex-col gap-4">
-        {rows.map((row, index) => (
-          <div key={index} className="grid items-end gap-3 sm:grid-cols-[1fr_2fr_auto]">
-            <Field id={`opt-name-${index}`} label={`${v.option(index + 1)}: ${v.optionName}`}>
-              {(control) => (
-                <Input
-                  {...control}
-                  value={row.name}
-                  placeholder={v.optionNameExample}
-                  maxLength={100}
-                  onChange={(ev) => {
+        <UntilActive>
+          {rows.map((row, index) => (
+            <div key={index} className="grid items-end gap-3 sm:grid-cols-[1fr_2fr_auto]">
+              <Field id={`opt-name-${index}`} label={`${v.option(index + 1)}: ${v.optionName}`}>
+                {(control) => (
+                  <Input
+                    {...control}
+                    value={row.name}
+                    placeholder={v.optionNameExample}
+                    maxLength={100}
+                    onChange={(ev) => {
+                      touch();
+                      setRows((c) =>
+                        c.map((r, i) => (i === index ? { ...r, name: ev.target.value } : r)),
+                      );
+                    }}
+                  />
+                )}
+              </Field>
+              <Field id={`opt-values-${index}`} label={`${v.option(index + 1)}: ${v.optionValues}`}>
+                {(control) => (
+                  <Input
+                    {...control}
+                    value={row.values}
+                    placeholder={v.optionValuesExample}
+                    onChange={(ev) => {
+                      touch();
+                      setRows((c) =>
+                        c.map((r, i) => (i === index ? { ...r, values: ev.target.value } : r)),
+                      );
+                    }}
+                  />
+                )}
+              </Field>
+              {rows.length > 1 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-label={v.removeOption(index + 1)}
+                  onClick={() => {
                     touch();
-                    setRows((c) =>
-                      c.map((r, i) => (i === index ? { ...r, name: ev.target.value } : r)),
-                    );
+                    setRows((c) => c.filter((_, i) => i !== index));
                   }}
-                />
+                >
+                  <Trash2 aria-hidden className="h-4 w-4" />
+                </Button>
               )}
-            </Field>
-            <Field id={`opt-values-${index}`} label={`${v.option(index + 1)}: ${v.optionValues}`}>
-              {(control) => (
-                <Input
-                  {...control}
-                  value={row.values}
-                  placeholder={v.optionValuesExample}
-                  onChange={(ev) => {
-                    touch();
-                    setRows((c) =>
-                      c.map((r, i) => (i === index ? { ...r, values: ev.target.value } : r)),
-                    );
-                  }}
-                />
-              )}
-            </Field>
-            {rows.length > 1 && (
+            </div>
+          ))}
+          {rows.length < 3 && (
+            <div>
               <Button
                 type="button"
                 variant="outline"
-                aria-label={v.removeOption(index + 1)}
                 onClick={() => {
                   touch();
-                  setRows((c) => c.filter((_, i) => i !== index));
+                  setRows((c) => [...c, { name: "", values: "" }]);
                 }}
               >
-                <Trash2 aria-hidden className="h-4 w-4" />
+                {v.addOption}
               </Button>
-            )}
-          </div>
-        ))}
-        {rows.length < 3 && (
-          <div>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                touch();
-                setRows((c) => [...c, { name: "", values: "" }]);
-              }}
+            </div>
+          )}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+              id="gen-price"
+              label={vatExempt ? v.basePriceExempt : v.basePrice}
+              error={errors["price"]}
             >
-              {v.addOption}
+              {(control) => (
+                <Input
+                  {...control}
+                  value={price}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  onChange={(ev) => {
+                    setPrice(ev.target.value);
+                    setErrors({});
+                  }}
+                />
+              )}
+            </Field>
+            <Field id="gen-sku" label={v.baseSku} help={v.baseSkuHelp}>
+              {(control) => (
+                <Input
+                  {...control}
+                  value={baseSku}
+                  maxLength={64}
+                  onChange={(ev) => {
+                    touch();
+                    setBaseSku(ev.target.value);
+                  }}
+                />
+              )}
+            </Field>
+          </div>
+          <div>
+            <Button type="submit" variant="outline" disabled={pending}>
+              {pending ? v.previewing : v.preview}
             </Button>
           </div>
-        )}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field
-            id="gen-price"
-            label={vatExempt ? v.basePriceExempt : v.basePrice}
-            error={errors["price"]}
-          >
-            {(control) => (
-              <Input
-                {...control}
-                value={price}
-                inputMode="decimal"
-                autoComplete="off"
-                onChange={(ev) => {
-                  setPrice(ev.target.value);
-                  setErrors({});
-                }}
-              />
-            )}
-          </Field>
-          <Field id="gen-sku" label={v.baseSku} help={v.baseSkuHelp}>
-            {(control) => (
-              <Input
-                {...control}
-                value={baseSku}
-                maxLength={64}
-                onChange={(ev) => {
-                  touch();
-                  setBaseSku(ev.target.value);
-                }}
-              />
-            )}
-          </Field>
-        </div>
-        <div>
-          <Button type="submit" variant="outline" disabled={pending}>
-            {pending ? v.previewing : v.preview}
-          </Button>
-        </div>
+        </UntilActive>
       </form>
 
       {problem && (

@@ -11,6 +11,7 @@ import {
   searchOfferProductsAction,
 } from "@/app/(admin)/admin/comenzi/oferte/actions";
 import { LinkPanel } from "@/components/admin/offers/link-panel";
+import { UntilActive } from "@/components/until-active";
 import { formatMoney } from "@/lib/money-input";
 import { getMessages } from "@/messages";
 
@@ -249,264 +250,270 @@ export function OfferWizard({ counties, initialLocalities, initial, currency, lo
   const name = t.wizard.steps[step] ?? "";
   return (
     <form noValidate onSubmit={next} className="flex max-w-3xl flex-col gap-6" data-offer-wizard>
-      <div>
-        <h2 className="text-title" ref={heading} tabIndex={-1} data-offer-step={step}>
-          {t.wizard.stepLabel(step + 1, t.wizard.steps.length, name)}
-        </h2>
-        {initial.fromOrder && step === 0 && (
-          <p role="note" className="mt-2 rounded-lg bg-surface-subtle p-3 text-body">
-            {t.wizard.fromOrder}
-          </p>
-        )}
-      </div>
-
-      {step === 0 && (
-        <ProductsStep
-          base={base}
-          lines={lines}
-          setLines={setLines}
-          errors={errors}
-          clearError={(key) => setErrors((current) => ({ ...current, [key]: "" }))}
-        />
-      )}
-
-      {step === 1 && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field id={`${base}-email`} label={t.wizard.email} error={errors["email"]}>
-            <Input
-              id={`${base}-email`}
-              value={form.email}
-              onChange={(e) => set({ email: e.target.value })}
-              autoComplete="off"
-              aria-invalid={errors["email"] ? true : undefined}
-            />
-          </Field>
-          <Field id={`${base}-phone`} label={t.wizard.phone} error={errors["phone"]}>
-            <Input
-              id={`${base}-phone`}
-              value={form.phone}
-              onChange={(e) => set({ phone: e.target.value })}
-              inputMode="tel"
-              aria-invalid={errors["phone"] ? true : undefined}
-            />
-          </Field>
-          <Field id={`${base}-fullName`} label={t.wizard.fullName} error={errors["fullName"]}>
-            <Input
-              id={`${base}-fullName`}
-              value={form.fullName}
-              onChange={(e) => set({ fullName: e.target.value })}
-              aria-invalid={errors["fullName"] ? true : undefined}
-            />
-          </Field>
-          <Field id={`${base}-county`} label={t.wizard.county} error={errors["county"]}>
-            <SearchSelect
-              id={`${base}-county`}
-              value={form.countyCode === null ? "" : String(form.countyCode)}
-              aria-invalid={errors["county"] ? true : undefined}
-              placeholder={t.wizard.chooseCounty}
-              listLabel={ms.options}
-              noResultsText={ms.noResults}
-              resultsText={ms.results}
-              options={counties.map((county) => ({
-                value: String(county.code),
-                label: county.name,
-              }))}
-              onValueChange={(value) => {
-                const code = value ? Number(value) : null;
-                set({ countyCode: code, localityCode: null });
-                setLocalities([]);
-                if (code) {
-                  start(async () =>
-                    setLocalities(await listOfferLocalitiesAction({ countyCode: code })),
-                  );
-                }
-              }}
-            />
-          </Field>
-          <Field id={`${base}-locality`} label={t.wizard.locality} error={errors["locality"]}>
-            <SearchSelect
-              id={`${base}-locality`}
-              value={form.localityCode === null ? "" : String(form.localityCode)}
-              aria-invalid={errors["locality"] ? true : undefined}
-              disabled={form.countyCode === null}
-              placeholder={t.wizard.chooseLocality}
-              listLabel={ms.options}
-              noResultsText={ms.noResults}
-              resultsText={ms.results}
-              options={localities.map((locality) => ({
-                value: String(locality.code),
-                label: locality.label,
-              }))}
-              onValueChange={(value) => set({ localityCode: value ? Number(value) : null })}
-            />
-          </Field>
-          <Field id={`${base}-street`} label={t.wizard.street} error={errors["street"]}>
-            <Input
-              id={`${base}-street`}
-              value={form.street}
-              onChange={(e) => set({ street: e.target.value })}
-              aria-invalid={errors["street"] ? true : undefined}
-            />
-          </Field>
-          <Field id={`${base}-postalCode`} label={t.wizard.postalCode} error={errors["postalCode"]}>
-            <Input
-              id={`${base}-postalCode`}
-              value={form.postalCode}
-              onChange={(e) => set({ postalCode: e.target.value })}
-              inputMode="numeric"
-              maxLength={6}
-              aria-invalid={errors["postalCode"] ? true : undefined}
-            />
-          </Field>
-          <label className="flex min-h-11 items-center gap-2 sm:col-span-2">
-            <input
-              type="checkbox"
-              checked={form.isCompany}
-              onChange={(e) => set({ isCompany: e.target.checked })}
-              className="size-5 accent-brand"
-            />
-            <span>{t.wizard.company}</span>
-          </label>
-          {form.isCompany && (
-            <>
-              <Field
-                id={`${base}-companyName`}
-                label={t.wizard.companyName}
-                error={errors["companyName"]}
-              >
-                <Input
-                  id={`${base}-companyName`}
-                  value={form.companyName}
-                  onChange={(e) => set({ companyName: e.target.value })}
-                  aria-invalid={errors["companyName"] ? true : undefined}
-                />
-              </Field>
-              <Field id={`${base}-vatId`} label={t.wizard.vatId} error={errors["vatId"]}>
-                <Input
-                  id={`${base}-vatId`}
-                  value={form.vatId}
-                  onChange={(e) => set({ vatId: e.target.value })}
-                  aria-invalid={errors["vatId"] ? true : undefined}
-                />
-              </Field>
-            </>
-          )}
-        </div>
-      )}
-
-      {step === 2 && (
-        <fieldset className="flex flex-col gap-3">
-          <legend className="text-body text-ink-secondary">{t.wizard.shippingHelp}</legend>
-          {preview && preview.offers.length === 0 && <p>{t.wizard.shippingNone}</p>}
-          {preview?.offers.map((offer, index) => (
-            <label
-              key={offer.code}
-              className="flex min-h-11 items-center gap-3 rounded-lg border border-line-subtle p-3"
-            >
-              <input
-                id={index === 0 ? `${base}-offer` : undefined}
-                type="radio"
-                name="offer"
-                value={offer.code}
-                checked={offerCode === offer.code}
-                onChange={() => setOfferCode(offer.code)}
-                className="size-5 accent-brand"
-              />
-              <span className="flex-1">
-                {offer.carrier} · {offer.service}
-              </span>
-              <span className="font-medium">
-                {offer.priceMinor === 0 ? t.wizard.free : money(offer.priceMinor)}
-              </span>
-            </label>
-          ))}
-          {errors["offer"] && (
-            <p role="alert" className="text-label text-tone-problem-fg">
-              {errors["offer"]}
+      <UntilActive>
+        <div>
+          <h2 className="text-title" ref={heading} tabIndex={-1} data-offer-step={step}>
+            {t.wizard.stepLabel(step + 1, t.wizard.steps.length, name)}
+          </h2>
+          {initial.fromOrder && step === 0 && (
+            <p role="note" className="mt-2 rounded-lg bg-surface-subtle p-3 text-body">
+              {t.wizard.fromOrder}
             </p>
           )}
-        </fieldset>
-      )}
-
-      {step === 3 && preview?.totals && (
-        <div className="flex flex-col gap-4">
-          <table className="w-full text-body">
-            <thead>
-              <tr className="text-left text-label text-ink-secondary">
-                <th className="py-1">{t.wizard.lineColumns.product}</th>
-                <th className="py-1">{t.wizard.lineColumns.quantity}</th>
-                <th className="py-1 text-right">{t.wizard.lineColumns.unitPrice}</th>
-                <th className="py-1 text-right">{t.wizard.lineColumns.total}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {preview.lines.map((line) => (
-                <tr key={line.sku} className="border-t border-line-subtle">
-                  <td className="py-2">{line.title}</td>
-                  <td className="py-2">
-                    {line.quantity} {line.unitSymbol}
-                  </td>
-                  <td className="py-2 text-right">{money(line.unitPriceMinor)}</td>
-                  <td className="py-2 text-right">{money(line.lineTotalMinor)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <dl className="flex flex-col gap-1">
-            <Row label={t.wizard.summaryProducts} value={money(preview.totals.subtotalMinor)} />
-            <Row
-              label={t.wizard.summaryShipping}
-              value={
-                preview.totals.shippingMinor === 0
-                  ? t.wizard.free
-                  : money(preview.totals.shippingMinor)
-              }
-            />
-            <Row label={t.wizard.summaryVat} value={money(preview.totals.taxMinor)} muted />
-            <Row label={t.wizard.summaryTotal} value={money(preview.totals.totalMinor)} strong />
-          </dl>
-          <p className="text-body text-ink-secondary">{t.wizard.cardOnly}</p>
-          <label className="flex min-h-11 items-center gap-2">
-            <input
-              type="checkbox"
-              checked={sendEmail}
-              onChange={(e) => setSendEmail(e.target.checked)}
-              className="size-5 accent-brand"
-            />
-            <span>{t.wizard.sendEmail}</span>
-          </label>
         </div>
-      )}
 
-      {problem && (
-        <p
-          role="alert"
-          className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-        >
-          {problem}
-        </p>
-      )}
-      {pending && step !== 3 && (
-        <p role="status" className="text-body text-ink-secondary">
-          {t.wizard.loadingPreview}
-        </p>
-      )}
-
-      <div className="flex flex-wrap gap-2">
-        {step > 0 && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setStep(step - 1)}
-            disabled={pending}
-          >
-            {t.wizard.back}
-          </Button>
+        {step === 0 && (
+          <ProductsStep
+            base={base}
+            lines={lines}
+            setLines={setLines}
+            errors={errors}
+            clearError={(key) => setErrors((current) => ({ ...current, [key]: "" }))}
+          />
         )}
-        <Button type="submit" disabled={pending} data-offer-next>
-          {step === 3 ? (pending ? t.wizard.creating : t.wizard.create) : t.wizard.next}
-        </Button>
-      </div>
+
+        {step === 1 && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id={`${base}-email`} label={t.wizard.email} error={errors["email"]}>
+              <Input
+                id={`${base}-email`}
+                value={form.email}
+                onChange={(e) => set({ email: e.target.value })}
+                autoComplete="off"
+                aria-invalid={errors["email"] ? true : undefined}
+              />
+            </Field>
+            <Field id={`${base}-phone`} label={t.wizard.phone} error={errors["phone"]}>
+              <Input
+                id={`${base}-phone`}
+                value={form.phone}
+                onChange={(e) => set({ phone: e.target.value })}
+                inputMode="tel"
+                aria-invalid={errors["phone"] ? true : undefined}
+              />
+            </Field>
+            <Field id={`${base}-fullName`} label={t.wizard.fullName} error={errors["fullName"]}>
+              <Input
+                id={`${base}-fullName`}
+                value={form.fullName}
+                onChange={(e) => set({ fullName: e.target.value })}
+                aria-invalid={errors["fullName"] ? true : undefined}
+              />
+            </Field>
+            <Field id={`${base}-county`} label={t.wizard.county} error={errors["county"]}>
+              <SearchSelect
+                id={`${base}-county`}
+                value={form.countyCode === null ? "" : String(form.countyCode)}
+                aria-invalid={errors["county"] ? true : undefined}
+                placeholder={t.wizard.chooseCounty}
+                listLabel={ms.options}
+                noResultsText={ms.noResults}
+                resultsText={ms.results}
+                options={counties.map((county) => ({
+                  value: String(county.code),
+                  label: county.name,
+                }))}
+                onValueChange={(value) => {
+                  const code = value ? Number(value) : null;
+                  set({ countyCode: code, localityCode: null });
+                  setLocalities([]);
+                  if (code) {
+                    start(async () =>
+                      setLocalities(await listOfferLocalitiesAction({ countyCode: code })),
+                    );
+                  }
+                }}
+              />
+            </Field>
+            <Field id={`${base}-locality`} label={t.wizard.locality} error={errors["locality"]}>
+              <SearchSelect
+                id={`${base}-locality`}
+                value={form.localityCode === null ? "" : String(form.localityCode)}
+                aria-invalid={errors["locality"] ? true : undefined}
+                disabled={form.countyCode === null}
+                placeholder={t.wizard.chooseLocality}
+                listLabel={ms.options}
+                noResultsText={ms.noResults}
+                resultsText={ms.results}
+                options={localities.map((locality) => ({
+                  value: String(locality.code),
+                  label: locality.label,
+                }))}
+                onValueChange={(value) => set({ localityCode: value ? Number(value) : null })}
+              />
+            </Field>
+            <Field id={`${base}-street`} label={t.wizard.street} error={errors["street"]}>
+              <Input
+                id={`${base}-street`}
+                value={form.street}
+                onChange={(e) => set({ street: e.target.value })}
+                aria-invalid={errors["street"] ? true : undefined}
+              />
+            </Field>
+            <Field
+              id={`${base}-postalCode`}
+              label={t.wizard.postalCode}
+              error={errors["postalCode"]}
+            >
+              <Input
+                id={`${base}-postalCode`}
+                value={form.postalCode}
+                onChange={(e) => set({ postalCode: e.target.value })}
+                inputMode="numeric"
+                maxLength={6}
+                aria-invalid={errors["postalCode"] ? true : undefined}
+              />
+            </Field>
+            <label className="flex min-h-11 items-center gap-2 sm:col-span-2">
+              <input
+                type="checkbox"
+                checked={form.isCompany}
+                onChange={(e) => set({ isCompany: e.target.checked })}
+                className="size-5 accent-brand"
+              />
+              <span>{t.wizard.company}</span>
+            </label>
+            {form.isCompany && (
+              <>
+                <Field
+                  id={`${base}-companyName`}
+                  label={t.wizard.companyName}
+                  error={errors["companyName"]}
+                >
+                  <Input
+                    id={`${base}-companyName`}
+                    value={form.companyName}
+                    onChange={(e) => set({ companyName: e.target.value })}
+                    aria-invalid={errors["companyName"] ? true : undefined}
+                  />
+                </Field>
+                <Field id={`${base}-vatId`} label={t.wizard.vatId} error={errors["vatId"]}>
+                  <Input
+                    id={`${base}-vatId`}
+                    value={form.vatId}
+                    onChange={(e) => set({ vatId: e.target.value })}
+                    aria-invalid={errors["vatId"] ? true : undefined}
+                  />
+                </Field>
+              </>
+            )}
+          </div>
+        )}
+
+        {step === 2 && (
+          <fieldset className="flex flex-col gap-3">
+            <legend className="text-body text-ink-secondary">{t.wizard.shippingHelp}</legend>
+            {preview && preview.offers.length === 0 && <p>{t.wizard.shippingNone}</p>}
+            {preview?.offers.map((offer, index) => (
+              <label
+                key={offer.code}
+                className="flex min-h-11 items-center gap-3 rounded-lg border border-line-subtle p-3"
+              >
+                <input
+                  id={index === 0 ? `${base}-offer` : undefined}
+                  type="radio"
+                  name="offer"
+                  value={offer.code}
+                  checked={offerCode === offer.code}
+                  onChange={() => setOfferCode(offer.code)}
+                  className="size-5 accent-brand"
+                />
+                <span className="flex-1">
+                  {offer.carrier} · {offer.service}
+                </span>
+                <span className="font-medium">
+                  {offer.priceMinor === 0 ? t.wizard.free : money(offer.priceMinor)}
+                </span>
+              </label>
+            ))}
+            {errors["offer"] && (
+              <p role="alert" className="text-label text-tone-problem-fg">
+                {errors["offer"]}
+              </p>
+            )}
+          </fieldset>
+        )}
+
+        {step === 3 && preview?.totals && (
+          <div className="flex flex-col gap-4">
+            <table className="w-full text-body">
+              <thead>
+                <tr className="text-left text-label text-ink-secondary">
+                  <th className="py-1">{t.wizard.lineColumns.product}</th>
+                  <th className="py-1">{t.wizard.lineColumns.quantity}</th>
+                  <th className="py-1 text-right">{t.wizard.lineColumns.unitPrice}</th>
+                  <th className="py-1 text-right">{t.wizard.lineColumns.total}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {preview.lines.map((line) => (
+                  <tr key={line.sku} className="border-t border-line-subtle">
+                    <td className="py-2">{line.title}</td>
+                    <td className="py-2">
+                      {line.quantity} {line.unitSymbol}
+                    </td>
+                    <td className="py-2 text-right">{money(line.unitPriceMinor)}</td>
+                    <td className="py-2 text-right">{money(line.lineTotalMinor)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <dl className="flex flex-col gap-1">
+              <Row label={t.wizard.summaryProducts} value={money(preview.totals.subtotalMinor)} />
+              <Row
+                label={t.wizard.summaryShipping}
+                value={
+                  preview.totals.shippingMinor === 0
+                    ? t.wizard.free
+                    : money(preview.totals.shippingMinor)
+                }
+              />
+              <Row label={t.wizard.summaryVat} value={money(preview.totals.taxMinor)} muted />
+              <Row label={t.wizard.summaryTotal} value={money(preview.totals.totalMinor)} strong />
+            </dl>
+            <p className="text-body text-ink-secondary">{t.wizard.cardOnly}</p>
+            <label className="flex min-h-11 items-center gap-2">
+              <input
+                type="checkbox"
+                checked={sendEmail}
+                onChange={(e) => setSendEmail(e.target.checked)}
+                className="size-5 accent-brand"
+              />
+              <span>{t.wizard.sendEmail}</span>
+            </label>
+          </div>
+        )}
+
+        {problem && (
+          <p
+            role="alert"
+            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+          >
+            {problem}
+          </p>
+        )}
+        {pending && step !== 3 && (
+          <p role="status" className="text-body text-ink-secondary">
+            {t.wizard.loadingPreview}
+          </p>
+        )}
+
+        <div className="flex flex-wrap gap-2">
+          {step > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setStep(step - 1)}
+              disabled={pending}
+            >
+              {t.wizard.back}
+            </Button>
+          )}
+          <Button type="submit" disabled={pending} data-offer-next>
+            {step === 3 ? (pending ? t.wizard.creating : t.wizard.create) : t.wizard.next}
+          </Button>
+        </div>
+      </UntilActive>
     </form>
   );
 }

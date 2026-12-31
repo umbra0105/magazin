@@ -6,6 +6,7 @@ import {
   seedE2eSubscriber,
 } from "../packages/core/test/e2e-support";
 import { accessibilityProblems } from "./support/accessibility";
+import { SCRIPTS, formControls } from "./support/activation";
 import {
   adminScreensTag as tag,
   removeAdminScreens,
@@ -17,7 +18,8 @@ import { createAccount, login, type Account } from "./support/card-flow";
 /**
  * Mini-faza `admin-ecrane` (docs/17 §3.1): toate ecranele de administrare la 390 px, fără derulare laterală și accesibile în
  * ambele teme; listele principale cu cel puțin 6 rânduri întregi; secțiunea cu greșeală se deschide; acțiunile în masă,
- * importul și exportul pe telefon; ecranul nou cere aceleași drepturi ca acțiunea lui.
+ * importul și exportul pe telefon; ecranul nou cere aceleași drepturi ca acțiunea lui. Mini-faza `finisaje-d`: pe niciun
+ * ecran un formular nu se poate trimite înainte de activarea paginii.
  */
 const PHONE = { width: 390, height: 844 };
 
@@ -102,6 +104,51 @@ for (const scheme of ["light", "dark"] as const) {
     expect(problems).toEqual([]);
   });
 }
+
+test("niciun formular de administrare nu se poate trimite înainte de activarea paginii", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await login(page, seeded.owner, "/admin");
+  // JavaScript-ul paginii nu mai vine: rămâne ce a randat serverul, ca între afișare și activare
+  await page.route(SCRIPTS, (route) => route.abort());
+  const screens = [...seeded.screens.map((screen) => screen.path), "/admin/editor"];
+  const problems = new Set<string>();
+  const withForms: string[] = [];
+  let forms = 0;
+  for (const path of screens) {
+    await page.goto(path);
+    const controls = await formControls(page);
+    forms += controls.forms;
+    if (controls.forms > 0) withForms.push(path);
+    for (const control of controls.enabled) problems.add(`${path}: activ ${control}`);
+    for (const control of controls.lookingActive) {
+      problems.add(`${path}: inactiv, dar fără stare vizibilă ${control}`);
+    }
+  }
+  expect.soft([...problems]).toEqual([]);
+  expect(forms, "formulare găsite în paginile randate de server").toBeGreaterThan(60);
+
+  // un formular completat prea devreme: câmpul nu primește textul, iar Enter nu reîncarcă pagina
+  await page.goto("/admin/produse/nou");
+  const name = page.locator("main form input:visible").first();
+  await name.click({ force: true });
+  await page.keyboard.type("Scris prea devreme");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(700);
+  expect.soft(new URL(page.url()).search, "datele au ajuns în adresă").toBe("");
+  expect.soft(await name.inputValue()).toBe("");
+
+  // cu JavaScript, aceleași formulare se deschid
+  await page.unroute(SCRIPTS);
+  for (const path of withForms) {
+    await page.goto(path);
+    await expect.soft(page.locator("[data-activating]"), path).toHaveCount(0);
+  }
+  await context.close();
+});
 
 test("listele principale arată cel puțin 6 rânduri întregi la 390×844", async ({
   browser,

@@ -5,6 +5,7 @@ import { Button, Dialog, Input, Label } from "@ecom/ui";
 import type { ProductActionFailure } from "@/lib/product-action-support";
 import { getMessages } from "@/messages";
 import { FieldError, errorProps, focusFirstError, type FieldErrors } from "./field-error";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.content;
 
@@ -70,40 +71,42 @@ export function PresetNameDialog({
   return (
     <Dialog open onClose={onClose} title={title} closeLabel={m.editor.close} className="max-w-lg">
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="preset-name">{m.presets.nameLabel}</Label>
-          <Input
-            id="preset-name"
-            value={name}
-            maxLength={80}
-            autoComplete="off"
-            onChange={(event) => setName(event.target.value)}
-            {...errorProps(errors, "name", note ? "preset-name-note" : undefined)}
-          />
-          <FieldError errors={errors} path="name" />
-          {note ? (
-            <p id="preset-name-note" className="text-label text-ink-secondary">
-              {note}
+        <UntilActive>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="preset-name">{m.presets.nameLabel}</Label>
+            <Input
+              id="preset-name"
+              value={name}
+              maxLength={80}
+              autoComplete="off"
+              onChange={(event) => setName(event.target.value)}
+              {...errorProps(errors, "name", note ? "preset-name-note" : undefined)}
+            />
+            <FieldError errors={errors} path="name" />
+            {note ? (
+              <p id="preset-name-note" className="text-label text-ink-secondary">
+                {note}
+              </p>
+            ) : null}
+          </div>
+          {problem ? (
+            <p
+              role="alert"
+              data-problem
+              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+            >
+              {problem}
             </p>
           ) : null}
-        </div>
-        {problem ? (
-          <p
-            role="alert"
-            data-problem
-            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-          >
-            {problem}
-          </p>
-        ) : null}
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            {m.editor.cancel}
-          </Button>
-          <Button type="submit" disabled={pending} data-confirm>
-            {pending ? m.editor.saving : confirmLabel}
-          </Button>
-        </div>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              {m.editor.cancel}
+            </Button>
+            <Button type="submit" disabled={pending} data-confirm>
+              {pending ? m.editor.saving : confirmLabel}
+            </Button>
+          </div>
+        </UntilActive>
       </form>
     </Dialog>
   );

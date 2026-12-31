@@ -9,6 +9,7 @@ import {
   sendOfferAction,
 } from "@/app/(admin)/admin/comenzi/oferte/actions";
 import { LinkPanel } from "@/components/admin/offers/link-panel";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 
 const t = getMessages().admin.orders.offers;
@@ -112,12 +113,14 @@ export function OfferDetailActions({
           className="max-w-lg"
         >
           <form noValidate onSubmit={send} className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => setOpen(null)}>
-              {t.detail.keep}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {t.detail.sendConfirm}
-            </Button>
+            <UntilActive>
+              <Button type="button" variant="outline" onClick={() => setOpen(null)}>
+                {t.detail.keep}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {t.detail.sendConfirm}
+              </Button>
+            </UntilActive>
           </form>
         </Dialog>
       )}
@@ -131,23 +134,25 @@ export function OfferDetailActions({
           className="max-w-lg"
         >
           <form noValidate onSubmit={reissue} className="flex flex-col gap-4">
-            <label className="flex min-h-11 items-center gap-2">
-              <input
-                type="checkbox"
-                checked={sendEmail}
-                onChange={(e) => setSendEmail(e.target.checked)}
-                className="size-5 accent-brand"
-              />
-              <span>{t.detail.reissueSend}</span>
-            </label>
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setOpen(null)}>
-                {t.detail.keep}
-              </Button>
-              <Button type="submit" disabled={pending}>
-                {t.detail.reissueConfirm}
-              </Button>
-            </div>
+            <UntilActive>
+              <label className="flex min-h-11 items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={sendEmail}
+                  onChange={(e) => setSendEmail(e.target.checked)}
+                  className="size-5 accent-brand"
+                />
+                <span>{t.detail.reissueSend}</span>
+              </label>
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="outline" onClick={() => setOpen(null)}>
+                  {t.detail.keep}
+                </Button>
+                <Button type="submit" disabled={pending}>
+                  {t.detail.reissueConfirm}
+                </Button>
+              </div>
+            </UntilActive>
           </form>
         </Dialog>
       )}
@@ -161,12 +166,14 @@ export function OfferDetailActions({
           className="max-w-lg"
         >
           <form noValidate onSubmit={cancel} className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => setOpen(null)}>
-              {t.detail.keep}
-            </Button>
-            <Button type="submit" variant="destructive" disabled={pending}>
-              {t.detail.cancelConfirm}
-            </Button>
+            <UntilActive>
+              <Button type="button" variant="outline" onClick={() => setOpen(null)}>
+                {t.detail.keep}
+              </Button>
+              <Button type="submit" variant="destructive" disabled={pending}>
+                {t.detail.cancelConfirm}
+              </Button>
+            </UntilActive>
           </form>
         </Dialog>
       )}

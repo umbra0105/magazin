@@ -15,6 +15,7 @@ import type { MenuItemView, MenuKey, MenuLinkType } from "@ecom/core";
 import { Badge, Button, Input, Label, Section, Select } from "@ecom/ui";
 import { saveContentMenus } from "@/app/(admin)/admin/continut/meniuri/actions";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 import { ConfirmDialog } from "./confirm-dialog";
 import { FieldError, errorProps, focusFirstError, type FieldErrors } from "./field-error";
@@ -209,58 +210,60 @@ function Editor({ menus, canWrite }: { menus: readonly EditorMenu[]; canWrite: b
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-6">
-      <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
-        {menus.map((menu) => (
-          <Section collapsible key={menu.key} id={`menu-${menu.key}`} title={m.names[menu.key]}>
-            <div data-menu={menu.key} className="flex flex-col gap-3">
-              <ItemList
-                items={draft[menu.key]}
-                onChange={(items) => {
-                  setStatus("");
-                  setErrors({});
-                  setDraft((current) => ({ ...current, [menu.key]: items }));
-                }}
-                level={1}
-                maxDepth={menu.maxDepth}
-                path={`${menu.key}.items`}
-                errors={errors}
-                canWrite={canWrite}
-                // marcajul «țintă lipsă» vine de pe server, după ultima salvare
-                server={menu.items}
-              />
-            </div>
-          </Section>
-        ))}
-      </fieldset>
-      <div
-        data-save-bar
-        className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-2 border-t border-line-control bg-surface-page px-1 py-3"
-      >
-        {problem ? (
-          <p
-            role="alert"
-            data-problem
-            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-          >
-            {problem}
-          </p>
-        ) : null}
-        <div className="flex flex-wrap items-center gap-3">
-          {canWrite ? (
-            <Button type="submit" disabled={pending}>
-              {pending ? m.saving : m.save}
-            </Button>
+      <UntilActive>
+        <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
+          {menus.map((menu) => (
+            <Section collapsible key={menu.key} id={`menu-${menu.key}`} title={m.names[menu.key]}>
+              <div data-menu={menu.key} className="flex flex-col gap-3">
+                <ItemList
+                  items={draft[menu.key]}
+                  onChange={(items) => {
+                    setStatus("");
+                    setErrors({});
+                    setDraft((current) => ({ ...current, [menu.key]: items }));
+                  }}
+                  level={1}
+                  maxDepth={menu.maxDepth}
+                  path={`${menu.key}.items`}
+                  errors={errors}
+                  canWrite={canWrite}
+                  // marcajul «țintă lipsă» vine de pe server, după ultima salvare
+                  server={menu.items}
+                />
+              </div>
+            </Section>
+          ))}
+        </fieldset>
+        <div
+          data-save-bar
+          className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-2 border-t border-line-control bg-surface-page px-1 py-3"
+        >
+          {problem ? (
+            <p
+              role="alert"
+              data-problem
+              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+            >
+              {problem}
+            </p>
           ) : null}
-          {changed.length > 0 && !pending ? (
-            <span data-unsaved-mark className="text-body text-ink-secondary">
-              {m.unsaved}
-            </span>
-          ) : null}
-          <p role="status" aria-live="polite" className="text-body text-ink-secondary">
-            {status}
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            {canWrite ? (
+              <Button type="submit" disabled={pending}>
+                {pending ? m.saving : m.save}
+              </Button>
+            ) : null}
+            {changed.length > 0 && !pending ? (
+              <span data-unsaved-mark className="text-body text-ink-secondary">
+                {m.unsaved}
+              </span>
+            ) : null}
+            <p role="status" aria-live="polite" className="text-body text-ink-secondary">
+              {status}
+            </p>
+          </div>
         </div>
-      </div>
+      </UntilActive>
     </form>
   );
 }

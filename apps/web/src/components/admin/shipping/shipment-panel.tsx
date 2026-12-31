@@ -11,6 +11,7 @@ import {
   markShipmentDeliveredAction,
 } from "@/app/(admin)/admin/comenzi/expediere-actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.shipping.panel;
 
@@ -369,60 +370,62 @@ export function ShipmentPanel({
             className="flex flex-col gap-3"
             data-manual-shipment
           >
-            <h3 className="text-heading">{m.manualTitle}</h3>
-            <p className="text-body text-ink-secondary">{m.manualHelp}</p>
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor={`${base}-carrier`}>{m.carrierLabel}</Label>
-                <Input
-                  id={`${base}-carrier`}
-                  value={carrierName}
-                  list={manualCarriers.length > 0 ? `${base}-carriers` : undefined}
-                  maxLength={80}
-                  autoComplete="off"
-                  aria-invalid={errors["carrier"] ? true : undefined}
-                  onChange={(event) => setCarrierName(event.target.value)}
-                />
-                {manualCarriers.length > 0 ? (
-                  <datalist id={`${base}-carriers`}>
-                    {manualCarriers.map((name) => (
-                      <option key={name} value={name} />
-                    ))}
-                  </datalist>
-                ) : null}
+            <UntilActive>
+              <h3 className="text-heading">{m.manualTitle}</h3>
+              <p className="text-body text-ink-secondary">{m.manualHelp}</p>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor={`${base}-carrier`}>{m.carrierLabel}</Label>
+                  <Input
+                    id={`${base}-carrier`}
+                    value={carrierName}
+                    list={manualCarriers.length > 0 ? `${base}-carriers` : undefined}
+                    maxLength={80}
+                    autoComplete="off"
+                    aria-invalid={errors["carrier"] ? true : undefined}
+                    onChange={(event) => setCarrierName(event.target.value)}
+                  />
+                  {manualCarriers.length > 0 ? (
+                    <datalist id={`${base}-carriers`}>
+                      {manualCarriers.map((name) => (
+                        <option key={name} value={name} />
+                      ))}
+                    </datalist>
+                  ) : null}
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor={`${base}-awb`}>{m.awbLabel}</Label>
+                  <Input
+                    id={`${base}-awb`}
+                    value={awb}
+                    maxLength={60}
+                    autoComplete="off"
+                    aria-invalid={errors["awb"] ? true : undefined}
+                    onChange={(event) => setAwb(event.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5 md:col-span-2">
+                  <Label htmlFor={`${base}-url`}>{m.trackingLabel}</Label>
+                  <Input
+                    id={`${base}-url`}
+                    value={trackingUrl}
+                    maxLength={300}
+                    inputMode="url"
+                    autoComplete="off"
+                    onChange={(event) => setTrackingUrl(event.target.value)}
+                  />
+                </div>
               </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor={`${base}-awb`}>{m.awbLabel}</Label>
-                <Input
-                  id={`${base}-awb`}
-                  value={awb}
-                  maxLength={60}
-                  autoComplete="off"
-                  aria-invalid={errors["awb"] ? true : undefined}
-                  onChange={(event) => setAwb(event.target.value)}
-                />
+              <div>
+                <Button
+                  type="submit"
+                  {...(pallet ? {} : { variant: "outline" as const })}
+                  disabled={pending}
+                >
+                  {pending ? m.manualWorking : m.manualSubmit}
+                </Button>
               </div>
-              <div className="flex flex-col gap-1.5 md:col-span-2">
-                <Label htmlFor={`${base}-url`}>{m.trackingLabel}</Label>
-                <Input
-                  id={`${base}-url`}
-                  value={trackingUrl}
-                  maxLength={300}
-                  inputMode="url"
-                  autoComplete="off"
-                  onChange={(event) => setTrackingUrl(event.target.value)}
-                />
-              </div>
-            </div>
-            <div>
-              <Button
-                type="submit"
-                {...(pallet ? {} : { variant: "outline" as const })}
-                disabled={pending}
-              >
-                {pending ? m.manualWorking : m.manualSubmit}
-              </Button>
-            </div>
+            </UntilActive>
           </form>
         </div>
       ) : null}

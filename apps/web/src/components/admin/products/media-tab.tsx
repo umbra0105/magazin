@@ -11,6 +11,7 @@ import { describeFailure } from "./editor-support";
 import type { EditorCaps, EditorMediaItem } from "./editor-types";
 import { SaveBar } from "./editor-ui";
 import { useDirtyFlag } from "./unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.products;
 const e = m.editor;
@@ -112,104 +113,106 @@ export function MediaTab({
   return (
     <>
       <form onSubmit={onSubmit} className="flex max-w-3xl flex-col gap-4">
-        <h2 className="text-section font-semibold">{e.media.heading}</h2>
-        <p className="text-body text-ink-secondary">{e.media.help}</p>
+        <UntilActive>
+          <h2 className="text-section font-semibold">{e.media.heading}</h2>
+          <p className="text-body text-ink-secondary">{e.media.help}</p>
 
-        {editable && (
-          <div>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={pending || items.length >= MAX_PRODUCT_MEDIA}
-              onClick={() => setPickerOpen(true)}
-            >
-              {e.media.add}
-            </Button>
-            {items.length >= MAX_PRODUCT_MEDIA && (
-              <p className="mt-1 text-label text-ink-secondary">
-                {e.media.limit(MAX_PRODUCT_MEDIA)}
-              </p>
-            )}
-          </div>
-        )}
-
-        {items.length === 0 ? (
-          <p className="text-body text-ink-secondary">{e.media.empty}</p>
-        ) : (
-          <ol className="flex flex-col gap-2" aria-label={e.media.heading}>
-            {items.map((item, index) => (
-              <li
-                key={item.mediaId}
-                data-media-item
-                className="flex flex-wrap items-center gap-3 rounded-md border border-line-subtle p-2"
+          {editable && (
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={pending || items.length >= MAX_PRODUCT_MEDIA}
+                onClick={() => setPickerOpen(true)}
               >
-                {item.thumb ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- miniatură din /media (variante generate)
-                  <img
-                    src={item.thumb}
-                    alt={item.alt || item.name}
-                    className="h-16 w-16 rounded-md border border-line-subtle object-cover"
-                  />
-                ) : (
-                  <span className="flex h-16 w-16 items-center justify-center rounded-md border border-line-subtle text-center text-label text-ink-secondary">
-                    {e.media.noPreview}
-                  </span>
-                )}
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-body font-medium">{item.name}</span>
-                  <span className="text-label text-ink-secondary">
-                    {index === 0 ? e.media.main : e.media.position(index + 1, items.length)}
-                  </span>
-                </div>
-                {editable && (
-                  <div className="flex gap-1">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={index === 0 || pending}
-                      onClick={() => move(index, -1)}
-                      aria-label={e.media.moveUp(item.name)}
-                    >
-                      <ArrowUp aria-hidden className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={index === items.length - 1 || pending}
-                      onClick={() => move(index, 1)}
-                      aria-label={e.media.moveDown(item.name)}
-                    >
-                      <ArrowDown aria-hidden className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={pending}
-                      onClick={() => remove(index)}
-                      aria-label={e.media.remove(item.name)}
-                    >
-                      <X aria-hidden className="h-4 w-4" />
-                    </Button>
+                {e.media.add}
+              </Button>
+              {items.length >= MAX_PRODUCT_MEDIA && (
+                <p className="mt-1 text-label text-ink-secondary">
+                  {e.media.limit(MAX_PRODUCT_MEDIA)}
+                </p>
+              )}
+            </div>
+          )}
+
+          {items.length === 0 ? (
+            <p className="text-body text-ink-secondary">{e.media.empty}</p>
+          ) : (
+            <ol className="flex flex-col gap-2" aria-label={e.media.heading}>
+              {items.map((item, index) => (
+                <li
+                  key={item.mediaId}
+                  data-media-item
+                  className="flex flex-wrap items-center gap-3 rounded-md border border-line-subtle p-2"
+                >
+                  {item.thumb ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- miniatură din /media (variante generate)
+                    <img
+                      src={item.thumb}
+                      alt={item.alt || item.name}
+                      className="h-16 w-16 rounded-md border border-line-subtle object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-16 w-16 items-center justify-center rounded-md border border-line-subtle text-center text-label text-ink-secondary">
+                      {e.media.noPreview}
+                    </span>
+                  )}
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-body font-medium">{item.name}</span>
+                    <span className="text-label text-ink-secondary">
+                      {index === 0 ? e.media.main : e.media.position(index + 1, items.length)}
+                    </span>
                   </div>
-                )}
-              </li>
-            ))}
-          </ol>
-        )}
+                  {editable && (
+                    <div className="flex gap-1">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={index === 0 || pending}
+                        onClick={() => move(index, -1)}
+                        aria-label={e.media.moveUp(item.name)}
+                      >
+                        <ArrowUp aria-hidden className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={index === items.length - 1 || pending}
+                        onClick={() => move(index, 1)}
+                        aria-label={e.media.moveDown(item.name)}
+                      >
+                        <ArrowDown aria-hidden className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={pending}
+                        onClick={() => remove(index)}
+                        aria-label={e.media.remove(item.name)}
+                      >
+                        <X aria-hidden className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
 
-        <p aria-live="polite" className="sr-only">
-          {announcement}
-        </p>
+          <p aria-live="polite" className="sr-only">
+            {announcement}
+          </p>
 
-        {!editable && <p className="text-body text-ink-secondary">{e.common.readOnlyTab}</p>}
-        <SaveBar
-          pending={pending}
-          canSave={editable}
-          dirty={dirty}
-          status={status}
-          problem={problem}
-          labels={{ ...e.common, unsavedMark: e.unsavedMark }}
-        />
+          {!editable && <p className="text-body text-ink-secondary">{e.common.readOnlyTab}</p>}
+          <SaveBar
+            pending={pending}
+            canSave={editable}
+            dirty={dirty}
+            status={status}
+            problem={problem}
+            labels={{ ...e.common, unsavedMark: e.unsavedMark }}
+          />
+        </UntilActive>
       </form>
       {/* în afara <form>: selectorul are formulare și butoane proprii (formulare imbricate = defect) */}
       {pickerOpen && (

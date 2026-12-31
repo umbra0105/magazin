@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Input, Label, SaveBar, Section } from "@ecom/ui";
 import { saveMeasurementIdAction } from "@/app/(admin)/admin/marketing/analytics/actions";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.analytics;
@@ -71,43 +72,45 @@ function Form({ initial, canSave }: { initial: string; canSave: boolean }) {
       className="flex max-w-3xl flex-col gap-8"
       data-analytics-form
     >
-      <Section collapsible id="analytics-ga4" title={m.section}>
-        <div className="flex flex-col gap-1 sm:max-w-md">
-          <Label htmlFor={`${id}-id`}>{m.field}</Label>
-          <Input
-            ref={input}
-            id={`${id}-id`}
-            disabled={!canSave}
-            autoComplete="off"
-            spellCheck={false}
-            placeholder={m.placeholder}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? `${id}-error` : `${id}-help`}
-            value={value}
-            onChange={(event) => {
-              setStatus(null);
-              setValue(event.target.value);
-            }}
-          />
-          {error ? (
-            <p id={`${id}-error`} role="alert" className="text-label text-tone-problem-fg">
-              {error}
-            </p>
-          ) : (
-            <p id={`${id}-help`} className="text-label text-ink-secondary">
-              {m.help}
-            </p>
-          )}
-        </div>
-      </Section>
-      <SaveBar
-        pending={pending}
-        canSave={canSave}
-        dirty={dirty}
-        status={status}
-        problem={problem}
-        labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsaved }}
-      />
+      <UntilActive>
+        <Section collapsible id="analytics-ga4" title={m.section}>
+          <div className="flex flex-col gap-1 sm:max-w-md">
+            <Label htmlFor={`${id}-id`}>{m.field}</Label>
+            <Input
+              ref={input}
+              id={`${id}-id`}
+              disabled={!canSave}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder={m.placeholder}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? `${id}-error` : `${id}-help`}
+              value={value}
+              onChange={(event) => {
+                setStatus(null);
+                setValue(event.target.value);
+              }}
+            />
+            {error ? (
+              <p id={`${id}-error`} role="alert" className="text-label text-tone-problem-fg">
+                {error}
+              </p>
+            ) : (
+              <p id={`${id}-help`} className="text-label text-ink-secondary">
+                {m.help}
+              </p>
+            )}
+          </div>
+        </Section>
+        <SaveBar
+          pending={pending}
+          canSave={canSave}
+          dirty={dirty}
+          status={status}
+          problem={problem}
+          labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsaved }}
+        />
+      </UntilActive>
     </form>
   );
 }

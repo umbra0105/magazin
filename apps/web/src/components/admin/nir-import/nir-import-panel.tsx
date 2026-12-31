@@ -7,6 +7,7 @@ import {
   getNirImportStatus,
 } from "@/app/(admin)/admin/produse/import-nir/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.nirImport;
 
@@ -334,26 +335,28 @@ export function NirImportPanel({ vatPayer = true }: { vatPayer?: boolean }) {
             void upload();
           }}
         >
-          <Label htmlFor="nir-file">{m.fileLabel}</Label>
-          <FileInput
-            key={fileKey}
-            id="nir-file"
-            accept=".xls,.xlsx,.csv,.txt"
-            disabled={phase === "uploading"}
-            onFilesChange={(files) => setFile(files[0] ?? null)}
-            aria-describedby="nir-file-help"
-          />
-          <p id="nir-file-help" className="text-label text-ink-secondary">
-            {vatPayer ? m.fileHelp : m.fileHelpExempt}
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={phase === "uploading"} data-nir-upload>
-              {phase === "uploading" ? m.uploading : m.upload}
-            </Button>
-            <a className="text-body underline" href="/api/admin/nir-imports/template" download>
-              {m.template}
-            </a>
-          </div>
+          <UntilActive>
+            <Label htmlFor="nir-file">{m.fileLabel}</Label>
+            <FileInput
+              key={fileKey}
+              id="nir-file"
+              accept=".xls,.xlsx,.csv,.txt"
+              disabled={phase === "uploading"}
+              onFilesChange={(files) => setFile(files[0] ?? null)}
+              aria-describedby="nir-file-help"
+            />
+            <p id="nir-file-help" className="text-label text-ink-secondary">
+              {vatPayer ? m.fileHelp : m.fileHelpExempt}
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button type="submit" disabled={phase === "uploading"} data-nir-upload>
+                {phase === "uploading" ? m.uploading : m.upload}
+              </Button>
+              <a className="text-body underline" href="/api/admin/nir-imports/template" download>
+                {m.template}
+              </a>
+            </div>
+          </UntilActive>
         </form>
       )}
 

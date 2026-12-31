@@ -31,6 +31,7 @@ import { priceLines, type PriceLines } from "@/lib/price-view";
 import { badgeVariant, type SummaryView } from "@/lib/stock-view";
 import { getMessages } from "@/messages";
 import { PhoneList, type PhoneItem } from "@/components/admin/phone/phone-kit";
+import { UntilActive } from "@/components/until-active";
 import { useProductSelection } from "./product-selection";
 import { statusVariant } from "./status-variant";
 import {
@@ -362,65 +363,67 @@ export function ProductTable({
           saveInline(row);
         }}
       >
-        <Label htmlFor={id} className="sr-only">
-          {field === "price"
-            ? vatPayer
-              ? m.inline.priceLabel
-              : m.inline.priceLabelExempt
-            : m.inline.edit(m.inline[field === "stockStatus" ? "stock" : field], row.title)}
-        </Label>
-        {field === "title" && (
-          <Input
-            id={id}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            maxLength={200}
-            autoFocus
-          />
-        )}
-        {field === "price" && (
-          <Input
-            id={id}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            inputMode="decimal"
-            className="w-32"
-            autoFocus
-          />
-        )}
-        {field === "status" && (
-          <Select id={id} value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus>
-            {Object.entries(m.statuses).map(([value, text]) => (
-              <option key={value} value={value}>
-                {text}
-              </option>
-            ))}
-          </Select>
-        )}
-        {field === "stockStatus" && (
-          <Select id={id} value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus>
-            {Object.entries(m.stock).map(([value, text]) => (
-              <option key={value} value={value}>
-                {text}
-              </option>
-            ))}
-          </Select>
-        )}
-        <Button type="submit" size="sm" disabled={pending} aria-label={m.inline.save}>
-          <Check aria-hidden="true" className="h-4 w-4" />
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          aria-label={m.inline.cancel}
-          onClick={() => {
-            setEditing(null);
-            setRowError(null);
-          }}
-        >
-          <X aria-hidden="true" className="h-4 w-4" />
-        </Button>
+        <UntilActive>
+          <Label htmlFor={id} className="sr-only">
+            {field === "price"
+              ? vatPayer
+                ? m.inline.priceLabel
+                : m.inline.priceLabelExempt
+              : m.inline.edit(m.inline[field === "stockStatus" ? "stock" : field], row.title)}
+          </Label>
+          {field === "title" && (
+            <Input
+              id={id}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              maxLength={200}
+              autoFocus
+            />
+          )}
+          {field === "price" && (
+            <Input
+              id={id}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              inputMode="decimal"
+              className="w-32"
+              autoFocus
+            />
+          )}
+          {field === "status" && (
+            <Select id={id} value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus>
+              {Object.entries(m.statuses).map(([value, text]) => (
+                <option key={value} value={value}>
+                  {text}
+                </option>
+              ))}
+            </Select>
+          )}
+          {field === "stockStatus" && (
+            <Select id={id} value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus>
+              {Object.entries(m.stock).map(([value, text]) => (
+                <option key={value} value={value}>
+                  {text}
+                </option>
+              ))}
+            </Select>
+          )}
+          <Button type="submit" size="sm" disabled={pending} aria-label={m.inline.save}>
+            <Check aria-hidden="true" className="h-4 w-4" />
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-label={m.inline.cancel}
+            onClick={() => {
+              setEditing(null);
+              setRowError(null);
+            }}
+          >
+            <X aria-hidden="true" className="h-4 w-4" />
+          </Button>
+        </UntilActive>
       </form>
     );
   };

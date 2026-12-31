@@ -6,6 +6,7 @@ import { Button, Dialog, Input, Label } from "@ecom/ui";
 import { searchMenuTargets } from "@/app/(admin)/admin/continut/meniuri/actions";
 import { getMessages } from "@/messages";
 import { adminPortal } from "./admin-portal";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.content.menus;
 
@@ -57,18 +58,20 @@ export function TargetPicker({
       className="max-w-lg"
     >
       <form onSubmit={submit} noValidate className="flex items-end gap-2">
-        <div className="flex flex-1 flex-col gap-1">
-          <Label htmlFor="target-search">{m.picker.search}</Label>
-          <Input
-            id="target-search"
-            value={query}
-            maxLength={120}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
-        <Button type="submit" variant="outline" disabled={pending}>
-          {m.picker.submit}
-        </Button>
+        <UntilActive>
+          <div className="flex flex-1 flex-col gap-1">
+            <Label htmlFor="target-search">{m.picker.search}</Label>
+            <Input
+              id="target-search"
+              value={query}
+              maxLength={120}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+          <Button type="submit" variant="outline" disabled={pending}>
+            {m.picker.submit}
+          </Button>
+        </UntilActive>
       </form>
       {problem ? (
         <p role="alert" className="text-body text-tone-problem-fg">

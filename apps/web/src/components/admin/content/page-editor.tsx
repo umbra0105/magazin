@@ -15,6 +15,7 @@ import {
 } from "@/app/(admin)/admin/continut/pagini/actions";
 import { saveBlockPreset } from "@/app/(admin)/admin/continut/blocuri/actions";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import type { ProductActionFailure } from "@/lib/product-action-support";
 import type { TemplateView } from "@/lib/cms-templates";
 import { getMessages } from "@/messages";
@@ -376,255 +377,257 @@ function Editor(props: PageEditorProps) {
       </header>
 
       <form ref={formRef} onSubmit={onSave} noValidate className="flex flex-col gap-6">
-        <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
-          <Section collapsible id="page-settings" title={e.settings}>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="page-title">{e.name}</Label>
-              <Input
-                id="page-title"
-                value={draft.title}
-                maxLength={200}
-                onChange={(event) => patch({ title: event.target.value })}
-                {...errorProps(errors, "title")}
-              />
-              <FieldError errors={errors} path="title" />
-            </div>
-            {page.isHome ? null : (
+        <UntilActive>
+          <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
+            <Section collapsible id="page-settings" title={e.settings}>
               <div className="flex flex-col gap-1">
-                <Label htmlFor="page-placement">{e.placement}</Label>
-                <Select
-                  id="page-placement"
-                  value={draft.placement ?? ""}
-                  onChange={(event) =>
-                    patch({ placement: (event.target.value || null) as PagePlacement | null })
-                  }
-                  {...errorProps(errors, "placement", "page-placement-help")}
-                >
-                  <option value="">{e.placements.own}</option>
-                  <option value="works">{e.placements.works}</option>
-                  <option value="contact">{e.placements.contact}</option>
-                </Select>
-                <p id="page-placement-help" className="text-label text-ink-secondary">
-                  {e.placementHelp}
-                </p>
-                <FieldError errors={errors} path="placement" />
-              </div>
-            )}
-            {page.isHome ? (
-              <p className="text-body text-ink-secondary">{e.homeAddress}</p>
-            ) : (
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="page-slug">{e.slug}</Label>
+                <Label htmlFor="page-title">{e.name}</Label>
                 <Input
-                  id="page-slug"
-                  value={draft.slug}
-                  maxLength={80}
-                  onChange={(event) => patch({ slug: event.target.value })}
-                  {...errorProps(errors, "slug", "page-slug-help")}
+                  id="page-title"
+                  value={draft.title}
+                  maxLength={200}
+                  onChange={(event) => patch({ title: event.target.value })}
+                  {...errorProps(errors, "title")}
                 />
-                <p id="page-slug-help" className="text-label text-ink-secondary">
-                  {e.slugHelp}
-                </p>
-                <FieldError errors={errors} path="slug" />
+                <FieldError errors={errors} path="title" />
               </div>
-            )}
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="page-seo-title">{e.seoTitle}</Label>
-              <Input
-                id="page-seo-title"
-                value={draft.seoTitle}
-                maxLength={200}
-                onChange={(event) => patch({ seoTitle: event.target.value })}
-                {...errorProps(errors, "seoTitle", "page-seo-title-help")}
-              />
-              <p id="page-seo-title-help" className="text-label text-ink-secondary">
-                {e.seoTitleHelp}
-              </p>
-              <FieldError errors={errors} path="seoTitle" />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="page-seo-description">{e.seoDescription}</Label>
-              <Textarea
-                id="page-seo-description"
-                rows={2}
-                value={draft.seoDescription}
-                maxLength={500}
-                onChange={(event) => patch({ seoDescription: event.target.value })}
-                {...errorProps(errors, "seoDescription")}
-              />
-              <FieldError errors={errors} path="seoDescription" />
-            </div>
-            <label className="flex min-h-(--control-h) items-center gap-2 text-body">
-              <input
-                type="checkbox"
-                className="size-4 accent-brand"
-                checked={draft.noindex}
-                onChange={(event) => patch({ noindex: event.target.checked })}
-              />
-              {e.noindex}
-            </label>
-          </Section>
+              {page.isHome ? null : (
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="page-placement">{e.placement}</Label>
+                  <Select
+                    id="page-placement"
+                    value={draft.placement ?? ""}
+                    onChange={(event) =>
+                      patch({ placement: (event.target.value || null) as PagePlacement | null })
+                    }
+                    {...errorProps(errors, "placement", "page-placement-help")}
+                  >
+                    <option value="">{e.placements.own}</option>
+                    <option value="works">{e.placements.works}</option>
+                    <option value="contact">{e.placements.contact}</option>
+                  </Select>
+                  <p id="page-placement-help" className="text-label text-ink-secondary">
+                    {e.placementHelp}
+                  </p>
+                  <FieldError errors={errors} path="placement" />
+                </div>
+              )}
+              {page.isHome ? (
+                <p className="text-body text-ink-secondary">{e.homeAddress}</p>
+              ) : (
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="page-slug">{e.slug}</Label>
+                  <Input
+                    id="page-slug"
+                    value={draft.slug}
+                    maxLength={80}
+                    onChange={(event) => patch({ slug: event.target.value })}
+                    {...errorProps(errors, "slug", "page-slug-help")}
+                  />
+                  <p id="page-slug-help" className="text-label text-ink-secondary">
+                    {e.slugHelp}
+                  </p>
+                  <FieldError errors={errors} path="slug" />
+                </div>
+              )}
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="page-seo-title">{e.seoTitle}</Label>
+                <Input
+                  id="page-seo-title"
+                  value={draft.seoTitle}
+                  maxLength={200}
+                  onChange={(event) => patch({ seoTitle: event.target.value })}
+                  {...errorProps(errors, "seoTitle", "page-seo-title-help")}
+                />
+                <p id="page-seo-title-help" className="text-label text-ink-secondary">
+                  {e.seoTitleHelp}
+                </p>
+                <FieldError errors={errors} path="seoTitle" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="page-seo-description">{e.seoDescription}</Label>
+                <Textarea
+                  id="page-seo-description"
+                  rows={2}
+                  value={draft.seoDescription}
+                  maxLength={500}
+                  onChange={(event) => patch({ seoDescription: event.target.value })}
+                  {...errorProps(errors, "seoDescription")}
+                />
+                <FieldError errors={errors} path="seoDescription" />
+              </div>
+              <label className="flex min-h-(--control-h) items-center gap-2 text-body">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-brand"
+                  checked={draft.noindex}
+                  onChange={(event) => patch({ noindex: event.target.checked })}
+                />
+                {e.noindex}
+              </label>
+            </Section>
 
-          <Section
-            collapsible
-            id="page-blocks"
-            title={e.blocks}
-            action={
-              canWrite ? (
-                <div className="flex flex-col items-start gap-1 sm:items-end">
+            <Section
+              collapsible
+              id="page-blocks"
+              title={e.blocks}
+              action={
+                canWrite ? (
+                  <div className="flex flex-col items-start gap-1 sm:items-end">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={dirty || pending}
+                      aria-describedby={dirty ? "apply-template-hint" : undefined}
+                      onClick={() => setChoosingTemplate(true)}
+                    >
+                      {m.templates.apply}
+                    </Button>
+                    {dirty ? (
+                      <p id="apply-template-hint" className="text-label text-ink-secondary">
+                        {m.templates.saveFirst}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null
+              }
+            >
+              <FieldError errors={errors} path="blocks" />
+              {draft.blocks.length === 0 ? (
+                <p className="text-body text-ink-secondary">{e.noBlocks}</p>
+              ) : null}
+              <ol className="flex flex-col gap-4">
+                {draft.blocks.map((block, index) => {
+                  const definition = byType.get(block.type);
+                  if (!definition) return null;
+                  return (
+                    <BlockCard
+                      key={block.id}
+                      id={block.id}
+                      type={block.type}
+                      data={block.data}
+                      index={index}
+                      total={draft.blocks.length}
+                      expanded={!collapsed.has(block.id)}
+                      canWrite={canWrite}
+                      hidden={block.hidden === true}
+                      onToggleHidden={() => toggleHidden(index)}
+                      onToggle={() => toggle(block.id)}
+                      onMove={(delta) => move(index, delta)}
+                      onDuplicate={() => duplicate(index)}
+                      onSavePreset={() => setSavingBlock(block)}
+                      onRemove={() => setRemoving(index)}
+                    >
+                      <FieldError errors={errors} path={`blocks.${index}.id`} />
+                      <BlockFields
+                        fields={definition.fields}
+                        data={block.data}
+                        onChange={(data) => setBlock(index, data)}
+                        texts={m.blocks[block.type]}
+                        path={`blocks.${index}.data`}
+                        idBase={`block-${block.id}`}
+                        errors={errors}
+                        env={env}
+                      />
+                    </BlockCard>
+                  );
+                })}
+              </ol>
+              {canWrite ? (
+                <div className="flex flex-wrap items-end gap-2">
+                  <div className="flex min-w-56 flex-col gap-1">
+                    <Label htmlFor="add-block-type">{e.addType}</Label>
+                    <Select
+                      id="add-block-type"
+                      value={addType}
+                      onChange={(event) => setAddType(event.target.value as BlockType)}
+                    >
+                      {definitions
+                        .filter((one) => !hiddenTypes.includes(one.type))
+                        .map((definition) => (
+                          <option key={definition.type} value={definition.type}>
+                            {nameOf(definition.type)}
+                          </option>
+                        ))}
+                    </Select>
+                  </div>
+                  <Button type="button" variant="outline" onClick={add}>
+                    {e.add}
+                  </Button>
+                  <Button type="button" variant="ghost" onClick={() => setInserting(true)}>
+                    {m.presets.insert.title}
+                  </Button>
+                </div>
+              ) : null}
+            </Section>
+          </fieldset>
+
+          <div
+            data-save-bar
+            className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-2 border-t border-line-control bg-surface-page px-1 py-3"
+          >
+            {problem ? (
+              <p
+                role="alert"
+                data-problem
+                className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+              >
+                {problem}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-3">
+              {canWrite ? (
+                <>
+                  {/* primul buton de trimitere al formularului: un Enter într-un câmp salvează ciorna, nu publică */}
+                  <Button type="submit" variant="outline" disabled={pending}>
+                    {e.saveDraft}
+                  </Button>
                   <Button
                     type="button"
-                    variant="outline"
-                    disabled={dirty || pending}
-                    aria-describedby={dirty ? "apply-template-hint" : undefined}
-                    onClick={() => setChoosingTemplate(true)}
+                    disabled={pending}
+                    onClick={() => submit(publishContentPage, e.live.published)}
                   >
-                    {m.templates.apply}
+                    {e.publish}
                   </Button>
-                  {dirty ? (
-                    <p id="apply-template-hint" className="text-label text-ink-secondary">
-                      {m.templates.saveFirst}
-                    </p>
-                  ) : null}
-                </div>
-              ) : null
-            }
-          >
-            <FieldError errors={errors} path="blocks" />
-            {draft.blocks.length === 0 ? (
-              <p className="text-body text-ink-secondary">{e.noBlocks}</p>
-            ) : null}
-            <ol className="flex flex-col gap-4">
-              {draft.blocks.map((block, index) => {
-                const definition = byType.get(block.type);
-                if (!definition) return null;
-                return (
-                  <BlockCard
-                    key={block.id}
-                    id={block.id}
-                    type={block.type}
-                    data={block.data}
-                    index={index}
-                    total={draft.blocks.length}
-                    expanded={!collapsed.has(block.id)}
-                    canWrite={canWrite}
-                    hidden={block.hidden === true}
-                    onToggleHidden={() => toggleHidden(index)}
-                    onToggle={() => toggle(block.id)}
-                    onMove={(delta) => move(index, delta)}
-                    onDuplicate={() => duplicate(index)}
-                    onSavePreset={() => setSavingBlock(block)}
-                    onRemove={() => setRemoving(index)}
-                  >
-                    <FieldError errors={errors} path={`blocks.${index}.id`} />
-                    <BlockFields
-                      fields={definition.fields}
-                      data={block.data}
-                      onChange={(data) => setBlock(index, data)}
-                      texts={m.blocks[block.type]}
-                      path={`blocks.${index}.data`}
-                      idBase={`block-${block.id}`}
-                      errors={errors}
-                      env={env}
-                    />
-                  </BlockCard>
-                );
-              })}
-            </ol>
-            {canWrite ? (
-              <div className="flex flex-wrap items-end gap-2">
-                <div className="flex min-w-56 flex-col gap-1">
-                  <Label htmlFor="add-block-type">{e.addType}</Label>
-                  <Select
-                    id="add-block-type"
-                    value={addType}
-                    onChange={(event) => setAddType(event.target.value as BlockType)}
-                  >
-                    {definitions
-                      .filter((one) => !hiddenTypes.includes(one.type))
-                      .map((definition) => (
-                        <option key={definition.type} value={definition.type}>
-                          {nameOf(definition.type)}
-                        </option>
-                      ))}
-                  </Select>
-                </div>
-                <Button type="button" variant="outline" onClick={add}>
-                  {e.add}
-                </Button>
-                <Button type="button" variant="ghost" onClick={() => setInserting(true)}>
-                  {m.presets.insert.title}
-                </Button>
-              </div>
-            ) : null}
-          </Section>
-        </fieldset>
-
-        <div
-          data-save-bar
-          className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-2 border-t border-line-control bg-surface-page px-1 py-3"
-        >
-          {problem ? (
-            <p
-              role="alert"
-              data-problem
-              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-            >
-              {problem}
-            </p>
-          ) : null}
-          <div className="flex flex-wrap items-center gap-3">
-            {canWrite ? (
-              <>
-                {/* primul buton de trimitere al formularului: un Enter într-un câmp salvează ciorna, nu publică */}
-                <Button type="submit" variant="outline" disabled={pending}>
-                  {e.saveDraft}
-                </Button>
+                </>
+              ) : null}
+              {dirty || pending ? (
                 <Button
                   type="button"
-                  disabled={pending}
-                  onClick={() => submit(publishContentPage, e.live.published)}
+                  variant="ghost"
+                  disabled
+                  aria-describedby={dirty && !pending ? "preview-hint" : undefined}
                 >
-                  {e.publish}
+                  {m.preview.open}
+                  <ExternalLink aria-hidden="true" className="size-4" />
                 </Button>
-              </>
-            ) : null}
-            {dirty || pending ? (
-              <Button
-                type="button"
-                variant="ghost"
-                disabled
-                aria-describedby={dirty && !pending ? "preview-hint" : undefined}
-              >
-                {m.preview.open}
-                <ExternalLink aria-hidden="true" className="size-4" />
-              </Button>
-            ) : (
-              <a
-                href={`/admin/previzualizare/pagini/${page.id}`}
-                target="_blank"
-                rel="noopener"
-                className={buttonVariants({ variant: "ghost" })}
-              >
-                {m.preview.open}
-                <ExternalLink aria-hidden="true" className="size-4" />
-              </a>
-            )}
-            {dirty && !pending ? (
-              <span id="preview-hint" data-preview-hint className="text-body text-ink-secondary">
-                {m.preview.saveFirst}
-              </span>
-            ) : null}
-            {dirty && !pending ? (
-              <span data-unsaved-mark className="text-body text-ink-secondary">
-                {e.unsaved}
-              </span>
-            ) : null}
-            <p role="status" aria-live="polite" className="text-body text-ink-secondary">
-              {pending ? e.saving : status}
-            </p>
+              ) : (
+                <a
+                  href={`/admin/previzualizare/pagini/${page.id}`}
+                  target="_blank"
+                  rel="noopener"
+                  className={buttonVariants({ variant: "ghost" })}
+                >
+                  {m.preview.open}
+                  <ExternalLink aria-hidden="true" className="size-4" />
+                </a>
+              )}
+              {dirty && !pending ? (
+                <span id="preview-hint" data-preview-hint className="text-body text-ink-secondary">
+                  {m.preview.saveFirst}
+                </span>
+              ) : null}
+              {dirty && !pending ? (
+                <span data-unsaved-mark className="text-body text-ink-secondary">
+                  {e.unsaved}
+                </span>
+              ) : null}
+              <p role="status" aria-live="polite" className="text-body text-ink-secondary">
+                {pending ? e.saving : status}
+              </p>
+            </div>
           </div>
-        </div>
+        </UntilActive>
       </form>
 
       {savingBlock ? (

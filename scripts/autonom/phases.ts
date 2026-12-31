@@ -51,6 +51,7 @@ export const PHASE_MODES: Readonly<Record<string, Mode>> = {
   "finisaje-a": "A",
   "finisaje-b": "A",
   "finisaje-c": "A",
+  "finisaje-d": "A",
   "8": "B",
   "9": "B",
   "10": "B",

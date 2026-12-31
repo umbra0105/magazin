@@ -12,6 +12,7 @@ import {
   installRedisUrl,
   installSql,
 } from "../packages/core/test/e2e-install-support";
+import { formControls, holdScripts } from "./support/activation";
 import { currentDocument, expectStrictPolicy, watchCsp, type CspWatch } from "./support/csp";
 import { waitForEmail } from "./support/mailpit";
 import { solidPng } from "./support/png";
@@ -107,6 +108,43 @@ test.afterAll(async () => {
 const step = (page: Page, name: string) => page.locator(`[data-install-step="${name}"]`);
 const next = (page: Page) => page.getByRole("button", { name: "Continuă", exact: true });
 
+/**
+ * Deschide pasul cu JavaScript-ul ținut pe loc (`open`): formularele lui sunt inactive, iar cine scrie și apasă Enter nu pune
+ * nimic în adresă. `fields` sunt câmpurile în care se încearcă scrisul, cu ce s-ar fi scris în ele.
+ */
+async function expectLockedUntilActive(
+  page: Page,
+  name: string,
+  open: () => Promise<unknown>,
+  fields: readonly (readonly [string, string])[] = [],
+): Promise<void> {
+  const release = await holdScripts(page);
+  await open();
+  await expect(step(page, name)).toBeVisible();
+  const controls = await formControls(page);
+  expect.soft(controls.forms, `${name}: formularul pasului`).toBeGreaterThan(0);
+  expect.soft(controls.enabled, `${name}: active înainte de activare`).toEqual([]);
+  expect.soft(controls.lookingActive, `${name}: inactive, dar fără stare vizibilă`).toEqual([]);
+  for (const [field, value] of fields) {
+    await step(page, name).locator(`input[name=${field}]`).click({ force: true });
+    await page.keyboard.type(value);
+  }
+  if (fields.length > 0) {
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(700);
+  }
+  expect.soft(page.url(), `${name}: datele au ajuns în adresă`).toBe(`${BASE}/install`);
+  await release();
+  await expect(page.locator("[data-activating]")).toHaveCount(0);
+}
+
+const reloadLocked = (
+  page: Page,
+  name: string,
+  fields: readonly (readonly [string, string])[] = [],
+) =>
+  expectLockedUntilActive(page, name, () => page.reload({ waitUntil: "domcontentloaded" }), fields);
+
 async function enterCode(page: Page): Promise<void> {
   await page.goto(`${BASE}/install`);
   await step(page, "code").getByLabel("Codul de instalare").fill(CODE);
@@ -117,18 +155,27 @@ async function enterCode(page: Page): Promise<void> {
 /** Pașii 3 și 4, care nu au nimic opțional. */
 async function storeAndCompany(page: Page): Promise<void> {
   await expect(step(page, "store")).toBeVisible();
+  await reloadLocked(page, "store", [["storeName", "Scris prea devreme"]]);
   await page.getByLabel("Denumirea magazinului").fill(STORE);
   await next(page).click();
   await expect(step(page, "company")).toBeVisible();
+  await reloadLocked(page, "company", [["legalName", "Scris prea devreme"]]);
   await page.getByLabel("Denumirea firmei").fill(COMPANY);
   await page.getByLabel("CUI / CIF").fill("RO12345");
   await page.getByLabel("Email de contact").fill("contact@e2e.test");
   await next(page).click();
   await expect(step(page, "appearance")).toBeVisible();
+  await reloadLocked(page, "appearance", [["accent", "123456"]]);
 }
 
 async function finalize(page: Page, email: string): Promise<void> {
   await expect(step(page, "finalize")).toBeVisible();
+  await reloadLocked(page, "finalize", [
+    ["name", "Administrator E2E"],
+    ["email", email],
+    ["password", PASSWORD],
+    ["passwordConfirm", PASSWORD],
+  ]);
   await page.getByLabel("Nume", { exact: true }).fill("Administrator E2E");
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Parolă", { exact: true }).fill(PASSWORD);
@@ -173,6 +220,17 @@ test.beforeEach(async ({ context }) => {
 
 test.afterEach(() => {
   expect(watch.violations).toEqual([]);
+});
+
+test("înainte de activare, formularul codului e inactiv, iar codul nu ajunge în adresă", async ({
+  page,
+}) => {
+  await expectLockedUntilActive(
+    page,
+    "code",
+    () => page.goto(`${BASE}/install`, { waitUntil: "domcontentloaded" }),
+    [["code", CODE]],
+  );
 });
 
 test("cod greșit: refuzat, fără sesiune; pagina are politica strictă și codul nu apare nicăieri", async ({
@@ -231,6 +289,7 @@ test("parcurgere completă cu pașii opționali, reluare după reîncărcare, ap
   await next(page).click();
 
   await expect(step(page, "email")).toBeVisible();
+  await reloadLocked(page, "email");
   await page.getByLabel("Server SMTP").fill("localhost");
   await page.getByLabel("Port", { exact: true }).fill(process.env["E2E_SMTP_PORT"] ?? "1025");
   await page.getByLabel("Adresa expeditorului").fill("magazin@e2e.test");
@@ -244,6 +303,7 @@ test("parcurgere completă cu pașii opționali, reluare după reîncărcare, ap
   await page.getByRole("button", { name: "Sari peste / Continuă" }).click();
 
   await expect(step(page, "content")).toBeVisible();
+  await reloadLocked(page, "content");
   await page.getByRole("checkbox", { name: /Instalează date demo/ }).check();
   await next(page).click();
 

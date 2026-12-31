@@ -39,6 +39,16 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `finisaje-d` — Formularele din asistentul de instalare și din administrare
+
+**Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run db:backup`, `npm.cmd run db:deploy` (faza asta nu are migrare; comanda aplică doar ce a mai rămas de la versiunile dinainte) și `npm.cmd run dev:web`; în alt terminal `npm.cmd run worker`. Contul: proprietarul magazinului.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | «Produse» → «Produs nou»: apasă F5 și încearcă să scrii imediat în «Titlu». Rezultat: câmpurile stau estompate o clipă, apoi primesc textul; ce ai scris rămâne. | Esențial | de verificat în luna de probă |
+| 2 | «Setări» → «Email»: apasă F5, apoi salvează formularul. Rezultat: se salvează ca până acum, iar în adresa paginii nu apare nimic. | Esențial | de verificat în luna de probă |
+| 3 | La instalarea pe server, în asistent: la pasul cu parola proprietarului, în adresa paginii rămâne doar `/install`, fără parolă. | Esențial | de verificat la instalare |
+
 ## Mini-faza `finisaje-c` — Formularul de contact și construirea incompletă
 
 **Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run db:backup`, `npm.cmd run db:deploy` (faza asta nu are migrare; comanda aplică doar ce a mai rămas de la versiunile dinainte) și `npm.cmd run dev:web`; în alt terminal `npm.cmd run worker`. Contul: proprietarul magazinului.

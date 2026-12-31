@@ -6,6 +6,7 @@ import { startTwoFactorSetup, type TwoFactorSetupStart } from "@/app/(auth)/admi
 import { authPost } from "@/lib/auth-client";
 import { getMessages } from "@/messages";
 import { twoFactorErrorMessage } from "@/components/auth/two-factor-step";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.twoFactor;
 const common = getMessages().auth.common;
@@ -120,61 +121,65 @@ export function TwoFactorSetup({
   if (started) {
     return (
       <form noValidate onSubmit={activate} aria-busy={pending} className="flex flex-col gap-4">
-        <h3 className="text-section">{m.scanTitle}</h3>
-        <Problem text={problem} />
-        <svg
-          viewBox={`0 0 ${started.qr.size} ${started.qr.size}`}
-          role="img"
-          aria-label={m.qrLabel}
-          shapeRendering="crispEdges"
-          data-two-factor-qr
-          className="size-56 self-center rounded-lg"
-        >
-          <rect width="100%" height="100%" fill="var(--qr-bg)" />
-          <path d={started.qr.path} fill="var(--qr-fg)" />
-        </svg>
-        <div className="flex flex-col gap-1">
-          <p className="text-label text-ink-secondary">{m.manualKey}</p>
-          <code data-two-factor-key className="font-mono text-body break-words select-all">
-            {started.key}
-          </code>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="two-factor-activation-code">{m.code}</Label>
-          <Input
-            id="two-factor-activation-code"
-            autoComplete="one-time-code"
-            inputMode="numeric"
-            maxLength={7}
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-          />
-        </div>
-        <Button type="submit" disabled={pending}>
-          {pending ? m.working : m.activate}
-        </Button>
+        <UntilActive>
+          <h3 className="text-section">{m.scanTitle}</h3>
+          <Problem text={problem} />
+          <svg
+            viewBox={`0 0 ${started.qr.size} ${started.qr.size}`}
+            role="img"
+            aria-label={m.qrLabel}
+            shapeRendering="crispEdges"
+            data-two-factor-qr
+            className="size-56 self-center rounded-lg"
+          >
+            <rect width="100%" height="100%" fill="var(--qr-bg)" />
+            <path d={started.qr.path} fill="var(--qr-fg)" />
+          </svg>
+          <div className="flex flex-col gap-1">
+            <p className="text-label text-ink-secondary">{m.manualKey}</p>
+            <code data-two-factor-key className="font-mono text-body break-words select-all">
+              {started.key}
+            </code>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="two-factor-activation-code">{m.code}</Label>
+            <Input
+              id="two-factor-activation-code"
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              maxLength={7}
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+            />
+          </div>
+          <Button type="submit" disabled={pending}>
+            {pending ? m.working : m.activate}
+          </Button>
+        </UntilActive>
       </form>
     );
   }
 
   return (
     <form noValidate onSubmit={start} aria-busy={pending} className="flex flex-col gap-4">
-      <p className="text-body">{m.offIntro}</p>
-      <Problem text={problem} />
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="two-factor-password">{m.password}</Label>
-        <PasswordInput
-          id="two-factor-password"
-          autoComplete="current-password"
-          showLabel={common.showPassword}
-          hideLabel={common.hidePassword}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-      </div>
-      <Button type="submit" disabled={pending}>
-        {pending ? m.working : m.start}
-      </Button>
+      <UntilActive>
+        <p className="text-body">{m.offIntro}</p>
+        <Problem text={problem} />
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="two-factor-password">{m.password}</Label>
+          <PasswordInput
+            id="two-factor-password"
+            autoComplete="current-password"
+            showLabel={common.showPassword}
+            hideLabel={common.hidePassword}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </div>
+        <Button type="submit" disabled={pending}>
+          {pending ? m.working : m.start}
+        </Button>
+      </UntilActive>
     </form>
   );
 }

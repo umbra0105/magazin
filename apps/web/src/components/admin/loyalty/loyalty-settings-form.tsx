@@ -5,6 +5,7 @@ import { useEffect, useId, useState, useTransition } from "react";
 import { Input, Label, SaveBar, Section, Select } from "@ecom/ui";
 import { saveLoyaltySettings } from "@/app/(admin)/admin/setari/puncte/actions";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import { parseMoneyInput } from "@/lib/money-input";
 import { getMessages } from "@/messages";
 
@@ -186,64 +187,66 @@ function Form({ initial, currency }: { initial: LoyaltySettingsValues; currency:
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex max-w-3xl flex-col gap-8">
-      <Section collapsible id="loyalty-program" title={m.sections.program}>
-        {toggle("enabled", m.enabled)}
-        <p className="text-label text-ink-secondary">{m.enabledHelp}</p>
-        <p className="text-label text-ink-secondary" data-loyalty-restart-warning>
-          {m.enabledWarning}
-        </p>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${base}-vatMode`}>{m.vatMode}</Label>
-          <Select
-            id={`${base}-vatMode`}
-            name="vatMode"
-            value={form.vatMode}
-            aria-describedby={`${base}-vatMode-warning`}
-            onChange={(event) =>
-              set({ vatMode: event.target.value === "base_reduced" ? "base_reduced" : "" })
-            }
-            className="max-w-md"
-          >
-            <option value="">{m.vatModeNone}</option>
-            <option value="base_reduced">{m.vatModeReduced}</option>
-          </Select>
-          <p
-            id={`${base}-vatMode-warning`}
-            role="note"
-            className="rounded-lg bg-tone-warning-bg p-3 text-body text-tone-warning-fg"
-            data-vat-warning
-          >
-            {m.vatModeWarning}
+      <UntilActive>
+        <Section collapsible id="loyalty-program" title={m.sections.program}>
+          {toggle("enabled", m.enabled)}
+          <p className="text-label text-ink-secondary">{m.enabledHelp}</p>
+          <p className="text-label text-ink-secondary" data-loyalty-restart-warning>
+            {m.enabledWarning}
           </p>
-        </div>
-      </Section>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${base}-vatMode`}>{m.vatMode}</Label>
+            <Select
+              id={`${base}-vatMode`}
+              name="vatMode"
+              value={form.vatMode}
+              aria-describedby={`${base}-vatMode-warning`}
+              onChange={(event) =>
+                set({ vatMode: event.target.value === "base_reduced" ? "base_reduced" : "" })
+              }
+              className="max-w-md"
+            >
+              <option value="">{m.vatModeNone}</option>
+              <option value="base_reduced">{m.vatModeReduced}</option>
+            </Select>
+            <p
+              id={`${base}-vatMode-warning`}
+              role="note"
+              className="rounded-lg bg-tone-warning-bg p-3 text-body text-tone-warning-fg"
+              data-vat-warning
+            >
+              {m.vatModeWarning}
+            </p>
+          </div>
+        </Section>
 
-      <Section collapsible id="loyalty-earn" title={m.sections.earn}>
-        {text("earnRate", m.earnRate, m.earnRateHelp)}
-        {toggle("earnOnDiscountedItems", m.earnOnDiscounted)}
-      </Section>
+        <Section collapsible id="loyalty-earn" title={m.sections.earn}>
+          {text("earnRate", m.earnRate, m.earnRateHelp)}
+          {toggle("earnOnDiscountedItems", m.earnOnDiscounted)}
+        </Section>
 
-      <Section collapsible id="loyalty-redeem" title={m.sections.redeem}>
-        {text("pointValue", m.pointValue, m.pointValueHelp)}
-        {text("minRedeemPoints", m.minRedeem)}
-        {text("maxRedeemPercent", m.maxPercent, m.maxPercentHelp)}
-        {text("minCashAmount", m.minCash, m.minCashHelp)}
-      </Section>
+        <Section collapsible id="loyalty-redeem" title={m.sections.redeem}>
+          {text("pointValue", m.pointValue, m.pointValueHelp)}
+          {text("minRedeemPoints", m.minRedeem)}
+          {text("maxRedeemPercent", m.maxPercent, m.maxPercentHelp)}
+          {text("minCashAmount", m.minCash, m.minCashHelp)}
+        </Section>
 
-      <Section collapsible id="loyalty-expiry" title={m.sections.expiry}>
-        {text("expiryMonths", m.expiryMonths)}
-        {text("expiryWarningDays", m.warningDays)}
-        {text("releasedGraceDays", m.graceDays, m.graceDaysHelp)}
-      </Section>
+        <Section collapsible id="loyalty-expiry" title={m.sections.expiry}>
+          {text("expiryMonths", m.expiryMonths)}
+          {text("expiryWarningDays", m.warningDays)}
+          {text("releasedGraceDays", m.graceDays, m.graceDaysHelp)}
+        </Section>
 
-      <SaveBar
-        pending={pending}
-        canSave
-        dirty={dirty}
-        status={status}
-        problem={problem}
-        labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsaved }}
-      />
+        <SaveBar
+          pending={pending}
+          canSave
+          dirty={dirty}
+          status={status}
+          problem={problem}
+          labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsaved }}
+        />
+      </UntilActive>
     </form>
   );
 }

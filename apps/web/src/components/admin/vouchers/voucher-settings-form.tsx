@@ -9,6 +9,7 @@ import {
   saveVoucherSettings,
 } from "@/app/(admin)/admin/setari/vouchere/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.vouchers.settings;
 
@@ -130,68 +131,70 @@ export function VoucherSettingsForm({
   return (
     <div className="flex max-w-3xl flex-col gap-8">
       <form noValidate onSubmit={submit} className="flex flex-col gap-4" data-voucher-settings>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${base}-taxMode`}>{m.taxMode}</Label>
-          <Select
-            id={`${base}-taxMode`}
-            value={form.taxMode}
-            aria-describedby={`${base}-taxMode-warning ${base}-taxMode-help`}
-            onChange={(event) =>
-              set({ taxMode: event.target.value as VoucherSettingsValues["taxMode"] })
-            }
-          >
-            <option value="">{m.taxModeNone}</option>
-            <option value="single_purpose">{m.taxModeSingle}</option>
-          </Select>
-          <p
-            id={`${base}-taxMode-warning`}
-            className="rounded-lg bg-tone-warning-bg p-3 text-body text-tone-warning-fg"
-          >
-            {m.taxModeWarning}
-          </p>
-          <p id={`${base}-taxMode-help`} className="text-label text-ink-secondary">
-            {m.taxModeExplain}
-          </p>
-          {errorOf("taxMode")}
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          {field("validityDays", m.validityDays)}
-          {field("expiryWarningDays", m.expiryWarningDays)}
-          {field("denominations", m.denominations, m.denominationsHelp)}
-          {field("codePrefix", m.codePrefix, m.codePrefixHelp)}
-          {field("attemptWindowMinutes", m.attemptWindowMinutes)}
-          {field("attemptsPerIp", m.attemptsPerIp)}
-          {field("attemptsPerSession", m.attemptsPerSession)}
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${base}-consentText`}>{m.consentText}</Label>
-          <Textarea
-            id={`${base}-consentText`}
-            rows={3}
-            maxLength={600}
-            value={form.consentText}
-            aria-invalid={errors["consentText"] ? true : undefined}
-            aria-describedby={describedBy("consentText", true)}
-            onChange={(event) => set({ consentText: event.target.value })}
-          />
-          <p id={`${base}-consentText-help`} className="text-label text-ink-secondary">
-            {m.consentTextHelp}
-          </p>
-          {errorOf("consentText")}
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={pending}>
-            {pending ? m.saving : m.save}
-          </Button>
-          <p role="status" className="text-body" data-voucher-settings-status>
-            {status}
-          </p>
-        </div>
-        {problem ? (
-          <p role="alert" className="text-body text-tone-problem-fg">
-            {problem}
-          </p>
-        ) : null}
+        <UntilActive>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${base}-taxMode`}>{m.taxMode}</Label>
+            <Select
+              id={`${base}-taxMode`}
+              value={form.taxMode}
+              aria-describedby={`${base}-taxMode-warning ${base}-taxMode-help`}
+              onChange={(event) =>
+                set({ taxMode: event.target.value as VoucherSettingsValues["taxMode"] })
+              }
+            >
+              <option value="">{m.taxModeNone}</option>
+              <option value="single_purpose">{m.taxModeSingle}</option>
+            </Select>
+            <p
+              id={`${base}-taxMode-warning`}
+              className="rounded-lg bg-tone-warning-bg p-3 text-body text-tone-warning-fg"
+            >
+              {m.taxModeWarning}
+            </p>
+            <p id={`${base}-taxMode-help`} className="text-label text-ink-secondary">
+              {m.taxModeExplain}
+            </p>
+            {errorOf("taxMode")}
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {field("validityDays", m.validityDays)}
+            {field("expiryWarningDays", m.expiryWarningDays)}
+            {field("denominations", m.denominations, m.denominationsHelp)}
+            {field("codePrefix", m.codePrefix, m.codePrefixHelp)}
+            {field("attemptWindowMinutes", m.attemptWindowMinutes)}
+            {field("attemptsPerIp", m.attemptsPerIp)}
+            {field("attemptsPerSession", m.attemptsPerSession)}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={`${base}-consentText`}>{m.consentText}</Label>
+            <Textarea
+              id={`${base}-consentText`}
+              rows={3}
+              maxLength={600}
+              value={form.consentText}
+              aria-invalid={errors["consentText"] ? true : undefined}
+              aria-describedby={describedBy("consentText", true)}
+              onChange={(event) => set({ consentText: event.target.value })}
+            />
+            <p id={`${base}-consentText-help`} className="text-label text-ink-secondary">
+              {m.consentTextHelp}
+            </p>
+            {errorOf("consentText")}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" disabled={pending}>
+              {pending ? m.saving : m.save}
+            </Button>
+            <p role="status" className="text-body" data-voucher-settings-status>
+              {status}
+            </p>
+          </div>
+          {problem ? (
+            <p role="alert" className="text-body text-tone-problem-fg">
+              {problem}
+            </p>
+          ) : null}
+        </UntilActive>
       </form>
       <section aria-labelledby={`${base}-sale`} className="flex flex-col gap-3" data-voucher-sale>
         <h2 id={`${base}-sale`} className="text-section">

@@ -11,6 +11,7 @@ import { describeFailure } from "./editor-support";
 import type { EditorAttribute, EditorCaps } from "./editor-types";
 import { Field, SaveBar } from "./editor-ui";
 import { useDirtyFlag } from "./unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.products;
 const e = m.editor;
@@ -128,93 +129,95 @@ export function AttributesTab({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex max-w-3xl flex-col gap-5">
-      <h2 className="text-section font-semibold">{a.heading}</h2>
-      <p className="text-body text-ink-secondary">
-        {a.help}{" "}
-        <Link
-          href="/admin/produse/atribute"
-          className="text-link underline-offset-2 hover:underline"
-        >
-          {a.manage}
-        </Link>
-      </p>
+      <UntilActive>
+        <h2 className="text-section font-semibold">{a.heading}</h2>
+        <p className="text-body text-ink-secondary">
+          {a.help}{" "}
+          <Link
+            href="/admin/produse/atribute"
+            className="text-link underline-offset-2 hover:underline"
+          >
+            {a.manage}
+          </Link>
+        </p>
 
-      {attributes.length === 0 ? (
-        <p className="text-body text-ink-secondary">{a.empty}</p>
-      ) : (
-        <div className="grid gap-5 sm:grid-cols-2">
-          {attributes.map((attr) => {
-            const id = `attr-${attr.code}`;
-            const label = attr.unit ? `${attr.name} (${attr.unit})` : attr.name;
-            const value = values[attr.id] ?? "";
-            const set = (next: string) => setValues((c) => ({ ...c, [attr.id]: next }));
-            return (
-              <Field
-                key={attr.id}
-                id={id}
-                label={label}
-                help={attr.type === "number" ? a.number : undefined}
-                error={errors[attr.id]}
-              >
-                {(control) => {
-                  if (attr.type === "select") {
+        {attributes.length === 0 ? (
+          <p className="text-body text-ink-secondary">{a.empty}</p>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2">
+            {attributes.map((attr) => {
+              const id = `attr-${attr.code}`;
+              const label = attr.unit ? `${attr.name} (${attr.unit})` : attr.name;
+              const value = values[attr.id] ?? "";
+              const set = (next: string) => setValues((c) => ({ ...c, [attr.id]: next }));
+              return (
+                <Field
+                  key={attr.id}
+                  id={id}
+                  label={label}
+                  help={attr.type === "number" ? a.number : undefined}
+                  error={errors[attr.id]}
+                >
+                  {(control) => {
+                    if (attr.type === "select") {
+                      return (
+                        <Select
+                          {...control}
+                          value={value}
+                          disabled={!editable}
+                          onChange={(ev) => set(ev.target.value)}
+                        >
+                          <option value="">{a.notSet}</option>
+                          {attr.options.map((o) => (
+                            <option key={o.id} value={o.id}>
+                              {o.value}
+                            </option>
+                          ))}
+                        </Select>
+                      );
+                    }
+                    if (attr.type === "bool") {
+                      return (
+                        <Select
+                          {...control}
+                          value={value}
+                          disabled={!editable}
+                          onChange={(ev) => set(ev.target.value)}
+                        >
+                          <option value="">{a.notSet}</option>
+                          <option value="true">{a.yes}</option>
+                          <option value="false">{a.no}</option>
+                        </Select>
+                      );
+                    }
                     return (
-                      <Select
+                      <Input
                         {...control}
                         value={value}
                         disabled={!editable}
+                        inputMode={attr.type === "number" ? "decimal" : "text"}
+                        autoComplete="off"
+                        maxLength={attr.type === "number" ? 24 : 500}
                         onChange={(ev) => set(ev.target.value)}
-                      >
-                        <option value="">{a.notSet}</option>
-                        {attr.options.map((o) => (
-                          <option key={o.id} value={o.id}>
-                            {o.value}
-                          </option>
-                        ))}
-                      </Select>
+                      />
                     );
-                  }
-                  if (attr.type === "bool") {
-                    return (
-                      <Select
-                        {...control}
-                        value={value}
-                        disabled={!editable}
-                        onChange={(ev) => set(ev.target.value)}
-                      >
-                        <option value="">{a.notSet}</option>
-                        <option value="true">{a.yes}</option>
-                        <option value="false">{a.no}</option>
-                      </Select>
-                    );
-                  }
-                  return (
-                    <Input
-                      {...control}
-                      value={value}
-                      disabled={!editable}
-                      inputMode={attr.type === "number" ? "decimal" : "text"}
-                      autoComplete="off"
-                      maxLength={attr.type === "number" ? 24 : 500}
-                      onChange={(ev) => set(ev.target.value)}
-                    />
-                  );
-                }}
-              </Field>
-            );
-          })}
-        </div>
-      )}
+                  }}
+                </Field>
+              );
+            })}
+          </div>
+        )}
 
-      {!editable && <p className="text-body text-ink-secondary">{e.common.readOnlyTab}</p>}
-      <SaveBar
-        pending={pending}
-        canSave={editable && attributes.length > 0}
-        dirty={dirty}
-        status={status}
-        problem={problem}
-        labels={{ ...e.common, unsavedMark: e.unsavedMark }}
-      />
+        {!editable && <p className="text-body text-ink-secondary">{e.common.readOnlyTab}</p>}
+        <SaveBar
+          pending={pending}
+          canSave={editable && attributes.length > 0}
+          dirty={dirty}
+          status={status}
+          problem={problem}
+          labels={{ ...e.common, unsavedMark: e.unsavedMark }}
+        />
+      </UntilActive>
     </form>
   );
 }

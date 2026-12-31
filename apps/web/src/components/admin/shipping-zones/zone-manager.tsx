@@ -22,6 +22,7 @@ import {
 import { removeShippingZone, saveShippingZone } from "@/app/(admin)/admin/setari/livrare/actions";
 import { parseMoneyInput } from "@/lib/money-input";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.shippingZones;
 
@@ -427,110 +428,114 @@ function ZoneFormDialog({
           submit();
         }}
       >
-        {text("name", m.name)}
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={form.isActive}
-            onChange={(event) => set({ isActive: event.target.checked })}
-            className="size-4"
-          />
-          <span>{m.active}</span>
-        </label>
+        <UntilActive>
+          {text("name", m.name)}
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={form.isActive}
+              onChange={(event) => set({ isActive: event.target.checked })}
+              className="size-4"
+            />
+            <span>{m.active}</span>
+          </label>
 
-        <fieldset className="flex flex-col gap-2" data-zone-counties>
-          <legend className="text-label font-medium">{m.countiesTitle}</legend>
-          <p className="text-label text-ink-secondary">{m.countiesHelp}</p>
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => set({ countyCodes: counties.map((c) => c.code) })}
+          <fieldset className="flex flex-col gap-2" data-zone-counties>
+            <legend className="text-label font-medium">{m.countiesTitle}</legend>
+            <p className="text-label text-ink-secondary">{m.countiesHelp}</p>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => set({ countyCodes: counties.map((c) => c.code) })}
+              >
+                {m.selectAll}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => set({ countyCodes: [] })}
+              >
+                {m.selectNone}
+              </Button>
+              <span className="text-label text-ink-secondary" role="status">
+                {m.counties(form.countyCodes.length)}
+              </span>
+            </div>
+            <div
+              id="zone-counties"
+              tabIndex={-1}
+              className="grid max-h-56 grid-cols-1 gap-x-4 gap-y-1 overflow-y-auto rounded-md border border-line-subtle p-3 sm:grid-cols-2 md:grid-cols-3"
+              {...(errors["counties"] && { "aria-invalid": true as const })}
+              {...(describe("counties") && { "aria-describedby": describe("counties") })}
             >
-              {m.selectAll}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => set({ countyCodes: [] })}
+              {counties.map((county) => (
+                <label key={county.code} className="flex min-h-8 items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={form.countyCodes.includes(county.code)}
+                    onChange={(event) =>
+                      set({
+                        countyCodes: event.target.checked
+                          ? [...form.countyCodes, county.code]
+                          : form.countyCodes.filter((code) => code !== county.code),
+                      })
+                    }
+                    className="size-4"
+                  />
+                  <span>{county.name}</span>
+                </label>
+              ))}
+            </div>
+            {errorFor("counties")}
+          </fieldset>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {text("methodName", m.methodName)}
+            {text("carrier", m.carrier)}
+          </div>
+          <div className="flex flex-col gap-1.5 sm:max-w-sm">
+            <Label htmlFor="zone-type">{m.type}</Label>
+            <Select
+              id="zone-type"
+              value={form.type}
+              onChange={(event) =>
+                set({ type: event.target.value === "weight" ? "weight" : "flat" })
+              }
             >
-              {m.selectNone}
+              <option value="flat">{m.typeFlat}</option>
+              <option value="weight">{m.typeWeight}</option>
+            </Select>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {amount("price", m.price, currency)}
+            {form.type === "weight" && amount("includedKg", m.includedKg, "kg")}
+            {form.type === "weight" && amount("perExtraKg", m.perExtraKg, currency)}
+            {amount("freeAbove", m.freeAbove, currency)}
+            {amount("codFee", m.codFee, currency, m.codFeeHelp)}
+            {text("days", m.days, { inputMode: "numeric", max: 3, className: "max-w-32" })}
+          </div>
+
+          {problem && (
+            <p
+              role="alert"
+              data-problem
+              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+            >
+              {problem}
+            </p>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              {m.cancelEdit}
             </Button>
-            <span className="text-label text-ink-secondary" role="status">
-              {m.counties(form.countyCodes.length)}
-            </span>
+            <Button type="submit" disabled={pending}>
+              {pending ? m.saving : m.save}
+            </Button>
           </div>
-          <div
-            id="zone-counties"
-            tabIndex={-1}
-            className="grid max-h-56 grid-cols-1 gap-x-4 gap-y-1 overflow-y-auto rounded-md border border-line-subtle p-3 sm:grid-cols-2 md:grid-cols-3"
-            {...(errors["counties"] && { "aria-invalid": true as const })}
-            {...(describe("counties") && { "aria-describedby": describe("counties") })}
-          >
-            {counties.map((county) => (
-              <label key={county.code} className="flex min-h-8 items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={form.countyCodes.includes(county.code)}
-                  onChange={(event) =>
-                    set({
-                      countyCodes: event.target.checked
-                        ? [...form.countyCodes, county.code]
-                        : form.countyCodes.filter((code) => code !== county.code),
-                    })
-                  }
-                  className="size-4"
-                />
-                <span>{county.name}</span>
-              </label>
-            ))}
-          </div>
-          {errorFor("counties")}
-        </fieldset>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          {text("methodName", m.methodName)}
-          {text("carrier", m.carrier)}
-        </div>
-        <div className="flex flex-col gap-1.5 sm:max-w-sm">
-          <Label htmlFor="zone-type">{m.type}</Label>
-          <Select
-            id="zone-type"
-            value={form.type}
-            onChange={(event) => set({ type: event.target.value === "weight" ? "weight" : "flat" })}
-          >
-            <option value="flat">{m.typeFlat}</option>
-            <option value="weight">{m.typeWeight}</option>
-          </Select>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {amount("price", m.price, currency)}
-          {form.type === "weight" && amount("includedKg", m.includedKg, "kg")}
-          {form.type === "weight" && amount("perExtraKg", m.perExtraKg, currency)}
-          {amount("freeAbove", m.freeAbove, currency)}
-          {amount("codFee", m.codFee, currency, m.codFeeHelp)}
-          {text("days", m.days, { inputMode: "numeric", max: 3, className: "max-w-32" })}
-        </div>
-
-        {problem && (
-          <p
-            role="alert"
-            data-problem
-            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-          >
-            {problem}
-          </p>
-        )}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            {m.cancelEdit}
-          </Button>
-          <Button type="submit" disabled={pending}>
-            {pending ? m.saving : m.save}
-          </Button>
-        </div>
+        </UntilActive>
       </form>
     </Dialog>
   );

@@ -11,6 +11,7 @@ import type { PickOption } from "./editor-types";
 import { Field } from "./editor-ui";
 import { UnsavedChangesProvider } from "./unsaved-changes";
 import { useTabForm } from "./use-tab-form";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.products;
 const e = m.editor;
@@ -114,125 +115,127 @@ function Form({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex max-w-2xl flex-col gap-5">
-      <Field id="new-title" label={e.create.title} error={errors["title"]}>
-        {(control) => (
-          <Input
-            {...control}
-            value={values.title}
-            onChange={(ev) => form.set("title", ev.target.value)}
-            maxLength={200}
-            required
-            autoFocus
-          />
-        )}
-      </Field>
-      <Field id="new-type" label={e.create.type} help={e.create.typeHelp}>
-        {(control) => (
-          <Select
-            {...control}
-            value={values.type}
-            onChange={(ev) => form.set("type", ev.target.value)}
+      <UntilActive>
+        <Field id="new-title" label={e.create.title} error={errors["title"]}>
+          {(control) => (
+            <Input
+              {...control}
+              value={values.title}
+              onChange={(ev) => form.set("title", ev.target.value)}
+              maxLength={200}
+              required
+              autoFocus
+            />
+          )}
+        </Field>
+        <Field id="new-type" label={e.create.type} help={e.create.typeHelp}>
+          {(control) => (
+            <Select
+              {...control}
+              value={values.type}
+              onChange={(ev) => form.set("type", ev.target.value)}
+            >
+              <option value="physical">{e.create.typePhysical}</option>
+              <option value="digital">{e.create.typeDigital}</option>
+            </Select>
+          )}
+        </Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field id="new-sku" label={e.create.sku} error={errors["sku"]}>
+            {(control) => (
+              <Input
+                {...control}
+                value={values.sku}
+                onChange={(ev) => form.set("sku", ev.target.value)}
+                maxLength={64}
+                required
+              />
+            )}
+          </Field>
+          <Field
+            id="new-price"
+            label={vatPayer ? e.create.price : e.create.priceExempt}
+            help={e.pricing.priceHelp}
+            error={errors["price"]}
           >
-            <option value="physical">{e.create.typePhysical}</option>
-            <option value="digital">{e.create.typeDigital}</option>
-          </Select>
-        )}
-      </Field>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="new-sku" label={e.create.sku} error={errors["sku"]}>
-          {(control) => (
-            <Input
-              {...control}
-              value={values.sku}
-              onChange={(ev) => form.set("sku", ev.target.value)}
-              maxLength={64}
-              required
-            />
-          )}
-        </Field>
-        <Field
-          id="new-price"
-          label={vatPayer ? e.create.price : e.create.priceExempt}
-          help={e.pricing.priceHelp}
-          error={errors["price"]}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              value={values.price}
-              onChange={(ev) => form.set("price", ev.target.value)}
-              inputMode="decimal"
-              autoComplete="off"
-              required
-            />
-          )}
-        </Field>
-        <Field id="new-brand" label={e.create.brand} error={errors["brandId"]}>
-          {(control) => (
-            <Select
-              {...control}
-              value={values.brandId}
-              onChange={(ev) => form.set("brandId", ev.target.value)}
-            >
-              <option value="">{e.general.noBrand}</option>
-              {brands.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field id="new-category" label={e.create.category} error={errors["categoryIds"]}>
-          {(control) => (
-            <Select
-              {...control}
-              value={values.categoryId}
-              onChange={(ev) => form.set("categoryId", ev.target.value)}
-            >
-              <option value="">{e.common.none}</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field id="new-shipping" label={e.create.shipping} error={errors["shippingClass"]}>
-          {(control) => (
-            <Select
-              {...control}
-              value={values.shippingClass}
-              onChange={(ev) => form.set("shippingClass", ev.target.value)}
-            >
-              {Object.entries(m.shipping).map(([value, text]) => (
-                <option key={value} value={value}>
-                  {text}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-      </div>
+            {(control) => (
+              <Input
+                {...control}
+                value={values.price}
+                onChange={(ev) => form.set("price", ev.target.value)}
+                inputMode="decimal"
+                autoComplete="off"
+                required
+              />
+            )}
+          </Field>
+          <Field id="new-brand" label={e.create.brand} error={errors["brandId"]}>
+            {(control) => (
+              <Select
+                {...control}
+                value={values.brandId}
+                onChange={(ev) => form.set("brandId", ev.target.value)}
+              >
+                <option value="">{e.general.noBrand}</option>
+                {brands.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.label}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field id="new-category" label={e.create.category} error={errors["categoryIds"]}>
+            {(control) => (
+              <Select
+                {...control}
+                value={values.categoryId}
+                onChange={(ev) => form.set("categoryId", ev.target.value)}
+              >
+                <option value="">{e.common.none}</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field id="new-shipping" label={e.create.shipping} error={errors["shippingClass"]}>
+            {(control) => (
+              <Select
+                {...control}
+                value={values.shippingClass}
+                onChange={(ev) => form.set("shippingClass", ev.target.value)}
+              >
+                {Object.entries(m.shipping).map(([value, text]) => (
+                  <option key={value} value={value}>
+                    {text}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </div>
 
-      {problem && (
-        <p
-          role="alert"
-          data-problem
-          className="rounded-md bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-        >
-          {problem}
-        </p>
-      )}
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={pending || created}>
-          {pending || created ? e.create.submitting : e.create.submit}
-        </Button>
-        <Button type="button" variant="outline" onClick={() => router.push("/admin/produse")}>
-          {e.create.cancel}
-        </Button>
-      </div>
+        {problem && (
+          <p
+            role="alert"
+            data-problem
+            className="rounded-md bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+          >
+            {problem}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" disabled={pending || created}>
+            {pending || created ? e.create.submitting : e.create.submit}
+          </Button>
+          <Button type="button" variant="outline" onClick={() => router.push("/admin/produse")}>
+            {e.create.cancel}
+          </Button>
+        </div>
+      </UntilActive>
     </form>
   );
 }

@@ -26,6 +26,7 @@ import { FieldError, errorProps, focusFirstError } from "@/components/admin/cont
 import { ImageField } from "@/components/admin/content/image-field";
 import { TextBlockEditor } from "@/components/admin/content/text-block-editor";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 import { GalleryField } from "./gallery-field";
 import { ItemControls } from "./item-controls";
@@ -284,309 +285,311 @@ function Editor({
       </header>
 
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-6">
-        <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
-          <Section
-            collapsible
-            id="work-essentials"
-            title={m.essentials}
-            description={m.essentialsHelp}
-          >
-            {input("title", m.title, 200)}
-            <div className="grid gap-4 md:grid-cols-2">
+        <UntilActive>
+          <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-6">
+            <Section
+              collapsible
+              id="work-essentials"
+              title={m.essentials}
+              description={m.essentialsHelp}
+            >
+              {input("title", m.title, 200)}
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <Label htmlFor="work-type">{m.type}</Label>
+                  <Select
+                    id="work-type"
+                    value={values.typeId ?? ""}
+                    onChange={(event) => patch({ typeId: event.target.value || null })}
+                    {...errorProps(errors, "typeId")}
+                  >
+                    <option value="">{all.noType}</option>
+                    {types.map((type) => (
+                      <option key={type.id} value={type.id}>
+                        {type.name}
+                      </option>
+                    ))}
+                  </Select>
+                  <FieldError errors={errors} path="typeId" />
+                  <Link
+                    href={`${LIST}/tipuri`}
+                    className="w-fit rounded text-label text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  >
+                    {m.manageTypes}
+                  </Link>
+                </div>
+                {input("locality", m.locality, 120)}
+              </div>
+              <div className="flex flex-col gap-4 rounded-lg bg-surface-subtle p-3">
+                {image("coverMediaId", m.cover, "coverAlt")}
+                {input("coverAlt", m.coverAlt, 160, m.coverAltHelp)}
+              </div>
+            </Section>
+
+            <Section collapsible id="work-gallery" title={m.gallery} description={m.galleryHelp}>
+              <GalleryField
+                items={values.gallery}
+                thumbs={thumbs}
+                max={limits.gallery}
+                canPick={canPickMedia && canWrite}
+                errors={errors}
+                onChange={(
+                  update: (before: PortfolioGalleryItem[]) => PortfolioGalleryItem[],
+                  moved,
+                ) => {
+                  setValues((before) => ({ ...before, gallery: update(before.gallery) }));
+                  if (moved) listMoved("gallery");
+                }}
+                onThumbs={(found) => setThumbs((before) => ({ ...before, ...found }))}
+              />
+            </Section>
+
+            <Section collapsible id="work-story" title={m.story}>
+              {rich("clientRequest", m.clientRequest)}
+
+              <fieldset className="flex min-w-0 flex-col gap-3" data-list="steps">
+                <legend className="mb-2 text-label text-ink-secondary">{m.steps}</legend>
+                {values.steps.map((step, index) => (
+                  <div
+                    key={index}
+                    data-item
+                    className="flex flex-col gap-2 rounded-lg bg-surface-subtle p-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium">{m.step(index + 1)}</span>
+                      <ItemControls
+                        what={m.step(index + 1)}
+                        index={index}
+                        count={values.steps.length}
+                        onMove={(step_) => {
+                          patch({ steps: movedItem(values.steps, index, step_) });
+                          listMoved("steps");
+                        }}
+                        onRemove={() => {
+                          patch({ steps: withoutItem(values.steps, index) });
+                          listMoved("steps");
+                        }}
+                      />
+                    </div>
+                    <Input
+                      aria-label={m.stepTitle(index + 1)}
+                      value={step.title}
+                      maxLength={160}
+                      autoComplete="off"
+                      onChange={(event) =>
+                        patch({
+                          steps: replacedItem(values.steps, index, {
+                            ...step,
+                            title: event.target.value,
+                          }),
+                        })
+                      }
+                      {...errorProps(errors, `steps.${index}.title`)}
+                    />
+                    <FieldError errors={errors} path={`steps.${index}.title`} />
+                    <Textarea
+                      aria-label={m.stepText(index + 1)}
+                      rows={3}
+                      maxLength={2000}
+                      value={step.text}
+                      onChange={(event) =>
+                        patch({
+                          steps: replacedItem(values.steps, index, {
+                            ...step,
+                            text: event.target.value,
+                          }),
+                        })
+                      }
+                    />
+                  </div>
+                ))}
+                {addButton(m.stepAdd, "steps", () =>
+                  patch({ steps: [...values.steps, { title: "", text: "" }] }),
+                )}
+              </fieldset>
+
+              <fieldset className="flex min-w-0 flex-col gap-2" data-list="equipment">
+                <legend className="mb-2 text-label text-ink-secondary">{m.equipment}</legend>
+                {values.equipment.map((item, index) => (
+                  <div key={index} data-item className="flex flex-wrap items-center gap-2">
+                    <Input
+                      className="min-w-0 flex-1 basis-52"
+                      aria-label={m.equipmentItem(index + 1)}
+                      value={item}
+                      maxLength={160}
+                      autoComplete="off"
+                      onChange={(event) =>
+                        patch({
+                          equipment: replacedItem(values.equipment, index, event.target.value),
+                        })
+                      }
+                    />
+                    <ItemControls
+                      what={m.equipmentItem(index + 1)}
+                      index={index}
+                      count={values.equipment.length}
+                      onMove={(step) =>
+                        patch({ equipment: movedItem(values.equipment, index, step) })
+                      }
+                      onRemove={() => patch({ equipment: withoutItem(values.equipment, index) })}
+                    />
+                  </div>
+                ))}
+                {addButton(m.equipmentAdd, "equipment", () =>
+                  patch({ equipment: [...values.equipment, ""] }),
+                )}
+              </fieldset>
+
+              {input("duration", m.duration, 120, m.durationHelp)}
+            </Section>
+
+            <Section
+              collapsible
+              id="work-before-after"
+              title={m.beforeAfter}
+              description={m.beforeAfterHelp}
+            >
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="flex min-w-0 flex-col gap-3 rounded-lg bg-surface-subtle p-3">
+                  {image("beforeMediaId", m.before, "beforeAlt")}
+                  {input("beforeAlt", m.beforeAlt, 160)}
+                </div>
+                <div className="flex min-w-0 flex-col gap-3 rounded-lg bg-surface-subtle p-3">
+                  {image("afterMediaId", m.after, "afterAlt")}
+                  {input("afterAlt", m.afterAlt, 160)}
+                </div>
+              </div>
+            </Section>
+
+            <Section collapsible id="work-advice" title={m.advice}>
+              {rich("suitedFor", m.suitedFor)}
+              {rich("costFactors", m.costFactors)}
+              {rich("maintenance", m.maintenance)}
+            </Section>
+
+            <Section collapsible id="work-faq" title={m.faq}>
+              <div className="flex flex-col gap-3" data-list="faq">
+                {values.faq.map((item, index) => (
+                  <div
+                    key={index}
+                    data-item
+                    className="flex flex-col gap-2 rounded-lg bg-surface-subtle p-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium">{m.question(index + 1)}</span>
+                      <ItemControls
+                        what={m.question(index + 1)}
+                        index={index}
+                        count={values.faq.length}
+                        onMove={(step) => {
+                          patch({ faq: movedItem(values.faq, index, step) });
+                          listMoved("faq");
+                        }}
+                        onRemove={() => {
+                          patch({ faq: withoutItem(values.faq, index) });
+                          listMoved("faq");
+                        }}
+                      />
+                    </div>
+                    <Input
+                      aria-label={m.question(index + 1)}
+                      value={item.question}
+                      maxLength={300}
+                      autoComplete="off"
+                      onChange={(event) =>
+                        patch({
+                          faq: replacedItem(values.faq, index, {
+                            ...item,
+                            question: event.target.value,
+                          }),
+                        })
+                      }
+                      {...errorProps(errors, `faq.${index}.question`)}
+                    />
+                    <FieldError errors={errors} path={`faq.${index}.question`} />
+                    <Textarea
+                      aria-label={m.answer(index + 1)}
+                      rows={3}
+                      maxLength={2000}
+                      value={item.answer}
+                      onChange={(event) =>
+                        patch({
+                          faq: replacedItem(values.faq, index, {
+                            ...item,
+                            answer: event.target.value,
+                          }),
+                        })
+                      }
+                      {...errorProps(errors, `faq.${index}.answer`)}
+                    />
+                    <FieldError errors={errors} path={`faq.${index}.answer`} />
+                  </div>
+                ))}
+                {addButton(m.faqAdd, "faq", () =>
+                  patch({ faq: [...values.faq, { question: "", answer: "" }] }),
+                )}
+              </div>
+            </Section>
+
+            <Section collapsible id="work-cta" title={m.cta} description={m.ctaHelp}>
+              {input("ctaText", m.ctaText, 300, m.ctaTextHelp)}
               <div className="flex min-w-0 flex-col gap-1">
-                <Label htmlFor="work-type">{m.type}</Label>
+                <Label htmlFor="work-service">{m.servicePage}</Label>
                 <Select
-                  id="work-type"
-                  value={values.typeId ?? ""}
-                  onChange={(event) => patch({ typeId: event.target.value || null })}
-                  {...errorProps(errors, "typeId")}
+                  id="work-service"
+                  value={values.servicePageId ?? ""}
+                  onChange={(event) => patch({ servicePageId: event.target.value || null })}
+                  {...errorProps(errors, "servicePageId", "work-service-help")}
                 >
-                  <option value="">{all.noType}</option>
-                  {types.map((type) => (
-                    <option key={type.id} value={type.id}>
-                      {type.name}
+                  <option value="">{m.noServicePage}</option>
+                  {pages.map((page) => (
+                    <option key={page.id} value={page.id}>
+                      {page.published ? page.title : m.unpublishedPage(page.title)}
                     </option>
                   ))}
                 </Select>
-                <FieldError errors={errors} path="typeId" />
-                <Link
-                  href={`${LIST}/tipuri`}
-                  className="w-fit rounded text-label text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                >
-                  {m.manageTypes}
-                </Link>
+                <p id="work-service-help" className="text-label text-ink-secondary">
+                  {m.servicePageHelp}
+                </p>
+                <FieldError errors={errors} path="servicePageId" />
               </div>
-              {input("locality", m.locality, 120)}
-            </div>
-            <div className="flex flex-col gap-4 rounded-lg bg-surface-subtle p-3">
-              {image("coverMediaId", m.cover, "coverAlt")}
-              {input("coverAlt", m.coverAlt, 160, m.coverAltHelp)}
-            </div>
-          </Section>
+            </Section>
 
-          <Section collapsible id="work-gallery" title={m.gallery} description={m.galleryHelp}>
-            <GalleryField
-              items={values.gallery}
-              thumbs={thumbs}
-              max={limits.gallery}
-              canPick={canPickMedia && canWrite}
-              errors={errors}
-              onChange={(
-                update: (before: PortfolioGalleryItem[]) => PortfolioGalleryItem[],
-                moved,
-              ) => {
-                setValues((before) => ({ ...before, gallery: update(before.gallery) }));
-                if (moved) listMoved("gallery");
-              }}
-              onThumbs={(found) => setThumbs((before) => ({ ...before, ...found }))}
-            />
-          </Section>
-
-          <Section collapsible id="work-story" title={m.story}>
-            {rich("clientRequest", m.clientRequest)}
-
-            <fieldset className="flex min-w-0 flex-col gap-3" data-list="steps">
-              <legend className="mb-2 text-label text-ink-secondary">{m.steps}</legend>
-              {values.steps.map((step, index) => (
-                <div
-                  key={index}
-                  data-item
-                  className="flex flex-col gap-2 rounded-lg bg-surface-subtle p-3"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium">{m.step(index + 1)}</span>
-                    <ItemControls
-                      what={m.step(index + 1)}
-                      index={index}
-                      count={values.steps.length}
-                      onMove={(step_) => {
-                        patch({ steps: movedItem(values.steps, index, step_) });
-                        listMoved("steps");
-                      }}
-                      onRemove={() => {
-                        patch({ steps: withoutItem(values.steps, index) });
-                        listMoved("steps");
-                      }}
-                    />
-                  </div>
-                  <Input
-                    aria-label={m.stepTitle(index + 1)}
-                    value={step.title}
-                    maxLength={160}
-                    autoComplete="off"
-                    onChange={(event) =>
-                      patch({
-                        steps: replacedItem(values.steps, index, {
-                          ...step,
-                          title: event.target.value,
-                        }),
-                      })
-                    }
-                    {...errorProps(errors, `steps.${index}.title`)}
-                  />
-                  <FieldError errors={errors} path={`steps.${index}.title`} />
-                  <Textarea
-                    aria-label={m.stepText(index + 1)}
-                    rows={3}
-                    maxLength={2000}
-                    value={step.text}
-                    onChange={(event) =>
-                      patch({
-                        steps: replacedItem(values.steps, index, {
-                          ...step,
-                          text: event.target.value,
-                        }),
-                      })
-                    }
-                  />
-                </div>
-              ))}
-              {addButton(m.stepAdd, "steps", () =>
-                patch({ steps: [...values.steps, { title: "", text: "" }] }),
-              )}
-            </fieldset>
-
-            <fieldset className="flex min-w-0 flex-col gap-2" data-list="equipment">
-              <legend className="mb-2 text-label text-ink-secondary">{m.equipment}</legend>
-              {values.equipment.map((item, index) => (
-                <div key={index} data-item className="flex flex-wrap items-center gap-2">
-                  <Input
-                    className="min-w-0 flex-1 basis-52"
-                    aria-label={m.equipmentItem(index + 1)}
-                    value={item}
-                    maxLength={160}
-                    autoComplete="off"
-                    onChange={(event) =>
-                      patch({
-                        equipment: replacedItem(values.equipment, index, event.target.value),
-                      })
-                    }
-                  />
-                  <ItemControls
-                    what={m.equipmentItem(index + 1)}
-                    index={index}
-                    count={values.equipment.length}
-                    onMove={(step) =>
-                      patch({ equipment: movedItem(values.equipment, index, step) })
-                    }
-                    onRemove={() => patch({ equipment: withoutItem(values.equipment, index) })}
-                  />
-                </div>
-              ))}
-              {addButton(m.equipmentAdd, "equipment", () =>
-                patch({ equipment: [...values.equipment, ""] }),
-              )}
-            </fieldset>
-
-            {input("duration", m.duration, 120, m.durationHelp)}
-          </Section>
-
-          <Section
-            collapsible
-            id="work-before-after"
-            title={m.beforeAfter}
-            description={m.beforeAfterHelp}
-          >
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="flex min-w-0 flex-col gap-3 rounded-lg bg-surface-subtle p-3">
-                {image("beforeMediaId", m.before, "beforeAlt")}
-                {input("beforeAlt", m.beforeAlt, 160)}
+            <Section collapsible id="work-seo" title={m.seo} description={m.seoHelp}>
+              {input("slug", m.slug, 80, m.slugHelp)}
+              {input("seoTitle", m.seoTitle, 200)}
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="work-seoDescription">{m.seoDescription}</Label>
+                <Textarea
+                  id="work-seoDescription"
+                  rows={3}
+                  maxLength={500}
+                  value={values.seoDescription}
+                  onChange={(event) => patch({ seoDescription: event.target.value })}
+                  {...errorProps(errors, "seoDescription")}
+                />
+                <FieldError errors={errors} path="seoDescription" />
               </div>
-              <div className="flex min-w-0 flex-col gap-3 rounded-lg bg-surface-subtle p-3">
-                {image("afterMediaId", m.after, "afterAlt")}
-                {input("afterAlt", m.afterAlt, 160)}
-              </div>
-            </div>
-          </Section>
-
-          <Section collapsible id="work-advice" title={m.advice}>
-            {rich("suitedFor", m.suitedFor)}
-            {rich("costFactors", m.costFactors)}
-            {rich("maintenance", m.maintenance)}
-          </Section>
-
-          <Section collapsible id="work-faq" title={m.faq}>
-            <div className="flex flex-col gap-3" data-list="faq">
-              {values.faq.map((item, index) => (
-                <div
-                  key={index}
-                  data-item
-                  className="flex flex-col gap-2 rounded-lg bg-surface-subtle p-3"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium">{m.question(index + 1)}</span>
-                    <ItemControls
-                      what={m.question(index + 1)}
-                      index={index}
-                      count={values.faq.length}
-                      onMove={(step) => {
-                        patch({ faq: movedItem(values.faq, index, step) });
-                        listMoved("faq");
-                      }}
-                      onRemove={() => {
-                        patch({ faq: withoutItem(values.faq, index) });
-                        listMoved("faq");
-                      }}
-                    />
-                  </div>
-                  <Input
-                    aria-label={m.question(index + 1)}
-                    value={item.question}
-                    maxLength={300}
-                    autoComplete="off"
-                    onChange={(event) =>
-                      patch({
-                        faq: replacedItem(values.faq, index, {
-                          ...item,
-                          question: event.target.value,
-                        }),
-                      })
-                    }
-                    {...errorProps(errors, `faq.${index}.question`)}
-                  />
-                  <FieldError errors={errors} path={`faq.${index}.question`} />
-                  <Textarea
-                    aria-label={m.answer(index + 1)}
-                    rows={3}
-                    maxLength={2000}
-                    value={item.answer}
-                    onChange={(event) =>
-                      patch({
-                        faq: replacedItem(values.faq, index, {
-                          ...item,
-                          answer: event.target.value,
-                        }),
-                      })
-                    }
-                    {...errorProps(errors, `faq.${index}.answer`)}
-                  />
-                  <FieldError errors={errors} path={`faq.${index}.answer`} />
-                </div>
-              ))}
-              {addButton(m.faqAdd, "faq", () =>
-                patch({ faq: [...values.faq, { question: "", answer: "" }] }),
-              )}
-            </div>
-          </Section>
-
-          <Section collapsible id="work-cta" title={m.cta} description={m.ctaHelp}>
-            {input("ctaText", m.ctaText, 300, m.ctaTextHelp)}
-            <div className="flex min-w-0 flex-col gap-1">
-              <Label htmlFor="work-service">{m.servicePage}</Label>
-              <Select
-                id="work-service"
-                value={values.servicePageId ?? ""}
-                onChange={(event) => patch({ servicePageId: event.target.value || null })}
-                {...errorProps(errors, "servicePageId", "work-service-help")}
-              >
-                <option value="">{m.noServicePage}</option>
-                {pages.map((page) => (
-                  <option key={page.id} value={page.id}>
-                    {page.published ? page.title : m.unpublishedPage(page.title)}
-                  </option>
-                ))}
-              </Select>
-              <p id="work-service-help" className="text-label text-ink-secondary">
-                {m.servicePageHelp}
-              </p>
-              <FieldError errors={errors} path="servicePageId" />
-            </div>
-          </Section>
-
-          <Section collapsible id="work-seo" title={m.seo} description={m.seoHelp}>
-            {input("slug", m.slug, 80, m.slugHelp)}
-            {input("seoTitle", m.seoTitle, 200)}
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="work-seoDescription">{m.seoDescription}</Label>
-              <Textarea
-                id="work-seoDescription"
-                rows={3}
-                maxLength={500}
-                value={values.seoDescription}
-                onChange={(event) => patch({ seoDescription: event.target.value })}
-                {...errorProps(errors, "seoDescription")}
-              />
-              <FieldError errors={errors} path="seoDescription" />
-            </div>
-            <label className="flex min-h-(--control-h) items-center gap-2 text-body">
-              <input
-                type="checkbox"
-                className="size-4 accent-brand"
-                checked={values.noindex}
-                onChange={(event) => patch({ noindex: event.target.checked })}
-              />
-              {m.noindex}
-            </label>
-          </Section>
-        </fieldset>
-        <SaveBar
-          pending={pending}
-          canSave={canWrite}
-          dirty={dirty}
-          status={message}
-          problem={problem}
-          labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsavedMark }}
-        />
+              <label className="flex min-h-(--control-h) items-center gap-2 text-body">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-brand"
+                  checked={values.noindex}
+                  onChange={(event) => patch({ noindex: event.target.checked })}
+                />
+                {m.noindex}
+              </label>
+            </Section>
+          </fieldset>
+          <SaveBar
+            pending={pending}
+            canSave={canWrite}
+            dirty={dirty}
+            status={message}
+            problem={problem}
+            labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsavedMark }}
+          />
+        </UntilActive>
       </form>
 
       <ConfirmDialog

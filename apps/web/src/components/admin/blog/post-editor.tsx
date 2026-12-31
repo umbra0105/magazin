@@ -19,6 +19,7 @@ import { ConfirmDialog } from "@/components/admin/content/confirm-dialog";
 import { FieldError, errorProps, focusFirstError } from "@/components/admin/content/field-error";
 import { ImageField } from "@/components/admin/content/image-field";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 import { BLOG_STATUS_VARIANT } from "./status";
 
@@ -281,97 +282,99 @@ function Editor({
       </header>
 
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-6">
-        <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-4">
-          {input("title", m.title, 200)}
-          {input("slug", m.slug, 80, m.slugHelp)}
-          {textarea("excerpt", m.excerpt, m.excerptHelp)}
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="flex min-w-0 flex-col gap-1">
-              <Label htmlFor="post-category">{m.category}</Label>
-              <Select
-                id="post-category"
-                value={values.categoryId ?? ""}
-                onChange={(event) => patch({ categoryId: event.target.value || null })}
-                {...errorProps(errors, "categoryId")}
-              >
-                <option value="">{all.noCategory}</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </Select>
-              <FieldError errors={errors} path="categoryId" />
+        <UntilActive>
+          <fieldset disabled={!canWrite} className="flex min-w-0 flex-col gap-4">
+            {input("title", m.title, 200)}
+            {input("slug", m.slug, 80, m.slugHelp)}
+            {textarea("excerpt", m.excerpt, m.excerptHelp)}
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="flex min-w-0 flex-col gap-1">
+                <Label htmlFor="post-category">{m.category}</Label>
+                <Select
+                  id="post-category"
+                  value={values.categoryId ?? ""}
+                  onChange={(event) => patch({ categoryId: event.target.value || null })}
+                  {...errorProps(errors, "categoryId")}
+                >
+                  <option value="">{all.noCategory}</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
+                </Select>
+                <FieldError errors={errors} path="categoryId" />
+              </div>
+              {input("authorName", m.author, 120, m.authorHelp)}
             </div>
-            {input("authorName", m.author, 120, m.authorHelp)}
-          </div>
-          <div className="flex flex-col gap-4 rounded-lg bg-surface-subtle p-3">
-            <ImageField
-              label={m.cover}
-              mediaId={values.coverMediaId}
-              thumb={values.coverMediaId ? thumbs[values.coverMediaId] : undefined}
-              canPick={canPickMedia && canWrite}
-              onPick={(mediaId, info) => {
-                patch({ coverMediaId: mediaId });
-                if (!mediaId || !info) return;
-                if (info.thumb) {
-                  setThumbs((before) => ({ ...before, [mediaId]: info.thumb as string }));
-                }
-                if (info.alt) {
-                  setValues((before) =>
-                    before.coverAlt ? before : { ...before, coverAlt: info.alt },
-                  );
-                }
-              }}
-              error={<FieldError errors={errors} path="coverMediaId" />}
-              groupProps={errorProps(errors, "coverMediaId")}
-            />
-            {input("coverAlt", m.coverAlt, 160)}
-          </div>
-          <div className="flex min-w-0 flex-col gap-1">
-            <span className="text-label text-ink-secondary">{m.content}</span>
-            <ArticleEditor
-              id="post-content"
-              label={m.content}
-              initialHtml={initial.content}
-              editable={canWrite}
-              invalid={errors["content"] !== undefined}
-              describedBy={errors["content"] ? "post-content-error" : undefined}
-              canPickMedia={canPickMedia && canWrite}
-              onChange={(content) => patch({ content })}
-            />
-            {errors["content"] ? (
-              <p
-                id="post-content-error"
-                data-field-error="content"
-                className="text-label text-tone-problem-fg"
-              >
-                {errors["content"]}
-              </p>
-            ) : null}
-          </div>
-          <Section collapsible id="post-seo" title={m.seo} description={m.seoHelp}>
-            {input("seoTitle", m.seoTitle, 200)}
-            {textarea("seoDescription", m.seoDescription)}
-            <label className="flex min-h-(--control-h) items-center gap-2 text-body">
-              <input
-                type="checkbox"
-                className="size-4 accent-brand"
-                checked={values.noindex}
-                onChange={(event) => patch({ noindex: event.target.checked })}
+            <div className="flex flex-col gap-4 rounded-lg bg-surface-subtle p-3">
+              <ImageField
+                label={m.cover}
+                mediaId={values.coverMediaId}
+                thumb={values.coverMediaId ? thumbs[values.coverMediaId] : undefined}
+                canPick={canPickMedia && canWrite}
+                onPick={(mediaId, info) => {
+                  patch({ coverMediaId: mediaId });
+                  if (!mediaId || !info) return;
+                  if (info.thumb) {
+                    setThumbs((before) => ({ ...before, [mediaId]: info.thumb as string }));
+                  }
+                  if (info.alt) {
+                    setValues((before) =>
+                      before.coverAlt ? before : { ...before, coverAlt: info.alt },
+                    );
+                  }
+                }}
+                error={<FieldError errors={errors} path="coverMediaId" />}
+                groupProps={errorProps(errors, "coverMediaId")}
               />
-              {m.noindex}
-            </label>
-          </Section>
-        </fieldset>
-        <SaveBar
-          pending={pending}
-          canSave={canWrite}
-          dirty={dirty}
-          status={message}
-          problem={problem}
-          labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsavedMark }}
-        />
+              {input("coverAlt", m.coverAlt, 160)}
+            </div>
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="text-label text-ink-secondary">{m.content}</span>
+              <ArticleEditor
+                id="post-content"
+                label={m.content}
+                initialHtml={initial.content}
+                editable={canWrite}
+                invalid={errors["content"] !== undefined}
+                describedBy={errors["content"] ? "post-content-error" : undefined}
+                canPickMedia={canPickMedia && canWrite}
+                onChange={(content) => patch({ content })}
+              />
+              {errors["content"] ? (
+                <p
+                  id="post-content-error"
+                  data-field-error="content"
+                  className="text-label text-tone-problem-fg"
+                >
+                  {errors["content"]}
+                </p>
+              ) : null}
+            </div>
+            <Section collapsible id="post-seo" title={m.seo} description={m.seoHelp}>
+              {input("seoTitle", m.seoTitle, 200)}
+              {textarea("seoDescription", m.seoDescription)}
+              <label className="flex min-h-(--control-h) items-center gap-2 text-body">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-brand"
+                  checked={values.noindex}
+                  onChange={(event) => patch({ noindex: event.target.checked })}
+                />
+                {m.noindex}
+              </label>
+            </Section>
+          </fieldset>
+          <SaveBar
+            pending={pending}
+            canSave={canWrite}
+            dirty={dirty}
+            status={message}
+            problem={problem}
+            labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsavedMark }}
+          />
+        </UntilActive>
       </form>
 
       <ConfirmDialog

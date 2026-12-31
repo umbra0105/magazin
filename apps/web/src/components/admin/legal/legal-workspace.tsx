@@ -15,6 +15,7 @@ import {
 import { FieldError, errorProps, focusFirstError } from "@/components/admin/content/field-error";
 import { TextBlockEditor } from "@/components/admin/content/text-block-editor";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import type { ProductActionFailure } from "@/lib/product-action-support";
 import { getMessages } from "@/messages";
 import { ReplaceDraftDialog, RequiredTextDialog } from "./legal-dialogs";
@@ -292,150 +293,152 @@ function DraftEditor({
       ) : null}
 
       <form ref={formRef} onSubmit={save} noValidate className="flex flex-col gap-6">
-        <Section
-          id="legal-draft"
-          title={e.heading(draft.versionNumber)}
-          action={
-            canWrite ? (
-              <Button
-                type="button"
-                variant="outline"
-                disabled={pending}
-                onClick={() => open("replace")}
-              >
-                {m.generate}
-              </Button>
-            ) : null
-          }
-        >
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="legal-title">{e.title}</Label>
-            <Input
-              id="legal-title"
-              value={title}
-              maxLength={LEGAL_TITLE_MAX}
-              disabled={!canWrite}
-              onChange={(event) => {
-                setStatus("");
-                setTitle(event.target.value);
-              }}
-              {...errorProps(errors, "title")}
-            />
-            <FieldError errors={errors} path="title" />
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-label text-ink-secondary">{e.content}</span>
-            <TextBlockEditor
-              key={editor.key}
-              id="legal-content"
-              initialHtml={editor.html}
-              label={e.content}
-              editable={canWrite}
-              invalid={errors["content"] !== undefined}
-              describedBy="legal-content-help"
-              onChange={(html) => {
-                setStatus("");
-                setContent(html);
-              }}
-            />
-            <p id="legal-content-help" className="text-label text-ink-secondary">
-              {e.placeholdersHelp}
-            </p>
-            <FieldError errors={errors} path="content" />
-          </div>
-        </Section>
-
-        <Section id="legal-review" title={m.review.heading}>
-          <p data-legal-review className="text-body">
-            {draft.review ? m.review.done(draft.review.note, draft.review.when) : m.review.none}
-          </p>
-          {canPublish ? (
-            <div className="flex flex-col items-start gap-1">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={dirty || pending}
-                aria-describedby={dirty ? "legal-save-first" : undefined}
-                onClick={() => open("review")}
-              >
-                {m.review.open}
-              </Button>
-              {dirty ? (
-                <p id="legal-save-first" className="text-label text-ink-secondary">
-                  {e.saveFirst}
-                </p>
-              ) : null}
+        <UntilActive>
+          <Section
+            id="legal-draft"
+            title={e.heading(draft.versionNumber)}
+            action={
+              canWrite ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={pending}
+                  onClick={() => open("replace")}
+                >
+                  {m.generate}
+                </Button>
+              ) : null
+            }
+          >
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="legal-title">{e.title}</Label>
+              <Input
+                id="legal-title"
+                value={title}
+                maxLength={LEGAL_TITLE_MAX}
+                disabled={!canWrite}
+                onChange={(event) => {
+                  setStatus("");
+                  setTitle(event.target.value);
+                }}
+                {...errorProps(errors, "title")}
+              />
+              <FieldError errors={errors} path="title" />
             </div>
-          ) : (
-            <p className="text-body text-ink-secondary">{m.review.ownerOnly}</p>
-          )}
-        </Section>
+            <div className="flex flex-col gap-1">
+              <span className="text-label text-ink-secondary">{e.content}</span>
+              <TextBlockEditor
+                key={editor.key}
+                id="legal-content"
+                initialHtml={editor.html}
+                label={e.content}
+                editable={canWrite}
+                invalid={errors["content"] !== undefined}
+                describedBy="legal-content-help"
+                onChange={(html) => {
+                  setStatus("");
+                  setContent(html);
+                }}
+              />
+              <p id="legal-content-help" className="text-label text-ink-secondary">
+                {e.placeholdersHelp}
+              </p>
+              <FieldError errors={errors} path="content" />
+            </div>
+          </Section>
 
-        <div
-          data-save-bar
-          className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-2 border-t border-line-control bg-surface-page px-1 py-3"
-        >
-          {problem && dialog === null ? (
-            <p
-              role="alert"
-              data-problem
-              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-            >
-              {problem}
+          <Section id="legal-review" title={m.review.heading}>
+            <p data-legal-review className="text-body">
+              {draft.review ? m.review.done(draft.review.note, draft.review.when) : m.review.none}
             </p>
-          ) : null}
-          <div className="flex flex-wrap items-center gap-3">
-            {canWrite ? (
-              <Button type="submit" variant="outline" disabled={pending}>
-                {e.save}
-              </Button>
-            ) : null}
             {canPublish ? (
-              <Button
-                type="button"
-                disabled={!reviewed || pending}
-                aria-describedby={!reviewed ? "legal-needs-review" : undefined}
-                onClick={() => open("publish")}
-              >
-                {m.publish.open}
-              </Button>
-            ) : null}
-            {dirty || pending ? (
-              <Button type="button" variant="ghost" disabled>
-                {e.preview}
-                <ExternalLink aria-hidden="true" className="size-4" />
-              </Button>
+              <div className="flex flex-col items-start gap-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={dirty || pending}
+                  aria-describedby={dirty ? "legal-save-first" : undefined}
+                  onClick={() => open("review")}
+                >
+                  {m.review.open}
+                </Button>
+                {dirty ? (
+                  <p id="legal-save-first" className="text-label text-ink-secondary">
+                    {e.saveFirst}
+                  </p>
+                ) : null}
+              </div>
             ) : (
-              <a
-                href={`/admin/previzualizare/pagini-legale/${draft.id}`}
-                target="_blank"
-                rel="noopener"
-                className={buttonVariants({ variant: "ghost" })}
-              >
-                {e.preview}
-                <ExternalLink aria-hidden="true" className="size-4" />
-              </a>
+              <p className="text-body text-ink-secondary">{m.review.ownerOnly}</p>
             )}
-            {canPublish && !reviewed ? (
-              <span id="legal-needs-review" className="text-body text-ink-secondary">
-                {m.review.needsReview}
-              </span>
+          </Section>
+
+          <div
+            data-save-bar
+            className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-2 border-t border-line-control bg-surface-page px-1 py-3"
+          >
+            {problem && dialog === null ? (
+              <p
+                role="alert"
+                data-problem
+                className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+              >
+                {problem}
+              </p>
             ) : null}
-            {dirty && !pending ? (
-              <span data-unsaved-mark className="text-body text-ink-secondary">
-                {e.unsaved}
-              </span>
-            ) : null}
-            <p
-              role="status"
-              aria-live="polite"
-              data-legal-status
-              className="text-body text-ink-secondary"
-            >
-              {pending ? e.saving : status}
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              {canWrite ? (
+                <Button type="submit" variant="outline" disabled={pending}>
+                  {e.save}
+                </Button>
+              ) : null}
+              {canPublish ? (
+                <Button
+                  type="button"
+                  disabled={!reviewed || pending}
+                  aria-describedby={!reviewed ? "legal-needs-review" : undefined}
+                  onClick={() => open("publish")}
+                >
+                  {m.publish.open}
+                </Button>
+              ) : null}
+              {dirty || pending ? (
+                <Button type="button" variant="ghost" disabled>
+                  {e.preview}
+                  <ExternalLink aria-hidden="true" className="size-4" />
+                </Button>
+              ) : (
+                <a
+                  href={`/admin/previzualizare/pagini-legale/${draft.id}`}
+                  target="_blank"
+                  rel="noopener"
+                  className={buttonVariants({ variant: "ghost" })}
+                >
+                  {e.preview}
+                  <ExternalLink aria-hidden="true" className="size-4" />
+                </a>
+              )}
+              {canPublish && !reviewed ? (
+                <span id="legal-needs-review" className="text-body text-ink-secondary">
+                  {m.review.needsReview}
+                </span>
+              ) : null}
+              {dirty && !pending ? (
+                <span data-unsaved-mark className="text-body text-ink-secondary">
+                  {e.unsaved}
+                </span>
+              ) : null}
+              <p
+                role="status"
+                aria-live="polite"
+                data-legal-status
+                className="text-body text-ink-secondary"
+              >
+                {pending ? e.saving : status}
+              </p>
+            </div>
           </div>
-        </div>
+        </UntilActive>
       </form>
 
       {dialog === "replace" ? (

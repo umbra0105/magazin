@@ -6,6 +6,7 @@ import type { PresetKey } from "@ecom/core";
 import { Button, FileInput, Input, Label } from "@ecom/ui";
 import { AppearancePreview } from "@/components/admin/appearance/appearance-preview";
 import { SmtpForm, type SmtpActions } from "@/components/admin/email/smtp-form";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 import { send, upload, type Reply } from "./send";
 import type { CompanyStepValues, InstallData, StepProps } from "./types";
@@ -171,17 +172,19 @@ export function CodeStep(props: StepProps) {
 
   return (
     <form noValidate onSubmit={onSubmit(() => void work())} className="flex flex-col gap-4">
-      <Field
-        form={form}
-        name="code"
-        label={m.code.label}
-        help={m.code.help}
-        type="password"
-        value={code}
-        onChange={setCode}
-        error={form.errors["code"] === "required" ? m.code.required : m.code.wrong}
-      />
-      <Submit form={form} label={m.code.submit} />
+      <UntilActive>
+        <Field
+          form={form}
+          name="code"
+          label={m.code.label}
+          help={m.code.help}
+          type="password"
+          value={code}
+          onChange={setCode}
+          error={form.errors["code"] === "required" ? m.code.required : m.code.wrong}
+        />
+        <Submit form={form} label={m.code.submit} />
+      </UntilActive>
     </form>
   );
 }
@@ -277,51 +280,53 @@ export function StoreStep(props: DataProps) {
 
   return (
     <form noValidate onSubmit={onSubmit(() => void work())} className="flex flex-col gap-4">
-      <p className="text-body text-ink-secondary">{t.description}</p>
-      <Field
-        form={form}
-        name="storeName"
-        label={t.storeName}
-        value={values.storeName}
-        onChange={set("storeName")}
-        error={t.errors.storeName}
-      />
-      <dl className="grid gap-2 text-body sm:grid-cols-2">
-        <div>
-          <dt className="text-label text-ink-secondary">{t.url}</dt>
-          <dd className="break-all">{props.data.appUrl}</dd>
-          <dd className="text-label text-ink-secondary">{t.urlHelp}</dd>
-        </div>
-        <div>
-          <dt className="text-label text-ink-secondary">{t.currency}</dt>
-          <dd>{t.currencyValue}</dd>
-        </div>
-      </dl>
-      <Field
-        form={form}
-        name="timezone"
-        label={t.timezone}
-        value={values.timezone}
-        onChange={set("timezone")}
-        error={t.errors.timezone}
-      />
-      <Field
-        form={form}
-        name="taxRate"
-        label={t.taxRate}
-        value={values.taxRate}
-        onChange={set("taxRate")}
-        error={t.errors.taxRate}
-      />
-      <Field
-        form={form}
-        name="countries"
-        label={t.countries}
-        value={values.countries}
-        onChange={set("countries")}
-        error={t.errors.countries}
-      />
-      <Submit form={form} />
+      <UntilActive>
+        <p className="text-body text-ink-secondary">{t.description}</p>
+        <Field
+          form={form}
+          name="storeName"
+          label={t.storeName}
+          value={values.storeName}
+          onChange={set("storeName")}
+          error={t.errors.storeName}
+        />
+        <dl className="grid gap-2 text-body sm:grid-cols-2">
+          <div>
+            <dt className="text-label text-ink-secondary">{t.url}</dt>
+            <dd className="break-all">{props.data.appUrl}</dd>
+            <dd className="text-label text-ink-secondary">{t.urlHelp}</dd>
+          </div>
+          <div>
+            <dt className="text-label text-ink-secondary">{t.currency}</dt>
+            <dd>{t.currencyValue}</dd>
+          </div>
+        </dl>
+        <Field
+          form={form}
+          name="timezone"
+          label={t.timezone}
+          value={values.timezone}
+          onChange={set("timezone")}
+          error={t.errors.timezone}
+        />
+        <Field
+          form={form}
+          name="taxRate"
+          label={t.taxRate}
+          value={values.taxRate}
+          onChange={set("taxRate")}
+          error={t.errors.taxRate}
+        />
+        <Field
+          form={form}
+          name="countries"
+          label={t.countries}
+          value={values.countries}
+          onChange={set("countries")}
+          error={t.errors.countries}
+        />
+        <Submit form={form} />
+      </UntilActive>
     </form>
   );
 }
@@ -356,26 +361,28 @@ export function CompanyStep(props: DataProps) {
 
   return (
     <form noValidate onSubmit={onSubmit(() => void work())} className="flex flex-col gap-4">
-      <p className="text-body text-ink-secondary">{m.company.description}</p>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {COMPANY_FIELDS.map((name) => (
-          <Field
-            key={name}
-            form={form}
-            name={name}
-            label={company[name]}
-            value={values[name]}
-            onChange={(value) => setValues((previous) => ({ ...previous, [name]: value }))}
-            error={errorText(name)}
-          />
-        ))}
-      </div>
-      <Check
-        label={company.isVatPayer}
-        checked={values.isVatPayer}
-        onChange={(isVatPayer) => setValues((previous) => ({ ...previous, isVatPayer }))}
-      />
-      <Submit form={form} />
+      <UntilActive>
+        <p className="text-body text-ink-secondary">{m.company.description}</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {COMPANY_FIELDS.map((name) => (
+            <Field
+              key={name}
+              form={form}
+              name={name}
+              label={company[name]}
+              value={values[name]}
+              onChange={(value) => setValues((previous) => ({ ...previous, [name]: value }))}
+              error={errorText(name)}
+            />
+          ))}
+        </div>
+        <Check
+          label={company.isVatPayer}
+          checked={values.isVatPayer}
+          onChange={(isVatPayer) => setValues((previous) => ({ ...previous, isVatPayer }))}
+        />
+        <Submit form={form} />
+      </UntilActive>
     </form>
   );
 }
@@ -430,63 +437,65 @@ export function AppearanceStep(props: DataProps) {
 
   return (
     <form noValidate onSubmit={onSubmit(() => void work())} className="flex flex-col gap-4">
-      <p className="text-body text-ink-secondary">{t.description}</p>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-label">{t.preset}</legend>
-        <div className="flex flex-wrap gap-4">
-          {props.data.presets.map((entry) => (
-            <label key={entry.key} className="flex min-h-11 items-center gap-2 md:min-h-0">
-              <input
-                type="radio"
-                name="preset"
-                className="size-4 accent-brand"
-                checked={values.preset === entry.key}
-                onChange={() => pick(entry.key)}
-              />
-              {entry.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <Field
-        form={form}
-        name="accent"
-        label={t.accent}
-        value={values.accent}
-        onChange={(value) => setValues((previous) => ({ ...previous, accent: value }))}
-        error={t.accentError}
-      />
-      {(
-        [
-          ["logoUrl", t.logo, t.chooseLogo],
-          ["faviconUrl", t.favicon, t.chooseFavicon],
-        ] as const
-      ).map(([key, label, button]) => (
-        <div key={key} className="flex flex-col gap-1.5">
-          <Label htmlFor={`${form.base}-${key}`}>{label}</Label>
-          <FileInput
-            id={`${form.base}-${key}`}
-            accept="image/png,image/jpeg,image/webp,image/avif"
-            buttonLabel={button}
-            onFilesChange={(files) => void choose(key, files[0])}
-          />
-          <p role="status" className="min-h-5 text-label text-ink-secondary">
-            {uploadState[key] ?? ""}
-          </p>
-        </div>
-      ))}
-      <div className="flex flex-col gap-2">
-        <h3 className="text-label">{t.preview}</h3>
-        <AppearancePreview
-          css={css}
-          settings={props.data.previewSettings}
-          storeName={props.data.store.storeName}
-          logoUrl={values.logoUrl}
-          updating={css === ""}
+      <UntilActive>
+        <p className="text-body text-ink-secondary">{t.description}</p>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-label">{t.preset}</legend>
+          <div className="flex flex-wrap gap-4">
+            {props.data.presets.map((entry) => (
+              <label key={entry.key} className="flex min-h-11 items-center gap-2 md:min-h-0">
+                <input
+                  type="radio"
+                  name="preset"
+                  className="size-4 accent-brand"
+                  checked={values.preset === entry.key}
+                  onChange={() => pick(entry.key)}
+                />
+                {entry.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <Field
+          form={form}
+          name="accent"
+          label={t.accent}
+          value={values.accent}
+          onChange={(value) => setValues((previous) => ({ ...previous, accent: value }))}
+          error={t.accentError}
         />
-        {weakContrast && <p className="text-label">{t.contrast}</p>}
-      </div>
-      <Submit form={form} />
+        {(
+          [
+            ["logoUrl", t.logo, t.chooseLogo],
+            ["faviconUrl", t.favicon, t.chooseFavicon],
+          ] as const
+        ).map(([key, label, button]) => (
+          <div key={key} className="flex flex-col gap-1.5">
+            <Label htmlFor={`${form.base}-${key}`}>{label}</Label>
+            <FileInput
+              id={`${form.base}-${key}`}
+              accept="image/png,image/jpeg,image/webp,image/avif"
+              buttonLabel={button}
+              onFilesChange={(files) => void choose(key, files[0])}
+            />
+            <p role="status" className="min-h-5 text-label text-ink-secondary">
+              {uploadState[key] ?? ""}
+            </p>
+          </div>
+        ))}
+        <div className="flex flex-col gap-2">
+          <h3 className="text-label">{t.preview}</h3>
+          <AppearancePreview
+            css={css}
+            settings={props.data.previewSettings}
+            storeName={props.data.store.storeName}
+            logoUrl={values.logoUrl}
+            updating={css === ""}
+          />
+          {weakContrast && <p className="text-label">{t.contrast}</p>}
+        </div>
+        <Submit form={form} />
+      </UntilActive>
     </form>
   );
 }
@@ -534,14 +543,16 @@ export function ContentStep(props: DataProps) {
 
   return (
     <form noValidate onSubmit={onSubmit(() => void work())} className="flex flex-col gap-4">
-      <p className="text-body text-ink-secondary">{t.description}</p>
-      <Check label={t.legal} help={t.legalHelp} checked={legalDrafts} onChange={setLegalDrafts} />
-      <Check label={t.menus} checked={menus} onChange={setMenus} />
-      {!props.data.demoExists && (
-        <Check label={t.demo} help={t.demoHelp} checked={demo} onChange={setDemo} />
-      )}
-      {form.errors["demo"] && <p className="text-body">{t.demoBusy}</p>}
-      <Submit form={form} />
+      <UntilActive>
+        <p className="text-body text-ink-secondary">{t.description}</p>
+        <Check label={t.legal} help={t.legalHelp} checked={legalDrafts} onChange={setLegalDrafts} />
+        <Check label={t.menus} checked={menus} onChange={setMenus} />
+        {!props.data.demoExists && (
+          <Check label={t.demo} help={t.demoHelp} checked={demo} onChange={setDemo} />
+        )}
+        {form.errors["demo"] && <p className="text-body">{t.demoBusy}</p>}
+        <Submit form={form} />
+      </UntilActive>
     </form>
   );
 }
@@ -572,48 +583,52 @@ export function FinalizeStep(props: DataProps & { onFinished: () => void }) {
 
   return (
     <form noValidate onSubmit={onSubmit(() => void work())} className="flex flex-col gap-4">
-      <p className="text-body text-ink-secondary">{t.description}</p>
-      <Field
-        form={form}
-        name="name"
-        label={t.name}
-        autoComplete="name"
-        value={values.name}
-        onChange={set("name")}
-        error={t.errors.name}
-      />
-      <Field
-        form={form}
-        name="email"
-        label={t.email}
-        autoComplete="email"
-        value={values.email}
-        onChange={set("email")}
-        error={t.errors.email}
-      />
-      <Field
-        form={form}
-        name="password"
-        label={t.password}
-        help={t.passwordHelp(min)}
-        type="password"
-        autoComplete="new-password"
-        value={values.password}
-        onChange={set("password")}
-        error={t.errors.password(min)}
-      />
-      <Field
-        form={form}
-        name="passwordConfirm"
-        label={t.passwordConfirm}
-        type="password"
-        autoComplete="new-password"
-        value={values.passwordConfirm}
-        onChange={set("passwordConfirm")}
-        error={t.errors.passwordConfirm}
-      />
-      {form.errors["form"] && <p className="text-body text-tone-problem-fg">{t.errors.account}</p>}
-      <Submit form={form} label={t.submit} />
+      <UntilActive>
+        <p className="text-body text-ink-secondary">{t.description}</p>
+        <Field
+          form={form}
+          name="name"
+          label={t.name}
+          autoComplete="name"
+          value={values.name}
+          onChange={set("name")}
+          error={t.errors.name}
+        />
+        <Field
+          form={form}
+          name="email"
+          label={t.email}
+          autoComplete="email"
+          value={values.email}
+          onChange={set("email")}
+          error={t.errors.email}
+        />
+        <Field
+          form={form}
+          name="password"
+          label={t.password}
+          help={t.passwordHelp(min)}
+          type="password"
+          autoComplete="new-password"
+          value={values.password}
+          onChange={set("password")}
+          error={t.errors.password(min)}
+        />
+        <Field
+          form={form}
+          name="passwordConfirm"
+          label={t.passwordConfirm}
+          type="password"
+          autoComplete="new-password"
+          value={values.passwordConfirm}
+          onChange={set("passwordConfirm")}
+          error={t.errors.passwordConfirm}
+        />
+        {form.errors["form"] && (
+          <p className="text-body text-tone-problem-fg">{t.errors.account}</p>
+        )}
+        <Submit form={form} label={t.submit} />
+      </UntilActive>
     </form>
   );
 }

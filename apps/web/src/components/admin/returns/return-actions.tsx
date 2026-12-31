@@ -17,6 +17,7 @@ import {
 } from "@/app/(admin)/admin/comenzi/retururi/actions";
 import type { ReturnPointsDto } from "@/lib/return-points-text";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.returns;
 const a = m.actions;
@@ -257,48 +258,50 @@ export function ReturnActions(props: ReturnActionsProps) {
               );
             }}
           >
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${base}-carrier`}>{a.carrier}</Label>
-              <Input
-                id={`${base}-carrier`}
-                value={carrier}
-                maxLength={80}
-                onChange={(e) => setCarrier(e.target.value)}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${base}-awb`}>{a.awbNumber}</Label>
-              <Input
-                id={`${base}-awb`}
-                value={awb}
-                maxLength={60}
-                onChange={(e) => setAwb(e.target.value)}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${base}-url`}>{a.trackingUrl}</Label>
-              <Input
-                id={`${base}-url`}
-                value={trackingUrl}
-                maxLength={300}
-                onChange={(e) => setTrackingUrl(e.target.value)}
-              />
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Button type="submit" disabled={busy} data-return-awb-save>
-                {a.saveAwb}
-              </Button>
-              {s === "approved" && props.sendMode === "drop_off" ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() => void run(() => awaitShipmentAction({ returnId: id }))}
-                >
-                  {a.awaitDropOff}
+            <UntilActive>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={`${base}-carrier`}>{a.carrier}</Label>
+                <Input
+                  id={`${base}-carrier`}
+                  value={carrier}
+                  maxLength={80}
+                  onChange={(e) => setCarrier(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={`${base}-awb`}>{a.awbNumber}</Label>
+                <Input
+                  id={`${base}-awb`}
+                  value={awb}
+                  maxLength={60}
+                  onChange={(e) => setAwb(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={`${base}-url`}>{a.trackingUrl}</Label>
+                <Input
+                  id={`${base}-url`}
+                  value={trackingUrl}
+                  maxLength={300}
+                  onChange={(e) => setTrackingUrl(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Button type="submit" disabled={busy} data-return-awb-save>
+                  {a.saveAwb}
                 </Button>
-              ) : null}
-            </div>
+                {s === "approved" && props.sendMode === "drop_off" ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => void run(() => awaitShipmentAction({ returnId: id }))}
+                  >
+                    {a.awaitDropOff}
+                  </Button>
+                ) : null}
+              </div>
+            </UntilActive>
           </form>
         </section>
       ) : null}

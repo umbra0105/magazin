@@ -28,6 +28,7 @@ import {
 import { adminPortal } from "@/components/admin/content/admin-portal";
 import { ConfirmDialog } from "@/components/admin/content/confirm-dialog";
 import { FieldError, errorProps, focusFirstError } from "@/components/admin/content/field-error";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 
 const all = getMessages().admin.blog;
@@ -275,27 +276,29 @@ function CategoryDialog({
       className="max-w-lg"
     >
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-3">
-        {input("name", m.name, 80)}
-        {input("slug", m.slug, 80, m.slugHelp)}
-        {area("description", m.descriptionField)}
-        {input("seoTitle", m.seoTitle, 200)}
-        {area("seoDescription", m.seoDescription)}
-        {problem ? (
-          <p
-            role="alert"
-            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-          >
-            {problem}
-          </p>
-        ) : null}
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            {common.cancel}
-          </Button>
-          <Button type="submit" disabled={pending}>
-            {category ? m.save : m.create}
-          </Button>
-        </div>
+        <UntilActive>
+          {input("name", m.name, 80)}
+          {input("slug", m.slug, 80, m.slugHelp)}
+          {area("description", m.descriptionField)}
+          {input("seoTitle", m.seoTitle, 200)}
+          {area("seoDescription", m.seoDescription)}
+          {problem ? (
+            <p
+              role="alert"
+              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+            >
+              {problem}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              {common.cancel}
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {category ? m.save : m.create}
+            </Button>
+          </div>
+        </UntilActive>
       </form>
     </Dialog>,
   );

@@ -9,6 +9,7 @@ import type { ProductActionFailure } from "@/lib/product-action-support";
 import { validateTransfer } from "@/lib/stock-form";
 import type { TransferTargetData } from "@/lib/stock-view";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.inventory;
 
@@ -220,87 +221,89 @@ function TransferForm({
             submit();
           }}
         >
-          <div className="flex flex-col gap-1 text-sm">
-            <p className="font-medium" data-source>
-              {text.source(target.sourceWarehouseName)}
-            </p>
-            <p data-available>{text.available(target.availableText, target.availableSteps)}</p>
-            <p className="text-xs text-muted-foreground">{text.availableHelp}</p>
-            <p className="text-xs text-muted-foreground" data-step>
-              {text.step(target.stepText)}
-            </p>
-          </div>
+          <UntilActive>
+            <div className="flex flex-col gap-1 text-sm">
+              <p className="font-medium" data-source>
+                {text.source(target.sourceWarehouseName)}
+              </p>
+              <p data-available>{text.available(target.availableText, target.availableSteps)}</p>
+              <p className="text-xs text-muted-foreground">{text.availableHelp}</p>
+              <p className="text-xs text-muted-foreground" data-step>
+                {text.step(target.stepText)}
+              </p>
+            </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="transfer-destination">{text.destination}</Label>
-            <Select
-              id="transfer-destination"
-              value={destination}
-              onChange={(event) => setDestination(event.target.value)}
-              {...invalid("destination")}
-              {...(describedBy("destination", false) && {
-                "aria-describedby": describedBy("destination", false),
-              })}
-            >
-              <option value="">{text.destinationPlaceholder}</option>
-              {destinations.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </Select>
-            {fieldError("destination")}
-          </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="transfer-destination">{text.destination}</Label>
+              <Select
+                id="transfer-destination"
+                value={destination}
+                onChange={(event) => setDestination(event.target.value)}
+                {...invalid("destination")}
+                {...(describedBy("destination", false) && {
+                  "aria-describedby": describedBy("destination", false),
+                })}
+              >
+                <option value="">{text.destinationPlaceholder}</option>
+                {destinations.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </Select>
+              {fieldError("destination")}
+            </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="transfer-amount">{text.amount}</Label>
-            <Input
-              id="transfer-amount"
-              inputMode="decimal"
-              autoComplete="off"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-              {...invalid("amount")}
-              aria-describedby={describedBy("amount", true)}
-            />
-            <p id="transfer-amount-help" className="text-xs text-muted-foreground">
-              {text.amountHelp(target.unit.symbol, target.unit.decimals)}
-            </p>
-            {fieldError("amount")}
-          </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="transfer-amount">{text.amount}</Label>
+              <Input
+                id="transfer-amount"
+                inputMode="decimal"
+                autoComplete="off"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+                {...invalid("amount")}
+                aria-describedby={describedBy("amount", true)}
+              />
+              <p id="transfer-amount-help" className="text-xs text-muted-foreground">
+                {text.amountHelp(target.unit.symbol, target.unit.decimals)}
+              </p>
+              {fieldError("amount")}
+            </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="transfer-note">{text.note}</Label>
-            <Textarea
-              id="transfer-note"
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              {...invalid("note")}
-              aria-describedby={describedBy("note", true)}
-            />
-            <p id="transfer-note-help" className="text-xs text-muted-foreground">
-              {text.noteHelp}
-            </p>
-            {fieldError("note")}
-          </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="transfer-note">{text.note}</Label>
+              <Textarea
+                id="transfer-note"
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                {...invalid("note")}
+                aria-describedby={describedBy("note", true)}
+              />
+              <p id="transfer-note-help" className="text-xs text-muted-foreground">
+                {text.noteHelp}
+              </p>
+              {fieldError("note")}
+            </div>
 
-          {problem && (
-            <p
-              role="alert"
-              data-problem
-              className="rounded-md border border-danger p-3 text-sm text-danger"
-            >
-              {problem}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={close}>
-              {text.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? text.submitting : text.submit}
-            </Button>
-          </div>
+            {problem && (
+              <p
+                role="alert"
+                data-problem
+                className="rounded-md border border-danger p-3 text-sm text-danger"
+              >
+                {problem}
+              </p>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={close}>
+                {text.cancel}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {pending ? text.submitting : text.submit}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       )}
     </Dialog>

@@ -32,6 +32,7 @@ import {
 } from "@/lib/customer-group-form";
 import type { ProductActionFailure } from "@/lib/product-action-support";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.customerGroups;
 
@@ -380,124 +381,126 @@ function GroupFormDialog({
           submit();
         }}
       >
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="group-name">{m.form.name}</Label>
-          <Input
-            id="group-name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            maxLength={80}
-            autoComplete="off"
-            {...(errors["name"] && { "aria-invalid": true as const })}
-            {...(errors["name"] && { "aria-describedby": "group-name-error" })}
-          />
-          {errors["name"] && (
-            <p id="group-name-error" className="text-label text-tone-problem-fg">
-              {errors["name"]}
+        <UntilActive>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="group-name">{m.form.name}</Label>
+            <Input
+              id="group-name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              maxLength={80}
+              autoComplete="off"
+              {...(errors["name"] && { "aria-invalid": true as const })}
+              {...(errors["name"] && { "aria-describedby": "group-name-error" })}
+            />
+            {errors["name"] && (
+              <p id="group-name-error" className="text-label text-tone-problem-fg">
+                {errors["name"]}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="group-type">{m.form.type}</Label>
+            <Select
+              id="group-type"
+              value={pricingType}
+              disabled={locked}
+              onChange={(event) => setPricingType(event.target.value as PricingType)}
+            >
+              {(["none", "discount", "cost_plus"] as const).map((type) => (
+                <option key={type} value={type}>
+                  {m.types[type]}
+                </option>
+              ))}
+            </Select>
+            {locked && <p className="text-label text-ink-secondary">{m.form.systemLocked}</p>}
+          </div>
+          {pricingType === "discount" &&
+            percentField("discount", m.form.discount, m.form.discountHelp, discount, setDiscount)}
+          {pricingType === "cost_plus" &&
+            percentField("markup", m.form.markup, m.form.markupHelp, markup, setMarkup)}
+          {pricingType === "discount" && (
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                className="mt-1 size-4"
+                checked={stacks}
+                onChange={(event) => setStacks(event.target.checked)}
+                aria-describedby="group-stacks-help"
+                data-group-stacks
+              />
+              <span className="flex flex-col">
+                <span>{m.form.stacks}</span>
+                <span id="group-stacks-help" className="text-label text-ink-secondary">
+                  {m.form.stacksHelp}
+                </span>
+              </span>
+            </label>
+          )}
+          <label className="flex items-start gap-2">
+            <input
+              type="checkbox"
+              className="mt-1 size-4"
+              checked={loyalty}
+              onChange={(event) => setLoyalty(event.target.checked)}
+              aria-describedby="group-loyalty-help"
+            />
+            <span className="flex flex-col">
+              <span>{m.form.loyalty}</span>
+              <span id="group-loyalty-help" className="text-label text-ink-secondary">
+                {m.form.loyaltyHelp}
+              </span>
+            </span>
+          </label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="group-tone">{m.form.tone}</Label>
+            <Select
+              id="group-tone"
+              value={tone}
+              onChange={(event) => setTone(event.target.value as Tone)}
+            >
+              {TONES.map((value) => (
+                <option key={value} value={value}>
+                  {m.form.tones[value]}
+                </option>
+              ))}
+            </Select>
+          </div>
+          {editing && !locked && (
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                className="mt-1 size-4"
+                checked={active}
+                onChange={(event) => setActive(event.target.checked)}
+                aria-describedby="group-active-help"
+              />
+              <span className="flex flex-col">
+                <span>{m.form.active}</span>
+                <span id="group-active-help" className="text-label text-ink-secondary">
+                  {m.form.activeHelp}
+                </span>
+              </span>
+            </label>
+          )}
+          {problem && (
+            <p
+              role="alert"
+              data-problem
+              className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+            >
+              {problem}
             </p>
           )}
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="group-type">{m.form.type}</Label>
-          <Select
-            id="group-type"
-            value={pricingType}
-            disabled={locked}
-            onChange={(event) => setPricingType(event.target.value as PricingType)}
-          >
-            {(["none", "discount", "cost_plus"] as const).map((type) => (
-              <option key={type} value={type}>
-                {m.types[type]}
-              </option>
-            ))}
-          </Select>
-          {locked && <p className="text-label text-ink-secondary">{m.form.systemLocked}</p>}
-        </div>
-        {pricingType === "discount" &&
-          percentField("discount", m.form.discount, m.form.discountHelp, discount, setDiscount)}
-        {pricingType === "cost_plus" &&
-          percentField("markup", m.form.markup, m.form.markupHelp, markup, setMarkup)}
-        {pricingType === "discount" && (
-          <label className="flex items-start gap-2">
-            <input
-              type="checkbox"
-              className="mt-1 size-4"
-              checked={stacks}
-              onChange={(event) => setStacks(event.target.checked)}
-              aria-describedby="group-stacks-help"
-              data-group-stacks
-            />
-            <span className="flex flex-col">
-              <span>{m.form.stacks}</span>
-              <span id="group-stacks-help" className="text-label text-ink-secondary">
-                {m.form.stacksHelp}
-              </span>
-            </span>
-          </label>
-        )}
-        <label className="flex items-start gap-2">
-          <input
-            type="checkbox"
-            className="mt-1 size-4"
-            checked={loyalty}
-            onChange={(event) => setLoyalty(event.target.checked)}
-            aria-describedby="group-loyalty-help"
-          />
-          <span className="flex flex-col">
-            <span>{m.form.loyalty}</span>
-            <span id="group-loyalty-help" className="text-label text-ink-secondary">
-              {m.form.loyaltyHelp}
-            </span>
-          </span>
-        </label>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="group-tone">{m.form.tone}</Label>
-          <Select
-            id="group-tone"
-            value={tone}
-            onChange={(event) => setTone(event.target.value as Tone)}
-          >
-            {TONES.map((value) => (
-              <option key={value} value={value}>
-                {m.form.tones[value]}
-              </option>
-            ))}
-          </Select>
-        </div>
-        {editing && !locked && (
-          <label className="flex items-start gap-2">
-            <input
-              type="checkbox"
-              className="mt-1 size-4"
-              checked={active}
-              onChange={(event) => setActive(event.target.checked)}
-              aria-describedby="group-active-help"
-            />
-            <span className="flex flex-col">
-              <span>{m.form.active}</span>
-              <span id="group-active-help" className="text-label text-ink-secondary">
-                {m.form.activeHelp}
-              </span>
-            </span>
-          </label>
-        )}
-        {problem && (
-          <p
-            role="alert"
-            data-problem
-            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-          >
-            {problem}
-          </p>
-        )}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            {m.form.cancel}
-          </Button>
-          <Button type="submit" disabled={pending} data-save-group>
-            {pending ? m.form.saving : m.form.save}
-          </Button>
-        </div>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              {m.form.cancel}
+            </Button>
+            <Button type="submit" disabled={pending} data-save-group>
+              {pending ? m.form.saving : m.form.save}
+            </Button>
+          </div>
+        </UntilActive>
       </form>
     </Dialog>
   );

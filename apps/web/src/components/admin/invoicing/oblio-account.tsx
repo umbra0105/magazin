@@ -10,6 +10,7 @@ import {
   type OblioAccountResult,
 } from "@/app/(admin)/admin/setari/facturare/actions";
 import { getMessages } from "@/messages";
+import { UntilActive } from "@/components/until-active";
 
 const m = getMessages().admin.invoicing.settings.oblio;
 
@@ -114,91 +115,93 @@ export function OblioAccount({
 
   return (
     <form noValidate onSubmit={save} className="flex flex-col gap-4" data-oblio-account>
-      <p className="text-body text-ink-secondary">{m.help}</p>
-      <p className="text-body" data-oblio-discharge>
-        {discharge ? m.dischargeNow(labelOf(discharge)) : m.dischargeNone}
-      </p>
-      {dischargeNotRead && (
-        <p
-          role="alert"
-          data-oblio-discharge-not-read
-          className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-        >
-          {m.dischargeNotRead}
+      <UntilActive>
+        <p className="text-body text-ink-secondary">{m.help}</p>
+        <p className="text-body" data-oblio-discharge>
+          {discharge ? m.dischargeNow(labelOf(discharge)) : m.dischargeNone}
         </p>
-      )}
-      <div>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={!canWrite || pending}
-          onClick={() => read()}
-        >
-          {pending ? m.reading : m.read}
-        </Button>
-      </div>
-      {account && (
-        <>
-          <div className="grid gap-4 md:grid-cols-2">
-            {select(
-              "cif",
-              m.company,
-              account.companies.map((c) => [c.cif, `${c.name} (${c.cif})`]),
-            )}
-            {select(
-              "invoiceSeries",
-              m.invoiceSeries,
-              account.series.invoice.map((s) => [s, s]),
-            )}
-            {select(
-              "proformaSeries",
-              m.proformaSeries,
-              account.series.proforma.map((s) => [s, s]),
-            )}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${id}-management`}>{m.discharge}</Label>
-              <Select
-                id={`${id}-management`}
-                value={keyOf(management)}
-                disabled={!canWrite || pending}
-                onChange={(event) => {
-                  setStatus(null);
-                  setManagement(
-                    managements.find((item) => keyOf(item) === event.target.value) ?? null,
-                  );
-                }}
-              >
-                <option value="">{m.dischargeOff}</option>
-                {management && !known && (
-                  <option value={keyOf(management)}>{m.gone(labelOf(management))}</option>
-                )}
-                {managements.map((item) => (
-                  <option key={keyOf(item)} value={keyOf(item)}>
-                    {labelOf(item)}
-                  </option>
-                ))}
-              </Select>
-              <span className="text-label text-ink-secondary">{m.dischargeHelp}</span>
+        {dischargeNotRead && (
+          <p
+            role="alert"
+            data-oblio-discharge-not-read
+            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+          >
+            {m.dischargeNotRead}
+          </p>
+        )}
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!canWrite || pending}
+            onClick={() => read()}
+          >
+            {pending ? m.reading : m.read}
+          </Button>
+        </div>
+        {account && (
+          <>
+            <div className="grid gap-4 md:grid-cols-2">
+              {select(
+                "cif",
+                m.company,
+                account.companies.map((c) => [c.cif, `${c.name} (${c.cif})`]),
+              )}
+              {select(
+                "invoiceSeries",
+                m.invoiceSeries,
+                account.series.invoice.map((s) => [s, s]),
+              )}
+              {select(
+                "proformaSeries",
+                m.proformaSeries,
+                account.series.proforma.map((s) => [s, s]),
+              )}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={`${id}-management`}>{m.discharge}</Label>
+                <Select
+                  id={`${id}-management`}
+                  value={keyOf(management)}
+                  disabled={!canWrite || pending}
+                  onChange={(event) => {
+                    setStatus(null);
+                    setManagement(
+                      managements.find((item) => keyOf(item) === event.target.value) ?? null,
+                    );
+                  }}
+                >
+                  <option value="">{m.dischargeOff}</option>
+                  {management && !known && (
+                    <option value={keyOf(management)}>{m.gone(labelOf(management))}</option>
+                  )}
+                  {managements.map((item) => (
+                    <option key={keyOf(item)} value={keyOf(item)}>
+                      {labelOf(item)}
+                    </option>
+                  ))}
+                </Select>
+                <span className="text-label text-ink-secondary">{m.dischargeHelp}</span>
+              </div>
             </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button type="submit" disabled={!canWrite || pending}>
-              {m.save}
-            </Button>
-          </div>
-        </>
-      )}
-      <span role="status" aria-live="polite" className="text-body text-ink-secondary">
-        {status}
-      </span>
-      {problem && (
-        <p
-          role="alert"
-          className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
-        >
-          {problem}
-        </p>
-      )}
+            <div className="flex items-center gap-3">
+              <Button type="submit" disabled={!canWrite || pending}>
+                {m.save}
+              </Button>
+            </div>
+          </>
+        )}
+        <span role="status" aria-live="polite" className="text-body text-ink-secondary">
+          {status}
+        </span>
+        {problem && (
+          <p
+            role="alert"
+            className="rounded-lg bg-tone-problem-bg p-3 text-body text-tone-problem-fg"
+          >
+            {problem}
+          </p>
+        )}
+      </UntilActive>
     </form>
   );
 }

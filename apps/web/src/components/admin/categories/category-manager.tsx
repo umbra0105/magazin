@@ -14,6 +14,7 @@ import {
 } from "@/lib/category-dnd";
 import { getMessages } from "@/messages";
 import { PhoneList } from "@/components/admin/phone/phone-kit";
+import { UntilActive } from "@/components/until-active";
 import { CategoryFormDialog } from "./category-form-dialog";
 import type { CategoryCapabilities, CategoryRow } from "./category-types";
 
@@ -538,49 +539,51 @@ function MoveDialog({
             submit();
           }}
         >
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="move-parent">{m.move.parent}</Label>
-            <Select
-              id="move-parent"
-              value={parent}
-              onChange={(e) => {
-                setParent(e.target.value);
-                setPosition("last");
-              }}
-            >
-              {canRoot && <option value="">{m.form.parentRoot}</option>}
-              {options.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {"  ".repeat(o.depth)}
-                  {o.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="move-position">{m.move.position}</Label>
-            <Select
-              id="move-position"
-              value={position}
-              onChange={(e) => setPosition(e.target.value)}
-            >
-              <option value="first">{m.move.first}</option>
-              {siblings.map((s) => (
-                <option key={s.id} value={`after:${s.id}`}>
-                  {m.move.after(s.name)}
-                </option>
-              ))}
-              <option value="last">{m.move.last}</option>
-            </Select>
-          </div>
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onClose}>
-              {m.form.cancel}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? m.move.moving : m.move.submit}
-            </Button>
-          </div>
+          <UntilActive>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="move-parent">{m.move.parent}</Label>
+              <Select
+                id="move-parent"
+                value={parent}
+                onChange={(e) => {
+                  setParent(e.target.value);
+                  setPosition("last");
+                }}
+              >
+                {canRoot && <option value="">{m.form.parentRoot}</option>}
+                {options.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {"  ".repeat(o.depth)}
+                    {o.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="move-position">{m.move.position}</Label>
+              <Select
+                id="move-position"
+                value={position}
+                onChange={(e) => setPosition(e.target.value)}
+              >
+                <option value="first">{m.move.first}</option>
+                {siblings.map((s) => (
+                  <option key={s.id} value={`after:${s.id}`}>
+                    {m.move.after(s.name)}
+                  </option>
+                ))}
+                <option value="last">{m.move.last}</option>
+              </Select>
+            </div>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="outline" onClick={onClose}>
+                {m.form.cancel}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {pending ? m.move.moving : m.move.submit}
+              </Button>
+            </div>
+          </UntilActive>
         </form>
       )}
     </Dialog>

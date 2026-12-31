@@ -5,6 +5,7 @@ import { useEffect, useId, useState, useTransition } from "react";
 import { Input, Label, SaveBar, Section } from "@ecom/ui";
 import { saveCompanySettings } from "@/app/(admin)/admin/setari/firma/actions";
 import { UnsavedChangesProvider, useDirtyFlag } from "@/components/admin/products/unsaved-changes";
+import { UntilActive } from "@/components/until-active";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.invoicing.company;
@@ -163,82 +164,84 @@ function Form({
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6" data-company-form>
-      <Section collapsible id="company-identity" title={m.sections.identity}>
-        <div className="grid gap-4 md:grid-cols-2">
-          {text("legalName", m.legalName)}
-          {text("vatId", m.vatId, m.vatIdHelp)}
-          {text("tradeRegisterNo", m.tradeRegisterNo)}
-          <div className="flex flex-col gap-1">
-            <label className="flex min-h-11 items-center gap-2 text-body md:min-h-0">
-              <input
-                type="checkbox"
-                className="size-4 accent-brand"
-                checked={form.isVatPayer}
-                disabled={!canSave}
-                aria-describedby="company-vat-payer-help"
-                onChange={(event) => set({ isVatPayer: event.target.checked })}
-              />
-              {m.isVatPayer}
-            </label>
-            <p id="company-vat-payer-help" className="text-body text-ink-secondary">
-              {m.isVatPayerHelp}
-            </p>
+      <UntilActive>
+        <Section collapsible id="company-identity" title={m.sections.identity}>
+          <div className="grid gap-4 md:grid-cols-2">
+            {text("legalName", m.legalName)}
+            {text("vatId", m.vatId, m.vatIdHelp)}
+            {text("tradeRegisterNo", m.tradeRegisterNo)}
+            <div className="flex flex-col gap-1">
+              <label className="flex min-h-11 items-center gap-2 text-body md:min-h-0">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-brand"
+                  checked={form.isVatPayer}
+                  disabled={!canSave}
+                  aria-describedby="company-vat-payer-help"
+                  onChange={(event) => set({ isVatPayer: event.target.checked })}
+                />
+                {m.isVatPayer}
+              </label>
+              <p id="company-vat-payer-help" className="text-body text-ink-secondary">
+                {m.isVatPayerHelp}
+              </p>
+            </div>
           </div>
-        </div>
-      </Section>
-      <Section collapsible id="company-contact" title={m.sections.contact}>
-        <div className="grid gap-4 md:grid-cols-2">
-          {text("phone", m.phone)}
-          {text("email", m.email)}
-        </div>
-      </Section>
-      <Section collapsible id="company-contact-form" title={m.sections.contactForm}>
-        <div className="grid gap-4 md:grid-cols-2">
-          {text("contactHours", m.contactHours, m.contactHoursHelp, true)}
-          {text("contactRetentionDays", m.contactRetentionDays, m.contactRetentionHelp)}
-        </div>
-      </Section>
-      <Section collapsible id="company-address" title={m.sections.address}>
-        <p className="text-body text-ink-secondary">{m.addressHelp}</p>
-        <div className="grid gap-4 md:grid-cols-2">
-          {text("street", m.street, undefined, true)}
-          {text("city", m.city)}
-          {text("county", m.county)}
-          {text("postalCode", m.postalCode)}
-          {text("country", m.country)}
-        </div>
-      </Section>
-      <Section collapsible id="company-bank" title={m.sections.bank}>
-        <div className="grid gap-4 md:grid-cols-2">
-          {text("iban", m.iban)}
-          {text("bankName", m.bankName)}
-        </div>
-      </Section>
-      <Section collapsible id="company-pickup" title={m.sections.pickup}>
-        <div className="grid gap-4">
-          {text("pickupHours", m.pickupHours, m.pickupHoursHelp, true)}
-        </div>
-      </Section>
-      <Section collapsible id="company-legal" title={m.sections.legal}>
-        <div className="grid gap-4 md:grid-cols-2">
-          {text("anpcUrl", m.anpcUrl)}
-          {text("salUrl", m.salUrl)}
-        </div>
-      </Section>
-      <Section collapsible id="company-vat" title={m.sections.vat}>
-        <p className="text-body" data-vat-rate>
-          {m.vatRate}: <strong>{m.vatRateValue(vatPercent)}</strong>
-        </p>
-        <p className="text-label text-ink-secondary">{m.vatRateHelp}</p>
-      </Section>
-      <SaveBar
-        pending={pending}
-        canSave={canSave}
-        dirty={dirty}
-        status={status}
-        problem={problem}
-        labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsaved }}
-      />
+        </Section>
+        <Section collapsible id="company-contact" title={m.sections.contact}>
+          <div className="grid gap-4 md:grid-cols-2">
+            {text("phone", m.phone)}
+            {text("email", m.email)}
+          </div>
+        </Section>
+        <Section collapsible id="company-contact-form" title={m.sections.contactForm}>
+          <div className="grid gap-4 md:grid-cols-2">
+            {text("contactHours", m.contactHours, m.contactHoursHelp, true)}
+            {text("contactRetentionDays", m.contactRetentionDays, m.contactRetentionHelp)}
+          </div>
+        </Section>
+        <Section collapsible id="company-address" title={m.sections.address}>
+          <p className="text-body text-ink-secondary">{m.addressHelp}</p>
+          <div className="grid gap-4 md:grid-cols-2">
+            {text("street", m.street, undefined, true)}
+            {text("city", m.city)}
+            {text("county", m.county)}
+            {text("postalCode", m.postalCode)}
+            {text("country", m.country)}
+          </div>
+        </Section>
+        <Section collapsible id="company-bank" title={m.sections.bank}>
+          <div className="grid gap-4 md:grid-cols-2">
+            {text("iban", m.iban)}
+            {text("bankName", m.bankName)}
+          </div>
+        </Section>
+        <Section collapsible id="company-pickup" title={m.sections.pickup}>
+          <div className="grid gap-4">
+            {text("pickupHours", m.pickupHours, m.pickupHoursHelp, true)}
+          </div>
+        </Section>
+        <Section collapsible id="company-legal" title={m.sections.legal}>
+          <div className="grid gap-4 md:grid-cols-2">
+            {text("anpcUrl", m.anpcUrl)}
+            {text("salUrl", m.salUrl)}
+          </div>
+        </Section>
+        <Section collapsible id="company-vat" title={m.sections.vat}>
+          <p className="text-body" data-vat-rate>
+            {m.vatRate}: <strong>{m.vatRateValue(vatPercent)}</strong>
+          </p>
+          <p className="text-label text-ink-secondary">{m.vatRateHelp}</p>
+        </Section>
+        <SaveBar
+          pending={pending}
+          canSave={canSave}
+          dirty={dirty}
+          status={status}
+          problem={problem}
+          labels={{ save: m.save, saving: m.saving, unsavedMark: m.unsaved }}
+        />
+      </UntilActive>
     </form>
   );
 }
