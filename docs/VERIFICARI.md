@@ -39,6 +39,17 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `neutru-oferte` — Plata ofertelor și exemplele neutre
+
+**Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run db:backup`, `npm.cmd run db:deploy` (faza asta nu are migrare; comanda aplică doar ce a mai rămas de la versiunile dinainte) și `npm.cmd run dev:web`; în alt terminal `npm.cmd run worker`. Contul: proprietarul magazinului.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | **Oferta al cărei preț se schimbă.** Alege un produs oarecare. «Comenzi» → «Oferte de plată» → «Ofertă nouă», cu o bucată din el, plata cu cardul; deschide linkul ofertei într-o fereastră privată și completează ce cere, fără să plătești încă. În administrare schimbă prețul produsului și salvează, apoi în fereastra privată apasă butonul de plată. Rezultat: clientul vede că oferta nu mai este disponibilă, nu o eroare generală; în administrare oferta nu mai poate fi plătită, iar la clopoțel apare «O ofertă nu mai poate fi plătită». Nu se creează nicio comandă. | Esențial | de verificat în luna de probă |
+| 2 | «Magazinul meu» → «Aspect» (`/admin/setari/aspect`). Rezultat: în previzualizare meniul are «Categoria A» … «Categoria E», iar în subsol scrie «Produse alese cu grijă». | Dacă ai timp | de verificat în luna de probă |
+| 3 | «Setări» → «Șabloane email», deschide previzualizarea unui șablon de comandă. Rezultat: produsele din probă se numesc «Produs exemplu 1» și «Produs exemplu 2». | Dacă ai timp | de verificat în luna de probă |
+| 4 | «Produse» → «Import produse» → «Șablon CSV». Deschide fișierul cu dublu-click în Excel. Rezultat: coloanele sunt separate, diacriticele sunt corecte (de exemplu «Preț», nu «PreÈ›»), iar rândurile de exemplu au codurile «PRODUS-001», «PRODUS-002» și marca «Marca Exemplu». | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `exemplu-neutru` — Exemplul din previzualizarea «Aspect»
 
 **Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run db:backup`, `npm.cmd run db:deploy` (faza asta nu are migrare; comanda aplică doar ce a mai rămas de la versiunile dinainte) și `npm.cmd run dev:web`; în alt terminal `npm.cmd run worker`. Contul: proprietarul magazinului.

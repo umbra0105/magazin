@@ -3,6 +3,19 @@
 Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Setări» → «Actualizări» o citește de aici.
 Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găsești la secțiunea versiunii.
 
+## [0.7.8] - 2026-12-31
+
+### Oferte de plată
+
+- Dacă stocul, prețul sau produsul se schimbă exact în clipa în care clientul plătește o ofertă, oferta trece în «nu mai poate fi plătită», iar magazinul primește notificarea. Înainte, în unele cazuri, clientul vedea doar o eroare și oferta rămânea deschisă, fără notificare.
+- Motivul scris în istoricul ofertei este cel real (stoc, preț sau produs).
+
+### Exemple neutre
+
+- Meniul din previzualizarea «Aspect», textul implicit de garanție («Garanție legală de conformitate.»), datele de probă din previzualizarea emailurilor, rândurile de exemplu din șablonul de import și textele de ajutor din administrare nu mai țin de un anumit domeniu.
+- Ce ai salvat deja în magazin nu se modifică.
+- Actualizarea nu schimbă baza de date.
+
 ## [0.7.7] - 2026-12-31
 
 ### Exemplu neutru în previzualizarea din «Aspect»
