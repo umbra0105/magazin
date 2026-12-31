@@ -1,5 +1,19 @@
 # Jurnal de progres
 
+## 2026-12-31 · Sesiunea 97 · Mini-faza `neutru-oferte` (mod A, ramura `faza-neutru-oferte`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-neutru-oferte.md` (cursa din plata ofertelor se repară tratând refuzul coșului ca ofertă «stale»; toate exemplele legate de un domeniu devin neutre; «Planul unui bazin» rămâne doar la alegere).
+
+**Făcut:** plata unei oferte cu stoc, preț sau produs schimbat în timpul plății trece oferta în «stale», cu notificare și motivul real, în toate cele trei momente în care schimbarea poate apărea. Exemplele livrate (previzualizare, garanția implicită, mostrele de email, șablonul de import, textele de ajutor, sonda de rotunjire) sunt neutre, păzite de testul `neutral-examples`. Versiunea 0.7.8, fără migrare și fără dependențe noi.
+
+**Decizii autonome:** motivul salvat s-a corectat și la celelalte două momente ale cursei (refuzul previzualizării și `ORDER_CART_CHANGED`), altfel testul de concurență rămânea intermitent; `db:backup` nu s-a rulat (citește baza `ecom`); datele demo generale (unelte, casă, grădină) au rămas.
+
+**Ce face utilizatorul pe PC-ul lui:** `npm.cmd run db:backup`, apoi `npm.cmd run db:deploy`, apoi repornește serverul de dezvoltare și workerul. Un magazin deja instalat își păstrează pagina de start salvată: textul vechi de garanție se schimbă din «Editor pe site».
+
+**De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
+
+**Neprobat:** cont Oblio real, SMTP real, VPS; cursa din ofertă pe aplicația pornită, cu două plăți reale (dovedită doar prin teste forțate pe Postgres).
+
 ## 2026-12-31 · Sesiunea 96 · Mini-faza `exemplu-neutru` (mod A, ramura `faza-exemplu-neutru`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-exemplu-neutru.md` (exemplul din previzualizarea «Aspect» devine neutru; celelalte exemple de domeniu doar se listează).

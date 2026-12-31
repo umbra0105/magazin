@@ -46,7 +46,7 @@ sesiunea fazei din `docs/PROGRESS.md`).
 | Nr. | Pas | Importanță | Stare |
 | --- | --- | --- | --- |
 | 1 | **Oferta al cărei preț se schimbă.** Alege un produs oarecare. «Comenzi» → «Oferte de plată» → «Ofertă nouă», cu o bucată din el, plata cu cardul; deschide linkul ofertei într-o fereastră privată și completează ce cere, fără să plătești încă. În administrare schimbă prețul produsului și salvează, apoi în fereastra privată apasă butonul de plată. Rezultat: clientul vede că oferta nu mai este disponibilă, nu o eroare generală; în administrare oferta nu mai poate fi plătită, iar la clopoțel apare «O ofertă nu mai poate fi plătită». Nu se creează nicio comandă. | Esențial | de verificat în luna de probă |
-| 2 | «Magazinul meu» → «Aspect» (`/admin/setari/aspect`). Rezultat: în previzualizare meniul are «Categoria A» … «Categoria E», iar în subsol scrie «Produse alese cu grijă». | Dacă ai timp | de verificat în luna de probă |
+| 2 | «Magazinul meu» → «Aspect» (`/admin/setari/aspect`). Rezultat: în previzualizare, meniul «Produse» din antet și coloana «Magazin» din subsol au «Categoria A» … «Categoria E». | Dacă ai timp | de verificat în luna de probă |
 | 3 | «Setări» → «Șabloane email», deschide previzualizarea unui șablon de comandă. Rezultat: produsele din probă se numesc «Produs exemplu 1» și «Produs exemplu 2». | Dacă ai timp | de verificat în luna de probă |
 | 4 | «Produse» → «Import produse» → «Șablon CSV». Deschide fișierul cu dublu-click în Excel. Rezultat: coloanele sunt separate, diacriticele sunt corecte (de exemplu «Preț», nu «PreÈ›»), iar rândurile de exemplu au codurile «PRODUS-001», «PRODUS-002» și marca «Marca Exemplu». | Dacă ai timp | de verificat în luna de probă |
 
