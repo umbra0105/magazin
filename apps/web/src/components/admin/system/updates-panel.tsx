@@ -30,8 +30,6 @@ const RESULT_TONE = {
   failed: "danger",
   refused: "neutral",
 } as const;
-const date = (iso: string) => new Date(iso).toLocaleString("ro-RO");
-
 function FileList({ label, files }: { label: string; files: readonly string[] }) {
   if (files.length === 0) return null;
   return (
@@ -51,7 +49,9 @@ function FileList({ label, files }: { label: string; files: readonly string[] })
 }
 
 /** Versiunea, jurnalul de modificări, istoricul și integritatea. Singura acțiune e «Verifică acum» (doar avertisment). */
-export function UpdatesPanel({ view }: { view: UpdatesView }) {
+export function UpdatesPanel({ view, timeZone }: { view: UpdatesView; timeZone: string }) {
+  // în fusul magazinului (`regional.timezone`), la fel pe server și în browser (altfel pică hidratarea)
+  const date = (iso: string) => new Date(iso).toLocaleString("ro-RO", { timeZone });
   const [integrity, setIntegrity] = useState<IntegrityResult | null>(view.integrity);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();

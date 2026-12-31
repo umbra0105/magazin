@@ -360,6 +360,18 @@ export async function seedE2eProducts(tag: string, count: number): Promise<strin
   return titles;
 }
 
+/** Pune data ultimei schimbări a unui produs de probă (data «Actualizat» din lista de produse). */
+export async function setE2eProductUpdatedAt(slug: string, at: Date): Promise<void> {
+  await withClient(async (db) => {
+    // coloana e `timestamp` fără fus, în UTC
+    const result = await db.query(`update product set "updatedAt" = $1 where slug = $2`, [
+      at.toISOString().slice(0, -1),
+      slug,
+    ]);
+    if (result.rowCount !== 1) throw new Error(`Produsul de test ${slug} nu există`);
+  });
+}
+
 /**
  * Scrie DIRECT în bază descrierea unui produs de probă (ocolind serviciul, ca să simuleze o valoare veche sau ostilă rămasă) și,
  * opțional, legăturile ei cu fișiere media. Folosit de testele care verifică ce ajunge în pagină, nu cum se salvează.

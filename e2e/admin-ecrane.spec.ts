@@ -19,7 +19,8 @@ import { createAccount, login, type Account } from "./support/card-flow";
  * Mini-faza `admin-ecrane` (docs/17 §3.1): toate ecranele de administrare la 390 px, fără derulare laterală și accesibile în
  * ambele teme; listele principale cu cel puțin 6 rânduri întregi; secțiunea cu greșeală se deschide; acțiunile în masă,
  * importul și exportul pe telefon; ecranul nou cere aceleași drepturi ca acțiunea lui. Mini-faza `finisaje-d`: pe niciun
- * ecran un formular nu se poate trimite înainte de activarea paginii.
+ * ecran un formular nu se poate trimite înainte de activarea paginii. Mini-faza `finisaje-e`: niciun ecran nu dă erori de
+ * pagină (deci nici hidratare React), cu browserul într-un fus orar departe de al serverului.
  */
 const PHONE = { width: 390, height: 844 };
 
@@ -64,11 +65,13 @@ async function phonePage(
     colorScheme: scheme,
     hasTouch: true,
     isMobile: true,
+    // o dată scrisă fără fusul magazinului iese altfel decât la server și strică hidratarea
+    timezoneId: "Pacific/Pago_Pago",
   });
-  await context.addInitScript(
-    (theme) => window.localStorage.setItem("ecom-admin-theme", theme),
-    scheme,
-  );
+  await context.addInitScript((theme) => {
+    // scriptul rulează și în cadrele izolate (previzualizarea emailului, `sandbox` fără origine), unde `localStorage` e interzis
+    if (window.top === window) window.localStorage.setItem("ecom-admin-theme", theme);
+  }, scheme);
   const page = await context.newPage();
   await login(page, account, path);
   return { context, page };
@@ -90,7 +93,12 @@ for (const scheme of ["light", "dark"] as const) {
       scheme,
     );
     const problems: string[] = [];
+    let current = "";
+    page.on("pageerror", (error) =>
+      problems.push(`${current}: eroare de pagină: ${error.message}`),
+    );
     for (const screen of seeded.screens) {
+      current = screen.path;
       const response = await page.goto(screen.path);
       expect(response?.status() ?? 0, screen.path).toBeLessThan(500);
       await page.locator("main").first().waitFor();

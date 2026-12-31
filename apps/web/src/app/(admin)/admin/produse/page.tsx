@@ -467,6 +467,7 @@ export default async function ProductsPage({
               vatPayer={company.isVatPayer}
               currency={regional.currency}
               locale={regional.locale}
+              timeZone={regional.timezone}
               maxBulk={MAX_BULK_PRODUCTS}
               categories={categories}
               brands={brands.map((b) => ({ id: b.id, name: b.name }))}

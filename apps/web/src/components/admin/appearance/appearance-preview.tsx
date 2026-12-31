@@ -152,7 +152,7 @@ export function AppearancePreview({
         legal={{ anpcUrl: ANPC_URL, salUrl: SAL_URL }}
         infoLinks={demoLinks(["delivery", "warranty", "faq", "about", "contact"])}
         legalLinks={demoLinks(["terms", "privacy", "cookies", "returns"])}
-        year={new Date().getFullYear()}
+        year={new Date().getUTCFullYear()}
       />
     </div>
   );
