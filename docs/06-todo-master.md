@@ -1114,6 +1114,15 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Administrare, «Produse»: cauza erorii de hidratare (reparată numai dacă e dovedită)
 - [x] Aceeași cauză pe alte ecrane
 - [x] Versiunea și proba de actualizare de la 0.7.5
+- [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+
+## Mini-fază `exemplu-neutru` (modul A, ramura `faza-exemplu-neutru`; decisă de utilizator la 2026-12-31)
+> Exemplul din previzualizarea «Setări» → «Aspect» (titlul, textul și cele două carduri) devine neutru. Doar texte; fără migrație, fără dependențe noi.
+
+- [x] `exemplu-neutru` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Exemplul neutru în previzualizarea din «Aspect»
+- [x] Celelalte exemple de domeniu, listate (neschimbate)
+- [x] Versiunea și proba de actualizare de la 0.7.6
 - [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS

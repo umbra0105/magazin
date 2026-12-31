@@ -1,5 +1,17 @@
 # Jurnal de progres
 
+## 2026-12-31 · Sesiunea 96 · Mini-faza `exemplu-neutru` (mod A, ramura `faza-exemplu-neutru`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-exemplu-neutru.md` (exemplul din previzualizarea «Aspect» devine neutru; celelalte exemple de domeniu doar se listează).
+
+**Făcut:** titlul, accentul, textul și cele două carduri din previzualizare (și din pasul «Aspect» al asistentului) sunt neutre. Versiunea 0.7.7, fără migrare și fără dependențe noi.
+
+**Rămâne deschis:** meniul previzualizării vorbește încă despre piscine; celelalte exemple sunt în `docs/FINISAJE.md`.
+
+**Ce face utilizatorul pe PC-ul lui:** `npm.cmd run db:backup`, apoi `npm.cmd run db:deploy`, apoi repornește serverul de dezvoltare și workerul.
+
+**De unde reiau:** `verify:full`, PR, CI, poarta și pachetul; apoi «Planul rămas», punctele 2 și 3 din `06-todo-master.md`.
+
 ## 2026-12-31 · Sesiunea 95 · Mini-faza `finisaje-e` (mod A, ramura `faza-finisaje-e`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-finisaje-e.md` (cele două erori React de hidratare; o eroare fără cauză dovedită rămâne neschimbată; aceeași cauză pe alte ecrane se repară și se listează).
@@ -15,6 +27,8 @@
 **De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
 
 **Neprobat:** cont Oblio real, SMTP real, VPS.
+
+**Încheiat:** `verify:full` verde din prima (unitare 7280, integrare 4951 pe fiecare bază, E2E 921; 0 picate, 0 sărite, 0 intermitente). PR #108 îmbinat prin poartă la `08842d77`; CI verde pe ramură și pe `main` din prima. Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (0.7.6; sumele 16/16).
 
 ## 2026-12-31 · Sesiunea 94 · Mini-faza `finisaje-d` (mod A, ramura `faza-finisaje-d`)
 
