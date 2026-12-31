@@ -59,6 +59,9 @@ interface Env {
   offers: OfferService;
   variant: (physical: string) => Promise<string>;
   draft: (variantId: string, quantity?: string) => OfferDraftInput;
+  checkout: CheckoutService;
+  /** Rulează o singură dată, în tranzacția comenzii, chiar înainte de blocarea coșului temporar. */
+  beforeCartLock: (run: () => Promise<void>) => void;
 }
 
 async function withEnv<T>(fn: (env: Env) => Promise<T>): Promise<T> {
@@ -111,15 +114,25 @@ async function withEnv<T>(fn: (env: Env) => Promise<T>): Promise<T> {
       readSettings: async () => CART_SETTINGS,
       warehouseId: ctx.warehouseId,
     });
+    let lockHook: (() => Promise<void>) | null = null;
     const checkout = new CheckoutService({
       db: pool,
-      createCart: (client) =>
-        new CartService({
+      createCart: (client) => {
+        const created = new CartService({
           db: client,
           storage,
           readSettings: async () => CART_SETTINGS,
           warehouseId: ctx.warehouseId,
-        }),
+        });
+        const lock = created.lockForCheckout.bind(created);
+        created.lockForCheckout = async (owner) => {
+          const run = lockHook;
+          lockHook = null;
+          await run?.();
+          return lock(owner);
+        };
+        return created;
+      },
       shipping: new ShippingService({
         provider: new DemoShippingRateProvider(),
         store: createPrismaShippingStore(pool),
@@ -151,6 +164,10 @@ async function withEnv<T>(fn: (env: Env) => Promise<T>): Promise<T> {
     const env: Env = {
       ctx,
       offers,
+      checkout,
+      beforeCartLock: (run) => {
+        lockHook = run;
+      },
       variant: async (physical) => {
         const created = await addStockProduct(pool, ctx, {
           status: "active",
@@ -265,6 +282,127 @@ describe("oferta la cereri simultane", () => {
       });
       expect(item.physical - item.committed - item.reserved).toBe(0n);
       expect(await pool.order.count({ where: { email: EMAIL } })).toBe(1);
+    });
+  });
+});
+
+/**
+ * Cursele de mai sus, FORȚATE: «ceva» se întâmplă într-un moment exact al plății a doua, deci testul nu depinde de noroc.
+ * Momentele: înaintea recalculării, între recalculare și plasare, în tranzacția comenzii (înaintea citirii coșului).
+ */
+type Moment = "preview" | "place" | "cartLock";
+
+function injectOnce(env: Env, moment: Moment, run: () => Promise<void>): void {
+  if (moment === "cartLock") {
+    env.beforeCartLock(run);
+    return;
+  }
+  let pending: (() => Promise<void>) | null = run;
+  const fire = async (): Promise<void> => {
+    const current = pending;
+    pending = null;
+    await current?.();
+  };
+  if (moment === "preview") {
+    const preview = env.checkout.preview.bind(env.checkout);
+    env.checkout.preview = async (input) => {
+      await fire();
+      return preview(input);
+    };
+    return;
+  }
+  const place = env.checkout.place.bind(env.checkout);
+  env.checkout.place = async (owner, input) => {
+    await fire();
+    return place(owner, input);
+  };
+}
+
+async function expectStale(offerId: string, reason: string): Promise<void> {
+  const offer = await pool.orderOffer.findUniqueOrThrow({ where: { id: offerId } });
+  expect(offer).toMatchObject({ status: "stale", staleReason: reason, convertedOrderId: null });
+  expect(
+    await pool.adminNotification.count({ where: { dedupKey: `offer_stale:${offerId}` } }),
+  ).toBeGreaterThan(0);
+  expect(await pool.orderOfferEvent.count({ where: { offerId, type: "offer.stale" } })).toBe(1);
+}
+
+describe("cursa din plata ofertei, forțată", () => {
+  it.each<[string, Moment]>([
+    ["înaintea recalculării", "preview"],
+    ["între recalculare și plasare", "place"],
+    ["în tranzacția comenzii", "cartLock"],
+  ])(
+    "ultima bucată plătită de altă ofertă %s: «stale» (stoc), cu notificare",
+    async (_, moment) => {
+      await withEnv(async (env) => {
+        const variantId = await env.variant("1");
+        const a = await env.offers.create(env.draft(variantId), ACTOR);
+        const b = await env.offers.create(env.draft(variantId), ACTOR);
+        let ran = false;
+        injectOnce(env, moment, async () => {
+          await env.offers.convert(a.token, CONSENT);
+          ran = true;
+        });
+
+        await expect(env.offers.convert(b.token, CONSENT)).rejects.toMatchObject({
+          code: "OFFER_STALE",
+        });
+        expect(ran).toBe(true);
+        await expectStale(b.offerId, "stock");
+        expect(await pool.order.count({ where: { email: EMAIL } })).toBe(1);
+        const item = await pool.inventoryItem.findUniqueOrThrow({
+          where: { variantId_warehouseId: { variantId, warehouseId: env.ctx.warehouseId } },
+        });
+        expect(item.physical - item.committed - item.reserved).toBe(0n);
+      });
+    },
+  );
+
+  it.each<[string, string, (variantId: string) => Promise<unknown>]>([
+    [
+      "prețul schimbat",
+      "price",
+      (id) => pool.productVariant.update({ where: { id }, data: { price: 12_000 } }),
+    ],
+    [
+      "produsul arhivat",
+      "product",
+      (id) =>
+        pool.product.updateMany({
+          where: { variants: { some: { id } } },
+          data: { status: "archived" },
+        }),
+    ],
+  ])("%s între recalculare și plasare: «stale» (%s), fără comandă", async (_, reason, change) => {
+    await withEnv(async (env) => {
+      const variantId = await env.variant("5");
+      const created = await env.offers.create(env.draft(variantId), ACTOR);
+      injectOnce(env, "place", async () => {
+        await change(variantId);
+      });
+
+      await expect(env.offers.convert(created.token, CONSENT)).rejects.toMatchObject({
+        code: "OFFER_STALE",
+      });
+      await expectStale(created.offerId, reason);
+      expect(await pool.order.count({ where: { email: EMAIL } })).toBe(0);
+    });
+  });
+
+  it("coșul temporar dispărut în tranzacția comenzii: «stale» (produs), fără comandă", async () => {
+    await withEnv(async (env) => {
+      const variantId = await env.variant("5");
+      const created = await env.offers.create(env.draft(variantId), ACTOR);
+      injectOnce(env, "cartLock", async () => {
+        await pool.cart.deleteMany({ where: { items: { some: { variantId } } } });
+      });
+
+      await expect(env.offers.convert(created.token, CONSENT)).rejects.toMatchObject({
+        code: "OFFER_STALE",
+      });
+      await expectStale(created.offerId, "product");
+      expect(await pool.order.count({ where: { email: EMAIL } })).toBe(0);
     });
   });
 });

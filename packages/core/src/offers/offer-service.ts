@@ -9,7 +9,7 @@ import {
   isErrorWithCode,
 } from "@ecom/shared";
 import { z } from "zod";
-import type { CartOwner, CartService } from "../cart/cart-service";
+import type { CartOwner, CartService, CartView } from "../cart/cart-service";
 import { isCartError } from "../cart/cart-service";
 import { inTx, type Db } from "../db-tx";
 import { notifyAdmins, offerContext } from "../notifications/admin-notifications";
@@ -207,6 +207,22 @@ const STALE_MESSAGES: Record<StaleReason, string> = {
   product: "Un produs nu mai poate fi comandat",
 };
 
+/**
+ * Motivul salvat pe o ofertă «stale» când coșul ei temporar nu mai poate fi comandat, citit din problemele liniilor. Refuzul e
+ * deja hotărât de comandă; aici se alege doar explicația. `fallback` când coșul nu arată nicio problemă (de exemplu a dispărut).
+ */
+function cartStaleReason(view: CartView, fallback: StaleReason): StaleReason {
+  for (const line of view.lines) {
+    for (const issue of line.issues) {
+      if (issue.type === "price_changed") return "price";
+      if (issue.type === "exceeds_available") return "stock";
+      // «indisponibil» înseamnă și stoc epuizat, și produs scos din vânzare: doar primul are starea liniei «unavailable»
+      return issue.type === "unavailable" && line.state === "unavailable" ? "stock" : "product";
+    }
+  }
+  return fallback;
+}
+
 interface StoredAddress {
   fullName: string;
   phone: string;
@@ -340,7 +356,9 @@ export class OfferService {
     return this.withCart(draft.lines, async (owner) => {
       const preview = await this.evaluate(owner, draft);
       if (preview.blocked) {
-        throw new OfferError("OFFER_NOT_PAYABLE", preview.blocked.message, { reason: "product" });
+        throw new OfferError("OFFER_NOT_PAYABLE", preview.blocked.message, {
+          reason: cartStaleReason(preview.view, "product"),
+        });
       }
       const selected = preview.selectedOffer;
       if (!selected || !preview.totals || !preview.destination) {
@@ -886,8 +904,14 @@ export class OfferService {
             "Plata cu cardul nu este disponibilă: oferta se plătește doar cu cardul.",
           );
         }
-        if (error.code === "ORDER_TOTAL_CHANGED" || error.code === "ORDER_CART_CHANGED") {
+        if (error.code === "ORDER_TOTAL_CHANGED") {
           throw await this.markStale(offer.id, "price");
+        }
+        // coșul nu mai trece la plasare, deși trecuse la recalculare (de regulă altă plată a luat între timp stocul)
+        if (error.code === "ORDER_CART_NOT_READY" || error.code === "ORDER_CART_CHANGED") {
+          const fallback = error.code === "ORDER_CART_CHANGED" ? "price" : "product";
+          const view = await this.deps.cart.view(owner);
+          throw await this.markStale(offer.id, cartStaleReason(view, fallback));
         }
         if (error.code === "ORDER_OFFER_UNAVAILABLE") {
           throw await this.markStale(offer.id, "shipping");

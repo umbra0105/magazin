@@ -1129,8 +1129,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 > Cursa din plata ofertelor și exemplele legate de un domeniu. Fără migrație și fără dependențe noi; în plată, comandă și stoc se schimbă doar tratarea refuzului în ofertă. Conținutul deja salvat într-un magazin nu se modifică.
 
 - [x] `neutru-oferte` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [~] Plata ofertelor: test care forțează cursa, apoi refuzul `ORDER_CART_NOT_READY` duce oferta în «stale», cu notificare
-- [ ] Exemple neutre: meniul previzualizării, textul implicit de garanție, datele de probă ale emailurilor, șablonul de import, textele de ajutor; ilustrația «Planul unui bazin» rămâne doar la alegere
+- [x] Plata ofertelor: test care forțează cursa, apoi refuzul `ORDER_CART_NOT_READY` duce oferta în «stale», cu notificare
+- [~] Exemple neutre: meniul previzualizării, textul implicit de garanție, datele de probă ale emailurilor, șablonul de import, textele de ajutor; ilustrația «Planul unui bazin» rămâne doar la alegere
 - [ ] `VERIFICARI.md`, versiunea și proba de actualizare de la 0.7.7
 - [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
