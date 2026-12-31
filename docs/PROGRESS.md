@@ -14,6 +14,8 @@
 
 **Neprobat:** cont Oblio real, SMTP real, VPS; cursa din ofertă pe aplicația pornită, cu două plăți reale (dovedită doar prin teste forțate pe Postgres).
 
+**Încheiat:** prima `verify:full` a picat la un test E2E (nume vechi din meniul galeriei); a doua, verde (unitare 7303, integrare 4957 pe fiecare bază, E2E 921; 0 picate, 0 sărite, 0 intermitente). PR #110 îmbinat prin poartă la `b7f82985`; CI verde pe ramură (16 din 16) și pe `main` (8 din 8), din prima. Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (0.7.8; sumele 16/16).
+
 ## 2026-12-31 · Sesiunea 96 · Mini-faza `exemplu-neutru` (mod A, ramura `faza-exemplu-neutru`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-exemplu-neutru.md` (exemplul din previzualizarea «Aspect» devine neutru; celelalte exemple de domeniu doar se listează).
