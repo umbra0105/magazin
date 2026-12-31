@@ -1106,6 +1106,16 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Versiunea, asistentul pe o instalare proaspătă de probă și proba de actualizare de la 0.7.4
 - [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
+## Mini-fază `finisaje-e` (modul A, ramura `faza-finisaje-e`; decisă de utilizator la 2026-12-31)
+> Cele două erori React de hidratare (#418): pasul «Aspect» al asistentului de instalare și lista «Produse» din administrare. Fără migrație, fără dependențe noi; o eroare fără cauză dovedită rămâne neschimbată și se raportează.
+
+- [x] `finisaje-e` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [~] Asistentul de instalare, pasul «Aspect»: formulare imbricate
+- [ ] Administrare, «Produse»: cauza erorii de hidratare (reparată numai dacă e dovedită)
+- [ ] Aceeași cauză pe alte ecrane
+- [ ] Versiunea și proba de actualizare de la 0.7.5
+- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+
 ## Între Faza 21 și VPS
 
 - [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.

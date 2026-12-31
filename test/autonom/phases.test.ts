@@ -60,6 +60,7 @@ const MODE_A = [
   "finisaje-b",
   "finisaje-c",
   "finisaje-d",
+  "finisaje-e",
 ];
 const MODE_B = [
   "8",
@@ -1803,6 +1804,38 @@ describe("docs/20 §3: rândul mini-fazei finisaje-d", () => {
     .split(/\r?\n/)
     .find((line) => line.startsWith("| **A — autonom**"));
   const entry = row?.split("`finisaje-d` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑",
+    "dependență nouă sau versiune schimbată",
+    "o migrare",
+    "`.github/`",
+    "o schimbare în logica de instalare, autentificare, comandă, plată sau facturare",
+    "un element legal ascuns sau dispărut",
+    "un test existent slăbit",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza finisaje-e (erorile de hidratare React, modul A)", () => {
+  it("modul A; ramura faza-finisaje-e și etichetele ei", () => {
+    expect(modeOf("finisaje-e")).toBe("A");
+    expect(branchOf("finisaje-e")).toBe("faza-finisaje-e");
+    expect(tagsOf("finisaje-e")).toEqual({
+      pre: "pre-faza-finisaje-e",
+      done: "faza-finisaje-e-completa",
+    });
+    expect(isValidPhaseId("finisaje-e")).toBe(true);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei finisaje-e", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`finisaje-e` (")[1] ?? "";
 
   it.each([
     "fără linie în `docs/AUTONOM-APROBARI.md`",
