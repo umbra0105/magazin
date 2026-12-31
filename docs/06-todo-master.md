@@ -1113,8 +1113,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Asistentul de instalare, pasul «Aspect»: formulare imbricate
 - [x] Administrare, «Produse»: cauza erorii de hidratare (reparată numai dacă e dovedită)
 - [x] Aceeași cauză pe alte ecrane
-- [~] Versiunea și proba de actualizare de la 0.7.5
-- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+- [x] Versiunea și proba de actualizare de la 0.7.5
+- [~] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
 
