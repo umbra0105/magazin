@@ -39,6 +39,16 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `finisaje-e` — Erorile de la încărcarea paginilor
+
+**Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run db:backup`, `npm.cmd run db:deploy` (faza asta nu are migrare; comanda aplică doar ce a mai rămas de la versiunile dinainte) și `npm.cmd run dev:web`; în alt terminal `npm.cmd run worker`. Contul: proprietarul magazinului. Pe PC-ul de dezvoltare serverul și browserul au același fus orar, deci eroarea veche nu se vede aici; pașii verifică doar că nimic nu s-a stricat.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | «Produse»: apasă F12 (fila «Console»), apoi F5. Rezultat: nicio eroare roșie, iar coloana «Actualizat» (pe ecran lat) arată datele. | Dacă ai timp | de verificat în luna de probă |
+| 2 | La instalarea pe server, în asistent, la pasul «Aspect»: apasă F5, alege un aspect și apasă «Continuă». Rezultat: pasul se reîncarcă fără eroare în consolă, previzualizarea apare deasupra butonului, iar asistentul trece la «Email». | Esențial | de verificat la instalare |
+| 3 | Pe server, după o actualizare: «Setări» → «Actualizări». Rezultat: orele din istoric sunt ora României. | Dacă ai timp | de verificat la instalare |
+
 ## Mini-faza `finisaje-d` — Formularele din asistentul de instalare și din administrare
 
 **Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run db:backup`, `npm.cmd run db:deploy` (faza asta nu are migrare; comanda aplică doar ce a mai rămas de la versiunile dinainte) și `npm.cmd run dev:web`; în alt terminal `npm.cmd run worker`. Contul: proprietarul magazinului.

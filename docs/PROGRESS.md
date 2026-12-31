@@ -1,5 +1,21 @@
 # Jurnal de progres
 
+## 2026-12-31 · Sesiunea 95 · Mini-faza `finisaje-e` (mod A, ramura `faza-finisaje-e`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-finisaje-e.md` (cele două erori React de hidratare; o eroare fără cauză dovedită rămâne neschimbată; aceeași cauză pe alte ecrane se repară și se listează).
+
+**Făcut:** «Aspect» din asistentul de instalare: previzualizarea punea formularele de căutare ale vitrinei în formularul pasului; acum e în afara lui. «Produse»: data «Actualizat» se scria fără fus orar, deci serverul (UTC) și browserul (România) scriau altă zi după miezul nopții; la fel pe «Actualizări». Ambele folosesc fusul magazinului; anul din previzualizarea de temă e în UTC. Teste de arhitectură noi: `nested-forms`, `client-date-time-zone`. Versiunea 0.7.6, fără migrare și fără dependențe noi.
+
+**Decizii autonome:** ferestrele de dialog și portalurile nu intră în testul de formulare imbricate (nu se randează pe server); E2E pe administrare rulează cu browserul în alt fus decât serverul; `db:backup` nu s-a rulat (citește baza `ecom`).
+
+**Rămâne deschis:** S3: data din fereastra de detalii din «Media» e în fusul browserului; butoanele din afara formularelor. Toate în `docs/FINISAJE.md`.
+
+**Ce face utilizatorul pe PC-ul lui:** `npm.cmd run db:backup`, apoi `npm.cmd run db:deploy`, apoi repornește serverul de dezvoltare și workerul.
+
+**De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
+
+**Neprobat:** cont Oblio real, SMTP real, VPS.
+
 ## 2026-12-31 · Sesiunea 94 · Mini-faza `finisaje-d` (mod A, ramura `faza-finisaje-d`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-finisaje-d.md` (niciun formular din asistentul de instalare și din administrare nu se poate trimite înainte să fie activ; pasul cu parola reprodus întâi; `forms-activation` acoperă amândouă).
@@ -15,6 +31,8 @@
 **De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
 
 **Neprobat:** cont Oblio real, SMTP real, VPS.
+
+**Încheiat:** `verify:full` verde din prima (unitare 7259, integrare 4951 pe fiecare bază, E2E 920; 0 picate, 0 sărite, 0 intermitente). PR #107 îmbinat prin poartă la `24cd14e1`; CI verde pe ramură și pe `main` din prima. Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (0.7.5; sumele 16/16).
 
 ## 2026-12-30 · Sesiunea 93 · Mini-faza `finisaje-c` (mod A, ramura `faza-finisaje-c`)
 

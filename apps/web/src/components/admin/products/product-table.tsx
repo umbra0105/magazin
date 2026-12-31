@@ -83,6 +83,8 @@ export interface ProductTableProps {
   canEditContent: boolean;
   currency: string;
   locale: string;
+  /** `regional.timezone`: datele se scriu în fusul magazinului, la fel pe server și în browser (altfel pică hidratarea). */
+  timeZone: string;
   maxBulk: number;
   categories: { id: string; label: string }[];
   brands: { id: string; name: string }[];
@@ -130,6 +132,7 @@ export function ProductTable({
   canEditContent,
   currency,
   locale,
+  timeZone,
   maxBulk,
   categories,
   brands,
@@ -467,7 +470,7 @@ export function ProductTable({
     !phone && isEditingField(row, field);
 
   const dateText = (value: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: "short" }).format(new Date(value));
+    new Intl.DateTimeFormat(locale, { dateStyle: "short", timeZone }).format(new Date(value));
 
   /** Un rând din foaia de telefon: eticheta și valoarea; cu drept de scriere, valoarea se schimbă pe loc. */
   const sheetField = (
@@ -1104,14 +1107,8 @@ export function ProductTable({
                   <Td priority="detail">{label(m.shipping, row.shippingClass)}</Td>
                   <Td priority="detail" className="whitespace-nowrap text-ink-secondary">
                     {trash && row.deletedAt
-                      ? m.views.deletedAt(
-                          new Intl.DateTimeFormat(locale, { dateStyle: "short" }).format(
-                            new Date(row.deletedAt),
-                          ),
-                        )
-                      : new Intl.DateTimeFormat(locale, { dateStyle: "short" }).format(
-                          new Date(row.updatedAt),
-                        )}
+                      ? m.views.deletedAt(dateText(row.deletedAt))
+                      : dateText(row.updatedAt)}
                   </Td>
                   <Td stack="end" data-cell="actions">
                     {canWrite && (

@@ -11,6 +11,7 @@ import {
   seedE2eCatalogRefs,
   seedE2eProducts,
   seedE2eStock,
+  setE2eProductUpdatedAt,
   setE2eStockSnapshot,
   trashE2eProducts,
   acceptedTerms,
@@ -178,6 +179,36 @@ async function expectNoHorizontalScroll(page: Page, table: Locator) {
 
 const rowOf = (page: Page, n: number) => page.locator(`[data-product-title="${titles[n - 1]}"]`);
 const tableOf = (page: Page) => page.getByRole("table", { name: "Lista produselor" });
+
+test("data «Actualizat» e cea din fusul magazinului: la fel la server și în browser, fără eroare de hidratare", async ({
+  browser,
+  baseURL,
+}) => {
+  // 22:30 UTC e deja a doua zi la magazin (Europe/Bucharest); browserul e în alt fus (UTC-11), deci o dată scrisă fără fus
+  // diferă între server și browser
+  const instant = new Date(Date.now() - 3 * 86_400_000);
+  instant.setUTCHours(22, 30, 0, 0);
+  await setE2eProductUpdatedAt(slugOf(1), instant);
+  const day = (timeZone: string) =>
+    new Intl.DateTimeFormat("ro-RO", { dateStyle: "short", timeZone }).format(instant);
+
+  const context = await browser.newContext({
+    baseURL,
+    timezoneId: "Pacific/Pago_Pago",
+    viewport: { width: 1920, height: 900 },
+  });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await login(page, account, LIST);
+  // încărcare directă (F5), nu navigare de client
+  await page.goto(LIST);
+  await page.waitForLoadState("networkidle");
+  expect(errors).toEqual([]);
+  await expect(rowOf(page, 1)).toContainText(day("Europe/Bucharest"));
+  await expect(rowOf(page, 1)).not.toContainText(day("Pacific/Pago_Pago"));
+  await context.close();
+});
 
 test.describe("lista de produse, pe componentele din docs/17", () => {
   test("titlul cu număr, vederile ca tab-uri și bara de unelte (Exportă, Importă, Produs nou)", async ({

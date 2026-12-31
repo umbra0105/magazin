@@ -435,68 +435,85 @@ export function AppearanceStep(props: DataProps) {
     if (await form.submit("appearance", values)) props.onDone();
   };
 
+  const formId = `${form.base}-form`;
+  // previzualizarea are antetul vitrinei, cu formularele lui de căutare: stă în afara formularului pasului (formularele
+  // imbricate sunt HTML nevalid și dau eroare de hidratare la încărcarea directă), iar butonul se leagă prin `form`
   return (
-    <form noValidate onSubmit={onSubmit(() => void work())} className="flex flex-col gap-4">
-      <UntilActive>
-        <p className="text-body text-ink-secondary">{t.description}</p>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-label">{t.preset}</legend>
-          <div className="flex flex-wrap gap-4">
-            {props.data.presets.map((entry) => (
-              <label key={entry.key} className="flex min-h-11 items-center gap-2 md:min-h-0">
-                <input
-                  type="radio"
-                  name="preset"
-                  className="size-4 accent-brand"
-                  checked={values.preset === entry.key}
-                  onChange={() => pick(entry.key)}
-                />
-                {entry.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <Field
-          form={form}
-          name="accent"
-          label={t.accent}
-          value={values.accent}
-          onChange={(value) => setValues((previous) => ({ ...previous, accent: value }))}
-          error={t.accentError}
-        />
-        {(
-          [
-            ["logoUrl", t.logo, t.chooseLogo],
-            ["faviconUrl", t.favicon, t.chooseFavicon],
-          ] as const
-        ).map(([key, label, button]) => (
-          <div key={key} className="flex flex-col gap-1.5">
-            <Label htmlFor={`${form.base}-${key}`}>{label}</Label>
-            <FileInput
-              id={`${form.base}-${key}`}
-              accept="image/png,image/jpeg,image/webp,image/avif"
-              buttonLabel={button}
-              onFilesChange={(files) => void choose(key, files[0])}
-            />
-            <p role="status" className="min-h-5 text-label text-ink-secondary">
-              {uploadState[key] ?? ""}
-            </p>
-          </div>
-        ))}
-        <div className="flex flex-col gap-2">
-          <h3 className="text-label">{t.preview}</h3>
-          <AppearancePreview
-            css={css}
-            settings={props.data.previewSettings}
-            storeName={props.data.store.storeName}
-            logoUrl={values.logoUrl}
-            updating={css === ""}
+    <div className="flex flex-col gap-4">
+      <form
+        id={formId}
+        noValidate
+        onSubmit={onSubmit(() => void work())}
+        className="flex flex-col gap-4"
+      >
+        <UntilActive>
+          <p className="text-body text-ink-secondary">{t.description}</p>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-label">{t.preset}</legend>
+            <div className="flex flex-wrap gap-4">
+              {props.data.presets.map((entry) => (
+                <label key={entry.key} className="flex min-h-11 items-center gap-2 md:min-h-0">
+                  <input
+                    type="radio"
+                    name="preset"
+                    className="size-4 accent-brand"
+                    checked={values.preset === entry.key}
+                    onChange={() => pick(entry.key)}
+                  />
+                  {entry.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <Field
+            form={form}
+            name="accent"
+            label={t.accent}
+            value={values.accent}
+            onChange={(value) => setValues((previous) => ({ ...previous, accent: value }))}
+            error={t.accentError}
           />
-          {weakContrast && <p className="text-label">{t.contrast}</p>}
+          {(
+            [
+              ["logoUrl", t.logo, t.chooseLogo],
+              ["faviconUrl", t.favicon, t.chooseFavicon],
+            ] as const
+          ).map(([key, label, button]) => (
+            <div key={key} className="flex flex-col gap-1.5">
+              <Label htmlFor={`${form.base}-${key}`}>{label}</Label>
+              <FileInput
+                id={`${form.base}-${key}`}
+                accept="image/png,image/jpeg,image/webp,image/avif"
+                buttonLabel={button}
+                onFilesChange={(files) => void choose(key, files[0])}
+              />
+              <p role="status" className="min-h-5 text-label text-ink-secondary">
+                {uploadState[key] ?? ""}
+              </p>
+            </div>
+          ))}
+        </UntilActive>
+      </form>
+      <div className="flex flex-col gap-2">
+        <h3 className="text-label">{t.preview}</h3>
+        <AppearancePreview
+          css={css}
+          settings={props.data.previewSettings}
+          storeName={props.data.store.storeName}
+          logoUrl={values.logoUrl}
+          updating={css === ""}
+        />
+        {weakContrast && <p className="text-label">{t.contrast}</p>}
+      </div>
+      <UntilActive>
+        <div className="flex flex-col gap-2">
+          <Problem text={form.problem} />
+          <Button type="submit" form={formId} className="self-start" disabled={form.pending}>
+            {form.pending ? m.saving : m.continue}
+          </Button>
         </div>
-        <Submit form={form} />
       </UntilActive>
-    </form>
+    </div>
   );
 }
 
