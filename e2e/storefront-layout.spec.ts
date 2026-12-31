@@ -115,7 +115,7 @@ test.describe("mega menu: plăci de categorie cu imagine (opționale)", () => {
     const tileCount = await tiles.count();
     expect(tileCount).toBeGreaterThan(0);
     // o categorie fără imagine există și rămâne link text (fără <img>)
-    const textOnly = panel.getByRole("link", { name: "Filtre cu nisip", exact: true });
+    const textOnly = panel.getByRole("link", { name: "Subcategoria A2", exact: true });
     await expect(textOnly).toBeVisible();
     await expect(textOnly.locator("img")).toHaveCount(0);
     // placa e vizibilă, cu dimensiuni explicite și încărcare leneșă
