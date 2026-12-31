@@ -1116,6 +1116,15 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Versiunea și proba de actualizare de la 0.7.5
 - [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
+## Mini-fază `exemplu-neutru` (modul A, ramura `faza-exemplu-neutru`; decisă de utilizator la 2026-12-31)
+> Previzualizarea din «Setări» → «Aspect» nu mai vorbește despre piscine: titlul, textul și cele două carduri devin neutre. Doar texte; fără migrație, fără dependențe noi.
+
+- [~] `exemplu-neutru` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [ ] Exemplul neutru în previzualizarea din «Aspect»
+- [ ] Celelalte exemple de domeniu, listate (neschimbate)
+- [ ] Versiunea și proba de actualizare de la 0.7.6
+- [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
+
 ## Între Faza 21 și VPS
 
 - [x] **Ajunge un VPS de 4 GB?** Da. Dovada: `docs/package/PROBE.md` (instalare din pachet și 1.000 de produse pe un «server» simulat cu 2 nuclee și 2,8 GB de RAM: vârf 2,1 GB, nicio oprire din lipsă de memorie). De ales o ofertă care se poate mări la 6 GB fără reinstalare. Viteza reală se vede abia pe VPS.
