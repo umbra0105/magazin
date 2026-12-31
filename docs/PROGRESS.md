@@ -1,5 +1,17 @@
 # Jurnal de progres
 
+## 2026-12-31 · Sesiunea 96 · Mini-faza `exemplu-neutru` (mod A, ramura `faza-exemplu-neutru`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-exemplu-neutru.md` (exemplul din previzualizarea «Aspect» devine neutru; celelalte exemple de domeniu doar se listează).
+
+**Făcut:** titlul, accentul, textul și cele două carduri din previzualizare (și din pasul «Aspect» al asistentului) sunt neutre. Versiunea 0.7.7, fără migrare și fără dependențe noi.
+
+**Rămâne deschis:** meniul previzualizării vorbește încă despre piscine; celelalte exemple sunt în `docs/FINISAJE.md`.
+
+**Ce face utilizatorul pe PC-ul lui:** `npm.cmd run db:backup`, apoi `npm.cmd run db:deploy`, apoi repornește serverul de dezvoltare și workerul.
+
+**De unde reiau:** `verify:full`, PR, CI, poarta și pachetul; apoi «Planul rămas», punctele 2 și 3 din `06-todo-master.md`.
+
 ## 2026-12-31 · Sesiunea 95 · Mini-faza `finisaje-e` (mod A, ramura `faza-finisaje-e`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-finisaje-e.md` (cele două erori React de hidratare; o eroare fără cauză dovedită rămâne neschimbată; aceeași cauză pe alte ecrane se repară și se listează).

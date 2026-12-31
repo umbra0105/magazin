@@ -45,7 +45,7 @@ sesiunea fazei din `docs/PROGRESS.md`).
 
 | Nr. | Pas | Importanță | Stare |
 | --- | --- | --- | --- |
-| 1 | «Setări» → «Aspect» (`/admin/setari/aspect`). Rezultat: în previzualizare titlul este «Magazinul tău, pregătit pentru fiecare client.», sub el «Produse alese cu grijă, livrate la tine acasă.», iar cardurile sunt «Produs de exemplu A» (129 lei) și «Produs de exemplu B» (89 lei). Magazinul văzut de clienți nu se schimbă. | Dacă ai timp | de verificat în luna de probă |
+| 1 | «Magazinul meu» → «Aspect» (`/admin/setari/aspect`). Rezultat: în previzualizare titlul este «Magazinul tău, pregătit pentru fiecare client.», sub el «Produse alese cu grijă, livrate la tine acasă.», iar cardurile sunt «Produs de exemplu A» (129 lei) și «Produs de exemplu B» (89 lei). Magazinul văzut de clienți nu se schimbă. | Dacă ai timp | de verificat în luna de probă |
 
 ## Mini-faza `finisaje-e` — Erorile de la încărcarea paginilor
 
