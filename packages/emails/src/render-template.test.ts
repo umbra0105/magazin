@@ -145,7 +145,7 @@ describe("emailul de confirmare: informațiile precontractuale", () => {
       has(SAMPLE_MERCHANT.address);
       has(SAMPLE_MERCHANT.email);
       // produsele, prețul total cu taxe și costul livrării
-      has("Pompă de căldură piscină 12 kW");
+      has("Produs exemplu 1");
       has("Total de plată (TVA inclus)");
       has("1.234,50 lei");
       has("Livrare");

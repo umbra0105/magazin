@@ -794,8 +794,8 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     phaseNote: null,
     variables: [
       COMMON.magazin,
-      v("produs", "Numele produsului", "Pompă de căldură 12 kW"),
-      v("sku", "SKU-ul", "PC-12KW"),
+      v("produs", "Numele produsului", "Produs exemplu"),
+      v("sku", "SKU-ul", "PRODUS-001"),
       v("linkAdmin", "Linkul stocului în admin", "https://magazin.exemplu/admin/produse/stoc"),
     ],
     defaultSubject: "Stoc epuizat: {{produs}} ({{sku}})",
@@ -821,8 +821,8 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       v("client", "Numele clientului", "Ana Popescu"),
       v(
         "nota",
-        "Observațiile clientului (tip de piscină, locație, acces)",
-        "Piscină 8x4 m, acces cu camionul",
+        "Observațiile clientului (detalii despre produs, locație, acces)",
+        "Etajul 2, acces cu liftul",
       ),
       v("linkAdmin", "Linkul comenzii în admin", "https://magazin.exemplu/admin/comenzi/exemplu"),
     ],
@@ -902,7 +902,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       COMMON.magazin,
       v("nume", "Numele expeditorului", "Ana Popescu"),
       v("email", "Adresa expeditorului", "ana@magazin.exemplu"),
-      v("mesaj", "Textul mesajului", "Bună ziua, ce pompă recomandați pentru o piscină 8x4 m?"),
+      v("mesaj", "Textul mesajului", "Bună ziua, în cât timp ajunge comanda?"),
       v("linkAdmin", "Linkul mesajului în admin", "https://magazin.exemplu/admin/continut/mesaje"),
     ],
     defaultSubject: "Mesaj nou din formularul de contact – {{magazin}}",
@@ -947,7 +947,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       v("nume", "Numele din declarație", "Ana Popescu"),
       v("email", "Emailul din declarație", "ana@magazin.exemplu"),
       v("comanda", "Numărul comenzii scris de cumpărător", "1024"),
-      v("produse", "Produsele vizate", "Pompă de filtrare"),
+      v("produse", "Produsele vizate", "Produs exemplu"),
       v("dataOra", "Data și ora trimiterii", "10 iulie 2030, 14:05"),
     ],
     defaultSubject: "Am primit declarația de retragere nr. {{numar}} – {{magazin}}",
@@ -1294,7 +1294,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       v(
         "produse",
         "Până la trei produse din coș, separate prin virgulă",
-        "Pompă de căldură X, Filtru Y",
+        "Produs exemplu 1, Produs exemplu 2",
       ),
       v("link", "Linkul către coș", "https://magazin.exemplu/cos"),
       v(
@@ -1339,7 +1339,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       v(
         "produse",
         "Până la trei produse de evaluat, separate prin virgulă",
-        "Pompă de căldură X, Filtru Y",
+        "Produs exemplu 1, Produs exemplu 2",
       ),
       v("link", "Linkul către «Recenziile mele» din cont", "https://magazin.exemplu/cont/recenzii"),
       v(

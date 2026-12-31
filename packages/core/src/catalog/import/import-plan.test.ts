@@ -115,8 +115,12 @@ describe("definiția câmpurilor, maparea automată și șablonul", () => {
         categoryIndex: buildCategoryIndex([
           ...categories,
           { id: "c-acc", name: "Accesorii", parentId: null },
+          { id: "c-ex", name: "Categorie", parentId: null },
+          { id: "c-ex-sub", name: "Subcategorie", parentId: "c-ex" },
+          { id: "c-alt", name: "Altă categorie", parentId: null },
+          { id: "c-alt-sub", name: "Subcategorie", parentId: "c-alt" },
         ]),
-        brandIndex: buildBrandIndex([{ id: "b-hayward", name: "Hayward" }]),
+        brandIndex: buildBrandIndex([{ id: "b-ex", name: "Marca Exemplu" }]),
         units: [
           {
             id: "u-mp",

@@ -1319,9 +1319,9 @@ export const storeTexts = {
         footer: "Footer",
       },
       hero: {
-        title: "Piscina ta, pregătită pentru",
-        accent: "tot sezonul.",
-        lede: "Pompe, filtre și accesorii alese cu grijă, livrate la tine acasă.",
+        title: "Magazinul tău, pregătit pentru",
+        accent: "fiecare client.",
+        lede: "Produse alese cu grijă, livrate la tine acasă.",
         primary: "Vezi categoriile",
         secondary: "Cere o ofertă",
         mediaCaption: "Imagine demonstrativă",
@@ -1330,7 +1330,7 @@ export const storeTexts = {
         label: "De ce să alegi acest magazin",
         items: [
           { title: "Livrare în toată țara", text: "Colete și paleți, cu urmărire." },
-          { title: "Garanție", text: "Cel puțin 24 de luni la echipamente." },
+          { title: "Garanție", text: "Garanție legală de conformitate." },
           { title: "Plată sigură", text: "Card, transfer sau ramburs." },
           { title: "Ajutor la alegere", text: "Răspundem la telefon și pe email." },
         ],
@@ -1340,26 +1340,26 @@ export const storeTexts = {
         lede: "Un exemplu de card cu imagine mare, nume, preț și stare.",
         items: [
           {
-            name: "Pompă de filtrare 0,5 CP",
+            name: "Produs de exemplu A",
             brand: "Marcă demo",
             price: "1.290 lei",
             status: "În stoc",
           },
           {
-            name: "Filtru cu nisip 400 mm",
+            name: "Produs de exemplu B",
             brand: "Marcă demo",
             price: "890 lei",
             oldPrice: "1.050 lei",
             status: "Stoc limitat",
           },
           {
-            name: "Robot de curățare automat",
+            name: "Produs de exemplu C",
             brand: "Marcă demo",
             price: "3.490 lei",
             status: "La comandă",
           },
           {
-            name: "Acoperire solară 5 × 3 m",
+            name: "Produs de exemplu D",
             brand: "Marcă demo",
             price: "249 lei",
             status: "Indisponibil",
@@ -1381,28 +1381,26 @@ export const storeTexts = {
       },
       menu: [
         {
-          name: "Pompe și filtrare",
-          children: [
-            "Pompe de recirculare",
-            "Filtre cu nisip",
-            "Cartușe de filtrare",
-            "Accesorii hidraulice",
-          ],
+          name: "Categoria A",
+          children: ["Subcategoria A1", "Subcategoria A2", "Subcategoria A3", "Subcategoria A4"],
         },
         {
-          name: "Încălzire",
-          children: ["Pompe de căldură", "Schimbătoare de căldură", "Acoperiri solare"],
+          name: "Categoria B",
+          children: ["Subcategoria B1", "Subcategoria B2", "Subcategoria B3"],
         },
-        { name: "Curățare", children: ["Roboți", "Aspiratoare manuale", "Perii și tije"] },
         {
-          name: "Tratarea apei",
-          children: ["Clor și dezinfectanți", "Reglare pH", "Teste și analize"],
+          name: "Categoria C",
+          children: ["Subcategoria C1", "Subcategoria C2", "Subcategoria C3"],
         },
-        { name: "Iluminat", children: ["Proiectoare LED", "Transformatoare"] },
+        {
+          name: "Categoria D",
+          children: ["Subcategoria D1", "Subcategoria D2", "Subcategoria D3"],
+        },
+        { name: "Categoria E", children: ["Subcategoria E1", "Subcategoria E2"] },
       ],
       footerCompany: {
         name: "Magazin Demo",
-        tagline: "Echipamente pentru piscine",
+        tagline: "Produse alese cu grijă",
         legalName: "Firma Demo S.R.L.",
         vatId: "RO00000000",
         tradeRegister: "J00/000/2000",

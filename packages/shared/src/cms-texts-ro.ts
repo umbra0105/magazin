@@ -21,7 +21,7 @@ export const cmsHomeTextsRo = {
     label: "De ce să alegi acest magazin",
     items: [
       { icon: "truck", title: "Livrare în toată țara", text: "Colete și paleți, cu urmărire." },
-      { icon: "shield", title: "Garanție", text: "Cel puțin 24 de luni la echipamente." },
+      { icon: "shield", title: "Garanție", text: "Garanție legală de conformitate." },
       { icon: "wallet", title: "Plată sigură", text: "Card, transfer sau ramburs." },
       { icon: "headset", title: "Ajutor la alegere", text: "Răspundem la telefon și pe email." },
     ],

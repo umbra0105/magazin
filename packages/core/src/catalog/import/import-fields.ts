@@ -102,7 +102,7 @@ export const IMPORT_FIELDS: readonly ImportFieldDef[] = [
     kind: "text",
     required: "key",
     clearable: false,
-    examples: ["POMPA-100", "FILTRU-25"],
+    examples: ["PRODUS-001", "PRODUS-002"],
     help: "Codul intern, unic. Identifică rândul: un SKU existent se actualizează, unul nou creează un produs.",
   },
   {
@@ -112,7 +112,7 @@ export const IMPORT_FIELDS: readonly ImportFieldDef[] = [
     kind: "text",
     required: "new",
     clearable: false,
-    examples: ["Pompă de circulație 100", "Filtru nisip 25"],
+    examples: ["Produs exemplu 1", "Produs exemplu 2"],
     help: "Obligatoriu la produs nou. Cel mult 200 de caractere.",
   },
   {
@@ -122,7 +122,7 @@ export const IMPORT_FIELDS: readonly ImportFieldDef[] = [
     kind: "text",
     required: "no",
     clearable: true,
-    examples: ["Silențioasă, clasa A", ""],
+    examples: ["Subtitlu scurt al produsului", ""],
     help: "Cel mult 300 de caractere. „-” șterge valoarea.",
   },
   {
@@ -132,7 +132,7 @@ export const IMPORT_FIELDS: readonly ImportFieldDef[] = [
     kind: "longText",
     required: "no",
     clearable: true,
-    examples: ["Pompă pentru piscine de până la 40 m³.", ""],
+    examples: ["Descrierea produsului, în text simplu.", ""],
     help: "Text simplu. „-” șterge valoarea.",
   },
   {
@@ -188,7 +188,7 @@ export const IMPORT_FIELDS: readonly ImportFieldDef[] = [
     kind: "categories",
     required: "no",
     clearable: false,
-    examples: ["Pompe > Pompe de circulație", "Filtrare > Filtre cu nisip | Accesorii"],
+    examples: ["Categorie > Subcategorie", "Altă categorie > Subcategorie | Accesorii"],
     help: "Calea categoriei cu „>” între niveluri; mai multe categorii separate prin „|”. Prima e cea principală. Înlocuiește categoriile produsului. Categoria trebuie să existe.",
   },
   {
@@ -198,7 +198,7 @@ export const IMPORT_FIELDS: readonly ImportFieldDef[] = [
     kind: "brand",
     required: "no",
     clearable: true,
-    examples: ["Hayward", ""],
+    examples: ["Marca Exemplu", ""],
     help: "Numele brandului, care trebuie să existe. „-” scoate brandul.",
   },
   {
@@ -395,7 +395,7 @@ export const IMPORT_FIELDS: readonly ImportFieldDef[] = [
     kind: "imageUrl",
     required: "no",
     clearable: false,
-    examples: ["https://exemplu.ro/imagini/pompa-fata.jpg", ""],
+    examples: ["https://exemplu.ro/imagini/produs-fata.jpg", ""],
     help: "Link https către o poză de pe un domeniu permis (Setări → Securitate). Gol = fără poză.",
   },
   {
@@ -405,7 +405,7 @@ export const IMPORT_FIELDS: readonly ImportFieldDef[] = [
     kind: "imageUrl",
     required: "no",
     clearable: false,
-    examples: ["https://exemplu.ro/imagini/pompa-lateral.jpg", ""],
+    examples: ["https://exemplu.ro/imagini/produs-lateral.jpg", ""],
     help: "Link https către o poză de pe un domeniu permis (Setări → Securitate). Gol = fără poză.",
   },
   {
@@ -415,7 +415,7 @@ export const IMPORT_FIELDS: readonly ImportFieldDef[] = [
     kind: "imageUrl",
     required: "no",
     clearable: false,
-    examples: ["https://exemplu.ro/imagini/pompa-detaliu.jpg", ""],
+    examples: ["https://exemplu.ro/imagini/produs-detaliu.jpg", ""],
     help: "Link https către o poză de pe un domeniu permis (Setări → Securitate). Gol = fără poză.",
   },
 ];
