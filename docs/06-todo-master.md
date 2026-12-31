@@ -1117,12 +1117,12 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Mini-fază `exemplu-neutru` (modul A, ramura `faza-exemplu-neutru`; decisă de utilizator la 2026-12-31)
-> Previzualizarea din «Setări» → «Aspect» nu mai vorbește despre piscine: titlul, textul și cele două carduri devin neutre. Doar texte; fără migrație, fără dependențe noi.
+> Exemplul din previzualizarea «Setări» → «Aspect» (titlul, textul și cele două carduri) devine neutru. Doar texte; fără migrație, fără dependențe noi.
 
-- [~] `exemplu-neutru` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [ ] Exemplul neutru în previzualizarea din «Aspect»
-- [ ] Celelalte exemple de domeniu, listate (neschimbate)
-- [ ] Versiunea și proba de actualizare de la 0.7.6
+- [x] `exemplu-neutru` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
+- [x] Exemplul neutru în previzualizarea din «Aspect»
+- [x] Celelalte exemple de domeniu, listate (neschimbate)
+- [~] Versiunea și proba de actualizare de la 0.7.6
 - [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
