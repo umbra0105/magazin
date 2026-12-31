@@ -3,6 +3,15 @@
 Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Setări» → «Actualizări» o citește de aici.
 Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găsești la secțiunea versiunii.
 
+## [0.7.6] - 2026-12-31
+
+### Erori de pagină la încărcare
+
+- Administrare, «Produse»: data din «Actualizat» se scrie în fusul magazinului. Înainte, între miezul nopții și primele ore ale dimineții, pagina putea da o eroare la încărcare și data se schimba de la o zi la alta.
+- Administrare, «Actualizări»: datele se scriu la fel, în fusul magazinului.
+- Asistentul de instalare, pasul «Aspect»: reîncărcarea pasului nu mai dă eroare.
+- Actualizarea nu schimbă baza de date.
+
 ## [0.7.5] - 2026-12-31
 
 ### Formularele din asistentul de instalare și din administrare

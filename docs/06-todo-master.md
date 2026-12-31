@@ -1110,10 +1110,10 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 > Cele două erori React de hidratare (#418): pasul «Aspect» al asistentului de instalare și lista «Produse» din administrare. Fără migrație, fără dependențe noi; o eroare fără cauză dovedită rămâne neschimbată și se raportează.
 
 - [x] `finisaje-e` → «A» în `PHASE_MODES` (cu test), această secțiune, lista modului A din `docs/20` §3
-- [~] Asistentul de instalare, pasul «Aspect»: formulare imbricate
-- [ ] Administrare, «Produse»: cauza erorii de hidratare (reparată numai dacă e dovedită)
-- [ ] Aceeași cauză pe alte ecrane
-- [ ] Versiunea și proba de actualizare de la 0.7.5
+- [x] Asistentul de instalare, pasul «Aspect»: formulare imbricate
+- [x] Administrare, «Produse»: cauza erorii de hidratare (reparată numai dacă e dovedită)
+- [x] Aceeași cauză pe alte ecrane
+- [~] Versiunea și proba de actualizare de la 0.7.5
 - [ ] `verify:full`, PR, CI, poartă, pachetul reconstruit din `main`
 
 ## Între Faza 21 și VPS
