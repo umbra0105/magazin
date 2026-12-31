@@ -3,6 +3,13 @@
 Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Setări» → «Actualizări» o citește de aici.
 Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găsești la secțiunea versiunii.
 
+## [0.7.7] - 2026-12-31
+
+### Exemplu neutru în previzualizarea din «Aspect»
+
+- «Aspect» (și pasul «Aspect» din asistentul de instalare): titlul, textul și cele două produse din exemplul de previzualizare nu mai țin de un anumit domeniu.
+- Actualizarea nu schimbă baza de date.
+
 ## [0.7.6] - 2026-12-31
 
 ### Erori de pagină la încărcare

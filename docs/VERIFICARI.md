@@ -39,6 +39,14 @@ sesiunea fazei din `docs/PROGRESS.md`).
 - Mini-faza `card-adauga-in-cos`: [docs/06, «Mini-fază `card-adauga-in-cos`»](06-todo-master.md#mini-fază-card-adauga-in-cos-modul-a-ramura-faza-card-adauga-in-cos-cerută-de-utilizator-2026-12-01-după-faza-15c)
 - Mini-faza `ci-instalare-browser`: [docs/06, «Mini-fază `ci-instalare-browser`»](06-todo-master.md#mini-fază-ci-instalare-browser-modul-a-ramura-faza-ci-instalare-browser-cerută-de-utilizator-2026-12-01-după-card-adauga-in-cos)
 
+## Mini-faza `exemplu-neutru` — Exemplul din previzualizarea «Aspect»
+
+**Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run db:backup`, `npm.cmd run db:deploy` (faza asta nu are migrare; comanda aplică doar ce a mai rămas de la versiunile dinainte) și `npm.cmd run dev:web`; în alt terminal `npm.cmd run worker`. Contul: proprietarul magazinului.
+
+| Nr. | Pas | Importanță | Stare |
+| --- | --- | --- | --- |
+| 1 | «Setări» → «Aspect» (`/admin/setari/aspect`). Rezultat: în previzualizare titlul este «Magazinul tău, pregătit pentru fiecare client.», sub el «Produse alese cu grijă, livrate la tine acasă.», iar cardurile sunt «Produs de exemplu A» (129 lei) și «Produs de exemplu B» (89 lei). Magazinul văzut de clienți nu se schimbă. | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `finisaje-e` — Erorile de la încărcarea paginilor
 
 **Pornire:** oprește serverul de dezvoltare și workerul, apoi din rădăcină `npm.cmd run db:backup`, `npm.cmd run db:deploy` (faza asta nu are migrare; comanda aplică doar ce a mai rămas de la versiunile dinainte) și `npm.cmd run dev:web`; în alt terminal `npm.cmd run worker`. Contul: proprietarul magazinului. Pe PC-ul de dezvoltare serverul și browserul au același fus orar, deci eroarea veche nu se vede aici; pașii verifică doar că nimic nu s-a stricat.
