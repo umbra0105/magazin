@@ -1,0 +1,613 @@
+# Clasificarea tuturor pașilor de verificare (mini-faza proba-vps). Formatul: vezi classification.ts.
+# A = automat (probele rulatorului), M = manual (cardurile din manual.ts), N = nu se aplică (motivele din manual.ts),
+# D = dublură a unui pas din altă secțiune. «T» = local-data/verificari-toate-fazele.txt, «V» = docs/VERIFICARI.md.
+
+@t1 T PREGĂTIRE
+1,3-5,7 N dezvoltare
+2 M server
+6 M roluri
+8 N informare
+
+@t2 T FAZA 1 — FUNDAȚIA PROIECTULUI
+1 M instalare
+2 A sanatate+pagini-publice+antete
+3 N stiva
+4-5 N dezvoltare
+
+@t3 T FAZA 2 — BAZĂ DE DATE, SETĂRI, AUTENTIFICARE
+1 M instalare
+2 A antete+meniu-admin
+3,13 M vizual
+4 A cont-client
+5,8 M emailuri-cont
+6-7 M securitate
+9 M roluri
+10 N dezvoltare
+11 M setari-magazin
+12 A jurnal
+
+@t4 T FAZA 3 — MEDIA
+1,6,14 N dezvoltare
+2 A ecrane-admin
+3-4,7-11 M media
+5 A produs-imagine
+12 M roluri
+13 M vizual
+
+@t5 T FAZA 4 — CATALOG: MODEL ȘI ADMINISTRARE
+1-4 A produs
+5,8-10 M editare-rapida
+6,11-20,29-30 M catalog
+7 M preturi-grupuri
+21-22 M excel
+23-28,31 M import
+32-33 M roluri
+34 M securitate
+
+@t6 T FAZA 5 — STOC
+1,3 A stoc-comanda
+2,4-5,8,12 M stoc
+6-7,13 N dezvoltare
+9-10 M import
+11 M roluri
+
+@t7 T REDESIGNUL ADMINULUI — REDESIGN-FINAL, REDESIGN-FINISAJE
+1 A ecrane-admin
+2 M catalog
+3-4 M import
+5 A formulare-ro+pagina-404
+6 M vizual
+
+@t8 T FAZA 6 — DESIGN SYSTEM ȘI LAYOUT
+1 M vizual
+2-4 M aspect
+5 A pagina-404
+6 A cookie
+7 M setari-magazin
+
+@t9 T FAZA 7 — STOREFRONT CATALOG
+1,5 M catalog
+2-3 A catalog-vitrina
+4 M continut
+6 M stoc
+7 M vizual
+8 A roboti+produs
+9 M setari-magazin
+
+@t10 T FAZA 8 — MOTOR DE PREȚURI ȘI COȘ
+1,3 M checkout
+2 M stoc
+4-5 A cos-schimbari
+6 M catalog
+7 M cont-client
+8-9 A cos
+
+@t11 T FAZA 9 — CHECKOUT ȘI PLASARE COMANDĂ
+1 M setari-livrare
+2,6 A comanda
+3,8 A comanda-transfer
+4-5,9 M checkout
+7 A urmarire
+
+@t12 T FAZA 10 — PLĂȚI ONLINE
+1-7 N demo
+8 M roluri
+9,12 M plati-card
+10 A webhook
+11 M checkout
+
+@t13 T FAZA 11 — ADMIN COMENZI ȘI EMAILURI
+1,3-8 M comenzi-admin
+2 A comanda-admin
+9 M excel
+10 N neconstruit
+
+@t14 T FAZA 12 — LIVRARE ȘI AWB
+1-2 M checkout
+3 A expediere
+4-5 M comenzi-admin
+6,8 N demo
+7 M curier
+9 N neconstruit
+
+@t15 T FAZA 13 — FACTURARE ȘI E-FACTURA
+1 M checkout
+2-5 N demo
+6,8 N inlocuit
+7 M facturare
+9 N neconstruit
+
+@t16 T FAZA 14 — CONT CLIENT ȘI RETURURI
+1-7 M cont-client
+8-10 M retururi
+
+@t17 T MINI-FAZA STORNO-TOTAL — STORNARE TOTALĂ CORECTĂ
+1 N demo
+2-3 M facturare
+
+@t18 T FAZA 14B — PRODUSE DIGITALE
+1-8 M digitale
+
+@t19 T FAZA 14C — CHECKOUT PENTRU PRODUSE DIGITALE
+1-8 M digitale
+
+@t20 T FAZA 15 — GRUPURI DE CLIENȚI, PREȚURI DE PARTENER ȘI NIR
+1-10 M preturi-grupuri
+11 A comanda
+
+@t21 T MINI-FAZA PRISMA-JOIN-TEMA — FILTRE, COȘ ȘI TEMA ADMINULUI
+1 M catalog
+2 M cont-client
+3 M stoc
+4 M vizual
+
+@t22 T FAZA 15B — PUNCTE DE LOIALITATE
+1-3,5-11,13 M puncte
+4,12 N dezvoltare
+14 A comanda
+
+@t23 T MINI-FAZA RIDICARE-INCASARE — RIDICARE ȘI ÎNCASARE LA GHIȘEU
+1-3,6 M comenzi-admin
+4 M retururi
+5 M cont-client
+
+@t24 T FAZA 15C — VOUCHERE CADOU
+1-11,13 M vouchere
+12 N dezvoltare
+
+@t25 T MINI-FAZA CARD-ADAUGA-IN-COS — BUTON DE COȘ PE CARDURI
+1,4 A card-cos
+2,6 M aspect
+3 M stoc
+5 M preturi-grupuri
+7 M cont-client
+8 M vizual
+
+@t26 T FAZA 15D — IMAGINI DIN DESCRIERI
+1-3 M import
+
+@t27 T FAZA 16A — PAGINI, HOMEPAGE DIN BLOCURI ȘI MENIURI
+1-13 D v56
+
+@t28 T FAZA 16B — ȘABLOANE DE PAGINĂ, PREVIZUALIZAREA CIORNEI, BLOCURI SALVATE ȘI PRODUSE ALESE MANUAL
+1-13 D v55
+
+@t29 T FAZA 16C — BLOG, FAQ, BANNERE, COLECȚII ȘI CONTACT
+1-15 D v54
+
+@t30 T FAZA 16D — PAGINI LEGALE CU VERSIUNI, CONSIMȚĂMÂNT ȘI COOKIE-URI
+1-14 D v53
+
+@t31 T MINI-FAZA UTILIZATORI-ROLURI — UTILIZATORI ȘI ROLURI ÎN ADMINISTRARE
+1-10 D v52
+
+@t32 T FAZA 17A — CUPOANE DE REDUCERE
+1-12 D v51
+
+@t33 T FAZA 17B — RECENZII DE PRODUS
+1-13 D v50
+
+@t34 T FAZA 17C — NEWSLETTER CU DUBLU OPT-IN ȘI COȘ ABANDONAT
+1-13 D v49
+
+@t35 T FAZA 17D — SEO ȘI MARKETING: FEED GOOGLE MERCHANT, GA4, DATE STRUCTURATE ȘI AUDIT SEO
+1-16 D v48
+
+@t36 T MINI-FAZA CI-MEMORIE — BUILD-UL DIN CI NU MAI RĂMÂNE FĂRĂ MEMORIE
+1-3 D v47
+
+@t37 T MINI-FAZA CURIERI — REFUZUL CURIERULUI SE RECUNOAȘTE DUPĂ COD, NU DUPĂ CLASĂ
+1-6 D v46
+
+@t38 T FAZA 18A — SECURITATE: ANTETE, ECRANUL «SECURITATE», PERMISIUNE SEPARATĂ
+1-10 D v45
+
+@t39 T FAZA 18B — PACHETUL DE PRODUCȚIE (DOCKER, PROXY, SCRIPTURI)
+1-17 D v44
+
+@t40 T FAZA 18C — ASISTENTUL DE INSTALARE /INSTALL
+1-8 D v43
+
+@t41 T FAZA 18D — CHECKLIST DE PRIMI PAȘI, AUDIT DE NEUTRALITATE ȘI VERIFICAREA CSV
+1-12 D v41
+13-14 M excel
+15-17 D v42:1-3
+18-20 D v42:5-7
+21 N informare
+22-25 D v42:4-7
+
+@t42 T FAZA 19 — ACTUALIZĂRI
+1-6 D v39
+7-10 D v40:1-4
+
+@t43 T FAZA 20A — PANOU CU INDICATORI, RAPOARTE, EXPORT, RAPOARTE PROGRAMATE ȘI COLETE ÎNTÂRZIATE
+1-12 D v38
+
+@t44 T FAZA 20B — PERFORMANȚĂ ȘI HARDENING
+1-10 D v37
+
+@t45 T MINI-FAZA ACTUALIZARE-NEXT — NEXT 15.5.28 → 15.5.31
+1-8 D v36
+
+@t46 T FAZA 20C — 2FA PENTRU ADMINISTRATORI, JURNALUL DE AUDIT ȘI PANOUL DE COZI
+1-14 D v35
+
+@t47 T MINI-FAZA WOOT — WOOTPRO SINGURUL CURIER INTEGRAT
+1-8 D v34
+
+@t48 T MINI-FAZA OBLIO — FACTURI, STORNO ȘI STOC PRIN OBLIO
+1-14 D v32
+15-19 D v33:1-5
+
+@t49 T FAZA 22 — REPARAȚIILE
+1-5 D v24
+6-9 D v25:1-4
+10-11 D v26:1-2
+12-13 D v27:1-2
+14-18 D v28:1-5
+19-21 D v29:1-3
+22-25 D v30:1-4
+26-30 D v31:1-5
+
+@t50 T FAZA 21 — PACHETUL DE INSTALARE
+1-4 D v22
+5-12 D v23:1-8
+
+@t51 T CERINTE LEGALE (retragere, ANPC, garantie) - de verificat in luna de proba
+1-10 D v17
+
+@t52 T VOUCHERE: oprirea vanzarii fara oprirea functiei - de probat in luna de test
+1 D v16:4
+
+@t53 T FUNCTII OPTIONALE (Setari -> Functii) - de verificat in luna de proba
+1-12 D v16
+
+@t54 T LUCRARI (portofoliu), îmbinată 27.12, PR #96
+1-8 D v15
+
+@t55 T TEMA «Piatră și apă», îmbinată 28.12, PR #97
+1-7 D v14
+
+@t56 T ADMIN NOU, partea 1 «admin-temelie», îmbinată 28.12, PR #98 (versiunea 0.3.0)
+1-5 D v13
+
+@t57 T ADMIN NOU, partea 2 «admin-panou-comenzi», îmbinată 28.12, PR #99 (versiunea 0.4.0), cont de proprietar
+1-5 D v12
+
+@t58 T ADMIN NOU, partea 3 «admin-ecrane», îmbinată 29.12, PR #100 (versiunea 0.5.0), cont de proprietar; pașii 1-4 pe telefon
+1-5 D v11
+6 M vizual
+7-12 D v10:1-6
+13-17 D v9:1-5
+18-20 D v8:1-3
+21 D v7:1
+22 D v7:3
+23 D v7:5
+24-26 D v6:1-3
+27 D v6:7
+28-29 D v5:1
+30-32 D v4:1-3
+33 D v3:1
+34 D v3:3
+35 D v3:2
+36 D v2:1
+37-40 D v1:1-4
+41 M editor
+42-43,45 M server
+44 M instalare
+46 M emailuri-domeniu
+
+@v0 V Mini-faza `proba-vps` — Proba automată pe magazinul instalat
+1-3 N proba
+4 M server
+
+@v1 V Mini-faza `neutru-oferte` — Plata ofertelor și exemplele neutre
+1,3 M comenzi-admin
+2 M aspect
+4 M excel
+
+@v2 V Mini-faza `exemplu-neutru` — Exemplul din previzualizarea «Aspect»
+1 M aspect
+
+@v3 V Mini-faza `finisaje-e` — Erorile de la încărcarea paginilor
+1 A ecrane-admin
+2 M instalare
+3 M actualizare
+
+@v4 V Mini-faza `finisaje-d` — Formularele din asistentul de instalare și din administrare
+1 M vizual
+2 M emailuri-domeniu
+3 M instalare
+
+@v5 V Mini-faza `finisaje-c` — Formularul de contact și construirea incompletă
+1 A contact
+2 A ecrane-admin
+
+@v6 V Mini-faza `finisaje-b` — Finisajele dinainte de LIVE
+1 A cont-client
+2 M emailuri-cont
+3 M checkout
+4 M cont-client
+5-6 M stoc
+7 M emailuri-newsletter
+8 M pagini-legale
+
+@v7 V Mini-faza `finisaje-a` — Textele emailurilor și denumirile de pe factură
+1-4 M editor
+5 M facturare
+
+@v8 V Mini-faza `corectie-texte` — Textele rămase în cod și un contrast
+1-2,4 M editor
+3 M vizual
+
+@v9 V Mini-faza `editor-magazin` — Meniul, antetul, subsolul, logo-ul și textele
+1-7 M editor
+
+@v10 V Mini-faza `editor-pagini` — Editarea direct pe pagină
+1-6 M editor
+
+@v11 V Mini-faza `admin-ecrane` — Designul nou al adminului, partea 3 (restul ecranelor)
+1,4 M editare-rapida
+2 M preturi-grupuri
+3 M setari-magazin
+5 A ecrane-admin
+
+@v12 V Mini-faza `admin-panou-comenzi` — Designul nou al adminului, partea 2 (Acasă și Comenzi)
+1 M rapoarte
+2,5 M comenzi-admin
+3 M roluri
+4 M vizual
+
+@v13 V Mini-faza `admin-temelie` — Designul nou al adminului, partea 1
+1 A meniu-admin
+2 M aspect
+3 A cauta-ecran
+4 M roluri
+5 A meniu-admin+ecrane-admin
+
+@v14 V Mini-faza `tema-piatra-apa` — Tema «Piatră și apă»
+1-7 M aspect
+
+@v15 V Mini-faza `lucrari` — Portofoliul «Lucrări»
+1-8 M continut
+
+@v16 V Mini-faza `functii-optionale` — Pornirea și oprirea funcțiilor din administrare
+1,12 M setari-magazin
+2,11 M emailuri-newsletter
+3-4 M vouchere
+5 M puncte
+6 M roluri
+7 M cont-client
+8 M recenzii
+9-10 M marketing
+
+@v17 V Mini-faza `cerinte-legale` — retragerea din contract, ANPC și garanția legală
+1 A subsol-legal
+2-4 A retragere
+5 A garantie
+6 A comanda
+7 M emailuri-comenzi
+8 M cerinte-legale
+9 M pagini-legale
+10 M setari-livrare
+
+@v18 V Mini-faza `reparatii-2` — Facturile în așteptare și deblocarea conturilor
+1,3 M facturare
+2 M securitate
+
+@v19 V Mini-faza `ghid-instalare` — Un începător poate instala magazinul
+1 N informare
+2-3,5 M instalare
+4 A www
+6 M emailuri-domeniu
+7-8 M server
+
+@v20 V Mini-faza `alerta-copie` — Avertisment când copia zilnică nu reușește / Pe calculatorul tău
+1 N dezvoltare
+
+@v21 V Mini-faza `alerta-copie` — Avertisment când copia zilnică nu reușește / Pe serverul real (când îl ai)
+1 A panou
+2-5 M server
+
+@v22 V Faza 21 — Pachetul de instalare «website-LUMBRA-2027» / Pe calculatorul tău
+1 N dezvoltare
+2 M securitate
+3 M setari-magazin
+4 M catalog
+
+@v23 V Faza 21 — Pachetul de instalare «website-LUMBRA-2027» / Pe serverul real (când îl ai)
+1 A antete
+2-4,8 M server
+5 M securitate
+6 M emailuri-domeniu
+7 M actualizare
+
+@v24 V Faza 22, reparațiile (mini-faza `reparatii`) / Securitate (contul și drepturile)
+1 M securitate
+2 M roluri
+3 M catalog
+4 A jurnal
+5 A cupon
+
+@v25 V Faza 22, reparațiile (mini-faza `reparatii`) / Vitrina: «lei», adresa și viteza
+1-2 A comanda
+3 M cont-client
+4 M vizual
+
+@v26 V Faza 22, reparațiile (mini-faza `reparatii`) / «La comandă» (exista deja)
+1 M catalog
+2 M checkout
+
+@v27 V Faza 22, reparațiile (mini-faza `reparatii`) / Asigurarea coletului (implicit oprită)
+1-2 M curier
+
+@v28 V Faza 22, reparațiile (mini-faza `reparatii`) / Firmă neplătitoare de TVA (doar dacă firma chiar nu e plătitoare)
+1-2,5 M setari-magazin
+3 M facturare
+4 M import
+
+@v29 V Faza 22, reparațiile (mini-faza `reparatii`) / Prețul redus și «cel mai mic preț din 30 de zile» (reducerile rămân oprite)
+1,3 N informare
+2 M preturi-grupuri
+
+@v30 V Faza 22, reparațiile (mini-faza `reparatii`) / Tamponul de siguranță (bucăți ținute deoparte)
+1-3 M stoc
+4 N informare
+
+@v31 V Faza 22, reparațiile (mini-faza `reparatii`) / Poze din linkuri în importul obișnuit
+1-4 M import
+5 M excel
+
+@v32 V Mini-faza Oblio — facturi, storno și stoc prin Oblio / Acum, cu DEMO (fără cont Oblio)
+1-2,14 M facturare
+3-9,11-13 N demo
+10 M excel
+
+@v33 V Mini-faza Oblio — facturi, storno și stoc prin Oblio / Mai târziu, cu un cont Oblio real (de test)
+1-5 M facturare
+
+@v34 V Mini-faza `woot` — wootPRO singurul curier integrat
+1-8 M curier
+
+@v35 V Faza 20c — 2FA pentru administratori, jurnalul de audit și panoul de cozi
+1-4,6-10 M securitate
+5,11 M roluri
+12-13 N dezvoltare
+14 A ecrane-admin
+
+@v36 V Mini-faza `actualizare-next` — `next` 15.5.28 → 15.5.31
+1,8 N dezvoltare
+2 A pagini-publice+produs
+3 A checkout-validare
+4 A panou+rapoarte
+5 M aspect
+6 A antete
+7 N informare
+
+@v37 V Faza 20b — Performanță și hardening
+1-2,5 M rapoarte
+3-4,6 M vizual
+7 M aspect
+8 A antete
+9 N dezvoltare
+10 N informare
+
+@v38 V Faza 20a — Panou cu indicatori, rapoarte, export, rapoarte programate și colete întârziate
+1 A panou
+2-3,5,7-10 M rapoarte
+4 M excel
+6 A rapoarte
+11 M facturare
+12 A ecrane-admin
+
+@v39 V Faza 19 — Actualizări
+1 A drepturi
+2,6 M actualizare
+3-5 N stiva
+
+@v40 V Faza 19 — Actualizări / Memoria Docker (pașii 3 și 4)
+1-4 N dezvoltare
+
+@v41 V Faza 18d — Checklist de primi pași, audit de neutralitate și verificarea CSV / A. Cardul «Primii pași» din Panou
+1-3,6-9,12 M instalare
+4 M emailuri-domeniu
+5 M pagini-legale
+10 M vizual
+11 N dezvoltare
+
+@v42 V Faza 18d — Checklist de primi pași, audit de neutralitate și verificarea CSV / B. Verificarea CSV pe un PC cu separatorul de listă «;»
+1-2,4,7 M excel
+3,5-6 N dezvoltare
+
+@v43 V Faza 18c — Asistentul de instalare `/install`
+1-5,7 M instalare
+6,8 N dezvoltare
+
+@v44 V Faza 18b — Pachetul de producție (Docker, proxy, scripturi) / Punctul de control (imaginea și stiva de probă, fără Caddy)
+1-2,6,8-12,14-17 N stiva
+3 M setari-magazin
+4 A produs-imagine
+5 N demo
+7 A pagini-publice+ecrane-admin
+13 N github
+
+@v45 V Faza 18a — Securitate: antete, ecranul «Securitate», permisiune separată
+1 A pagini-publice+cos
+2 N demo
+3,5 M securitate
+4 A drepturi
+6 A antete
+7 A pagina-404
+8 M roluri
+9 M digitale
+10 M vizual
+
+@v46 V Mini-faza `curieri` — refuzul curierului se recunoaște după cod, nu după clasă
+1 N github
+2-3,5-6 M checkout
+4 M curier
+
+@v47 V Mini-faza `ci-memorie` — build-ul din CI nu mai rămâne fără memorie
+1-3 N github
+
+@v48 V Faza 17d — SEO și marketing: feed Google Merchant, GA4, date structurate și audit SEO
+1,13 A roboti
+2-3,5-11,15-16 M marketing
+4 M recenzii
+12 M pagini-legale
+14 M roluri
+
+@v49 V Faza 17c — Newsletter cu dublu opt-in și coș abandonat
+1 A newsletter
+2-5,7,9,12 M emailuri-newsletter
+6 M roluri
+8 M excel
+10 M setari-magazin
+11 M cont-client
+13 M recenzii
+
+@v50 V Faza 17b — Recenzii de produs
+1-10,13 M recenzii
+11 M roluri
+12 M cont-client
+
+@v51 V Faza 17a — Cupoane de reducere
+1 A cupon
+2 A comanda
+3-8,12 M cupoane
+9 M facturare
+10 M roluri
+11 M vizual
+
+@v52 V Mini-faza `utilizatori-roluri` — Utilizatori și roluri în administrare
+1-9 M roluri
+10 A ecrane-admin
+
+@v53 V Faza 16d — Pagini legale cu versiuni, consimțământ și cookie-uri
+1-3,7-13 M pagini-legale
+4 A cookie
+5 M cont-client
+6 M checkout
+14 M vizual
+
+@v54 V Faza 16c — Blog, FAQ, bannere, colecții și contact
+1-3,5-11 M continut
+4 A contact
+12 M setari-magazin
+13 M emailuri-comenzi
+14 A ecrane-admin
+15 M catalog
+
+@v55 V Faza 16b — Șabloane de pagină, previzualizarea ciornei, blocuri salvate și produse alese manual
+1,4-5 A pagina-cms
+2-3 M editor
+6-11 M continut
+12 A ecrane-admin
+13 M cont-client
+
+@v56 V Faza 16a — Pagini, homepage din blocuri și meniuri
+1 A pagini-publice
+2-5,8 M editor
+6-7,9,11-12 A pagina-cms
+10 M media
+13 M cont-client

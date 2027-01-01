@@ -1152,8 +1152,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 ## Mini-faza `proba-vps` — proba automată pe serverul instalat (decizia utilizatorului, 2027-01-02)
 
 - [x] Înregistrarea mini-fazei (modul A)
-- [~] Lista tuturor pașilor: automat / manual / nu se aplică pe server
-- [ ] Rulatorul, cu siguranțele probate de teste
+- [x] Lista tuturor pașilor: automat / manual / nu se aplică pe server
+- [~] Rulatorul, cu siguranțele probate de teste
 - [ ] Proba cap-coadă pe o instalare de probă din pachet, pe PC
 - [ ] `verify:full`, PR, CI, poartă
 

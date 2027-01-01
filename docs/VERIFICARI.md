@@ -8,6 +8,17 @@ La finalul fiecărei faze, pașii din raportul 🏁 se trec aici, înainte de `v
 - **Stare:** `de verificat în luna de probă` | `verificat` | `problemă: <referință în FINISAJE>`.
 - Pașii se fac în ordine: unii folosesc ce au creat cei dinainte.
 
+## Mini-faza `proba-vps` — Proba automată pe magazinul instalat
+
+Pe calculatorul tău, după instalarea pe server și după copia de siguranță. Pașii detaliați sunt și în raportul probei.
+
+| # | Pas | Importanță | Stare |
+| - | --- | --- | --- |
+| 1 | `npm.cmd run proba:vps -- --init`, apoi completează `local-data\proba-vps\config.env` cu adresa de probă și contul de probă creat DUPĂ copia de siguranță. Rezultat: fișierul există și nu apare în `git status`. | Esențial | de verificat în luna de probă |
+| 2 | `npm.cmd run proba:vps -- --server https://domeniul-tău --instalare-de-proba`. Rezultat: la final scrie câte probe au trecut, au picat și au fost sărite, și unde e raportul. | Esențial | de verificat în luna de probă |
+| 3 | Deschide raportul (fișierul `.html` din `local-data\proba-vps`). Fă pașii manuali din listă; ce pică se notează. | Esențial | de verificat în luna de probă |
+| 4 | Restaurează copia de siguranță făcută înainte de probă. Rezultat: produsele și comenzile probei au dispărut, contul de probă nu mai există. | Esențial | de verificat în luna de probă |
+
 ## De completat retroactiv înainte de lansare
 
 Fazele de mai jos nu au pași de verificare păstrați în forma de mai sus; se reconstruiesc din secțiunea indicată (și din
