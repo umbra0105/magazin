@@ -92,7 +92,7 @@ Scriptul:
 - **generează local** `APP_KEY`, parolele Postgres și Redis (nu se afișează, nu pleacă nicăieri) și `INSTALL_CODE` și le scrie în `docker/.env`, cu permisiuni `600`, printr-un fișier temporar redenumit;
 - încarcă imaginile din `images/` (într-o clonă a depozitului, fără arhivă, le construiește una câte una), pornește stiva, rulează migrările, creează utilizatorul de bază de date al aplicației (fără drept de modificare a jurnalului de audit) și seed-ul de bază;
 - **se poate rula din nou** după o oprire la mijloc: parolele și `APP_KEY` din `.env` rămân (se actualizează doar adresele); lipsurile se completează numai cât timp nu există volumul bazei de date; dacă baza există și `.env` lipsește sau e stricat, se oprește și trimite la capitolul «Instalarea nu se poate relua» din instrucțiuni. `docker/.env.instalat` marchează o instalare terminată: la o nouă rulare nu se schimbă versiunea, `auth.trustedProxyHops` sau programarea copiei;
-- programează copia zilnică (`scripts/schedule-backups.sh`, ultimele 7 în `backups/zilnice`; se sare cu `--no-schedule`);
+- programează copia zilnică (`scripts/schedule-backups.sh`, ultimele 3 în `backups/zilnice`; se sare cu `--no-schedule`);
 - setează `auth.trustedProxyHops = 1` (în ambele profiluri: adresa clientului se citește din antetul pus de proxy);
 - la sfârșit, după «Gata», **afișează o singură dată codul de instalare** (`INSTALL_CODE`): îl introduci în pasul 1 al asistentului. Îl găsești și în `docker/.env`. Contul Owner NU se mai cere în terminal: îl creezi în asistent (cu `--with-owner` îl poți crea în terminal, dar atunci asistentul nu se mai deschide).
 

@@ -3,7 +3,7 @@
 ## Copia zilnică (pornită de instalare)
 
 `install.sh` programează în crontab `scripts/backup-daily.sh`, la 03:17 după ceasul serverului. Copiile stau în
-`backups/zilnice` (cheile în `backups/zilnice/chei`), se păstrează ultimele 7, iar cele vechi se șterg numai după ce
+`backups/zilnice` (cheile în `backups/zilnice/chei`), se păstrează ultimele 3, iar cele vechi se șterg numai după ce
 copia nouă a reușit. Jurnalul: `backups/zilnice/jurnal.log`. Altă oră: `bash scripts/schedule-backups.sh --time 02:40`;
 oprire: `bash scripts/schedule-backups.sh --remove`.
 

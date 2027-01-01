@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copia zilnică: face o copie cu backup.sh și păstrează doar ultimele N din folderul ei (implicit 7). Copiile vechi se șterg
+# Copia zilnică: face o copie cu backup.sh și păstrează doar ultimele N din folderul ei (implicit 3). Copiile vechi se șterg
 # NUMAI după ce copia nouă a reușit și numai cele din acest folder (copiile făcute de update.sh sau de mână nu se ating).
 set -euo pipefail
 # shellcheck source=lib/package-common.sh
@@ -10,7 +10,7 @@ usage() {
 Folosire: scripts/backup-daily.sh [opțiuni]
 
   --out DIR                folderul copiilor (implicit ./backups/zilnice; cheile în DIR/chei)
-  --keep N                 câte copii se păstrează (implicit 7)
+  --keep N                 câte copii se păstrează (implicit 3)
   --scheduled              copia programată (o pune schedule-backups.sh): rezultatul se anunță în administrare
   --project NUME           proiectul Compose (implicit «ecom»)
   --env-file CALE          fișierul .env (implicit docker/.env)
@@ -20,7 +20,7 @@ TEXT
 }
 
 OUT="$ROOT/backups/zilnice"
-KEEP=7
+KEEP=3
 SCHEDULED=0
 PASS=()
 while [ $# -gt 0 ]; do

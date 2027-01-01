@@ -463,7 +463,7 @@ DE ADĂUGAT ÎN DNS (exemplu de SPF unit și de DMARC):
 
 13. COPII DE SIGURANȚĂ
 Pe server se face automat o copie pe zi (ora 03:17 după ceasul serverului, de obicei ora universală, adică dimineața
-devreme în România), în ~/magazin/backups/zilnice. Se păstrează ultimele 7. Imediat după instalare folderul e gol,
+devreme în România), în ~/magazin/backups/zilnice. Se păstrează ultimele 3. Imediat după instalare folderul e gol,
 până la prima copie. Verifici așa.
 
 PE SERVER (linia începe cu magazin@):
