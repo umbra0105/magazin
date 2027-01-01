@@ -100,6 +100,17 @@ record_backup() {
   compose run --rm --no-deps -T migrate node /app/dist/cli/system-record.mjs backup "$@" </dev/null >/dev/null 2>&1
 }
 
+# Copiile în Google Drive (drive.sh, opțional): sunt pornite pe acest server?
+drive_active() {
+  [ -f "$ENV_FILE.drive-setari" ] && grep -qx 'activ=da' "$ENV_FILE.drive-setari"
+}
+
+# Ca record_backup, pentru starea copiilor din Google Drive
+record_drive() {
+  [ -f "$ENV_FILE" ] || return 1
+  compose run --rm --no-deps -T migrate node /app/dist/cli/system-record.mjs drive "$@" </dev/null >/dev/null 2>&1
+}
+
 # Așteaptă până când serviciile date sunt «healthy» (cel mult ~10 minute)
 wait_healthy() {
   local tries=0 ok service health

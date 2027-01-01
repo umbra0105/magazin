@@ -276,6 +276,7 @@ async function assemble({ name, skipBuild, folder }) {
     "install",
     "backup",
     "backup-daily",
+    "drive",
     "schedule-backups",
     "restore",
     "update",

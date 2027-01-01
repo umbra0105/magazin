@@ -73,6 +73,7 @@ scripts/restore.sh
 scripts/update.sh
 scripts/release-pack.sh
 scripts/backup-daily.sh
+scripts/drive.sh
 scripts/schedule-backups.sh
 scripts/prepare-server.sh
 # din scripts/package intră în imagine doar împachetarea (bundle.mjs); restul rulează pe calculatorul care face pachetul

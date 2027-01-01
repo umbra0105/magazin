@@ -11,7 +11,8 @@ Folosire: scripts/backup-daily.sh [opțiuni]
 
   --out DIR                folderul copiilor (implicit ./backups/zilnice; cheile în DIR/chei)
   --keep N                 câte copii se păstrează (implicit 3)
-  --scheduled              copia programată (o pune schedule-backups.sh): rezultatul se anunță în administrare
+  --scheduled              copia programată (o pune schedule-backups.sh): rezultatul se anunță în administrare, iar
+                           copia pleacă și în Google Drive, dacă e pornit (scripts/drive.sh)
   --project NUME           proiectul Compose (implicit «ecom»)
   --env-file CALE          fișierul .env (implicit docker/.env)
   --compose-file CALE      un fișier Compose în plus (probe locale); se poate repeta
@@ -79,4 +80,11 @@ if [ "$EXTRA" -gt 0 ]; then
     rm -f -- "$archive" "$archive.sha256" "$OUT/chei/app-key-$stamp.txt"
     info "Am șters copia veche $(basename "$archive") (păstrez ultimele $KEEP)."
   done
+fi
+
+# copia programată pleacă și în Google Drive, dacă e pornit (drive.sh conecteaza); un eșec acolo nu strică copia de pe server
+if [ "$SCHEDULED" -eq 1 ] && drive_active && [ "${#ARCHIVES[@]}" -gt 0 ]; then
+  info "Trimit copia în Google Drive..."
+  bash "$ROOT/scripts/drive.sh" trimite --arhiva "${ARCHIVES[$((${#ARCHIVES[@]} - 1))]}" ${PASS[@]+"${PASS[@]}"} \
+    || info "Atenție: trimiterea în Google Drive a eșuat; copia de pe server e bună. Vezi mesajul de mai sus."
 fi

@@ -51,7 +51,8 @@ export interface World {
   /** Scrie un fișier în rădăcina lumii (de exemplu packages/config/src/version.ts). */
   write(relative: string, text: string): void;
   archive(version: string, options?: ArchiveOptions): string;
-  run(script: string, args: string[], env?: Record<string, string>): RunResult;
+  /** `input` = ce scrie «omul» la întrebările scriptului (implicit nimic). */
+  run(script: string, args: string[], env?: Record<string, string>, input?: string): RunResult;
   update(args: string[], env?: Record<string, string>): RunResult;
   calls(): string[];
   state(name: string): string;
@@ -86,7 +87,15 @@ export function makeWorld(): World {
   const dir = mkdtempSync(join(tmpdir(), "ecom-update-"));
   const scripts = join(dir, "scripts");
   cpSync(join(root, "scripts"), scripts, { recursive: true });
-  for (const name of ["update.sh", "backup.sh", "restore.sh", "release-pack.sh"]) {
+  for (const name of [
+    "update.sh",
+    "backup.sh",
+    "backup-daily.sh",
+    "schedule-backups.sh",
+    "restore.sh",
+    "release-pack.sh",
+    "drive.sh",
+  ]) {
     // fișierele sunt copiate cu LF; Git pe Windows poate pune CRLF la extragere: scripturile bash nu le suportă
     const path = join(scripts, name);
     writeFileSync(path, readFileSync(path, "utf8").replaceAll("\r\n", "\n"));
@@ -209,7 +218,7 @@ export function makeWorld(): World {
       }
       return posix(archive);
     },
-    run: (script, args, env = {}) => {
+    run: (script, args, env = {}, input = "") => {
       // `bin` trece în fața lui /usr/bin (Git Bash pe Windows îl pune primul): ca `df` fals să se vadă
       const result = spawnSync(
         BASH,
@@ -225,7 +234,7 @@ export function makeWorld(): World {
           encoding: "utf8",
           cwd: dir,
           timeout: 120_000,
-          input: "",
+          input,
           env: {
             ...process.env,
             PATH: `${bin}${process.platform === "win32" ? ";" : ":"}${process.env["PATH"] ?? ""}`,

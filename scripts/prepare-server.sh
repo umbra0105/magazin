@@ -114,7 +114,7 @@ fi
 export DEBIAN_FRONTEND=noninteractive
 info "1. Pachete de bază..."
 apt-get update -q
-apt-get install -y -q ca-certificates curl cron openssl ufw openssh-client >/dev/null
+apt-get install -y -q ca-certificates curl cron openssl rclone ufw openssh-client >/dev/null
 
 info "2. Docker..."
 if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then

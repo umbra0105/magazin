@@ -93,7 +93,7 @@ const FORBIDDEN_IN_IMAGE: readonly RegExp[] = [
   /^scripts\/(autonom|ci|facturare)\//,
   /^scripts\/e2e-/,
   // scripturile de instalare, copiere și restaurare rulează pe gazdă, nu în imagine
-  /^scripts\/(install|backup|restore|update|release-pack|dev-update-probe)\.sh$/,
+  /^scripts\/(install|backup|drive|restore|update|release-pack|dev-update-probe)\.sh$/,
   /^scripts\/lib\//,
   /^docker\/env\.production\.example$/,
 ];
