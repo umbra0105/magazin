@@ -411,7 +411,9 @@ describe("copia zilnică și Google Drive", { timeout: TIMEOUT }, () => {
   it("copia programată pleacă și în Drive; cea cerută de mână, nu", () => {
     const f = setup();
     f.connect();
-    expect(daily(f, []).status).toBe(0);
+    // cea de mână în alt folder: pe un calculator rapid ambele copii cad în aceeași secundă, iar backup.sh refuză a doua marcă
+    const manual = posix(join(f.world.dir, "copii-de-mana"));
+    expect(daily(f, ["--out", manual]).status).toBe(0);
     expect(f.inDrive("liste")).toEqual([]);
     const result = daily(f, ["--scheduled"]);
     expect(result.status, result.output).toBe(0);

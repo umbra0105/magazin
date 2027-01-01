@@ -6,9 +6,9 @@
 
 **Făcut:** tot codul, testele, instrucțiunile și versiunea 0.8.0, fără migrare; singura dependență nouă este programul `rclone` pe server. PR #111 (draft).
 
-**🛑 CI picat (`lint-unit`, deci și `check`):** testul «copia programată pleacă și în Drive; cea cerută de mână, nu» (`test/update/drive.test.ts`) face două copii în aceeași secundă pe un runner rapid. Reparația propusă: prima copie (cea de mână) în alt folder (`--out`), cu aceleași aserțiuni; apoi `verify:full` (a mai rămas o reluare), push, CI, poarta.
+**CI picat prima dată (`lint-unit`, deci și `check`):** testul «copia programată pleacă și în Drive; cea cerută de mână, nu» făcea două copii în aceeași secundă pe un runner rapid. Nerelansat; cu acordul utilizatorului, copia cerută de mână merge acum în alt folder, cu aceleași aserțiuni.
 
-**De unde reiau:** după acordul utilizatorului, reparația de mai sus. Imaginile nu se schimbă, deci proba de actualizare de la 0.7.8 rămâne valabilă. Apoi poarta, CI pe `main`, pachetul reconstruit.
+**De unde reiau:** `verify:full`, push, CI, poarta, CI pe `main`, pachetul reconstruit. Imaginile nu s-au schimbat, deci proba de actualizare de la 0.7.8 rămâne valabilă.
 
 **Neprobat:** Google Drive și OAuth reale, Brevo, Cloudflare și Gmail reale, un VPS real.
 
