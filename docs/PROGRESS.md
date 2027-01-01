@@ -4,13 +4,19 @@
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-copii-si-email.md` (pe server ultimele 3 copii; Google Drive criptat cu 30 de copii ale bazei și fișierele o singură dată; `APP_KEY` nu pleacă în Drive; restaurare pe server nou; capitolul de email; CI picat înseamnă 🛑, fără relansare).
 
-**Făcut:** tot codul, testele, instrucțiunile și versiunea 0.8.0, fără migrare; singura dependență nouă este programul `rclone` pe server. PR #111 (draft).
+**Făcut:** pe server se păstrează ultimele 3 copii zilnice; `scripts/drive.sh` trimite copiile criptate în Google Drive (30 ale bazei, fișierele o singură dată) și le restaurează pe un server nou; avertisment pe Panou și pe email; capitolele de email, copii și restaurare din instrucțiuni. Versiunea 0.8.0, fără migrare; singura dependență nouă este programul `rclone` pe server. PR #111 (`c4656b89`).
 
 **CI picat prima dată (`lint-unit`, deci și `check`):** testul «copia programată pleacă și în Drive; cea cerută de mână, nu» făcea două copii în aceeași secundă pe un runner rapid. Nerelansat; cu acordul utilizatorului, copia cerută de mână merge acum în alt folder, cu aceleași aserțiuni.
 
-**De unde reiau:** `verify:full`, push, CI, poarta, CI pe `main`, pachetul reconstruit. Imaginile nu s-au schimbat, deci proba de actualizare de la 0.7.8 rămâne valabilă.
+**Decizii autonome:** parolele de criptare din Drive se derivă din `APP_KEY` (restaurarea cere doar autorizarea și cheia păstrată); pentru Google, instrucțiunile cer un client OAuth propriu, publicat «In production»; testul de arhitectură al extensiilor acceptă cheile `system.driveCopy` și `system.driveAlert`.
 
-**Neprobat:** Google Drive și OAuth reale, Brevo, Cloudflare și Gmail reale, un VPS real.
+**Ce face utilizatorul pe PC-ul lui:** `npm.cmd run db:backup`, apoi `npm.cmd run db:deploy` (mini-faza nu aduce migrări), apoi repornește serverul de dezvoltare și workerul.
+
+**De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas» din `06-todo-master.md`); autorizarea contului Google pentru copii, cu pașii din instrucțiuni.
+
+**Neprobat:** Google Drive și OAuth reale (pașii din Google Cloud Console), Brevo, Cloudflare și Gmail reale, înregistrările DNS, un VPS real.
+
+**Încheiat:** prima `verify:full` a picat la 6 teste E2E de email (rulare fără `E2E_SMTP_PORT`; emailurile de probă au ajuns în Mailpit-ul de dezvoltare, de unde nu s-a șters nimic); a doua, verde; a treia, după reparația testului, verde (unitare 7362, integrare 4965 pe fiecare bază, E2E 921; 0 picate, 0 sărite, 0 intermitente).
 
 ## 2026-12-31 · Sesiunea 97 · Mini-faza `neutru-oferte` (mod A, ramura `faza-neutru-oferte`)
 
