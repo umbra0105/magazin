@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { ChevronRight, DatabaseBackup, ListChecks, RefreshCw } from "lucide-react";
+import { ChevronRight, CloudUpload, DatabaseBackup, ListChecks, RefreshCw } from "lucide-react";
 import {
   isBackupProblem,
+  isDriveProblem,
   type BackupStatus,
+  type DriveStatus,
   type OnboardingView,
   type StockAlerts,
 } from "@ecom/core";
@@ -27,14 +29,23 @@ const BACKUP_TONE = {
   overdue: "danger",
 } as const;
 
+const DRIVE_TONE = {
+  ok: "success",
+  pending: "neutral",
+  failed: "danger",
+  overdue: "danger",
+  space_low: "warning",
+} as const;
+
 /**
  * «Starea magazinului»: sincronizarea Oblio (cu `inventory.read`), copia de siguranță (cu `inventory.write`; când are o
- * problemă, avertismentul întreg stă sus, aici doar starea) și «Primii pași», care duce la lista de sub carduri. Starea e
- * scrisă în cuvinte, nu doar în culoare.
+ * problemă, avertismentul întreg stă sus, aici doar starea), la fel copia din Google Drive dacă e pornită, și «Primii
+ * pași», care duce la lista de sub carduri. Starea e scrisă în cuvinte, nu doar în culoare.
  */
 export function ShopCard({
   alerts,
   backup,
+  drive = null,
   onboarding,
   locale,
   timeZone,
@@ -42,6 +53,7 @@ export function ShopCard({
 }: {
   alerts: Pick<StockAlerts, "lowStock" | "freshness"> | null;
   backup: BackupStatus | null;
+  drive?: DriveStatus | null;
   onboarding: OnboardingView | null;
   locale: string;
   timeZone: string;
@@ -50,16 +62,18 @@ export function ShopCard({
   const sync = alerts ? alertCardsView(alerts).snapshot : null;
   const health = backup && backup.health !== "not_configured" ? backup.health : null;
   const problem = health !== null && isBackupProblem(health);
+  const driveHealth = drive && drive.health !== "not_configured" ? drive.health : null;
+  const driveProblem = driveHealth !== null && isDriveProblem(driveHealth);
   const required = onboarding?.show ? onboarding.steps.filter((step) => step.required) : [];
   const done = required.filter((step) => step.status === "done").length;
   const steps = onboarding?.show ?? false;
-  if (!sync && !health && !steps) return null;
-  const attention = problem || sync?.status === "stale" || sync?.status === "never";
+  if (!sync && !health && !driveHealth && !steps) return null;
+  const attention = problem || driveProblem || sync?.status === "stale" || sync?.status === "never";
   return (
     <HomeSection
       title={m.heading}
       summary={[
-        sync || health ? (attention ? all.summary.attention : all.summary.fine) : "",
+        sync || health || driveHealth ? (attention ? all.summary.attention : all.summary.fine) : "",
         steps ? all.summary.steps(done, required.length) : "",
       ]
         .filter(Boolean)
@@ -107,6 +121,26 @@ export function ShopCard({
             </span>
             <Badge variant={BACKUP_TONE[health]} dot>
               {all.backup.status[health]}
+            </Badge>
+          </li>
+        )}
+        {driveHealth && drive && (
+          <li
+            className={ROW}
+            // fără problemă, rândul e și ținta linkului din notificare (cu problemă, cardul de sus)
+            {...(driveProblem ? {} : { id: "copie-drive", "data-drive": driveHealth })}
+          >
+            <CloudUpload aria-hidden="true" className="size-4 shrink-0 text-ink-secondary" />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span>{m.drive}</span>
+              <span className="text-label text-ink-secondary" data-drive-row>
+                {drive.lastSuccessAt
+                  ? all.drive.lastSuccess(formatDateTime(drive.lastSuccessAt, locale, timeZone))
+                  : all.drive.never}
+              </span>
+            </span>
+            <Badge variant={DRIVE_TONE[driveHealth]} dot>
+              {all.drive.status[driveHealth]}
             </Badge>
           </li>
         )}

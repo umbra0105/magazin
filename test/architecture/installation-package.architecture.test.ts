@@ -117,14 +117,28 @@ echo "ARHIVA=$out/ecom-backup-$STAMP.tar.gz"
     };
   }
 
-  it("păstrează ultimele 7, cu sumele și cheile lor, și nu atinge alte fișiere", () => {
+  it("păstrează ultimele 3, cu sumele și cheile lor, și nu atinge alte fișiere", () => {
     const { result, out, archives, sums, keys } = daily(8, { STAMP: "20010109-031700" });
     expect(result.status, result.stderr).toBe(0);
-    const expected = [3, 4, 5, 6, 7, 8, 9].map((day) => `2001010${day}-031700`);
+    const expected = [7, 8, 9].map((day) => `2001010${day}-031700`);
     expect(archives).toEqual(expected);
     expect(sums).toEqual(expected);
     expect(keys).toEqual(expected);
     expect(existsSync(join(out, "altceva.txt"))).toBe(true);
+  });
+
+  it("o instalare existentă (linia ei din crontab nu are --keep) trece singură la 3 după actualizare", () => {
+    // 7 copii adunate de versiunea veche; linia veche din crontab pornește același script, doar cu aceste opțiuni
+    const { result, archives, sums, keys } = daily(7, { STAMP: "20010108-031700" }, [
+      "--scheduled",
+      "--project",
+      "ecom",
+    ]);
+    expect(result.status, result.stderr).toBe(0);
+    const expected = [6, 7, 8].map((day) => `2001010${day}-031700`);
+    expect(archives).toEqual(expected);
+    expect(sums).toEqual(expected);
+    expect(keys).toEqual(expected);
   });
 
   it("dacă copia nouă eșuează, nu șterge nimic", () => {

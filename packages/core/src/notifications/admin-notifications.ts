@@ -28,6 +28,7 @@ export const NOTIFICATION_KINDS = [
   "shipment_late",
   /** Copia de siguranță zilnică a eșuat sau lipsește de peste 26 de ore (mini-faza `alerta-copie`): fără chei, parole sau căi. */
   "backup_problem",
+  "drive_copy_problem",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

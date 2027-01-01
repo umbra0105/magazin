@@ -134,6 +134,7 @@ export const TEMPLATE_KEYS = [
   "internal.installation_request",
   "internal.stock_sync_stale",
   "internal.backup_problem",
+  "internal.drive_copy_problem",
   "internal.contact_message",
   "internal.withdrawal",
   "withdrawal.acknowledgment",

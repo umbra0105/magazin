@@ -8,6 +8,8 @@ playwright-report
 test-results
 .env
 .env.local
+# autorizarea și setările copiilor din Google Drive (scripts/drive.sh), lângă .env
+.env.drive*
 *.tsbuildinfo
 .DS_Store
 generated

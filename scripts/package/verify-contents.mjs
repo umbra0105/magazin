@@ -7,7 +7,7 @@ export const PACKAGE_FILES = [
   /^instructiuni-[A-Za-z0-9._-]+\.txt$/,
   /^pc\/(descarca-copia|restaureaza-copia)\.(cmd|ps1)$/,
   /^pc\/(comun\.ps1|server\.txt)$/,
-  /^server\/scripts\/(install|backup|backup-daily|schedule-backups|restore|update|prepare-server)\.sh$/,
+  /^server\/scripts\/(install|backup|backup-daily|drive|schedule-backups|restore|update|prepare-server)\.sh$/,
   /^server\/scripts\/lib\/(package-common|semver)\.sh$/,
   /^server\/docker\/(docker-compose\.prod\.yml|Caddyfile|env\.production\.example)$/,
   /^server\/images\/ecom-release-[0-9A-Za-z.+-]+\.tar\.gz(\.sha256)?$/,

@@ -51,7 +51,8 @@ CUM ESTE CONSTRUIT
 - Imaginile sunt prelucrate cu sharp. Fișierele stau pe discul serverului.
 - Pe server rulează cu Docker Compose: aplicația, worker-ul, baza de date, Redis și Caddy, care obține singur
   certificatul https.
-- Copie de siguranță zilnică automată. La actualizare, dacă ceva nu merge, revine singur la versiunea veche.
+- Copie de siguranță zilnică automată pe server și, dacă vrei, criptată în Google Drive. La actualizare, dacă ceva nu
+  merge, revine singur la versiunea veche.
 - Codul e împărțit în module (nucleu, bază de date, emailuri, integrări, lucrări din fundal, interfață).
 - Fiecare versiune trece prin mii de teste automate, inclusiv în browser.
 
@@ -61,7 +62,7 @@ Nu trebuie să știi să programezi ca să îl instalezi: urmează capitolele de
 Citește întâi capitolul 0. Apoi mergi în ordine, de la 1 la 10, fără să sari peste pași. Restul capitolelor
 sunt pentru mai târziu (email, copii de siguranță, actualizări, probleme).
 
-Atenție: ecranele serviciilor din afară (furnizorul serverului, registratorul domeniului, Cloudflare, Brevo)
+Atenție: ecranele serviciilor din afară (furnizorul serverului, registratorul domeniului, Cloudflare, Brevo, Google)
 nu au putut fi verificate. Denumirile butoanelor de acolo pot diferi de cele scrise aici.
 
 CUPRINS
@@ -78,8 +79,8 @@ CUPRINS
   9. Instalarea magazinului
  10. Asistentul din browser (/install)
  11. Cloudflare (opțional, plan gratuit)
- 12. Email (trimitere și primire)
- 13. Copii de siguranță
+ 12. Email pe domeniul tău (primire, trimitere, răspuns)
+ 13. Copii de siguranță (pe server și în Google Drive)
  14. Restaurare
  15. Actualizarea magazinului
  16. Ce fac dacă nu merge
@@ -230,7 +231,8 @@ PE SERVER (linia începe cu root@):
     bash prepare-server.sh
 
 Scriptul instalează Docker (programul în care rulează magazinul), un fișier de swap de 2 GB, un firewall (rămân
-deschise doar SSH, 80 și 443) și utilizatorul «magazin», cu care vei lucra de acum.
+deschise doar SSH, 80 și 443), programul «rclone» (pentru copiile în Google Drive) și utilizatorul «magazin», cu care
+vei lucra de acum.
 
 DACĂ ÎȚI CERE «Cheia publică:» (ai primit serverul cu parolă): nu închide fereastra. Deschide o a doua fereastră
 PowerShell și copiază din nou cheia publică.
@@ -422,15 +424,60 @@ După aproximativ 60 de zile verifică în browser că certificatul https e înc
 Cloudflare nu a putut fi probată dinainte).
 
 
-12. EMAIL
-TRIMITEREA (confirmări de comandă, resetarea parolei), de exemplu cu Brevo (are plan gratuit). Merge oriunde ai
-domeniul; nu cere Cloudflare.
-  1. Creezi cont Brevo, adaugi domeniul la «Senders & Domains» și copiezi în DNS înregistrările cerute (DKIM și,
-     dacă apare, «Brevo code»). La «SMTP & API» creezi o cheie SMTP.
-  2. În administrare (cu contul de proprietar): Setări > Email (SMTP), cu valorile de mai jos.
-  3. Bifează «Trimite emailuri prin acest server» (fără bifă nu pleacă niciun email) și lasă «Conexiune
-     securizată» NEbifată. Apasă «Salvează setările».
-  4. Apasă «Testează conexiunea». Apoi scrii adresa ta la «Adresa de test» și apeși «Trimite un email de test»:
+12. EMAIL PE DOMENIUL TĂU (adrese de forma ceva@DOMENIUL)
+Sunt trei lucruri separate, de făcut pe rând:
+  - PRIMIREA: ce scrie cineva la contact@DOMENIUL ajunge într-o căsuță Gmail (Cloudflare «Email Routing»);
+  - TRIMITEREA MAGAZINULUI: confirmări de comandă, resetarea parolei (Brevo, are plan gratuit);
+  - RĂSPUNSUL TĂU: scrii din Gmail cu adresa de pe domeniu («Trimite e-mail ca»).
+Nu primești o căsuță de email nouă: mesajele stau în Gmail. Ordinea de mai jos contează.
+
+12.1 CONTURILE DE CARE AI NEVOIE
+Faci două conturi Google (pe accounts.google.com, «Creează un cont»):
+  - unul de ADMINISTRARE (în continuare ADRESA_GMAIL): aici primești mesajele de pe domeniu și de aici răspunzi; cu
+     el îți faci și conturile Cloudflare și Brevo. Poți folosi un cont pe care îl ai deja pentru magazin;
+  - unul DOAR PENTRU COPII (în continuare ADRESA_COPII, capitolul 13): nu îl folosi la altceva, pentru că cei
+     15 GB gratuiți se împart între Gmail, Drive și Fotografii.
+La amândouă pornești VERIFICAREA ÎN DOI PAȘI: intri pe myaccount.google.com > «Securitate și conectare» > «Cum te
+conectezi la Google» > «Verificarea în doi pași» > «Activează» și urmezi pașii (ceri un telefon). Codurile de rezervă
+le pui în managerul de parole, la fel și parolele.
+Un cont Google nefolosit 2 ani poate fi șters de Google: intră în fiecare măcar o dată pe an.
+
+12.2 PRIMIREA (Cloudflare Email Routing)
+FUNCȚIONEAZĂ DOAR cu domeniul mutat în Cloudflare (capitolul 11, pașii 1-3; norul portocaliu nu e necesar pentru
+email). ATENȚIE: dacă ai deja email pe domeniu la altă firmă, activarea înlocuiește înregistrările de primire (MX) și
+emailul vechi nu mai primește.
+  1. În Cloudflare, în meniul din stânga: «Compute» > «Email Service» > «Email Routing» (denumirea poate fi și doar
+     «Email» > «Email Routing») > «Onboard Domain» și alegi DOMENIUL.
+  2. Cloudflare adaugă singur înregistrările de primire (MX), plus SPF și DKIM: confirmi. Dacă spune că există MX de
+     la altă firmă, trebuie scoase întâi.
+  3. La «Destination Addresses» adaugi ADRESA_GMAIL. În Gmail primești un mesaj de la Cloudflare: apeși «Verify email
+     address».
+  4. Alegi domeniul > «Routing Rules» > «Create routing rule»: la «Email pattern» scrii contact (de @DOMENIUL), la
+     «Action» alegi «Send to an email», la «Destination» ADRESA_GMAIL, apoi «Save».
+  5. MAI MULTE ADRESE: repeți pasul 4 pentru fiecare (comenzi, facturi etc.); pot merge toate în același Gmail.
+     «Catch-all rule» înseamnă «tot ce e scris la o adresă care nu există»: aduce mult spam și nu e necesar.
+  6. PROBA: dintr-un ALT cont de email (nu din ADRESA_GMAIL, că Gmail ascunde ce îți trimiți singur) scrii la
+     contact@DOMENIUL și verifici în ADRESA_GMAIL, inclusiv în «Spam».
+Limitele planului gratuit: până la 200 de reguli pe domeniu, 200 de adrese de destinație, mesaje de cel mult 25 MB.
+Fără Cloudflare, folosești adresa de email oferită de registratorul domeniului, dacă are.
+
+12.3 TRIMITEREA MAGAZINULUI (Brevo)
+Merge oriunde ai domeniul; nu cere Cloudflare.
+  1. Creezi cont Brevo cu ADRESA_GMAIL.
+  2. DOMENIUL: în Brevo, «Settings» (sau meniul cu numele tău, sus) > «Senders, Domains, IPs» > «Domains» > adaugi
+     DOMENIUL. Brevo îți arată înregistrările de pus în DNS: «Brevo code», DKIM și DMARC. Le copiezi EXACT în DNS
+     (în Cloudflare: domeniul > «DNS» > «Records» > «Add record»; la cele de tip CNAME lași norul gri, «DNS only»).
+     Apoi apeși în Brevo butonul de verificare; poate dura de la câteva minute la câteva ore.
+  3. EXPEDITORUL: la «Senders» adaugi numele magazinului și adresa comenzi@DOMENIUL (fă întâi regula pentru comenzi@
+     la 12.2, ca să primești mesajul de confirmare).
+  4. CHEIA SMTP A MAGAZINULUI: «SMTP & API» > «SMTP» > «Generate a new SMTP key», cu numele «magazin». Se afișează O
+     SINGURĂ DATĂ: o pui în managerul de parole. (E cheia SMTP, nu cheia «API».)
+  5. Dacă Brevo are pornită blocarea adreselor IP necunoscute pentru chei SMTP («Settings» > «Security» > «Authorized
+     IPs»), las-o oprită pentru SMTP: altfel răspunsul din Gmail (12.4) nu va putea pleca.
+  6. În administrarea magazinului (cu contul de proprietar): Setări > Email (SMTP), cu valorile de mai jos.
+  7. Bifează «Trimite emailuri prin acest server» (fără bifă nu pleacă niciun email) și lasă «Conexiune securizată»
+     NEbifată. Apasă «Salvează setările».
+  8. Apasă «Testează conexiunea». Apoi scrii o adresă a ta la «Adresa de test» și apeși «Trimite un email de test»:
      verifică dacă a ajuns (și în spam).
 
 DE SCRIS ÎN ADMINISTRARE (Setări > Email):
@@ -438,32 +485,81 @@ DE SCRIS ÎN ADMINISTRARE (Setări > Email):
     Server SMTP: smtp-relay.brevo.com
     Port: 587
     Utilizator: cel afișat de Brevo
-    Parola: cheia SMTP
+    Parola: cheia SMTP «magazin»
     Numele expeditorului: numele magazinului
-    Adresa expeditorului: o adresă de pe domeniul tău (de exemplu comenzi@DOMENIUL)
+    Adresa expeditorului: comenzi@DOMENIUL
 
-PRIMIREA (contact@DOMENIUL): gratuit cu Cloudflare «Email Routing», care FUNCȚIONEAZĂ DOAR cu domeniul mutat în
-Cloudflare (capitolul 11, pașii 1-3; norul portocaliu nu e necesar pentru email). Activezi serviciul, adaugi adresa
-contact@ și o redirecționezi spre adresa ta obișnuită. Cloudflare adaugă singur înregistrările de primire (MX).
-ATENȚIE: dacă ai deja email pe domeniu la altă firmă, activarea înlocuiește MX-urile și emailul vechi nu mai primește.
-Fără Cloudflare, folosești adresa de email oferită de registratorul domeniului, dacă are.
+12.4 RĂSPUNSUL DIN GMAIL CU ADRESA DE PE DOMENIU
+  1. În Brevo mai faci O CHEIE SMTP, cu numele «gmail». Separată de cea a magazinului: dacă se întâmplă ceva cu contul
+     Gmail, ștergi doar cheia lui și magazinul trimite mai departe.
+  2. În Gmail (pe calculator), intrat cu ADRESA_GMAIL: rotița «Setări» > «Vezi toate setările» > «Conturi și
+     importare» (sau «Conturi») > la «Trimite e-mail ca» apeși «Adaugă altă adresă de e-mail».
+  3. Numele: numele magazinului. Adresa: contact@DOMENIUL. Lași bifat «Tratează ca alias». «Pasul următor».
+  4. Server SMTP: smtp-relay.brevo.com, portul 587, utilizatorul cel afișat de Brevo, parola: cheia SMTP «gmail»,
+     conexiune securizată «TLS». «Adaugă contul».
+  5. Gmail trimite un cod la contact@DOMENIUL, care ajunge tot în ADRESA_GMAIL: apeși linkul din mesaj sau scrii codul.
+  6. Înapoi la «Conturi și importare», alegi «Răspunde de la aceeași adresă la care a fost trimis mesajul».
+  7. Când scrii un mesaj nou, deasupra destinatarului alegi «De la»: contact@DOMENIUL.
+Ajutorul Google descrie pasul 4 (serverul SMTP) pentru conturile de la firmă sau școală; dacă la contul tău Gmail nu
+te întreabă de server, nu continua și cere ajutorul celui care a instalat magazinul.
+Pentru mai multe adrese repeți pașii 2-5 (aceeași cheie «gmail»).
 
-SPF, DKIM, DMARC (ca mesajele să nu ajungă în spam):
-  - SPF: trebuie să existe O SINGURĂ înregistrare TXT care începe cu «v=spf1». Dacă ai deja una de la Email
-    Routing și Brevo cere și ea «include:...», le unești într-o singură linie.
+12.5 SPF, DKIM, DMARC (ca mesajele să nu ajungă în spam)
+Sunt trei înregistrări TXT în DNS care spun celor care primesc că mesajele chiar vin de la tine.
+  - SPF: trebuie să existe O SINGURĂ înregistrare TXT care începe cu «v=spf1». Email Routing pune una; dacă folosești
+     și Brevo, o MODIFICI (nu adaugi a doua), ca să le conțină pe amândouă.
   - Dacă nu folosești Email Routing, linia de SPF e doar: v=spf1 include:spf.brevo.com ~all
-  - DKIM: înregistrările date de Brevo, copiate exact.
-  - DMARC: o înregistrare TXT.
+  - DKIM: înregistrările date de Cloudflare și de Brevo, copiate exact; sunt nume diferite, pot sta amândouă.
+  - DMARC: o singură înregistrare TXT, la început cu «p=none» (doar raportare, nu respinge nimic).
 
 DE ADĂUGAT ÎN DNS (exemplu de SPF unit și de DMARC):
 
     TXT  @        v=spf1 include:_spf.mx.cloudflare.net include:spf.brevo.com ~all
     TXT  _dmarc   v=DMARC1; p=none; rua=mailto:contact@DOMENIUL
 
+12.6 PROBA
+  1. Din administrare trimiți un email de test către o adresă de la ALTĂ firmă decât Gmail, dacă ai.
+  2. Din Gmail scrii cu «De la»: contact@DOMENIUL către altă adresă a ta.
+  3. Din acea adresă răspunzi și verifici că răspunsul ajunge în ADRESA_GMAIL.
+  4. Într-un mesaj primit în Gmail de la magazin: meniul cu trei puncte > «Afișează originalul»: la SPF, DKIM și DMARC
+     trebuie să scrie «PASS».
+
+12.7 DACĂ AJUNGE ÎN SPAM SAU NU AJUNGE
+  - În Brevo, la «Domains», domeniul trebuie să fie autentificat; în DNS trebuie să existe O SINGURĂ linie «v=spf1».
+  - La primele mesaje, marchează-le «Nu este spam» și adaugă adresa în agendă.
+  - Un domeniu nou nu are încă reputație: la început trimite puțin, fără trimiteri în masă.
+  - În Brevo, la jurnalul de trimiteri («Transactional» > «Logs» sau «Statistics») vezi dacă mesajul a fost livrat sau
+     respins și de ce.
+  - Nu primești deloc la contact@: verifici regula, că adresa de destinație e verificată, că înregistrările MX sunt
+     cele de la Cloudflare și probezi din alt cont.
+  - Magazinul spune că nu a putut trimite: verifici cheia «magazin», portul 587 și «Testează conexiunea».
+
+12.8 LIMITELE PLANURILOR GRATUITE
+  - Cloudflare Email Routing doar primește și trimite mai departe: nu e o căsuță de email și nu trimite el mesaje.
+  - Brevo gratuit are o limită de emailuri pe zi (verific-o pe pagina lor); peste ea, mesajele nu pleacă în ziua aceea.
+     Poate adăuga și o siglă Brevo în subsol.
+  - Gmail are limite de trimitere pe zi și cei 15 GB ai contului.
+Dacă magazinul ajunge la limite, se trece la un plan plătit; setările din magazin rămân aceleași.
+
 
 13. COPII DE SIGURANȚĂ
+Ai trei feluri de copii:
+  - PE SERVER: automat, în fiecare zi; se păstrează ultimele 3;
+  - ÎN GOOGLE DRIVE (opțional, îl pornești tu): automat, în fiecare zi, criptat; se păstrează ultimele 30;
+  - PE CALCULATORUL TĂU: de mână, când vrei (nimic automat pe calculator).
+O copie care stă doar pe server nu te ajută dacă serverul se pierde: pornește Google Drive sau copiază pe calculator.
+
+APP_KEY (cheia magazinului). Fără ea, copiile din Drive nu se pot citi, iar datele criptate din bază (plăți, curier,
+facturare, email) nu se mai pot folosi. NU se trimite în Drive. Pune-o ACUM în managerul de parole (și, dacă vrei,
+pe un stick ținut în alt loc). O vezi așa.
+
+PE SERVER (linia începe cu magazin@):
+
+    grep APP_KEY ~/magazin/docker/.env
+
+COPIILE DE PE SERVER
 Pe server se face automat o copie pe zi (ora 03:17 după ceasul serverului, de obicei ora universală, adică dimineața
-devreme în România), în ~/magazin/backups/zilnice. Se păstrează ultimele 7. Imediat după instalare folderul e gol,
+devreme în România), în ~/magazin/backups/zilnice. Se păstrează ultimele 3. Imediat după instalare folderul e gol,
 până la prima copie. Verifici așa.
 
 PE SERVER (linia începe cu magazin@):
@@ -533,9 +629,99 @@ Dacă serverul e oprit sau nu mai răspunde, magazinul nu are cum să te anunțe
 monitorizare din afară (de exemplu UptimeRobot, are plan gratuit): îi dai adresa https://DOMENIUL/api/health și el
 îți trimite email când nu mai primește răspuns.
 
+COPIILE ÎN GOOGLE DRIVE (opțional)
+Fără pașii de aici, magazinul merge ca înainte.
+CE SE TRIMITE, după fiecare copie zilnică de pe server:
+  - baza de date, zilnic; se păstrează ultimele 30, iar cele mai vechi se șterg singure;
+  - fișierele și fotografiile: fiecare o singură dată (doar cele noi). Una ștearsă din magazin dispare din Drive abia
+    când nu mai e cerută de nicio copie dintre cele 30;
+  - ce se șterge se șterge definitiv, nu ajunge în coșul Drive;
+  - totul e criptat, cu o parolă făcută din APP_KEY: fără ea, fișierele din Drive nu se pot citi. APP_KEY nu pleacă.
+Folosești contul ADRESA_COPII (capitolul 12.1), cu spațiul gratuit de 15 GB; nu trebuie cumpărat nimic.
+
+PASUL 1: «ID client» și «Secret client» de la Google (o singură dată), pe console.cloud.google.com, intrat cu
+ADRESA_COPII. Google mai schimbă denumirile; dacă un buton are alt nume, caută după sens.
+  1. Sus, «Select a project» > «New project», numele «copii-magazin», «Create», apoi alegi proiectul.
+  2. Meniu > «APIs & Services» > «Library»: cauți «Google Drive API» și apeși «Enable».
+  3. Meniu > «Google Auth platform» (sau «OAuth consent screen»): dacă scrie că nu e configurat, «Get Started»: numele
+     aplicației «copii-magazin», emailul ADRESA_COPII; la «Audience» alegi «External»; accepți regulile și «Create».
+  4. «Data Access» > «Add or Remove Scopes»: bifezi doar «.../auth/drive.file», «Update», apoi «Save».
+  5. «Audience» > «Publish app»: starea trebuie să fie «In production». FOARTE IMPORTANT: în «Testing», permisiunea
+     expiră după 7 zile. Dacă butonul e gri, completezi întâi la «Branding» adresa magazinului (https://DOMENIUL) și
+     pagina lui de confidențialitate.
+  6. «Clients» > «Create Client» > la «Application type» alegi «Desktop app», «Create». Copiezi «Client ID» și «Client
+     secret» în managerul de parole (îți trebuie și la restaurare pe un server nou).
+
+PASUL 2: dacă serverul a fost pregătit cu o versiune mai veche de 0.8.0, instalezi o dată programul «rclone».
+
+PE CALCULATORUL TĂU:
+
+    ssh root@IP_SERVER
+
+PE SERVER (linia începe cu root@):
+
+    apt update && apt install -y rclone
+
+Apoi scrii exit.
+
+PASUL 3: conectarea. Deschizi o fereastră PowerShell care rămâne deschisă cât durează (un «tunel» prin care pagina
+Google ajunge la server).
+
+PE CALCULATORUL TĂU (fereastra 1, o lași deschisă):
+
+    ssh -L 53682:localhost:53682 magazin@IP_SERVER
+
+PE SERVER (linia începe cu magazin@, în aceeași fereastră):
+
+    cd ~/magazin && bash scripts/drive.sh conecteaza
+
+Lipești «ID client», apoi «Secret client» (secretul nu se vede). Apare o adresă care începe cu http://127. și conține
+«auth?state=»: o copiezi în browserul de pe calculator. Intri cu ADRESA_COPII. Dacă apare «Google nu a verificat
+această aplicație», alegi «Avansat» > «Accesează copii-magazin» (aplicația este a ta). Permiți accesul. Browserul scrie
+că a reușit, iar în fereastră apare «Gata».
+
+PASUL 4: trimiți prima copie acum și verifici.
+
+PE SERVER (linia începe cu magazin@):
+
+    cd ~/magazin && bash scripts/drive.sh trimite
+
+PE SERVER (linia începe cu magazin@):
+
+    cd ~/magazin && bash scripts/drive.sh stare
+
+Trebuie să vezi «Copii în Drive: 1». Prima trimitere poate dura mult dacă ai multe fotografii. De acum pleacă singure.
+Poți alege alt nume de folder, la conectare, cu --folder (implicit «copii-magazin»). Nu modifica, nu muta și nu șterge
+nimic în folderul din Drive (numele sunt criptate, arată ciudat, e normal).
+
+AVERTISMENTUL «COPIA ÎN GOOGLE DRIVE»
+Pe «Panou» (rândul «Copia în Google Drive») și pe email:
+  - «Eșuată»: ultima trimitere nu a reușit;
+  - «Întârziată»: nu a ajuns nicio copie de peste 36 de ore;
+  - «Spațiu aproape plin»: au rămas sub 10% din spațiul contului. Fotografiile NU se șterg ca să se facă loc: șterge
+    altceva din contul ADRESA_COPII sau folosește alt cont.
+Ce faci: vezi jurnalul și încearcă din nou de mână.
+
+PE SERVER (linia începe cu magazin@):
+
+    tail -n 30 ~/magazin/backups/zilnice/jurnal.log
+
+PE SERVER (linia începe cu magazin@):
+
+    cd ~/magazin && bash scripts/drive.sh trimite
+
+Dacă mesajul spune că Google nu mai dă voie (permisiune expirată sau retrasă), refaci autorizarea: întâi
+deconectezi, apoi conectezi din nou (pasul 3). Copiile deja trimise rămân.
+
+PE SERVER (linia începe cu magazin@):
+
+    cd ~/magazin && bash scripts/drive.sh deconecteaza
+
+OPRIREA: aceeași comandă «deconecteaza». Copiile rămân în Drive; dacă nu le mai vrei, ștergi folderul de pe
+drive.google.com și retragi permisiunea din contul Google.
+
 COPIA PE CALCULATORUL TĂU
-O copie care stă doar pe server nu te ajută dacă serverul se pierde. Măcar o dată pe săptămână, PE CALCULATORUL TĂU:
-în folderul {{NUME}} > pc > dublu-clic pe «descarca-copia.cmd».
+Când vrei o copie la tine, PE CALCULATORUL TĂU: în folderul {{NUME}} > pc > dublu-clic pe «descarca-copia.cmd».
 Prima dată întreabă adresa serverului. Parola cheii, dacă ai pus una, ți se cere de mai multe ori. La final trebuie
 să vezi «GATA», cu două locuri:
   - copia:  Documente\copii-{{SUFIX}}
@@ -546,12 +732,13 @@ computerul», alegi «Mai multe informații» > «Executare oricum» (scripturil
 Scripturile nu conțin parole; folosesc cheia ta SSH.
 
 ELIBERAREA SPAȚIULUI
-Copiile automate se rotesc singure. Se adună însă copiile făcute înainte de actualizări (în ~/magazin/backups) și
-pachetele vechi (în ~/magazin/images). Vezi ce e acolo.
+Copiile automate se rotesc singure. Se adună însă copiile făcute înainte de actualizări (în ~/magazin/backups),
+copiile aduse din Drive la restaurare (în ~/magazin/backups/din-drive) și pachetele vechi (în ~/magazin/images).
+Vezi ce e acolo.
 
 PE SERVER (linia începe cu magazin@):
 
-    ls -lh ~/magazin/backups ~/magazin/images
+    ls -lh ~/magazin/backups ~/magazin/backups/din-drive ~/magazin/images
 
 Ștergi câte UN fișier, după nume, și păstrezi întotdeauna cea mai nouă copie (înlocuiești DATA și VERSIUNE_VECHE).
 NU șterge foldere întregi și nu șterge «chei».
@@ -567,8 +754,10 @@ PE SERVER (linia începe cu magazin@):
 
 14. RESTAURARE
 ATENȚIE: restaurarea ÎNLOCUIEȘTE tot ce e acum în magazin cu ce era la data copiei.
-PE CALCULATORUL TĂU: în folderul {{NUME}} > pc > dublu-clic pe «restaureaza-copia.cmd». Alegi copia după număr și
-scrii RESTAUREAZA. Scriptul face întâi o copie a stării de acum, apoi restaurează. La final trebuie să vezi «GATA».
+
+DE PE CALCULATORUL TĂU (o copie adusă cu «descarca-copia»):
+în folderul {{NUME}} > pc > dublu-clic pe «restaureaza-copia.cmd». Alegi copia după număr și scrii RESTAUREAZA.
+Scriptul face întâi o copie a stării de acum, apoi restaurează. La final trebuie să vezi «GATA».
 DACĂ RESTAURAREA SE OPREȘTE CU EROARE: nu șterge nimic. Rulezi din nou «restaureaza-copia.cmd» și alegi ACEEAȘI
 copie ca prima dată, NU pe cea mai nouă (aceea poate fi copia stării stricate, făcută chiar înainte de restaurare).
 Dacă refuză cu «nu am putut copia starea de acum», nu încerca altceva: cere ajutor (capitolul 16).
@@ -576,6 +765,32 @@ Dacă refuză cu «nu am putut copia starea de acum», nu încerca altceva: cere
 Pe un server NOU (cel vechi s-a pierdut): folosești folderul {{NUME}} cu ultima versiune instalată și faci
 capitolele 4-9 (la capitolul 7 MODIFICI înregistrările DNS cu adresa nouă, nu adaugi altele). Sari peste capitolul
 10, pui adresa nouă în fișierul pc\server.txt, apoi restaurezi. Cheia din copie înlocuiește cheia noii instalări.
+
+DIN GOOGLE DRIVE
+Ai nevoie de: APP_KEY (din managerul de parole), «ID client» și «Secret client» (aceleași ca prima dată) și parola
+contului ADRESA_COPII. Pe un server NOU faci întâi capitolele 4-9 ca mai sus (fără capitolul 10). Pe un server care
+încă merge, fă întâi o copie a stării de acum.
+
+PE SERVER (doar pe un server care merge; linia începe cu magazin@):
+
+    cd ~/magazin && bash scripts/backup.sh
+
+Apoi deschizi tunelul (dacă serverul nu e încă autorizat) și restaurezi.
+
+PE CALCULATORUL TĂU:
+
+    ssh -L 53682:localhost:53682 magazin@IP_SERVER
+
+PE SERVER (linia începe cu magazin@):
+
+    cd ~/magazin && bash scripts/drive.sh restaureaza
+
+Ce te întreabă, pe rând: «ID client» și «Secret client» (apoi adresa de deschis în browser, ca la capitolul 13);
+APP_KEY (o lipești, nu se vede); data copiei (Enter pentru cea mai nouă); «da» ca să înlocuiască baza și fișierele;
+«da» dacă vrei ca de acum ACEST server să trimită copiile în Drive. Dacă folderul din Drive are alt nume, adaugi
+--folder. La final: intri în administrare cu conturile de dinainte și verifici produsele, imaginile și comenzile.
+După «da», dacă serverul vechi mai pornește vreodată, el nu mai scrie în Drive (e refuzat, ca să nu se amestece copiile).
+Dacă restaurarea se oprește, rulezi din nou aceeași comandă și alegi aceeași dată.
 
 
 15. ACTUALIZAREA MAGAZINULUI
@@ -751,8 +966,8 @@ PE SERVER (linia începe cu magazin@):
 
     cp ~/FOLDER_VECHI/docker/.env ~/magazin/docker/.env
 
-2. Magazinul a funcționat și are date: NU șterge nimic decât dacă ai DEJA pe calculator o copie de siguranță
-   (descarca-copia, capitolul 13) și cheia ei; în starea asta nu se mai poate face o copie nouă. Cu amândouă,
+2. Magazinul a funcționat și are date: NU șterge nimic decât dacă ai DEJA o copie de siguranță în afara serverului
+   (pe calculator, cu descarca-copia, sau în Google Drive; capitolul 13) și cheia ei; în starea asta nu se mai poate face o copie nouă. Cu amândouă,
    ștergi baza ca la punctul 3, instalezi din nou (capitolul 9) și restaurezi (capitolul 14). Fără ele, cere
    ajutor înainte de orice.
 

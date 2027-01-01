@@ -186,6 +186,7 @@ export const ro = {
       shop: {
         heading: "Starea magazinului",
         backup: "Copie de siguranță",
+        drive: "Copia în Google Drive",
         steps: "Primii pași",
         stepsProgress: (done: number, total: number) => `${done} din ${total} pași obligatorii`,
       },
@@ -217,6 +218,27 @@ export const ro = {
         never: "Încă nu există o copie programată reușită.",
         action:
           "Deschide în instrucțiuni capitolul despre copii sau cere ajutorul celui care a instalat magazinul. Avertismentul dispare singur după următoarea copie reușită.",
+      },
+      /** Copia din Google Drive (opțională): cardul apare doar când e o problemă; cine îl vede, ca la copia de pe server. */
+      drive: {
+        heading: "Copia în Google Drive",
+        status: {
+          ok: "La zi",
+          pending: "Pornită",
+          failed: "Eșuată",
+          overdue: "Întârziată",
+          space_low: "Spațiu aproape plin",
+        },
+        explanation: {
+          failed: "Ultima trimitere în Google Drive a eșuat.",
+          overdue: "Nicio copie nu a mai ajuns în Google Drive de peste 36 de ore.",
+          space_low:
+            "Contul Google e aproape plin (sub 10% liber). Fotografiile nu se șterg ca să se facă loc: eliberează spațiu în contul Google.",
+        },
+        lastSuccess: (when: string) => `Ultima copie ajunsă în Google Drive: ${when}.`,
+        never: "Încă nu a ajuns nicio copie în Google Drive.",
+        action:
+          "Copiile de pe server se fac separat. Deschide în instrucțiuni capitolul despre copii sau cere ajutorul celui care a instalat magazinul.",
       },
       /** Cardurile de stoc (doar cu `inventory.read`), cu legături spre vederea «Stoc mic» a paginii Stoc. */
       stock: {

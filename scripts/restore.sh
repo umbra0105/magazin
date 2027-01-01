@@ -142,6 +142,10 @@ if [ "$KEEP_ENV" -ne 1 ]; then
     record_backup --event restored --scheduled no || info "$WARNING"
     info "Pe acest server copia zilnică nu e programată: rulează ./scripts/schedule-backups.sh."
   fi
+  # la fel pentru Google Drive: autorizarea e a serverului, nu a copiei
+  DRIVE=no
+  if drive_active; then DRIVE=yes; fi
+  record_drive --event restored --configured "$DRIVE" || info "Atenție: nu am putut anunța magazinul despre copiile din Google Drive."
 fi
 
 info ""

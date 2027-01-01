@@ -918,6 +918,30 @@ export const settingGroups = {
       .object({ startedAt: z.string().max(40), lastEmailAt: z.string().max(40) })
       .nullable()
       .default(null),
+    /**
+     * Copia în Google Drive (mini-faza `copii-si-email`), cum o anunță `drive.sh` prin `system-record.mjs drive`; `null` =
+     * niciodată configurată. Spațiul contului în octeți; -1 = necunoscut.
+     */
+    driveCopy: z
+      .object({
+        configured: z.boolean(),
+        since: z.string().max(40),
+        lastSuccessAt: z.string().max(40).default(""),
+        lastFailureAt: z.string().max(40).default(""),
+        totalBytes: z.number().int().min(-1).default(-1),
+        freeBytes: z.number().int().min(-1).default(-1),
+      })
+      .nullable()
+      .default(null),
+    /** Avertismentul activ despre copia din Drive; `null` = nicio problemă deschisă. */
+    driveAlert: z
+      .object({
+        startedAt: z.string().max(40),
+        lastEmailAt: z.string().max(40),
+        problem: z.enum(["failed", "overdue", "space_low"]),
+      })
+      .nullable()
+      .default(null),
     /** Rezultatul memorat al verificării de integritate a fișierelor core (doar avertisment). */
     integrity: z
       .object({

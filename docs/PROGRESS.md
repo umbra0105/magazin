@@ -1,5 +1,17 @@
 # Jurnal de progres
 
+## 2027-01-01 · Sesiunea 98 · Mini-faza `copii-si-email` (mod A, ramura `faza-copii-si-email`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-copii-si-email.md` (pe server ultimele 3 copii; Google Drive criptat cu 30 de copii ale bazei și fișierele o singură dată; `APP_KEY` nu pleacă în Drive; restaurare pe server nou; capitolul de email; CI picat înseamnă 🛑, fără relansare).
+
+**Făcut:** tot codul, testele, instrucțiunile și versiunea 0.8.0, fără migrare; singura dependență nouă este programul `rclone` pe server. PR #111 (draft).
+
+**CI picat prima dată (`lint-unit`, deci și `check`):** testul «copia programată pleacă și în Drive; cea cerută de mână, nu» făcea două copii în aceeași secundă pe un runner rapid. Nerelansat; cu acordul utilizatorului, copia cerută de mână merge acum în alt folder, cu aceleași aserțiuni.
+
+**De unde reiau:** `verify:full`, push, CI, poarta, CI pe `main`, pachetul reconstruit. Imaginile nu s-au schimbat, deci proba de actualizare de la 0.7.8 rămâne valabilă.
+
+**Neprobat:** Google Drive și OAuth reale, Brevo, Cloudflare și Gmail reale, un VPS real.
+
 ## 2026-12-31 · Sesiunea 97 · Mini-faza `neutru-oferte` (mod A, ramura `faza-neutru-oferte`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-neutru-oferte.md` (cursa din plata ofertelor se repară tratând refuzul coșului ca ofertă «stale»; toate exemplele legate de un domeniu devin neutre; «Planul unui bazin» rămâne doar la alegere).
@@ -13,6 +25,8 @@
 **De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas», punctele 2 și 3 din `06-todo-master.md`).
 
 **Neprobat:** cont Oblio real, SMTP real, VPS; cursa din ofertă pe aplicația pornită, cu două plăți reale (dovedită doar prin teste forțate pe Postgres).
+
+**Încheiat:** prima `verify:full` a picat la un test E2E (nume vechi din meniul galeriei); a doua, verde (unitare 7303, integrare 4957 pe fiecare bază, E2E 921; 0 picate, 0 sărite, 0 intermitente). PR #110 îmbinat prin poartă la `b7f82985`; CI verde pe ramură (16 din 16) și pe `main` (8 din 8), din prima. Pachetul `local-data/pachet/website-LUMBRA-2027` reconstruit din `main` (0.7.8; sumele 16/16).
 
 ## 2026-12-31 · Sesiunea 96 · Mini-faza `exemplu-neutru` (mod A, ramura `faza-exemplu-neutru`)
 

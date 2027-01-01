@@ -30,7 +30,8 @@ instalarea pe un VPS real și pe Coolify real, build-ul pe un VPS mic, copia de 
    { "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "5" } }
    ```
    în `/etc/docker/daemon.json`, apoi `systemctl restart docker`.
-5. `openssl` și `curl` instalate (`git` nu e necesar: pe server nu ajunge codul sursă).
+5. `openssl` și `curl` instalate (`git` nu e necesar: pe server nu ajunge codul sursă). Pentru copiile în Google Drive
+   (opționale), și `rclone` (`prepare-server.sh` îl instalează).
 
 ## 2. Domeniul
 
@@ -92,7 +93,7 @@ Scriptul:
 - **generează local** `APP_KEY`, parolele Postgres și Redis (nu se afișează, nu pleacă nicăieri) și `INSTALL_CODE` și le scrie în `docker/.env`, cu permisiuni `600`, printr-un fișier temporar redenumit;
 - încarcă imaginile din `images/` (într-o clonă a depozitului, fără arhivă, le construiește una câte una), pornește stiva, rulează migrările, creează utilizatorul de bază de date al aplicației (fără drept de modificare a jurnalului de audit) și seed-ul de bază;
 - **se poate rula din nou** după o oprire la mijloc: parolele și `APP_KEY` din `.env` rămân (se actualizează doar adresele); lipsurile se completează numai cât timp nu există volumul bazei de date; dacă baza există și `.env` lipsește sau e stricat, se oprește și trimite la capitolul «Instalarea nu se poate relua» din instrucțiuni. `docker/.env.instalat` marchează o instalare terminată: la o nouă rulare nu se schimbă versiunea, `auth.trustedProxyHops` sau programarea copiei;
-- programează copia zilnică (`scripts/schedule-backups.sh`, ultimele 7 în `backups/zilnice`; se sare cu `--no-schedule`);
+- programează copia zilnică (`scripts/schedule-backups.sh`, ultimele 3 în `backups/zilnice`; se sare cu `--no-schedule`);
 - setează `auth.trustedProxyHops = 1` (în ambele profiluri: adresa clientului se citește din antetul pus de proxy);
 - la sfârșit, după «Gata», **afișează o singură dată codul de instalare** (`INSTALL_CODE`): îl introduci în pasul 1 al asistentului. Îl găsești și în `docker/.env`. Contul Owner NU se mai cere în terminal: îl creezi în asistent (cu `--with-owner` îl poți crea în terminal, dar atunci asistentul nu se mai deschide).
 
@@ -143,8 +144,8 @@ Comanda scoate 2FA de pe cont, închide sesiunile lui și lasă un rând în jur
 
 ## 7. Ce NU face acest pachet
 
-Instalarea cronometrată pe un VPS real (încă neprobată), un registru privat de imagini, copia automată în afara serverului
-(se face de pe PC, cu `pc/descarca-copia.cmd`) și monitorizarea de uptime.
+Instalarea cronometrată pe un VPS real (încă neprobată), un registru privat de imagini și monitorizarea de uptime. Copia în afara
+serverului e opțională (Google Drive, `scripts/drive.sh conecteaza`) sau de mână, de pe PC (`pc/descarca-copia.cmd`).
 
 ## Cloudflare
 

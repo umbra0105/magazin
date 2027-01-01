@@ -16,7 +16,7 @@ Folosire: scripts/schedule-backups.sh [opțiuni]
   --compose-file CALE      un fișier Compose în plus (probe locale); se poate repeta
   --help                   acest mesaj
 
-Copiile apar în backups/zilnice (ultimele 7); jurnalul: backups/zilnice/jurnal.log.
+Copiile apar în backups/zilnice (ultimele 3); jurnalul: backups/zilnice/jurnal.log.
 TEXT
 }
 
@@ -69,5 +69,5 @@ mkdir -p "$ROOT/backups/zilnice"
   [ -z "$REST" ] || printf '%s\n' "$REST"
   printf '%s %s * * * %s >>%s 2>&1 %s\n' "$MINUTE" "$HOUR" "$COMMAND" "'$ROOT/backups/zilnice/jurnal.log'" "$MARK"
 } | crontab -
-info "Copia zilnică e programată la $TIME (ceasul serverului). Se păstrează ultimele 7, în $ROOT/backups/zilnice."
+info "Copia zilnică e programată la $TIME (ceasul serverului). Se păstrează ultimele 3, în $ROOT/backups/zilnice."
 record_backup --event scheduled --time "$TIME" || info "Atenție: nu am putut anunța magazinul: pornește stiva și rulează din nou comanda, ca avertismentul despre copii să funcționeze."

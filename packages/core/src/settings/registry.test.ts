@@ -22,6 +22,8 @@ describe("cheile de sistem", () => {
       "availableUpdate",
       "backup",
       "backupAlert",
+      "driveAlert",
+      "driveCopy",
       "integrity",
       "updateHistory",
     ];
@@ -34,6 +36,8 @@ describe("cheile de sistem", () => {
     expect(settingGroups.system.integrity.parse(undefined)).toBeNull();
     expect(settingGroups.system.backup.parse(undefined)).toBeNull();
     expect(settingGroups.system.backupAlert.parse(undefined)).toBeNull();
+    expect(settingGroups.system.driveCopy.parse(undefined)).toBeNull();
+    expect(settingGroups.system.driveAlert.parse(undefined)).toBeNull();
   });
 
   it("checklistul «Primii pași» are exact cele două chei, cu valori implicite «nimic făcut»", () => {
