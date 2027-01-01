@@ -15,7 +15,7 @@ source "$ROOT/scripts/lib/semver.sh"
 
 usage() {
   cat <<'TEXT'
-Folosire: scripts/drive.sh COMANDĂ [opțiuni]
+Folosire: bash scripts/drive.sh COMANDĂ [opțiuni]
 
   conecteaza               autorizează contul Google (o dată) și pornește trimiterea
   trimite                  trimite acum o copie (fără --arhiva face întâi una nouă)
@@ -159,7 +159,7 @@ connected() {
 }
 
 require_connected() {
-  connected || fail "Contul Google nu e autorizat pe acest server. Rulează întâi: ./scripts/drive.sh conecteaza"
+  connected || fail "Contul Google nu e autorizat pe acest server. Rulează întâi: bash scripts/drive.sh conecteaza"
 }
 
 confirm() {
@@ -235,7 +235,7 @@ open_vault() {
   raw="$(drive_list "gdrive:$FOLDER")"
   seen="$(drive_list copii:)"
   [ -z "$raw" ] || [ -n "$seen" ] \
-    || fail "Folderul «$FOLDER» din Drive e criptat cu altă cheie APP_KEY decât cea folosită acum; nu ating nimic în el. Pe un server nou folosește ./scripts/drive.sh restaureaza (îți cere cheia magazinului copiat); pentru un magazin separat alege alt folder cu --folder."
+    || fail "Folderul «$FOLDER» din Drive e criptat cu altă cheie APP_KEY decât cea folosită acum; nu ating nimic în el. Pe un server nou folosește bash scripts/drive.sh restaureaza (îți cere cheia magazinului copiat); pentru un magazin separat alege alt folder cu --folder."
 }
 
 # numele copiilor complete din Drive (cu listă), în ordinea timpului, în LISTS
@@ -298,15 +298,15 @@ do_connect() {
   if [ -n "$current" ] && [ "$current" != "$(setting_get server_id)" ]; then
     setting_set activ nu
     info "Autorizarea e gata. În folderul «$FOLDER» sunt copiile trimise de alt server, așa că de aici nu trimit nimic."
-    info "  - Ca să aduci acele copii pe acest server:       ./scripts/drive.sh restaureaza"
-    info "  - Ca acest server să trimită de acum în folder:  ./scripts/drive.sh preia"
+    info "  - Ca să aduci acele copii pe acest server:       bash scripts/drive.sh restaureaza"
+    info "  - Ca acest server să trimită de acum în folder:  bash scripts/drive.sh preia"
     return 0
   fi
   [ -n "$current" ] || claim
   setting_set activ da
   announce_configured
   info "Gata: copiile în Google Drive sunt pornite (folderul «$FOLDER»). Pleacă singure după copia zilnică."
-  info "Trimite prima copie acum cu:  ./scripts/drive.sh trimite"
+  info "Trimite prima copie acum cu:  bash scripts/drive.sh trimite"
 }
 
 do_take_over() {
@@ -390,7 +390,7 @@ rotate() {
 
 do_send() {
   start_work
-  [ "$(setting_get activ)" = "da" ] || fail "Copiile în Google Drive nu sunt pornite pe acest server. Pornește-le cu: ./scripts/drive.sh conecteaza"
+  [ "$(setting_get activ)" = "da" ] || fail "Copiile în Google Drive nu sunt pornite pe acest server. Pornește-le cu: bash scripts/drive.sh conecteaza"
   REPORT_FAILURE=1
   require_rclone
   require_app_key
@@ -427,7 +427,7 @@ do_send() {
   local current
   current="$(owner)"
   [ -z "$current" ] || [ "$current" = "$(setting_get server_id)" ] \
-    || fail "În folderul «$FOLDER» trimite acum alt server; de aici nu scriu și nu șterg nimic. Dacă acesta e serverul magazinului: ./scripts/drive.sh preia"
+    || fail "În folderul «$FOLDER» trimite acum alt server; de aici nu scriu și nu șterg nimic. Dacă acesta e serverul magazinului: bash scripts/drive.sh preia"
   [ -n "$current" ] || claim
 
   local present blob path
@@ -578,7 +578,7 @@ do_restore() {
     announce_configured
     info "Gata: de acum acest server trimite copiile în Drive."
   else
-    info "Serverul acesta nu trimite încă nimic în Drive. Când magazinul de aici e cel bun: ./scripts/drive.sh preia"
+    info "Serverul acesta nu trimite încă nimic în Drive. Când magazinul de aici e cel bun: bash scripts/drive.sh preia"
   fi
 }
 
