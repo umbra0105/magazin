@@ -3,6 +3,19 @@
 Fiecare versiune are o secțiune `## [versiune] - data`. Ecranul «Setări» → «Actualizări» o citește de aici.
 Un salt de versiune majoră (prima cifră) poate cere pași în plus: îi găsești la secțiunea versiunii.
 
+## [0.8.0] - 2027-01-01
+
+### Copii de siguranță
+
+- **Pe server se păstrează acum ultimele 3 copii zilnice (în loc de 7).** Și la o instalare existentă: la prima copie de după actualizare, cele mai vechi de trei se șterg. Dacă vrei să le păstrezi, copiază-le înainte pe calculator.
+- **Nou, opțional: copii criptate în Google Drive** (`scripts/drive.sh`): baza de date zilnic (ultimele 30), fotografiile o singură dată fiecare, restaurare pe un server nou. Pașii sunt în instrucțiuni, capitolele 13 și 14. Pe un server pregătit cu o versiune mai veche instalezi o dată `rclone` (capitolul 13).
+- Avertisment pe «Panou» și pe email când trimiterea în Drive eșuează, întârzie peste 36 de ore sau contul e aproape plin.
+
+### Instrucțiuni
+
+- Capitolul de email spune tot drumul pentru adrese pe domeniul tău: primire (Cloudflare), trimiterea magazinului (Brevo), răspunsul din Gmail, SPF/DKIM/DMARC, probă și limite.
+- Actualizarea nu schimbă structura bazei de date.
+
 ## [0.7.8] - 2026-12-31
 
 ### Oferte de plată

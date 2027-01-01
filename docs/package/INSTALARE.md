@@ -30,7 +30,8 @@ instalarea pe un VPS real și pe Coolify real, build-ul pe un VPS mic, copia de 
    { "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "5" } }
    ```
    în `/etc/docker/daemon.json`, apoi `systemctl restart docker`.
-5. `openssl` și `curl` instalate (`git` nu e necesar: pe server nu ajunge codul sursă).
+5. `openssl` și `curl` instalate (`git` nu e necesar: pe server nu ajunge codul sursă). Pentru copiile în Google Drive
+   (opționale), și `rclone` (`prepare-server.sh` îl instalează).
 
 ## 2. Domeniul
 
@@ -143,8 +144,8 @@ Comanda scoate 2FA de pe cont, închide sesiunile lui și lasă un rând în jur
 
 ## 7. Ce NU face acest pachet
 
-Instalarea cronometrată pe un VPS real (încă neprobată), un registru privat de imagini, copia automată în afara serverului
-(se face de pe PC, cu `pc/descarca-copia.cmd`) și monitorizarea de uptime.
+Instalarea cronometrată pe un VPS real (încă neprobată), un registru privat de imagini și monitorizarea de uptime. Copia în afara
+serverului e opțională (Google Drive, `scripts/drive.sh conecteaza`) sau de mână, de pe PC (`pc/descarca-copia.cmd`).
 
 ## Cloudflare
 

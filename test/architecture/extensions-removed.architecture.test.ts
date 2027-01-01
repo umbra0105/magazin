@@ -138,12 +138,14 @@ describe("sub /admin/sistem sunt doar «Actualizări» și «Cozi de lucru» (Fa
 });
 
 describe("registrul de setări fără chei de extensii", () => {
-  it("system.* are doar cheile actualizărilor și ale copiei zilnice", () => {
+  it("system.* are doar cheile actualizărilor și ale copiilor de siguranță", () => {
     expect(Object.keys(settingGroups.system).sort()).toEqual([
       "appVersion",
       "availableUpdate",
       "backup",
       "backupAlert",
+      "driveAlert",
+      "driveCopy",
       "integrity",
       "updateHistory",
     ]);
