@@ -64,6 +64,7 @@ const MODE_A = [
   "exemplu-neutru",
   "neutru-oferte",
   "copii-si-email",
+  "proba-vps",
 ];
 const MODE_B = [
   "8",
@@ -1945,6 +1946,38 @@ describe("docs/20 §3: rândul mini-fazei copii-si-email", () => {
     "`.github/`",
     "o schimbare în plăți, comenzi sau stoc",
     "un test existent slăbit",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza proba-vps (proba automată pe server, modul A)", () => {
+  it("modul A; ramura faza-proba-vps și etichetele ei", () => {
+    expect(modeOf("proba-vps")).toBe("A");
+    expect(branchOf("proba-vps")).toBe("faza-proba-vps");
+    expect(tagsOf("proba-vps")).toEqual({
+      pre: "pre-faza-proba-vps",
+      done: "faza-proba-vps-completa",
+    });
+    expect(isValidPhaseId("proba-vps")).toBe(true);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei proba-vps", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`proba-vps` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑",
+    "dependență nouă sau versiune schimbată",
+    "o migrare",
+    "`.github/`",
+    "schimbare în codul aplicației",
+    "un test existent slăbit",
+    "un job de CI picat nu se relansează",
   ])("lista de opriri numește: %s", (phrase) => {
     expect(entry).toContain(phrase);
   });
