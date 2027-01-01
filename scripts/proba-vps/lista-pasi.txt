@@ -92,19 +92,18 @@
 @t12 T FAZA 10 — PLĂȚI ONLINE
 1-7 N demo
 8 M roluri
-9,12 M plati-card
-10 A webhook
+9-10,12 M plati-card
 11 M checkout
 
 @t13 T FAZA 11 — ADMIN COMENZI ȘI EMAILURI
 1,3-8 M comenzi-admin
-2 A comanda-admin
+2 A comanda-admin~emailuri-comenzi
 9 M excel
 10 N neconstruit
 
 @t14 T FAZA 12 — LIVRARE ȘI AWB
 1-2 M checkout
-3 A expediere
+3 A expediere~emailuri-comenzi
 4-5 M comenzi-admin
 6,8 N demo
 7 M curier
@@ -363,7 +362,7 @@
 2 M aspect
 3 A cauta-ecran
 4 M roluri
-5 A meniu-admin+ecrane-admin
+5 A meniu-admin+ecrane-admin~vizual
 
 @v14 V Mini-faza `tema-piatra-apa` — Tema «Piatră și apă»
 1-7 M aspect
@@ -383,7 +382,8 @@
 
 @v17 V Mini-faza `cerinte-legale` — retragerea din contract, ANPC și garanția legală
 1 A subsol-legal
-2-4 A retragere
+2 A retragere~emailuri-comenzi
+3-4 A retragere
 5 A garantie
 6 A comanda
 7 M emailuri-comenzi
@@ -430,7 +430,8 @@
 5 A cupon
 
 @v25 V Faza 22, reparațiile (mini-faza `reparatii`) / Vitrina: «lei», adresa și viteza
-1-2 A comanda
+1 A comanda~emailuri-comenzi
+2 A comanda
 3 M cont-client
 4 M vizual
 
@@ -473,7 +474,7 @@
 1-4,6-10 M securitate
 5,11 M roluri
 12-13 N dezvoltare
-14 A ecrane-admin
+14 A ecrane-admin~vizual
 
 @v36 V Mini-faza `actualizare-next` — `next` 15.5.28 → 15.5.31
 1,8 N dezvoltare
@@ -498,7 +499,7 @@
 4 M excel
 6 A rapoarte
 11 M facturare
-12 A ecrane-admin
+12 A ecrane-admin~vizual
 
 @v39 V Faza 19 — Actualizări
 1 A drepturi
@@ -532,7 +533,7 @@
 13 N github
 
 @v45 V Faza 18a — Securitate: antete, ecranul «Securitate», permisiune separată
-1 A pagini-publice+cos
+1 A pagini-publice+cos~vizual
 2 N demo
 3,5 M securitate
 4 A drepturi
@@ -558,7 +559,7 @@
 14 M roluri
 
 @v49 V Faza 17c — Newsletter cu dublu opt-in și coș abandonat
-1 A newsletter
+1 A newsletter~emailuri-newsletter
 2-5,7,9,12 M emailuri-newsletter
 6 M roluri
 8 M excel
@@ -573,7 +574,7 @@
 
 @v51 V Faza 17a — Cupoane de reducere
 1 A cupon
-2 A comanda
+2 A comanda+cupon~emailuri-comenzi
 3-8,12 M cupoane
 9 M facturare
 10 M roluri

@@ -64,6 +64,7 @@
     "gate:merge": "node --import tsx scripts/autonom/gate-cli.ts",
     "verify:full": "node --import tsx scripts/autonom/verify-full.ts",
     "autonom:stop-check": "node --import tsx scripts/autonom/stop-check.ts",
+    "proba:vps": "node --import tsx scripts/proba-vps/cli.ts",
     "db:backup": "node --import tsx scripts/autonom/db-backup.ts",
     "facturare:verifica-rotunjirea": "node --import tsx scripts/facturare/verifica-rotunjirea.ts",
     "facturare:citeste-oblio": "node --import tsx scripts/facturare/citeste-oblio.ts"

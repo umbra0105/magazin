@@ -1,7 +1,8 @@
 /**
  * `lista-pasi.txt`: fiecare pas din cele două liste primește exact o clasă. Rânduri:
  *   `@alias T|V <titlul secțiunii, exact>`   declară secțiunea
- *   `<poziții> A <probă>[+<probă>]`          automat (poziții: `3`, `2-5`, `1,4`, `*` = toată secțiunea)
+ *   `<poziții> A <probă>[+<probă>][~card]`   automat (poziții: `3`, `2-5`, `1,4`, `*` = toată secțiunea); cu `~card`,
+ *                                            ce proba nu poate vedea (un email primit, aspectul) rămâne la proprietar
  *   `<poziții> M <card>`                     manual (al proprietarului)
  *   `<poziții> N <motiv>`                    nu se aplică pe server
  *   `<poziții> D <alias>[:<poziții>]`        dublura unui pas din altă secțiune (implicit aceleași poziții)
@@ -9,7 +10,9 @@
 import type { ListSource, ListStep } from "./lists";
 
 export type StepClass =
-  { kind: "A"; probes: string[] } | { kind: "M"; card: string } | { kind: "N"; reason: string };
+  | { kind: "A"; probes: string[]; rest: string | null }
+  | { kind: "M"; card: string }
+  | { kind: "N"; reason: string };
 
 export interface ClassifiedStep extends ListStep {
   /** `null` = pas nou, încă neclasificat: apare în raport ca sărit. */
@@ -103,8 +106,10 @@ function resolve(
 ): { cls: StepClass; duplicateOf: string | null } | null {
   const rule = ruleAt(list, alias, position);
   if (!rule) return null;
-  if (rule.kind === "A")
-    return { cls: { kind: "A", probes: rule.value.split("+") }, duplicateOf: null };
+  if (rule.kind === "A") {
+    const [probes = "", rest] = rule.value.split("~");
+    return { cls: { kind: "A", probes: probes.split("+"), rest: rest ?? null }, duplicateOf: null };
+  }
   if (rule.kind === "M") return { cls: { kind: "M", card: rule.value }, duplicateOf: null };
   if (rule.kind === "N") return { cls: { kind: "N", reason: rule.value }, duplicateOf: null };
   if (depth > 2) throw new Error(`Dubluri în lanț la «${alias}» (rândul ${rule.line})`);

@@ -1153,8 +1153,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 
 - [x] Înregistrarea mini-fazei (modul A)
 - [x] Lista tuturor pașilor: automat / manual / nu se aplică pe server
-- [~] Rulatorul, cu siguranțele probate de teste
-- [ ] Proba cap-coadă pe o instalare de probă din pachet, pe PC
+- [x] Rulatorul, cu siguranțele probate de teste
+- [~] Proba cap-coadă pe o instalare de probă din pachet, pe PC
 - [ ] `verify:full`, PR, CI, poartă
 
 ## PASUL 5 — VPS și instalare (după Faza 21)

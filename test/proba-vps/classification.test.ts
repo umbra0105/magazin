@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import { classify, parseClassification } from "../../scripts/proba-vps/classification";
 import { parseDocsList, parseLocalList, type ListStep } from "../../scripts/proba-vps/lists";
 import { CARDS, REASONS } from "../../scripts/proba-vps/manual";
+import { probes } from "../../scripts/proba-vps/probes/index";
 
 const list = parseClassification(readFileSync("scripts/proba-vps/lista-pasi.txt", "utf8"));
 const docs = parseDocsList(readFileSync("docs/VERIFICARI.md", "utf8"));
@@ -32,6 +33,8 @@ function covered(source: "T" | "V", steps: ListStep[]) {
   expect(unclassified.map((step) => `${step.section} #${step.position}`)).toEqual([]);
   for (const step of result) {
     if (step.cls?.kind === "M") expect(CARDS[step.cls.card], step.cls.card).toBeDefined();
+    if (step.cls?.kind === "A" && step.cls.rest !== null)
+      expect(CARDS[step.cls.rest], step.cls.rest).toBeDefined();
     if (step.cls?.kind === "N") expect(REASONS[step.cls.reason], step.cls.reason).toBeDefined();
   }
 }
@@ -49,6 +52,23 @@ describe("clasificarea pașilor de verificare", () => {
     expect(list.sections.some((s) => s.source === "V" && s.title.includes("`proba-vps`"))).toBe(
       true,
     );
+  });
+
+  test("fiecare probă numită în listă există în rulator, iar curățarea rulează ultima", () => {
+    const implemented = new Set(probes.map((probe) => probe.id));
+    const named = [...list.rules.values()]
+      .flat()
+      .filter((rule) => rule.kind === "A")
+      .flatMap((rule) => (rule.value.split("~")[0] ?? "").split("+"));
+    expect([...new Set(named)].filter((id) => !implemented.has(id))).toEqual([]);
+    expect(probes.at(-1)?.id).toBe("curatare");
+    // o probă depinde doar de probe care rulează înaintea ei
+    for (const [index, probe] of probes.entries())
+      for (const need of probe.needs ?? [])
+        expect(
+          probes.findIndex((other) => other.id === need),
+          `${probe.id} → ${need}`,
+        ).toBeLessThan(index);
   });
 
   test("o secțiune nouă, neclasificată, nu dispare: rămâne fără clasă", () => {
@@ -79,7 +99,7 @@ describe("clasificarea pașilor de verificare", () => {
       [{ source: "T", section: "B", position: 1, label: "1", text: "p" }],
       parsed,
     );
-    expect(step?.cls).toEqual({ kind: "A", probes: ["sonda"] });
+    expect(step?.cls).toEqual({ kind: "A", probes: ["sonda"], rest: null });
     expect(step?.duplicateOf).toBe("V|A|1");
   });
 });
