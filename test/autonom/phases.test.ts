@@ -63,6 +63,7 @@ const MODE_A = [
   "finisaje-e",
   "exemplu-neutru",
   "neutru-oferte",
+  "copii-si-email",
 ];
 const MODE_B = [
   "8",
@@ -1911,6 +1912,38 @@ describe("docs/20 §3: rândul mini-fazei neutru-oferte", () => {
     "`.github/`",
     "o schimbare de logică în afara plății ofertei",
     "un element legal ascuns sau dispărut",
+    "un test existent slăbit",
+  ])("lista de opriri numește: %s", (phrase) => {
+    expect(entry).toContain(phrase);
+  });
+});
+
+describe("mini-faza copii-si-email (copii de siguranță și capitolul de email, modul A)", () => {
+  it("modul A; ramura faza-copii-si-email și etichetele ei", () => {
+    expect(modeOf("copii-si-email")).toBe("A");
+    expect(branchOf("copii-si-email")).toBe("faza-copii-si-email");
+    expect(tagsOf("copii-si-email")).toEqual({
+      pre: "pre-faza-copii-si-email",
+      done: "faza-copii-si-email-completa",
+    });
+    expect(isValidPhaseId("copii-si-email")).toBe(true);
+  });
+});
+
+describe("docs/20 §3: rândul mini-fazei copii-si-email", () => {
+  const row = readFileSync(new URL("../../docs/20-mod-autonom.md", import.meta.url), "utf8")
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("| **A — autonom**"));
+  const entry = row?.split("`copii-si-email` (")[1] ?? "";
+
+  it.each([
+    "fără linie în `docs/AUTONOM-APROBARI.md`",
+    "🛑",
+    "o migrare care nu e doar aditivă",
+    "altă dependență nouă decât `rclone`",
+    "versiuni de dependențe schimbate",
+    "`.github/`",
+    "o schimbare în plăți, comenzi sau stoc",
     "un test existent slăbit",
   ])("lista de opriri numește: %s", (phrase) => {
     expect(entry).toContain(phrase);

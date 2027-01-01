@@ -55,6 +55,7 @@ export const PHASE_MODES: Readonly<Record<string, Mode>> = {
   "finisaje-e": "A",
   "exemplu-neutru": "A",
   "neutru-oferte": "A",
+  "copii-si-email": "A",
   "8": "B",
   "9": "B",
   "10": "B",
