@@ -1,5 +1,17 @@
 # Jurnal de progres
 
+## 2027-01-01 · Sesiunea 98 · Mini-faza `copii-si-email` (mod A, ramura `faza-copii-si-email`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-copii-si-email.md` (pe server ultimele 3 copii; Google Drive criptat cu 30 de copii ale bazei și fișierele o singură dată; `APP_KEY` nu pleacă în Drive; restaurare pe server nou; capitolul de email; CI picat înseamnă 🛑, fără relansare).
+
+**Făcut:** tot codul, testele, instrucțiunile și versiunea 0.8.0, fără migrare; singura dependență nouă este programul `rclone` pe server. PR #111 (draft).
+
+**🛑 CI picat (`lint-unit`, deci și `check`):** testul «copia programată pleacă și în Drive; cea cerută de mână, nu» (`test/update/drive.test.ts`) face două copii în aceeași secundă pe un runner rapid. Reparația propusă: prima copie (cea de mână) în alt folder (`--out`), cu aceleași aserțiuni; apoi `verify:full` (a mai rămas o reluare), push, CI, poarta.
+
+**De unde reiau:** după acordul utilizatorului, reparația de mai sus. Imaginile nu se schimbă, deci proba de actualizare de la 0.7.8 rămâne valabilă. Apoi poarta, CI pe `main`, pachetul reconstruit.
+
+**Neprobat:** Google Drive și OAuth reale, Brevo, Cloudflare și Gmail reale, un VPS real.
+
 ## 2026-12-31 · Sesiunea 97 · Mini-faza `neutru-oferte` (mod A, ramura `faza-neutru-oferte`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-neutru-oferte.md` (cursa din plata ofertelor se repară tratând refuzul coșului ca ofertă «stale»; toate exemplele legate de un domeniu devin neutre; «Planul unui bazin» rămâne doar la alegere).
