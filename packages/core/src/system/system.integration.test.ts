@@ -246,6 +246,8 @@ describe("starea de sistem", () => {
         integrity: null,
         backup: null,
         backupAlert: null,
+        driveCopy: null,
+        driveAlert: null,
       });
     }));
 
@@ -265,6 +267,8 @@ describe("starea de sistem", () => {
         integrity: null,
         backup: null,
         backupAlert: null,
+        driveCopy: null,
+        driveAlert: null,
       });
     }));
 

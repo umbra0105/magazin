@@ -891,6 +891,30 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
         : [],
   },
   {
+    key: "internal.drive_copy_problem",
+    label: "Alertă internă: copia din Google Drive are o problemă",
+    description:
+      "Doar dacă ai pornit copiile în Google Drive. Trimis când trimiterea eșuează, lipsește de peste 36 de ore sau contul e aproape plin, apoi cel mult o dată pe zi cât ține, către cine are permisiunea de stoc (reverificat la trimitere).",
+    audience: "internal",
+    wired: true,
+    phaseNote: null,
+    variables: [
+      COMMON.magazin,
+      v("problema", "Ce s-a întâmplat", "Ultima trimitere în Google Drive a eșuat."),
+      v("ultima", "Ultima copie ajunsă în Google Drive", "ieri, 03:30"),
+      v("linkAdmin", "Linkul panoului din admin", "https://magazin.exemplu/admin"),
+    ],
+    defaultSubject: "Copia din Google Drive are o problemă – {{magazin}}",
+    heading: "Copia din Google Drive are o problemă",
+    preview: "Verifică copia magazinului din Google Drive.",
+    defaultIntro:
+      "{{problema}} Ultima copie ajunsă în Google Drive: {{ultima}}. Copiile de pe server se fac separat. Vezi în instrucțiuni capitolul despre copii sau cere ajutorul celui care a instalat magazinul.",
+    build: (context) =>
+      context.vars["linkAdmin"]
+        ? [{ type: "button", label: "Vezi starea copiei", link: context.vars["linkAdmin"] }]
+        : [],
+  },
+  {
     key: "internal.contact_message",
     label: "Alertă internă: mesaj nou din formularul de contact",
     description:

@@ -121,6 +121,13 @@ const DESTINATIONS: readonly Destination[] = [
     page: "../page.tsx",
     pagePermission: "admin.access",
   },
+  {
+    // copia din Google Drive (copii-si-email): tot în Panou, pentru aceiași oameni
+    writer: "system/drive-alert.ts",
+    permission: "inventory.write",
+    page: "../page.tsx",
+    pagePermission: "admin.access",
+  },
 ];
 
 function sourceFiles(dir: string): string[] {
@@ -168,6 +175,7 @@ describe("notificările din clopoțel: destinația", () => {
       [
         "backup_problem",
         "digital_ip_anomaly",
+        "drive_copy_problem",
         "email_failed",
         "invoice_failed",
         "offer_stale",

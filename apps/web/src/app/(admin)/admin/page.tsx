@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
-import { can, dashboardIndicators, isBackupProblem, readBackupStatus } from "@ecom/core";
+import {
+  can,
+  dashboardIndicators,
+  isBackupProblem,
+  readBackupStatus,
+  readDriveStatus,
+} from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { cn } from "@ecom/ui";
 import { BackupCard } from "@/components/admin/dashboard/backup-card";
+import { DriveCard } from "@/components/admin/dashboard/drive-card";
 import { OnboardingCard } from "@/components/admin/dashboard/onboarding-card";
 import { SalesCard } from "@/components/admin/dashboard/sales-card";
 import { ShopCard } from "@/components/admin/dashboard/shop-card";
@@ -43,9 +50,10 @@ export default async function AdminHomePage() {
     settings.getGroup("shipping"),
   ]);
   const now = new Date();
-  const [backup, onboarding, alerts, indicators] = await Promise.all([
+  const [backup, drive, onboarding, alerts, indicators] = await Promise.all([
     // cine primește avertismentul (inventory.write) îl și vede
     can(subject, "inventory.write") ? readBackupStatus(getDb(), now) : null,
+    can(subject, "inventory.write") ? readDriveStatus(getDb(), now) : null,
     loadOnboarding(subject),
     loadStockAlerts(subject),
     getFeatureFlags()
@@ -84,6 +92,7 @@ export default async function AdminHomePage() {
       {problem && backup && (
         <BackupCard status={backup} locale={regional.locale} timeZone={regional.timezone} />
       )}
+      {drive && <DriveCard status={drive} locale={regional.locale} timeZone={regional.timezone} />}
       <div className="grid items-start gap-4 lg:grid-cols-3" data-dashboard-indicators>
         <SalesCard
           indicators={indicators}
@@ -105,6 +114,7 @@ export default async function AdminHomePage() {
           <ShopCard
             alerts={alerts}
             backup={backup}
+            drive={drive}
             onboarding={onboarding}
             locale={regional.locale}
             timeZone={regional.timezone}

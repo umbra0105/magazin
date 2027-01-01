@@ -11,6 +11,7 @@ import {
   scheduledReportRecipient,
   STOCK_SYNC_ALERT_TEMPLATE,
   BACKUP_ALERT_TEMPLATE,
+  DRIVE_ALERT_TEMPLATE,
   isBackupAlertRecipient,
   formatCompanyAddress,
   getOrderSummary,
@@ -722,6 +723,38 @@ export async function buildOrderEmailContext(
                 ? formatDateTime(takenAt, store.locale, store.timeZone)
                 : "niciodată",
             linkAdmin: `${base}/admin/produse/stoc`,
+          },
+          merchant,
+          legal,
+          order: null,
+        },
+      };
+    }
+    // copia din Google Drive (mini-faza copii-si-email): aceiași destinatari, reverificați la trimitere
+    if (dispatch.template === DRIVE_ALERT_TEMPLATE) {
+      if (!(await isBackupAlertRecipient(env.db, dispatch.recipient))) {
+        return { kind: "skip", reason: "destinatarul nu mai are drept la alerta de copie" };
+      }
+      const last =
+        typeof data["lastSuccessAt"] === "string" ? new Date(data["lastSuccessAt"]) : null;
+      return {
+        kind: "ready",
+        definition,
+        to: dispatch.recipient,
+        context: {
+          vars: {
+            magazin: store.storeName,
+            problema:
+              data["problem"] === "space_low"
+                ? "Contul Google Drive e aproape plin (sub 10% spațiu liber). Fotografiile nu se șterg ca să se facă loc: eliberează spațiu în contul Google."
+                : data["problem"] === "overdue"
+                  ? "Nicio copie nu a mai ajuns în Google Drive de peste 36 de ore."
+                  : "Ultima trimitere în Google Drive a eșuat.",
+            ultima:
+              last && !Number.isNaN(last.getTime())
+                ? formatDateTime(last, store.locale, store.timeZone)
+                : "niciodată",
+            linkAdmin: `${base}/admin`,
           },
           merchant,
           legal,

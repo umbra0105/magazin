@@ -6,11 +6,15 @@
  *   backup --event E [...]                             starea copiei zilnice programate (mini-faza alerta-copie):
  *          scheduled --time HH:MM | unscheduled | success | failed | after-update --started ISO
  *          restored --scheduled yes|no [--time HH:MM]
+ *   drive --event E [...]                              starea copiei din Google Drive (mini-faza copii-si-email):
+ *          configured | removed | failed | success [--total N --free N] | restored --configured yes|no
+ *          (sfârșitul unei actualizări îl aduce «backup --event after-update»)
  * Fără apeluri către exterior; scrie doar în chei `system.*`, cu audit.
  */
 import { parseArgs } from "node:util";
 import { APP_VERSION } from "@ecom/config";
 import { recordBackupEvent, type BackupEvent } from "../src/system/backup-status";
+import { recordDriveEvent, type DriveEvent } from "../src/system/drive-status";
 import { alignAppVersion } from "../src/system/version";
 import {
   recordAvailableUpdate,
@@ -35,6 +39,9 @@ const { values } = parseArgs({
     time: { type: "string" },
     started: { type: "string" },
     scheduled: { type: "string" },
+    configured: { type: "string" },
+    total: { type: "string" },
+    free: { type: "string" },
   },
 });
 const db = getDb();
@@ -79,6 +86,37 @@ function backupEvent(): BackupEvent {
   }
 }
 
+/** Un număr de octeți (cifre); altfel comanda se refuză. */
+function bytes(name: string, value: string): number {
+  if (!/^\d{1,15}$/.test(value)) throw new Error(`${name} cere un număr de octeți`);
+  return Number(value);
+}
+
+function driveEvent(): DriveEvent {
+  const { event, configured, total, free } = values;
+  switch (event) {
+    case "configured":
+      return { type: "configured" };
+    case "removed":
+      return { type: "removed" };
+    case "failed":
+      return { type: "failed" };
+    case "success":
+      return {
+        type: "success",
+        ...(total ? { totalBytes: bytes("--total", total) } : {}),
+        ...(free ? { freeBytes: bytes("--free", free) } : {}),
+      };
+    case "restored":
+      if (configured !== "yes" && configured !== "no") {
+        throw new Error("restored cere --configured yes|no");
+      }
+      return { type: "restored", configured: configured === "yes" };
+    default:
+      throw new Error("drive cere --event configured|removed|success|failed|restored");
+  }
+}
+
 try {
   if (command === "align") {
     const result = await db.$transaction((tx) => alignAppVersion(tx, { codeVersion: APP_VERSION }));
@@ -109,10 +147,18 @@ try {
     );
   } else if (command === "backup") {
     const event = backupEvent();
-    await db.$transaction((tx) => recordBackupEvent(tx, event));
+    await db.$transaction(async (tx) => {
+      await recordBackupEvent(tx, event);
+      // actualizarea oprește magazinul și pentru copia din Drive: aceeași regulă, același moment
+      if (event.type === "after_update") await recordDriveEvent(tx, event);
+    });
     console.log(`copie de siguranță: ${values.event}`);
+  } else if (command === "drive") {
+    const event = driveEvent();
+    await db.$transaction((tx) => recordDriveEvent(tx, event));
+    console.log(`copie în Google Drive: ${values.event}`);
   } else {
-    throw new Error("comandă necunoscută; folosește: align | update | available | backup");
+    throw new Error("comandă necunoscută; folosește: align | update | available | backup | drive");
   }
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));

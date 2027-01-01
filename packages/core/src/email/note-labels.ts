@@ -25,6 +25,7 @@ export const EMAIL_NOTE_LABELS: Readonly<Record<string, string>> = {
   "internal.installation_request": "Notificare internă: cerere de instalare",
   "internal.stock_sync_stale": "Alertă internă: sincronizarea Oblio e neactualizată",
   "internal.backup_problem": "Alertă internă: copia de siguranță zilnică nu reușește",
+  "internal.drive_copy_problem": "Alertă internă: copia din Google Drive are o problemă",
   "internal.contact_message": "Alertă internă: mesaj nou din formularul de contact",
   "internal.withdrawal": "Alertă internă: declarație de retragere",
   "withdrawal.acknowledgment": "Confirmarea primirii declarației de retragere",

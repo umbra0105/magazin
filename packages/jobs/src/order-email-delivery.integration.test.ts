@@ -583,6 +583,57 @@ describe("alerta «sincronizarea Oblio e neactualizată»: reverificarea la trim
   });
 });
 
+describe("alerta «copia din Google Drive»: textul și reverificarea la trimitere", () => {
+  let seq = 0;
+
+  async function queueAlert(h: Harness, role: string, data: Record<string, unknown>) {
+    const id = `u-drive-${++seq}-${Date.now()}`;
+    const email = `${id}@exemplu.test`;
+    await h.tx.user.create({ data: { id, name: "Drive", email, emailVerified: true } });
+    const found = await h.tx.role.findUniqueOrThrow({ where: { key: role } });
+    await h.tx.userRole.create({ data: { userId: id, roleId: found.id } });
+    await enqueueDispatches(h.tx, [
+      {
+        template: "internal.drive_copy_problem",
+        eventKey: `drive:test:${seq}`,
+        recipient: email,
+        audience: "internal",
+        data: data as never,
+      },
+    ]);
+    return h.tx.emailDispatch.findFirstOrThrow({
+      where: { template: "internal.drive_copy_problem", recipient: email },
+    });
+  }
+
+  it.each([
+    ["failed", "Ultima trimitere în Google Drive a eșuat."],
+    ["overdue", "de peste 36 de ore"],
+    ["space_low", "Fotografiile nu se șterg ca să se facă loc"],
+  ])("problema «%s»: spune ce s-a întâmplat, fără chei sau căi", async (problem, text) => {
+    await harness(async (h) => {
+      const row = await queueAlert(h, "manager", { problem, lastSuccessAt: null });
+      const { sent, run } = setup(h);
+      await run(row.id);
+      const { message } = sent[0] as Sent;
+      expect(message.subject).toContain("Copia din Google Drive are o problemă");
+      expect(message.text).toContain(text);
+      expect(message.text).toContain("niciodată");
+      expect(message.text).toContain("https://magazin.test/admin");
+      expect(`${message.text} ${message.html}`).not.toMatch(/app-key|APP_KEY|backups\/|rclone/);
+    });
+  });
+
+  it("fără dreptul de stoc: nu se trimite", async () => {
+    await harness(async (h) => {
+      const row = await queueAlert(h, "support", { problem: "failed", lastSuccessAt: null });
+      const { sent, run } = setup(h);
+      await run(row.id);
+      expect(sent).toHaveLength(0);
+    });
+  });
+});
+
 describe("alerta «copia de siguranță zilnică nu reușește»: textul și reverificarea la trimitere", () => {
   let seq = 0;
 
