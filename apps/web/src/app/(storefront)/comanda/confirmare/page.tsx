@@ -29,7 +29,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * Confirmarea comenzii (Faza 9): accesul vine DOAR dintr-un cookie semnat, pus la plasare (nu există ID în adresă). Fără el, omul
- * e trimis la urmărire (număr + email). Emailul de confirmare vine în Faza 11, deci pagina spune ce urmează și unde se găsește comanda.
+ * e trimis la urmărire (număr + email). Pagina nu promite și nu neagă emailul de confirmare (poate fi neconfigurat): spune ce
+ * urmează și unde se găsește comanda.
  */
 export default async function OrderConfirmationPage() {
   const orderId = await readOrderAccess();

@@ -791,7 +791,7 @@ export const storeTexts = {
       nextTransferDigital: (deadline: string) =>
         `Plătește prin transfer bancar până la ${deadline}; după termen comanda se anulează automat. Accesul la produsele digitale se activează după ce confirmăm plata.`,
       nextEmail:
-        "Emailul de confirmare nu se trimite încă; păstrează această pagină sau numărul comenzii.",
+        "Dacă emailul de confirmare nu ajunge, comanda rămâne înregistrată: o găsești la «Urmărește comanda».",
       deliveryDigital: "Acces digital în cont (fără livrare)",
       digitalAccess: {
         title: "Produse digitale",
