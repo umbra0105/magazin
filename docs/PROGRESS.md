@@ -1,16 +1,44 @@
 # Jurnal de progres
 
+## 2027-01-02 · Sesiunea 99 · Mini-faza `proba-vps` (mod A, ramura `faza-proba-vps`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-proba-vps-pregatire.md` (proba automată cap-coadă pentru un server instalat; rulator separat; siguranțe probate; raport în `local-data/proba-vps/`; defectele magazinului se raportează, nu se repară).
+
+**Făcut:** lista tuturor pașilor, fiecare automat, manual sau neaplicabil pe server (`scripts/proba-vps/lista-pasi.txt`); rulatorul `npm.cmd run proba:vps` cu poarta de siguranță și raportul HTML. Probat pe o instalare din pachetul 0.8.0, pe PC: 42 de probe trecute, 3 constatări, 2 sărite; repetat pe aceeași instalare, cu același rezultat; oprirea probată cu un destinatar intern străin și cu chei de plată inventate. Fără schimbări în codul magazinului, fără dependențe noi, fără migrare. Stiva de probă ștearsă.
+
+**Constatări despre magazin (de reparat într-o mini-fază, nu aici):**
+
+- pagina de confirmare a comenzii spune «Emailul de confirmare nu se trimite încă», deși emailul se trimite (S3, text);
+- fără tarife de livrare configurate, la finalizare apare «Curier DEMO — Standard (DEMO)», cu preț de demonstrație, și comanda se poate plasa (de decis înainte de lansare);
+- în căutarea din antet, tasta Escape șterge textul, iar Enter caută nimic (S3);
+- motivul scris la anularea unei comenzi nu se vede în pagina comenzii (S3);
+- pasul vechi din `VERIFICARI.md` (Faza 16b) cere șablonul «Produse»; în ecran se numește «Catalog».
+
+**Decizii autonome:** siguranțele se verifică din ecranele pe care le vede un cont «Admin» (jurnalul de audit, comenzile fără factură, expedierea în masă, destinatarii interni); ce nu se poate citi oprește proba. `db:backup` nu s-a rulat (citește baza `ecom`).
+
+**Ce face utilizatorul:** copia de siguranță pe server, contul de probă (rol «Admin»), `local-data/proba-vps/config.env`, apoi `npm.cmd run proba:vps -- --server https://domeniul-tău --instalare-de-proba`; la final restaurează copia.
+
+**De unde reiau:** instalarea pe server și proba pe el.
+
+**Neprobat:** un VPS real, Let's Encrypt, SMTP real; redirecționarea «www» și abonarea la newsletter (sărite pe instalarea locală).
+
 ## 2027-01-01 · Sesiunea 98 · Mini-faza `copii-si-email` (mod A, ramura `faza-copii-si-email`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-copii-si-email.md` (pe server ultimele 3 copii; Google Drive criptat cu 30 de copii ale bazei și fișierele o singură dată; `APP_KEY` nu pleacă în Drive; restaurare pe server nou; capitolul de email; CI picat înseamnă 🛑, fără relansare).
 
-**Făcut:** tot codul, testele, instrucțiunile și versiunea 0.8.0, fără migrare; singura dependență nouă este programul `rclone` pe server. PR #111 (draft).
+**Făcut:** pe server se păstrează ultimele 3 copii zilnice; `scripts/drive.sh` trimite copiile criptate în Google Drive (30 ale bazei, fișierele o singură dată) și le restaurează pe un server nou; avertisment pe Panou și pe email; capitolele de email, copii și restaurare din instrucțiuni. Versiunea 0.8.0, fără migrare; singura dependență nouă este programul `rclone` pe server. PR #111 (`c4656b89`).
 
 **CI picat prima dată (`lint-unit`, deci și `check`):** testul «copia programată pleacă și în Drive; cea cerută de mână, nu» făcea două copii în aceeași secundă pe un runner rapid. Nerelansat; cu acordul utilizatorului, copia cerută de mână merge acum în alt folder, cu aceleași aserțiuni.
 
-**De unde reiau:** `verify:full`, push, CI, poarta, CI pe `main`, pachetul reconstruit. Imaginile nu s-au schimbat, deci proba de actualizare de la 0.7.8 rămâne valabilă.
+**Decizii autonome:** parolele de criptare din Drive se derivă din `APP_KEY` (restaurarea cere doar autorizarea și cheia păstrată); pentru Google, instrucțiunile cer un client OAuth propriu, publicat «In production»; testul de arhitectură al extensiilor acceptă cheile `system.driveCopy` și `system.driveAlert`.
 
-**Neprobat:** Google Drive și OAuth reale, Brevo, Cloudflare și Gmail reale, un VPS real.
+**Ce face utilizatorul pe PC-ul lui:** `npm.cmd run db:backup`, apoi `npm.cmd run db:deploy` (mini-faza nu aduce migrări), apoi repornește serverul de dezvoltare și workerul.
+
+**De unde reiau:** pregătirile utilizatorului și instalarea pe server («Planul rămas» din `06-todo-master.md`); autorizarea contului Google pentru copii, cu pașii din instrucțiuni.
+
+**Neprobat:** Google Drive și OAuth reale (pașii din Google Cloud Console), Brevo, Cloudflare și Gmail reale, înregistrările DNS, un VPS real.
+
+**Încheiat:** prima `verify:full` a picat la 6 teste E2E de email (rulare fără `E2E_SMTP_PORT`; emailurile de probă au ajuns în Mailpit-ul de dezvoltare, de unde nu s-a șters nimic); a doua, verde; a treia, după reparația testului, verde (unitare 7362, integrare 4965 pe fiecare bază, E2E 921; 0 picate, 0 sărite, 0 intermitente).
 
 ## 2026-12-31 · Sesiunea 97 · Mini-faza `neutru-oferte` (mod A, ramura `faza-neutru-oferte`)
 

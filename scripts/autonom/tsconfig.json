@@ -1,8 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["node"],
     "typeRoots": ["../../packages/core/node_modules/@types"]
   },
-  "include": ["*.ts"]
+  "include": ["*.ts", "../proba-vps/**/*.ts"]
 }

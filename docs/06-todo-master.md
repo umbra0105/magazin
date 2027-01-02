@@ -1149,6 +1149,14 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 5. [ ] LIVE, ținta 1 februarie 2027: ramburs, OP, Netopia (EuPlătesc oprit).
 6. [ ] După LIVE: faza «Teme editabile» (celelalte 8 teme, una câte una; vezi «FAZA TEME DE ASPECT»); easybox; căutarea globală din admin; decizia despre calculatorul de preț; vânzarea către alți clienți (licențe, manuale, audit, font local, notificări de licență); întreținere.
 
+## Mini-faza `proba-vps` — proba automată pe serverul instalat (decizia utilizatorului, 2027-01-02)
+
+- [x] Înregistrarea mini-fazei (modul A)
+- [x] Lista tuturor pașilor: automat / manual / nu se aplică pe server
+- [x] Rulatorul, cu siguranțele probate de teste
+- [x] Proba cap-coadă pe o instalare de probă din pachet, pe PC
+- [~] `verify:full`, PR, CI, poartă
+
 ## PASUL 5 — VPS și instalare (după Faza 21)
 
 - [ ] Utilizatorul cumpără VPS-ul; instalare cu pachetul
