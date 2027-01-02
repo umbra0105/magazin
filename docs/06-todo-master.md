@@ -1167,7 +1167,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Pasul de verificare cu șablonul «Catalog»
 - [x] CI: limita jobului `e2e-isolated` de la 25 la 40 de minute
 - [x] Testele intermitente `loyalty.spec.ts:148` și `newsletter.spec.ts:253`
-- [ ] `proba:vps`, instrucțiunile de instalare, `VERIFICARI.md`, `lista-pasi.txt`
+- [x] `proba:vps`, instrucțiunile de instalare, `VERIFICARI.md`, `lista-pasi.txt`
 - [ ] `verify:full`, PR, CI, poartă, pachet reconstruit
 
 ## PASUL 5 — VPS și instalare (după Faza 21)

@@ -126,6 +126,7 @@ După finalizare poți șterge linia `INSTALL_CODE` din `docker/.env`.
 - `https://<domeniu>/admin`: intri cu Owner-ul creat (autentificarea pornită de la `/autentificare` singură duce în contul de client).
 - `docker compose -f docker/docker-compose.prod.yml ps`: `app`, `worker`, `postgres`, `redis` și `caddy` trebuie să fie «healthy»; `migrate` arată «Exited (0)» (rulează o dată la fiecare pornire).
 - «Setări» → «Securitate» arată `Proxy-uri de încredere = 1`, fără avertisment.
+- **Tarifele de livrare, înainte de primele comenzi:** «Setări» → «Zone de livrare», pentru toate județele. O instalare reală nu arată niciodată oferte de demonstrație: fără curier activ și fără tarif pentru județul clientului, finalizarea spune «Livrarea nu e disponibilă momentan, contactează-ne» și comanda cu livrare este refuzată (ridicarea personală, dacă e pornită, și comenzile doar digitale merg). «Acasă» avertizează cât timp lipsesc tarife.
 - Fișierele încărcate (imagini, documente) stau pe volumul `storage_data`, nu într-un bucket; trec și prin `backup.sh`.
 
 ### Autentificarea în doi pași: dacă ai pierdut telefonul

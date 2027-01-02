@@ -8,6 +8,19 @@ La finalul fiecărei faze, pașii din raportul 🏁 se trec aici, înainte de `v
 - **Stare:** `de verificat în luna de probă` | `verificat` | `problemă: <referință în FINISAJE>`.
 - Pașii se fac în ordine: unii folosesc ce au creat cei dinainte.
 
+## Mini-faza `reparatii-proba` — Defectele găsite de proba cap-coadă
+
+Pașii 1–3 se fac pe un magazin fără curier legat (la tine, serverul de dezvoltare pornit fără `ECOM_DEMO_SHIPPING`), cu un produs fizic activ.
+
+| # | Pas | Importanță | Stare |
+| - | --- | --- | --- |
+| 1 | Fără tarife în «Setări» → «Zone de livrare»: pune produsul în coș, mergi la finalizare și completează adresa. Rezultat: «Livrarea nu e disponibilă momentan, contactează-ne.», cu legătura «Mergi la pagina de contact»; nicio livrare «DEMO»; comanda cu livrare nu se poate trimite (ridicarea de la sediu, dacă e pornită, rămâne). | Esențial | de verificat în luna de probă |
+| 2 | «Acasă» în administrare. Rezultat: cardul «Tarife de livrare» spune «Lipsesc», cu legătură spre «Zone de livrare». | Esențial | de verificat în luna de probă |
+| 3 | Adaugă tarifele pentru toate județele și reia pasul 1. Rezultat: apare livrarea cu prețul tău, iar cardul din «Acasă» dispare. | Esențial | de verificat în luna de probă |
+| 4 | Trimite o comandă cu ramburs. Rezultat: pagina de confirmare nu spune că emailul nu se trimite. | Dacă ai timp | de verificat în luna de probă |
+| 5 | În căutarea din antet scrie un cuvânt, apasă Escape, apoi Enter. Rezultat: textul rămâne în câmp și se deschid rezultatele pentru el. | Dacă ai timp | de verificat în luna de probă |
+| 6 | Anulează din administrare comanda de la pasul 4, cu un motiv. Rezultat: în «Cronologie» apare «Motivul anulării: …»; în contul clientului nu apare motivul. | Dacă ai timp | de verificat în luna de probă |
+
 ## Mini-faza `proba-vps` — Proba automată pe magazinul instalat
 
 Pe calculatorul tău, după instalarea pe server și după copia de siguranță. Pașii detaliați sunt și în raportul probei.

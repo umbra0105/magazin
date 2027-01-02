@@ -70,8 +70,15 @@ export async function checkout(session: Session, page: Page, order: Order): Prom
   await delivery.getByLabel("Cod poștal").fill("510005");
   await next(page, "delivery");
   const shipping = step(page, "shipping");
-  await expect(shipping.locator("[data-offer]").first()).toBeVisible();
+  const unavailable = shipping.locator("[data-shipping-unavailable]");
+  await expect(shipping.locator("[data-offer]").or(unavailable).first()).toBeVisible();
   session.data.offers = await shipping.locator("[data-offer]").allInnerTexts();
+  session.data.deliveryUnavailable = (await unavailable.count()) > 0;
+  // fără nicio ofertă (nici ridicare) nu se poate trece de livrare: se spune de ce, nu «element negăsit»
+  expect(
+    session.data.offers.length,
+    "La finalizare scrie «Livrarea nu e disponibilă momentan»: completează tarifele de livrare (Setări → Zone de livrare) și rulează din nou proba",
+  ).toBeGreaterThan(0);
   const chosen = shipping.locator('[data-offer]:not([data-offer="pickup"]) input');
   await ((await chosen.count()) > 0 ? chosen : shipping.locator("[data-offer] input"))
     .first()

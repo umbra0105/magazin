@@ -364,6 +364,10 @@ Apoi:
     pași din meniul din dreapta sus > «Securitatea contului»;
   - la domeniul principal, deschide https://www.DOMENIUL: adresa din browser trebuie să devină https://DOMENIUL;
   - pe «Panou», cardul «Copia de siguranță zilnică» spune «Programată»;
+  - ÎNAINTE DE PRIMELE COMENZI completezi tarifele de livrare, la Setări > Zone de livrare, pentru toate județele.
+    Fără curier legat și fără tarif pentru județul clientului, la finalizare apare «Livrarea nu e disponibilă
+    momentan, contactează-ne» și comanda cu livrare nu se poate trimite (ridicarea de la sediu, dacă e pornită,
+    rămâne). Prima pagină din administrare, «Acasă», te anunță cât timp lipsesc tarife;
   - plățile, curierul și facturarea se configurează din administrare, la «Setări».
 Paginile legale rămân nepublicate până le verifică un avocat. Pe pagina de retur păstrează titlul «Formular de
 retragere»: fără el publicarea e refuzată. După ce publici Termenii și Politica de confidențialitate, fiecare cont
