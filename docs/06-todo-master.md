@@ -1165,7 +1165,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Căutarea din antet: Escape și Enter
 - [x] Motivul anulării în pagina comenzii din administrare
 - [x] Pasul de verificare cu șablonul «Catalog»
-- [ ] CI: limita jobului `e2e-isolated` de la 25 la 40 de minute
+- [x] CI: limita jobului `e2e-isolated` de la 25 la 40 de minute
 - [ ] Testele intermitente `loyalty.spec.ts:148` și `newsletter.spec.ts:253`
 - [ ] `proba:vps`, instrucțiunile de instalare, `VERIFICARI.md`, `lista-pasi.txt`
 - [ ] `verify:full`, PR, CI, poartă, pachet reconstruit

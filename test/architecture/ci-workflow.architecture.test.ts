@@ -266,20 +266,21 @@ describe("joburile din ci.yml", () => {
     expect(jobs.some((candidate) => candidate.id === "check")).toBe(true);
   });
 
-  it("fiecare job are `runs-on: ubuntu-latest` și `timeout-minutes` între 1 și 35 (vechiul plafon)", () => {
+  it("fiecare job are `runs-on: ubuntu-latest` și `timeout-minutes` între 1 și 35 (vechiul plafon); doar `e2e-isolated` are 40", () => {
     for (const candidate of jobs) {
       expect(jobField(candidate, "runs-on"), candidate.id).toBe("ubuntu-latest");
       const timeout = Number(jobField(candidate, "timeout-minutes"));
       expect(Number.isInteger(timeout), `${candidate.id}: timeout-minutes lipsește`).toBe(true);
       expect(timeout, candidate.id).toBeGreaterThanOrEqual(1);
-      expect(timeout, candidate.id).toBeLessThanOrEqual(35);
+      expect(timeout, candidate.id).toBeLessThanOrEqual(candidate.id === "e2e-isolated" ? 40 : 35);
     }
   });
 
   // Mini-faza `ci-limita-integrare` (decizia utilizatorului, 2026-12-22): `integration` ajunsese la limita de 15 minute (14 min 31 s
   // până la 14 min 57 s), iar testele de integrare cresc cu fiecare fază, deci are 25 de minute, ca joburile E2E. Valorile celorlalte
-  // joburi sunt fixate aici ca să nu se schimbe odată cu ea.
-  it("limitele de timp pe joburi sunt exact cele decise: `integration` 25 de minute, celelalte neschimbate", () => {
+  // joburi sunt fixate aici ca să nu se schimbe odată cu ea. Mini-faza `reparatii-proba` (decizia utilizatorului, 2027-01-02):
+  // `e2e-isolated` a depășit 25 de minute, deci are 40; restul rămân cum erau.
+  it("limitele de timp pe joburi sunt exact cele decise: `integration` 25 de minute, `e2e-isolated` 40, celelalte neschimbate", () => {
     const limits = Object.fromEntries(
       jobs.map((candidate) => [candidate.id, jobField(candidate, "timeout-minutes")]),
     );
@@ -287,7 +288,7 @@ describe("joburile din ci.yml", () => {
       "lint-unit": "10",
       integration: "25",
       "e2e-chromium": "25",
-      "e2e-isolated": "25",
+      "e2e-isolated": "40",
       "e2e-s3": "25",
       check: "5",
     });
@@ -607,8 +608,15 @@ const INSTALL_COMMAND = "pnpm exec playwright install --with-deps chromium";
 const FAILED_INSTALL_SECONDS = 360;
 const SUCCESSFUL_INSTALL_SECONDS = 120;
 const LONGEST_JOB_SECONDS = 760;
-/** Limitele de timp ale joburilor E2E, neschimbate de mini-faza `ci-instalare-browser` (decizia utilizatorului, 2026-12-01). */
-const E2E_JOB_TIMEOUT_MINUTES = 25;
+/**
+ * Limitele de timp ale joburilor E2E: neschimbate de mini-faza `ci-instalare-browser` (decizia utilizatorului, 2026-12-01);
+ * numai `e2e-isolated` a urcat de la 25 la 40 în `reparatii-proba` (decizia utilizatorului, 2027-01-02), din cauza duratei testelor.
+ */
+const E2E_JOB_TIMEOUT_MINUTES: Record<string, number> = {
+  "e2e-chromium": 25,
+  "e2e-isolated": 40,
+  "e2e-s3": 25,
+};
 
 /** Comanda unui pas ca un singur șir: `run: …` pe un rând sau bloc pliat (`>-`), cu rândurile unite prin spațiu. */
 function commandOf(step: Step): string {
@@ -692,9 +700,9 @@ describe("instalarea browserului Playwright: reîncercare automată, doar a ei",
     }
   });
 
-  it("limitele de timp ale joburilor E2E rămân cele de dinainte (25 de minute): nu se mărește timpul ca să încapă reîncercarea", () => {
+  it("limitele de timp ale joburilor E2E sunt cele decise: nu se mărește timpul ca să încapă reîncercarea", () => {
     for (const id of E2E_JOBS) {
-      expect(jobField(job(id), "timeout-minutes"), id).toBe(String(E2E_JOB_TIMEOUT_MINUTES));
+      expect(jobField(job(id), "timeout-minutes"), id).toBe(String(E2E_JOB_TIMEOUT_MINUTES[id]));
     }
   });
 
