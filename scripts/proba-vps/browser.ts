@@ -1,7 +1,8 @@
 /**
  * Browserul probei: fiecare probă primește ferestre noi (vizitator curat sau contul de probă), iar tot ce merge greșit în
  * ele (erori în consolă, răspunsuri 5xx, fișiere lipsă, scrieri spre alt site) se adună în problemele probei. Ferestrele de
- * dialog ale browserului se închid cu «Renunță», iar butoanele care șterg sau restaurează nu se apasă.
+ * dialog ale browserului se închid cu «Renunță» (în afară de «pleci de pe pagină?»), iar butoanele care șterg sau
+ * restaurează nu se apasă.
  */
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -14,6 +15,7 @@ import {
   type Page,
 } from "@playwright/test";
 
+import { httpGet, type HttpReply } from "./http";
 import type { ProbeConfig } from "./options";
 import type { OpenProbe, ProbeHost } from "./runner";
 import { assertSafeClick, isForeignWrite } from "./safety";
@@ -51,6 +53,9 @@ export interface RunData {
   orders: Partial<Record<"ramburs" | "transfer" | "cupon", string>>;
   coupon: string | null;
   page: string | null;
+  /** Ce s-a citit la finalizare, pentru constatări: ofertele de livrare și textul paginii de confirmare. */
+  offers?: string[];
+  confirmation?: string;
 }
 
 const VIEWPORTS: Record<Device, { width: number; height: number }> = {
@@ -77,6 +82,11 @@ export class Session {
   /** Adresa completă a unei căi din magazin. */
   url(target: string): string {
     return new URL(target, this.base).toString();
+  }
+
+  /** GET fără browser și fără cookie-uri; redirecționările nu se urmează. */
+  fetch(target: string): Promise<HttpReply> {
+    return httpGet(new URL(target, this.base), this.config.ignoreTls);
   }
 
   private async context(options: WindowOptions, signedIn: boolean): Promise<BrowserContext> {
@@ -135,7 +145,11 @@ export class Session {
       if (response.status() >= 500 || (asset && response.status() >= 400))
         this.problem(`Răspuns ${response.status()} la ${url.pathname} (pe pagina ${where()})`);
     });
-    page.on("dialog", (dialog) => void dialog.dismiss().catch(() => {}));
+    // «Pleci de pe pagină?» (formular cu modificări nesalvate, al probei): da; orice alt dialog: «Renunță»
+    page.on("dialog", (dialog) => {
+      const answer = dialog.type() === "beforeunload" ? dialog.accept() : dialog.dismiss();
+      void answer.catch(() => {});
+    });
     return page;
   }
 

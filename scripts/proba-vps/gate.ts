@@ -83,7 +83,8 @@ async function recipients(session: Session, page: Page): Promise<string[] | "unr
 async function surfaces(session: Session, page: Page): Promise<Surfaces> {
   let carrier: Surfaces["carrier"] = "unreadable";
   await session.goto(page, "/admin/comenzi/expedieri");
-  if ((await page.locator("[data-bulk-shipments]").count()) > 0)
+  if ((await page.locator("[data-bulk-empty]").count()) > 0) carrier = "unknown-empty";
+  else if ((await page.locator("[data-bulk-shipments]").count()) > 0)
     carrier =
       (await page
         .locator("[data-bulk-shipments] [role=note]")
@@ -111,11 +112,9 @@ async function surfaces(session: Session, page: Page): Promise<Surfaces> {
 export async function safetyGate(host: BrowserHost): Promise<string[]> {
   const session = host.session();
   try {
-    const visitor = await session.visitor();
-    const health = await visitor.request.get(session.url("/api/health"));
-    const body = (await health.json().catch(() => null)) as { status?: string } | null;
-    if (health.status() !== 200 || body?.status !== "ok")
-      return [`Magazinul nu răspunde sănătos la /api/health (cod ${health.status()}).`];
+    const health = await session.fetch("/api/health");
+    if (health.status !== 200 || !health.text.includes('"status":"ok"'))
+      return [`Magazinul nu răspunde sănătos la /api/health (cod ${health.status}).`];
 
     const page = await session.visitor();
     const refused = await signIn(session, page);

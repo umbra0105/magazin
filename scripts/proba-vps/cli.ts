@@ -104,7 +104,17 @@ async function main(): Promise<number> {
     const file = path.join(REPORT_DIR, `raport-${tag}.html`);
     writeFileSync(
       file,
-      redact(buildReport({ server: args.server, tag, startedAt, result, steps, notes })),
+      redact(
+        buildReport({
+          server: args.server,
+          tag,
+          startedAt,
+          result,
+          steps,
+          notes,
+          orders: Object.values(data.orders).filter(Boolean),
+        }),
+      ),
       "utf8",
     );
     const number = (status: string) =>

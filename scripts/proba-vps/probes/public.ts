@@ -41,9 +41,9 @@ export const publicProbes: Probe<Session>[] = [
     title: "Magazinul răspunde (/api/health) și /admin cere autentificarea",
     async run(session) {
       const page = await session.visitor();
-      const health = await page.request.get(session.url("/api/health"));
-      expect(health.status()).toBe(200);
-      const body = (await health.json()) as { status?: string; version?: string };
+      const health = await session.fetch("/api/health");
+      expect(health.status).toBe(200);
+      const body = JSON.parse(health.text) as { status?: string; version?: string };
       expect(body.status).toBe("ok");
       expect(body.version, "versiunea lipsește").toBeTruthy();
       await session.goto(page, "/admin");
@@ -54,9 +54,7 @@ export const publicProbes: Probe<Session>[] = [
     id: "antete",
     title: "Antetele de securitate și legătura sigură (https)",
     async run(session) {
-      const page = await session.visitor();
-      const head = async (target: string) =>
-        (await page.request.get(session.url(target), { maxRedirects: 0 })).headers();
+      const head = async (target: string) => (await session.fetch(target)).headers;
       const home = await head("/");
       expect(home["x-powered-by"], "antetul X-Powered-By apare").toBeUndefined();
       expect(home["content-security-policy"], "lipsește Content-Security-Policy").toBeTruthy();
@@ -69,9 +67,9 @@ export const publicProbes: Probe<Session>[] = [
       }
       const { protocol, hostname, port } = session.base;
       if (protocol === "https:" && port === "" && !hostname.endsWith("localhost")) {
-        const plain = await page.request.get(`http://${hostname}/`, { maxRedirects: 0 });
-        expect([301, 302, 307, 308]).toContain(plain.status());
-        expect(plain.headers()["location"] ?? "").toMatch(/^https:\/\//);
+        const plain = await session.fetch(`http://${hostname}/`);
+        expect([301, 302, 307, 308]).toContain(plain.status);
+        expect(plain.headers["location"] ?? "").toMatch(/^https:\/\//);
       }
     },
   },
@@ -83,14 +81,11 @@ export const publicProbes: Probe<Session>[] = [
       const local = hostname.endsWith("localhost") || /^[0-9.]+$|:/.test(hostname);
       if (protocol !== "https:" || port !== "" || local || hostname.startsWith("www."))
         throw new SkipProbe("Adresa probei nu are o variantă «www» (adresă locală, port sau IP).");
-      const page = await session.visitor();
-      const response = await page.request
-        .get(`https://www.${hostname}/produse?x=1`, { maxRedirects: 0 })
-        .catch(() => null);
+      const response = await session.fetch(`https://www.${hostname}/produse?x=1`).catch(() => null);
       if (!response)
         throw new SkipProbe(`Adresa www.${hostname} nu există (nu e configurată în DNS).`);
-      expect([301, 308]).toContain(response.status());
-      expect(response.headers()["location"]).toBe(`https://${hostname}/produse?x=1`);
+      expect([301, 308]).toContain(response.status);
+      expect(response.headers["location"]).toBe(`https://${hostname}/produse?x=1`);
     },
   },
   ...(["calculator", "telefon"] satisfies Device[]).map<Probe<Session>>((device) => ({
@@ -119,10 +114,16 @@ export const publicProbes: Probe<Session>[] = [
           );
           continue;
         }
+        // un fișier (de exemplu o imagine SVG cu legături) nu e o pagină de parcurs
+        if (!(response?.headers()["content-type"] ?? "").includes("text/html")) continue;
         const links = await page
           .locator("a[href]")
           .evaluateAll((anchors) => anchors.map((anchor) => (anchor as HTMLAnchorElement).href));
         for (const link of links) {
+          if (!URL.canParse(link)) {
+            session.problem(`Legătură cu adresă nevalidă «${link}» pe pagina ${target}`);
+            continue;
+          }
           const url = new URL(link);
           if (url.origin !== session.base.origin) continue;
           // fără filtre și pagini de rezultate: altfel lista nu se mai termină
@@ -208,11 +209,9 @@ export const publicProbes: Probe<Session>[] = [
       });
       await expect(page.locator("h1").first()).toBeVisible();
       await expect(page.locator("body")).not.toContainText("This page could not be found");
-      const old = await page.request.get(
-        session.url("/api/auth/error?error_description=text-de-proba"),
-      );
-      expect(old.status()).toBe(404);
-      expect(await old.text()).not.toContain("text-de-proba");
+      const old = await session.fetch("/api/auth/error?error_description=text-de-proba");
+      expect(old.status).toBe(404);
+      expect(old.text).not.toContain("text-de-proba");
 
       const admin = await session.admin();
       await session.goto(admin, "/admin/pagina-care-nu-exista", { status: 404 });

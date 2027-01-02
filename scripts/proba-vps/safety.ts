@@ -39,9 +39,12 @@ export function journalStops(entries: readonly JournalEntry[]): string[] {
 }
 
 export interface Surfaces {
-  /** «unknown-empty»: lista comenzilor fără factură e goală, deci ecranul nu spune nimic (rămâne jurnalul). */
+  /**
+   * «unknown-empty»: lista (de facturat sau de expediat) e goală, deci ecranul nu spune nimic. Ecranele de configurare
+   * sunt doar ale proprietarului, așa că dovada rămâne jurnalul de audit (imuabil), citit separat.
+   */
   invoiceProvider: "on" | "off" | "unknown-empty" | "unreadable";
-  carrier: "active" | "none" | "unreadable";
+  carrier: "active" | "none" | "unknown-empty" | "unreadable";
 }
 
 export function surfaceStops(surfaces: Surfaces): string[] {
@@ -81,8 +84,8 @@ export function recipientStops(
   );
   if (other.length === 0) return [];
   return [
-    `La «Setări» → «Email», «Destinatari pentru notificările interne» sunt ${other.length} adrese care nu sunt adresa de ` +
-      "probă. Lasă doar adresa de probă (sau golește lista) și pornește din nou.",
+    "La «Setări» → «Email», în «Destinatari pentru notificările interne» sunt adrese care nu sunt adresa de probă " +
+      `(${other.length}). Lasă doar adresa de probă (sau golește lista) și pornește din nou.`,
   ];
 }
 

@@ -108,9 +108,7 @@ export const orderProbes: Probe<Session>[] = [
       await click(window.getByRole("button", { name: "Anulează comanda" }));
       await expect(window).toBeHidden();
       await expect(admin.locator("[data-order-detail]")).toContainText("Anulată");
-      await expect(admin.locator("[data-order-detail]")).toContainText(
-        `Comandă de probă ${session.data.tag}`,
-      );
+      await expect(admin.locator("[data-timeline]")).toContainText("Comandă anulată de admin");
     },
   },
   {
@@ -154,7 +152,11 @@ export const orderProbes: Probe<Session>[] = [
     needs: ["comanda"],
     async run(session) {
       const admin = await session.admin();
-      await session.goto(admin, "/admin/comenzi?afisare=tabel");
+      // doar comenzile acestei rulări: fișierul rămâne pe calculator, deci fără datele altor clienți
+      await session.goto(
+        admin,
+        `/admin/comenzi?afisare=tabel&q=${encodeURIComponent(`Client ${session.data.tag}`)}`,
+      );
       const orders = expectExcelCsv(
         await session.download(admin, () =>
           click(
@@ -167,6 +169,9 @@ export const orderProbes: Probe<Session>[] = [
       await session.goto(admin, `/admin/produse?q=${encodeURIComponent(session.data.tag)}`);
       await click(admin.getByRole("button", { name: "Exportă…" }));
       const window = dialog(admin, "Exportă produsele");
+      // implicit e XLSX; regula pentru Excel e a fișierului CSV
+      await window.getByRole("radio", { name: /filtrele curente/ }).check();
+      await window.getByRole("radio", { name: /^CSV/ }).check();
       const products = expectExcelCsv(
         await session.download(admin, () =>
           click(window.getByRole("button", { name: "Exportă", exact: true })),

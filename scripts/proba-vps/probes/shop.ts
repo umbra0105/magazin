@@ -71,6 +71,7 @@ export async function checkout(session: Session, page: Page, order: Order): Prom
   await next(page, "delivery");
   const shipping = step(page, "shipping");
   await expect(shipping.locator("[data-offer]").first()).toBeVisible();
+  session.data.offers = await shipping.locator("[data-offer]").allInnerTexts();
   const chosen = shipping.locator('[data-offer]:not([data-offer="pickup"]) input');
   await ((await chosen.count()) > 0 ? chosen : shipping.locator("[data-offer] input"))
     .first()
@@ -97,8 +98,10 @@ export async function checkout(session: Session, page: Page, order: Order): Prom
   await (order.doubleSubmit ? doubleClick(submit) : click(submit));
   await page.waitForURL(/\/comanda\/confirmare/, { timeout: 45_000 });
   await expect(page.locator("[data-order-confirmation]")).toBeVisible();
+  session.data.confirmation = await page.locator("main").innerText();
   const text = await page.locator("[data-order-number]").innerText();
-  const number = /[A-Z0-9]+-\d{4,}/.exec(text)?.[0];
+  // numărul poate avea sau nu prefix («WEB-000001» sau «000001»)
+  const number = /(?:[A-Z0-9]+-)?\d{4,}/.exec(text)?.[0];
   expect(number, "numărul comenzii").toBeTruthy();
   return number ?? null;
 }
@@ -200,8 +203,10 @@ export const shopProbes: Probe<Session>[] = [
       await expect(field.locator("[data-coupon-error]")).toContainText(/cupon|cod/i);
       await field.getByLabel("Codul cuponului").fill(code.toLowerCase());
       await click(field.locator("[data-coupon-apply]"));
+      // motorul rotunjește o singură dată, linia redusă; reducerea este diferența
+      const { price } = product(session);
       await expect(page.locator("main [data-summary-coupon]")).toContainText(
-        lei(Math.round(product(session).price / 10)),
+        lei(price - Math.round((price * 9) / 10)),
       );
     },
   },
@@ -250,9 +255,12 @@ export const shopProbes: Probe<Session>[] = [
         admin,
         `/admin/comenzi?afisare=tabel&q=${encodeURIComponent(session.config.probeEmail)}`,
       );
-      // aceeași comandă nu a intrat de două ori
-      const rows = await admin.locator("[data-order-row]").count();
-      expect(rows, "comenzi de la adresa de probă").toBeGreaterThan(0);
+      // apăsarea dublă nu a făcut a doua comandă: numele clientului poartă eticheta acestei rulări
+      await session.goto(
+        admin,
+        `/admin/comenzi?afisare=tabel&q=${encodeURIComponent(`Client ${session.data.tag}`)}`,
+      );
+      await expect(admin.locator("[data-order-row]")).toHaveCount(1);
     },
   },
   {
@@ -283,7 +291,7 @@ export const shopProbes: Probe<Session>[] = [
       const number = await checkout(session, page, {
         method: "bank_transfer",
         county: "București",
-        locality: "Sector 3",
+        locality: "București Sectorul 3",
       });
       session.data.orders.transfer = number ?? "";
       await expect(page.locator("main")).toContainText(/transfer/i);

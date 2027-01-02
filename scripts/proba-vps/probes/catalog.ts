@@ -200,7 +200,10 @@ export const catalogProbes: Probe<Session>[] = [
         await click(dialog.getByRole("button", { name: "Salvează ajustarea" }));
         return dialog;
       };
-      await expect(await adjust("Adaugă", "20")).toBeHidden();
+      const added = await adjust("Adaugă", "20");
+      await expect(added).toContainText("Stoc ajustat");
+      await click(added.getByRole("button", { name: "Închide" }).last());
+      await expect(added).toBeHidden();
       await expect(admin.locator("[data-stock-quantities]")).toContainText("20");
       const refused = await adjust("Scade", "1000");
       await expect(refused.getByRole("alert").first()).toBeVisible();
@@ -237,6 +240,8 @@ export const catalogProbes: Probe<Session>[] = [
       await expect(search).toHaveAttribute("aria-activedescendant", /.+/);
       await search.press("Escape");
       await expect(page.getByRole("listbox")).toHaveCount(0);
+      // ce face Escape cu textul se verifică separat («cautare-escape»)
+      await search.fill(`pompa de proba ${session.data.tag}`);
       await search.press("Enter");
       await page.waitForURL(/\/cautare\?q=/);
       await expect(page.locator("main")).toContainText(product(session).title);
@@ -254,9 +259,9 @@ export const catalogProbes: Probe<Session>[] = [
     async run(session) {
       const page = await session.visitor();
       const read = async (target: string) => {
-        const response = await page.request.get(session.url(target));
-        expect(response.status(), target).toBe(200);
-        return response.text();
+        const response = await session.fetch(target);
+        expect(response.status, target).toBe(200);
+        return response.text;
       };
       const draft = await session.admin();
       const { slug, sku } = product(session);
@@ -285,9 +290,9 @@ export const catalogProbes: Probe<Session>[] = [
           )
           .toBe(true);
       });
-      const feed = await page.request.get(session.url("/feed/google.xml"));
-      const feedText = feed.status() === 200 ? await feed.text() : "";
-      if (feed.status() === 200 && feedText.includes(sku))
+      const feed = await session.fetch("/feed/google.xml");
+      const feedText = feed.status === 200 ? feed.text : "";
+      if (feedText.includes(sku))
         await session.check("prețul din feed", async () => {
           expect(feedText).toContain(`${(product(session).price / 100).toFixed(2)} RON`);
         });

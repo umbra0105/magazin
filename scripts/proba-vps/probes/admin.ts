@@ -130,7 +130,12 @@ export const adminProbes: Probe<Session>[] = [
       await session.goto(page, "/admin");
       await session.check("copia de siguranță", async () => {
         const backup = page.locator("[data-backup]").first();
-        await expect(backup).toBeVisible();
+        // pe calculator (certificat local) nu există programare de copie, deci cardul lipsește
+        if (session.config.ignoreTls && (await backup.count()) === 0) return;
+        await expect(
+          backup,
+          "Panoul nu arată copia de siguranță: copia zilnică nu este programată pe server",
+        ).toBeVisible();
         expect(await backup.innerText()).toMatch(/La zi|Programată/);
       });
       const indicators = page.locator("[data-dashboard-indicators]");
@@ -171,8 +176,7 @@ export const adminProbes: Probe<Session>[] = [
       await session.goto(page, "/admin/rapoarte/vanzari?perioada=last30");
       const exporter = page.locator("[data-report-export]");
       if ((await exporter.count()) > 0) {
-        const button = exporter.first().getByRole("button").or(exporter.first().getByRole("link"));
-        expectExcelCsv(await session.download(page, () => click(button.first())));
+        expectExcelCsv(await session.download(page, () => click(exporter.first())));
       }
     },
   },

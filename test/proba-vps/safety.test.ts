@@ -39,6 +39,8 @@ describe("starea de acum din ecranele de comenzi (închis la orice necunoscut)",
   it("fără curier și fără furnizor de facturare: nu oprește", () => {
     expect(surfaceStops(safe)).toEqual([]);
     expect(surfaceStops({ ...safe, invoiceProvider: "unknown-empty" })).toEqual([]);
+    // o instalare fără comenzi: lista de expediere e goală și nu spune nimic; dovada rămâne jurnalul
+    expect(surfaceStops({ ...safe, carrier: "unknown-empty" })).toEqual([]);
   });
 
   it("un furnizor de facturare activ oprește", () => {

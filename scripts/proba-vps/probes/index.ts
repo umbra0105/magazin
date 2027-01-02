@@ -3,6 +3,7 @@ import { click, expect, type Session } from "../browser";
 import { SkipProbe, type Probe } from "../runner";
 import { adminProbes } from "./admin";
 import { catalogProbes, setStatus } from "./catalog";
+import { findingProbes } from "./findings";
 import { formProbes } from "./forms";
 import { orderProbes } from "./orders";
 import { publicProbes } from "./public";
@@ -46,6 +47,7 @@ const all = [
   ...shopProbes,
   ...orderProbes,
   ...formProbes,
+  ...findingProbes,
   cleanup,
 ];
 
@@ -71,6 +73,7 @@ export const probes: Probe<Session>[] = pick(
   "produs-imagine",
   "stoc-comanda",
   "catalog-vitrina",
+  "cautare-escape",
   "legaturi",
   "roboti",
   "garantie",
@@ -79,7 +82,9 @@ export const probes: Probe<Session>[] = pick(
   "cos-schimbari",
   "cupon",
   "checkout-validare",
+  "livrare-demo",
   "comanda",
+  "confirmare-email",
   "comanda-cupon",
   "comanda-transfer",
   "urmarire",

@@ -32,7 +32,12 @@ export const formProbes: Probe<Session>[] = [
       expect(new URL(page.url()).search).toBe("");
       const admin = await session.admin();
       await session.goto(admin, "/admin/continut/mesaje");
-      await expect(admin.locator("main")).toContainText(session.data.tag);
+      const inbox = admin.locator("main");
+      await expect(inbox.getByRole("link", { name: /^Spam/ }).first()).toBeVisible();
+      // la rulări repetate în aceeași oră, magazinul pune mesajul la «Spam» (limita pe adresă), fără să-i spună clientului
+      if (!(await inbox.innerText()).includes(session.data.tag))
+        await click(inbox.getByRole("link", { name: /^Spam/ }).first());
+      await expect(inbox).toContainText(session.data.tag);
     },
   },
   {
@@ -104,7 +109,7 @@ export const formProbes: Probe<Session>[] = [
       await click(admin.getByRole("button", { name: "Creează ciorna" }));
       await expect(admin.locator("main")).toContainText("este folosită de magazin");
       await address.fill(slug);
-      await admin.getByRole("radio", { name: "Produse", exact: true }).check();
+      await admin.getByRole("radio", { name: /^Catalog/ }).check();
       await click(admin.getByRole("button", { name: "Creează ciorna" }));
       await admin.waitForURL(/\/admin\/continut\/pagini\/(?!nou$)[^/]+$/);
       await expect(admin.locator("li[data-block]").first()).toBeVisible();
@@ -134,7 +139,7 @@ export const formProbes: Probe<Session>[] = [
       await expect(admin.getByRole("button", { name: "Retrage din publicare" })).toBeVisible();
       await session.goto(visitor, `/${slug}`);
       await expect(visitor.locator("main")).toContainText(text);
-      const sitemap = async () => (await visitor.request.get(session.url("/sitemap.xml"))).text();
+      const sitemap = async () => (await session.fetch("/sitemap.xml")).text;
       await session.check("pagina apare în sitemap", async () => {
         await expect.poll(sitemap, { timeout: 30_000 }).toContain(`/${slug}`);
       });

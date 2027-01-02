@@ -15,6 +15,8 @@ export interface ReportInput {
   steps: ClassifiedStep[];
   /** Observații despre rulare (de exemplu: lista locală de pași lipsește). */
   notes: string[];
+  /** Numerele comenzilor plasate de probă, pentru pașii făcuți cu mâna. */
+  orders: string[];
 }
 
 const escape = (text: string) =>
@@ -28,6 +30,20 @@ const list = (items: readonly string[], ordered = false) => {
   const tag = ordered ? "ol" : "ul";
   return `<${tag}>${items.map((item) => `<li>${escape(item)}</li>`).join("")}</${tag}>`;
 };
+
+/** Unde începe textul tehnic al unei erori de browser. */
+const TECHNICAL = /expect\(|\b(?:page|locator|apiRequestContext)\.\w+:/;
+
+/** Ce s-a văzut: propoziția pe înțeles rămâne la vedere, restul se pliază. */
+function problem(text: string): string {
+  const at = text.search(TECHNICAL);
+  if (at < 0) return escape(text);
+  const plain = text.slice(0, at).replace(/[:\s]+$/, "");
+  return (
+    `${escape(plain || "Un pas nu a decurs cum trebuia.")}` +
+    `<details><summary>Detalii tehnice</summary><pre>${escape(text.slice(at))}</pre></details>`
+  );
+}
 
 const where = (step: ClassifiedStep) =>
   `${step.source === "T" ? "lista ta" : "VERIFICARI.md"} · ${step.section} · ${step.label}`;
@@ -68,7 +84,9 @@ function outcomeBlock(outcome: ProbeOutcome, steps: readonly ClassifiedStep[]): 
   return [
     `<section class="probe ${outcome.status}">`,
     `<h3>${escape(outcome.title)}</h3>`,
-    outcome.detail.length > 0 ? list(outcome.detail) : "",
+    outcome.detail.length > 0
+      ? `<ul>${outcome.detail.map((item) => `<li>${problem(item)}</li>`).join("")}</ul>`
+      : "",
     outcome.screenshot
       ? `<img alt="Ce s-a văzut" src="data:image/jpeg;base64,${outcome.screenshot}">`
       : "",
@@ -135,7 +153,8 @@ h2{margin-top:2.5rem;border-bottom:2px solid #ddd}
 .picat{border-left-color:#b3261e}.sarit{border-left-color:#a66a00}.trecut{border-left-color:#1e7d32}
 .card{border-left-color:#3355aa}
 .stop{background:#fde7e9;border:2px solid #b3261e;border-radius:6px;padding:0 1rem}
-img{max-width:100%;border:1px solid #ccc}small{color:#555}`;
+img{max-width:100%;border:1px solid #ccc}small{color:#555}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}`;
 
 export function buildReport(input: ReportInput): string {
   const { result, steps } = input;
@@ -167,6 +186,9 @@ export function buildReport(input: ReportInput): string {
       ? `<div class="stop"><h2>Proba s-a oprit din motive de siguranță</h2>${list(result.stopped)}</div>`
       : "",
     input.notes.length > 0 ? list(input.notes) : "",
+    input.orders.length > 0
+      ? `<p>Comenzile făcute de probă: ${escape(input.orders.join(", "))}.</p>`
+      : "",
     "<p>După ce termini, <strong>restaurează copia de siguranță</strong> făcută înainte de probă.</p>",
     section("Picate", failed),
     section("Sărite", skipped),

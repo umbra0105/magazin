@@ -17,6 +17,7 @@ export const CONFIG_TEMPLATE = `# Datele pentru proba automată. Fișierul răm�
 EMAIL_PROBA=
 
 # Contul de probă pentru administrare: îl creezi DUPĂ copia de siguranță, ca restaurarea să-l șteargă.
+# Cu rolul «Admin» (nu contul proprietarului): «Setări» → «Utilizatori» → «Invită», apoi deschizi linkul primit pe email.
 CONT_EMAIL=
 CONT_PAROLA=
 

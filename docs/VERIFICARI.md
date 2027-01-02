@@ -14,7 +14,7 @@ Pe calculatorul tău, după instalarea pe server și după copia de siguranță.
 
 | # | Pas | Importanță | Stare |
 | - | --- | --- | --- |
-| 1 | `npm.cmd run proba:vps -- --init`, apoi completează `local-data\proba-vps\config.env` cu adresa de probă și contul de probă creat DUPĂ copia de siguranță. Rezultat: fișierul există și nu apare în `git status`. | Esențial | de verificat în luna de probă |
+| 1 | `npm.cmd run proba:vps -- --init`, apoi completează `local-data\proba-vps\config.env` cu adresa de probă și contul de probă (rol «Admin», invitat din «Setări» → «Utilizatori») creat DUPĂ copia de siguranță. Rezultat: fișierul există și nu apare în `git status`. | Esențial | de verificat în luna de probă |
 | 2 | `npm.cmd run proba:vps -- --server https://domeniul-tău --instalare-de-proba`. Rezultat: la final scrie câte probe au trecut, au picat și au fost sărite, și unde e raportul. | Esențial | de verificat în luna de probă |
 | 3 | Deschide raportul (fișierul `.html` din `local-data\proba-vps`). Fă pașii manuali din listă; ce pică se notează. | Esențial | de verificat în luna de probă |
 | 4 | Restaurează copia de siguranță făcută înainte de probă. Rezultat: produsele și comenzile probei au dispărut, contul de probă nu mai există. | Esențial | de verificat în luna de probă |

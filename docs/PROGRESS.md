@@ -1,5 +1,27 @@
 # Jurnal de progres
 
+## 2027-01-02 · Sesiunea 99 · Mini-faza `proba-vps` (mod A, ramura `faza-proba-vps`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-proba-vps-pregatire.md` (proba automată cap-coadă pentru un server instalat; rulator separat; siguranțe probate; raport în `local-data/proba-vps/`; defectele magazinului se raportează, nu se repară).
+
+**Făcut:** lista tuturor pașilor, fiecare automat, manual sau neaplicabil pe server (`scripts/proba-vps/lista-pasi.txt`); rulatorul `npm.cmd run proba:vps` cu poarta de siguranță și raportul HTML. Probat pe o instalare din pachetul 0.8.0, pe PC: 42 de probe trecute, 3 constatări, 2 sărite; repetat pe aceeași instalare, cu același rezultat; oprirea probată cu un destinatar intern străin și cu chei de plată inventate. Fără schimbări în codul magazinului, fără dependențe noi, fără migrare. Stiva de probă ștearsă.
+
+**Constatări despre magazin (de reparat într-o mini-fază, nu aici):**
+
+- pagina de confirmare a comenzii spune «Emailul de confirmare nu se trimite încă», deși emailul se trimite (S3, text);
+- fără tarife de livrare configurate, la finalizare apare «Curier DEMO — Standard (DEMO)», cu preț de demonstrație, și comanda se poate plasa (de decis înainte de lansare);
+- în căutarea din antet, tasta Escape șterge textul, iar Enter caută nimic (S3);
+- motivul scris la anularea unei comenzi nu se vede în pagina comenzii (S3);
+- pasul vechi din `VERIFICARI.md` (Faza 16b) cere șablonul «Produse»; în ecran se numește «Catalog».
+
+**Decizii autonome:** siguranțele se verifică din ecranele pe care le vede un cont «Admin» (jurnalul de audit, comenzile fără factură, expedierea în masă, destinatarii interni); ce nu se poate citi oprește proba. `db:backup` nu s-a rulat (citește baza `ecom`).
+
+**Ce face utilizatorul:** copia de siguranță pe server, contul de probă (rol «Admin»), `local-data/proba-vps/config.env`, apoi `npm.cmd run proba:vps -- --server https://domeniul-tău --instalare-de-proba`; la final restaurează copia.
+
+**De unde reiau:** instalarea pe server și proba pe el.
+
+**Neprobat:** un VPS real, Let's Encrypt, SMTP real; redirecționarea «www» și abonarea la newsletter (sărite pe instalarea locală).
+
 ## 2027-01-01 · Sesiunea 98 · Mini-faza `copii-si-email` (mod A, ramura `faza-copii-si-email`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-copii-si-email.md` (pe server ultimele 3 copii; Google Drive criptat cu 30 de copii ale bazei și fișierele o singură dată; `APP_KEY` nu pleacă în Drive; restaurare pe server nou; capitolul de email; CI picat înseamnă 🛑, fără relansare).
