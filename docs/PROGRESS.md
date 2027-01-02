@@ -18,6 +18,10 @@
 
 **Ce face utilizatorul:** copia de siguranță pe server, contul de probă (rol «Admin»), `local-data/proba-vps/config.env`, apoi `npm.cmd run proba:vps -- --server https://domeniul-tău --instalare-de-proba`; la final restaurează copia.
 
+**Încheiat:** PR #112 îmbinat prin poartă (`e8270778`, eticheta `faza-proba-vps-completa`). `verify:full` verde (unitare 7433, integrare 4965 pe fiecare bază, E2E 921). Pe ramură, jobul `e2e-isolated` din rularea de PR a depășit prima dată limita de 25 de minute (2 teste vechi intermitente: `loyalty.spec.ts:148`, `newsletter.spec.ts:253`); relansat o singură dată, cu acordul utilizatorului, a trecut (21 min 41 s), CI 16 din 16. CI pe `main` verde din prima (rularea 53281454107, 8 din 8).
+
+**De urmărit:** `e2e-isolated` merge aproape de limita de 25 de minute, deci oprirea se poate repeta (de rezolvat într-o schimbare separată, care atinge `.github/`).
+
 **De unde reiau:** instalarea pe server și proba pe el.
 
 **Neprobat:** un VPS real, Let's Encrypt, SMTP real; redirecționarea «www» și abonarea la newsletter (sărite pe instalarea locală).

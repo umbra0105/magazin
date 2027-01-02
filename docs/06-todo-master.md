@@ -1155,7 +1155,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Lista tuturor pașilor: automat / manual / nu se aplică pe server
 - [x] Rulatorul, cu siguranțele probate de teste
 - [x] Proba cap-coadă pe o instalare de probă din pachet, pe PC
-- [~] `verify:full`, PR, CI, poartă
+- [x] `verify:full`, PR, CI, poartă (PR #112, `e8270778`)
 
 ## PASUL 5 — VPS și instalare (după Faza 21)
 
