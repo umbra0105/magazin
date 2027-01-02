@@ -258,6 +258,12 @@ test("admin: setările newsletterului se salvează cu validare proprie și răm�
   await page.getByLabel(/Reducerea cuponului/).fill("0");
   await page.getByRole("button", { name: "Salvează setările" }).click();
   await expect(page.getByText("Valoare invalidă.").first()).toBeVisible();
+  // După o salvare respinsă, pagina mută focusul pe câmpul greșit, iar bara de salvare îl mai verifică în cadrul de animație
+  // următor. Se așteaptă ambele: altfel mutarea poate cădea în timpul completării altui câmp, iar textul ajunge în cel greșit.
+  await expect(page.getByLabel(/Reducerea cuponului/)).toBeFocused();
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
   await page.getByLabel(/Reducerea cuponului/).fill("1500");
   await page.getByLabel(/Valoarea minimă a produselor/).fill("300,50");
   await page.getByRole("button", { name: "Salvează setările" }).click();
