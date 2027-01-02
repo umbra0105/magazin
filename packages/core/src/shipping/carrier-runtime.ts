@@ -1,7 +1,12 @@
 import type { ShippingCarrier, ShippingMode, ShippingProviderCode } from "@ecom/shared";
 import { CarrierRateProvider, CircuitBreaker, GuardedCarrier } from "./carrier-guard";
 import { DemoShippingRateProvider } from "./demo-rates";
-import type { RateOffer, RateRequest, ShippingRateProvider } from "./types";
+import {
+  NoRateSourceError,
+  type RateOffer,
+  type RateRequest,
+  type ShippingRateProvider,
+} from "./types";
 
 /**
  * Curierii în execuție (Faza 12): un singur loc care ține, pe proces, câte UN întrerupător de circuit pe curier și instanțele
@@ -24,6 +29,8 @@ export interface CarrierRuntimeOptions {
   /** Cât trăiește o instanță de curier, în ms (implicit 5 minute). */
   instanceTtlMs?: number;
   now?: () => number;
+  /** Tarifele DEMO când nu există curier activ: doar dezvoltare și teste (`isDemoShippingAllowed`). Implicit oprit. */
+  demoRates?: boolean;
 }
 
 export class CarrierRuntime {
@@ -79,18 +86,22 @@ export class CarrierRuntime {
   }
 
   /**
-   * Furnizorul de tarife pentru checkout: curierul activ (cu cache scurt și întrerupător) sau, fără curier activ, furnizorul DEMO
-   * de tarife (marcat «DEMO»), ca până în Faza 12. Alegerea se face la fiecare cerere.
+   * Furnizorul de tarife pentru checkout: curierul activ (cu cache scurt și întrerupător). Alegerea se face la fiecare cerere.
+   * Fără curier activ nu există furnizor (`NoRateSourceError`: tarifele vin din zonele magazinului); un curier activ care nu
+   * se poate folosi e o cădere (rezerva pe zone). Tarifele DEMO apar doar fără curier activ și doar cu `demoRates`
+   * (dezvoltare și teste, vezi `demo-guard.ts`).
    */
   rateProvider(): ShippingRateProvider {
-    const demo = new DemoShippingRateProvider();
     return {
       name: "runtime",
       quote: async (request: RateRequest, signal: AbortSignal): Promise<RateOffer[]> => {
         const active = await this.options.source.activeCarrier();
-        if (!active) return demo.quote(request);
+        if (!active) {
+          if (this.options.demoRates) return new DemoShippingRateProvider().quote(request);
+          throw new NoRateSourceError();
+        }
         const carrier = await this.carrier(active.code);
-        if (!carrier) return demo.quote(request);
+        if (!carrier) throw new Error("carrier_unavailable");
         let provider = this.providers.get(active.code);
         if (!provider) {
           provider = new CarrierRateProvider({

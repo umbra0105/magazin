@@ -45,7 +45,7 @@ export const adminShippingRo = {
     readOnly: "Doar Owner poate vedea sau modifica cheile curierilor.",
     selectedTitle: "Curierul folosit de magazin",
     selectedHelp:
-      "Tarifele în timp real și AWB-ul prin API folosesc curierul ales, doar dacă e activ, complet configurat și, în LIVE, verificat. Fără curier, tarifele vin din furnizorul DEMO și din rezerva pe zone, iar AWB-ul se introduce manual.",
+      "Tarifele în timp real și AWB-ul prin API folosesc curierul ales, doar dacă e activ, complet configurat și, în LIVE, verificat. Fără curier, tarifele vin din «Zone de livrare», iar AWB-ul se introduce manual.",
     selectedLabel: "Curier",
     selectedNone: "Niciunul",
     selectedSave: "Salvează alegerea",
@@ -57,7 +57,7 @@ export const adminShippingRo = {
     insuranceSave: "Salvează asigurarea",
     insuranceSaved: "Setarea de asigurare a fost salvată.",
     selectedUnavailable:
-      "Curierul ales nu poate fi folosit încă (neactiv, incomplet sau neverificat pentru LIVE): checkout-ul folosește tarifele DEMO.",
+      "Curierul ales nu poate fi folosit încă (neactiv, incomplet sau neverificat pentru LIVE): la finalizare se folosesc tarifele din «Zone de livrare».",
     configured: "Configurat",
     notConfigured: "Neconfigurat",
     active: "Activ",

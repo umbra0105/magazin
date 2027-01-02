@@ -1,5 +1,11 @@
 import { loadEnv } from "@ecom/config";
-import { CarrierConfigService, CarrierRuntime, readDemoGuardEnv } from "@ecom/core";
+import {
+  CarrierConfigService,
+  CarrierRuntime,
+  isDemoShippingAllowed,
+  readDemoGuardEnv,
+  readDemoShippingEnv,
+} from "@ecom/core";
 import { getDb } from "@ecom/db";
 import { getSettings } from "./services";
 
@@ -26,6 +32,7 @@ export function getCarrierRuntime(): CarrierRuntime {
   globalForShipping.__ecomCarrierRuntime ??= new CarrierRuntime({
     source: getCarrierConfig(),
     readCacheSeconds: async () => (await getSettings().getGroup("shipping")).rateCacheSeconds,
+    demoRates: isDemoShippingAllowed(readDemoShippingEnv()),
   });
   return globalForShipping.__ecomCarrierRuntime;
 }

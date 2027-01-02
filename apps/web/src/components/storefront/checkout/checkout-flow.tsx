@@ -128,6 +128,8 @@ export interface CheckoutFlowProps {
   bank: { holder: string; bankName: string; iban: string } | null;
   transferDeadline: string;
   groundNotice: string;
+  /** Pagina de contact, pentru mesajul «Livrarea nu e disponibilă momentan». */
+  contactHref: string;
   /** Faza 14c: coșul are produse digitale (`present`) sau doar digitale (`only`: fără livrare, fără ramburs). */
   digital: { present: boolean; only: boolean };
   /** Textul și versiunea bifei legale, doar cu produse digitale în coș. */
@@ -303,6 +305,10 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
           // alegeri implicite: oferta cea mai ieftină și prima metodă de plată disponibilă
           const patch: Partial<Values> = {};
           if (!data.selectedOfferCode && data.offers[0]) patch.offerCode = data.offers[0].code;
+          // nicio ofertă pentru adresa nouă: alegerea veche nu rămâne în urmă
+          if (data.destination && data.offers.length === 0 && current.offerCode) {
+            patch.offerCode = "";
+          }
           if (data.selectedOfferCode && current.offerCode !== data.selectedOfferCode) {
             patch.offerCode = data.selectedOfferCode;
           }
@@ -573,6 +579,11 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
 
   // ridicare personală: adresa de la pasul 2 e doar adresa clientului (contact, facturare), NU o adresă de livrare
   const chosenOffer = preview?.offers.find((o) => o.code === values.offerCode) ?? null;
+  // adresa are o destinație calculată, dar nicio livrare (fără curier și fără tarife): cel mult ridicare personală
+  const noDelivery = Boolean(
+    preview?.destination && preview.offers.every((offer) => offer.kind === "pickup"),
+  );
+  const noOffers = noDelivery && preview?.offers.length === 0;
   const isPickup = chosenOffer?.kind === "pickup";
   const pickupFrom =
     isPickup && chosenOffer?.addressText
@@ -882,7 +893,19 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                       {previewProblem}
                     </p>
                   ) : null}
-                  {preview?.fallbackUsed ? (
+                  {noDelivery && !previewing ? (
+                    <div
+                      role="alert"
+                      className="flex flex-col gap-2 rounded-card bg-tone-warning-bg px-4 py-3 text-tone-warning-fg"
+                      data-shipping-unavailable
+                    >
+                      <p className="font-semibold">{m.errors.ORDER_SHIPPING_UNAVAILABLE}</p>
+                      <Link href={props.contactHref} className="min-h-11 content-center underline">
+                        {m.shippingContactLink}
+                      </Link>
+                    </div>
+                  ) : null}
+                  {preview?.fallbackUsed && preview.offers.length > 0 && !noDelivery ? (
                     <p
                       className="rounded-card bg-tone-info-bg px-4 py-3 text-sm text-tone-info-fg"
                       data-shipping-fallback
@@ -968,13 +991,13 @@ export function CheckoutFlow(props: CheckoutFlowProps) {
                   {preview?.leadTimeText ? (
                     <p className="text-sm font-medium">{preview.leadTimeText}</p>
                   ) : null}
-                  {isPickup ? null : (
+                  {isPickup || noOffers ? null : (
                     // «la nivelul solului» e un mesaj despre livrare: nu se arată la ridicarea personală
                     <p className="text-sm text-ink-secondary" data-ground-notice>
                       {chosenOffer?.kind === "pallet" ? m.palletNotice : props.groundNotice}
                     </p>
                   )}
-                  {continueButton("shipping")}
+                  {noOffers ? null : continueButton("shipping")}
                 </>,
               )}
           {stepShell(

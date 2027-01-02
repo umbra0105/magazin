@@ -159,6 +159,18 @@ export const ro = {
         placed: "Comenzi plasate",
         average: "Valoare medie",
       },
+      /** Fără curier activ, județele fără tarif de livrare: comenzile cu livrare de acolo nu se pot plasa. */
+      delivery: {
+        heading: "Tarife de livrare",
+        all: "Lipsesc",
+        partial: (counties: number) =>
+          counties === 1 ? "Lipsesc pentru un județ" : `Lipsesc pentru ${counties} județe`,
+        allExplanation:
+          "Nu există niciun tarif de livrare și niciun curier activ: clienții nu pot plasa comenzi cu livrare.",
+        partialExplanation: "Clienții din județele fără tarif nu pot plasa comenzi cu livrare.",
+        pickupStillWorks: "Comenzile cu ridicare personală se pot plasa în continuare.",
+        action: "Completează zonele de livrare",
+      },
       /** «De rezolvat acum»: fiecare rând duce la lista pe care o numără. */
       todo: {
         heading: "De rezolvat acum",
@@ -892,13 +904,13 @@ export const ro = {
         none: "Nicio notificare blocată.",
       },
     },
-    /** Zonele de livrare (rezerva când furnizorul de tarife nu răspunde): `/admin/setari/livrare`. */
+    /** Zonele de livrare (tarifele magazinului, fără curier activ sau când el nu răspunde): `/admin/setari/livrare`. */
     shippingZones: {
       title: "Zone de livrare",
       description:
-        "Tarife fixe pe județe, folosite când furnizorul de tarife nu răspunde, ca finalizarea comenzii să nu se blocheze niciodată. Un județ poate fi în cel mult o zonă activă. Sumele sunt în lei, cu TVA inclus.",
+        "Tarife fixe pe județe, folosite când nu e niciun curier activ sau când curierul nu răspunde. Într-un județ fără tarif, comenzile cu livrare nu se pot plasa. Un județ poate fi în cel mult o zonă activă. Sumele sunt în lei, cu TVA inclus.",
       descriptionExempt:
-        "Tarife fixe pe județe, folosite când furnizorul de tarife nu răspunde, ca finalizarea comenzii să nu se blocheze niciodată. Un județ poate fi în cel mult o zonă activă. Sumele sunt în lei.",
+        "Tarife fixe pe județe, folosite când nu e niciun curier activ sau când curierul nu răspunde. Într-un județ fără tarif, comenzile cu livrare nu se pot plasa. Un județ poate fi în cel mult o zonă activă. Sumele sunt în lei.",
       readOnly: "Poți vedea zonele, dar nu le poți modifica.",
       close: "Închide",
       none: "Fără",
@@ -915,11 +927,12 @@ export const ro = {
         actions: "Acțiuni",
       },
       add: "Adaugă o zonă",
-      empty: "Nu există nicio zonă. Fără zone, rezerva folosește un tarif provizoriu DEMO.",
+      empty:
+        "Nu există nicio zonă. Fără zone și fără curier activ, comenzile cu livrare nu se pot plasa.",
       edit: "Editează",
       remove: "Șterge",
       removeTitle: (name: string) => `Ștergi zona «${name}»?`,
-      removeBody: "Județele ei rămân fără tarif de rezervă. Acțiunea nu se poate anula.",
+      removeBody: "Județele ei rămân fără tarif de livrare. Acțiunea nu se poate anula.",
       removeConfirm: "Șterge zona",
       cancel: "Renunță",
       counties: (count: number) => (count === 1 ? "1 județ" : `${count} județe`),

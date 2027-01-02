@@ -12,7 +12,7 @@ const m = getMessages().admin.shippingZones;
 
 export const metadata: Metadata = { title: m.title };
 
-/** Zonele de livrare pe județe (rezerva când furnizorul de tarife nu răspunde). Cere `settings.read`; scrierea cere `settings.write`. */
+/** Zonele de livrare pe județe (tarifele magazinului, fără curier activ sau când el nu răspunde). Cere `settings.read`; scrierea cere `settings.write`. */
 export default async function ShippingZonesPage() {
   const subject = await requireAdmin({ permission: "settings.read" });
   const db = getDb();

@@ -1158,6 +1158,14 @@ export class CheckoutService {
         },
       });
       offer = shipping.offers.find((candidate) => candidate.code === shippingOfferCode) ?? null;
+      // fără curier și fără tarife pentru județ: nu există livrare (rămâne cel mult ridicarea personală)
+      if (!offer && shipping.offers.every((candidate) => candidate.kind === "pickup")) {
+        throw new OrderError(
+          "ORDER_SHIPPING_UNAVAILABLE",
+          "Livrarea nu e disponibilă momentan, contactează-ne",
+          { offer: shippingOfferCode },
+        );
+      }
       if (!offer) {
         throw new OrderError(
           "ORDER_OFFER_UNAVAILABLE",

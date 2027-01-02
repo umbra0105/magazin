@@ -1160,8 +1160,8 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 ## Mini-faza `reparatii-proba` — defectele găsite de proba cap-coadă și limita din CI (decizia utilizatorului, 2027-01-02)
 
 - [x] Înregistrarea mini-fazei (modul A)
-- [~] Livrare fără tarife reale: nicio ofertă DEMO într-o instalare reală; fără tarife comanda nu se poate plasa; avertisment pe «Panou»
-- [ ] Pagina de confirmare: textul despre email
+- [x] Livrare fără tarife reale: nicio ofertă DEMO într-o instalare reală; fără tarife comanda nu se poate plasa; avertisment pe «Panou»
+- [~] Pagina de confirmare: textul despre email
 - [ ] Căutarea din antet: Escape și Enter
 - [ ] Motivul anulării în pagina comenzii din administrare
 - [ ] Pasul de verificare cu șablonul «Catalog»

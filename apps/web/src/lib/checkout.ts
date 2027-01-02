@@ -93,8 +93,8 @@ export async function readShippingSettings(): Promise<ShippingRuntimeSettings> {
 
 export function getShippingService(): ShippingService {
   globalForCheckout.__ecomShipping ??= new ShippingService({
-    // Faza 12: curierul activ (tarife în timp real, cache scurt, întrerupător de circuit) sau, fără curier activ, furnizorul DEMO
-    // de tarife (marcat «DEMO»); la cădere sau refuz, rezerva pe zone și transportul paletizat
+    // Faza 12: curierul activ (tarife în timp real, cache scurt, întrerupător de circuit); fără curier activ, la cădere sau la
+    // refuz, tarifele pe zone și transportul paletizat. Tarifele DEMO: doar în dezvoltare și teste (`ECOM_DEMO_SHIPPING=1`)
     provider: getCarrierRuntime().rateProvider(),
     store: createPrismaShippingStore(getDb()),
     readSettings: readShippingSettings,

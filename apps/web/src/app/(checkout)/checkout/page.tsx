@@ -22,6 +22,7 @@ import { offerNewsletterAtCheckout } from "@/lib/newsletter";
 import { getFeatureFlags, getSettings } from "@/lib/services";
 import { getStorefrontFormat } from "@/lib/storefront-catalog";
 import { getStorefrontChrome } from "@/lib/storefront-chrome";
+import { CONTACT_PATH } from "@/lib/storefront-urls";
 import { getMessages } from "@/messages";
 
 const m = getMessages().storefront.checkout;
@@ -134,6 +135,7 @@ export default async function CheckoutPage() {
         bank={bank}
         transferDeadline={transferDeadline}
         groundNotice={shipping.groundLevelNotice}
+        contactHref={CONTACT_PATH}
         digital={{ present: hasDigital, only: digitalOnly }}
         digitalConsent={digitalConsent}
         account={
