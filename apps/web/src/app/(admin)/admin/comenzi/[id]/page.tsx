@@ -883,6 +883,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   className="flex flex-col gap-0.5 border-l-2 border-line-subtle pl-3"
                 >
                   <span>{event.message}</span>
+                  {event.reason ? (
+                    <span data-cancel-reason>
+                      {t.detail.timeline.cancelReason}: {event.reason}
+                    </span>
+                  ) : null}
                   <span className="text-label text-ink-secondary">
                     {when(event.createdAt)} · {event.actorLabel ?? t.detail.timeline.system}
                   </span>

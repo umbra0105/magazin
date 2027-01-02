@@ -226,6 +226,9 @@ test.describe("lista, detaliul și acțiunile", () => {
     await dialog.getByLabel("Motivul anulării").fill("Clientul s-a răzgândit");
     await dialog.getByRole("button", { name: "Anulează comanda" }).click();
     await expect(page.getByText("Comanda a fost anulată.")).toBeVisible();
+    await expect(page.locator("[data-timeline] [data-cancel-reason]")).toHaveText(
+      "Motivul anulării: Clientul s-a răzgândit",
+    );
 
     expect(await readE2eOrder(number)).toMatchObject({ status: "cancelled" });
     const message = await waitForEmail(email, { subject: /anulat/i, timeoutMs: 90_000 });
