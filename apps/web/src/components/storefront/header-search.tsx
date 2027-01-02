@@ -25,7 +25,8 @@ const DEBOUNCE_MS = 200;
 /**
  * Câmpul de căutare din header, cu autocomplete. Fără JavaScript rămâne un formular GET către `/cautare` (funcționează complet);
  * cu JavaScript, după o pauză de tastare, cere sugestii (produse, categorii, mărci) și le arată într-o listă navigabilă cu
- * săgeți (`combobox`/`listbox`). Enter fără o sugestie aleasă trimite căutarea întreagă; Escape închide lista.
+ * săgeți (`combobox`/`listbox`). Enter fără o sugestie aleasă trimite căutarea întreagă; Escape închide lista,
+ * iar textul rămâne în câmp: ce se vede e ce se caută.
  */
 export function HeaderSearch({ className }: { className?: string }) {
   const id = useId();
@@ -78,7 +79,11 @@ export function HeaderSearch({ className }: { className?: string }) {
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Escape") {
+      // altfel câmpul `type="search"` își golește singur textul, pe lângă starea componentei
+      event.preventDefault();
       setOpen(false);
+      // o sugestie aleasă cu săgețile nu mai e vizibilă: Enter caută textul din câmp
+      setActive(-1);
     } else if (event.key === "ArrowDown" && links.length > 0) {
       event.preventDefault();
       setOpen(true);
