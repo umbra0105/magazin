@@ -1164,7 +1164,7 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Pagina de confirmare: textul despre email
 - [x] Căutarea din antet: Escape și Enter
 - [x] Motivul anulării în pagina comenzii din administrare
-- [ ] Pasul de verificare cu șablonul «Catalog»
+- [x] Pasul de verificare cu șablonul «Catalog»
 - [ ] CI: limita jobului `e2e-isolated` de la 25 la 40 de minute
 - [ ] Testele intermitente `loyalty.spec.ts:148` și `newsletter.spec.ts:253`
 - [ ] `proba:vps`, instrucțiunile de instalare, `VERIFICARI.md`, `lista-pasi.txt`
