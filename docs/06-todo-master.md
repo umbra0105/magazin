@@ -1155,7 +1155,20 @@ _Următoarele două puncte se fac aici, înainte de server (decizia utilizatorul
 - [x] Lista tuturor pașilor: automat / manual / nu se aplică pe server
 - [x] Rulatorul, cu siguranțele probate de teste
 - [x] Proba cap-coadă pe o instalare de probă din pachet, pe PC
-- [~] `verify:full`, PR, CI, poartă
+- [x] `verify:full`, PR, CI, poartă (PR #112, `e8270778`)
+
+## Mini-faza `reparatii-proba` — defectele găsite de proba cap-coadă și limita din CI (decizia utilizatorului, 2027-01-02)
+
+- [x] Înregistrarea mini-fazei (modul A)
+- [x] Livrare fără tarife reale: nicio ofertă DEMO într-o instalare reală; fără tarife comanda nu se poate plasa; avertisment pe «Panou»
+- [x] Pagina de confirmare: textul despre email
+- [x] Căutarea din antet: Escape și Enter
+- [x] Motivul anulării în pagina comenzii din administrare
+- [x] Pasul de verificare cu șablonul «Catalog»
+- [x] CI: limita jobului `e2e-isolated` de la 25 la 40 de minute
+- [x] Testele intermitente `loyalty.spec.ts:148` și `newsletter.spec.ts:253`
+- [x] `proba:vps`, instrucțiunile de instalare, `VERIFICARI.md`, `lista-pasi.txt`
+- [ ] `verify:full`, PR, CI, poartă, pachet reconstruit
 
 ## PASUL 5 — VPS și instalare (după Faza 21)
 

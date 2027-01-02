@@ -120,15 +120,14 @@ test.afterAll(async () => {
 const productNote = (page: Page) => page.locator("[data-product-points]");
 const slider = (page: Page) => page.locator('[data-points-choice] input[type="range"]');
 
-/** Deschide pagina produsului și așteaptă răspunsul cererii de puncte (altfel «nu apare nimic» ar trece înainte de răspuns). */
+/**
+ * Deschide pagina produsului și așteaptă ca răspunsul cererii de puncte să fie aplicat în pagină (altfel «nu apare nimic» ar
+ * trece înainte de răspuns). Se așteaptă urma din pagină, nu rețeaua: browserul poate închide cererea unei acțiuni după antet
+ * (`net::ERR_ABORTED`), iar atunci `response.finished()` nu se mai încheie niciodată.
+ */
 async function openProductAndWaitForPoints(page: Page): Promise<void> {
-  const answered = page.waitForResponse(
-    (response) =>
-      response.request().method() === "POST" &&
-      (response.request().postData() ?? "").includes("quantityTicks"),
-  );
   await page.goto(`/produs/${produs.slug}`);
-  await (await answered).finished();
+  await expect(page.locator("[data-points-answered]")).toHaveCount(1);
 }
 
 /** Alege metoda de plată, bifează acordul și plasează comanda; întoarce numărul ei. */

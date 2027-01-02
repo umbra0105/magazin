@@ -331,6 +331,29 @@ describe("detaliul comenzii: secțiuni după drept", () => {
     });
   });
 
+  it("comanda anulată: motivul apare pe evenimentul de anulare și numai pe el", async () => {
+    await harness(async (h) => {
+      const order = await place(h);
+      await cancelOrder(h.tx, order.orderId, {
+        reason: "Clientul s-a răzgândit",
+        actorLabel: "o@e.ro",
+        now: NOW,
+      });
+      const detail = await getAdminOrderDetail(h.tx, order.orderId, {
+        pii: false,
+        payments: false,
+        emails: false,
+      });
+      expect(detail?.events.length).toBeGreaterThan(1);
+      for (const event of detail?.events ?? []) {
+        expect(event.reason).toBe(
+          event.type === "order.cancelled" ? "Clientul s-a răzgândit" : null,
+        );
+      }
+      expect(detail?.events.map((e) => e.type)).toContain("order.cancelled");
+    });
+  });
+
   it("comanda inexistentă: null; suma rambursabilă vine din plata încasată", async () => {
     await cardHarness(async (h) => {
       expect(

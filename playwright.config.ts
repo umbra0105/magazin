@@ -95,6 +95,8 @@ const localServer = {
     NEXT_DIST_DIR: ".next-e2e",
     // Activează harness-urile `*.e2e.tsx` (vezi next.config.ts); niciodată în producție.
     E2E_HARNESS: "1",
+    // Tarifele DEMO de livrare (fără curier activ și fără zone): doar în dezvoltare și teste.
+    ECOM_DEMO_SHIPPING: "1",
     STORAGE_DRIVER: "local",
     STORAGE_LOCAL_PATH: e2eStorageDir,
   },
@@ -113,6 +115,7 @@ const s3Server = {
     INTERNAL_APP_ORIGIN: `http://127.0.0.1:${s3Port}`,
     NEXT_DIST_DIR: ".next-e2e-s3",
     E2E_HARNESS: "1",
+    ECOM_DEMO_SHIPPING: "1",
     STORAGE_DRIVER: "s3",
     S3_BUCKET: s3Bucket,
     S3_PUBLIC_URL: `${s3Endpoint}/${s3Bucket}`,

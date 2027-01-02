@@ -296,6 +296,14 @@
 44 M instalare
 46 M emailuri-domeniu
 
+@v57 V Mini-faza `reparatii-proba` — Defectele găsite de proba cap-coadă
+1 N dezvoltare
+2 M setari-livrare
+3 M setari-livrare
+4 A confirmare-email
+5 A cautare-escape
+6 A anulare
+
 @v0 V Mini-faza `proba-vps` — Proba automată pe magazinul instalat
 1-3 N proba
 4 M server

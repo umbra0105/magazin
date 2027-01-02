@@ -55,6 +55,8 @@ export interface RunData {
   page: string | null;
   /** Ce s-a citit la finalizare, pentru constatări: ofertele de livrare și textul paginii de confirmare. */
   offers?: string[];
+  /** La finalizare a apărut «Livrarea nu e disponibilă momentan». */
+  deliveryUnavailable?: boolean;
   confirmation?: string;
 }
 

@@ -913,7 +913,10 @@ export class OfferService {
           const view = await this.deps.cart.view(owner);
           throw await this.markStale(offer.id, cartStaleReason(view, fallback));
         }
-        if (error.code === "ORDER_OFFER_UNAVAILABLE") {
+        if (
+          error.code === "ORDER_OFFER_UNAVAILABLE" ||
+          error.code === "ORDER_SHIPPING_UNAVAILABLE"
+        ) {
           throw await this.markStale(offer.id, "shipping");
         }
       }

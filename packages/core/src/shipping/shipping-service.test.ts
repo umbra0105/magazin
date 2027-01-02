@@ -257,7 +257,7 @@ describe("furnizorul nu răspunde: checkout-ul nu se blochează niciodată", () 
     expect(quote.fallbackUsed).toBe(true);
   });
 
-  it("județ fără zonă → oferta de ultimă instanță (DEMO), mereu cel puțin o ofertă", async () => {
+  it("județ fără zonă → nicio ofertă de curier (niciun tarif inventat); rămâne ridicarea", async () => {
     const quote = await service({ provider: failing, zones: [] }).quote(
       input({
         destination: {
@@ -267,18 +267,17 @@ describe("furnizorul nu răspunde: checkout-ul nu se blochează niciodată", () 
         },
       }),
     );
-    const paid = quote.offers.filter((o) => o.kind === "courier");
-    expect(paid).toHaveLength(1);
-    expect(paid[0]).toMatchObject({ code: "demo:last-resort", demo: true, source: "last_resort" });
+    expect(quote.offers.map((o) => o.code)).toEqual(["pickup"]);
+    expect(quote.offers.some((o) => o.demo)).toBe(false);
   });
 
-  it("fără ridicare și fără zonă, tot rămâne o ofertă", async () => {
+  it("fără ridicare și fără zonă, nu rămâne nicio ofertă", async () => {
     const quote = await service({
       provider: failing,
       zones: [],
       settings: { pickupEnabled: false },
     }).quote(input());
-    expect(quote.offers.length).toBeGreaterThan(0);
+    expect(quote.offers).toEqual([]);
   });
 });
 
@@ -413,7 +412,7 @@ describe("transport paletizat (Faza 12)", () => {
     expect(quote.providerProblem).toBe("refused");
   });
 
-  it("furnizorul CADE (nu refuză) și nu există rezervă: oferta de ultimă instanță, ca până acum", async () => {
+  it("furnizorul CADE (nu refuză) și nu există rezervă: nicio ofertă de curier, nici paletizat", async () => {
     const provider: ShippingRateProvider = {
       name: "picat",
       quote: async () => {
@@ -422,7 +421,7 @@ describe("transport paletizat (Faza 12)", () => {
     };
     const quote = await service({ provider, zones: [] }).quote(input());
     expect(quote.transport.mode).toBe("courier");
-    expect(quote.offers.some((o) => o.source === "last_resort")).toBe(true);
+    expect(quote.offers.map((o) => o.kind)).toEqual(["pickup"]);
   });
 
   it("comparația cu pragul se face înainte de scutirea de transport gratuit; paletul poate deveni gratuit dacă pragul e atins", async () => {

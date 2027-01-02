@@ -5,7 +5,8 @@ import { getPurchasePointsAction } from "@/app/(storefront)/puncte-produs/action
 
 /**
  * Nota de puncte de lângă «Adaugă în coș», pentru varianta și cantitatea alese. Pagina din cache nu conține nimic din ea:
- * textul vine de la server după încărcare. Un răspuns depășit (altă variantă sau cantitate) se ignoră.
+ * textul vine de la server după încărcare. Un răspuns depășit (altă variantă sau cantitate) se ignoră. `data-points-answered`
+ * apare abia după ce răspunsul pentru alegerea curentă a fost aplicat, și când nu e nimic de spus (atunci pe un element ascuns).
  */
 export function PurchasePointsNote({
   variantId,
@@ -30,9 +31,10 @@ export function PurchasePointsNote({
       clearTimeout(timer);
     };
   }, [variantId, quantityTicks]);
-  if (!note?.text || note.key !== key) return null;
+  if (!note || note.key !== key) return null;
+  if (!note.text) return <span hidden data-points-answered />;
   return (
-    <p className="text-sm font-medium" data-product-points>
+    <p className="text-sm font-medium" data-product-points data-points-answered>
       {note.text}
     </p>
   );

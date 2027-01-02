@@ -263,7 +263,7 @@ jobs:
   # nu mai pornește proiectul principal (rulează în `e2e-chromium`), iar ordinea dintre cele două proiecte selectate se păstrează.
   e2e-isolated:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
 
     services:
       postgres:

@@ -1,6 +1,5 @@
 import { isErrorWithCode } from "@ecom/shared";
 import type { Db } from "../db-tx";
-import { lastResortOffer } from "./demo-rates";
 import { filterOffersForParcels } from "./easybox";
 import { fallbackOffers, type FallbackZone } from "./fallback-tariffs";
 import {
@@ -12,6 +11,7 @@ import { chargeableGramsTotal } from "./parcels";
 import { decidePalletTransport, type PalletMode, type PalletSettings } from "./pallet";
 import { normalizePickupAddress, type PickupAddress } from "./pickup-address";
 import {
+  NO_RATE_SOURCE_CODE,
   RATE_REFUSED_CODE,
   type Parcel,
   type RateOffer,
@@ -21,10 +21,10 @@ import {
 } from "./types";
 
 /**
- * Oferte de livrare pentru checkout. Ordinea: furnizorul de tarife (cu timp limită) → dacă eșuează, depășește timpul sau nu dă
- * nicio ofertă: tarifele pe zonă din admin → dacă nici zona județului nu are tarif: oferta DEMO de ultimă instanță. CHECKOUT-UL
- * NU SE BLOCHEAZĂ NICIODATĂ din cauza livrării. Apoi: easybox (ascuns în Faza 9; blocat de produsele oversized/pallet), pragul de
- * transport gratuit (pe clasă și pe produs) și ridicarea personală de la sediu.
+ * Oferte de livrare pentru checkout. Ordinea: curierul activ (cu timp limită) → fără curier activ, sau dacă el eșuează,
+ * depășește timpul ori nu dă nicio ofertă: tarifele pe zonă din admin. Dacă nici zona județului nu are tarif, NU există ofertă de
+ * curier și comanda cu livrare nu se poate plasa (niciodată un tarif inventat). Apoi: transportul paletizat, easybox (blocat de
+ * produsele oversized/pallet), pragul de transport gratuit (pe clasă și pe produs) și ridicarea personală de la sediu.
  */
 
 export interface ShippingRuntimeSettings {
@@ -75,9 +75,9 @@ export interface ShippingQuoteInput {
 
 export interface ShippingQuote {
   offers: RateOffer[];
-  /** Ofertele vin din tarifele pe zonă sau din ultima instanță, nu de la furnizor. */
+  /** Ofertele vin din tarifele pe zonă pentru că curierul activ nu a dat un tarif. Fără curier activ: `false`. */
   fallbackUsed: boolean;
-  /** Motivul pentru care furnizorul nu a dat oferte (`timeout`, mesajul erorii, `empty`), sau `null`. */
+  /** Motivul pentru care furnizorul nu a dat oferte (`timeout`, mesajul erorii, `empty`, `no_source`), sau `null`. */
   providerProblem: string | null;
   freeShipping: FreeShippingEligibility;
   /** Un colet nu are greutate sau dimensiuni: tariful poate fi subestimat. */
@@ -133,6 +133,7 @@ export class ShippingService {
     } catch (error) {
       // după cod, nu după clasă: furnizorul (ținut pe proces) poate fi creat de altă copie a modulelor
       if (isErrorWithCode(error, RATE_REFUSED_CODE)) return { offers: [], problem: "refused" };
+      if (isErrorWithCode(error, NO_RATE_SOURCE_CODE)) return { offers: [], problem: "no_source" };
       return { offers: [], problem: error instanceof Error ? error.message : "unknown" };
     } finally {
       if (timer) clearTimeout(timer);
@@ -166,15 +167,13 @@ export class ShippingService {
     let offers = provided.offers;
     let fallbackUsed = false;
     if (offers.length === 0) {
-      fallbackUsed = true;
+      fallbackUsed = provided.problem !== "no_source";
       offers = fallbackOffers({
         zones: await this.deps.store.zones(),
         countyCode: input.destination.county.code,
         chargeableGrams: chargeableGramsTotal(input.parcels),
         subtotalMinor: input.subtotalMinor,
       });
-      // furnizorul a refuzat sau coșul e doar paletizat: fără rezervă pe zone, paletizatul e răspunsul (nu oferta DEMO)
-      if (offers.length === 0 && !refused && !palletClass) offers = [lastResortOffer()];
     }
 
     const pallet = decidePalletTransport({

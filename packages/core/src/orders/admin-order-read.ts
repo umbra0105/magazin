@@ -92,6 +92,8 @@ export interface AdminOrderEvent {
   message: string;
   actorLabel: string | null;
   createdAt: Date;
+  /** Motivul scris de cine a anulat comanda; null la orice alt eveniment. */
+  reason: string | null;
 }
 
 export interface AdminOrderEmail {
@@ -315,6 +317,7 @@ export async function getAdminOrderDetail(
       message: e.message,
       actorLabel: e.actorLabel,
       createdAt: e.createdAt,
+      reason: e.type === "order.cancelled" ? text(asRecord(e.data).reason) || null : null,
     })),
     notes,
     payments: viewer.payments

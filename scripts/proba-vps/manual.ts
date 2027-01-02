@@ -246,7 +246,8 @@ export const CARDS: Record<string, ManualCard> = {
     title: "Zone și costuri de livrare",
     when: "acum",
     steps: [
-      "«Setări» → «Livrare»: schimbă un preț; o zonă cu un județ deja luat e refuzată.",
+      "«Setări» → «Zone de livrare»: schimbă un preț; o zonă cu un județ deja luat e refuzată.",
+      "Fără curier legat, orice județ fără tarif nu primește livrare, iar «Acasă» avertizează: completează toate județele înainte de comenzi.",
       "Sub «Taxă de ramburs» apare nota că nu poate depăși costul tău.",
       "Pune înapoi valorile tale.",
     ],

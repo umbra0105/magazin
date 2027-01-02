@@ -229,6 +229,7 @@ export async function placeOrderAction(
           "ORDER_TOTAL_CHANGED",
           "ORDER_CART_CHANGED",
           "ORDER_OFFER_UNAVAILABLE",
+          "ORDER_SHIPPING_UNAVAILABLE",
           "ORDER_PAYMENT_METHOD_UNAVAILABLE",
           "ORDER_POINTS_UNAVAILABLE",
           "ORDER_POINTS_INVALID",

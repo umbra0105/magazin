@@ -3,9 +3,9 @@ import { chargeableGramsTotal } from "./parcels";
 
 /**
  * ⚠️ DEMO. Singurul loc din aplicație cu tarife de livrare demonstrative: NU sunt tarife reale ale vreunui curier. Furnizorul
- * fals de mai jos servește testele ȘI aplicația în Faza 9; curierii reali (Sameday, Dragonstar, Fan Courier …) vin prin
- * agregator în Faza 12, care implementează aceeași interfață `ShippingRateProvider`. Orice ofertă din acest fișier poartă
- * `demo: true`, iar etichetele ei conțin «DEMO», ca nimeni să nu o ia drept tarif real.
+ * fals de mai jos există doar pentru dezvoltare și teste (`isDemoShippingAllowed`, vezi `demo-guard.ts`): într-o instalare
+ * reală nu apare niciodată. Orice ofertă din acest fișier poartă `demo: true`, iar etichetele ei conțin «DEMO», ca nimeni să
+ * nu o ia drept tarif real.
  */
 export const DEMO_RATE_CARD = {
   courier: {
@@ -35,14 +35,6 @@ export const DEMO_RATE_CARD = {
     estimatedDays: 2,
     codFeeMinor: 500,
   },
-  /** Ultima soluție, când nici furnizorul, nici zonele din admin nu dau o ofertă: checkout-ul nu se blochează niciodată. */
-  lastResort: {
-    carrier: "Curier DEMO",
-    service: "Livrare standard (tarif provizoriu DEMO)",
-    priceMinor: 3_000,
-    estimatedDays: 3,
-    codFeeMinor: 500,
-  },
 } as const;
 
 interface RateCard {
@@ -62,23 +54,6 @@ function tierPrice(tier: RateCard, chargeableGrams: number): number {
 
 const hasHeavy = (parcels: readonly Parcel[]): boolean =>
   parcels.some((p) => p.shippingClass !== "standard");
-
-/** Oferta de ultimă instanță (DEMO), folosită doar de `ShippingService` când nu există nicio altă ofertă. */
-export function lastResortOffer(): RateOffer {
-  const card = DEMO_RATE_CARD.lastResort;
-  return {
-    code: "demo:last-resort",
-    kind: "courier",
-    carrier: card.carrier,
-    service: card.service,
-    priceMinor: card.priceMinor,
-    estimatedDays: card.estimatedDays,
-    codFeeMinor: card.codFeeMinor,
-    source: "last_resort",
-    demo: true,
-    freeShipping: false,
-  };
-}
 
 /** Furnizorul fals de tarife: valorile vin din `DEMO_RATE_CARD`. Produsele voluminoase merg doar pe marfă și nu la easybox. */
 export class DemoShippingRateProvider implements ShippingRateProvider {

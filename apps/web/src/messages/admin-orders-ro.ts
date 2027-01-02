@@ -448,6 +448,7 @@ export const adminOrdersRo = {
     timeline: {
       empty: "Nicio înregistrare.",
       system: "Sistem",
+      cancelReason: "Motivul anulării",
     },
     installation: {
       status: "Stare",

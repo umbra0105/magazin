@@ -22,6 +22,8 @@ export const ORDER_ERROR_CODES = [
   "ORDER_DIGITAL_QUANTITY",
   "ORDER_COUNTRY_NOT_ALLOWED",
   "ORDER_OFFER_UNAVAILABLE",
+  /** Nu există nicio ofertă de livrare (fără curier și fără tarife pentru județ): comanda cu livrare nu se poate plasa. */
+  "ORDER_SHIPPING_UNAVAILABLE",
   "ORDER_QUANTITY_INVALID",
   "ORDER_CUI_INVALID",
   "ORDER_BANK_DETAILS_MISSING",

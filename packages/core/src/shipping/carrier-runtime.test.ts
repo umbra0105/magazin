@@ -53,7 +53,7 @@ function fakeCarrier(behavior: () => Promise<CarrierQuote[]>) {
   return { carrier, state };
 }
 
-function runtime(source: CarrierSource, over: { now?: () => number } = {}) {
+function runtime(source: CarrierSource, over: { now?: () => number; demoRates?: boolean } = {}) {
   return new CarrierRuntime({
     source,
     readCacheSeconds: async () => 0,
@@ -65,11 +65,21 @@ function runtime(source: CarrierSource, over: { now?: () => number } = {}) {
 }
 
 describe("curierii în execuție", () => {
-  it("fără curier activ: tarifele DEMO, marcate «DEMO», ca până acum", async () => {
-    const rt = runtime({ activeCarrier: async () => null, getCarrier: async () => null });
+  it("fără curier activ, cu comutatorul de dezvoltare: tarifele DEMO, marcate «DEMO»", async () => {
+    const rt = runtime(
+      { activeCarrier: async () => null, getCarrier: async () => null },
+      { demoRates: true },
+    );
     const offers = await rt.rateProvider().quote(request, signal);
     expect(offers.length).toBeGreaterThan(0);
     expect(offers.every((o) => o.demo)).toBe(true);
+  });
+
+  it("fără curier activ și fără comutator: nu există furnizor de tarife", async () => {
+    const rt = runtime({ activeCarrier: async () => null, getCarrier: async () => null });
+    await expect(rt.rateProvider().quote(request, signal)).rejects.toMatchObject({
+      code: "SHIPPING_NO_RATE_SOURCE",
+    });
   });
 
   it("cu curier activ: tarifele lui, cu cod `<curier>:<serviciu>`", async () => {

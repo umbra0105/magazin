@@ -1,5 +1,30 @@
 # Jurnal de progres
 
+## 2027-01-02 · Sesiunea 100 · Mini-faza `reparatii-proba` (mod A, ramura `faza-reparatii-proba`)
+
+**Deciziile utilizatorului:** promptul din `local-data/prompt-reparatii-proba.md`.
+
+**Făcut:**
+
+- livrare fără tarife reale: nicio ofertă «DEMO» într-o instalare (confirmat întâi prin probă că apărea și peste tarifele pe zone); tarifele DEMO cer `ECOM_DEMO_SHIPPING=1`, doar în dezvoltare și în teste, absent din pachet (test); fără tarife comanda cu livrare e refuzată pe server, clientul vede «Livrarea nu e disponibilă momentan, contactează-ne» (text editabil) cu legătura de contact, iar «Acasă» avertizează, inclusiv pentru județele rămase fără tarif;
+- pagina de confirmare nu mai spune că emailul nu se trimite;
+- căutarea din antet: după Escape textul rămâne și e cel căutat la Enter;
+- motivul anulării apare în cronologia comenzii din administrare;
+- `VERIFICARI.md` (Faza 16b) numește șablonul «Catalog»;
+- CI: limita jobului `e2e-isolated`, de la 25 la 40 de minute;
+- `loyalty.spec.ts:148` aștepta un eveniment de rețea care nu mai vine dacă browserul închide cererea după antet; `newsletter.spec.ts:253` avea o cursă cu mutarea focusului după salvarea respinsă (reprodusă forțat); ambele reparate în cauză;
+- `proba:vps`, instrucțiunile de instalare și pașii de verificare actualizați.
+
+**Teste vechi actualizate (cereau exact comportamentul schimbat):** `carrier-runtime.test.ts`, `shipping-service.test.ts`, `store-package-texts.architecture.test.ts`, `ci-workflow.architecture.test.ts` (limita de 40 doar pentru `e2e-isolated`).
+
+**Decizii autonome:** mesajul de indisponibilitate apare și când singura variantă e ridicarea personală (ridicarea rămâne de ales); pragul de transport gratuit nu creează o livrare fără tarife; cardul din «Acasă» îl văd doar conturile cu dreptul de a citi setările; `db:backup` nu s-a rulat (citește baza `ecom`).
+
+**Servicii de probă:** containere proprii `ecom-probe-*`, pe porturile 55432, 56379, 59000, 51025 și 58025. Primele rulări de integrare ale sesiunii au folosit `ecom_test` de pe serverul de dezvoltare.
+
+**Neprobat:** un VPS real; rulatorul `proba:vps` modificat, pe o instalare; un curier real.
+
+**De unde reiau:** instalarea pe server și proba pe el; tarifele de livrare se completează înainte de prima comandă.
+
 ## 2027-01-02 · Sesiunea 99 · Mini-faza `proba-vps` (mod A, ramura `faza-proba-vps`)
 
 **Deciziile utilizatorului:** promptul din `local-data/prompt-proba-vps-pregatire.md` (proba automată cap-coadă pentru un server instalat; rulator separat; siguranțe probate; raport în `local-data/proba-vps/`; defectele magazinului se raportează, nu se repară).
@@ -17,6 +42,10 @@
 **Decizii autonome:** siguranțele se verifică din ecranele pe care le vede un cont «Admin» (jurnalul de audit, comenzile fără factură, expedierea în masă, destinatarii interni); ce nu se poate citi oprește proba. `db:backup` nu s-a rulat (citește baza `ecom`).
 
 **Ce face utilizatorul:** copia de siguranță pe server, contul de probă (rol «Admin»), `local-data/proba-vps/config.env`, apoi `npm.cmd run proba:vps -- --server https://domeniul-tău --instalare-de-proba`; la final restaurează copia.
+
+**Încheiat:** PR #112 îmbinat prin poartă (`e8270778`, eticheta `faza-proba-vps-completa`). `verify:full` verde (unitare 7433, integrare 4965 pe fiecare bază, E2E 921). Pe ramură, jobul `e2e-isolated` din rularea de PR a depășit prima dată limita de 25 de minute (2 teste vechi intermitente: `loyalty.spec.ts:148`, `newsletter.spec.ts:253`); relansat o singură dată, cu acordul utilizatorului, a trecut (21 min 41 s), CI 16 din 16. CI pe `main` verde din prima (rularea 53281454107, 8 din 8).
+
+**De urmărit:** `e2e-isolated` merge aproape de limita de 25 de minute, deci oprirea se poate repeta (de rezolvat într-o schimbare separată, care atinge `.github/`).
 
 **De unde reiau:** instalarea pe server și proba pe el.
 

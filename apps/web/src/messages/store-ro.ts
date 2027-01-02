@@ -422,6 +422,7 @@ export const storeTexts = {
       accountUnverifiedNote: (email: string) =>
         `Ești conectat ca ${email}. După ce îți confirmi emailul, comenzile făcute pe el apar în contul tău.`,
       shippingLede: "Alege cum vrei să primești comanda.",
+      shippingContactLink: "Mergi la pagina de contact",
       shippingNeedAddress: "Completează mai întâi adresa de livrare.",
       shippingLoading: "Calculăm livrarea…",
       shippingFallback:
@@ -595,6 +596,7 @@ export const storeTexts = {
         ORDER_VOUCHER_CONSENT_REQUIRED: "Bifează acordul pentru voucher ca să poți plasa comanda.",
         ORDER_CART_NOT_READY: "Coșul are produse care cer o decizie. Revino în coș și verifică-le.",
         ORDER_OFFER_UNAVAILABLE: "Metoda de livrare aleasă nu mai este disponibilă. Alege alta.",
+        ORDER_SHIPPING_UNAVAILABLE: "Livrarea nu e disponibilă momentan, contactează-ne.",
         ORDER_PAYMENT_METHOD_UNAVAILABLE:
           "Metoda de plată aleasă nu mai este disponibilă pentru această comandă.",
         ORDER_PAYMENT_METHOD_UNKNOWN: "Metoda de plată aleasă nu este disponibilă.",
@@ -789,7 +791,7 @@ export const storeTexts = {
       nextTransferDigital: (deadline: string) =>
         `Plătește prin transfer bancar până la ${deadline}; după termen comanda se anulează automat. Accesul la produsele digitale se activează după ce confirmăm plata.`,
       nextEmail:
-        "Emailul de confirmare nu se trimite încă; păstrează această pagină sau numărul comenzii.",
+        "Dacă emailul de confirmare nu ajunge, comanda rămâne înregistrată: o găsești la «Urmărește comanda».",
       deliveryDigital: "Acces digital în cont (fără livrare)",
       digitalAccess: {
         title: "Produse digitale",

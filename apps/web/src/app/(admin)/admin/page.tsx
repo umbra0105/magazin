@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import {
   can,
   dashboardIndicators,
+  GeoService,
   isBackupProblem,
+  normalizePickupAddress,
   readBackupStatus,
+  readDeliveryTariffGap,
   readDriveStatus,
 } from "@ecom/core";
 import { getDb } from "@ecom/db";
@@ -12,6 +15,7 @@ import { BackupCard } from "@/components/admin/dashboard/backup-card";
 import { DriveCard } from "@/components/admin/dashboard/drive-card";
 import { OnboardingCard } from "@/components/admin/dashboard/onboarding-card";
 import { SalesCard } from "@/components/admin/dashboard/sales-card";
+import { ShippingCard } from "@/components/admin/dashboard/shipping-card";
 import { ShopCard } from "@/components/admin/dashboard/shop-card";
 import { StockCard } from "@/components/admin/dashboard/stock-card";
 import { TodoCard } from "@/components/admin/dashboard/todo-card";
@@ -21,6 +25,7 @@ import { getStockOverviewService } from "@/lib/inventory";
 import { formatMoney } from "@/lib/money-input";
 import { loadOnboarding } from "@/lib/onboarding";
 import { getFeatureFlags, getSettings } from "@/lib/services";
+import { getCarrierConfig } from "@/lib/shipping";
 import { getMessages } from "@/messages";
 
 const m = getMessages().admin.dashboard;
@@ -38,6 +43,26 @@ async function loadStockAlerts(subject: Awaited<ReturnType<typeof requireAdmin>>
   }
 }
 
+/** Tarifele de livrare care lipsesc: doar cu `settings.read` (ecranul spre care duce); fără curier activ. */
+async function loadDeliveryGap(subject: Awaited<ReturnType<typeof requireAdmin>>) {
+  if (!can(subject, "settings.read")) return null;
+  const db = getDb();
+  const gap = await readDeliveryTariffGap(db, {
+    carrierActive: (await getCarrierConfig().activeCarrier()) !== null,
+    counties: () => new GeoService(db).counties(),
+  });
+  if (!gap) return null;
+  const settings = getSettings();
+  const [shipping, company] = await Promise.all([
+    settings.getGroup("shipping"),
+    settings.getGroup("company"),
+  ]);
+  return {
+    gap,
+    pickupAvailable: shipping.pickupEnabled && normalizePickupAddress(company.address) !== null,
+  };
+}
+
 /**
  * «Acasă» (mini-faza `admin-panou-comenzi`, docs/17 §4): vânzările pe 30 de zile, «De rezolvat acum», stocul, ce e de urmărit,
  * starea magazinului și «Primii pași». Fiecare card arată doar ce are voie utilizatorul; pe telefon «De rezolvat» stă primul.
@@ -50,7 +75,8 @@ export default async function AdminHomePage() {
     settings.getGroup("shipping"),
   ]);
   const now = new Date();
-  const [backup, drive, onboarding, alerts, indicators] = await Promise.all([
+  const [delivery, backup, drive, onboarding, alerts, indicators] = await Promise.all([
+    loadDeliveryGap(subject),
     // cine primește avertismentul (inventory.write) îl și vede
     can(subject, "inventory.write") ? readBackupStatus(getDb(), now) : null,
     can(subject, "inventory.write") ? readDriveStatus(getDb(), now) : null,
@@ -93,6 +119,7 @@ export default async function AdminHomePage() {
         <BackupCard status={backup} locale={regional.locale} timeZone={regional.timezone} />
       )}
       {drive && <DriveCard status={drive} locale={regional.locale} timeZone={regional.timezone} />}
+      {delivery && <ShippingCard {...delivery} />}
       <div className="grid items-start gap-4 lg:grid-cols-3" data-dashboard-indicators>
         <SalesCard
           indicators={indicators}

@@ -8,14 +8,18 @@ import { SkipProbe, type Probe } from "../runner";
 export const findingProbes: Probe<Session>[] = [
   {
     id: "livrare-demo",
-    title: "La finalizare apar tarifele tale de livrare, nu cele de demonstrație",
+    title: "La finalizare există livrare cu tarifele tale, fără oferte de demonstrație",
     needs: ["checkout-validare"],
     async run(session) {
       const demo = (session.data.offers ?? []).filter((offer) => offer.includes("DEMO"));
       expect(
         demo,
-        "La finalizare apare o livrare «DEMO»: nu există tarife de livrare pentru această adresă (Setări → Livrare), iar clienții ar vedea un curier și un preț de demonstrație",
+        "La finalizare apare o livrare «DEMO»: o instalare reală nu are voie să arate tarife de demonstrație",
       ).toEqual([]);
+      expect(
+        session.data.deliveryUnavailable ?? false,
+        "La finalizare scrie «Livrarea nu e disponibilă momentan»: completează tarifele (Setări → Zone de livrare) înainte de a primi comenzi",
+      ).toBe(false);
     },
   },
   {

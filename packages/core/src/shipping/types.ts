@@ -41,7 +41,7 @@ export interface RateRequest {
 }
 
 export type OfferKind = "courier" | "easybox" | "pickup" | "pallet";
-export type OfferSource = "provider" | "fallback" | "last_resort" | "pickup" | "pallet";
+export type OfferSource = "provider" | "fallback" | "pickup" | "pallet";
 
 export interface RateOffer {
   /** Cod stabil al ofertei (curier + serviciu), păstrat în snapshot-ul comenzii. */
@@ -69,6 +69,20 @@ export interface RateOffer {
 export interface ShippingRateProvider {
   readonly name: string;
   quote(request: RateRequest, signal: AbortSignal): Promise<RateOffer[]>;
+}
+
+/** Codul stabil pentru «nu există furnizor de tarife» (niciun curier activ): spre deosebire de o cădere, nu e o problemă. */
+export const NO_RATE_SOURCE_CODE = "SHIPPING_NO_RATE_SOURCE";
+
+/** Niciun curier activ: tarifele vin din zonele magazinului. */
+export class NoRateSourceError extends Error {
+  readonly code: string = NO_RATE_SOURCE_CODE;
+  readonly details: unknown = undefined;
+
+  constructor(message = "Niciun curier activ") {
+    super(message);
+    this.name = "NoRateSourceError";
+  }
 }
 
 /** Codul stabil al refuzului de tarif; după el îl recunoaște `ShippingService` (vezi `isErrorWithCode`), nu după clasă. */

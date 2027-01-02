@@ -232,6 +232,27 @@ test.describe("căutare", () => {
     await expect(page.locator("[data-total-label]")).toHaveText("2 produse");
   });
 
+  test("autocomplete în header: după Escape textul rămâne în câmp, iar Enter îl caută", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const box = page.getByRole("banner").getByRole("combobox").first();
+    await box.fill(`pompa alfa ${tag}`);
+    await expect(page.getByRole("option").first()).toBeVisible();
+    // și cu o sugestie aleasă din săgeți: după Escape, Enter nu mai merge la ea, ci caută textul din câmp
+    await box.press("ArrowDown");
+    await box.press("Escape");
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await expect(box).toHaveValue(`pompa alfa ${tag}`);
+    // a doua apăsare (cu lista deja închisă) nu golește nici ea câmpul
+    await box.press("Escape");
+    await expect(box).toHaveValue(`pompa alfa ${tag}`);
+    await box.press("Enter");
+    await expect(page).toHaveURL(/\/cautare\?q=pompa/);
+    await expect(page.locator("[data-total-label]")).toHaveText("2 produse");
+  });
+
   test("fără JavaScript: câmpul din header e un formular GET spre /cautare", async ({
     browser,
   }) => {

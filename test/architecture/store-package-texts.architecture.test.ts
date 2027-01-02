@@ -101,9 +101,8 @@ const SHIPPING_NAMES: readonly { file: string; names: readonly string[]; shown: 
       "Transport marfă (DEMO)",
       "Easybox DEMO",
       "Locker (DEMO)",
-      "Livrare standard (tarif provizoriu DEMO)",
     ],
-    shown: "tarife de probă, marcate DEMO cât nu e configurat un curier: nu se pot redenumi",
+    shown: "tarife de probă, marcate DEMO, numai în dezvoltare și teste: nu se pot redenumi",
   },
   {
     file: "packages/integrations/src/shipping/demo.ts",
